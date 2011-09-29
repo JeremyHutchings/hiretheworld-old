@@ -1679,22 +1679,14 @@ class Project extends BaseProject
    */
   public function owner()
   {
-    $index = '_owner_'.$this->owner_id;
-    if( !isset($this->_custom_vars[$index]) )
+    if ($this->isType('dt_project'))
     {
-      $name = $index.'_model';
-      if ($this->isType('dt_project'))
-      {
-        $this->$index = $this->getRelatedModel( 'dt_user', 'owner_id' );
-      }
-      else if ($this->isType('idea_contest'))
-      {
-        $this->$index = $this->getRelatedModel( 'it_user', 'owner_id' );
-      }
-      $this->_custom_vars[$index] = true;
-
+      return $this->getRelatedModel( 'dt_user', 'owner_id' );
     }
-    return $this->$index;
+    else if ($this->isType('idea_contest'))
+    {
+      return $this->getRelatedModel( 'it_user', 'owner_id' );
+    }
   }
 
   /**
