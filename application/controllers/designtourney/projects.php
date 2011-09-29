@@ -1746,7 +1746,7 @@ class Projects extends CI_Controller {
 
     if( is_numeric( $id ) )
       $this->project->read( $id );
-    if( $this->project->exists() and !$this->project->isDelete() and !$this->input->get('step') )
+    if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
     {
       redirect( 'designtourney/projects/new/'.$this->project->id.'/?pti='.$this->project->project_type_id.'&step=2', true );
       exit;
