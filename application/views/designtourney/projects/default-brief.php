@@ -1,9 +1,3 @@
-<? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
-  <div class="span-24 align-right last append-bottom">
-    <a href="<?= site_url('designtourney/entries/add/'.$project->id) ?>" class="action">Submit Entry</a>
-  </div>
-<? endif ?>
-
 <div id="brief" class="span-24 last">
   <? // LEFT SECTION ?>
   <div class="span-6 frame grey">
