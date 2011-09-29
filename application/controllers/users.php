@@ -18,12 +18,12 @@ class Users extends CI_Controller {
     $this->load->model('htw_user', 'user', true);
   }
 
-  function index()
+  public function index()
   {
     $this->login();
   }
 
-  function toggleName()
+  public function toggleName()
   {
     $this->history->push($_SERVER['HTTP_REFERER']);
     if( $this->auth_user->show_name )
@@ -31,7 +31,7 @@ class Users extends CI_Controller {
     else
       $this->auth_user->show_name = 1;
     $this->auth_user->save();
-    redirect($this->history->pop());
+    redirect();
   }
 
   /**
@@ -41,7 +41,7 @@ class Users extends CI_Controller {
    * @access public
    * @return void
    */
-  function setType( $type )
+  public function setType( $type )
   {
     if (isset($_SERVER['HTTP_REFERER']))
       $this->history->push($_SERVER['HTTP_REFERER']);
@@ -56,7 +56,7 @@ class Users extends CI_Controller {
    * is passed a string user_type_id designer or client,
    * it is then turned into an integer and passed to the form page.
    */
-  function register()
+  public function register()
   {
     // sanity check: the register page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
