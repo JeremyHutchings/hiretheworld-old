@@ -3,7 +3,7 @@
   <div class="container">
     <div class="span-24 post-a-job append-bottom prepend-top">
       <div class="span-14">
-        <h1>Job Posting</h1>
+        <h1>Post a Job</h1>
       </div>
       <? $this->load->view('includes/contact-us'); ?>
     </div>
@@ -42,6 +42,9 @@
       </div>
 
       <div class="step-3" id="account-information">
+        <? //if( $this->input->get('continue') >= 3 ): ?>
+          <? $this->load->view('freelance/jobs/account-information'); ?>
+        <? //endif ?>
       </div>
 
       <div class="step-4" id="post-job">

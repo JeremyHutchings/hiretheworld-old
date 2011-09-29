@@ -207,48 +207,37 @@
 #start-a-contest .button-container {
   padding: 15px 15px;
 }
-#post-a-job .button-container h5,
 #start-a-contest .button-container h5 {
   margin: 0;
 }
-#post-a-job .button-container p,
 #start-a-contest .button-container p {
   font-size: 110%;
   margin: 0;
 }
-#post-a-job .logo-style label,
 #start-a-contest .logo-style label {
   margin-top: -3px;
 }
-#post-a-job .text-right,
 #start-a-contest .text-right {
   text-align: right;
 }
-#post-a-job .center,
 #start-a-contest .center {
   text-align: center;
 }
-#post-a-job .contest-name,
 #start-a-contest .contest-name {
   font-size: 180%;
 }
-#post-a-job .edit-contest-name,
 #start-a-contest .edit-contest-name {
   font-size: 80%;
 }
-#post-a-job #new-card div.span-23,
 #start-a-contest #new-card div.span-23 {
   padding: 5px 0;
 }
-#post-a-job label img,
 #start-a-contest label img {
   margin: 0 1px;
 }
-#post-a-job .large,
 #start-a-contest .large {
   font-size: 180%;
 }
-#post-a-job .price-summary hr,
 #start-a-contest .price-summary hr {
   margin: 0;
 }
@@ -323,6 +312,45 @@
 #post-a-job h2#advanced_options_toggle {
   font-size: 12px;
   color: inherit;
+}
+
+/**
+ *
+ * Freelance Account Information (path-to-hired only)
+ *
+ */
+#post-a-job div#account-information label {
+  float: left;
+  width: 150px;
+  text-align: right;
+  padding-right: 10px;
+}
+
+#post-a-job div#account-information input {
+  width: 258px;
+}
+
+#post-a-job div#account-information .country-code {
+  width: 63px;
+}
+#post-a-job div#account-information .area-code {
+  width: 63px;
+}
+#post-a-job div#account-information .local-number{
+  width: 130px;
+}
+
+#post-a-job div#account-information div.country-code,
+#post-a-job div#account-information div.area-code,
+#post-a-job div#account-information div.local-number {
+  font-size: 9px;
+  margin: 1px 5px 1px 0;
+  float: left;
+}
+
+#post-a-job div#account-information div.country-code, 
+#post-a-job div#account-information p.hint {
+  margin: 0 0 10px 160px;
 }
 
 /**
