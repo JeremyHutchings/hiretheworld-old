@@ -653,14 +653,14 @@ class UserFilter extends BaseModel
       foreach ($subdata as $subcategory)
       {
         $subcategories[$subcategory->id] = (object)array(
-          'label' => $subcategory->name,
+          'label' => htmlspecialchars($subcategory->name),
           'state' => false,
           'description' => $subcategory->description
         );
       }
 
       $data[$category->id] = (object)array(
-        'label' => $category->name,
+        'label' => htmlspecialchars($category->name),
         'state' => false,
         'subcategories' => $subcategories
       );
@@ -800,13 +800,13 @@ class UserFilter extends BaseModel
       foreach ($subdata as $subcategory)
       {
         $subcategories[$subcategory->id] = (object)array(
-          'label' => $subcategory->name,
+          'label' => htmlentities($subcategory->name),
           'state' => false
         );
       }
 
       $data[$category->id] = (object)array(
-        'label' => $category->name,
+        'label' => htmlentities($category->name),
         'state' => false,
         'subcategories' => $subcategories
       );
@@ -1118,7 +1118,7 @@ class UserFilter extends BaseModel
           if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 0)))
           {
             $data[] = (object)array(
-              'text' => $tempSubcategory->name,
+              'text' => htmlspecialchars($tempSubcategory->name),
               'auto' => url_title("{$tempSubcategory->name} {$type_data->text}") . ":(c{$tempSubcategory->id})"
             );
 
@@ -1154,12 +1154,12 @@ class UserFilter extends BaseModel
           if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 1)))
           {
             $data[] = (object)array(
-              'text' => $tempCategory->name,
+              'text' => htmlspecialchars($tempCategory->name),
               'auto' => url_title($tempCategory->name) . ":(F{$tempCategory->id})"
             );
 
             $data[] = (object)array(
-              'text' => $tempSubcategory->name,
+              'text' => htmlspecialchars($tempSubcategory->name),
               'auto' => url_title($tempSubcategory->name) . ":(f{$tempSubcategory->id})"
             );
 
