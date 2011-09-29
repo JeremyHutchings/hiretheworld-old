@@ -12,12 +12,7 @@
     <div id="page-header">
       <? // SUBNAVIGATION ?>
       <ul id="tabs" class="buttons dark-grey dark-grey">
-        <li class="first <?= ($filter_tab == 'all') ? 'current' : '' ?>">
-          <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/all') ?>" title="All Contests">
-            All Contests<? if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
-          </a>
-        </li>
-        <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
+        <li class="first <?= ($filter_tab == 'active') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/active') ?>" title="Open Contests">
             Open<? $cnt = $this->auth_user->numberOfContests($user_type, 'active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>

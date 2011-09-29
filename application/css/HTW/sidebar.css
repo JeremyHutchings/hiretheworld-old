@@ -62,6 +62,18 @@
   font-size: 12px;
 }
 
+/* Activation link */
+.sidebar .header a {
+  color: #FFFFFF;
+  font-size: 12px;
+  text-decoration: none;
+}
+.sidebar .header a:hover {
+  color: #FFF;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
 /*----------------------------------------
  *
  * Sidebar List, major components

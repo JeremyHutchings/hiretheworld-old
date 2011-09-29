@@ -1964,7 +1964,7 @@ class HTW_User extends BaseModel
    */
   public function isProvider()
   {
-    return ( $this->user_type_id == self::$_USER_TYPES['Provider'] ) or ( $this->user_type_id== self::$_USER_TYPES['Moderator']) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
+    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] ) );
   }
 
   /**
@@ -1974,7 +1974,7 @@ class HTW_User extends BaseModel
    */
   public function isClient()
   {
-    return ( $this->user_type_id== self::$_USER_TYPES['Client'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
+    return ( $this->hasRole('Client') or ( $this->user_type_id == self::$_USER_TYPES['Administrator'] ) );
   }
 
   /**
@@ -2028,15 +2028,26 @@ class HTW_User extends BaseModel
    */
   public function hasRole($type)
   {
-    if( !is_numeric($type) )
-      $type = self::$_USER_TYPES[ucfirst($type)];
+    if( !$this->exists() ) return false;
+
+    if( !is_numeric($type) ) $type = self::$_USER_TYPES[ucfirst($type)];
+
     $index = '_has_role_'.$this->id.'_'.$type;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->$index = $this->db->where( array('type'=>$type, 'user_id'=>$this->id) )->get('users_types')->num_rows();
-      $this->_custom_vars[$index] = true;
+      if( $type == self::$_USER_TYPES['Client'] )
+        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id, '(contests+jobs)>' => 0) )->get('user_activity')->row()->cnt > 0);
+      elseif( $type == self::$_USER_TYPES['Provider'] )
+        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id, '(applications+entries)>' => 0) )->get('user_activity')->row()->cnt > 0);
+      elseif( $type == self::$_USER_TYPES['Administrator'] )
+        $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Administrator']);
+      elseif( $type == self::$_USER_TYPES['Moderator'] )
+        $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Moderator']);
+      else
+        $this->_custom_vars[$index] = false;
     }
-    return $this->$index;
+    
+    return $this->_custom_vars[$index];
   }
 
   /**

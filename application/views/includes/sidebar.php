@@ -26,51 +26,57 @@
   <? $auth_fr_user = $this->auth_user->childModel('fr_user'); ?>
   
   <? // EMPLOYER SECTION ?>
-  <? $myContests = $auth_dt_user->numberOfContests('client', array('Open', 'Wrap Up', 'Draft')); ?>
-  <? $myJobs =$auth_fr_user->numberOfJobs(array('active', 'draft'), true); ?>
-  <div class="section">
-    <div class="header">
-      <h4>Employer Account</h4>
-      <span>I am managing:</span>
-    </div>
-    <div class="list">
-      <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active/') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
-      <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
-      <h5><a href="#">My Contractors</a></h5>
-      <? if( !$this->auth_user->hasRole('client') ): ?>
-      <div class="list-overlay">
-        <div class="screen">
-          <h4>Want to hire somebody?</h4>
-          <a href="<?= site_url('users/setType/Client/') ?>" class="action-right small">Activate this now</a>
-        </div>
+  <? if( $this->auth_user->hasRole('client') ): ?>
+    <? $myContests = $auth_dt_user->numberOfContests('client', array('Open', 'Wrap Up', 'Draft')); ?>
+    <? $myJobs =$auth_fr_user->numberOfJobs(array('active', 'draft'), true); ?>
+    <div class="section">
+      <div class="header">
+        <h4>Employer Account</h4>
+        <span>I am managing:</span>
       </div>
-      <? endif ?>
+      <div class="list">
+        <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active/') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client/active') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
+        <h5><a href="#">My Contractors</a></h5>
+      </div>
     </div>
-  </div>
+  <? endif ?>
 
   <? // CONTRACTOR SECTION ?>
-  <? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?>
-  <? $myApplications = $auth_fr_user->numberOfJobsApplied('active'); ?>
-  <? $myJobs = $auth_fr_user->numberOfJobsApplied('hired'); ?>
-  <div class="section">
-    <div class="header">
-      <h4>Contractor Account</h4>
-      <span>I am working on:</span>
-    </div>
-    <div class="list">
-      <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
-      <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
-      <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
-      <? if( !$this->auth_user->hasRole('provider') ): ?>
-      <div class="list-overlay">
-        <div class="screen">
-          <h4>Want to start working?</h4>
-          <a href="<?= site_url('users/setType/Provider/') ?>" class="action-right small">Activate this now</a>
-        </div>
+  <? if( $this->auth_user->hasRole('provider') ): ?>
+    <? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?>
+    <? $myApplications = $auth_fr_user->numberOfJobsApplied('active'); ?>
+    <? $myJobs = $auth_fr_user->numberOfJobsApplied('hired'); ?>
+    <div class="section">
+      <div class="header">
+        <h4>Contractor Account</h4>
+        <span>I am working on:</span>
       </div>
-      <? endif ?>
+      <div class="list">
+        <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
+        <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+      </div>
     </div>
-  </div>
+  <? endif ?>
+
+  <? // ACCOUNT ACTIVATION ?>
+  <? if( !$this->auth_user->hasRole('provider') ): ?>
+    <div class="section">
+      <div class="header">
+        <h4>Contractor Account</h4>
+        <a class="white" href="<?= site_url('freelance/applications/mine/open') ?>">Want to start working?</a>
+      </div>
+    </div>
+  <? endif ?>
+  <? if( !$this->auth_user->hasRole('client') ): ?>
+    <div class="section">
+      <div class="header">
+        <h4>Employer Account</h4>
+        <a class="white" href="<?= site_url('freelance/jobs/mine/active') ?>">Want to hire somebody?</a>
+      </div>
+    </div>
+  <? endif ?>
 
   <? // Communications Section ?>
   <?/*
