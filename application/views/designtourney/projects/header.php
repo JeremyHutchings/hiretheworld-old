@@ -64,6 +64,25 @@
     <? endif ?>
   </div>
 
+  <? // CONTEST SUMMARY 
+  $date = diff($project->end_date());
+  if( $date )
+    $time_remaining = $date->days.' d '.$date->hours.' h '.$date->minutes.' m';
+  else
+    $time_remaining = 'Ended';
+
+  if( is_null($project->last_rated) )
+    $last_rated = 'Not rated yet';
+  else
+    $last_rated = 'Rated <abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
+  ?>
+  
+  <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
+  <? // For other users on clised projects show marketing banner ?>
+  <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
+  <?  $this->load->view('projects/mkt_banner') ?>
+  <? else: ?>
+
   <? // STATUS BAR AND ACTIONS ?>
   <div id="status-bar"  class="frame toolbar grey span-24 append-bottom">
     <? // ACTION LINKS ?>
@@ -96,25 +115,13 @@
     <? endif ?>
     </ul>
     
-    <? // PROJECT SUMMARY 
-    $date = diff($project->end_date());
-    if( $date )
-      $time_remaining = $date->days.' d '.$date->hours.' h '.$date->minutes.' m';
-    else
-      $time_remaining = 'Ended';
-
-    if( is_null($project->last_rated) )
-      $last_rated = 'Not rated yet';
-    else
-      $last_rated = 'Rated <abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
-    ?>
-    <table class="statusbar">
+    <table class="statusbar span-20">
     <thead>
       <tr>
         <th><span class="icon-prize">prize</span></th>
         <th><span class="icon-entries">entries</span></th>
         <th><span class="icon-time">time remaining</span></th>
-        <th><span class="icon-rated">last rated</span></th>
+        <th class="last-child"><span class="icon-rated">last rated</span></th>
       </tr>
     </thead>    
     <tbody>
@@ -122,11 +129,12 @@
         <td><?= money( $project->combinedPrizeAmounts(),true) ?></td>
         <td><?= $project->numberOfEntries() ?></td>
         <td><?= $time_remaining ?></td>
-        <td><?= $last_rated ?></div>
+        <td class="last-child"><?= $last_rated ?></div>
       </tr>
     </tbody>
     </table>
   </div>
+  <? endif ?>
   
   <? // SUBNAVIGATION ?>
   <ul id="tabs" class="buttons dark-grey">
@@ -171,4 +179,6 @@
       <? endif ?>
     <? endif ?>
   <? endif ?>
+
+  <div id="statsContainer"></div>
 </div>
