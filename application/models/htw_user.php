@@ -463,13 +463,25 @@ class HTW_User extends BaseModel
    *
    * @return boolean
    */
-  public function addPaymentMethod($params)
+  public function addPaymentMethod($params, $amount = null)
   {
-    $index = '_paymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
-    if ( $CI->$index->add($this->id, $params) === false ) return false;
-    else return $CI->$index;
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $paymentmethod = $ci->load->model_temp('paymentmethod', true, true);
+    $add_profile = true;
+    if( is_numeric( $amount ) )
+    {
+      $ci->beanstream->populate( $params );
+      $ci->beanstream->orderNumber = time();
+      $ci->beanstream->amount = $amount;
+      $result = $ci->beanstream->chargeCard();
+      if( array_key_exists('trnApproved', $result) and $result['trnApproved'] == 1 )
+        $add_profile = true;
+      else
+        $add_profile = false;
+    }
+    if ( $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
+    else return false;
   }
 
   /**

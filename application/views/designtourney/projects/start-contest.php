@@ -1,3 +1,4 @@
+<?= form_hidden('organization_name', $project->organization_name) ?>
 <? 
   if
   ( 
@@ -28,14 +29,14 @@
         <span class="contest-name append-1"><?= $project->name ?></span>
       	<a href="#" id="edit-contest-name" class="edit-contest-name">Edit?</a>
         <br />
-        <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15" '.$has) ?>
+        <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15 required" '.$has.' maxlength="100"') ?>
       </div>
       <div class="button-container silver span-19 append-bottom">
       	<label for="public_description" class="span-16 last append-8">Contest Summary ( This will be publicly available. Summarize your contest in one or two sentences )</label>
         <span class="contest-summary append-1"><?=  $project->_html->public_description ?></span>
       	<a href="#" id="edit-contest-summary" class="edit-contest-name">Edit?</a>
         <br />
-        <?= form_textarea('public_description', $project->_html->public_description, 'class="hidden span-15 required" maxlength="300"') ?>
+        <?= form_textarea('public_description', $project->public_description, 'class="hidden span-15 required" maxlength="300"') ?>
       </div>
       <hr class="append-bottom" />
       <? if( $balance_credit < $project->amount() ): ?>
@@ -81,7 +82,7 @@
                   <?= form_label('Card Owner','cardOwner') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_input('cardOwner','') ?>
+                  <?= form_input('cardOwner','', 'class="nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -89,7 +90,7 @@
                   <?= form_label('Card Number','cardNumber') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_input('cardNumber','','class="digits forget"') ?>
+                  <?= form_input('cardNumber','','class="digits forget nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -97,8 +98,8 @@
                   <?= form_label('Expiry','expMonth') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_dropdown('expMonth',$months) ?>
-                  <?= form_dropdown('expYear',$years) ?>
+                  <?= form_dropdown('expMonth',$months, '', 'class="nosave"') ?>
+                  <?= form_dropdown('expYear',$years, '', 'class="nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -106,7 +107,7 @@
                   <?= form_label('CVD / CVV','CVDNumber') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_input('CVDNumber','','class="digits forget"') ?>
+                  <?= form_input('CVDNumber','','class="digits forget nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -114,7 +115,7 @@
                   <?= form_label('Country','countryCode') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code) ?>
+                  <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code, 'class="nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -122,7 +123,7 @@
                   <?= form_label('Address 1','address1') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_input('address1','') ?>
+                  <?= form_input('address1','', 'class="nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -130,7 +131,7 @@
                   <?= form_label('Address 2','address2') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_input('address2','') ?>
+                  <?= form_input('address2','', 'class="nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -138,7 +139,7 @@
                   <?= form_label('City','city') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_input('city','') ?>
+                  <?= form_input('city','', 'class="nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -147,7 +148,7 @@
                     <?= form_label('State / Province','provinceCode') ?>
                   </div>
                   <div class="span-19 last">
-                    <select name="provinceCode"></select>
+                    <select name="provinceCode" class="nosave"></select>
                   </div>
                 </div>
               </div>
@@ -156,7 +157,7 @@
                   <?= form_label('Zip / Postal Code','postalCode') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_input('postalCode','') ?>
+                  <?= form_input('postalCode','', 'class="nosave"') ?>
                 </div>
               </div>
               <div class="span-23">
@@ -164,7 +165,7 @@
                   <?= form_label('Phone','phone') ?>
                 </div>
                 <div class="span-19 last">
-                  <?= form_input('phone','','class="digits"') ?>
+                  <?= form_input('phone','','class="digits nosave"') ?>
                 </div>
               </div>
             </div>
@@ -175,7 +176,7 @@
                 <?= form_label('Country','paypal-country') ?>
               </div>
               <div class="span-19 last">
-                <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->_html->code) ?>
+                <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->_html->code, 'class="nosave"') ?>
               </div>
               <div class="span-23">
                 <div class="province hidden">
@@ -183,7 +184,7 @@
                     <?= form_label('State / Province','paypal-province') ?>
                   </div>
                   <div class="span-19 last">
-                    <select name="paypal-province"></select>
+                    <select name="paypal-province" class="nosave"></select>
                   </div>
                 </div>
               </div>
@@ -252,7 +253,7 @@
         <div class="large">Contact Information</div>
         <div class="span-23 append-bottom">
           <div class="span-2 text-right">
-            <?= form_label('Email:','email','class="forget"') ?>
+            <?= form_label('Email:','email','class="forget nosave"') ?>
           </div>
           <div class="span-19 last">
             <?= form_input('email','') ?>

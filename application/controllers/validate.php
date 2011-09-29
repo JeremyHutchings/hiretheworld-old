@@ -32,6 +32,7 @@ class Validate extends CI_Controller {
     $data['data'] = false;
     if( $current_value )
       $this->db->where( "id !=".$current_value);
+
     switch($type)
     {
       case 'user_name':
@@ -39,9 +40,13 @@ class Validate extends CI_Controller {
           $data['data'] = true;
       break;
       case 'email_address':
+        $this->load->library('form_validation');
+
         if( !$email = $this->input->get('email_address') )
           $email = $this->input->get('email');
-        if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+        if( !$this->form_validation->email( $email ) )
+          $data['data'] = 'Invalid email address. Make sure the spelling is correct'; 
+        elseif( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
           $data['data'] = true;
       break;
       case 'promo_code':
