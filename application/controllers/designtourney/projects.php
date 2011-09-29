@@ -205,19 +205,36 @@ class Projects extends CI_Controller {
     if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
       $this->project->read( $contest_project->id );
 
-    if( !$this->project->exists() )
-    {
-      $this->session->set_usermsg(4, 'Your browser does not seem to allow cookies.');
-      redirect('designtourney/projects/new');
-      exit;
-    }
-    if ($this->project->isDeleted() and !$this->auth_user->isAdministrator())
+    if ( $this->project->exists() and $this->project->isDeleted() and !$this->auth_user->isAdministrator())
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
       exit;
     }
 
+    // First time we are saving a brand new project
+    if( !$this->project->exists() and count( $this->input->post() ) )
+    {
+      $this->project->saved = date('Y-m-d H:i:s');
+      $this->project->project_type_id = $this->input->post('project_type_id');
+      $this->project->initializeProject( $this->project->project_type_id );
+      $this->project->budget_type_id = $this->project->budgetType('standard')->id;
+      $this->project->status = project::$_STATUS['Draft'];
+      $this->project->length = $this->project->budgetType('standard')->max_length;
+      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
+      $this->project->save();
+      $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
+      $budgetType = $this->project->budgetType();
+      $this->project->saveFeatures( null, $budgetType['features'] );
+
+      $contest_cookie_name = 'htw_design_contest';
+      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $cookie_object->id = $this->project->id;
+      $cookie_object->step = 2;
+      $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+    }
+      
     $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
     $this->project->populate( $this->input );
     $this->project->saved = date('Y-m-d H:i:s');
@@ -232,6 +249,7 @@ class Projects extends CI_Controller {
     if( !$this->auth_user->loggedIn() )
       $this->session->set_userdata('project_id', $this->project->id);
     $data['project']['name'] = $this->project->_html->name;
+    $data['project']['public_description'] = $this->project->_html->public_description;
 
     // payment page
     if( $this->input->post('step') == 4 )
@@ -905,7 +923,6 @@ class Projects extends CI_Controller {
 
     if( $this->auth_user->owns($this->project) or $type == "paypal" )
     {
-      $paymentMethodExists = false;
 
       $paymentMethodAdded = false;
       $paymentReceived = false;
@@ -928,34 +945,30 @@ class Projects extends CI_Controller {
           }
           else
           {
-            $this->load->library('beanstream');
             if( is_numeric($this->input->post('payment_method_id')) )
             {
               $this->paymentMethod->read($this->input->post('payment_method_id'));
-              $paymentMethodExists = $this->paymentMethod->exists();
+              if( $this->paymentMethod->exists() and $this->paymentMethod->chargeProfile( $amount - $balance_credit ) ) // when charging the card, subtract from existing credits first
+              {
+                $paymentReceived = true;
+              }
             }
             else
             {
-              foreach($_POST as $key=>$value)
-                $params[$key] = $this->input->post($key);
-              if( !$this->paymentMethod = $this->auth_user->addPaymentMethod($params) )
+              if( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount - $balance_credit ) )
               {
                 $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-                redirect('designtourney/projects/new/'.$this->project->id.'?continue=4#tab-start-contest', true);
+                redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
                 exit;
               }
               else
               {
-                $paymentMethodExists = true;
                 $paymentMethodAdded = true;
+                $paymentReceived = true;
                 $this->load->model('notification', 'notification', true);
                 // send out a notification about the new payment method that was added
                 $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
               }
-            }
-            if( $paymentMethodExists and $this->paymentMethod->chargeProfile( $amount - $balance_credit ) ) // when charging the card, subtract from existing credits first
-            {
-              $paymentReceived = true;
             }
           }
         break;
@@ -1096,7 +1109,7 @@ class Projects extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect('designtourney/projects/new/'.$this->project->id.'?continue=4#tab-start-contest', true);
+        redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
         exit;
       }
     }
@@ -1721,60 +1734,55 @@ class Projects extends CI_Controller {
 
     if( is_numeric( $id ) )
       $this->project->read( $id );
-    if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('continue') )
+    if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
     {
-      redirect( 'designtourney/projects/new/'.$this->project->id.'/?continue=2#tab-create-brief', true );
+      redirect( 'designtourney/projects/new/'.$this->project->id.'/?pti='.$this->project->project_type_id.'&step=2', true );
       exit;
     }
-
-    if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
-    {
-      $this->project->read( $contest_cookie->id );
-      if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('continue') and !$this->input->get('step'))
-      {
-        $link = '';
-        if( $contest_cookie->step == 2 or !isset( $contest_cookie->step ) )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=2#tab-create-brief', true).'" title="Design Brief" class="action">Yes</a>';
-        elseif( $contest_cookie->step == 3 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=3#tab-contest-details', true).'" title="Design Contest Details" class="action">Yes</a>';
-        elseif( $contest_cookie->step == 4 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?continue=4#tab-start-contest', true).'" title="Start Your Contest" class="action">Yes</a>';
-
-        $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over" class="action silver">No</a>';
-        $this->session->set_usermsg(5, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
-      }
-    }
-
-    if ($this->project->isDeleted())
+    elseif ($this->project->isDeleted())
     {
       redirect(site_url('designtourney/projects/new/?clear_old_contest=1', true));
       exit;
     }
 
-    if( !$this->project->exists() and $this->input->get('step') )
+    if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
     {
-      $this->project->saved = date('Y-m-d H:i:s');
-      $this->project->project_type_id = $this->input->get('project_type_id');
-      $this->project->initializeProject( $this->project->project_type_id );
-      $this->project->budget_type_id = $this->project->budgetType('standard')->id;
-      $this->project->status = project::$_STATUS['Draft'];
-      $this->project->length = $this->project->budgetType('standard')->max_length;
-      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
-      $this->project->save();
-      $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
-      $budgetType = $this->project->budgetType();
-      $this->project->saveFeatures( null, $budgetType['features'] );
-    }
-    elseif( $this->input->get('project_type_id') and $this->project->project_type_id != $this->input->get('project_type_id') )
+      $this->project->read( $contest_cookie->id ); 
+
+      // If the project exists and it's published then let's just 
+      // delete the cookie
+      if( $this->project->exists() and $this->project->published() )
+      {
+        redirect('designtourney/projects/new/?clear_old_contest=1');
+        exit;
+      }
+      if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
+      {
+        $link = '';
+        if( $contest_cookie->step <= 2 or !isset( $contest_cookie->step ) )
+          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true).'" title="Design Brief" class="action">Yes</a>';
+        elseif( $contest_cookie->step == 3 )
+          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=3', true).'" title="Design Contest Details" class="action">Yes</a>';
+        elseif( $contest_cookie->step == 4 )
+          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true).'" title="Start Your Contest" class="action">Yes</a>';
+
+        $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over" class="action silver">No</a>';
+        $this->session->set_usermsg(5, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
+      }
+    } 
+      
+    if( $this->input->get('pti') and $this->project->project_type_id != $this->input->get('pti') )
     {
-      $this->project->project_type_id = $this->input->get('project_type_id');
-      $this->project->save();
-      $budgetType = $this->project->budgetType( 'standard' );
-      $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) );
-      $this->project->saveFeatures( null, $budgetType->features );
+      $this->project->project_type_id = $this->input->get('pti');
+      if( $this->project->exists() and !$this->project->isDeleted() )
+      {
+        $this->project->save();
+        $budgetType = $this->project->budgetType( 'standard' );
+        $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) ); 
+        $this->project->saveFeatures( null, $budgetType->features );
+      }
     }
-    elseif( $this->project->exists() )
-      $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
+    $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
 
     $contest_cookie_name = 'htw_design_contest';
     if( $this->input->get('clear_old_contest') )
@@ -1798,6 +1806,7 @@ class Projects extends CI_Controller {
     }
 
     $data['project'] = $this->project;
+    $data['paymentMethodObject'] = $this->paymentmethod;
     $data['fileObj'] = $this->file;
     $data['categoryObject'] = $this->category;
     $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
@@ -1807,8 +1816,16 @@ class Projects extends CI_Controller {
     $data['assets'] = get_assets('projects/newProject');
     $data['page_title'] = 'Start a New Contest';
     $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
+    
+    if( $this->input->get('step') == 2 )
+    {
+      $data['mandatoryQuestions'] = $this->project->questions('mandatory');
+      $data['optionalQuestions'] = $this->project->questions('optional');
+      $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+      $data['paymentMethodObject'] = $this->paymentmethod;
+    }
 
-    if( $this->input->get('step') >= 2 or $this->input->get('continue') >= 2 )
+    if( $this->input->get('step') == 4 )
     {
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -1818,14 +1835,6 @@ class Projects extends CI_Controller {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
       }
-      $data['mandatoryQuestions'] = $this->project->questions('mandatory');
-      $data['optionalQuestions'] = $this->project->questions('optional');
-      $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-      $data['paymentMethodObject'] = $this->paymentmethod;
-    }
-
-    if( $this->input->get('step') == 4 or $this->input->get('continue') == 4 )
-    {
       if( $this->auth_user->loggedIn() )
       {
         $balance_credit = $this->auth_user->balance(null, null, true);
@@ -1844,14 +1853,7 @@ class Projects extends CI_Controller {
       $data['custom'] = json_encode( $custom );
     }
 
-    if( $this->input->get('step') == 2 )
-      $this->load->view('designtourney/projects/create-brief', $data);
-    elseif( $this->input->get('step') == 3 )
-      $this->load->view('designtourney/projects/contest-details', $data);
-    elseif( $this->input->get('step') == 4 )
-      $this->load->view('designtourney/projects/start-contest', $data);
-    else
-      $this->load->view('includes/main', $data);
+    $this->load->view('includes/main', $data);
   }
 
   function entries_ajax($project_id, $filter = 'all', $page_number = 1, $designer_id = null)

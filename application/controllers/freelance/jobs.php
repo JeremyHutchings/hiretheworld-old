@@ -414,7 +414,7 @@ class Jobs extends CI_Controller {
     {
       $this->job->cancel();
       $this->session->set_usermsg(2, 'Your job has now been canceled.');
-      redirect('freelance/jobs');
+      redirect();
     }
     else
     {

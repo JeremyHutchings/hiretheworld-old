@@ -150,7 +150,7 @@ class Job extends BaseProject
    *
    * @param {mixed} $status : a status to check
    */
-  protected static function statusFilter( $status )
+  public static function statusFilter( $status )
   {
     if( isset( $status ) and ($status != 'all') )
     {
@@ -208,6 +208,12 @@ class Job extends BaseProject
       $this->db->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id');
       $conditions['fr_candidates.provider_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
+      if ( isset($conditions['application_status']) )
+      {
+        $this->load->model_only('candidate');
+        $conditions['fr_candidates.status'] = candidate::statusFilter($conditions['application_status']);
+        unset($conditions['application_status']);
+      }
     }
     if ( isset($conditions['status']) )
     {
@@ -589,9 +595,9 @@ class Job extends BaseProject
   {
     if( !$this->acceptsApplications() ) return false;
 
-    // The user should exist
+    // We should allow non-existing users to apply: they should be redirected to the login/registration page
     $user_id = self::checkUser($user);
-    if( !$user_id ) return false;
+    if( !$user_id ) return true;
 
     $candidate = $this->candidate($user_id);
     return( !$candidate->exists() or !$candidate->is('rejected') );

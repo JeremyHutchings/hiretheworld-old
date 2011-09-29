@@ -98,9 +98,9 @@ function get_assets($path)
         $assets['category'] = 'browse';
       break;
       case 'projects/newProject':
-        $assets['style_sheets'] = array('HTW/tooltip.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css', 'HTW/tooltip.css', 'HTW/slider.css', 'HTW/modal.css');
-        $assets['scripts'] = array('jquery/tooltip.js', 'jquery/jquery.tipTip.min.js', 'designtourney/projects/tip-tip-run.js', 'designtourney/projects/new.js', 'designtourney/projects/tabs.js', 'designtourney/projects/tab.loader.js', 'jquery/ui.js', 'jquery/slider.js', 'jquery/form.js', 'jquery/selectToSlider.js', 'jquery/modal.js');
-        $assets['category'] = 'start-a-contest';
+        $assets['style_sheets'] = array('HTW/tooltip.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css','HTW/tooltip.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/fallr.css');
+        $assets['scripts'] = array('jquery/tooltip.js', 'jquery/jquery.tipTip.min.js', 'designtourney/projects/tip-tip-run.js', 'jquery/ui.js','jquery/slider.js', 'jquery/form.js', 'jquery/selectToSlider.js', 'jquery/modal.js','jquery/fallr.js', 'designtourney/projects/new.js');
+        $assets['category'] = 'projects';
         $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/designtourney/path-to-payment-ie7.css').'" /><![endif]-->');
       break;
     }

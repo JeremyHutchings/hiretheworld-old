@@ -1,1 +1,0 @@
-ALTER TABLE `dt_projects`     ADD COLUMN `deleted` TINYINT(1) DEFAULT '0' NOT NULL AFTER `mkt_material`

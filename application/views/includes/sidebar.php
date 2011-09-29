@@ -50,8 +50,8 @@
 
   <? // CONTRACTOR SECTION ?>
   <? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?>
-  <? $myApplications = $auth_fr_user->numberOfApplications('active'); ?>
-  <? $myJobs = $auth_fr_user->numberOfApplications('hired'); ?>
+  <? $myApplications = $auth_fr_user->numberOfJobsApplied('active'); ?>
+  <? $myJobs = $auth_fr_user->numberOfJobsApplied('hired'); ?>
   <div class="section">
     <div class="header">
       <h4>Contractor Account</h4>

@@ -5,7 +5,7 @@
   </div>
 
   <div class="span-19 last">  
-    <? $cnt = $this->auth_user->numberOfApplications('all'); ?>
+    <? $cnt = $this->auth_user->numberOfJobsApplied('all'); ?>
     <? if( $cnt > 0 ): ?>
 
     <? // PAGE HEADER ?>
@@ -14,17 +14,17 @@
       <ul id="tabs" class="buttons dark-grey">
         <li class="first <?= ($filter_tab == 'hired') ? 'current' : '' ?>">
           <a href="<?= site_url('freelance/applications/mine/hired') ?>" title="Work In Progress">
-            My Work<? $cnt = $this->auth_user->numberOfApplications('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+            My Work<? $cnt = $this->auth_user->numberOfJobsApplied('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="<?= ($filter_tab == 'open') ? 'current' : '' ?>">
           <a href="<?= site_url('freelance/applications/mine/open') ?>" title="Job Applications">
-            Job Applications<? $cnt = $this->auth_user->numberOfApplications('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+            Job Applications<? $cnt = $this->auth_user->numberOfJobsApplied('open'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
         <li class="last <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
           <a href="<?= site_url('freelance/applications/mine/archive') ?>" title="Archived Jobs and Job Applications">
-            Archive<? $cnt = $this->auth_user->numberOfApplications('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+            Archive<? $cnt = $this->auth_user->numberOfJobsApplied('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
       </ul>
@@ -35,9 +35,9 @@
     <? // LIST CONTENT ?>
     <table class="records-list">
       <tbody>
-      <? foreach($applications as $application): ?>
-      <? $application = $applicationObject->load($application); ?>
-      <? $job = $application->job(); ?>
+      <? foreach($jobs as $job): ?>
+      <? $job = $jobObject->load($job); ?>
+      <? $application = $job->candidate($this->auth_user); ?>
         <tr>
           <td class="span-11">
             <? // CURRENT APPLICATION TITLE: use a 'div' tag to keep the table CSS background colour ?>
