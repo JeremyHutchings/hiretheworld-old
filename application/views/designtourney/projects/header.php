@@ -1,3 +1,4 @@
+<? // POP-UP MESSAGE FORM ?>
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
   <div class="span-3">
@@ -20,18 +21,24 @@
   <?= form_hidden('ajax','1') ?>
   </form>
 </div>
-<input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
-<input type="hidden" name="project_id" value="<?= $project->id ?>" />
-<div id="project-header">
-  <div id="header-yellow" itemscope="itemscope" itemtype="http://schema.org/Event">
-    <meta itemprop="startDate"    content="<?= $project->start_date ?>"/>
-    <meta itemprop="endDate"      content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
-    <meta itemprop="duration"     content="<?= $project->length?>"/>
+
+<? // PAGE HEADER ?>
+<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+  <? // HIDDEN FIELDS ?>
+  <input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
+  <input type="hidden" name="project_id" value="<?= $project->id ?>" />
+
+  <? // MICROFORMAT METADATA ?>
+  <meta itemprop="startDate"    content="<?= $project->start_date ?>"/>
+  <meta itemprop="endDate"      content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
+  <meta itemprop="duration"     content="<?= $project->length?>"/>
+
+  <div id="header-yellow">
     <div class="container">
       <div class="span-15">
         <h1 class="word-wrap" itemprop="name"><?= $project->_html->name ?></h1>
         <? if( !$project->published() and $this->auth_user->owns($project) ): ?>
-          <a href="<?= HTW.'designtourney/projects/delete/'.$project->id ?>" title="delete project" class="delete-project">
+          <a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project">
             <img src="<?= site_url('application/images/delete.png') ?>" alt="delete" />
           </a>
         <? endif ?>
@@ -63,8 +70,8 @@
             <div id="ask_div" class="tooltip">
               Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
               <br /><br />
-              <a href="<?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>">
-                <?= HTW.'designtourney/projects/vote/'.$project->id.'/'.$project->_html->code ?>
+              <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>">
+                <?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>
               </a>
             </div>
             <? if( !$project->ended() ): ?>
@@ -72,7 +79,7 @@
               <div id="close_div" class="tooltip">
                 Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
                 <br /><br />
-                <a href="<?= HTW.'designtourney/projects/closeContest/'.$project->id ?>" class="action right">
+                <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" class="action right">
                   End Contest
                 </a>
               </div>
@@ -263,4 +270,25 @@
     <? endif ?>
     <div id="statsContainer"></div>
   </div>
+
+  <? // SUBNAVIGATION ?>
+  <ul id="tabs" class="buttons dark-grey">
+    <li class="first <?= ($filter_tab == 'active') ? 'current' : '' ?>">
+      <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="My Jobs In Progress">
+        My Jobs<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+      </a>
+    </li>
+    <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
+      <a href="<?= site_url('freelance/jobs/mine/draft') ?>" title="Draft Job Postings">
+        Drafts<? $cnt = $this->auth_user->numberOfJobs('draft', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+      </a>
+    </li>
+    <li class="last <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+      <a href="<?= site_url('freelance/jobs/mine/archive') ?>" title="Archive">
+        Archive<? $cnt = $this->auth_user->numberOfJobs('archive', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+      </a>
+    </li>
+ </ul>      
+
+  <a class="action-tab" href="<?= site_url('freelance/jobs/create/') ?>" title="Post a Job">Post a Job</a>
 </div>

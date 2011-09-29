@@ -1,5 +1,6 @@
-<? $this->load->view('projects/header') ?>
 <div id="content" class="container">
+	<? $this->load->view('projects/header') ?>
+	
 	<? $this->load->view($content_file) ?>
 
 	<? if( $page == 'entries' ): ?>
