@@ -14,17 +14,17 @@
       
         <ul class="links right">
           <? if( $job->is('draft') ): ?>
-            <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit Job</a></li>
-            <li><a href="<?= HTW.'freelance/jobs/delete/'.$job->id ?>" class="delete">Delete</a></li>
+            <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="update">Edit Job</a></li>
+            <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="delete">Delete</a></li>
           <? elseif( $job->is('canceled') or $job->is('ended') ): ?>
-            <li><a href="<?= HTW.'freelance/jobs/repost/'.$job->id ?>" class="repost">Repost</a></li>
+            <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="repost">Repost</a></li>
           <? else: // pending and open ?>
-            <li><a href="<?= HTW.'freelance/jobs/edit/'.$job->id ?>" class="update">Edit Job</a></li>
-            <li><a href="<?= HTW.'freelance/jobs/cancel/'.$job->id ?>" class="close">Cancel Job</a></li>
+            <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="update">Edit Job</a></li>
+            <li><a href="<?= site_url('freelance/jobs/cancel/'.$job->id) ?>" class="close">Cancel Job</a></li>
             <? if( $job->private ): ?>
-            <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Public</a></li>
+            <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="private">Make Public</a></li>
             <? else: ?>
-            <li><a href="<?= HTW.'freelance/jobs/changeVisibility/'.$job->id ?>" class="private">Make Private</a></li>
+            <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="private">Make Private</a></li>
             <? endif ?>
           <? endif ?>
         </ul>
@@ -32,7 +32,7 @@
       <div class="span-9">
       <ul class="project-info">
         <li><strong>Posted by:&nbsp;&nbsp;
-          <a itemprop = "url" href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>" ><span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
+          <a itemprop = "url" href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>" ><span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
           </strong>
             
         </li>

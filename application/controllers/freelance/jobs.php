@@ -431,13 +431,12 @@ class Jobs extends CI_Controller {
     {
       if( $this->job->is('draft') )
       {
-        $tab = array_search($this->job->status, job::$_STATUS);
         $this->job->delete();
         $this->session->set_usermsg(2, 'You have successfully deleted your job posting.');
       }
       else
         $this->session->set_usermsg(9, 'Posted job can not be deleted!');
-      redirect('freelance/jobs/'.$tab);
+      redirect();
     }
     else
     {
