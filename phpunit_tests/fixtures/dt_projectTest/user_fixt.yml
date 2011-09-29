@@ -1,0 +1,31 @@
+- id: 1
+  first_name: David
+  last_name: Denofreo
+  user_name: Meshmonkey
+  password: 81dc9bdb52d04dc20036dbd8313ed055
+  email_address: 5314@mailinator.com
+  user_type_id: 1
+  confirmed: 1
+  avatar_type: 1
+  registration_date: 2011-09-20
+  show_name: 0
+  notifications: 
+  last_active: |
+    2011-09-27 04:36:53
+  english_lvl: 
+  last_project: 
+  last_project_site: 
+  company_name: Black Opal Images
+  rating_weight_client: 0
+  rating_weight_provider: 0
+  rating_client: 0
+  rating_provider: 0
+  search_accept: 0
+  role_id: 
+  hourly_rate: 
+  availability: 
+  title: 
+  description: 
+  forum_flag: 1
+  profile_completeness: 20
+  reset_password: 0
