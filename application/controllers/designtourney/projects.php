@@ -516,7 +516,6 @@ class Projects extends CI_Controller {
 
   function viewEntries($id, $filter='all', $page_number=1, $rating=false)
   {
-    $this->history->push($this->uri->uri_string());
     $this->project->read( $id );
 
     $this->checkDeleted();

@@ -41,8 +41,8 @@
   <meta itemprop="duration"     content="<?= $project->length?>"/>
   
   <? // TITLE ?>
-  <div id="page-title" class="container span-23">
-    <!--  <a href="">< Back to wherever we came from</a> -->
+  <div id="page-title" class="container span-24">
+    <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
     <h1 itemprop="name"><?= $project->_html->name ?></h1>  
     <div class = "span-16">Held by: 
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
