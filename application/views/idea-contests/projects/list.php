@@ -13,7 +13,7 @@
           </div>
         <? endif ?>
         <div class="span-24 last">
-          <a href="<?= HTW.'browse/Idea-Contests:(IDEA)/' ?>" class="font-white">Show All Open and Closed Idea Contests</a>
+          <a href="<?= HTW.'browse/Idea-Contests~(IDEA)/' ?>" class="font-white">Show All Open and Closed Idea Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
@@ -22,7 +22,7 @@
           </div>
         <? endif ?>
         <div class="span-24 last">
-          <a href="<?= HTW.'browse/Idea-Contests:(IDEA)/' ?>" class="font-white">Show All Open Idea Contests</a>
+          <a href="<?= HTW.'browse/Idea-Contests~(IDEA)/' ?>" class="font-white">Show All Open Idea Contests</a>
         </div>
       <? endif ?>
     </div>
@@ -53,7 +53,7 @@
     </div>
     <div id="sub-tabs">
       <ul>
-      	<li><a href="<?= site_url('designtourney/projects')?>">Design Contests</a></li>
+        <li><a href="<?= site_url('designtourney/projects')?>">Design Contests</a></li>
         <li class="current"><a href="#">Idea Contests</a></li>
         <? if ( false ): ?>
           <li><a href="<?= site_url('viral-contests/contests') ?>">Viral Contests</a></li>

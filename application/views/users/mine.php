@@ -10,7 +10,7 @@
       <a href="/designtourney/projects/new" class="action right">Create a Contest</a>
     <? elseif ($user->isProvider()):?>
     <div class="span-24 append-bottom right">
-      <a href="/browse/Design-Contests:(DESIGN)" class="action right">Participate in a Contest</a>
+      <a href="/browse/Design-Contests~(DESIGN)" class="action right">Participate in a Contest</a>
     <? endif ?>
     </div>
     <div class="portalBlock span-24">
@@ -122,7 +122,7 @@
                     <? if(!$project->published()): ?>
                       <a href="<?= site_url( $type_url.'/projects/delete/'.$this->project->id ) ?>" class="action narrow" title="Delete Draft">
                         <img src="<?= site_url( 'application/images/icon/CTA-delete-icon.png' ) ?>" />
-                      </a> 
+                      </a>
                     <? endif ?>
                   </td>
                 </tr>
@@ -201,7 +201,7 @@
             <? if($user->isClient()): ?>
               <p>You don't currently have any contests in the system! To fix that, <a href="/designtourney/projects/new">click here to create a new contest</a>.</p>
             <? elseif ($user->isProvider()): ?>
-              <p>You're not currently involved in any contests in the system! To fix that, <a href="/browse/Design-Contests:(DESIGN)">click here to get involved</a>.</p>
+              <p>You're not currently involved in any contests in the system! To fix that, <a href="/browse/Design-Contests~(DESIGN)">click here to get involved</a>.</p>
             <? else: ?>
               <p>No contests found, sorry.</p>
             <? endif ?>

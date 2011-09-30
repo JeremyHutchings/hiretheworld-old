@@ -224,7 +224,7 @@ class Projects extends CI_Controller {
       $this->project->length = $this->project->budgetType('standard')->max_length;
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
       $this->project->save();
-      $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) ); 
+      $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
       $budgetType = $this->project->budgetType();
       $this->project->saveFeatures( null, $budgetType['features'] );
 
@@ -235,8 +235,8 @@ class Projects extends CI_Controller {
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
-    
-    if( $this->project->exists() ) 
+
+    if( $this->project->exists() )
     {
       $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
       $this->project->populate( $this->input );
@@ -1293,13 +1293,13 @@ class Projects extends CI_Controller {
       $category = strtolower(url_title($this->projectType->category()->name));
       $projectType = strtolower(url_title($this->projectType->name));
 
-      $config['base_url'] = site_url('browse/'.url_title($projectType . "Design Contests").':(c'.$this->projectType->id).')';
+      $config['base_url'] = site_url('browse/'.url_title($projectType . "Design Contests").'~(c'.$this->projectType->id).')';
 
       $data['page_title'] .=' &raquo; '.$this->projectType->category()->name.' &raquo; '.$this->projectType->name;
     }
     else
     {
-      $config['base_url'] = site_url('browse/Design-Contests:(DESIGN)');
+      $config['base_url'] = site_url('browse/Design-Contests~(DESIGN)');
       $config['uri_segment'] = 5;
     }
 
@@ -1763,9 +1763,9 @@ class Projects extends CI_Controller {
 
     if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
     {
-      $this->project->read( $contest_cookie->id ); 
+      $this->project->read( $contest_cookie->id );
 
-      // If the project exists and it's published then let's just 
+      // If the project exists and it's published then let's just
       // delete the cookie
       if( $this->project->exists() and ( $this->project->published() or $this->project->isDeleted() ) )
       {
@@ -1785,8 +1785,8 @@ class Projects extends CI_Controller {
         $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over" class="action silver">No</a>';
         $this->session->set_usermsg(5, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
       }
-    } 
-      
+    }
+
     if( $this->input->get('pti') and $this->project->project_type_id != $this->input->get('pti') )
     {
       $this->project->project_type_id = $this->input->get('pti');
@@ -1795,7 +1795,7 @@ class Projects extends CI_Controller {
       {
         $this->project->save();
         $budgetType = $this->project->budgetType( 'standard' );
-        $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) ); 
+        $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) );
         $this->project->saveFeatures( null, $budgetType->features );
       }
     }
@@ -1832,7 +1832,7 @@ class Projects extends CI_Controller {
     $data['assets'] = get_assets('projects/newProject');
     $data['page_title'] = 'Start a New Contest';
     $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
-    
+
     if( $this->input->get('step') == 2 )
     {
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
