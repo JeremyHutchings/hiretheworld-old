@@ -28,7 +28,7 @@ class Jobs extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
       $data['jobs'] = $this->job->get(
-        array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0), 
+        array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0),
         array('start_date' => 'DESC', 'publish_date' => 'DESC')
       );
 
@@ -72,7 +72,7 @@ class Jobs extends CI_Controller {
       if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
       {
         $data['candidates'] = $this->job->candidates($tab);
-        $data['page'] = 'candidates';      
+        $data['page'] = 'candidates';
         $data['tab'] = $tab;
       }
       elseif( $this->auth_user->hasApplied($this->job) ){
@@ -115,7 +115,7 @@ class Jobs extends CI_Controller {
 
   /**
    * create
-   * 
+   *
    * opens a new job posting form
    */
   function create($error = null)
@@ -709,4 +709,19 @@ class Jobs extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     return $this->skill->all();
   }
+
+  public function employer_link()
+  {
+
+    $data['view'] = 'freelance/jobs/employer-link';
+    $data['page'] = 'mine';
+    //$data['filter_tab'] = $tab;
+    //$data['user_type'] = $user_type;
+    $data['page_title'] = 'My Contests';
+    $data['page_description'] = '';
+    $data['sidebar'] = '';
+    $data['assets'] = get_assets('freelance/employer-link');
+    $this->load->view('includes/main', $data);
+  }
+
 }
