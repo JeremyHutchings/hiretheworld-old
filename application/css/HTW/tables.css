@@ -1,0 +1,157 @@
+/*----------------------------------------
+ *
+ * List Table Styles
+ *
+ ----------------------------------------*/
+table {
+  border-collapse: collapse;
+}
+
+table.records-list tbody td {
+  padding-top: 6px;
+  padding-bottom: 14px;
+  padding-right: 5px;
+	vertical-align: top;
+}
+
+table.records-list .header th {
+  background-color: transparent;
+  border-bottom: 1px solid #DEDEDE;
+  color: #222;
+  padding-left:10px;
+}
+
+table.records-list tbody tr:nth-child(odd) td {
+  background-color: #eff9ff;
+}
+
+table.records-list tbody tr:nth-child(even) td {
+  background-color: #ffffff;
+}
+
+table.records-list tbody .title, table.records-list tbody .title {
+  padding-left: 10px;
+  padding-top: 10px;
+  margin-top: 2px;
+  vertical-align: top;
+}
+
+table.records-list tbody .title a, table.records-list tbody .title a:visited {
+  color: #0987be;
+}
+
+table.records-list tbody .title .name {
+  font-weight: bold;
+  display: block;
+}
+
+table.records-list tbody .title .category {
+  font-size: 0.9em;
+}
+
+table.records-list tbody .status {
+	display: block;
+	line-height: 10px;
+	font-size: 10px;
+	color: #666;
+}
+
+table.records-list tbody tr td.action {
+  background-color: transparent;
+  
+  padding: 0;
+  padding-left: 0.5em;
+}
+
+table.records-list thead tr th.entries {
+  width: 50px;
+}
+
+.action.yellow.tiny 
+{
+  white-space: normal;
+  font-weight: normal; 
+  font-size: 60%;
+}
+
+
+/*----------------------------------------
+ *
+ * Toolbar/Statusbar Styles
+ *
+ ----------------------------------------*/
+div.frame.toolbar {
+  padding-left: 10;
+}
+
+.statusbar {
+  display: block;
+  margin-bottom: 0;
+}
+
+.statusbar td,
+.statusbar th {
+  margin: 0;
+  padding: 0;
+  padding-left: 20px;
+  padding-right: 20px;
+  background-color: transparent;
+  border-right: 1px solid #999;
+}
+
+.statusbar th {
+  color: #666;
+  font-size: 1.5em;
+  font-weight: normal;
+}
+
+.statusbar td {
+  color: #222;
+  font-size: 2.5em;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.statusbar.small th {
+  color: #666;
+  padding-bottom: 4px;
+  padding-top: 0px;
+  padding-right: 10px;
+  padding-left: 10px;
+  font-size: 1.1em;
+}
+
+.statusbar.small td {
+  color: #222;
+  font-size: 1.5em;
+  font-weight: bold;
+  padding-bottom: 0px;
+  padding-top: 0px;
+}
+
+.statusbar td.last-child,
+.statusbar th.last-child {
+  border-right: none;
+  padding-right: 10px;
+}
+
+.statusbar td:first-child,
+.statusbar th:first-child {
+  padding-left: 10px;
+}
+
+.toolbar ul {
+  list-style-type: none;
+  float: right;
+  margin: 0;
+}
+
+.toolbar li {
+  margin-bottom: 5px;
+}
+
+.toolbar li a {
+  color: #0978BE;
+  font-size: 12px;
+}
+
