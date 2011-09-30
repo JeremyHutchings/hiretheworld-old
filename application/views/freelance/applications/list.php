@@ -74,11 +74,13 @@
     <? else: ?>
     
       <h3 class="prepend-1 span-17 last append-bottom">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want. Here's how:</h3>
-      <div class="prepend-2 span-6">
-        <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />
+      <div class="prepend-2 span-8">
+        <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" /><br/><br/>
+        <h4>Browse through the thousands of dollars<br/> worth of contracts and contests that are available online right now and apply.</h4>
       </div>
-      <div class="prepend-2 span-7">
-        <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
+      <div class="span-8">
+        <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" /><br/><br/>
+        <h4>Don't see anything that fits you? Use our filter<br/> to subscribe to your ideal contracts and contests and we'll contact you when they are available.</h4>
       </div>
       <div class="span-12 prepend-top">
         <a class="action-tab" href="<?= site_url('/browse/OPEN') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
