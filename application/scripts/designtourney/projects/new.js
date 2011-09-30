@@ -61,7 +61,6 @@ function saveBrief( onsuccess ) {
   }
   if( save_brief === false && $('input[name="save-brief"]').length === 1 )
     $('input[name="save-brief"]').remove();
-  console.log( $('input[name="save-brief"]') );
   if( timer !== null )
     clearInterval( timer );
   $('#brief-form').ajaxSubmit({
