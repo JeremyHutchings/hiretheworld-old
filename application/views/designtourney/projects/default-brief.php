@@ -47,10 +47,10 @@
     <div class="span-17">
       <h3>Styles we are interested in:</h3>
       <? foreach( $project->styles() as $style): ?>
-        <div class="span-16 last">
+        <div class="span-17 last">
           <strong><?= _htmltransform($style->name) ?></strong>
         </div>
-        <div class="span-16 last">
+        <div class="span-17 last">
           <?= $style->description ?>
           <img src="<?= site_url('application/images/projects/'.$style->image_name) ?>" alt="example of <?= $style->name ?>" />
         </div>
@@ -59,7 +59,7 @@
     <? endif ?>
     <? $sliderQuestions = $project->questions( false, 'slider' ); ?>
     <? if( count($sliderQuestions) > 0 ): ?>
-    <div class="span-24 values prepend-top append-bottom">
+    <div class="span-22 values prepend-top append-bottom">
       <h3> What values should our <?= strtolower( $project_type->name ) ?> communicate </h3>
       <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
           <div class="span-22 last prepend-top prepend-1">
@@ -77,7 +77,7 @@
   </div>
 </div>
 <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
-<div class="span-24 align-right prepend-top append-bottom last">
+<div class="span-23 align-right prepend-top append-bottom last">
   <a href="<?= HTW.'designtourney/entries/add/'.$project->id ?>" class="action">Submit Entry</a>
 </div>
 <? endif ?>

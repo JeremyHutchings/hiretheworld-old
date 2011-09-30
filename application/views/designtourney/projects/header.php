@@ -41,10 +41,10 @@
   <meta itemprop="duration"     content="<?= $project->length?>"/>
   
   <? // TITLE ?>
-  <div id="page-title" class="container">
+  <div id="page-title" class="container span-23">
     <!--  <a href="">< Back to wherever we came from</a> -->
     <h1 itemprop="name"><?= $project->_html->name ?></h1>  
-    Held by 
+    <div class = "span-16">Held by: 
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
       <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span>
@@ -53,15 +53,14 @@
     <? if( $this->auth_user->canMessage($project->owner()) ): ?>
      ( <a href="#" id="send-message">Send Message</a> )
     <? endif ?>
-     in 
+     &nbsp; in &nbsp;
     <a href="<?= site_url('designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
       <?= $project->projectType()->_html->name ?> Design
     </a>
-    <? if( !$this->auth_user->loggedIn() ): ?>
-    <div class="span-24">
-      <a href="<?= site_url('designtourney/projects/new') ?>" class="action-right right">Start Your Contest Now!</a>
     </div>
-    <? endif ?>
+    <!--
+    <a href = "#" class = "icon-facebook span-3">Share on Facebook</a>
+    <a href="#" class="icon-twitter">Share On Twitter</a> -->
   </div>
 
   <? // CONTEST SUMMARY 
@@ -74,7 +73,7 @@
   if( is_null($project->last_rated) )
     $last_rated = 'Not rated yet';
   else
-    $last_rated = 'Rated <abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
+    $last_rated = '<abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
   ?>
   
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
@@ -84,7 +83,7 @@
   <? else: ?>
 
   <? // STATUS BAR AND ACTIONS ?>
-  <div id="status-bar"  class="frame toolbar grey span-24 append-bottom">
+  <div id="status-bar"  class="frame toolbar grey span-23 append-bottom">
     <? // ACTION LINKS ?>
     <ul>
     <? if( $project->published() ): ?>
@@ -115,7 +114,7 @@
     <? endif ?>
     </ul>
     
-    <table class="statusbar span-20">
+    <table class="statusbar span-18">
     <thead>
       <tr>
         <th><span class="icon-prize">prize</span></th>
@@ -160,11 +159,9 @@
   <? if( $this->project->published() ): ?>
     <? // CONTEST OWNER ?>
     <? if( $this->auth_user->owns($project) ): ?>
-      <? if( !$project->status('Complete') and !$project->winnersSelected() ): ?>
-        <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
-      <? elseif( !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
+      <? if( !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
         <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
-      <? elseif( $project->ended() and $project->winnersSelected() ): ?>
+      <? elseif( $project->ended()): ?>
         <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
       <? endif ?>
 
@@ -175,10 +172,13 @@
 
       <? // OTHER USERS ?>
       <? elseif( !$project->ended() ): ?>
-        <a class="action-tab" href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit Entry</a>
+        <a class="action-tab" href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit an Entry</a>
       <? endif ?>
     <? endif ?>
+    <? if( !$this->auth_user->loggedIn()): ?>
+          <a href="<?= site_url('designtourney/projects/new') ?>" class="action-tab">Start Your Contest Now!
+          </a>
+    <? endif ?>
   <? endif ?>
-
   <div id="statsContainer"></div>
 </div>
