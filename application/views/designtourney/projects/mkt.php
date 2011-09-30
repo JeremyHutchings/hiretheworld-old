@@ -5,19 +5,19 @@
   <hr />
 
   <? if( $project->projectType()->_html->name == 'Logo' ): ?>
-    <? $mkt_designs = $mkt_logos ?>
+    <? $mkt_designs = $this->project->mktProjects('logo') ?>
   <? elseif( $project->projectType()->_html->name == 'Stationery' ): ?>
-    <? $mkt_designs = $mkt_stationeries ?>
+    <? $mkt_designs = $this->project->mktProjects( 'stationery' ) ?>
   <? elseif( $project->projectType()->_html->name == 'Print' ): ?>
-    <? $mkt_designs = $mkt_prints ?>
+    <? $mkt_designs = $this->project->mktProjects( 'print' ) ?>
   <? elseif( $project->projectType()->_html->name == 'Book Cover' ): ?>
-    <? $mkt_designs = $mkt_bookCovers ?>
+    <? $mkt_designs = $this->project->mktProjects( 'book cover' ) ?>
   <? elseif( $project->projectType()->_html->name == 'Icons and Buttons' ): ?>
-    <? $mkt_designs = $mkt_iconsButtons ?>
+    <? $mkt_designs = $this->project->mktProjects( 'icons and buttons' ) ?>
   <? elseif( $project->projectType()->_html->name == 'Web Page' ): ?>
-    <? $mkt_designs = $mkt_websites ?>
+    <? $mkt_designs = $this->project->mktProjects( 'website' ) ?>
   <? elseif( $project->projectType()->_html->name == 'Package Graphics' ): ?>
-    <? $mkt_designs = $mkt_packages ?>
+    <? $mkt_designs = $this->project->mktProjects( 'package graphics' ) ?>
   <? endif ?>
   <? if( $page == 'entries' ): ?>
     <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs from Our Awesome <?= $project->projectType()->_html->name ?> Designers</h3>
@@ -51,7 +51,7 @@
           <th class="entries">Entries</th>
         </tr>
       </thead>
-      <? foreach( $featured_logos as $featured_logo ): $featured_logo = $projectObject->load($featured_logo) ?>
+      <? foreach( $this->project->featuredProjects( 'logo' ) as $featured_logo ): $featured_logo = $projectObject->load($featured_logo) ?>
         <tr>
           <td class="span-2 center">
             <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->_html->name ).'/entries/'.$featured_logo->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket().'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
@@ -105,7 +105,7 @@
           <th class="entries">Entries</th>
         </tr>
       </thead>
-      <? foreach( $featured_websites as $featured_website ): $featured_website = $projectObject->load($featured_website) ?>
+      <? foreach( $this->project->featuredProjects( 'website' ) as $featured_website ): $featured_website = $projectObject->load($featured_website) ?>
         <tr>
           <td class="span-2 center">
             <a href="<?= site_url('designtourney/project/'.url_title( $featured_website->_html->name ).'/entries/'.$featured_website->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_website->thumbsBucket().'/'.$featured_website->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_website->owner()->_html->user_name ?>'s new website" /></a>

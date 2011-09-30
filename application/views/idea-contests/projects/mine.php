@@ -36,13 +36,13 @@
                   <? endif ?>
                 <? elseif( $project->status('Wrap Up') ): ?>
                   <? if( $user->owns($project) ): ?>
-                    <a href="<?= site_url( contest_uri( $project ) . 'entries/rate/'.$project->id ) ?>"><?= $project->_html->name ?></a> 
+                    <a href="<?= site_url( contest_uri( $project ) . 'entries/rate/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                   <? else : ?>
                     <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                   <? endif ?>
                 <? else: ?>
                   <a href="<?= site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id ) ?>"><?= $project->_html->name ?></a>
-                <? endif ?> 
+                <? endif ?>
               </td>
               <?
               if( $date = diff($project->end_date()) )
@@ -91,7 +91,7 @@
           <? if($user->isClient()): ?>
             <p>You don't currently have any contests in the system! To fix that, <a href="/designtourney/projects/new">click here to create a new contest</a>.</p>
           <? elseif ($user->isProvider()): ?>
-            <p>You're not currently involved in any contests in the system! To fix that, <a href="/browse/Design-Contests:(DESIGN)">click here to get involved</a>.</p>
+            <p>You're not currently involved in any contests in the system! To fix that, <a href="/browse/Design-Contests~(DESIGN)">click here to get involved</a>.</p>
           <? else: ?>
             <p>No contests found, sorry.</p>
           <? endif ?>
