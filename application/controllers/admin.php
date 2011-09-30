@@ -1634,7 +1634,6 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-
       $this->load->helper('form');
 
       if( is_null($start_date) )
@@ -1644,7 +1643,7 @@ class Admin extends CI_Controller {
         $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
       }
       else
-      $start_date = strtotime($start_date);
+        $start_date = strtotime($start_date);
       $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
@@ -1701,7 +1700,7 @@ class Admin extends CI_Controller {
         $start_date = mktime(0, 0, 0, $last_month, 1, $last_year);
       }
       else
-      $start_date = strtotime($start_date);
+        $start_date = strtotime($start_date);
       $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
