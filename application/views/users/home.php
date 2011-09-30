@@ -520,17 +520,43 @@
         <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
       </div>
     </div>
-    <? endif ?>
+    <? else: 
+        // nothing else on the dashboard, no prior activity - new user 
+        $dashboard_placeholder = 1;
+      ?>
+      <div class="span-19 contests last">
+        <h2 class="center last">Welcome to HiretheWorld</h2>
+        <h3 class="align-center last">Your shiny new HiretheWorld account lets you work <em>or</em> get work done - <strong>when</strong> you want, <strong>where</strong> you want and <strong>how</strong> you want.</h3>
+        <hr class="space">
+        <div class="span-19 frame align-center append-bottom last">
+          <hr class="space" />
+          <h3 class="prepend-top">We have two innovative ways to get your work done online: A Creative Contest, where hundreds of talented professionals strive to submit work that best meets your needs - or you can hire an individual contractor to complete any task that can be done online.</h3>
+          <hr class="space" />
+          <a class="action large center" href="<?= site_url('freelance/jobs/mine/active') ?>" title="Get Work Done">Get Your Work Done Now</a>
+          <hr class="space" />
+        </div>
+        <div class="span-19 frame align-center last">
+          <hr class="space" />
+          <h3 class="prepend-top">Two great ways to work: look through $1000s of dollars worth of contracts available online now, then just <em>apply and start earning</em>. Don’t see a job that fits you? Use our job filter to subscribe to your ideal contract and <em>we’ll alert you</em> when your perfect jobs get posted.</h3>
+          <hr class="space" />
+          <a class="action large center" href="<?= site_url('freelance/applications/mine/open') ?>" title="Browse Jobs and Contests">Start Working &amp; Earning Money</a>
+          <hr class="space" />
+        </div>
+      </div>
+
+    <? endif; ?>
   </div>
 
-  <div class="span-4 last">
-    <div class="widget help">
-      <h4>Welcome to your new Dashboard and Navigation System</h4>
-      <p>We’ve worked hard to integrate creative contests and individual jobs into one seamless user interface.</p>
-      <p>We thank all of our community members who helped give us feedback on the new system prior to it’s launch (in our <a href="/forum/">forum</a>).</p>
-      <p>For now we’ve put the <a href="#">product specs for the dashboard here</a> - these describe where all of your stuff is. We'll be replacing this document with an instructional video for employers and contractors soon.</p>
-      <p>Thanks for your help!</p>
-      <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
+  <? if (!$dashboard_placeholder): ?>
+    <div class="span-4 last">
+      <div class="widget help">
+        <h4>Welcome to your new Dashboard and Navigation System</h4>
+        <p>We’ve worked hard to integrate creative contests and individual jobs into one seamless user interface.</p>
+        <p>We thank all of our community members who helped give us feedback on the new system prior to it’s launch (in our <a href="/forum/">forum</a>).</p>
+        <p>For now we’ve put the <a href="#">product specs for the dashboard here</a> - these describe where all of your stuff is. We'll be replacing this document with an instructional video for employers and contractors soon.</p>
+        <p>Thanks for your help!</p>
+        <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
+      </div>
     </div>
-  </div>
+  <? endif; ?>
 </div>

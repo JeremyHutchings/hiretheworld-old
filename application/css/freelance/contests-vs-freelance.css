@@ -12,10 +12,6 @@
   height: 5.9em;
 }
 
-.contests em {
-  color: #0978be;
-  font-style: normal;
-}
 
 .contests h1 {
   font-size: 34px;
@@ -26,10 +22,17 @@
 .contests h2 {
   font-size: 30px;
 }
+.contests .frame h2 em {
+  color: #0978be;
+  font-style: normal;
+}
 
 .contests h3 {
   font-size: 22px;
-  color: #0c0c0c;
+  /*color: #0c0c0c;*/
+  color: #3E3E3E;
+  display: block;
+  font-weight: normal;
 }
 
 .contests h5 {
@@ -59,21 +62,20 @@
 }
 
 .contests div.frame h2 {
-  padding-top: .3em;
-  padding-bottom: .3em;
+  padding: auto 0.5em;
 }
 
 .contests div.frame h3 {
   display: block;
-  margin: 0.5em auto 0.5em auto;
-  padding: 0 0.3em;
+  margin: 0.5em auto;
+  padding: 0 1em;
   line-height: 1.1;
   font-size: 140%;
   color: #3A3130;
 }
 
 .contests div.frame h5 {
-  padding-bottom: 1em;
+  padding: 0.5em;
 }
 
 
