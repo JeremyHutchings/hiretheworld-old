@@ -144,15 +144,19 @@
                 <i>Enter your <br />availability here...</i>
               <? endif ?>
             </dd>
-         </div>
+          </div>
          <? if( $edit ): ?>
-           <a href="#" class="profile-provider-editable-button" id="edit-availability">
+            <a href="#" class="profile-provider-editable-button" id="edit-availability">
              <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
            </a>
-             <?= form_input(array('name' => 'availability', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')) ?>
+             <?= 
+             
+              form_input(array('name' => 'availability', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')).
+              form_label('hrs / week', 'availability_edit_box', array('id' => 'availability_caption'))
+             // <div id="availability_caption"> hrs / week</div>
+             ?>
              <a href="#" class="profile-provider-button left" id="save-availability">Save</a>
              <a href="#" class="profile-provider-button left" id="cancel-availability">Cancel</a>
-             <div id="availability_caption"> hrs / week</div>
          <? endif ?>
         </div>
         <div id="view_hourly_rate" class="profile-provider-<?=$editable?>">
