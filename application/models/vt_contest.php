@@ -1137,7 +1137,7 @@ class VT_Contest extends BaseProject
   {
     $ci = & get_instance();
     $ci->load->model('file');
-    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
+    return $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
   }
 
   public function feature($feature_name)

@@ -1101,7 +1101,7 @@ class UserFilter extends BaseModel
       {
         $data[] = (object)array(
           'text' => 'Contest',
-          'auto' => 'All-Contests:(CONTESTS)'
+          'auto' => 'All-Contests~(CONTESTS)'
         );
 
         $type_data = new stdClass();
@@ -1110,15 +1110,13 @@ class UserFilter extends BaseModel
           case $sites->designtourney :
             $type_data = (object)array(
               'text' => 'Design Contests',
-              'auto' => 'Design-Contests:(DESIGN)'
-            ); 
-            break;
+              'auto' => 'Design-Contests~(DESIGN)'
+            ); break;
           case $sites->idea_contests :
             $type_data = (object)array(
               'text' => 'Idea Contests',
-              'auto' => 'Idea-Contests:(IDEA)'
-            ); 
-            break;
+              'auto' => 'Idea-Contests~(IDEA)'
+            ); break;
         }
         $data[] = $type_data;
 
@@ -1131,7 +1129,7 @@ class UserFilter extends BaseModel
           {
             $data[] = (object)array(
               'text' => $tempSubcategory->_html->name,
-              'auto' => url_title("{$tempSubcategory->name} {$type_data->text}") . ":(c{$tempSubcategory->id})"
+              'auto' => url_title("{$tempSubcategory->name} {$type_data->text}") . "~(c{$tempSubcategory->id})"
             );
 
           }
@@ -1144,12 +1142,12 @@ class UserFilter extends BaseModel
       {
         $data[] = (object)array(
           'text' => 'Contest',
-          'auto' => 'All-Contests:(CONTESTS)'
+          'auto' => 'All-Contests~(CONTESTS)'
         );
 
         $data[] = (object)array(
           'text' => 'Video Contests',
-          'auto' => 'Video-Contests:(VIDEO)'
+          'auto' => 'Video-Contests~(VIDEO)'
         );
       }; 
       break;
@@ -1157,7 +1155,7 @@ class UserFilter extends BaseModel
       {
         $data[] = (object)array(
           'text' => 'Freelance Jobs',
-          'auto' => 'Freelance-Jobs:(FREELANCE)'
+          'auto' => 'Freelance-Jobs~(FREELANCE)'
         );
 
         $tempCategory = $ci->load->model_temp('Category', true);
@@ -1169,12 +1167,12 @@ class UserFilter extends BaseModel
           {
             $data[] = (object)array(
               'text' => $tempCategory->_html->name,
-              'auto' => url_title($tempCategory->name) . ":(F{$tempCategory->id})"
+              'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})"
             );
 
             $data[] = (object)array(
               'text' => $tempSubcategory->_html->name,
-              'auto' => url_title($tempSubcategory->name) . ":(f{$tempSubcategory->id})"
+              'auto' => url_title($tempSubcategory->name) . "~(f{$tempSubcategory->id})"
             );
 
           }

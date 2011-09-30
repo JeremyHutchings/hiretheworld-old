@@ -69,7 +69,6 @@
     $time_remaining = $project->remainingTime('short');
   else
     $time_remaining = 'Ended';
-
   ?>
   
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>

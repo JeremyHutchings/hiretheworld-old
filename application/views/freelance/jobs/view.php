@@ -14,10 +14,10 @@
           <? endif ?>
         </div>
 
-        <? if( is_object($file) ): ?>
+        <? if( $job->file()->exists() ): ?>
           <div class="span-17">
             <?= form_label('Attachment') ?><br/>
-            <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$file->hashed_name) ?>" title="file"><?= $file->name ?></a>
+            <a href="<?= $job->file()->link() ?>" title="file"><?= $job->file()->name ?></a>
           </div>
 
         <? endif?>
@@ -107,10 +107,10 @@
         <div id="applicationCover" class="span-16">
           <div class="span-16 header-lg">Cover Letter:</div>
           <div class="span-16 header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
-          <? if( !isNull($application->file) ): ?>
+          <? if( $application->file()->exists() ): ?>
           <div class="span-16 last header-sm">
-            <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$application->file) ?>" title="file">
-              <?= $application->file ?>
+            <a href="<?= $application->file()->link() ?>" title="file">
+              <?= $application->file()->name ?>
             </a>
           </div>
           <? endif ?>

@@ -108,10 +108,10 @@
       <? else: ?>
         <div class="span-16 last header-lg">Cover Letter:</div>
         <div class="span-16 last header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
-        <? if( !isNull($application->file) ): ?>
+        <? if( $application->file()->exists() ): ?>
           <div class="span-16 last header-sm">
-            <a href="<?= get_link($this->config->item('container_bucket'),candidate::$_FILE_BUCKET.'/'.$application->file) ?>" title="file">
-              <?= $application->file ?>
+            <a href="<?= $application->file()->link() ?>" title="file">
+              <?= $application->file()->name ?>
             </a>
           </div>
         <? endif ?>
