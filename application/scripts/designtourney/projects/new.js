@@ -79,11 +79,10 @@ function updateViews( data ) {
   if( data.file ) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
   }
-  $('input[type="file"]').each( function(index, element)
+  $('input[type="file"]').each( function()
   {
-    $(element).wrap('<span id="temp-form">');
-    $("input", "#temp-form").val("");
-    $("#temp-form").replaceWith($("#temp-form").contents());
+    $(this).wrap('<div id="file_input_container"></div>');
+    $('#file_input_container').html( $('#file_input_container').html());
   });
   if( data.project)
   {
