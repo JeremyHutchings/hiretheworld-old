@@ -212,8 +212,11 @@ class Message extends BaseModel
 
     if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), null, true) )
     {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
+      // next two lines commented out in order not to delete the tmp file of the image upoload,
+      // as the file model is used in the messages controller to perform an upload to s3 as well using the tmp image
+      
+      //$this->file = $file_data['file_name'];
+      // unlink($file_data['full_path']);
       return true;
     }
     else
@@ -221,6 +224,24 @@ class Message extends BaseModel
       return false;
     }
   }
+  
+  /**
+   * Returns the file corresponding to the job. @todo unverified
+   *
+   * @return $this->_custom_vars[$index] @todo unverified
+   */
+  public function file()
+  {
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('mf')->id) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }  
 
   public function validateChild()
   {
