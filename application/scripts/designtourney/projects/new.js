@@ -61,7 +61,6 @@ function saveBrief( onsuccess ) {
   }
   if( save_brief === false && $('input[name="save-brief"]').length === 1 )
     $('input[name="save-brief"]').remove();
-  console.log( $('input[name="save-brief"]') );
   if( timer !== null )
     clearInterval( timer );
   $('#brief-form').ajaxSubmit({
@@ -309,11 +308,6 @@ $(function()
     $('#optional-questions').toggle();
   });
   
-  $('#go-back').live('click', function(ev) {
-    ev.preventDefault();
-    showTab('project-type');
-  });
-
  $('a.save').live('click', function(ev){
     ev.preventDefault();
     var content = $('#save-content').html();
