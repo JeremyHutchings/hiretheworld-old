@@ -43,7 +43,7 @@ class Portfolio extends BaseModel
   }
 
   /**
-   * Returns a list of all portfolio items of the given user, ordered by ddate.
+   * Returns a list of all portfolio items of the given user, ordered by date.
    *
    * @param {mixed} $owner : portfolio owner user object or integer id
    *
