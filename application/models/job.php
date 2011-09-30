@@ -638,18 +638,19 @@ class Job extends BaseProject
   /**
    * Returns the file corresponding to the job. @todo unverified
    *
-   * @return $this->_files @todo unverified
+   * @return $this->_custom_vars[$index] @todo unverified
    */
   public function file()
   {
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $result = $this->db->where( array('job_id'=>$this->id) )->get('fr_jobs_files');
-      $this->$index = $result->result();
-      $this->_custom_vars[$index] = true;
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id) );
+      $this->_custom_vars[$index] = $file;
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   /**
