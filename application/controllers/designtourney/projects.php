@@ -1472,7 +1472,7 @@ class Projects extends CI_Controller {
       elseif( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(4, 'Please confirm your email address before continuing to the wrap up.');
-        redirect('home');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
       }
       elseif (!$this->project->winnersSelected())
       {

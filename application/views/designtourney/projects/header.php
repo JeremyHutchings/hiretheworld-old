@@ -164,7 +164,11 @@
       <? if( !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
         <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
       <? elseif( $project->ended()): ?>
-        <a class="action-tab <?= ($page == 'wrapup' or $page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+        <? if( $this->project->winnersSelected() ): ?>
+          <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+        <? else: ?>
+          <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
+        <? endif ?>
       <? endif ?>
 
     <? else: ?>
