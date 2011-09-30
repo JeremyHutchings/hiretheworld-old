@@ -54,7 +54,7 @@
      ( <a href="#" id="send-message">Send Message</a> )
     <? endif ?>
      &nbsp; in &nbsp;
-    <a href="<?= site_url('designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
+    <a href="<?= site_url('browse/'.url_title(ucfirst($project->projectType()->_html->name)).'-Design-Contests~(c'.$project->projectType()->id.')/') ?>" title="view all projects in this category">
       <?= $project->projectType()->_html->name ?> Design
     </a>
     </div>
@@ -109,7 +109,7 @@
     <? endif ?>
     </ul>
     
-    <table class="statusbar span-18">
+    <table class="statusbar span-19">
     <thead>
       <tr>
         <th><span class="icon-prize">prize</span></th>
