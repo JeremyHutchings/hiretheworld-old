@@ -159,6 +159,7 @@ class File extends BaseModel
     $this->deleted = 1;
     return $this->save();
   }
+  
   public function validateChild()
   {
     $valid = true;
