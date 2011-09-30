@@ -57,14 +57,6 @@ table.records-list tbody .status {
 }
 
 
-.action.yellow.tiny 
-{
-  white-space: normal;
-  font-weight: normal; 
-  font-size: 60%;
-
-}
-
 table.records-list tbody tr td.action {
   background-color: transparent;
   
@@ -76,6 +68,12 @@ table.records-list thead tr th.entries {
   width: 50px;
 }
 
+.action.yellow.tiny 
+{
+  white-space: normal;
+  font-weight: normal; 
+  font-size: 60%;
+}
 
 
 /*----------------------------------------
@@ -84,11 +82,7 @@ table.records-list thead tr th.entries {
  *
  ----------------------------------------*/
 div.frame.toolbar {
-  padding-left: 0;
-}
-
-.toolbar table {
-  width: 70%;
+  padding-left: 10;
 }
 
 .statusbar {
@@ -114,10 +108,8 @@ div.frame.toolbar {
 
 .statusbar td {
   color: #222;
-  font-size: 3em;
+  font-size: 2.5em;
   font-weight: bold;
-  padding-right: 10px;
-  padding-left: 10px;
   line-height: 1;
 }
 
