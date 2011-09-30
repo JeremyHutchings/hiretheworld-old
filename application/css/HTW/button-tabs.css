@@ -142,7 +142,7 @@
   background: linear-gradient(top, #e5e6e6 0%,#ffffff 100%); /* W3C */
 }
 
-a.action-tab {
+a.action-tab, a.action-tab:visited, a.action-tab:hover {
   background: #00A6E7 url('/elements/buttons/call-to-action-1/images/cta-blue-button-bg.png') repeat-x 50% 0; /* Old browsers */
   background: -moz-linear-gradient(top, #86d8f7 0%, #00adee 2%, #0080c4 86%, #0a78be 100%); /* FF3.6+ */
   background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#86d8f7), color-stop(2%,#00adee), color-stop(86%,#0080c4), color-stop(100%,#0a78be)); /* Chrome, Safari4+ */
