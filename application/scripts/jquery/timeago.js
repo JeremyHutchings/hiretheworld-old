@@ -38,7 +38,7 @@ $(document).ready(function() {
         prefixFromNow: null,
         suffixAgo: "ago",
         suffixFromNow: "from now",
-        seconds: "less than a minute",
+        seconds: "about a minute",
         minute: "about a minute",
         minutes: "%d minutes",
         hour: "about an hour",

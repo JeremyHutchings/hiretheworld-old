@@ -2452,8 +2452,20 @@ class Project extends BaseProject
     return $this->db->select('users.*')->join('users', 'dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
   }
 
-  public function remainingTime()
+  public function remainingTime($format = 'full')
   {
+    if($format == 'short')
+    {
+      $day = ' d ';
+      $hour = ' h ';
+      $minute = 'm';
+    }
+    else
+    {
+      $day = ' days';
+      $hour = ' hours';
+      $minute = 'minutes';
+    }
     if( $date = diff( $this->end_date() ) )
     {
       $ret = '';
