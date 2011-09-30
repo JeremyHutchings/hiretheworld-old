@@ -1,8 +1,9 @@
-<? $this->load->view('projects/header') ?>
+
 
 <div id="wrap-up-page">
   <div id="content">
     <div class="container">
+    <? $this->load->view('projects/header') ?>
       <? if( $this->auth_user->owns($project) ): ?>
         <div class="span-24">
           <? foreach( $winners as $winner ): $winner = $projectWinnerObject->load($winner) ?>
