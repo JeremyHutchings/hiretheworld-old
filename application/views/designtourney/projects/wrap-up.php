@@ -1,8 +1,9 @@
-<? $this->load->view('projects/header') ?>
+
 
 <div id="wrap-up-page">
   <div id="content">
     <div class="container">
+    <? $this->load->view('projects/header') ?>
       <? if( $this->auth_user->owns($project) ): ?>
         <div class="span-24">
           <? foreach( $winners as $winner ): $winner = $projectWinnerObject->load($winner) ?>
@@ -92,9 +93,9 @@
                     <? if( $this->auth_user->owns($project) and count( $project->winningFiles($winner->prize_rank) ) > 0 ): ?>
                       <div class="span-11">
                         <ol>
-                          <? foreach( $project->winningFiles($winner->prize_rank) as $file ): ?>
+                          <? foreach( $project->winningFiles($winner->prize_rank) as $file ): $file = $fileObj->load( $file ) ?>
                             <li>
-                              <a href="<?= get_link($this->config->item('container_bucket'),project::$_WINNING_FILES_BUCKET.'/'.$file->file_name) ?>"><?= $file->file_name ?></a>
+                              <a href="<?= $file->link(); ?>"><?= $file->name; ?></a>
                             </li>
                           <? endforeach ?>
                         </ol>
@@ -137,9 +138,9 @@
                       <? if( count( $project->winningFiles($winner->prize_rank) ) > 0 ): ?>
                         <div class="span-11 last">
                           <ol>
-                            <? foreach( $project->winningFiles( $winner->prize_rank ) as $file ): ?>
+                            <? foreach( $project->winningFiles( $winner->prize_rank ) as $file ): $file = $fileObj->load( $file ) ?>
                               <li>
-                                <a href="<?= get_link($this->config->item('container_bucket'),project::$_WINNING_FILES_BUCKET.'/'.$file->file_name) ?>"><?= $file->file_name ?></a> [ <a href="<?= site_url('designtourney/projects/removeFile/'.$project->id.'/'.$file->id) ?>" title="delete file" class="delete">remove</a> ]
+                                <a href="<?= $file->link() ?>"><?= $file->name ?></a> [ <a href="<?= site_url('designtourney/projects/removeFile/'.$project->id.'/'.$file->id) ?>" title="delete file" class="delete">remove</a> ]
                               </li>
                             <? endforeach ?>
                           </ol>
@@ -216,9 +217,9 @@
                   <? else: ?>
                     <div class="span-22 last">
                       <ol>
-                        <? foreach( $project->winningFiles($winner->prize_rank) as $file ): ?>
+                        <? foreach( $project->winningFiles($winner->prize_rank) as $file ): $file = $fileObj->load( $file ) ?>
                           <li>
-                            <a href="<?= get_link($this->config->item('container_bucket'),project::$_WINNING_FILES_BUCKET.'/'.$file->file_name) ?>"><?= $file->file_name ?></a>
+                            <a href="<?= $file->link() ?>"><?= $file->name ?></a>
                           </li>
                         <? endforeach ?>
                       </ol>

@@ -549,20 +549,20 @@ class Project extends BaseProject
       $answer = $this->input->post('question_' . $question->id);
       if( $answer !== false and trim($answer) != '' )
       {
-        $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
-        $this->db->insert('contest_answers', $values);
-      }
+      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
+      $this->db->insert('contest_answers', $values);
     }
+  }
   }
 
   public function saveStyles($style_ids)
   {
-    $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
+      $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
     if( $style_ids )
     {
       foreach( $style_ids as $style_id )
         $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
-    }
+  }
   }
 
   /**
@@ -732,7 +732,7 @@ class Project extends BaseProject
       $ci = & get_instance();
       $ci->load->model('file');
       if( $this->exists() )
-        $this->_custom_vars[$index] = $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
       else
         $this->_custom_vars[$index] = array();
     }
@@ -1745,7 +1745,7 @@ class Project extends BaseProject
     $index = '_winning_files_'.$prize_rank.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_files.id as id, dt_files.name as file_name, dt_entries.designer_id')->from(array('dt_files', 'dt_projects_winners', 'dt_entries'))->where('`dt_files`.`projects_winners_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id)->get()->result();
+      $this->$index = $this->db->select('files.*, dt_entries.designer_id')->from(array('files', 'dt_projects_winners', 'dt_entries'))->where('`files`.`source_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id.' AND `files`.`deleted` =0')->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -2371,18 +2371,30 @@ class Project extends BaseProject
     return $this->db->select('users.*')->join('users', 'dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
   }
 
-  public function remainingTime()
+  public function remainingTime($format = 'full')
   {
+    if($format == 'short')
+    {
+      $day = ' d ';
+      $hour = ' h ';
+      $minute = 'm';
+    }
+    else
+    {
+      $day = ' days';
+      $hour = ' hours';
+      $minute = 'minutes';
+    }
     if( $date = diff( $this->end_date() ) )
     {
       if ( $date->days > 0 and $date->hours > 0 )
-        return $date->days.' days '.$date->hours.' hours';
+        return $date->days. $day . ' ' . $date->hours . $hour;
       elseif ( $date->days > 0 )
-        return $date->days.' days';
+        return $date->days.$day;
       elseif ( $date->hours > 0 )
-        return $date->hours.' hours';
+        return $date->hours.$hour;
       elseif ( $date->minutes > 0 )
-        return $date->minutes.' minutes';
+        return $date->minutes.$minute;
       else
         return 0;
     }

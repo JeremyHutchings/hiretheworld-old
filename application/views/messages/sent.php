@@ -4,7 +4,7 @@
       <th class="span-1 last">&nbsp;</th>
       <th class="span-4 last">To</th>
       <th class="span-15 last">Subject</th>
-      <th class="span-4 last">Date</th>
+      <th class="span-4 last">Sent Date</th>
     </tr>
 <? foreach($messages as $message): ?>     
     <tr class="<?= ( $message->read == 0  && $message->sender_id != $user->id )? "new" : "read"  ?>">
