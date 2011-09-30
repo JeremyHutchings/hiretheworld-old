@@ -37,6 +37,8 @@ ul.dropdown ul li a {
   text-align: center;
   text-decoration: none;
   color: #EEEEEE !important;
+  position: relative;
+  z-index: 999;
 }
 ul.dropdown ul li a:hover {
   text-decoration: none;
