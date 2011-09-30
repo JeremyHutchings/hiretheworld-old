@@ -8,6 +8,7 @@
       <? $this->load->view('includes/contact-us'); ?>
     </div>
     <div class="span-24">
+      <? //if($step == 3): ?><a href="#" id="post_my_job" class="right large">Post My Job!</a><? //endif ?>
       <ul id="tabs" class="steps">
         <?
           if( !$step = $this->input->get('continue') )
@@ -24,7 +25,6 @@
         <li class="<?= $class[1] ?>"><a href="#job-description" id="tab1"><span>1</span>Job Description</a></li>
         <li class="<?= $class[2] ?>"><a href="#posting-type" id="tab2"><span>2</span>Select Posting Type</a></li>
         <li class="<?= $class[3] ?>"><a href="#account-information" id="tab3"><span>3</span>Account Information</a></li>
-        <? //if($step == 3): ?><a href="#" id="post_my_job" class="right large">Post My Job!</a><? //endif ?>
       </ul>
     </div>
 
