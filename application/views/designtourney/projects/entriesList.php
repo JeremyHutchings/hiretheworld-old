@@ -1,7 +1,13 @@
-<? if ( $project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 )  and ( $this->auth_user->owns($project) or $project->winnersSelected() ) ): ?>
-  <?= form_label('Sort by:', 'ordering') ?>
-  <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
-<? endif ?>
+<div class = "left">
+  <? if ( $project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 )  and ( $this->auth_user->owns($project) or $project->winnersSelected() ) ): ?>
+    <?= form_label('Sort by:', 'ordering') ?>
+    <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
+  <? endif ?>
+</div>
+<div class="pagination right">
+
+<?= $this->pagination->create_links() ?>
+</div>
 <div class="span-24 entries-list">
   <? if ( isset( $designer ) ): ?>
     <input type="hidden" name="designer_id" value="<?= $designer->id ?>" />

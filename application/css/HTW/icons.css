@@ -52,55 +52,55 @@
  ----------------------------------------*/
 .icon-facebook {
 	background: url("/application/images/icon/toolbars-icons-facebook.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;
 }
 .icon-twitter {
 	background: url("/application/images/icon/toolbars-icons-twitter.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;
 }
 .icon-delete {
 	background: url("/application/images/icon/toolbars-icons-close.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;
 }
 .icon-statistics {
 	background: url("/application/images/icon/toolbars-icons-statistics.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;
 }
 .icon-colleagues {
 	background: url("/application/images/icon/toolbars-icons-colleagues.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	min-height: 20px;
 	display: inline-block;
 }
 .icon-prize {
 	background: url("/application/images/icon/toolbars-icons-prize.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	min-height: 20px;
 	display: inline-block;
 }
 .icon-entries {
 	background: url("/application/images/icon/toolbars-icons-entries.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	min-height: 20px;
 	display: inline-block;
 }
 .icon-time {
 	background: url("/application/images/icon/toolbars-icons-time.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	min-height: 20px;
 	display: inline-block;
 }
 .icon-rated {
 	background: url("/application/images/icon/toolbars-icons-rated.png") no-repeat left;
-	padding-left: 24px;
+	padding-left: 28px;
 	min-height: 20px;
 	display: inline-block;
 }

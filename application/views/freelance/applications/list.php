@@ -1,4 +1,4 @@
-<div id="content" class="container contests prepend-top">
+<div id="content" class="container prepend-top">
   <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
@@ -72,11 +72,11 @@
     </table>
 
     <? else: ?>
-      <h2 class="center last">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want.</h3>
-      <h3 class="center last">Two great ways to work:</h4>
+      <h2 class="center last">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want.</h2>
+      <h4 class="align-center last">Two great ways to work:</h4>
       <hr class="space">
 
-      <div class="span-19 last">
+      <div class="span-19 contests last">
         <div class="span-8 frame align-center">
           <h2 class="center"><em>Apply Now</em></h2>
           <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />
