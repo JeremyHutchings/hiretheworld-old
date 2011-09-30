@@ -360,9 +360,9 @@
   float: left;
 }
 
-#post-a-job div#account-information div.country-code, 
+post-a-job div#account-information div.country-code,
 #post-a-job div#account-information p.hint {
-  margin: 0 0 10px 160px;
+  margin: 0 5px 10px 160px;
 }
 
 /**
