@@ -537,7 +537,7 @@
         </div>
         <div class="span-19 frame align-center last">
           <hr class="space" />
-          <h3 class="prepend-top">Two great ways to work: look through $1000s of dollars worth of contracts available online now, then just <em>apply and start earning</em>. Don’t see a job that fits you? Use our job filter to subscribe to your ideal contract and <em>we’ll alert you</em> when your perfect jobs get posted.</h3>
+          <h3 class="prepend-top">We also have two great ways to find work: look through $1000s of dollars worth of contracts available online right now, then just <em>apply and start earning</em>. Don’t see a job that fits you? Use our job filter to subscribe to your ideal contract and <em>we’ll alert you</em> when your perfect jobs get posted.</h3>
           <hr class="space" />
           <a class="action large center" href="<?= site_url('freelance/applications/mine/open') ?>" title="Browse Jobs and Contests">Start Working &amp; Earning Money</a>
           <hr class="space" />
