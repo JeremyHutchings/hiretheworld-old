@@ -196,6 +196,7 @@ class Applications extends CI_Controller {
     if ($this->form_validation->run())
     {
       $this->load->model('candidate', 'candidate', true);
+      $this->load->model('file');
       $invited = $this->job->candidate($this->auth_user->id)->is('invited');
       //TODO: Make the file upload section correspond to P2P logic
       if( $_FILES['attachment']['name'] != '' )
@@ -210,15 +211,19 @@ class Applications extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          if( !$this->application->saveFile($data) )
-            $errors = 'Error uploading file. Please try again.';
-        }
+        }      
       }
       if( !$errors )
       {
         // $this->application->populate( $this->input );
         // $this->application->provider_id = $this->auth_user->id;
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
+        if ( isset($data) ) 
+        {
+          $this->file->type = $this->file->type('fjaf')->id;
+          $this->file->source_id = $this->application->id; 
+          $this->file->save($data, true);            
+        }
         $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
         $this->load->model('notification', 'notification', true);
         if ($invited)
@@ -305,6 +310,7 @@ class Applications extends CI_Controller {
     {
       $this->application = $this->job->candidate( $this->input->post('provider_id') );
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file');
       
       $errors = false;
       if( trim($_FILES['attachment']['name']) !='' )
@@ -321,8 +327,6 @@ class Applications extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          if( !$this->comment->saveFile($data) )
-            $errors = true;
         }
       }
       
@@ -333,7 +337,12 @@ class Applications extends CI_Controller {
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->toApplication($this->application);
-
+        if ( isset($data) ) 
+        {    
+          $this->file->type = $this->file->type('cf')->id;
+          $this->file->source_id = $this->comment->id;
+          $this->file->save($data, true);
+        }
         // Update last activity date of the application object and change application status to 'interviewing' if necessary
         $this->application->interview();
 
