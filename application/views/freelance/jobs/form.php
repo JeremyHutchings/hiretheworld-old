@@ -24,7 +24,7 @@
         <li class="<?= $class[1] ?>"><a href="#job-description" id="tab1"><span>1</span>Job Description</a></li>
         <li class="<?= $class[2] ?>"><a href="#posting-type" id="tab2"><span>2</span>Select Posting Type</a></li>
         <li class="<?= $class[3] ?>"><a href="#account-information" id="tab3"><span>3</span>Account Information</a></li>
-        <? if($step == 3): ?><a href="#" class="right">Post My Job!</a><? endif ?>
+        <? //if($step == 3): ?><a href="#" id="post_my_job" class="right large">Post My Job!</a><? //endif ?>
       </ul>
     </div>
 
@@ -45,9 +45,6 @@
         <? //if( $this->input->get('continue') >= 3 ): ?>
           <? $this->load->view('freelance/jobs/account-information'); ?>
         <? //endif ?>
-      </div>
-
-      <div class="step-4" id="post-job">
       </div>
 
       <?= form_hidden('publish_date') ?>

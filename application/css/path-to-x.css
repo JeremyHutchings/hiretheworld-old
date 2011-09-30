@@ -68,6 +68,13 @@
   left: 0;
   background: transparent url('/application/images/process-tab-point-inactive.png') no-repeat 50% 100%;
 }
+/* not a real tab, but is in the same area */
+#post-a-job a#post_my_job {
+  margin-right: 2em;
+  font-weight: bold;
+  font-size: 1.4em;
+  color: #0978BE;
+}
 /*#post-a-job #tabs.steps a.action,
 #start-a-contest #tabs.steps a.action {
   background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
