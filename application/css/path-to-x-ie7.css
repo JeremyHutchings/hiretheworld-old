@@ -15,6 +15,10 @@
 
 #post-a-job p.fine-print { font-size: 12px; }
 
+#post-a-job div#account-information div.local-number {
+  width: 100px !important;
+}
+
 #post-a-job div#job_types span.dollar {
 }
 

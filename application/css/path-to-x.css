@@ -339,7 +339,7 @@
 }
 
 #post-a-job div#account-information input {
-  width: 258px;
+  width: 266px;
 }
 
 #post-a-job div#account-information .country-code {
@@ -349,7 +349,7 @@
   width: 63px;
 }
 #post-a-job div#account-information .local-number{
-  width: 130px;
+  width: 150px;
 }
 
 #post-a-job div#account-information div.country-code,
@@ -360,7 +360,7 @@
   float: left;
 }
 
-post-a-job div#account-information div.country-code,
+#post-a-job div#account-information div.country-code,
 #post-a-job div#account-information p.hint {
   margin: 0 5px 10px 160px;
 }
