@@ -143,11 +143,21 @@ class File extends BaseModel
     }  
     return false;
   }
+  
+  public function source()
+  {
+    switch( $this->type()->code )
+    {
+      case 'dcwu':
+        return $this->getRelatedModel('projectWinner', 'source_id');
+      break;
+    }
+  }
 
   public function delete()
   {
     $this->deleted = 1;
-    $this->save();
+    return $this->save();
   }
   public function validateChild()
   {

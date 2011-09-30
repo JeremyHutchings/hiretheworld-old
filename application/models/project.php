@@ -670,6 +670,8 @@ class Project extends BaseProject
       if( is_numeric($file_id) )
       {
         $this->$index = $this->db->select('dt_files.*, dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.id=dt_files.projects_winners_id')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_files.id'=>$file_id) )->get('dt_files');
+        
+        echo $this->db->last_query();
         if( $this->$index->num_rows() == 1 )
           $this->$index = $this->$index->row();
         else
@@ -1745,7 +1747,7 @@ class Project extends BaseProject
     $index = '_winning_files_'.$prize_rank.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('files.*, dt_entries.designer_id')->from(array('files', 'dt_projects_winners', 'dt_entries'))->where('`files`.`source_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id)->get()->result();
+      $this->$index = $this->db->select('files.*, dt_entries.designer_id')->from(array('files', 'dt_projects_winners', 'dt_entries'))->where('`files`.`source_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id.' AND `files`.`deleted` =0')->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

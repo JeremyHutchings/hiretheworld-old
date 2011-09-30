@@ -1723,10 +1723,15 @@ class Projects extends CI_Controller {
       if( !$this->project->deleteFile() )
         $data['data'] = false;
     }
-    elseif( is_numeric($file_id) and $this->project->file($file_id) and $this->project->file($file_id)->designer_id == $this->auth_user->id )
+    elseif( is_numeric($file_id) )
     {
-      if( !$this->project->deleteFile('winning_file', $file_id) )
-        $data['data'] = false;
+      $this->load->model('file');
+      $this->file->read($file_id);
+      if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
+      {      
+        if( !$this->file->delete() )
+          $data['data'] = false;
+      }
     }
     else
       $data['data'] = false;
