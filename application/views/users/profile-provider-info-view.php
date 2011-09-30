@@ -153,7 +153,7 @@
              
               form_input(array('name' => 'availability', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')).
               form_label('hrs / week', 'availability_edit_box', array('id' => 'availability_caption'))
-             // <div id="availability_caption"> hrs / week</div>
+              
              ?>
              <a href="#" class="profile-provider-button left" id="save-availability">Save</a>
              <a href="#" class="profile-provider-button left" id="cancel-availability">Cancel</a>
