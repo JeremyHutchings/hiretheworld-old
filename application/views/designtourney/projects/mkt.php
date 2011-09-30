@@ -54,7 +54,7 @@
       <? foreach( $this->project->featuredProjects( 'logo' ) as $featured_logo ): $featured_logo = $projectObject->load($featured_logo) ?>
         <tr>
           <td class="span-2 center">
-            <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->_html->name ).'/entries/'.$featured_logo->id) ?>" class="tooltip-left"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket().'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
+            <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->_html->name ).'/entries/'.$featured_logo->id) ?>" class="tooltip-left"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket('small').'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
             <div class="tooltip"><a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->_html->name ).'/entries/'.$featured_logo->id) ?>" class="tooltip-left"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket().'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="300" height="300" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a></div>
           </td>
           <td class="span-16 last">
