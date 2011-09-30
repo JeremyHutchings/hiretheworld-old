@@ -66,14 +66,10 @@
   <? // CONTEST SUMMARY 
   $date = diff($project->end_date());
   if( $date )
-    $time_remaining = $date->days.' d '.$date->hours.' h '.$date->minutes.' m';
+    $time_remaining = $project->remainingTime('short');
   else
     $time_remaining = 'Ended';
 
-  if( is_null($project->last_rated) )
-    $last_rated = 'Not rated yet';
-  else
-    $last_rated = '<abbr class="timeago" title="'.$project->last_rated.'">'.date('F j, Y, g:i a', strtotime($project->last_rated)).'</abbr>';
   ?>
   
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
@@ -128,7 +124,13 @@
         <td><?= money( $project->combinedPrizeAmounts(),true) ?></td>
         <td><?= $project->numberOfEntries() ?></td>
         <td><?= $time_remaining ?></td>
-        <td class="last-child"><?= $last_rated ?></div>
+        <td class = "last-child">
+        <? if( is_null($project->last_rated) ): ?>
+          Not rated yet
+        <? else: ?>
+           <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
+        <? endif?>
+        </td>
       </tr>
     </tbody>
     </table>
@@ -162,7 +164,7 @@
       <? if( !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
         <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
       <? elseif( $project->ended()): ?>
-        <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+        <a class="action-tab <?= ($page == 'wrapup' or $page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
       <? endif ?>
 
     <? else: ?>
@@ -172,7 +174,7 @@
 
       <? // OTHER USERS ?>
       <? elseif( !$project->ended() ): ?>
-        <a class="action-tab" href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit an Entry</a>
+        <a class="action-tab <?= ($page == 'add') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit an Entry</a>
       <? endif ?>
     <? endif ?>
     <? if( !$this->auth_user->loggedIn()): ?>

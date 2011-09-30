@@ -18,7 +18,7 @@ function get_assets($path)
     {
       /* assets for entries controller */
       case 'entries/add':
-        $assets['style_sheets'] = array('HTW/tooltip.css','designtourney/header.css','designtourney/discussion.css');
+        $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css','designtourney/discussion.css');
 				$assets['scripts'] = array('jquery/prompt.js','jquery/tooltip.js','jquery/validate.js','jquery/form.js','designtourney/entries/form.js','jquery/modal.js','designtourney/projects/view.js');
 				$assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
@@ -68,7 +68,7 @@ function get_assets($path)
         $assets['scripts'] = array('jquery/validate.js', 'designtourney/projects/payment.js', 'jquery/draggable.js');
       break;
       case 'projects/addOns':
-				$assets['style_sheets'] = array('HTW/tooltip.css', 'designtourney/header.css', 'designtourney/discussion.css');
+				$assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/discussion.css');
 				$assets['scripts'] = array('jquery/validate.js', 'jquery/tooltip.js', 'designtourney/projects/view.js', 'designtourney/projects/add-ons.js', 'jquery/timeago.js');
       break;
 			case 'projects/wrapUp':
