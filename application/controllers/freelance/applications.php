@@ -92,8 +92,6 @@ class Applications extends CI_Controller {
     {
       $this->load->model('dt_user', 'dt_user', true);
       $this->load->model('comment', 'comment', true);
-      $this->load->model('file');
-      
       $this->dt_user->read($provider_id);
       $data['application'] = $this->application;
       $data['candidate'] = $this->application->provider();
@@ -333,7 +331,7 @@ class Applications extends CI_Controller {
       }
       
       if( !$errors )
-      {     
+      {
         $this->load->model('notification', 'notification', true);
         $this->comment->populate( $this->input );
         $this->comment->user_id = $this->auth_user->id;

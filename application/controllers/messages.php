@@ -105,7 +105,7 @@ class Messages extends CI_Controller {
         $data = $this->upload->data();
     }
     if( !$errors )
-    {   
+    {
       $this->load->model('notification', 'notification', true);
       foreach( $receiver_ids as $receiver_id)
       {
@@ -115,7 +115,7 @@ class Messages extends CI_Controller {
         $this->message->receiver_id = $receiver_id;
         $this->message->sender_id = $this->auth_user->id;
         $this->message->date_sent = date('Y-m-j H:i:s');
-        $this->message->read = 0;       
+        $this->message->read = 0;
         if( $this->input->post('interview') or $this->input->post('invite') )
         {
           $this->load->model('job', 'job', true);
@@ -131,7 +131,7 @@ class Messages extends CI_Controller {
           $this->file->source_id = $this->message->id;
           // @TODO: What do we do if the file doesn't save properly?? Ideally
           // we'd like to go back to the form page with the fields all populated
-          // and notifiy the user that the file didn't upload properly
+          // and notify the user that the file didn't upload properly
           $this->file->save($data, true);
         }
         $this->notification->privateMessage($this->message);

@@ -445,7 +445,7 @@ class Candidate extends BaseModel
     $assignment = $this->assignment();
     return round($this->bid * (1 + $assignment->feeRate() * $assignment->taxRate()), 2);
   }
-  
+
   /**
    * Returns the file corresponding to the job. @todo unverified
    *

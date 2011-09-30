@@ -215,7 +215,7 @@ class Message extends BaseModel
       // next two lines commented out in order not to delete the tmp file of the image upoload,
       // as the file model is used in the messages controller to perform an upload to s3 as well using the tmp image
       
-      $this->file = $file_data['file_name'];
+      //$this->file = $file_data['file_name'];
       // unlink($file_data['full_path']);
       return true;
     }

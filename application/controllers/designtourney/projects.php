@@ -1436,9 +1436,6 @@ class Projects extends CI_Controller {
     $this->load->model('entry', 'entry', true);
     $this->load->model('file');
     $this->entry->read($this->input->post('entry_id'));
-    
-    $this->load->model('projectwinner', 'projectwinner', true);
-
     if (!$this->entry->project()->exists() or ($this->entry->project()->isDeleted() and !$this->auth_user->isAdministrator()))
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
@@ -1451,13 +1448,10 @@ class Projects extends CI_Controller {
     if ( $this->upload->do_upload('file') )
     {
       $data = $this->upload->data();
-      $winners = $this->projectwinner->get(array('entry_id' => $this->input->post('entry_id')), NULL, 'array');
       
       $this->file->type = $this->file->type('dcwu')->id;
-      $this->file->source_id = $winners[0]['id'];
+      $this->file->source_id = $this->entry->winner()->id;
       $this->file->save($data, true);
-
-      //$this->entry->project()->uploadWinningFile($data, $this->entry);
 
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->entry);
@@ -1729,8 +1723,7 @@ class Projects extends CI_Controller {
       $this->file->read($file_id);
       if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
       {      
-        if( !$this->file->delete() )
-          $data['data'] = false;
+        $data['data'] = $this->file->delete();
       }
     }
     else

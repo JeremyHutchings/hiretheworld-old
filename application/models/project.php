@@ -670,8 +670,6 @@ class Project extends BaseProject
       if( is_numeric($file_id) )
       {
         $this->$index = $this->db->select('dt_files.*, dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.id=dt_files.projects_winners_id')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_files.id'=>$file_id) )->get('dt_files');
-        
-        echo $this->db->last_query();
         if( $this->$index->num_rows() == 1 )
           $this->$index = $this->$index->row();
         else
@@ -2198,7 +2196,7 @@ class Project extends BaseProject
         INNER JOIN dt_project_types pt ON pt.category_id = c.id
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
           WHERE p.id = ' . $this->id ;
-          
+
     return $this->db->query($query)->row()->type;
   }
 
