@@ -9,7 +9,7 @@
       <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>"><span class="profileName" itemprop="name"><?= $this->auth_user->_html->displayName() ?></span></a><br />
       <a href="<?= site_url('users/contactInformation') ?>">Edit Your Profile</a>
     </div>
-    
+
     <? if ( $this->auth_user->hasRole('provider') and $this->auth_user->profileCompleteness() < 1 ): ?>
       <div class="mini-completeness">
         <div class="completeness-bar tiny">
@@ -24,7 +24,7 @@
 
   <? $auth_dt_user = $this->auth_user->childModel('dt_user'); ?>
   <? $auth_fr_user = $this->auth_user->childModel('fr_user'); ?>
-  
+
   <? // EMPLOYER SECTION ?>
   <? if( $this->auth_user->hasRole('client') ): ?>
     <? $myContests = $auth_dt_user->numberOfContests('client', array('Open', 'Wrap Up', 'Draft')); ?>
@@ -118,5 +118,5 @@
       <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>
     </div>
   </div>
-  
+
 </div>

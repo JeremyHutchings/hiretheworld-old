@@ -42,16 +42,18 @@
 
 .contests div.frame {
   /*padding: 1.2em 1.2em 0 1.2em;*/
-  border: 1px solid #e5e6e6;
-  background-color: #f5f7f6;
   /*width: 430px;*/
   margin-left: 40px;
-  margin-right: 5px;  
-  
+  margin-right: 5px;
+
   -webkit-border-radius: 5px;
   -moz-border-radius: 5px;
   border-radius: 5px;
   overflow: hidden;
+}
+.contests .grey {
+  border: 1px solid #e5e6e6;
+  background-color: #f5f7f6;
 }
 
 .contests div.frame.last {
@@ -76,6 +78,24 @@
   padding-bottom: 1em;
 }
 
+.contests div.frame h3.space-image{
+  font-size: 140%;
+  font-weight: bold;
+  padding: 0.5em, 0em;
+}
+
+.contests div.frame div.spacing-image{
+  padding-top: 0.5em;
+  padding-right: 5px
+
+}
+
+.contests div.frame div.spacing{
+
+  padding-bottom: 25px;
+  font-size: 120%;
+  text-align: left;
+}
 
 .contests p.small {
   font-size: 11px;
@@ -112,10 +132,10 @@
   background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 100% 0;
   border-top: 1px solid #e5e6e6;
   border-top: 1px solid #eff0f0;
-  
+
   padding-left: 1em;
   padding-bottom: 2em;
-  
+
   -webkit-border-radius: 5px;
   -moz-border-radius: 5px;
   border-radius: 5px;
