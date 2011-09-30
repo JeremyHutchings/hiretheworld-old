@@ -793,7 +793,6 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-<<<<<<< HEAD
       $assets['style_sheets'] = 
         array(
           'HTW/header.css',
@@ -864,29 +863,11 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     /*
-=======
-      $assets['style_sheets'] = array('HTW/header.css','HTW/tooltip.css','freelance/view.css');
-      $assets['scripts'] = array('jquery/tooltip.js','freelance/applications/create.js');
-      break;
-    case 'freelance/applications/hire':
-      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css');
-      $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js','freelance/applications/hire.js');
-      break;
-    case 'freelance/applications/view':
-      $assets['style_sheets'] = array('HTW/header.css','users/profile.css','freelance/view.css');
-      $assets['scripts'] = array('jquery/form.js','freelance/applications/view.js','freelance/jobs/interview.js');
-      break;
-
-      /* assets for jobs controller */
->>>>>>> master
     case 'freelance/jobs/create':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/autocomplete.css','HTW/tooltip.css','freelance/form.css');
       $assets['scripts'] = array('jquery/datepicker.js','jquery/modal.js','jquery/autocomplete.js','jquery/tooltip.js','freelance/jobs/create.js');
       break;
-<<<<<<< HEAD
      */
-=======
->>>>>>> master
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/candidates.css');
       $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
