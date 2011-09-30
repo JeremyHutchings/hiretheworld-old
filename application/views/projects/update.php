@@ -29,7 +29,7 @@
       {
         $url = site_url('browse/' . $breadcrumb->auto);
 
-        $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo ' : '';
+        $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
         $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
       }
 
@@ -109,7 +109,7 @@
         <div class="span-13 prepend-top">
           <div class="span-3 v-divider">
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />
+              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />
               Prize
             </div>
             <div class="giant"><?= money($proj->project_total, true) ?></div>
@@ -133,14 +133,14 @@
               }
             ?>
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" />
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />
               <?= $remainingLabel ?>
             </div>
             <div class="giant"><?= $remainingTime ?></div>
           </div>
           <div class="span-3">
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />
+              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
             </div>
             <div class="giant"><?= $proj->project_entries ?></div>
@@ -151,7 +151,7 @@
           <div class="prepend-top span-13 last hidden public-description">
             <?= nl2br($proj->obj->_html->public_description) ?>
           </div>
-          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" />
+          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" alt="" />
         </div>
       <? else: ?>
         <div class="span-13">
@@ -164,7 +164,7 @@
         <div class="span-13 prepend-top">
           <div class="span-3 v-divider">
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" />Budget
+              <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />Budget
             </div>
             <div class="giant">
               <?= money($proj->obj->budget, true) ?>
@@ -178,13 +178,13 @@
               <?
                 $date_label = ($proj->obj->close_date) ? 'Close Date' : 'Publish Date';
               ?>
-              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" /><?= $date_label ?>
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" /><?= $date_label ?>
             </div>
             <div class="giant"><?= date('M j, Y', strtotime($proj->project_date)) ?></div>
           </div>
           <div class="span-3">
             <div class="small">
-              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" />Applicants
+              <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />Applicants
             </div>
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
@@ -194,7 +194,7 @@
           <div class="prepend-top span-13 last hidden public-description">
             <?= nl2br($proj->obj->_html->description) ?>
           </div>
-          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" />
+          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" alt="" />
         </div>
       <? endif ?>
     </div>
@@ -226,7 +226,7 @@
             $next_email_src = site_url('application/images/icon/list-item-email-off.png');
             $current_email_class = 'email-on';
             $next_email_class = 'email-off';
-            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
           }
           else
           {
@@ -237,23 +237,23 @@
             $next_email_src = site_url('application/images/icon/list-item-email.png');
             $current_email_class = 'email-off';
             $next_email_class = 'email-on';
-            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="not subscribed" title="You\'re not receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
           }
 
           // This is the content of the qTip
           echo '
             <div class="hidden qtip-content-' . $user_filter->id . '">
               <div class="user-filter-tooltip">
-                <a class="subscribe-link" href="' . $current_action . '" next_url="' . $next_action . '" next_text="' . $next_email_text . '" filter_id = "' . $user_filter->id . '">
-                  <span class="user-filter-email-icon-placeholder email-text ' . $current_email_class . '" current_email_class="' . $current_email_class . '" next_email_class="' . $next_email_class . '">' . $current_email_text . '</span>
+                <a class="subscribe-link" href="' . $current_action . '" next_url="' . $next_action . '" next_text="' . $next_email_text . '" filter_id = "' . $user_filter->id . '" title="Subscribe to this filter">
+                  <span class="user-filter-email-icon-placeholder email-text ' . $current_email_class . '" current_email_class="' . $current_email_class . '" next_email_class="' . $next_email_class . '" title="Subscribe to this filter">' . $current_email_text . '</span>
                 </a>
                 <span class="user-filter-icon-divider">|</span>
                 <a class="delete-filter" href="' . $user_filter->id . '">
-                  <span class="user-filter-delete-icon-placeholder" />
+                  <span class="user-filter-delete-icon-placeholder" title="Delete this filter"></span>
                 </a>
                 <span class="user-filter-icon-divider">|</span>
                 <a class="rename-filter" href="' . $user_filter->id . '">
-                  <span class="user-filter-pencil-icon-placeholder" />
+                  <span class="user-filter-pencil-icon-placeholder" title="Edit this filter"></span>
                 </a>
               </div>
             </div>';
