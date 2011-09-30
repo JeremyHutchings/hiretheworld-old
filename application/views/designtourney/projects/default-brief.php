@@ -18,7 +18,7 @@
     <p><?= $desc ?></p>
     <hr/>
     <h3>Project Name</h3>
-    <p><?= $project->_html->name ?></p>
+    <p><?= $project->_html->organization_name ?></p>
     <? $leftquestions = $project->briefQuestions(0); ?>
     <? foreach( $leftquestions as $question ): ?>
       <? if( $project->getAnswer($question->id ) != null): ?>
