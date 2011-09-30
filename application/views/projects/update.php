@@ -226,7 +226,7 @@
             $next_email_src = site_url('application/images/icon/list-item-email-off.png');
             $current_email_class = 'email-on';
             $next_email_class = 'email-off';
-            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
           }
           else
           {
@@ -237,23 +237,23 @@
             $next_email_src = site_url('application/images/icon/list-item-email.png');
             $current_email_class = 'email-off';
             $next_email_class = 'email-on';
-            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="subscribed" title="You are receiving email notifications for this filter" class="sub-icon" next_src="'.$next_email_src.'" />';
+            $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="not subscribed" title="You\'re not receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
           }
 
           // This is the content of the qTip
           echo '
             <div class="hidden qtip-content-' . $user_filter->id . '">
               <div class="user-filter-tooltip">
-                <a class="subscribe-link" href="' . $current_action . '" next_url="' . $next_action . '" next_text="' . $next_email_text . '" filter_id = "' . $user_filter->id . '">
-                  <span class="user-filter-email-icon-placeholder email-text ' . $current_email_class . '" current_email_class="' . $current_email_class . '" next_email_class="' . $next_email_class . '">' . $current_email_text . '</span>
+                <a class="subscribe-link" href="' . $current_action . '" next_url="' . $next_action . '" next_text="' . $next_email_text . '" filter_id = "' . $user_filter->id . '" title="Subscribe to this filter">
+                  <span class="user-filter-email-icon-placeholder email-text ' . $current_email_class . '" current_email_class="' . $current_email_class . '" next_email_class="' . $next_email_class . '" title="Subscribe to this filter">' . $current_email_text . '</span>
                 </a>
                 <span class="user-filter-icon-divider">|</span>
                 <a class="delete-filter" href="' . $user_filter->id . '">
-                  <span class="user-filter-delete-icon-placeholder"></span>
+                  <span class="user-filter-delete-icon-placeholder" title="Delete this filter"></span>
                 </a>
                 <span class="user-filter-icon-divider">|</span>
                 <a class="rename-filter" href="' . $user_filter->id . '">
-                  <span class="user-filter-pencil-icon-placeholder"></span>
+                  <span class="user-filter-pencil-icon-placeholder" title="Edit this filter"></span>
                 </a>
               </div>
             </div>';
