@@ -2454,18 +2454,6 @@ class Project extends BaseProject
 
   public function remainingTime($format = 'full')
   {
-    if($format == 'short')
-    {
-      $day = ' d ';
-      $hour = ' h ';
-      $minute = 'm';
-    }
-    else
-    {
-      $day = ' days';
-      $hour = ' hours';
-      $minute = 'minutes';
-    }
     if( $date = diff( $this->end_date() ) )
     {
       $ret = '';
@@ -2473,19 +2461,25 @@ class Project extends BaseProject
       // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours
       // Otherwise we just return one number
       if( $date->days > 0 )
-        if( $date->days == 1 )
+        if( $format == 'short' )
+          $ret = $date->days.' d';
+        elseif( $date->days == 1 )
           $ret = $date->days.' day';
         else
           $ret = $date->days.' days';
       
       if( $date->hours > 0 )
-        if( $date->hours == 1 )
+        if( $format == 'short' )
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' h';
+        elseif( $date->hours == 1 )
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hour';
         else
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hours';
           
       elseif( $date->minutes > 0 )
-        if( $date->minutes == 1 )
+        if( $format == 'short' )
+          return $date->minutes.' m';
+        elseif( $date->minutes == 1 )
           return $date->minutes.' minute';
         else
           return $date->minutes.' minutes';
