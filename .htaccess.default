@@ -158,12 +158,9 @@ RewriteRule idea-contests/projects/list/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Id
 RewriteRule idea-contests/projects/open/[^/]+/([^/]+)/(\d+?)/(\d+) /browse/$1-Idea-Contests:(c$2)/ [R=301,L]
 # 13. Project pages need to be corrected
 RewriteRule ^index.php/project/([^/]*)/entries/(\d+) /designtourney/project/$1/entries/$2/ [R=301,L]
-# 14. */users/forgot and */users/logout don't exist, but don't stop admin/users
-RewriteCond %{REQUEST_URI} !=/index.php/admin/users/
-RewriteRule ^index.php/[^/]+/users/? / [R=301,L]
-# 15. Fix for Winnepeg Jets tweet
+# 14. Fix for Winnepeg Jets tweet
 RewriteRule ^index.php/designtou/?$ /designtourney/project/Winnipeg-Jets-Logo/entries/539/ [R=301,L]
-# 16. Viraltourney doesn't exist yet
+# 15. Viraltourney doesn't exist yet
 RewriteRule ^index.php/viraltourney/? / [R=301,L]
 
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
