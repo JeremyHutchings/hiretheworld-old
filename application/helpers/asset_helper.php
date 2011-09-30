@@ -18,23 +18,6 @@ function get_assets($path)
     {
       /* assets for entries controller */
     case 'entries/add':
-<<<<<<< HEAD
-      $assets['style_sheets'] = array('HTW/tooltip.css','designtourney/header.css','designtourney/discussion.css');
-      $assets['scripts'] = array('jquery/prompt.js','jquery/tooltip.js','jquery/validate.js','jquery/form.js','designtourney/entries/form.js','jquery/modal.js','designtourney/projects/view.js');
-      $assets['category'] = 'projects';
-      $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
-      break;
-    case 'entries/view':
-      $assets['style_sheets'] = array('HTW/tooltip.css','designtourney/header.css','designtourney/discussion.css','designtourney/mkt.css');
-      $assets['scripts'] = array('jquery/reverseorder.js','jquery/validate.js','jquery/form.js','jquery/modal.js','jquery/tooltip.js','jquery/imagecenter.js','designtourney/projects/view.js','designtourney/entries/view.js','jquery/timeago.js');
-      $assets['category'] = 'projects';
-      $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
-      break;
-    case 'entries/codeofconduct':
-      $assets['style_sheets'] = array('designtourney/codeofconduct.css');
-      $assets['scripts'] = array('jquery/validate.js', 'designtourney/entries/code-of-conduct.js');
-      break;
-=======
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css','designtourney/discussion.css');
       $assets['scripts'] = array('jquery/prompt.js','jquery/tooltip.js','jquery/validate.js','jquery/form.js','designtourney/entries/form.js','jquery/modal.js','designtourney/projects/view.js');
       $assets['category'] = 'projects';
@@ -50,7 +33,6 @@ function get_assets($path)
       $assets['style_sheets'] = array('designtourney/codeofconduct.css');
       $assets['scripts'] = array('jquery/validate.js', 'designtourney/entries/code-of-conduct.js');
       break;
->>>>>>> master
 
       /* assets for projects controller */
     case 'projects/featured':
