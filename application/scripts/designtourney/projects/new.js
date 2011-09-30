@@ -365,7 +365,7 @@ $(function()
     ev.preventDefault();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      var payment_form, registration_form, collection, i, new_element, email_address, type, company;
+      var payment_form, registration_form, collection, i, new_element, email_address, type, company, payment_method_id;
       var project_id = $('input[name="project_id"]').val();
       var pay_url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
       var reg_url = $('#base_url').val()+'ajax/autoRegister/';
@@ -403,7 +403,8 @@ $(function()
         registration_form.append(company);
       }
       else {
-        new_element = $('input[name="payment_method_id"]:checked').clone(true);
+        payment_method_id = $('input[name="payment_method_id"]:checked').val();
+        new_element = $('<input type="hidden" name="payment_method_id" value="'+payment_method_id+'" />');
         payment_form.append( new_element ); 
       }
       if( type == 'credit-card' ) {
