@@ -1,0 +1,169 @@
+#content .contests .button-container .numbered-frame {
+  float: left;
+}
+
+#why-use-this ul {
+  margin: 0;
+}
+
+#why-use-this li {
+  list-style-type: none;
+  font-size: 16px;
+  height: 5.9em;
+}
+
+.contests em {
+  color: #0978be;
+  font-style: normal;
+}
+
+.contests h1 {
+  font-size: 34px;
+  color: #3e3e3e;
+  text-align: center;
+}
+
+.contests h2 {
+  font-size: 30px;
+}
+
+.contests h3 {
+  font-size: 22px;
+  color: #0c0c0c;
+}
+
+.contests h5 {
+  font-weight: normal;
+}
+
+.contests div.span-24.prepend-top {
+  margin-top: 3.5em;
+}
+
+.contests div.frame {
+  /*padding: 1.2em 1.2em 0 1.2em;*/
+  border: 1px solid #e5e6e6;
+  background-color: #f5f7f6;
+  /*width: 430px;*/
+  margin-left: 40px;
+  margin-right: 5px;  
+  
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.contests div.frame.last {
+  margin-left: 5px;
+}
+
+.contests div.frame h2 {
+  padding-top: .3em;
+  padding-bottom: .3em;
+}
+
+.contests div.frame h3 {
+  display: block;
+  margin: 0.5em auto 0.5em auto;
+  padding: 0 0.3em;
+  line-height: 1.1;
+  font-size: 140%;
+  color: #3A3130;
+}
+
+.contests div.frame h5 {
+  padding-bottom: 1em;
+}
+
+
+.contests p.small {
+  font-size: 11px;
+  font-weight: bold;
+  color: #757575;
+}
+
+.contests li a {
+  font-size: 15px;
+}
+
+.contests .span-2 {
+  width: 55px;
+  margin-left: 0px;
+  margin-right: 10px;
+  padding: 0;
+}
+
+.contests .span-11 {
+  width: 445px;
+  margin-left: 40px;
+  margin-right: 0;
+}
+
+.contests .span-11.last {
+  margin-left: 0;
+}
+
+.contests ul {
+  padding: 0;
+}
+
+.contests div.numbered-frame {
+  background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 100% 0;
+  border-top: 1px solid #e5e6e6;
+  border-top: 1px solid #eff0f0;
+  
+  padding-left: 1em;
+  padding-bottom: 2em;
+  
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+
+.contests div.numbered-frame h3 {
+  font-size: 22px;
+  margin: 0;
+  margin-top: 1em;
+}
+
+.contests div.numbered-frame ol {
+  list-style-type: none;
+  width: 100%;
+  margin: 0 auto;
+  padding-left: 0;
+}
+
+.contests div.numbered-frame ol li {
+  font-size: 140%;
+  font-weight: bold;
+  margin: 0 0.8em 0 0;
+  display: list-item;
+  width: 400px;
+  padding: 0;
+  /*padding-top: 20px;*/
+  vertical-align: top;
+  line-height: 1.2;
+  list-style-type: none;
+  height: 2.2em;
+}
+
+.contests div.numbered-frame ol li div.span-1 {
+  background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
+  border: 1px solid #0978BE;
+  color: white;
+  padding: 1px;
+  margin-right: 10px;
+  font-size: 120%;
+  width: 1em;
+  float: left;
+  text-align: center;
+}
+
+.contests div.numbered-frame ol li div.span-9 {
+  font-size: 16px;
+  float: none;
+  font-weight: normal;
+  margin-top: 1.5em;
+  width: 400px;
+}

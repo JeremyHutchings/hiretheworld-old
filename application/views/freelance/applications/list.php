@@ -1,4 +1,4 @@
-<div id="content" class="container prepend-top">
+<div id="content" class="container contests prepend-top">
   <? // SIDEBAR ?>
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
@@ -72,16 +72,25 @@
     </table>
 
     <? else: ?>
-    
-      <h3 class="prepend-1 span-17 last append-bottom">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want. Here's how:</h3>
-      <div class="prepend-2 span-6">
-        <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />
+      <h2 class="center last">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want.</h3>
+      <h3 class="center last">Two great ways to work:</h4>
+      <hr class="space">
+
+      <div class="span-19 last">
+        <div class="span-8 frame align-center">
+          <h2 class="center"><em>Apply Now</em></h2>
+          <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />
+          <h3 class="prepend-top">Look through the $1000s of dollars worth of contracts that are available online right now, <strong>apply - and start earning</strong>.</h3>
+        </div>
+        <div class="span-8 frame align-center">
+          <h2 class="center"><em>Subscribe &amp; Earn</em></h2>
+          <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
+          <h3 class="prepend-top">Don’t see a job that fits you? Use our job filter to subscribe to your ideal contract and <strong>we’ll alert you</strong> when jobs are available.</h3>
+        </div>
       </div>
-      <div class="prepend-2 span-7">
-        <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
-      </div>
-      <div class="span-12 prepend-top">
-        <a class="action-tab" href="<?= site_url('/browse/OPEN') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
+
+      <div class="span-19 align-center prepend-top last">
+        <a class="action medium center" href="<?= site_url('/browse/OPEN') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
       </div>
     <? endif ?>
   </div>
