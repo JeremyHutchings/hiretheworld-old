@@ -96,14 +96,13 @@ class Messages extends CI_Controller {
       $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload', $config);
+      $this->load->model('file');
       if( !$this->upload->do_upload('attachment') )
-        $errors = $this->upload->display_errors();
-      else
       {
-        $data = $this->upload->data();
-        if( !$this->message->saveFile($data) )
-          $errors = true;
+        $errors = $this->upload->display_errors();
       }
+      else
+        $data = $this->upload->data();
     }
     if( !$errors )
     {
@@ -126,8 +125,18 @@ class Messages extends CI_Controller {
         if(! isset($this->message->thread_id) )
           $this->message->thread_id = $this->message->thread_id();
         $this->message->save();
+        if ( isset($data) )
+        {
+          $this->file->type = $this->file->type('mf')->id;
+          $this->file->source_id = $this->message->id;
+          // @TODO: What do we do if the file doesn't save properly?? Ideally
+          // we'd like to go back to the form page with the fields all populated
+          // and notify the user that the file didn't upload properly
+          $this->file->save($data, true);
+        }
         $this->notification->privateMessage($this->message);
       }
+
       $data['response'] = true;
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data);

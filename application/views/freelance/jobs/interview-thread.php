@@ -37,9 +37,9 @@
           <?= nl2br($comment->_html->body) ?>
         </div>
       </div> 
-      <? if( isset($comment->file) ): ?>
+      <? if( $comment->file()->exists() ): ?>
       <div class="span-24 last">
-        <a href="<?= get_link($this->config->item('container_bucket'),comment::$_FILE_BUCKET.'/'.$comment->file) ?>" title="file"><?= $comment->file ?></a>
+        <a href="<?= $comment->file()->link() ?>" title="file"><?= $comment->file()->name ?></a>
       </div>
       <? endif ?>
       <div class="span-24 last">
