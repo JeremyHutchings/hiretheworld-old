@@ -320,6 +320,10 @@
  * Freelance Account Information (path-to-hired only)
  *
  */
+#post-a-job div#account-information p {
+  margin: 0.5em 0;
+}
+
 #post-a-job div#account-information label {
   float: left;
   width: 150px;

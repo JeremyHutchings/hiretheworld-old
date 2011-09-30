@@ -1,8 +1,8 @@
 <div class="span-24 box container">
   <div class="boxContent">
 
-    <div class="span-22">
-      <div class="span-22 append-bottom">
+    <div class="span-23">
+      <div class="span-23">
         <h2>Last Step!</h2>
       </div>
 
@@ -10,7 +10,7 @@
       <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
       <p>Check out our <a href="#">Privacy Policy</a>.</p>
 
-      <div class="span-12 append-bottom">
+      <div class="span-12 prepend-top append-bottom">
         <?= form_label('First Name', 'first_name') // TODO jquery to add asterisk if field is required ?>
         <?= form_input('first_name', '', 'class="required"') ?>
       </div>
@@ -42,9 +42,9 @@
 
       <div class="span-15 append-bottom">
         <?= form_label('Phone Number', 'country_code') ?></th>
-        <?= form_input('country_code', '', 'class="country-code required digits"') ?>
-        <?= form_input('area_code', '', 'class="area-code required digits"') ?>
-        <?= form_input('number', '', 'class="local-number required digits"') ?>
+        <?= form_input('country_code', '', 'class="country-code digits"') ?>
+        <?= form_input('area_code', '', 'class="area-code digits"') ?>
+        <?= form_input('number', '', 'class="local-number digits"') ?>
         <?= form_hidden('phone_number', '') ?>
         <div class="country-code hint">(Country Code)</div>
         <div class="area-code hint">(Area Code)</div>

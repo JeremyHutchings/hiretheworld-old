@@ -1,11 +1,27 @@
+#post-a-job #tabs.steps li,
 #start-a-contest #tabs.steps li {
   display: inline;
 }
+#post-a-job #tabs.steps li span,
 #start-a-contest #tabs.steps li span {
   display: inline;
 }
+#post-a-job #tabs.steps ul,
 #start-a-contest #tabs.steps ul {
   padding-bottom: 1.2em;
 }
 
-#start-a-contest p { font-size: 100%; }
+#post-a-job p, #start-a-contest p { font-size: 100%; }
+
+#post-a-job p.fine-print { font-size: 12px; }
+
+#post-a-job div#job_types span.dollar {
+}
+
+#post-a-job div#job_types input.price {
+  display: inline;
+}
+
+#post-a-job div#job_types span {
+  float: none !important;
+}

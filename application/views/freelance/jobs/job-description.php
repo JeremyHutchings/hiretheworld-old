@@ -81,7 +81,7 @@
 
     <hr />
 
-    <div id="job_types" class="span-22 prepend-top append-bottom">
+    <div id="job_types" class="span-23 prepend-top append-bottom">
 
       <div class="span-22 append-bottom">
         <h2>Choose your job type:</h2>
@@ -102,9 +102,11 @@
           <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
           <?= form_dropdown('workload', $workload_types, $job->workload) ?>
 
-          <?= form_label('What is the rate per hour?', 'budget_input', array('class'=>'lite')) ?>
-          <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
-          <? // TODO rating bar ?>
+          <div class="align-left">
+            <?= form_label('What is the rate per hour?', 'budget_input', array('class'=>'lite')) ?>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
+            <? // TODO rating bar ?>
+          </div>
         </li>
 
         <li class="span-7">
@@ -122,7 +124,7 @@
           <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
 
           <?= form_label('What is your per-unit price?', 'budget_input', array('class'=>'lite')) ?>
-          <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
+          <span class="dollar">$</span>&nbsp;<?= form_input('budget', set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
         </li>
       </ul>
     </div>
@@ -130,7 +132,7 @@
 
     <hr />
 
-    <div id="advanced_options">
+    <div id="advanced_options" class="span-23">
 
       <a href="#"><h2 id="advanced_options_toggle">Advanced Options</h2></a> <? // TODO show/hide triangle ?>
 
