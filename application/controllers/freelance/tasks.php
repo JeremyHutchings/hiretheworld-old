@@ -39,7 +39,7 @@ class Tasks extends CI_Controller {
           $processed_users[] = $user->id;
           if( $this->paymentMethod->readPrimary( $user->id ) )
           {
-            $amount = abs( $user->balance(NULL, 1) );
+            $amount = abs( $user->balance(null, 1) );
             if( $this->paymentMethod->chargeProfile( number_format($amount, 2) ) )
             {
               $this->payment->clear();

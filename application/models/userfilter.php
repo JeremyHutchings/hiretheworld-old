@@ -197,7 +197,8 @@ class UserFilter extends BaseModel
             return true;
           }
 
-        }; break;
+        }; 
+        break;
         case 'c' :
         {
           $tempSubcategory = $ci->load->model_temp('ProjectType', true);
@@ -214,7 +215,8 @@ class UserFilter extends BaseModel
 
           }
 
-        }; break;
+        }; 
+        break;
         case 'F' :
         {
           if ($tempCategory->read(array('id' => $number, 'fr_ready' => 1)))
@@ -226,7 +228,8 @@ class UserFilter extends BaseModel
             return true;
           }
 
-        }; break;
+        }; 
+        break;
         case 'f' :
         {
           $tempSubcategory = $ci->load->model_temp('SubCategory', true);
@@ -243,7 +246,8 @@ class UserFilter extends BaseModel
 
           }
 
-        }; break;
+        }; 
+        break;
       }
 
     }
@@ -298,7 +302,8 @@ class UserFilter extends BaseModel
 
         $type = Category::$_TYPES['dt_project'];
         $this->subcategory_list_contest = json_encode(array($type => $type));
-      }; break;
+      }; 
+      break;
       case "IDEA" :
       {
         $this->name = $name;
@@ -306,7 +311,8 @@ class UserFilter extends BaseModel
 
         $type = Category::$_TYPES['idea_contest'];
         $this->subcategory_list_contest = json_encode(array($type => $type));
-      }; break;
+      }; 
+      break;
       case "VIDEO" :
       {
         $this->name = $name;
@@ -314,7 +320,8 @@ class UserFilter extends BaseModel
 
         $type = Category::$_TYPES['video_contest'];
         $this->subcategory_list_contest = json_encode(array($type => $type));
-      }; break;
+      }; 
+      break;
       case "CONTESTS" :
       {
         $this->name = $name;
@@ -322,7 +329,8 @@ class UserFilter extends BaseModel
 
         $type = 0;
         $this->subcategory_list_contest = json_encode(array($type => $type));
-      }; break;
+      }; 
+      break;
       case "FREELANCE" :
       {
         $this->name = $name;
@@ -330,13 +338,15 @@ class UserFilter extends BaseModel
 
         $type = 0;
         $this->subcategory_list_freelance = json_encode(array($type => $type));
-      }; break;
+      }; 
+      break;
       case "OPEN" :
       case "CLOSE" :
       {
         $this->name = $name;
         $this->global_status_mask = self::getStatusGroup($name);
-      }; break;
+      }; 
+      break;
       default :
       {
         // try creating an automatic filter
@@ -1101,12 +1111,14 @@ class UserFilter extends BaseModel
             $type_data = (object)array(
               'text' => 'Design Contests',
               'auto' => 'Design-Contests:(DESIGN)'
-            ); break;
+            ); 
+            break;
           case $sites->idea_contests :
             $type_data = (object)array(
               'text' => 'Idea Contests',
               'auto' => 'Idea-Contests:(IDEA)'
-            ); break;
+            ); 
+            break;
         }
         $data[] = $type_data;
 
@@ -1126,7 +1138,8 @@ class UserFilter extends BaseModel
 
         }
 
-      }; break;
+      }; 
+      break;
       case $sites->viral_contests :
       {
         $data[] = (object)array(
@@ -1138,7 +1151,8 @@ class UserFilter extends BaseModel
           'text' => 'Video Contests',
           'auto' => 'Video-Contests:(VIDEO)'
         );
-      }; break;
+      }; 
+      break;
       case $sites->freelance :
       {
         $data[] = (object)array(
@@ -1167,8 +1181,8 @@ class UserFilter extends BaseModel
 
         }
 
-      }; break;
-
+      }; 
+      break;
     }
 
     return $data;
@@ -1263,7 +1277,10 @@ class UserFilter extends BaseModel
       // remapping
       switch ($lc_order)
       {
-        case 'time' : $lc_order = 'tsdiff'; $direction = !$direction; break;
+        case 'time' : 
+          $lc_order = 'tsdiff'; 
+          $direction = !$direction; 
+          break;
       }
 
       $direction = ($direction) ? 'DESC' : 'ASC';
