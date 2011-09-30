@@ -27,17 +27,15 @@
             <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="private">Make Private</a></li>
             <? endif ?>
           <? endif ?>
-        </ul>
-      <? endif ?>
-      <div class="span-9">
-      <ul class="project-info">
-        <li><strong>Posted by:&nbsp;&nbsp;
-          <a itemprop = "url" href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>" ><span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
-          </strong>
-            
-        </li>
-      </ul>
-        
+        </div>
+
+        <? if( $job->file()->exists() ): ?>
+          <div class="span-17">
+            <?= form_label('Attachment') ?><br/>
+            <a href="<?= $job->file()->link() ?>" title="file"><?= $job->file()->name ?></a>
+          </div>
+
+        <? endif?>
       </div>
       
       <div id="sub-tabs" class = "span-24">
@@ -88,15 +86,22 @@
           </div>
         </div>
       </div>
-    <? endif ?>
-    <? // EMPLOYER INCLUDED MESSAGE WHEN S/HE INVITED FREELANCER ?>
-    <? if( isset($invMsg) ): ?>
-      <div id="notification-message-container">
-        <div class="notification-message-container notification-class-general">
-          <a class="notification-message-x" href="#">X</a>
-          <div class="notification-message-content">
-            <strong>When <?= $job->owner()->_html->displayName() ?> invited you to apply for this job, they added the following message:</strong><br />
-            <?= $invMsg ?>
+    </div>
+
+    <? $this->load->view('freelance/jobs/candidates') ?>
+
+    <? // FREELANCER APPLICATION VIEW ?>
+    <? if( $this->auth_user->hasApplied($job) ): ?>
+      <div class="span-24 last header-xlg"><strong>Your Application</strong></div>
+      <div class="span-23 box last prepend-top">
+        <div id="applicationCover" class="span-16">
+          <div class="span-16 header-lg">Cover Letter:</div>
+          <div class="span-16 header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
+          <? if( $application->file()->exists() ): ?>
+          <div class="span-16 last header-sm">
+            <a href="<?= $application->file()->link() ?>" title="file">
+              <?= $application->file()->name ?>
+            </a>
           </div>
         </div>
       </div>
