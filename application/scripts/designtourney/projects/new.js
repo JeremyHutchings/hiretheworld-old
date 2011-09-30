@@ -309,11 +309,6 @@ $(function()
     $('#optional-questions').toggle();
   });
   
-  $('#go-back').live('click', function(ev) {
-    ev.preventDefault();
-    showTab('project-type');
-  });
-
  $('a.save').live('click', function(ev){
     ev.preventDefault();
     var content = $('#save-content').html();
