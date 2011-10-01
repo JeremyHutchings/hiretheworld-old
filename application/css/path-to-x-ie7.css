@@ -19,13 +19,7 @@
   width: 100px !important;
 }
 
-#post-a-job div#job_types span.dollar {
-}
-
-#post-a-job div#job_types input.price {
-  display: inline;
-}
-
+#post-a-job div#job_types input.price,
 #post-a-job div#job_types span {
   float: none !important;
 }
