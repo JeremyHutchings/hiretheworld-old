@@ -1,7 +1,7 @@
 div.stats-score-container
 {
 	height: 20px;
-	margin-bottom: 5px;
+	margin-bottom: 5px !important;
 	
 }
 .stats-score-container span.star-container
@@ -12,19 +12,20 @@ div.stats-score-container
 {
 	float: left;
 	background:#FFCC00;
-	margin: 0 2px 0 2px;
+	margin: 0 2px !important;
 	height: 20px;
 }
 .stats-amount-container
 {
 	width: 400px;
 	height: 20px;
-	border: 1px solid #CCC;
-	margin-bottom:1px;
+	border: 1px solid #CCC !important;
+	margin-bottom: 5px !important;
 }
 
 .stats-amount-container span.bar-container
-{
+{	
+	float: left;
 	position: absolute;
 	background:#FFCC00;
 	height: 20px; 
@@ -40,4 +41,9 @@ div.stats-score-container
 	position: absolute;
 	right: 13px;
 	z-index:5;
+}
+
+h6 {
+	margin-bottom: 0px !important;
+	font-weight: bold !important;
 }

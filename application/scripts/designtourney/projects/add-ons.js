@@ -45,7 +45,7 @@ $(function()
     $(this).closest('div.prize').remove();
   });
   
-  console.log
+  //console.log
   $('#nda').click(function(ev) {
     if( $('#see').length ) {
       if( $(this).is(':checked') ) {

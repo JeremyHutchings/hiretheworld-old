@@ -1,5 +1,5 @@
 <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/designtourney/stats.css') ?>" media="all" />
-
+<h5>Project Statistics</h5>
 <h6>Scores (<?=$total_rated?> total)</h6>
 <? if( $total_rated == 0 ) $total_rated = 1; ?>
 <div class="stats-score-container span-10">
@@ -38,11 +38,11 @@ function createGraph($this_project, $average_project, $dollar_sign = false)
 {
 ?>
   <div class="stats-amount-container">
-    <span class="bar-container" style="width: <?= floor($this_project/($this_project+$average_project)*400) ?>px"></span><span class="project-container">This Project</span>
+    <span class="bar-container" style="width: <?= floor($this_project/($this_project+$average_project)*266) ?>px"></span><span class="project-container">This Project</span>
     <span class="quantity-container"><?= ($dollar_sign)?'$'.$this_project:$this_project ?></span>
   </div>
   <div class="stats-amount-container">
-    <span class="bar-container" style="width: <?= floor($average_project/($this_project+$average_project)*400) ?>px"></span><span class="project-container">Average</span>
+    <span class="bar-container" style="width: <?= floor($average_project/($this_project+$average_project)*266) ?>px"></span><span class="project-container">Average</span>
     <span class="quantity-container"><?= ($dollar_sign)?'$'.$average_project:$average_project ?></span>
   </div>
 <?

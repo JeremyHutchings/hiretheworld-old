@@ -90,29 +90,46 @@ $(function()
 
     $('a#vote').click(function(ev) {
     ev.preventDefault();
-    $('#ask_div').dialog(
-  {
-    autoOpen: false,
-    height: 200,
-    width:425,
-    modal: true,
-    draggable: true,
-    hide: 'slide',
-    title: 'Ask Your Friends'
-  }).dialog('open');
+    $.fallr('show', {content: $('div#ask_div').html(),
+        position: 'center',
+        icon: 'form',
+        width: '485px'
+      });
+
+  //   $('#ask_div').dialog(
+  // {
+  //   autoOpen: false,
+  //   height: 200,
+  //   width:425,
+  //   modal: true,
+  //   draggable: true,
+  //   hide: 'slide',
+  //   title: 'Ask Your Friends'
+  // }).dialog('open');
   });
 
   $('a.close').click(function(ev) {
-    $('#close_div').dialog(
-    {
-      autoOpen: false,
-      height: 200,
-      width:425,
-      modal: true,
-      draggable: true,
-      hide: 'slide',
-      title: 'End Contest'
-    }).dialog('open');
+    ev.preventDefault();
+    var link = $('a#link').value;
+    alert(link);
+    $.fallr('show', {content: $('div#close_div').html(),
+        position: 'center',
+        icon: 'form',
+        buttons: {
+          button1: {text: 'End Contest'},
+          button2: {text: 'Cancel'}
+        }
+      });
+    // $('#close_div').dialog(
+    // {
+    //   autoOpen: false,
+    //   height: 200,
+    //   width:425,
+    //   modal: true,
+    //   draggable: true,
+    //   hide: 'slide',
+    //   title: 'End Contest'
+    // }).dialog('open');
   });
 
   $('select[name="comment_sorter"]').change(function(ev)
@@ -153,8 +170,13 @@ $(function()
     $('div#statsContainer').load(
       url,
       function()
-      {
-        $('div#statsContainer').dialog('open');
+      { 
+        $.fallr('show', {content: $('div#statsContainer').html(),
+        position: 'center',
+        icon: 'form',
+        width: '485px'
+      })
+        //$('div#statsContainer').dialog('open');
       }
     );
   });
