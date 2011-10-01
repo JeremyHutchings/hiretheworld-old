@@ -833,6 +833,7 @@ function get_assets($path)
           'jquery/ui.js',
           'jquery/tooltip.js',
           'jquery/datepicker.js', 
+          'jquery/autocomplete.js', 
           'jquery/jquery.tipTip.min.js', 
           'jquery/form.js',
           'jquery/modal.js',
