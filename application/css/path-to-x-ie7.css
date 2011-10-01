@@ -13,7 +13,7 @@
 
 #post-a-job p, #start-a-contest p { font-size: 100%; }
 
-#post-a-job p.fine-print { font-size: 12px; }
+#post-a-job p.fine-print, #tiptip_content p { font-size: 12px; }
 
 #post-a-job div#account-information div.local-number {
   width: 100px !important;

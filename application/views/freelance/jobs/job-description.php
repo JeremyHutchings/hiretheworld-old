@@ -40,13 +40,11 @@
             <li>Ask for portfolios and other work samples.</li>
             <li>Do not post your contact information.</li>
           </ul>
-          <p>
-          <strong>Job description template (example)</strong><br/><br/>
-          This job\'s needs and requirements are: ...<br/><br/>
-          Other scope or requirements that contractors will need to know include: ...<br/><br/>
-          The specific expertise that I require for this project to be a success is/are: ...<br/><br/>
-          My expected timeframe for delivery is: ...
-          </p>'
+          <p><strong>Job description template (example)</strong></p>
+          <p>This job\'s needs and requirements are: ...</p>
+          <p>Other scope or requirements that contractors will need to know include: ...</p>
+          <p>The specific expertise that I require for this project to be a success is/are: ...</p>
+          <p>My expected timeframe for delivery is: ...</p>'
         ), $job->description ) ?>
       </div>
 
@@ -185,7 +183,7 @@
 
     <div class="span-24 align-left prepend-top append-bottom">
       <a href="#" class="action save silver cancel">Preview</a>
-      <a href="#" id="from-create-brief" class="action confirm">Continue</a>
+      <a href="#" id="from-job-description" class="action confirm">Continue</a>
       <span>Note: You can always edit all this stuff later.</span>
     </div>
 

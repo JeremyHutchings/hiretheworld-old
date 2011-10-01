@@ -251,6 +251,13 @@
 }
 
 /**
+ * tiptip p override
+ */
+#tiptip_content p {
+  line-height: 1em;
+}
+
+/**
  *
  * Freelance Job Posting Page (path-to-hired only)
  *
@@ -349,7 +356,7 @@
   width: 63px;
 }
 #post-a-job div#account-information .local-number{
-  width: 150px;
+  width: 130px;
 }
 
 #post-a-job div#account-information div.country-code,
