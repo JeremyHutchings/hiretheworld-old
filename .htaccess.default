@@ -178,3 +178,7 @@ RewriteRule how-it-works/design/packaging-graphics-contests /packaging-design [R
 RewriteRule how-it-works/design/print-contests /print-design [R=301,L]
 RewriteRule how-it-works/design/stationery-contests /stationery-design [R=301,L]
 RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L]
+
+
+# TEMPORARY fix for one of our jobs (see dunc), remove after 5th Oct
+RewriteRule freelance/jobs/view/240/(.*) /freelance/jobs/view/247/$1 [R=301,L]
