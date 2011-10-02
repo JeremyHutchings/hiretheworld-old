@@ -1,6 +1,7 @@
-<? $this->load->view('projects/header') ?>
 <div id="content" itemscope="itemscope" itemType="http://schema.org/CreativeWork" >
   <div id="entry-page" class="container">
+    <? $this->load->view('projects/header') ?>
+  
     <h2><span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>"><span itemprop="author"><?= $entry->designer()->_html->user_name ?></span></a></h2>
 
     <? if( $this->auth_user->owns($entry->project()) ): ?>
