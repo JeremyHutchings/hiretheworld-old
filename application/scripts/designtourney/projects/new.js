@@ -72,7 +72,6 @@ function saveBrief( onsuccess ) {
       }
     }
   });
-  timer = setInterval( saveBrief, 10000 );
 }
 
 function updateViews( data ) {
@@ -97,6 +96,7 @@ function updateViews( data ) {
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
   }
+  timer = setInterval( saveBrief, 10000 );
 }
 
 function setup()
