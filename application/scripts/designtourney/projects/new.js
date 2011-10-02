@@ -172,9 +172,6 @@ function setup()
       $('input[name="email_address"]').rules('add', {
         email: true,
         remote: $('#base_url').val()+'validate/unique/email_address',
-        messages : {
-          remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
-        }
       }); 
     }
   }
