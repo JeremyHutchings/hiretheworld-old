@@ -2656,6 +2656,7 @@ class HTW_User extends BaseModel
 
       return $this;
     }
+
     $this->clear();
     return $this;
   }

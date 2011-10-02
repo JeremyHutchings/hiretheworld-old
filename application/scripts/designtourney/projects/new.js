@@ -29,10 +29,12 @@ function registerUser( new_location ) {
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
     registration_form.append(company);
     $('body').append($(registration_form).hide());
-    if( $('input[name="email_address"]', '#brief-form').valid() ) {
+    // Commented out to avoit concurrent script execution
+    //if( $('input[name="email_address"]', '#brief-form').valid() ) {
       registration_form.ajaxSubmit({
         dataType: 'json',
         success: function(data) {
+          $.modal.close();
           registration_form.remove();
           if( data.response === true ) {
             window.location.href = new_location;
@@ -42,7 +44,7 @@ function registerUser( new_location ) {
           }
         }
       });
-    } 
+    //} 
   }
   else {
     window.location.href = new_location; 

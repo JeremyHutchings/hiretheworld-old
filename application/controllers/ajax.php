@@ -117,7 +117,7 @@ class Ajax extends CI_Controller {
         $this->auth_user->email_address = $this->input->post('email');
         $this->auth_user->company_name = $this->input->post('organization_name');
 
-        $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
+        $this->auth_user->createNew( $this->input->post('email'), $this->input );
       }
     }
 
@@ -154,7 +154,6 @@ class Ajax extends CI_Controller {
     }
     
     $data['response'] = $this->auth_user->exists();
-
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
   }
