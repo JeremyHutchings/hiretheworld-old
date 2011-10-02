@@ -70,6 +70,8 @@ function saveBrief( onsuccess ) {
       if( onsuccess !== null ) {
         eval( onsuccess ); 
       }
+      // After we update the views, set the interval again
+      timer = setInterval( saveBrief, 10000 );
     }
   });
 }
@@ -78,11 +80,10 @@ function updateViews( data ) {
   if( data.file ) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
   }
-  $('input[type="file"]').each( function()
-  {
-    $(this).wrap('<div id="file_input_container"></div>');
-    $('#file_input_container').html( $('#file_input_container').html());
-  });
+  if( $('input[type="file"]').val() != '' ) {
+    $('input[type="file"]').wrap('<div id="file_input_container"></div>');
+    $('#file_input_container').html( $('#file_input_container').html() );
+  }
   if( data.project)
   {
     $('.subtotal-amount').text( data.project.subtotal );
@@ -96,7 +97,6 @@ function updateViews( data ) {
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
   }
-  timer = setInterval( saveBrief, 10000 );
 }
 
 function setup()
