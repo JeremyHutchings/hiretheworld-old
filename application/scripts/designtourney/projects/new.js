@@ -29,22 +29,20 @@ function registerUser( new_location ) {
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
     registration_form.append(company);
     $('body').append($(registration_form).hide());
-    // Commented out to avoit concurrent script execution
-    //if( $('input[name="email_address"]', '#brief-form').valid() ) {
-      registration_form.ajaxSubmit({
-        dataType: 'json',
-        success: function(data) {
-          $.modal.close();
-          registration_form.remove();
-          if( data.response === true ) {
-            window.location.href = new_location;
-          }
-          else {
-            validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
-          }
+
+    registration_form.ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        $.modal.close();
+        registration_form.remove();
+        if( data.response === true ) {
+          window.location.href = new_location;
         }
-      });
-    //} 
+        else {
+          validator.showErrors({'email_address' : data.message});
+        }
+      }
+    });
   }
   else {
     window.location.href = new_location; 
@@ -72,8 +70,6 @@ function saveBrief( onsuccess ) {
       if( onsuccess !== null ) {
         eval( onsuccess ); 
       }
-      // After we update the views, set the interval again
-      timer = setInterval( saveBrief, 10000 );
     }
   });
 }
@@ -82,10 +78,11 @@ function updateViews( data ) {
   if( data.file ) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
   }
-  if( $('input[type="file"]').val() != '' ) {
-    $('input[type="file"]').wrap('<div id="file_input_container"></div>');
-    $('#file_input_container').html( $('#file_input_container').html() );
-  }
+  $('input[type="file"]').each( function()
+  {
+    $(this).wrap('<div id="file_input_container"></div>');
+    $('#file_input_container').html( $('#file_input_container').html());
+  });
   if( data.project)
   {
     $('.subtotal-amount').text( data.project.subtotal );
@@ -99,6 +96,7 @@ function updateViews( data ) {
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
   }
+  timer = setInterval( saveBrief, 10000 );
 }
 
 function setup()
