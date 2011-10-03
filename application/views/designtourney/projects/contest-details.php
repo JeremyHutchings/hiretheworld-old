@@ -17,7 +17,7 @@
             Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span>
           </div>
           <div class="span-5 last">
-            <a href="#" class="action confirm go-right right">Start Your Contest</a>
+            <a href="#" class="action confirm right">Start Your Contest</a>
           </div>
         </div>
       </div>
