@@ -1356,9 +1356,9 @@ class Projects extends CI_Controller {
 
     $this->load->model('notification', 'notification', true);
     if ($designer_id != $this->comment->user_id)
-      $this->notification->commentForDesigner($this->entry);
+      $this->notification->commentForDesigner($this->entry, $this->comment);
     elseif( $this->project->owner()->id != $this->comment->user_id)
-      $this->notification->commentForOwner($this->entry);
+      $this->notification->commentForOwner($this->entry, $this->comment);
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     redirect('designtourney/entries/view/'.$entry_id);
@@ -1405,9 +1405,9 @@ class Projects extends CI_Controller {
 
     $this->load->model('notification', 'notification', true);
     if ($this->entry->designer_id != $this->comment->user_id)
-      $this->notification->wrapupCommentForDesigner($this->entry);
+      $this->notification->wrapupCommentForDesigner($this->entry, $this->comment);
     elseif ($this->comment->user_id != $this->entry->project()->owner()->id)
-      $this->notification->wrapupCommentForOwner($this->entry);
+      $this->notification->wrapupCommentForOwner($this->entry, $this->comment);
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     redirect('designtourney/projects/wrap-up/'.$this->entry->project_id);
