@@ -88,48 +88,35 @@ $(function()
        ev.preventDefault();
   });
 
-    $('a#vote').click(function(ev) {
+  $('a#vote').click(function(ev) {
     ev.preventDefault();
+
     $.fallr('show', {content: $('div#ask_div').html(),
         position: 'center',
-        icon: 'form',
+        icon: 'chat',
         width: '485px'
       });
-
-  //   $('#ask_div').dialog(
-  // {
-  //   autoOpen: false,
-  //   height: 200,
-  //   width:425,
-  //   modal: true,
-  //   draggable: true,
-  //   hide: 'slide',
-  //   title: 'Ask Your Friends'
-  // }).dialog('open');
+    $('input#page_link').click(function(ev) {
+      $(this).select();
+    });
   });
 
   $('a.close').click(function(ev) {
     ev.preventDefault();
-    var link = $('a#link').value;
-    alert(link);
+    var url = $('#base_url').val()+'designtourney/projects/closeContest/'+project_id;
+
+    var clicked = function(){
+      window.location.href = url;
+    };
+
     $.fallr('show', {content: $('div#close_div').html(),
         position: 'center',
-        icon: 'form',
+        icon: 'warning',
         buttons: {
-          button1: {text: 'End Contest'},
+          button1: {text: 'End Contest', onclick: clicked},
           button2: {text: 'Cancel'}
         }
       });
-    // $('#close_div').dialog(
-    // {
-    //   autoOpen: false,
-    //   height: 200,
-    //   width:425,
-    //   modal: true,
-    //   draggable: true,
-    //   hide: 'slide',
-    //   title: 'End Contest'
-    // }).dialog('open');
   });
 
   $('select[name="comment_sorter"]').change(function(ev)
@@ -174,21 +161,11 @@ $(function()
         $.fallr('show', {content: $('div#statsContainer').html(),
         position: 'center',
         icon: 'form',
-        width: '485px'
+        width: '550',
+        height: '630',
+        hide: 'slide'
+        });
       })
-        //$('div#statsContainer').dialog('open');
-      }
-    );
-  });
-  $('div#statsContainer').dialog(
-  {
-    autoOpen: false,
-    height: 500,
-    width:425,
-    modal: true,
-    draggable: true,
-    hide: 'slide',
-    title: 'Project Statistics'
   });
   $('a#send-message').click(function(ev)
   {
@@ -206,4 +183,10 @@ $(function()
       disabled: true
     });
   }); 
+
+  $('input').focus(function(ev)
+  {
+    $(this).select();
+  });
+
 });

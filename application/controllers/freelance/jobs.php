@@ -85,7 +85,11 @@ class Jobs extends CI_Controller {
         or (($this->job->is('open') or $this->job->is('hired') or $this->job->is('ended')) and !$this->job->isPrivate()) )
     {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
-      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) { $this->create(null); return; }
+      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
+      { 
+        $this->create(null); 
+        return; 
+      }
 
       if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
       {
@@ -98,9 +102,6 @@ class Jobs extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('file');
       $application = $this->job->candidate( $this->auth_user->id );
-
-      $returnedFile = $this->file->read(array('project_id' => $this->job->id, 'type' => $this->file->type('fjpf')->id));
-
       $data['job'] = $this->job;
       $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
@@ -108,11 +109,9 @@ class Jobs extends CI_Controller {
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
       $data['invMsg'] = $application->_html->inviteMsg();
-      $data['file'] = $returnedFile;
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
       $data['page_title'] = $this->job->title;
-      $data['job'] = $this->job;
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
@@ -296,7 +295,7 @@ class Jobs extends CI_Controller {
             $this->load->model('file');
             $this->file->clear();
             $this->file->type = $this->file->type('fjpf')->id;
-            $this->file->project_id = $this->job->id;
+            $this->file->source_id = $this->job->id;
             $this->file->save( $this->upload->data());
           }
           $this->job->saveSkills($this->input->post('skills'));

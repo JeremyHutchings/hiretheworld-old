@@ -151,4 +151,10 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
   });
+  if( $('.tooltip-left').length >= 1 ) {  
+    $('.tooltip-left').tooltip({
+      position: 'center left',
+      offset: [-25,-20]
+    }).dynamic();
+  }
 });

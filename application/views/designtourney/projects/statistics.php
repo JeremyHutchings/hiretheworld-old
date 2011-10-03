@@ -22,7 +22,7 @@
   <span class="star-container">1</span><span class="star-container"><img src="<?= site_url('application/images/projects/1stars-small.png') ?>" /></span>
   <span class="bar-container" style="width: <?= floor($rated_1/$total_rated*350) ?>px"></span> <?=$rated_1?>
 </div>
-<div>
+<div class = "span-10">
   Not Interested: <?=$not_interested_count?>
   <h6>Comments</h6>
   <? createGraph($project_comments, $average_comments); ?>

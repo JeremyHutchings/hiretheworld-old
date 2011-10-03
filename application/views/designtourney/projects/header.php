@@ -1,24 +1,24 @@
 <? // POP-UP MESSAGE WINDOW ?>
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
-  <div class="span-3">
-    <?= form_label('Subject','subject') ?>
-  </div>
-  <div class="span-6 last">
-    <?= form_input('subject','','class="span-6 last required"') ?>
-  </div>
-  <div class="span-9 last">
-    <?= form_textarea('body','','class="span-9 last required"') ?>
-  </div>
-  <div class="span-3">
-    <?= form_label('Attachment') ?>
-  </div>
-  <div class="span-6 last">
-    <?= form_upload('attachment') ?>
-  </div>
-  <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
-  <?= form_hidden('receiver_id',$project->owner()->id) ?>
-  <?= form_hidden('ajax','1') ?>
+    <div class="span-3">
+      <?= form_label('Subject','subject') ?>
+    </div>
+    <div class="span-6 last">
+      <?= form_input('subject','','class="span-6 last required"') ?>
+    </div>
+    <div class="span-9 last">
+      <?= form_textarea('body','','class="span-9 last required"') ?>
+    </div>
+    <div class="span-3">
+      <?= form_label('Attachment') ?>
+    </div>
+    <div class="span-6 last">
+      <?= form_upload('attachment') ?>
+    </div>
+    <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
+    <?= form_hidden('receiver_id',$project->owner()->id) ?>
+    <?= form_hidden('ajax','1') ?>
   </form>
 </div>
 
@@ -32,33 +32,25 @@
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-      <?= form_hidden('rating','1') ?>
+    <?= form_hidden('rating','1') ?>
   <? endif ?>
 
-  <? //PROJECT MICRODATA  ?>
-  <meta itemprop="startDate"    content="<?= $project->start_date ?>"/>
-  <meta itemprop="endDate"      content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
-  <meta itemprop="duration"     content="<?= $project->length?>"/>
+  <? // PROJECT MICRODATA  ?>
+  <meta itemprop="startDate" content="<?= $project->start_date ?>"/>
+  <meta itemprop="endDate"   content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
+  <meta itemprop="duration"  content="<?= $project->length?>"/>
   
   <? // TITLE ?>
-  <div id="page-title" class="container span-23">
-    <!--  <a href="">< Back to wherever we came from</a> -->
+  <div id="page-title" class="container span-24">
+    <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
     <h1 itemprop="name"><?= $project->_html->name ?></h1>  
     <div class = "span-16">Held by: 
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
       <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
-    </span>
-    <? if( $this->auth_user->canMessage($project->owner()) ): ?>
-     ( <a href="#" id="send-message">Send Message</a> )
-    <? endif ?>
-     &nbsp; in &nbsp;
-    <a href="<?= site_url('designtourney/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
-      <?= $project->projectType()->_html->name ?> Design
-    </a>
     </div>
     <!--
-    <a href = "#" class = "icon-facebook span-3">Share on Facebook</a>
+    <a href="#" class="icon-facebook span-3">Share on Facebook</a>
     <a href="#" class="icon-twitter">Share On Twitter</a> -->
   </div>
 
@@ -68,17 +60,16 @@
     $time_remaining = $project->remainingTime('short');
   else
     $time_remaining = 'Ended';
-
   ?>
   
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
-  <? // For other users on clised projects show marketing banner ?>
+  <? // For other users on closed projects show marketing banner ?>
   <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
   <?  $this->load->view('projects/mkt_banner') ?>
   <? else: ?>
 
   <? // STATUS BAR AND ACTIONS ?>
-  <div id="status-bar"  class="frame toolbar grey span-23 append-bottom">
+  <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
     <? // ACTION LINKS ?>
     <ul>
     <? if( $project->published() ): ?>
@@ -92,7 +83,7 @@
           Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
           <br /><br />
           <form action = ''>
-          <input type = 'text' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>'>
+          <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>'>
           </form>
           <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>">
             
@@ -103,40 +94,38 @@
         <div id="close_div" class="tooltip">
         <h5>End Contest</h5>
           Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-          <br /><br />
-          <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" class="action right">End Contest</a>
         </div>
         <? endif ?>
       <? else: ?>
-        <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a>
-        <li><a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project icon-delete">Delete Draft</a>
+        <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>
+        <li><a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project icon-delete">Delete Draft</a></li>
       <? endif ?>
     <? endif ?>
     </ul>
     
-    <table class="statusbar span-18">
-    <thead>
-      <tr>
-        <th><span class="icon-prize">prize</span></th>
-        <th><span class="icon-entries">entries</span></th>
-        <th><span class="icon-time">time remaining</span></th>
-        <th class="last-child"><span class="icon-rated">last rated</span></th>
-      </tr>
-    </thead>    
-    <tbody>
-      <tr>
-        <td><?= money( $project->combinedPrizeAmounts(),true) ?></td>
-        <td><?= $project->numberOfEntries() ?></td>
-        <td><?= $time_remaining ?></td>
-        <td class = "last-child">
-        <? if( is_null($project->last_rated) ): ?>
-          Not rated yet
-        <? else: ?>
-           <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
-        <? endif?>
-        </td>
-      </tr>
-    </tbody>
+    <table class="statusbar span-19 last">
+      <thead>
+        <tr>
+          <th><span class="icon-prize">prize</span></th>
+          <th><span class="icon-entries">entries</span></th>
+          <th><span class="icon-time">time remaining</span></th>
+          <th class="last-child"><span class="icon-rated">last rated</span></th>
+        </tr>
+      </thead>    
+      <tbody>
+        <tr>
+          <td><?= money( $project->combinedPrizeAmounts(),true) ?></td>
+          <td><?= $project->numberOfEntries() ?></td>
+          <td><?= $time_remaining ?></td>
+          <td class = "last-child">
+          <? if( is_null($project->last_rated) ): ?>
+            Not rated yet
+          <? else: ?>
+             <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
+          <? endif?>
+          </td>
+        </tr>
+      </tbody>
     </table>
   </div>
   <? endif ?>
@@ -168,7 +157,11 @@
       <? if( !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
         <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
       <? elseif( $project->ended()): ?>
-        <a class="action-tab <?= ($page == 'wrapup' or $page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+        <? if( $this->project->winnersSelected() ): ?>
+          <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+        <? else: ?>
+          <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
+        <? endif ?>
       <? endif ?>
 
     <? else: ?>
@@ -182,9 +175,8 @@
       <? endif ?>
     <? endif ?>
     <? if( !$this->auth_user->loggedIn()): ?>
-          <a href="<?= site_url('designtourney/projects/new') ?>" class="action-tab">Start Your Contest Now!
-          </a>
+      <a href="<?= site_url('designtourney/projects/new') ?>" class="action-tab">Start Your Contest Now!</a>
     <? endif ?>
   <? endif ?>
-  <div id="statsContainer"></div>
+  <div id="statsContainer" class = "hidden"></div>
 </div>
