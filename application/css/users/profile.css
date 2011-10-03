@@ -160,7 +160,7 @@ dl#fact-list
 
 dl#fact-list div
 {
-  width: 195px;
+  width: 196px;
   float: left;
 }
 
@@ -312,7 +312,7 @@ dl#fact-list div dd
   display: none;
   line-height: 15px;
   height: 15px;
-  width: 80px;
+  width: 77px;
   background: #0978BE url('/application/images/header-CTA.png') repeat-x;
   text-decoration: none;
   color: #ffffff !important;
@@ -390,17 +390,19 @@ dl#fact-list div dd
   color: #8A1F11;
 }
 
-#availability_caption, #hourly_rate_caption
-{
+#availability_caption {
+  font-weight: normal;
+  display: none;
+  margin-top: -20px;
+  margin-left: 10px;
+}
+
+
+#hourly_rate_caption {
   width: 90px !important;
   display: none;
   position: relative;
   left: 110px;
-  top: -57px;
-}
-
-#hourly_rate_caption
-{
   top: -8px;
 }
 

@@ -29,20 +29,20 @@ function registerUser( new_location ) {
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
     registration_form.append(company);
     $('body').append($(registration_form).hide());
-    if( $('input[name="email_address"]', '#brief-form').valid() ) {
-      registration_form.ajaxSubmit({
-        dataType: 'json',
-        success: function(data) {
-          registration_form.remove();
-          if( data.response === true ) {
-            window.location.href = new_location;
-          }
-          else {
-            validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
-          }
+
+    registration_form.ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        $.modal.close();
+        registration_form.remove();
+        if( data.response === true ) {
+          window.location.href = new_location;
         }
-      });
-    } 
+        else {
+          validator.showErrors({'email_address' : data.message});
+        }
+      }
+    });
   }
   else {
     window.location.href = new_location; 
@@ -72,18 +72,16 @@ function saveBrief( onsuccess ) {
       }
     }
   });
-  timer = setInterval( saveBrief, 10000 );
 }
 
 function updateViews( data ) {
   if( data.file ) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
   }
-  $('input[type="file"]').each( function(index, element)
+  $('input[type="file"]').each( function()
   {
-    $(element).wrap('<span id="temp-form">');
-    $("input", "#temp-form").val("");
-    $("#temp-form").replaceWith($("#temp-form").contents());
+    $(this).wrap('<div id="file_input_container"></div>');
+    $('#file_input_container').html( $('#file_input_container').html());
   });
   if( data.project)
   {
@@ -98,6 +96,7 @@ function updateViews( data ) {
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
   }
+  timer = setInterval( saveBrief, 10000 );
 }
 
 function setup()
@@ -173,9 +172,6 @@ function setup()
       $('input[name="email_address"]').rules('add', {
         email: true,
         remote: $('#base_url').val()+'validate/unique/email_address',
-        messages : {
-          remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
-        }
       }); 
     }
   }
@@ -366,7 +362,7 @@ $(function()
     ev.preventDefault();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      var payment_form, registration_form, collection, i, new_element, email_address, type, company;
+      var payment_form, registration_form, collection, i, new_element, email_address, type, company, payment_method_id;
       var project_id = $('input[name="project_id"]').val();
       var pay_url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
       var reg_url = $('#base_url').val()+'ajax/autoRegister/';
@@ -404,7 +400,8 @@ $(function()
         registration_form.append(company);
       }
       else {
-        new_element = $('input[name="payment_method_id"]:checked').clone(true);
+        payment_method_id = $('input[name="payment_method_id"]:checked').val();
+        new_element = $('<input type="hidden" name="payment_method_id" value="'+payment_method_id+'" />');
         payment_form.append( new_element ); 
       }
       if( type == 'credit-card' ) {
