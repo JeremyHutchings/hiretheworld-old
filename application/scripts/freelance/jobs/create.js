@@ -137,14 +137,6 @@ $(function() {
   });
 
   $('input.dateISO.estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
-  $.ajax({
-    url: $('#base_url').val()+'users/getDate',
-    context: document.body,
-    dataType: 'json',
-    success: function(data){
-     $('input.dateISO.estimated_end_date').datepicker('option', 'minDate', new Date(data.date));
-    }
-  });
 
   $('input.dateISO.estimated_start_date').change(function(ev) {
     var now = new Date(), v = $(this).val().split('-');
@@ -173,34 +165,4 @@ $(function() {
     })
   });
 
-  var switch_job_type = function(validate) {
-    // the function used to determine whether to show the hourly or fixed budget forms
-    if ( $('#job_type_dropdown option:selected').val() == 'h' ) {
-      $('.hourly_form').removeClass('hidden');
-      $('.fixed_form').addClass('hidden');
-      $('#budget_label').html('Estimated Rate:');
-    } else if ( $('#job_type_dropdown option:selected').val() == 'f' ) {
-      $('.hourly_form').addClass('hidden');
-      $('.fixed_form').removeClass('hidden');
-      $('#budget_label').html('Estimated Budget:');
-    }
-    if (validate !== false) {
-      // when true, will validate the budget input. should only be set to false on page load
-      $('form#job').validate().element('#budget_input');
-    }
-  };
-
-  $('select[name="heard-about-us"]').change( function(ev) {
-    if ( $('option:last',this).val() == $(this).val() ) {
-     $('div.heard-about-us').after('<input type="text" name="heard-elsewhere" id="other-input" class="span-5 last">');
-    } else {
-      $('#other-input').remove();
-    }
-  });
-
-  switch_job_type(false); // this is used to show the correct form when editing an existing job
-  $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
-
-  $('input.help').tooltip({position:"center right", offset: [0,10]});
-  $('textarea.help').tooltip({position:"center right", offset: [0,10]});
 });
