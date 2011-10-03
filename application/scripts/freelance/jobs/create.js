@@ -2,6 +2,7 @@ $(function() {
   var skills = $('input[name="all_skills"]').val();
   skills = eval('(' + skills + ')');
 
+  // TODO this is all outdated
   $('form#job').validate( {
     onkeyup: false,
     rules: {
@@ -128,7 +129,7 @@ $(function() {
 
   // attach datepicker
   $('input.dateISO#estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
-  // 
+  // attach start date box to radio button, attach start date validator
   $('input.dateISO#estimated_start_date').click(function() {
     $('#choose').click();
   });
@@ -154,6 +155,18 @@ $(function() {
         $.modal.close();
       }
     })
+  });
+
+  // checking search engine box autoselects public radio button
+  $('#no_search').click(function(ev) {
+    if( $(this).is(':checked') ) {
+      $('#public').click();
+    }
+  });
+
+  // selecting private unchecks search engine box
+  $('#private').click(function(ev) {
+    $('#no_search').removeAttr('checked');
   });
 
   // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
