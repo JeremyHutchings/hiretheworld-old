@@ -18,13 +18,15 @@
 <? $participated = $dt_user->numberOfContests('provider', 'all') > 0 || $fr_user->numberOfJobsApplied() > 0 ?>
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
+<? $dashboard_placeholder = false; ?>
 
 <div id="dashboard" class="container prepend-top">
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
   <div class="span-14">  
-  <? if ( $this->auth_user->hasRole('provider') and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
+  <? if ( $this->auth_user->hasRole('provider') and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): ?>
+  <? // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
     <div class="portalBlock">
       <div class="portalHeader">
         <h3>Create your account!</h3>
@@ -520,9 +522,11 @@
         <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
       </div>
     </div>
-    <? else: 
+    <? endif ?>
+
+    <? if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') ):
         // nothing else on the dashboard, no prior activity - new user 
-        $dashboard_placeholder = 1;
+        $dashboard_placeholder = true;
       ?>
       <div class="span-19 contests last">
         <h2 class="center last">Welcome to HiretheWorld</h2>
@@ -547,7 +551,7 @@
     <? endif; ?>
   </div>
 
-  <? if (!$dashboard_placeholder): ?>
+  <? if( !$dashboard_placeholder ): ?>
     <div class="span-4 last">
       <div class="widget help">
         <h4>Welcome to your new Dashboard and Navigation System</h4>
