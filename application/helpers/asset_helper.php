@@ -775,7 +775,6 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-<<<<<<< HEAD
       $assets['style_sheets'] = 
         array(
           'HTW/header.css',
@@ -816,23 +815,10 @@ function get_assets($path)
           'freelance/applications/view.js',
           'freelance/jobs/interview.js'
         );
-=======
-      $assets['style_sheets'] = array('HTW/header.css', 'HTW/tooltip.css', 'freelance/view.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'freelance/applications/create.js');
-      break;
-    case 'freelance/applications/hire':
-      $assets['style_sheets'] = array('HTW/header.css', 'users/profile.css', 'freelance/view.css');
-      $assets['scripts'] = array('jquery/form.js', 'freelance/applications/view.js', 'freelance/jobs/interview.js', 'freelance/applications/hire.js');
-      break;
-    case 'freelance/applications/view':
-      $assets['style_sheets'] = array('HTW/header.css', 'users/profile.css', 'freelance/view.css');
-      $assets['scripts'] = array('jquery/form.js', 'freelance/applications/view.js', 'freelance/jobs/interview.js');
->>>>>>> 4e4db07a506163da6f3e2b036094143964e97cdb
       break;
 
       /* assets for jobs controller */
     case 'freelance/jobs/create':
-<<<<<<< HEAD
       $assets['style_sheets'] = 
         array(
           'HTW/tooltip.css', 
@@ -863,10 +849,6 @@ function get_assets($path)
     case 'freelance/jobs/create':
       $assets['style_sheets'] = array('HTW/modal.css','HTW/autocomplete.css','HTW/tooltip.css','freelance/form.css');
       $assets['scripts'] = array('jquery/datepicker.js','jquery/modal.js','jquery/autocomplete.js','jquery/tooltip.js','freelance/jobs/create.js');
-=======
-      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/autocomplete.css', 'HTW/tooltip.css', 'freelance/form.css');
-      $assets['scripts'] = array('jquery/datepicker.js', 'jquery/modal.js', 'jquery/autocomplete.js', 'jquery/tooltip.js', 'freelance/jobs/create.js');
->>>>>>> 4e4db07a506163da6f3e2b036094143964e97cdb
       break;
      */
     case 'freelance/jobs/view':
