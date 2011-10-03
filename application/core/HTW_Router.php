@@ -67,7 +67,7 @@ class HTW_Router extends CI_Router {
       else
       {
         // Is the method being specified in the route?
-        if (strpos($this->default_controller, '/') !== FALSE)
+        if (strpos($this->default_controller, '/') !== false)
         {
           $x = explode('/', $this->default_controller);
 
