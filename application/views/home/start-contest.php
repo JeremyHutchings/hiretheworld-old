@@ -7,13 +7,13 @@
         <a href= <?= site_url("designtourney/projects/new/?pti=1&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-logos.png') ?>" alt="Logo design example" /></a>
         <a href= <?= site_url("designtourney/projects/new/?pti=33&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-websites.png') ?>" alt="Web page design example" /></a>
         <a href= <?= site_url("designtourney/projects/new/?pti=13&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-stationery.png') ?>" alt="staionery design example" /></a>
-        <a href= <?= site_url("designtourney/projects/new/?pti=35&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-other.png') ?>" alt="custom design example" /></a>
+        <a href= <?= site_url("designtourney/projects/new") ?>><img src="<?= site_url('application/images/choose-contest-other.png') ?>" alt="custom design example" /></a>
       </div>
       <div class="span-24 text-center" id="design">
         <a href= <?= site_url("designtourney/projects/new/?pti=1&step=2", true) ?>><h2>Logos</h2></a>
         <a href= <?= site_url("designtourney/projects/new/?pti=33&step=2", true) ?>><h2>Websites</h2></a>
         <a href= <?= site_url("designtourney/projects/new/?pti=13&step=2", true) ?>><h2>Stationery</h2></a>
-        <a href= <?= site_url("designtourney/projects/new/?pti=35&step=2", true) ?>><h2 class="last">Other</h2></a>
+        <a href= <?= site_url("designtourney/projects/new") ?>><h2 class="last">Other</h2></a>
       </div>
       <div class="span-24 text-center prepend-top append-bottom">
         <a href="<?= site_url('designtourney/projects/new') ?>" title="Start a design contest" class="action large">Start a Design Contest</a>
