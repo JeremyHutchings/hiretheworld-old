@@ -1,11 +1,7 @@
 <div id="project-header">
   <div id="header-yellow">
     <div class="container">
-      <h1 class="word-wrap span-15">
-        <?= $job->_html->title ?>
-      </h1>
-      
-      
+   
       <? if( !$this->auth_user->loggedIn() ): ?>
       
         <a href="<?= site_url('users/register/?register_action=post-a-job') ?>" class="action-right right">Register and Post Your Job Now!</a>
@@ -27,7 +23,8 @@
             <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="private">Make Private</a></li>
             <? endif ?>
           <? endif ?>
-        </div>
+        </ul>
+      <? endif ?>
 
         <? if( $job->file()->exists() ): ?>
           <div class="span-17">
@@ -36,7 +33,7 @@
           </div>
 
         <? endif?>
-      </div>
+
       
       <div id="sub-tabs" class = "span-24">
       <? // SUBNAVIGATION ?>
@@ -87,25 +84,11 @@
         </div>
       </div>
     </div>
+    <? endif ?>
 
-    <? $this->load->view('freelance/jobs/candidates') ?>
+    
 
     <? // FREELANCER APPLICATION VIEW ?>
-    <? if( $this->auth_user->hasApplied($job) ): ?>
-      <div class="span-24 last header-xlg"><strong>Your Application</strong></div>
-      <div class="span-23 box last prepend-top">
-        <div id="applicationCover" class="span-16">
-          <div class="span-16 header-lg">Cover Letter:</div>
-          <div class="span-16 header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
-          <? if( $application->file()->exists() ): ?>
-          <div class="span-16 last header-sm">
-            <a href="<?= $application->file()->link() ?>" title="file">
-              <?= $application->file()->name ?>
-            </a>
-          </div>
-        </div>
-      </div>
-    <? endif ?>
     <div class="span-24 prepend-top">
       <div class="span-5"><strong>Category:</strong></div>
       <div class="span-4"><strong>Visibility:</strong></div>
@@ -137,31 +120,36 @@
     </div>
   </div>
 </div>
+    
 
   
-<div id="content" class="container">
-  <div class="span-24 prepend-top append-bottom last"><hr /></div>
-    <div class="span-24">
-
-    <? if ($filter == 'description'): ?>
-    <? $this->load->view('freelance/jobs/description') ?>   
-    <? endif ?>
-    
-    <? if ($this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
       
-      <? if($filter == 'applicants') :?>
-        <? $this->load->view('freelance/jobs/candidates') ?>
+   </div>
+   </div>
 
-      <? elseif($filter == 'workroom') :?>
-        <? $this->load->view('freelance/jobs/workroom') ?>
+  <div id="content" class="container">
+    <div class="span-24 prepend-top append-bottom last"><hr /></div>
+      <div class="span-24">
+
+      <? if ($filter == 'description'): ?>
+      <? $this->load->view('freelance/jobs/description') ?>   
       <? endif ?>
+      
+      <? if ($this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
+        
+        <? if($filter == 'applicants') :?>
+          <? $this->load->view('freelance/jobs/candidates') ?>
 
-    <? // FREELANCER APPLICATION VIEW ?>
-    <? elseif( $this->auth_user->hasApplied($job) ): ?>
-      <? if($filter == 'application') :?>
-        <? $this->load->view('freelance/jobs/application') ?>
-      <? endif ?> 
-    <? endif ?>
+        <? elseif($filter == 'workroom') :?>
+          <? $this->load->view('freelance/jobs/workroom') ?>
+        <? endif ?>
 
+      <? // FREELANCER APPLICATION VIEW ?>
+      <? elseif( $this->auth_user->hasApplied($job) ): ?>
+        <? if($filter == 'application') :?>
+          <? $this->load->view('freelance/jobs/application') ?>
+        <? endif ?> 
+      <? endif ?>
+    </div>
   </div>
 </div>
