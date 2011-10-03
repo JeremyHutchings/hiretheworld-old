@@ -85,7 +85,11 @@ class Jobs extends CI_Controller {
         or (($this->job->is('open') or $this->job->is('hired') or $this->job->is('ended')) and !$this->job->isPrivate()) )
     {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
-      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) { $this->create(null); return; }
+      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
+      { 
+        $this->create(null); 
+        return; 
+      }
 
       if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
       {
