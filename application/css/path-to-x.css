@@ -268,15 +268,19 @@
 }
 
 #post-a-job input.description_field {
-  width: 300px;
+  width: 320px;
 }
 
 #post-a-job select {
   width: 185px;
 }
 
+#post-a-job select.description_field {
+  width: 222px;
+}
+
 #post-a-job textarea {
-  width: 290px;
+  width: 310px;
   padding: 5px;
   height: 120px;
 }

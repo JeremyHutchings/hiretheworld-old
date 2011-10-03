@@ -136,9 +136,11 @@ $(function() {
     }
   });
 
-  $('input.dateISO.estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
-
-  $('input.dateISO.estimated_start_date').change(function(ev) {
+  $('input.dateISO#estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
+  $('input.dateISO#estimated_start_date').click(function() {
+    $('#choose').click();
+  });
+  $('input.dateISO#estimated_start_date').change(function(ev) {
     var now = new Date(), v = $(this).val().split('-');
     var d = new Date(v[0], v[1]-1, v[2]);
     now.setFullYear(now.getFullYear(),now.getMonth(),now.getDate()-1,0,0,0);
@@ -146,6 +148,7 @@ $(function() {
       alert('The job dates must not be before today');
       $(this).val('');
     }
+    $('#choose').click();
   });
 
   $('select[name="category_id"]').change();

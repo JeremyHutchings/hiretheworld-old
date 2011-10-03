@@ -16,13 +16,13 @@
 
       <div class="append-bottom span-13 append-10">
         <?= form_label('Category:', 'category_id') ?>
-        <?= form_dropdown('category_id', $categories, set_value('category_id', $job->subcategory()->category()->id), 'class="required"') ?>
+        <?= form_dropdown('category_id', $categories, set_value('category_id', $job->subcategory()->category()->id), 'class="required description_field"') ?>
       </div>
 
       <div class="append-bottom span-13 append-10">
         <?= form_label('Subcategory:', 'subcategory_id') ?>
         <?= form_hidden('selected_subcategory_id', set_value('subcategory_id', $job->subcategory_id)) ?>
-        <select name="subcategory_id" class="required">
+        <select name="subcategory_id" class="required description_field">
           <option>Select One</option>
         </select>
       </div>
@@ -150,7 +150,7 @@
             <?= form_input( array(
               'id' => 'estimated_start_date',
               'value' => set_value('estimated_start_date', format($job->estimated_start_date,'Y-m-d')),
-              'extra' => 'class="dateISO"') ) //TODO attach date-picker ?>
+              'class' => 'dateISO') ) //TODO attach date-picker ?>
           </div>
         </div>
 
@@ -158,7 +158,7 @@
           <h3>Job Visibility:</h3>
           <div class="span-12 append-bottom">
             <?= form_radio( array('id' => 'public', 'name'=>'visibility'), '1' ); ?>
-            <?= form_label('Public', 'immediate') ?>
+            <?= form_label('Public', 'public') ?>
             <p class="hint">Everyone and search engines can see the posting.</p>
             <?= form_label('Don\'t allow search engines to view?', 'no_search', array('id' => "no_search_label")) ?>
             <?= form_checkbox(array(
@@ -169,8 +169,8 @@
           </div>
 
           <div class="clear">
-            <?= form_radio( array('id' => 'private', 'name'=>'start_date'), '0' ); ?>
-            <?= form_label('Private', 'choose') ?>
+            <?= form_radio( array('id' => 'private', 'name'=>'visibility'), '0' ); ?>
+            <?= form_label('Private', 'private') ?>
             <p class="hint">Only contractors you invite to this job will see the posting.</p>
           </div>
         </div>
