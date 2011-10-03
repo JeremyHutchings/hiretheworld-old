@@ -204,7 +204,8 @@ class Admin extends CI_Controller {
       $this->load->model('htw_user', 'user', true);
 
       // Prepare the filter text
-      $filterText = ''; $div = '';
+      $filterText = ''; 
+      $div = '';
       if( isset($filter['category_id']) and isset($filter['category_id']) != '' )
       {
         $this->category->read($filter['category_id']);

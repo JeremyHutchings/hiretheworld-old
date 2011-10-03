@@ -8,7 +8,7 @@
 
 class Rss extends CI_Controller {
 
-	function Rss()
+	function __construct()
 	{
 		parent::__construct();	
     $this->config->setSite('idea_contests');

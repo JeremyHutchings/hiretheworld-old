@@ -192,6 +192,7 @@ a.action-tab {
 
 a.action-tab:hover {
   text-decoration: underline;
+  color: #fff;
 }
 
 a.action-tab.current {
