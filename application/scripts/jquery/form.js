@@ -317,7 +317,7 @@ $.fn.ajaxSubmit = function(options) {
 			function checkState() {
 				try {
 					var state = getDoc(io).readyState;
-					log('state = ' + state);
+					//log('state = ' + state);
 					if (state.toLowerCase() == 'uninitialized')
 						setTimeout(checkState,50);
 				}
@@ -403,7 +403,7 @@ $.fn.ajaxSubmit = function(options) {
 				}
 
 				var isXml = s.dataType == 'xml' || doc.XMLDocument || $.isXMLDoc(doc);
-				log('isXml='+isXml);
+				//log('isXml='+isXml);
 				if (!isXml && window.opera && (doc.body == null || doc.body.innerHTML == '')) {
 					if (--domCheckCount) {
 						// in some browsers (Opera) the iframe DOM is not always traversable when

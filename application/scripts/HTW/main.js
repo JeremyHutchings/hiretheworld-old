@@ -96,7 +96,7 @@ function displayNotificationMessage() {
       } else {
         content_container = $('#content');
         if ( content_container.length === 1 ) {
-          if (content_container.attr('class').split(/\s+/).indexOf('container') === -1) {
+          if ($.inArray('container', content_container.attr('class').split(/\s+/)) === -1) {
             content_container = $('.container', content_container).first();
           }
         } else {

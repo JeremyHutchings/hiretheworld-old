@@ -61,9 +61,11 @@ class Validate extends CI_Controller {
 
         if( !$email = $this->input->get('email_address') )
           $email = $this->input->get('email');
-        if( !$this->form_validation->email( $email ) )
+        if( !$this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+          $data['data'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login').'"><strong>log in</strong></a> to continue';
+        elseif( !$this->form_validation->email( $email ) )
           $data['data'] = 'Invalid email address. Make sure the spelling is correct'; 
-        elseif( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+        else
           $data['data'] = true;
       break;
       case 'promo_code':
