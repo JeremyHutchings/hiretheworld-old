@@ -188,6 +188,13 @@
   position: relative;
   left: -13px;
 }
+
+#post-a-job a#advanced_options_toggle,
+#start-a-contest a#show-more {
+  background: url('/mkt/images/budget-level/advanced-options-point.png') no-repeat center right;
+  padding-right: 18px;
+}
+
 #post-a-job .contact-us .center,
 #start-a-contest .contact-us .center {
   margin-right: 10px;
@@ -331,7 +338,7 @@
 #post-a-job a#advanced_options_toggle h2 {
   font-size: 12px;
   color: inherit;
-  
+  display: inline;
 }
 
 /**
