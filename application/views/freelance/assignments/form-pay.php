@@ -52,7 +52,8 @@
         <?= form_label('Description:') ?>
       </div>
       <div class="span-9">
-        <?= form_textarea('note','','class="required span-9"') ?>
+        <?= form_textarea('note','','class="span-9"') ?>
+        <p>A description will make it easier to keep track of your payments</p>
       </div>
     </div>
     <div class="span-14 prepend-1 append-bottom last">
