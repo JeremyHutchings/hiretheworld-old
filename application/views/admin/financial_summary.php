@@ -99,7 +99,7 @@
       <td><?=money($user_summary->credits)?></td>
       <td><?=money($user_summary->debits)?></td>
       <td><?=money($user_summary->balance)?></td>
-      <td><?=money($user_summary->liability)?></td>
+      <td><?= ( $user_summary->liability > 0 ) ? money($user_summary->liability) : '' ?></td>
     <tr>
     <? $liabilities += $user_summary->liability ?>
     <? endforeach ?>
