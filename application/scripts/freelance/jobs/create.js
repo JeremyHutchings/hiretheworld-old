@@ -1,18 +1,19 @@
 $(function() {
   var skills = $('input[name="all_skills"]').val();
   skills = eval('(' + skills + ')');
+
   $('form#job').validate( {
     onkeyup: false,
     rules: {
       type: "required",
       duration: {
         required: function(element) {
-          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
+          return $(element).closest('.dependency').find('input[type="radio"]').is(':checked');
         }
       },
       workload: {
         required: function(element) {
-          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
+          return $(element).closest('.dependency').find('input[type="radio"]').is(':checked');
         },
         number: true
       },
@@ -29,7 +30,7 @@ $(function() {
       },
       estimated_end_date: {
         required: function(element) {
-          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
+          return $(element).closest('.dependency').find('input[type="radio"]').is(':checked');
         }
       }
     },
@@ -38,6 +39,7 @@ $(function() {
     }
   });
 
+  // setting up the smart dropdowns and skills autocomplete
   $('select[name="category_id"]').change(function(ev) {
     var category_id = $(this).val();
     var sub_select  = $('select[name="subcategory_id"]');
@@ -90,6 +92,7 @@ $(function() {
     }
   });
 
+  // hiding advanced options and making it toggle on click
   $('div#advanced_options').hide();
   $('a#advanced_options_toggle').click(function(ev) {
     ev.preventDefault();
@@ -97,6 +100,7 @@ $(function() {
     // TODO add triangle, animate
   });
 
+  // set the publish_date when the submit button is clicked
   $('a.btn-submit').click(function(ev) {
     ev.preventDefault();
     var now = new Date();
@@ -122,23 +126,9 @@ $(function() {
     $('form#job').submit();
   });
 
-  $('a.btn-save').click(function(ev) {
-    ev.preventDefault();
-    $('input[name="publish_date"]').val('(null)');
-    $('input[name="draft"]').val('1');
-    $('form#job').validate().cancelSubmit = true;
-    if ($('input[name="budget"]').val() == "")
-      $('input[name="budget"]').val("0");
-
-    if( $.trim( $('input[name="title"]').val() ) == '' ) {
-      alert('Please enter a title for your job posting first');
-      $('input[name="title"]').focus().focus();
-    } else {
-      $('form#job').submit();
-    }
-  });
-
+  // attach datepicker
   $('input.dateISO#estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
+  // 
   $('input.dateISO#estimated_start_date').click(function() {
     $('#choose').click();
   });
@@ -153,9 +143,7 @@ $(function() {
     $('#choose').click();
   });
 
-  $('select[name="category_id"]').change();
-  $('input[type="radio"]:checked').click();
-
+  // event for deleting attached file
   $('a#delete-file').click(function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     var container_div = $(this).closest('div#file-container');
@@ -168,4 +156,7 @@ $(function() {
     })
   });
 
+  // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
+  $('select[name="category_id"]').change();
+  $('input[type="radio"]:checked').click();
 });
