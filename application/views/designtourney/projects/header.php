@@ -1,7 +1,6 @@
 <? // POP-UP MESSAGE WINDOW ?>
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
-  <div class="span-3">
     <div class="span-3">
       <?= form_label('Subject','subject') ?>
     </div>
