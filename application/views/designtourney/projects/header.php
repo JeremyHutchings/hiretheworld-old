@@ -109,7 +109,7 @@
     <? endif ?>
     </ul>
     
-    <table class="statusbar span-19">
+    <table class="statusbar span-18">
     <thead>
       <tr>
         <th><span class="icon-prize">prize</span></th>
