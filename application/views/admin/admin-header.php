@@ -4,6 +4,7 @@
     <li <?= ($page == 'listUsers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listUsers') ?>">Users List</a></li>
     <li <?= ($page == 'unpaidProjects')? 'class="current"' : '' ?>><a href="<?= site_url('admin/unpaidProjects') ?>">Unpaid Projects</a></li>
     <li <?= ($page == 'jobs')? 'class="current"' : '' ?>><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
+    <li <?= ($page == 'design-contests')? 'class="current"' : '' ?>><a href="<?=site_url('admin/designContests') ?>">Contests</a></li>
     <li <?= ($page == 'withdrawals')? 'class="current"' : '' ?>><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
     <li <?= ($page == 'campaigns')? 'class="current"' : '' ?>><a href="<?= site_url('admin/campaigns') ?>">Campaigns</a></li>
     <li <?= ($page == 'promoCodes')? 'class="current"' : '' ?>><a href="<?=site_url('admin/promoCodes') ?>">Promo Codes</a></li>
