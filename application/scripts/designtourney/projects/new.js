@@ -29,20 +29,20 @@ function registerUser( new_location ) {
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
     registration_form.append(company);
     $('body').append($(registration_form).hide());
-    if( $('input[name="email_address"]', '#brief-form').valid() ) {
-      registration_form.ajaxSubmit({
-        dataType: 'json',
-        success: function(data) {
-          registration_form.remove();
-          if( data.response === true ) {
-            window.location.href = new_location;
-          }
-          else {
-            validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
-          }
+
+    registration_form.ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        $.modal.close();
+        registration_form.remove();
+        if( data.response === true ) {
+          window.location.href = new_location;
         }
-      });
-    } 
+        else {
+          validator.showErrors({'email_address' : data.message});
+        }
+      }
+    });
   }
   else {
     window.location.href = new_location; 
@@ -72,7 +72,6 @@ function saveBrief( onsuccess ) {
       }
     }
   });
-  timer = setInterval( saveBrief, 10000 );
 }
 
 function updateViews( data ) {
@@ -97,6 +96,7 @@ function updateViews( data ) {
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
   }
+  timer = setInterval( saveBrief, 10000 );
 }
 
 function setup()
@@ -172,9 +172,6 @@ function setup()
       $('input[name="email_address"]').rules('add', {
         email: true,
         remote: $('#base_url').val()+'validate/unique/email_address',
-        messages : {
-          remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
-        }
       }); 
     }
   }
