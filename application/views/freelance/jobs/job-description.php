@@ -130,13 +130,13 @@
 
     <hr />
 
-    <div id="advanced_options" class="span-23">
+    <div class="span-23 append-bottom">
 
-      <a href="#"><h2 id="advanced_options_toggle">Advanced Options</h2></a> <? // TODO show/hide triangle ?>
+      <a href="#" id="advanced_options_toggle"><h2>Advanced Options</h2></a><? // TODO show/hide triangle ?>
 
-      <div>
+      <div id="advanced_options">
 
-        <div class="prepend-top append-bottom span-12 append-10">
+        <div class="prepend-top span-12 append-10">
           <h3>Start Date:</h3>
 
           <div class="span-12 append-bottom">
@@ -150,11 +150,11 @@
             <?= form_input( array(
               'id' => 'estimated_start_date',
               'value' => set_value('estimated_start_date', format($job->estimated_start_date,'Y-m-d')),
-              'class' => 'dateISO') ) //TODO attach date-picker ?>
+              'class' => 'dateISO') ) ?>
           </div>
         </div>
 
-        <div class="append-bottom span-12 append-10">
+        <div class="prepend-top span-12 append-10">
           <h3>Job Visibility:</h3>
           <div class="span-12 append-bottom">
             <?= form_radio( array('id' => 'public', 'name'=>'visibility'), '1' ); ?>
@@ -178,6 +178,8 @@
 
     </div>
     <? // advanced_options ?>
+
+    <hr />
 
     <p>Jobs are closed automatically if there is no activity from you within 14 days. You will be notified 3 days in advance, and you can prevent it by logging in.</p>
 

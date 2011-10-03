@@ -90,9 +90,11 @@ $(function() {
     }
   });
 
-  $('input[type="radio"]').click(function(ev) {
-    $('div.hidden').hide();
-    $(this).nextAll('div.hidden').show();
+  $('div#advanced_options').hide();
+  $('a#advanced_options_toggle').click(function(ev) {
+    ev.preventDefault();
+    $('div#advanced_options').toggle();
+    // TODO add triangle, animate
   });
 
   $('a.btn-submit').click(function(ev) {
@@ -158,10 +160,8 @@ $(function() {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     var container_div = $(this).closest('div#file-container');
     ev.preventDefault();
-    $.get($(this).attr('href'),function(data)
-    {
-      if( data == true )
-      {
+    $.get($(this).attr('href'),function(data) {
+      if( data == true ) {
         container_div.remove();
         $.modal.close();
       }
