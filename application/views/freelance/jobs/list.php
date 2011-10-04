@@ -111,8 +111,7 @@
     </table>
 
     <? else: ?>
-          <h2 class="center last">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want.</h3>
-      <h3 class="center last">Two great ways to work:</h4>
+      <h2 class="center last">Two Innovative Ways to Get Your Work Done Online:</h3>
       <hr class="space">
 
       <div class="span-19 contests last">
