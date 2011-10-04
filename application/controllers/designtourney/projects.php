@@ -1417,6 +1417,7 @@ class Projects extends CI_Controller {
   {
     $this->load->helper('path');
     $this->load->library('upload');
+    $this->load->model('file');
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
     $config['max_size'] = '20480';
