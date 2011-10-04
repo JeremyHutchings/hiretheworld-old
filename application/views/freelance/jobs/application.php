@@ -1,7 +1,7 @@
 
 <table class = "span-24 last application-form" >
   <tr>
-    <td class = "left-col">
+    <td class = "left-col sub-table">
       <table class = "span-12 last left">
         <thead>
           <th class = "header-lg span-7">Estimated End Date:</td>
@@ -40,7 +40,7 @@
         <? endif ?>
       </table>
     </td>
-    <td  class = "span-11 last">
+    <td  class = "span-11 last sub-table">
       <table>
         <tr>
           <td>
@@ -55,6 +55,13 @@
           </td>
           <td>
             <a class = "action small" href = "#">Send</a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class = "span-8">
+            <span class = "span-6 aligh-right"> Change your bid? (optional) </span>
+            <div> </div>
           </td>
         </tr>
       </table>
