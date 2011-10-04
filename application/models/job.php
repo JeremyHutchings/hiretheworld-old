@@ -21,6 +21,8 @@ class Job extends BaseProject
   var $title;
   /** @var string */
   var $description;
+  /** @var string */
+  var $deliverables;
   /** @var integer */
   var $subcategory_id;
   /** @var string : hourly / fixed budget type */

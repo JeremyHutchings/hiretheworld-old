@@ -137,6 +137,14 @@ class Jobs extends CI_Controller {
   {
     $step = $this->input->get('step');
 
+    // Retrieve cookie information, if you can find it
+    $cookie = $this->input->cookie('htw_freelance_job');
+    if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+    {
+      $this->job->read( $cookie_job->id );
+      $step = $cookie_job->step;
+    }
+
     // If we're starting with no step get parameter, then assume it's the first step.
     if( $step === false )
       $step = 1;

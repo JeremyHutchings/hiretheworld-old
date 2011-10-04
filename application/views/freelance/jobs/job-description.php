@@ -59,7 +59,7 @@
           <?= form_textarea( array(
             'id' => 'deliverable',
             'name' => 'deliverable'
-          ), $job->description ) // TODO need to create new field ?>
+          ), $job->deliverable) // TODO need to create new field ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
