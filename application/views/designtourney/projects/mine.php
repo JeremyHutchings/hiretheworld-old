@@ -4,7 +4,7 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div class="span-19 last">  
+  <div id="page-content" class="span-18 last">  
     <? $cnt = $this->auth_user->numberOfContests($user_type, 'all'); ?>
     <? if( $cnt > 0 ): ?>
 
@@ -22,7 +22,7 @@
             Open<? $cnt = $this->auth_user->numberOfContests($user_type, 'active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
-        <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+        <li class="<?= ( $user_type != 'client' ) ? 'last' : '' ?> <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/archive') ?>" title="Closed Contests">
             Closed<? $cnt = $this->auth_user->numberOfContests($user_type, 'archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
@@ -69,7 +69,7 @@
             $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
         ?>
         <tr>
-          <td class="span-10">
+          <td class="span-7">
             <? // CURRENT CONTEST TITLE: use a 'div' tag to keep the table CSS background colour ?>
             <div class="title <?= $project->getTypeIcon() ?>">
               <a class="name" href="<?= $link ?>"><?= $project->_html->name ?></a>
@@ -78,7 +78,7 @@
               </span>
             </div>
           </td>
-          <td class="span-14">
+          <td class="span-11">
             <? // CURRENT CONTEST STATUS BAR ?>
             <span class="<?= $project->getStatusIcon() ?> icon-right status"><?= $project->status() ?></span>
             <table class="statusbar small">
@@ -103,7 +103,7 @@
               </tr>
 
               <tr>
-                <td class = "action" colspan = '3'> </td>
+                <td class = "action last-child" colspan = '3'> </td>
                 <td class = "action last-child">
                   <?
                     $ret = '';

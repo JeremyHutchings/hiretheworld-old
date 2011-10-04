@@ -68,14 +68,6 @@ table.records-list thead tr th.entries {
   width: 50px;
 }
 
-.action.yellow.tiny 
-{
-  white-space: normal;
-  font-weight: normal; 
-  font-size: 60%;
-}
-
-
 /*----------------------------------------
  *
  * Toolbar/Statusbar Styles
@@ -94,7 +86,7 @@ div.frame.toolbar {
 .statusbar th {
   margin: 0;
   padding: 0;
-  padding-left: 20px;
+  padding-left: 10px;
   padding-right: 20px;
   background-color: transparent;
   border-right: 1px solid #999;
@@ -145,6 +137,7 @@ div.frame.toolbar {
   list-style-type: none;
   float: right;
   margin: 0;
+  padding: 0;
 }
 
 .toolbar li {

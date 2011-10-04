@@ -4,7 +4,7 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div class="span-19 last">  
+  <div id="page-content" class="span-18 last">  
     <? $cnt = $this->auth_user->numberOfJobsApplied('all'); ?>
     <? if( $cnt > 0 ): ?>
 
@@ -39,7 +39,7 @@
       <? $job = $jobObject->load($job); ?>
       <? $application = $job->candidate($this->auth_user); ?>
         <tr>
-          <td class="span-11">
+          <td class="span-8">
             <? // CURRENT APPLICATION TITLE: use a 'div' tag to keep the table CSS background colour ?>
             <div class="title <?= $job->getTypeIcon() ?>">
               <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
@@ -48,7 +48,7 @@
               </span> 
             </div>
           </td>
-          <td class="span-13">
+          <td class="span-10">
             <? // CURRENT APPLICATION STATUS BAR ?>
             <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
             <table class="statusbar small">

@@ -144,15 +144,19 @@
                 <i>Enter your <br />availability here...</i>
               <? endif ?>
             </dd>
-         </div>
+          </div>
          <? if( $edit ): ?>
-           <a href="#" class="profile-provider-editable-button" id="edit-availability">
+            <a href="#" class="profile-provider-editable-button" id="edit-availability">
              <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
            </a>
-             <?= form_input(array('name' => 'availability', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')) ?>
+             <?= 
+             
+              form_input(array('name' => 'availability', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')).
+              form_label('hrs / week', 'availability_edit_box', array('id' => 'availability_caption'))
+              
+             ?>
              <a href="#" class="profile-provider-button left" id="save-availability">Save</a>
              <a href="#" class="profile-provider-button left" id="cancel-availability">Cancel</a>
-             <div id="availability_caption"> hrs / week</div>
          <? endif ?>
         </div>
         <div id="view_hourly_rate" class="profile-provider-<?=$editable?>">
@@ -172,8 +176,12 @@
             <a href="#" class="profile-provider-editable-button" id="edit-hourly_rate">
               <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
             </a>
-              <?= form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')) ?>
-              <div id="hourly_rate_caption"> USD</div>
+              <?=
+              
+                form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')).
+                form_label('USD', 'hourly_rate_edit_box', array('id' => 'hourly_rate_caption'))
+
+              ?>
               <a href="#" class="profile-provider-button left" id="save-hourly_rate">Save</a>
               <a href="#" class="profile-provider-button left" id="cancel-hourly_rate">Cancel</a>
           <? endif ?>

@@ -55,7 +55,7 @@ class Ajax extends CI_Controller {
   }
 
   function featuredEntries($start, $end, $ajax = true)
-	{
+  {
     $this->load->model('entry', 'entry', true);
     $this->load->helper('s3_auth');
 		if( $ajax )
@@ -105,20 +105,28 @@ class Ajax extends CI_Controller {
     if( !$this->auth_user->loggedIn() )
     {
       $this->load->library('form_validation');
-      
-      if( $this->form_validation->email( $this->input->post('email') ) )
-      {
-        if( $source == 'credit-card' )
-        {
-          $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-          $this->auth_user->first_name = $name[0];
-          $this->auth_user->last_name = $name[1];
-        }
-        $this->auth_user->email_address = $this->input->post('email');
-        $this->auth_user->company_name = $this->input->post('organization_name');
 
-        $this->auth_user = $this->auth_user->createNew( $this->input->post('email'), $this->input );
+      $email = $this->input->post('email');
+      if( $this->form_validation->email( $email ) )
+      {
+        if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+        {
+          if( $source == 'credit-card' )
+          {
+            $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+            $this->auth_user->first_name = $name[0];
+            $this->auth_user->last_name = $name[1];
+          }
+          $this->auth_user->email_address = $this->input->post('email');
+          $this->auth_user->company_name = $this->input->post('organization_name');
+
+          $this->auth_user->createNew( $email, $this->input );
+        }
+        else
+          $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
       }
+      else
+        $data['message'] = 'Invalid email address. Make sure the spelling is correct'; 
     }
 
     // If the user has not completed their contact information, 
@@ -154,7 +162,6 @@ class Ajax extends CI_Controller {
     }
     
     $data['response'] = $this->auth_user->exists();
-
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
   }

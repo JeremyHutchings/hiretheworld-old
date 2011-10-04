@@ -3,6 +3,10 @@
  * Basic Page Header Styles
  *
  ----------------------------------------*/
+#page-content {
+	margin-left: 10px;
+}
+
 #page-title {
 	margin-bottom: 5px;
 }

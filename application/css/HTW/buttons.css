@@ -67,9 +67,6 @@ a.action.yellow, a.action-right.yellow {
   color: #192029;
   border: 1px solid #fdbc04;
 }
-a.action.go-right:after, a.action-right.go-right:after {
-  content: " >";
-}
 
 /* Disabled */
 a.action.disabled, a.action-right.disabled {
@@ -86,4 +83,15 @@ a.action.disabled:hover, a.action-right.disabled:hover {
 .align-right a.action, a.action-right {
   margin-right: 0;
   margin-left: 10px;
+}
+
+/* Tiny actions */
+.action.yellow.tiny 
+{
+  white-space: normal;
+  font-weight: normal; 
+  font-size: 60%;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
 }

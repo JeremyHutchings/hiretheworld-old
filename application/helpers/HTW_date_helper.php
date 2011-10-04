@@ -1,6 +1,6 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
-	function format($date=NULL,$format='M j, Y g:i:s A',$null_text=NULL)
+	function format($date = null, $format = 'M j, Y g:i:s A', $null_text = null)
 	{
     if( is_null($date) and is_null($null_text) )
       $date = strtotime('now');
@@ -13,12 +13,12 @@
 		return date($format,$date);
 	}
 
-	function dateShort($date = NULL)
+	function dateShort($date = null)
 	{
 		return format($date, "M d, Y");
 	}
 
-	function dateTime($date = NULL)
+	function dateTime($date = null)
 	{
 		return format($date, "M d, Y g:i a");
 	}
@@ -61,7 +61,7 @@
     return $date;
 	}
 
-	function firstDayOfMonth($month = NULL, $year = NULL)
+	function firstDayOfMonth($month = null, $year = null)
 	{
 		if( is_null($month) )
 			$month = date('m');
@@ -70,7 +70,7 @@
 		return date('Y-m-d', strtotime($month.'/01/'.$year.' 00:00:00'));
 	}
 
-	function lastDayOfMonth($month = NULL, $year = NULL)
+	function lastDayOfMonth($month = null, $year = null)
 	{
 		if( is_null($month) )
 			$month = date('m');
@@ -85,7 +85,7 @@
     $stamp = strtotime( $str );
     if (!is_numeric($stamp))
     {
-      return FALSE;
+      return false;
     }
     $month = date( 'm', $stamp );
     $day   = date( 'd', $stamp );
@@ -93,10 +93,10 @@
 
     if (checkdate($month, $day, $year))
     {
-      return TRUE;
+      return true;
     }
 
-    return FALSE;
+    return false;
   }
 
   function months()
@@ -104,7 +104,7 @@
     return array('01'=>'January','02'=>'February','03'=>'March','04'=>'April','05'=>'May','06'=>'June','07'=>'July','08'=>'August','09'=>'September','10'=>'October','11'=>'November','12'=>'December');
   }
 
-  function years($start,$end=NULL)
+  function years($start, $end = null)
   {
     if( is_null($end) )
       $end = date('Y');
@@ -113,7 +113,7 @@
     return $years;
   }
 
-  function add_date($count,$type,$timestamp = NULL)
+  function add_date($count, $type, $timestamp = null)
   {
     if( is_null($timestamp) )
       $timestamp = time();
@@ -124,40 +124,40 @@
       case 'Month':
       case 'months':
       case 'Months':
-        $month = date('m',$timestamp) + $count;
-        $day = date('d',$timestamp);
-        $year = date('Y',$timestamp);
+        $month = date('m', $timestamp) + $count;
+        $day = date('d', $timestamp);
+        $year = date('Y', $timestamp);
         while( $month > 12 )
         {
           $year++;
           $month -= 12;
         }
-        $hour = date('H',$timestamp);
-        $minute = date('i',$timestamp);
-        $second = date('s',$timestamp);
-        while( !checkdate( $month,$day,$year ) )
+        $hour = date('H', $timestamp);
+        $minute = date('i', $timestamp);
+        $second = date('s', $timestamp);
+        while( !checkdate( $month, $day, $year ) )
           $day--;
-        return mktime($hour,$minute,$second,$month,$day,$year);
+        return mktime($hour, $minute, $second, $month, $day, $year);
       break;
       case 'day':
       case 'Day':
       case 'days':
       case 'Days':
-        return strtotime('+ '.$count.' days',$timestamp);
+        return strtotime('+ '.$count.' days', $timestamp);
       break;
       
       case 'week':
       case 'Week':
       case 'weeks':
       case 'Weeks':
-        return add_date($count * 7,'days',$timestamp);
+        return add_date($count * 7,'days', $timestamp);
       break;
     }
 
 
   }
 
-  function subtract_date($count,$type,$timestamp = NULL)
+  function subtract_date($count, $type, $timestamp = null)
   {
     if( is_null($timestamp) )
       $timestamp = time();
@@ -168,34 +168,34 @@
       case 'Month':
       case 'months':
       case 'Months':
-        $month = date('m',$timestamp) - $count;
-        $day = date('d',$timestamp);
-        $year = date('Y',$timestamp);
+        $month = date('m', $timestamp) - $count;
+        $day = date('d', $timestamp);
+        $year = date('Y', $timestamp);
         while( $month < 1 )
         {
           $year--;
           $month += 12;
         }
-        $hour = date('H',$timestamp);
-        $minute = date('i',$timestamp);
-        $second = date('s',$timestamp);
-        while( !checkdate( $month,$day,$year ) )
+        $hour = date('H', $timestamp);
+        $minute = date('i', $timestamp);
+        $second = date('s', $timestamp);
+        while( !checkdate( $month, $day, $year ) )
           $day--;
-        return mktime($hour,$minute,$second,$month,$day,$year);
+        return mktime($hour, $minute, $second, $month, $day, $year);
       break;
 
       case 'day':
       case 'Day':
       case 'days':
       case 'Days':
-        return strtotime('- '.$count.' days',$timestamp);
+        return strtotime('- '.$count.' days', $timestamp);
       break;
 
       case 'week':
       case 'Week':
       case 'weeks':
       case 'Weeks':
-        return subtract_date($count * 7,'days',$timestamp);
+        return subtract_date($count * 7,'days', $timestamp);
       break;
     }
 
@@ -203,10 +203,10 @@
 
   function last_second_of_month($timestamp)
   {
-    $month = date('m',$timestamp);
-    $year = date('Y',$timestamp);
+    $month = date('m', $timestamp);
+    $year = date('Y', $timestamp);
 
-    return mktime( 0,0,0,$month + 1,1,$year ) - 1;
+    return mktime( 0, 0, 0, $month + 1, 1, $year ) - 1;
   }
   
   /**
@@ -243,8 +243,8 @@
 	
 	function time_compare($t1, $op, $t2)
 	{
-		if (is_int($t1)) $t1 = date('Y-m-d',$t1);
-		if (is_int($t2)) $t2 = date('Y-m-d',$t2);
+		if( is_int($t1) ) $t1 = date('Y-m-d', $t1);
+		if( is_int($t2) ) $t2 = date('Y-m-d', $t2);
 		$t1 = new Datetime($t1);
 		$t2 = new Datetime($t2);
 		switch($op)

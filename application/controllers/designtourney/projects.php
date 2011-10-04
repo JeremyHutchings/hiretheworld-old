@@ -74,132 +74,6 @@ class Projects extends CI_Controller {
   }
 
 
-  /*
-    process:
-    Run the validation, if it passes, then
-    save the project in the database, along
-    with the styles associated with it. If
-    validation fails, go back to the create function.
-   */
-
-  function process()
-  {
-    if( $this->input->post('id') )
-      $this->project->read( $this->input->post('id') );
-    $this->project->initializeProject($this->input->post('project_type_id'), $this->input->post('budget_type_id'));
-    $this->project->project_type_id = $this->input->post('project_type_id');
-
-    $this->load->model('budget_types');
-    $budgetType = $this->budget_types->get($this->input->post('budget_type_id'));
-    $projectMinPrice = $this->project->minimumPrize() * $budgetType['prize_multiplier'];
-    $projectMinLength = $budgetType['min_length'];
-    $projectMaxLength = $budgetType['max_length'];
-
-    $this->form_validation->set_rules('name', 'Contest Name', "required");
-    $this->form_validation->set_rules('budget_type_id', 'Budget Type', "required");
-    $this->form_validation->set_rules('project_type_id', 'Project Type', "required");
-
-    $this->form_validation->set_rules('length', 'Length', "required|abs|clamp_range[$projectMinLength, $projectMaxLength]");
-    $this->form_validation->set_rules('prize[]', 'Prizes', 'abs|zeroToNull');
-    $this->form_validation->clamp_min($_POST['prize'][1], $projectMinPrice);
-    if (
-         ($this->input->post('draft') == 1) ||
-         (
-           $this->form_validation->run() &&
-           !is_null($this->project->projectTypeMinimumPrice($this->input->post('project_type_id'))) &&
-           $this->project->budgetTypeExists($this->input->post('budget_type_id'))
-         )
-       )
-    {
-      $this->project->populate( $this->input );
-      $this->_uploaded = array();
-      $errors = false;
-      $files = $_FILES;
-      if($files['file_1']['name'] != '')
-      {
-        $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = '5120';
-        $config['encrypt_name'] = true;
-        $config['allowed_types'] = '*';
-        $this->load->library('upload', $config);
-        if( !$this->upload->do_upload('file_1') )
-          $errors = $this->upload->display_errors();
-        else
-          $this->_uploaded = $this->upload->data();
-      }
-      if( !$errors )
-      {
-        // Adding client view to the user if it is not activated
-        $this->auth_user->addType('Client');
-
-        $paid_features = array();
-        $free_features = array();
-        foreach( $this->project->features('existing') as $feature )
-        {
-          if( in_array($feature['id'], $this->input->post('features')) )
-            $free_features[] = $feature['id'];
-        }
-        foreach( $this->project->features('not-existing') as $feature )
-        {
-          if( in_array($feature['id'], $this->input->post('features')) )
-            $paid_features[] = $feature['id'];
-        }
-        $this->project->code = $this->project->getCode();
-        $this->project->saved = date('Y-m-d H:i:s');
-        $this->project->status = project::$_STATUS['Draft'];
-        $this->project->save();
-        $this->project->saveAnswers();
-        if( count( $this->_uploaded) > 0 )
-          $this->project->saveFiles($this->_uploaded);
-        $this->project->saveStyles($this->input->post('style_id'));
-        $this->project->savePrizes($this->input->post('prize'));
-        $this->project->saveFileFormats($this->input->post('file_formats'));
-        $this->project->saveFeatures($paid_features, $free_features);
-        $budgetType = $this->project->budgetType();
-
-        if( $this->input->post('draft') )
-        {
-          $this->session->set_usermsg(2, 'Your contest brief has been successfully saved. Once you\'re ready, go ahead and continue to the next step.');
-          $this->history->push('designtourney/projects/new/'.$this->project->id);
-          $this->load->model('notification', 'notification', true);
-          $this->notification->savedContestDraft($this->project);
-
-          if( ENVIRONMENT == 'production' )
-          {
-            $this->load->helper('email');
-            $data['user']->email_address = 'moderation@hiretheworld.com';
-            $data['project'] = $this->project;
-            $data['subject'] = 'Saved contest draft';
-            $data['view'] = 'emails/admin/contest-draft-lead';
-            sendEmail($data, false);
-          }
-        }
-        else
-        {
-          $this->history->push( 'designtourney/project/' . url_title($this->project->name) . '/preview/' . $this->project->id);
-          if (!$this->auth_user->hasCompleted('company'))
-          {
-            $this->session->set_usermsg(1, 'Your contest brief is looking great! Please fill in your contact info so that you can be notified when applicants enter your contest!');
-            $this->history->push( 'users/contactInformation/');
-          }
-        }
-        redirect();
-      }
-      else
-      {
-        $this->session->set_usermsg(4, 'There was a problem uploading your file. Please make sure your file is less than 5MB in size and try again.');
-        redirect('designtourney/projects/new/'.$this->project->id);
-      }
-
-    }
-    else
-    {
-      // shouldn't get to here
-      $this->session->set_usermsg(4, 'You have supplied an invalid prize amount or contest length.');
-      redirect('designtourney/projects/new/'.$this->project->id);
-    }
-  }
-
   public function saveBrief ()
   {
     $data = array();
@@ -332,7 +206,8 @@ class Projects extends CI_Controller {
       elseif( $this->input->post('prize') )
         $this->project->savePrizes( $this->input->post('prize') );
       $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = '51200';
+      // 50MB
+        $config['max_size'] = '52428800';
       $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload', $config);
@@ -738,12 +613,6 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before making a payment for it.');
       redirect('users/login'); // checked message and aware of problems
-    }
-    elseif(!$this->auth_user->hasCompleted('email'))
-    {
-      $this->auth_user->saveLastProject($project_id, 2);
-      $this->session->set_usermsg(4, 'Your contest was saved successfully. Please confirm your email, in order to launch your contest.');
-      redirect('designtourney/project/'.url_title($this->project->name).'/preview/'.$id);
     }
     else
     {
@@ -1343,9 +1212,9 @@ class Projects extends CI_Controller {
 
     $this->load->model('notification', 'notification', true);
     if ($designer_id != $this->comment->user_id)
-      $this->notification->commentForDesigner($this->entry);
+      $this->notification->commentForDesigner($this->entry, $this->comment);
     elseif( $this->project->owner()->id != $this->comment->user_id)
-      $this->notification->commentForOwner($this->entry);
+      $this->notification->commentForOwner($this->entry, $this->comment);
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     redirect('designtourney/entries/view/'.$entry_id);
@@ -1392,9 +1261,9 @@ class Projects extends CI_Controller {
 
     $this->load->model('notification', 'notification', true);
     if ($this->entry->designer_id != $this->comment->user_id)
-      $this->notification->wrapupCommentForDesigner($this->entry);
+      $this->notification->wrapupCommentForDesigner($this->entry, $this->comment);
     elseif ($this->comment->user_id != $this->entry->project()->owner()->id)
-      $this->notification->wrapupCommentForOwner($this->entry);
+      $this->notification->wrapupCommentForOwner($this->entry, $this->comment);
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     redirect('designtourney/projects/wrap-up/'.$this->entry->project_id);

@@ -4,7 +4,7 @@
   <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div class="span-19 last">  
+  <div id="page-content" class="span-18 last">  
 
     <? // PAGE HEADER ?>
     <div id="page-header">
@@ -21,9 +21,7 @@
         </li>
       </ul>
 
-      <? if( $filter_tab == 'payments' ): ?>
-        <a class="action-tab btn-add" href="#">Add new method</a>
-      <? else: ?>
+      <? if( $filter_tab == 'payments' or $filter_tab == 'withdrawals' ): ?>
         <a class="action-tab btn-add" href="#">Add new method</a>
       <? endif ?>
     </div>

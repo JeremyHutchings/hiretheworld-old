@@ -18,6 +18,7 @@
 <? $participated = $dt_user->numberOfContests('provider', 'all') > 0 || $fr_user->numberOfJobsApplied() > 0 ?>
 <? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
+<? $dashboard_placeholder = false; ?>
 
 <? $dashboard_placeholder = 0 ?>
 
@@ -26,7 +27,8 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
   <div class="span-14">  
-  <? if ( $this->auth_user->hasRole('provider') and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
+  <? if ( $this->auth_user->hasRole('provider') and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): ?>
+  <? // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
     <div class="portalBlock">
       <div class="portalHeader">
         <h3>Create your account!</h3>
@@ -66,8 +68,8 @@
     </div>
   <? endif ?>
   
-    <? /****************** Notifictaions *****************/ ?>
-    <? if( count($notifications) > 0 ): ?>
+  <? /****************** Notifictaions *****************/ ?>
+  <? if( count($notifications) > 0 ): ?>
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -116,7 +118,7 @@
     <? endif ?>
 
     <? /****************** Widget *****************/ ?>
-    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or ($this->auth_user->hasRole('client') and count($pr_contests) == 0 and count($pr_jobs) == 0 ) ): ?>
+    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') ): ?>
     
     <? // CLIENT - CONTESTS ?>
     <div class="widget">
@@ -233,9 +235,7 @@
         <span class="status">
           ( <?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
           <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress
-          <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('archive', true); ?> in Archive )
+          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress )
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
@@ -334,13 +334,13 @@
     </div>
     <? endif ?>
   
-    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or ($this->auth_user->hasRole('provider') and count($cl_contests) == 0 and count($cl_jobs) == 0) ): ?>
+    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or $this->auth_user->hasRole('provider') ): ?>
     
     <? // PROVIDER - CONTESTS ?>
     <div class="widget">  
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" alt="" />
-        <h4>Contests Entries
+        <h4>Contests I am Competing In
         <span class="status">
           ( <?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
           <span class="divide"></span>
@@ -452,14 +452,12 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>My Work
+        <h4>Jobs I am Working On
         <span class="status">
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('hired') ?> 
           <?= ($hire != 1)? 'Jobs' : 'Job' ?>
           <span class="divide"></span>
-          <?= $applied = $this->fr_user->numberOfJobsApplied('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
-          <span class="divide"></span>
-          <?= $this->fr_user->numberOfJobsApplied('archive') ?> in Archive )
+          <?= $applied = $this->fr_user->numberOfJobsApplied('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?> )
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>
@@ -522,9 +520,11 @@
         <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
       </div>
     </div>
-    <? else: 
+    <? endif ?>
+
+    <? if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') ):
         // nothing else on the dashboard, no prior activity - new user 
-        $dashboard_placeholder = 1;
+        $dashboard_placeholder = true;
       ?>
       <div class="span-19 contests last">
         <h2 class="center last">Welcome to HiretheWorld</h2>
@@ -549,7 +549,7 @@
     <? endif; ?>
   </div>
 
-  <? if (!$dashboard_placeholder): ?>
+  <? if( !$dashboard_placeholder ): ?>
     <div class="span-4 last">
       <div class="widget help">
         <h4>Welcome to your new Dashboard and Navigation System</h4>

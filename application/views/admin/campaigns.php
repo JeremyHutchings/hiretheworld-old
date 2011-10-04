@@ -99,9 +99,24 @@
           &nbsp;(<?= round(100*$campaign->active_clients/$campaign->total_users,0) ?>%)
         <? endif ?>
         </td>
-        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_created == 0)?'':$campaign->cnt_contests_created ?></td>
-        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_open == 0)?'':$campaign->cnt_contests_open ?></td>
-        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_finished == 0)?'':$campaign->cnt_contests_finished ?></td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'start_date[min]='.$start_date, 'start_date[max]='.$end_date, 'live=on', 'deleted=on'); ?>
+          <a href="<?= site_url('admin/designContests').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_contests_created == 0)?'':$campaign->cnt_contests_created ?>
+          </a>
+        </td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'start_date[min]='.$start_date, 'start_date[max]='.$end_date, 'live=on', 'deleted=on', 'status[Open]=on', 'status[wrapup]=on'); ?>
+          <a href="<?= site_url('admin/designContests').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_contests_open == 0)?'':$campaign->cnt_contests_open ?>
+          </a>
+        </td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'start_date[min]='.$start_date, 'start_date[max]='.$end_date, 'live=on', 'deleted=on', 'status[Completed]=on'); ?>
+          <a href="<?= site_url('admin/designContests').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_contests_finished == 0)?'':$campaign->cnt_contests_finished ?></td>
+          </a>
+        </td>
         <td class="<?=$class ?>">
           <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'deleted=on'); ?>
           <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
