@@ -89,8 +89,9 @@
         <li class="job_type span-7">
           <?= form_radio( array(
             'id' => 'hourly',
-            'name'=>'type'
-          ), '1' ); ?>
+            'name' => 'type',
+            'checked' => 'checked'
+          ) ); ?>
           <?= form_label('Hourly Pricing', 'hourly') ?>
           <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
 
@@ -101,28 +102,28 @@
           <?= form_dropdown('workload', $workload_types, $job->workload) ?>
 
           <div class="align-left">
-            <?= form_label('What is the rate per hour?', 'budget_input', array('class'=>'lite')) ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
+            <?= form_label('What is the rate per hour?', 'hourly_budget', array('class'=>'lite')) ?>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget', set_value('budget', format_number($job->budget, 2)), 'id="hourly_budget" class="price"') ?> <span>USD</span>
             <? // TODO rating bar ?>
           </div>
         </li>
 
         <li class="job_type span-7">
-          <?= form_radio( array('id' => 'fixed', 'name'=>'type'), '0' ); ?>
+          <?= form_radio( array('id' => 'fixed', 'name' => 'type') ); ?>
           <?= form_label('Fixed Budget', 'fixed') ?>
           <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
 
-          <?= form_label('What is your total budget?', 'budget_input', array('class'=>'lite')) ?>
-          <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
+          <?= form_label('What is your total budget?', 'fixed_budget', array('class'=>'lite')) ?>
+          <span class="dollar">$</span>&nbsp;<?= form_input('budget', set_value('budget', format_number($job->budget, 2)), 'id="fixed_budget" class="price"') ?> <span>USD</span>
         </li>
 
         <li class="job_type span-7 last">
-          <?= form_radio( array('id' => 'per_unit','name'=>'type'), '0' ); ?>
+          <?= form_radio( array('id' => 'per_unit','name'=>'type') ); ?>
           <?= form_label('Per Unit', 'per_unit') ?>
           <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
 
-          <?= form_label('What is your per-unit price?', 'budget_input', array('class'=>'lite')) ?>
-          <span class="dollar">$</span>&nbsp;<?= form_input('budget', set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
+          <?= form_label('What is your per-unit price?', 'per_unit_budget', array('class'=>'lite')) ?>
+          <span class="dollar">$</span>&nbsp;<?= form_input('budget', set_value('budget', format_number($job->budget, 2)), 'id="per_unit_budget" class="price"') ?> <span>USD</span>
         </li>
       </ul>
     </div>
