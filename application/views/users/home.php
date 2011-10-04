@@ -340,7 +340,7 @@
     <div class="widget">  
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" alt="" />
-        <h4>Contests Entries
+        <h4>Contests I am Competing In
         <span class="status">
           ( <?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
           <span class="divide"></span>
@@ -452,7 +452,7 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>My Work
+        <h4>Jobs I am Working On
         <span class="status">
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('hired') ?> 
           <?= ($hire != 1)? 'Jobs' : 'Job' ?>

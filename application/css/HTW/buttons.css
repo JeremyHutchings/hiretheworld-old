@@ -84,3 +84,14 @@ a.action.disabled:hover, a.action-right.disabled:hover {
   margin-right: 0;
   margin-left: 10px;
 }
+
+/* Tiny actions */
+.action.yellow.tiny 
+{
+  white-space: normal;
+  font-weight: normal; 
+  font-size: 60%;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}

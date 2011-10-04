@@ -185,7 +185,7 @@ class Notification extends BaseModel
       'default' => true
     ),
     '18' => array(
-      'label' => 'Application Rejected',
+      'label' => 'Application Declined',
       'code'  => 'j',
       'email' => 'emails/application-rejected',
       'user'  => 'p',
@@ -347,7 +347,7 @@ class Notification extends BaseModel
       'default' => true
     ),
     '41' => array(
-      'label' => 'Job Offer Rejected',
+      'label' => 'Job Offer Declined',
       'code'  => 'j',
       'email' => 'emails/job-offer-rejected',
       'user'  => 'c',
@@ -729,7 +729,7 @@ class Notification extends BaseModel
       case '14':  // Assignment Ended and feedback wanted
         return site_url('freelance/assignments/feedback/'.$this->source_id);
       break;
-      case '18':  // Application Rejected
+      case '18':  // Application Declined
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19':  // Comments on Contract
@@ -785,7 +785,7 @@ class Notification extends BaseModel
       case '40': // Job Offer
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
-      case '41': // Job Offer Rejected
+      case '41': // Job Offer Declined
         return site_url('freelance/jobs/view/'.$this->source_id.'/archive');
       break;
       //source_id here is a project id
@@ -1052,7 +1052,7 @@ class Notification extends BaseModel
     $data['job'] = $application->job();
     $data['source_id'] = $application->id;
     $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
-    $data['subject'] = 'Application for "'.$application->job()->title.'" was Rejected';
+    $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
     $this->event('18', 'freelance', $data, true);
   }
 
@@ -1120,7 +1120,7 @@ class Notification extends BaseModel
     $data['sender'] = $author;
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your job offer for '.$application->job()->title;
-    $data['subject'] = 'Offer for "'.$application->job()->title.'" was Rejected';
+    $data['subject'] = 'Offer for "'.$application->job()->title.'" was Declined';
     $this->event('41', 'freelance', $data);
   }
 
