@@ -8,10 +8,13 @@
         <?= form_input( array(
           'id' => 'title',
           'name' => 'title',
-          'class' => 'required description_field tip',
-          'maxlength' => 60,
-          'title' => 'The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.'
+          'class' => 'required description_field help',
+          'maxlength' => 60
         ), $job->title ) ?>
+
+        <div class="hidden help-content">
+          <p>The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.</p>
+        </div>
       </div>
 
       <div class="append-bottom span-13 append-10">
@@ -32,20 +35,22 @@
         <?= form_textarea( array(
           'id' => 'description',
           'name' => 'description',
-          'class' => 'tip',
-          'title' => '
+          'class' => 'help'
+        ), $job->description ) ?>
+
+        <div class="hidden help-content">
           <ul>
-            <li>Be clear and concise about what kind of help you\'re looking for.</li>
+            <li>Be clear and concise about what kind of help you're looking for.</li>
             <li>Specify detailed job responsibilities.</li>
             <li>Ask for portfolios and other work samples.</li>
             <li>Do not post your contact information.</li>
           </ul>
           <p><strong>Job description template (example)</strong></p>
-          <p>This job\'s needs and requirements are: ...</p>
+          <p>This job's needs and requirements are: ...</p>
           <p>Other scope or requirements that contractors will need to know include: ...</p>
           <p>The specific expertise that I require for this project to be a success is/are: ...</p>
-          <p>My expected timeframe for delivery is: ...</p>'
-        ), $job->description ) ?>
+          <p>My expected timeframe for delivery is: ...</p>
+        </div>
       </div>
 
       <div class="append-bottom span-17 append-6">

@@ -172,4 +172,20 @@ $(function() {
   // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
+
+  // Show tooltip for input fields that need it
+  $('.help').each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      show: 'focus',
+      hide: 'blur',
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+      }
+    });
+  });
 });
