@@ -186,7 +186,9 @@ class Project extends BaseProject
       }
       else
       {
-        if( $status == 'active' )
+        if( $status == 'wrapup' )
+          return array(self::$_STATUS['Wrap Up']);
+        elseif( $status == 'active' )
           return array(self::$_STATUS['Open'], self::$_STATUS['Wrap Up']);
         elseif( $status == 'draft' )
           return array(self::$_STATUS['Draft']);

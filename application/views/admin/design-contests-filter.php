@@ -6,18 +6,16 @@
         <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
         <input type="hidden" name="page_number" id="page_number" value="1"/>
       
-        <input type="checkbox" name="status[draft]" <?= ( isset($filter['status']['draft']) )?'checked=true':''; ?> >
-        <label for="status[draft]">Draft</label>
-        <input type="checkbox" name="status[pending]" <?= ( isset($filter['status']['pending']) )?'checked=true':''; ?> >
-        <label for="status[pending]">Awaiting Approval</label>
-        <input type="checkbox" name="status[open]" <?= ( isset($filter['status']['open']) )?'checked=true':''; ?> >
-        <label for="status[open]">Open</label>
-        <input type="checkbox" name="status[hired]" <?= ( isset($filter['status']['hired']) )?'checked=true':''; ?> >
-        <label for="status[hired]">In Progress</label>
-        <input type="checkbox" name="status[ended]" <?= ( isset($filter['status']['ended']) )?'checked=true':''; ?> >
-        <label for="status[ended]">Ended</label>
-        <input type="checkbox" name="status[canceled]" <?= ( isset($filter['status']['canceled']) )?'checked=true':''; ?> >
-        <label for="status[canceled]">Canceled</label>
+        <input type="checkbox" name="status[Draft]" <?= ( isset($filter['status']['Draft']) )?'checked=true':''; ?> >
+        <label for="status[Draft]">Draft</label>
+        <input type="checkbox" name="status[Open]" <?= ( isset($filter['status']['Open']) )?'checked=true':''; ?> >
+        <label for="status[Open]">Open</label>
+        <input type="checkbox" name="status[wrapup]" <?= ( isset($filter['status']['wrapup']) )?'checked=true':''; ?> >
+        <label for="status[wrapup]">Wrap Up</label>
+        <input type="checkbox" name="status[Complete]" <?= ( isset($filter['status']['Complete']) )?'checked=true':''; ?> >
+        <label for="status[Complete]">Complete</label>
+        <input type="checkbox" name="status[Refund]" <?= ( isset($filter['status']['Refund']) )?'checked=true':''; ?> >
+        <label for="status[Refund]">Refund</label>
         &nbsp;|&nbsp;
         <input type="checkbox" name="deleted" <?= ( isset($filter['deleted']) )?'checked=true':''; ?> >
         <label for="deleted">Show Deleted</label>
@@ -27,10 +25,10 @@
         <label for="campaign_id">Campaign:</label>
         <?= form_dropdown('campaign_id', $campaigns, ( isset($filter['campaign_id']) )?$filter['campaign_id']:0) ?>
         &nbsp;|&nbsp;
-        <label for="publish_date[min]">Publish Date From</label>
-        <input name="publish_date[min]" class="dateISO" value="<?= ( isset($filter['publish_date']['min']) )?$filter['publish_date']['min']:'' ?>">
-        <label for="publish_date[max]">To</label>
-        <input name="publish_date[max]" class="dateISO" value="<?= ( isset($filter['publish_date']['max']) )?$filter['publish_date']['max']:'' ?>">
+        <label for="start_date[min]">Start Date From</label>
+        <input name="start_date[min]" class="dateISO" value="<?= ( isset($filter['start_date']['min']) )?$filter['start_date']['min']:'' ?>">
+        <label for="start_date[max]">To</label>
+        <input name="start_date[max]" class="dateISO" value="<?= ( isset($filter['start_date']['max']) )?$filter['start_date']['max']:'' ?>">
         
         <input type="button" name="update" id="update" value="Update"><br/>
       </form>

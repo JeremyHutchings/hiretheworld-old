@@ -9,6 +9,7 @@
         <th class="span-1">Prize</th>
         <th class="span-1">Entries</th>
         <th class="span-1"><a href="#" class="sort" id="start_date">Start Date</a></th>
+        <th class="span-1"><a href="#" class="sort" id="end_date">End Date</a></th>
         <th class="span-1"><a href="#" class="sort" id="length">Length</a></th>
         <th class="span-4">Owner</th>
         <th class="span-1">Last Active</th>
@@ -37,6 +38,7 @@
           <a href="<?= site_url('designtourney/projects/viewEntries/'.$project->id) ?>" title="View Entries"><?= $project->numberOfEntries() ?></a>
         </td>
         <td><? if( $project->start_date ) echo format($project->start_date, 'm/d/y g:ia'); ?></td>
+        <td><? if( $project->end_date() ) echo format($project->end_date(), 'm/d/y g:ia'); ?></td>
         <td><?= $project->length ?></td>
         <td>
           <a href="<?= site_url('admin/loginAs/'.$project->owner_id.'/') ?>" target="_blank" title="Login as User">
@@ -48,15 +50,13 @@
         </td>
         <td><? if( $project->owner()->_html->last_active ) echo format($project->owner()->_html->last_active, 'm/d/y g:ia') ?></td>
         <td>
-<!--           <? if( $project->deleted ): ?>
-          <a href="<?= site_url('/freelance/projects/adminRestore/'.$project->id) ?>" class="delete">[Restore]</a>
-          <? else: ?>
-          <? if( $project->is('pending') ): ?>
-          <a href="<?= site_url('freelance/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
+          <? if( $project->deleted ): ?>
+          <a href="<?= site_url('/designtourney/projects/adminRestore/'.$project->id) ?>" class="delete">[Restore]</a>
+          <? elseif( $project->status('Draft') ): ?>
+          <a href="<?= site_url('designtourney/projects/publish/'.$project->id.'/manual') ?>">[Start]</a><br/>
+          <a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
-          <a href="<?= site_url('/freelance/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
-          <? endif ?>
- -->        </td>
+         </td>
       </tr>
     <? endforeach ?>
     </tbody>
