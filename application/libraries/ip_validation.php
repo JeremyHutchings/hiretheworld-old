@@ -139,7 +139,7 @@ class ip_validation
    * @param mixed
    * @return bool
    */
-  public function ip_geolocate($ip_addr = null, $provider = "quova")
+  public function ip_geolocate($ip_addr = null, $provider = "maxmind")
   {
     $this->ip_addr($ip_addr);
 
@@ -150,6 +150,7 @@ class ip_validation
         $status = $this->{$method}('json');
         break;
       case 'geoio' :
+      case 'maxmind' :
       case 'quova' :
         $status = $this->{$method}();
         break;
@@ -161,6 +162,29 @@ class ip_validation
     }
 
     return $status;
+  }
+
+  /**
+   * ip geolocation provider: http://www.geoio.com/
+   */
+  protected function ip_geolocate_geoio()
+  {
+    $url = "http://api.geoio.com/q.php?key=9HyYjylYPBVKBAM9&qt=geoip&d=pipe&q=" . long2ip($this->ip_addr);
+    $reply = $this->curl($url);
+    if ($reply !== false)
+    {
+      $data = explode('|', $reply);
+
+      $this->ipgeo_city = $data[0];
+      $this->ipgeo_region = $data[1];
+      $this->ipgeo_country = $data[6];
+      $this->ipgeo_lat = $data[4];
+      $this->ipgeo_long = $data[5];
+
+      return true;
+    }
+
+    return false;
   }
 
   /**
@@ -201,23 +225,25 @@ class ip_validation
   }
 
   /**
-   * ip geolocation provider: http://www.geoio.com/
-   *
-   * @param string
+   * ip geolocation provider: http://www.maxmind.com/
    */
-  protected function ip_geolocate_geoio()
+  protected function ip_geolocate_maxmind()
   {
-    $url = "http://api.geoio.com/q.php?key=9HyYjylYPBVKBAM9&qt=geoip&d=pipe&q=" . long2ip($this->ip_addr);
+    $license_key = 'h9BwBlh3qdp2';
+
+    $url = "http://geoip3.maxmind.com/b?l=" . $license_key . "&i=" . long2ip($this->ip_addr);
     $reply = $this->curl($url);
     if ($reply !== false)
     {
-      $data = explode('|', $reply);
+      $lines = explode("\n", $reply);
+      $data = $lines[count($lines) - 1];
+      $data = explode(",",$data);
 
-      $this->ipgeo_city = $data[0];
+      $this->ipgeo_city = $data[2];
       $this->ipgeo_region = $data[1];
-      $this->ipgeo_country = $data[6];
-      $this->ipgeo_lat = $data[4];
-      $this->ipgeo_long = $data[5];
+      $this->ipgeo_country = $data[0];
+      $this->ipgeo_lat = $data[3];
+      $this->ipgeo_long = $data[4];
 
       return true;
     }
@@ -227,8 +253,6 @@ class ip_validation
 
   /**
    * ip geolocation provider: http://developer.quova.com/
-   *
-   * @param string
    */
   protected function ip_geolocate_quova()
   {
