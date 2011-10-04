@@ -157,6 +157,11 @@ $(function() {
     })
   });
 
+  // selecting options under job types clicks on appropriate job type radio
+  $('div#job_types').find('input.price, select').click(function() {
+    $(this).parents('li.job_type').children('input[type="radio"]').click();
+  });
+
   // checking search engine box autoselects public radio button
   $('#no_search').click(function(ev) {
     if( $(this).is(':checked') ) {

@@ -81,12 +81,12 @@
 
     <div id="job_types" class="span-23 prepend-top append-bottom">
 
-      <div class="span-22 append-bottom">
+      <div class="span-23 append-bottom">
         <h2>Choose your job type:</h2>
       </div>
 
-      <ul class="job_types span-23 append-bottom">
-        <li class="span-7">
+      <ul class="span-23 append-bottom">
+        <li class="job_type span-7">
           <?= form_radio( array(
             'id' => 'hourly',
             'name'=>'type'
@@ -107,7 +107,7 @@
           </div>
         </li>
 
-        <li class="span-7">
+        <li class="job_type span-7">
           <?= form_radio( array('id' => 'fixed', 'name'=>'type'), '0' ); ?>
           <?= form_label('Fixed Budget', 'fixed') ?>
           <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
@@ -116,7 +116,7 @@
           <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="budget_input" class="price"') ?> <span>USD</span>
         </li>
 
-        <li class="span-7 last">
+        <li class="job_type span-7 last">
           <?= form_radio( array('id' => 'per_unit','name'=>'type'), '0' ); ?>
           <?= form_label('Per Unit', 'per_unit') ?>
           <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
