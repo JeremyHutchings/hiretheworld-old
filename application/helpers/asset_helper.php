@@ -803,6 +803,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/candidates.css', 'HTW/button-tabs.css');
       $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
       break;
+    case 'freelance/jobs/viewBrief':
+      $assets['style_sheets'] = array('HTW/headers.css','HTW/modal.css','HTW/prompt.css', 'HTW/portal.css','freelance/view.css','freelance/candidates.css', 'HTW/tables.css', 'HTW/screen.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/custom.css');
+      $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
+      break;
     case 'freelance/jobs/browse':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/portal.css', 'HTW/pagination.css', 'HTW/modal.css', 'freelance/browse.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/form.js', 'jquery/tooltip.js', 'freelance/jobs/browse.js');

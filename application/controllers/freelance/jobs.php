@@ -524,6 +524,29 @@ class Jobs extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  public function viewBrief($id)
+  {
+    $this->job->read($id);
+
+    $data['content_file'] = 'jobs/description';
+    $data['view'] = 'jobs/view';
+    
+    $data['page_title'] = $this->job->title;
+    $data['job'] = $this->job;
+    $data['auth_user'] = $this->auth_user;
+
+    $data['page'] = 'brief';
+
+    $data['assets'] = get_assets('freelance/jobs/viewBrief');
+
+    $data['page_description'] = '';
+
+    $application = $this->job->candidate( $this->auth_user->id );
+    $data['application'] = $application;
+    $this->load->view('includes/main', $data);
+    
+  }
+
   public function bill()
   {
     $this->load->model('assignment', 'assignment', true);

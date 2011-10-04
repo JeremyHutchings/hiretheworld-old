@@ -1,7 +1,6 @@
 <? // POP-UP MESSAGE WINDOW ?>
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
-  <div class="span-3">
     <div class="span-3">
       <?= form_label('Subject','subject') ?>
     </div>
@@ -17,97 +16,138 @@
     <div class="span-6 last">
       <?= form_upload('attachment') ?>
     </div>
-    <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
-    <?= form_hidden('receiver_id',$project->owner()->id) ?>
+    <?= form_hidden('receiver_name',$job->owner()->_html->displayName()) ?>
+    <?= form_hidden('receiver_id',$job->owner()->id) ?>
     <?= form_hidden('ajax','1') ?>
   </form>
 </div>
 
-<? // PAGE HEADER ?>
-<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
-
-  <? // HIDDEN FIELDS ?>
-  <input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
-  <input type="hidden" name="project_id" value="<?= $project->id ?>" />
-  <? if( $page == 'entries' ): ?>
-    <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
-  <? elseif( $page == 'rating' ): ?>
-    <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
-    <?= form_hidden('rating','1') ?>
-  <? endif ?>
-
-  <? // PROJECT MICRODATA  ?>
-  <meta itemprop="startDate" content="<?= $project->start_date ?>"/>
-  <meta itemprop="endDate"   content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
-  <meta itemprop="duration"  content="<?= $project->length?>"/>
+<div id="project-header">
   
-  <? // TITLE ?>
-  <div id="page-title" class="container span-24">
-    <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
-    <h1 itemprop="name"><?= $project->_html->name ?></h1>  
-    <div class = "span-16">Held by: 
-      <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>">
-          <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span>
-        </a>
-      </span>
-      <? if( $this->auth_user->canMessage($project->owner()) ): ?>
-       ( <a href="#" id="send-message">Send Message</a> )
+    <div class="container">
+
+
+      
+      
+      
+      <? if( !$auth_user->loggedIn() ): ?>
+      
+        <a href="<?= site_url('users/register/?register_action=post-a-job') ?>" class="action-right right">Register and Post Your Job Now!</a>
+      
+      <? elseif ($auth_user->owns($job)): ?>
+      
+        <ul class="links right">
+          <? if( $job->is('draft') ): ?>
+            <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="update">Edit Job</a></li>
+            <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="delete">Delete</a></li>
+          <? elseif( $job->is('canceled') or $job->is('ended') ): ?>
+            <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="repost">Repost</a></li>
+          <? else: // pending and open ?>
+            <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="update">Edit Job</a></li>
+            <li><a href="<?= site_url('freelance/jobs/cancel/'.$job->id) ?>" class="close">Cancel Job</a></li>
+            <? endif ?>
+            <? if( $job->private ): ?>
+            <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="private">Make Public</a></li>
+            <? else: ?>
+            <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="private">Make Private</a></li>
+            <? endif ?>
+        </ul>
       <? endif ?>
-       &nbsp; in &nbsp;
-      <a href="<?= site_url('browse/'.url_title(ucfirst($project->projectType()->_html->name)).'-Design-Contests~(c'.$project->projectType()->id.')/') ?>" title="view all projects in this category">
-        <?= $project->projectType()->_html->name ?> Design
-      </a>
+
+      <? if( $job->file()->exists() ): ?>
+        <div class="span-17">
+          <?= form_label('Attachment') ?><br/>
+          <a href="<?= $job->file()->link() ?>" title="file"><?= $job->file()->name ?></a>
+        </div>
+
+      <? endif?>
+      
+      
+      
+      
     </div>
-    <!--
-    <a href="#" class="icon-facebook span-3">Share on Facebook</a>
-    <a href="#" class="icon-twitter">Share On Twitter</a> -->
-  </div>
-
-  <? // CONTEST SUMMARY 
-  $date = diff($project->end_date());
-  if( $date )
-    $time_remaining = $project->remainingTime('short');
-  else
-    $time_remaining = 'Ended';
-  ?>
   
-  <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
-  <? // For other users on closed projects show marketing banner ?>
-  <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
-  <?  $this->load->view('projects/mkt_banner') ?>
-  <? else: ?>
+  </div>
+  <div class="container">
+    <? if ($job->deleted): ?>
+    <div class="span-17">
+      <strong class="red big-text">This job is deleted</strong>
+    </div>
+    <? endif ?>
 
-  <? // STATUS BAR AND ACTIONS ?>
-  <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
+    
+  
+    <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
+    <? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
+      <div id="notification-message-container">
+        <div class="notification-message-container notification-class-general">
+          <div class="notification-message-content">
+            <strong>Congratulations!</strong><br />
+            <div class="span-17">
+              <a href="<?= HTW.'employer-profile/'.$job->owner()->_html->user_name ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
+            </div>
+            <div style="padding-bottom:39px">
+              <a href="<?= HTW.'freelance/applications/hireConfirm/'.$job->id ?>" class="action span-1">Yes</a>
+              <a href="<?= HTW.'freelance/applications/declineJobOffer/'.$job->id ?>" class="action span-1 reject-offer withdraw">No</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <? endif ?>
+
+    <? // FREELANCER APPLICATION VIEW ?>
+    <? if( $this->auth_user->hasApplied($job) ): ?>
+      <div class="span-24 last header-xlg"><strong>Your Application</strong></div>
+      <div class="span-23 box last prepend-top">
+        <div id="applicationCover" class="span-16">
+          <div class="span-16 header-lg">Cover Letter:</div>
+          <div class="span-16 header-sm"><?= nl2br($application->_html->cover_letter) ?></div>
+          <? if( $application->file()->exists() ): ?>
+          <div class="span-16 last header-sm">
+            <a href="<?= $application->file()->link() ?>" title="file">
+              <?= $application->file()->name ?>
+            </a>
+          </div>
+          <? endif ?>
+        </div>
+      </div>
+    <? endif ?>
+    
+    <div class="span-24">
+    <div id = "page-title" class = "container span-24">
+    <h1 class="word-wrap span-15">
+        <?= $job->_html->title ?>
+      </h1>
+      </div>
+      <div class="span-5">
+        <?= $job->subcategory()->category()->_html->name ?>
+        <br /><strong>Subcategory</strong>
+        <br/><?= $job->subcategory()->_html->name ?>
+      </div>
+      <div class="span-4"><?= $job->visibility() ?>
+      </div>
+      <div class="span-5 big-text"><?= money($job->budget,true) ?></div>
+      <? if ($job->isHourly()): ?>        
+        <div class="span-5 append-4 last"><?= $job->duration() ?></div>
+        <div class="span-5"><strong>Estimated Workload:</strong></div>
+        <div class="span-5 append-4 last"><?= $job->workload() ?></div>
+      <? elseif ($job->isFixed()): ?>
+        <div class="span-5 append-4 last"><?= dateShort($job->estimated_start_date) ?></div>
+        <div class="span-5"><strong>Estimated End Date:</strong></div>
+        <div class="span-5 append-4 last"><?= dateShort($job->estimated_end_date) ?></div>
+      <? endif ?>
+          <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
     <? // ACTION LINKS ?>
     <ul>
-    <? if( $project->published() ): ?>
+    
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
-    <? endif ?>
-    <? if( $this->auth_user->owns($project) ): ?>
-      <? if( $project->published() ): ?> <!--  and $project->is('gt') -->
+   
+   
         <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
-        <div id="ask_div" class="tooltip">
-          Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
-          <br /><br />
-          <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>">
-            <?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>
-          </a>
-        </div>
-        <? if( !$project->ended() ): ?>
+        
         <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
-        <div id="close_div" class="tooltip">
-          Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-          <br /><br />
-          <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" class="action right">End Contest</a>
-        </div>
-        <? endif ?>
-      <? else: ?>
-        <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>
-        <li><a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project icon-delete">Delete Draft</a></li>
-      <? endif ?>
-    <? endif ?>
+      
     </ul>
     
     <table class="statusbar span-19 last">
@@ -121,69 +161,30 @@
       </thead>    
       <tbody>
         <tr>
-          <td><?= money( $project->combinedPrizeAmounts(),true) ?></td>
-          <td><?= $project->numberOfEntries() ?></td>
-          <td><?= $time_remaining ?></td>
+          <td>123</td>
+          <td>11331</td>
+          <td>131313133</td>
           <td class = "last-child">
-          <? if( is_null($project->last_rated) ): ?>
+          
             Not rated yet
-          <? else: ?>
-             <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
-          <? endif?>
+          
           </td>
         </tr>
       </tbody>
     </table>
+
+
+
+    <div class="span-24 prepend-top">
+      <div class="span-5"><strong>Category:</strong></div>
+      <div class="span-4"><strong>Visibility:</strong></div>
+      <div class="span-5"><strong><?= $job->type(); ?>:</strong></div>
+      <? if ($job->isHourly()): ?>
+        <div class="span-5"><strong>Estimated Delivery:</strong></div>
+      <? elseif ($job->isFixed()): ?>
+        <div class="span-5"><strong>Estimated Start Date:</strong></div>
+      <? endif ?>
+    </div>
+    </div>
   </div>
-  <? endif ?>
-  
-  <? // SUBNAVIGATION ?>
-  <ul id="tabs" class="buttons dark-grey">
-    <li class="first <?= ($page== 'brief')? 'current' : '' ?>">
-      <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Read Brief</a>
-    </li>
-    <? if( $this->project->published() ): ?>
-      <? if( $this->auth_user->owns($project) and !$project->ended() ) $show_rate_entries = true; else $show_rate_entries = false; ?>
-
-      <li class="<?= (!$show_rate_entries) ? 'last' : '' ?> <?= ($page== 'entries') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">View Entries</a>
-      </li>
-      
-      <? if( $show_rate_entries ): ?>
-      <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
-      </li>
-      <? endif ?>
-    <? endif ?>
-  </ul>
-
-  <? // CALL-TO-ACTION BUTTONS ?>
-  <? if( $this->project->published() ): ?>
-    <? // CONTEST OWNER ?>
-    <? if( $this->auth_user->owns($project) ): ?>
-      <? if( !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
-        <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
-      <? elseif( $project->ended()): ?>
-        <? if( $this->project->winnersSelected() ): ?>
-          <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-        <? else: ?>
-          <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
-        <? endif ?>
-      <? endif ?>
-
-    <? else: ?>
-      <? // CONTEST WINNER ?>
-      <? if( $project->ended() and $this->auth_user->wins($project) ): ?>
-        <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-
-      <? // OTHER USERS ?>
-      <? elseif( !$project->ended() ): ?>
-        <a class="action-tab <?= ($page == 'add') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit an Entry</a>
-      <? endif ?>
-    <? endif ?>
-    <? if( !$this->auth_user->loggedIn()): ?>
-      <a href="<?= site_url('designtourney/projects/new') ?>" class="action-tab">Start Your Contest Now!</a>
-    <? endif ?>
-  <? endif ?>
-  <div id="statsContainer"></div>
 </div>
