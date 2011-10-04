@@ -358,11 +358,6 @@ dl#fact-list div dd
   top: -10px;
 }
 
-#hourly_rate_edit_box
-{
-  left: -90px;
-}
-
 #objective_edit_box
 {
   position: relative;
@@ -390,20 +385,11 @@ dl#fact-list div dd
   color: #8A1F11;
 }
 
-#availability_caption {
+#availability_caption, #hourly_rate_caption {
   font-weight: normal;
   display: none;
   margin-top: -20px;
   margin-left: 10px;
-}
-
-
-#hourly_rate_caption {
-  width: 90px !important;
-  display: none;
-  position: relative;
-  left: 110px;
-  top: -8px;
 }
 
 .flag
