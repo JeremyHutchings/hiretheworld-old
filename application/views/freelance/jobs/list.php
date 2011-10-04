@@ -132,7 +132,7 @@
           <a class="action-right medium center" href="<?= site_url('/start-a-contest/') ?>">Start a Contest Today</a>
         </div>
         <div class="span-8 frame align-center">
-          <a class="action-right medium center" href="<?= site_url('/users/register/?register_action=post-a-job') ?>">Post a Job for Free</a>
+          <a class="action-right medium center" href="<?= site_url('/freelance/jobs/create') ?>">Post a Job for Free</a>
         </div>
       </div>
 
