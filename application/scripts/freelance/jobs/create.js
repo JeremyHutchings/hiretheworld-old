@@ -183,4 +183,20 @@ $(function() {
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 
+  // Show tooltip for input fields that need it
+  $('.help').each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      show: 'focus',
+      hide: 'blur',
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+      }
+    });
+  });
+
 });

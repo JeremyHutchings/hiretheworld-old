@@ -821,25 +821,18 @@ function get_assets($path)
     case 'freelance/jobs/create':
       $assets['style_sheets'] = 
         array(
-          'HTW/tooltip.css', 
-          'HTW/modal.css', 
           'HTW/autocomplete.css',
           'path-to-x.css',
-          'tipTip.css',
+          'HTW/qtip.css',
           'freelance/posting-level.css'
         );
       $assets['scripts'] = 
         array(
           'jquery/ui.js',
-          'jquery/tooltip.js',
           'jquery/datepicker.js', 
           'jquery/autocomplete.js', 
-          'jquery/jquery.tipTip.min.js', 
+          'jquery/qtip.js',
           'jquery/form.js',
-          'jquery/modal.js',
-          'designtourney/projects/tabs.js', 
-          'designtourney/projects/tip-tip-run.js',
-          'designtourney/projects/tab.loader.js',
           'freelance/jobs/create.js'
         );
       $assets['category'] = 'freelance';
