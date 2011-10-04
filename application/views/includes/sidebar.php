@@ -37,7 +37,7 @@
       <div class="list">
         <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/all') ?>">Jobs<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client/all') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
-        <h5><a href="#">My Contractors</a></h5>
+        <h5><a href="<?= site_url('contractors/browse-by-category/search/') ?>">Contractors</a></h5>
       </div>
     </div>
   <? endif ?>
