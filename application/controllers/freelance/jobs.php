@@ -135,6 +135,13 @@ class Jobs extends CI_Controller {
   */
   function create($error = null)
   {
+    $step = $this->input->get('step');
+
+    // If we're starting with no step get parameter, then assume it's the first step.
+    if( $step === false )
+      $step = 1;
+    
+    $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
     $data['categories'] = $this->categories();
     $data['durations'] = $this->durations();

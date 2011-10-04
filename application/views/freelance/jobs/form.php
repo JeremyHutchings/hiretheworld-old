@@ -8,11 +8,8 @@
       <? $this->load->view('includes/contact-us'); ?>
     </div>
     <div class="span-24">
-      <? //if($step == 3): ?><a href="#" id="post_my_job" class="right large">Post My Job!</a><? //endif ?>
       <ul id="tabs" class="steps">
         <?
-          if( !$step = $this->input->get('continue') )
-            $step = 1;
           for( $i = 1 ; $i <= 3; $i++ ) {
             if( $step == $i )
               $class[$i] = 'current';
@@ -22,35 +19,24 @@
               $class[$i] = 'future';
           }
         ?>
-        <li class="<?= $class[1] ?>"><a href="#job-description" id="tab1"><span>1</span>Job Description</a></li>
-        <li class="<?= $class[2] ?>"><a href="#posting-type" id="tab2"><span>2</span>Select Posting Type</a></li>
-        <li class="<?= $class[3] ?>"><a href="#account-information" id="tab3"><span>3</span>Account Information</a></li>
+        <li class="<?= $class[1] ?>"><a href="<?= site_url('freelance/jobs/create/?step=1', true) ?>" id="step1"><span>1</span>Job Description</a></li>
+        <li class="<?= $class[2] ?>"><a href="<?= site_url('freelance/jobs/create/?step=2', true) ?>" id="step2"><span>2</span>Select Posting Type</a></li>
+        <li class="<?= $class[3] ?>"><a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" id="step3"><span>3</span>Account Information</a></li>
       </ul>
     </div>
 
     <?= form_hidden('all_skills',json_encode($skills) ) ?>
     <form id="job" id="job-form" action="<?= HTW.'freelance/jobs/add' ?>" method="post" enctype="multipart/form-data">
-
-      <div class="tabContent step-1" id="job-description">
+      <? if( $step == 1 ): ?>
         <? $this->load->view('freelance/jobs/job-description'); ?>
-      </div>
-
-      <div class="step-2" id="posting-type">
-        <? //if( $this->input->get('continue') >= 2 ): ?>
-          <? $this->load->view('freelance/jobs/posting-type'); ?>
-        <? //endif ?>
-      </div>
-
-      <div class="step-3" id="account-information">
-        <? //if( $this->input->get('continue') >= 3 ): ?>
-          <? $this->load->view('freelance/jobs/account-information'); ?>
-        <? //endif ?>
-      </div>
-
+      <? elseif( $step == 2 ): ?>
+        <? $this->load->view('freelance/jobs/posting-type'); ?>
+      <? elseif( $step == 3 ): ?>
+        <? $this->load->view('freelance/jobs/account-information'); ?>
+      <? endif ?>
       <?= form_hidden('publish_date') ?>
       <?= form_hidden('id', $job->id) ?>
       <?= form_hidden('draft') ?>
-
     </form>
   </div>
 </div>

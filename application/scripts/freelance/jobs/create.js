@@ -94,10 +94,10 @@ $(function() {
   });
 
   // hiding advanced options and making it toggle on click
-  $('div#advanced_options').hide();
-  $('a#advanced_options_toggle').click(function(ev) {
+  $('#advanced_options_toggle').click(function(ev) {
     ev.preventDefault();
-    $('div#advanced_options').toggle();
+    $('#advanced_options').toggle();
+    $('#advanced_options').parent().next('hr').toggle();
     // TODO add triangle, animate
   });
 
@@ -197,6 +197,17 @@ $(function() {
         classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
       }
     });
+  });
+
+  // Don't allow clicking on tabs in the future
+  $('li.future, li.future a').click(function(ev) {
+    ev.preventDefault();
+  });
+
+  $('#job-desc a.confirm').click(function(ev) {
+    ev.preventDefault();
+    var url = $('#step2').attr('href');
+    window.location.href = url;
   });
 
 });
