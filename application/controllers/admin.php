@@ -253,7 +253,7 @@ class Admin extends CI_Controller {
   /**
    * jobs
    *
-   * Genrates a list of opened jobs including private and deleted jobs
+   * Genrates a list of all jobs. Accepts filters and sort orders via $_GET parameters
    */
   function jobs()
   {
@@ -319,6 +319,76 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // jobs
+
+  /**
+   * designContests
+   *
+   * Genrates a list of all design contests. Accepts filters and sort orders via $_GET parameters
+   */
+  function designContests()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('project', 'project', true);
+      $this->load->model('campaign', 'campaign', true);
+
+      if ( !$this->input->post() )
+        $filter = $this->input->get();
+      else
+        $filter = $this->input->post();
+      
+      // Save filters to the view data variable before we make any changes
+      $data['filter'] = $filter;
+      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
+      
+      // Parse 'deleted and/or live' filter
+      $deleted = ''; 
+      if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
+      elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
+
+      unset($filter['deleted']);
+      unset($filter['live']);
+
+      if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
+      
+      // For status filters we need only keys
+      if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
+
+      // Sorting order
+      $data['sort_by'] = 'start_date';
+      $data['sort_order'] = 'DESC';
+      $sortBy = self::prepareSortOrder($filter, $data);
+
+      // Pagination
+      if( isset($filter['page_number']) )
+      {
+        $data['page_number'] = $filter['page_number'];
+        unset( $filter['page_number'] );
+      }
+      $data['total_pages'] = $this->project->count($filter)/20;
+      self::preparePagination($filter, $data);
+      
+      // Get the list
+      $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
+      $data['projectObject'] = $this->project;
+      
+      $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
+
+      $data['assets'] = get_assets('admin/jobs');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/design-contests-filter';
+      $data['page'] = 'design-contests';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Design Contests';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // designContests
 
   /**
    * campaigns
@@ -389,6 +459,37 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // promoCodes
+
+  /**
+   * Adds a new promo code to the database
+   *
+   */
+  function addPromo()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('promocode', 'promoCode', true);
+      $this->promoCode->populate( $this->input );
+      if( $this->promoCode->save() )
+      {
+        $this->session->set_usermsg(2, 'Promo code "'.$this->promoCode->code.'" is now active!');
+      }
+      redirect('admin/promoCodes');
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  function uniqueCode($objectType)
+  {
+    $data['data'] = ( $this->db->where('code', $this->input->get('code'))->get( $objectType )->num_rows() == 0 );
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response', $data);
+  }
 
   /**
    * edit
@@ -482,30 +583,6 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // delete
-
-  function unpaidProjects()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date'=>null, 'status'=>1), array('id'=>'DESC') );
-      $data['projectObject'] = $this->project;
-
-      $data['assets'] = get_assets('admin/unpaidProjects');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/unpaidProjects';
-      $data['page'] = 'unpaidProjects';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Unpaid Projects';
-      $data['filter'] = $this->input->post('filter');
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
 
   function loginAs($id)
   {
@@ -1364,38 +1441,6 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
-  }
-
-  /**
-   * Adds a new promo code to the database
-   *
-   */
-
-  function addPromo()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('promocode', 'promoCode', true);
-      $this->promoCode->populate( $this->input );
-      if( $this->promoCode->save() )
-      {
-        $this->session->set_usermsg(2, 'Promo code "'.$this->promoCode->code.'" is now active!');
-      }
-      redirect('admin/promoCodes');
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-
-  }
-
-  function uniqueCode($objectType)
-  {
-    $data['data'] = ( $this->db->where('code', $this->input->get('code'))->get( $objectType )->num_rows() == 0 );
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
   }
   
   /**

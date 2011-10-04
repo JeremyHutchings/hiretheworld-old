@@ -44,7 +44,7 @@
             <nobr>( <?=money($job->budget) ?> )</nobr>
           <? endif ?>
         </td>      
-        <td><? if ($job->publish_date) echo format($job->publish_date,'m/d/y g:ia'); ?></td>
+        <td><? if ($job->publish_date) echo format($job->publish_date, 'm/d/y g:ia'); ?></td>
         <td>
           <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
             <?= $job->owner()->_html->user_name ?>
@@ -53,7 +53,7 @@
           <?= $job->owner()->_html->email_address ?><br />
           <?= $job->owner()->address()->phone_number ?><br />
         </td>
-        <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active,'m/d/y g:ia') ?></td>
+        <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active, 'm/d/y g:ia') ?></td>
         <td>
           <? if ($job->deleted): ?>
           <a href="<?= site_url('/freelance/jobs/adminRestore/'.$job->id) ?>" class="delete">[Restore]</a>
