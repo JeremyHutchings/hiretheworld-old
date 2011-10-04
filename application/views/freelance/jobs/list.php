@@ -4,7 +4,7 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div class="span-19 last">
+  <div id="page-content" class="span-18 last">
     <? $cnt = $this->auth_user->numberOfJobs('all', true); ?>
     <? if( $cnt > 0 ): ?>
 
@@ -52,7 +52,7 @@
                 </span>
               </div>
             </div>
-            <div class="span-11 last">
+            <div class="span-10 last">
               <? // CURRENT JOB STATUS BAR ?>
               <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
               <table class="statusbar small">
@@ -79,7 +79,7 @@
                 $person = $assignment->provider();
                 $badge = $person->htwApproved();
               ?>
-              <div class="contract span-17 last">
+              <div class="contract span-16 last">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                     <img src="<?= $person->avatar() ?>" class="avatar" />
@@ -97,7 +97,7 @@
                   </a>
                   <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
                 </div>
-                <div class="span-10 last">
+                <div>
                   <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?><br />
                   <strong>Status: </strong><?= $assignment->application()->lastActivity() ?>
                 </div>

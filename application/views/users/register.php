@@ -27,11 +27,7 @@
   <div class="span-24 append-1 prepend-top append-bottom last">
     <form id="register-form" action="<?= site_url('users/add') ?>" method="post">
       <div class="span-18">
-        <? if (!$hide_user_type): ?>
-        <div class="register-box">
-        <? else: ?>
         <div class="register-box hidden">
-        <? endif ?>
           <div class="span-3">
             <legend>Select Your Account</legend>
           </div>

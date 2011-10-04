@@ -1,24 +1,24 @@
-<div class="span-19 last">
-  <div id="addNewDiv" class="portalBlock hide sectionEdit span-19">
-    <div id="addNewHeader" class="portalHeaderEdit span-19">
-      <div class="span-17 prepend-1 last">Add Withdrawal Method</div>
+<div class="span-18 last">
+  <div id="addNewDiv" class="portalBlock hide sectionEdit span-18">
+    <div id="addNewHeader" class="portalHeaderEdit span-18">
+      <div class="span-16 prepend-1 last">Add Withdrawal Method</div>
       <div id="saveButton" class="last submit portalButtons">
         <a class="btn-cancel action" href="<?= site_url('users/withdrawalMethods/') ?>">Cancel</a>
       <div id="savePlaceholder" class="last span-3">&nbsp;</div>
         <a class="btn-submit action" href="#">Save</a>
       </div>
     </div>
-    <div class="span-19">
+    <div class="span-18">
       <form id="withdrawal-form" method="post" action="<?= site_url('users/saveWithdrawalMethods') ?>">
-        <div class="span-19 append-bottom prepend-top">
+        <div class="span-18 append-bottom prepend-top">
           <div class="span-9 align-right header-lg">
           <?= form_label('Type:','type') ?>
           </div>
-          <div class="span-10 last">
+          <div class="span-9 last">
           <?= form_dropdown('type',$withdrawal_methods,'','class="required"') ?>
           </div>
         </div>
-        <div id="credentials" class="span-24 append-bottom credentials"></div>
+        <div id="credentials" class="span-18 append-bottom credentials"></div>
       </form>
     </div>
   </div>

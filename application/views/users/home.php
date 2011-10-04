@@ -233,9 +233,7 @@
         <span class="status">
           ( <?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
           <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress
-          <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('archive', true); ?> in Archive )
+          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress )
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
@@ -457,9 +455,7 @@
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('hired') ?> 
           <?= ($hire != 1)? 'Jobs' : 'Job' ?>
           <span class="divide"></span>
-          <?= $applied = $this->fr_user->numberOfJobsApplied('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
-          <span class="divide"></span>
-          <?= $this->fr_user->numberOfJobsApplied('archive') ?> in Archive )
+          <?= $applied = $this->fr_user->numberOfJobsApplied('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?> )
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>
