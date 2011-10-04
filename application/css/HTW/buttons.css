@@ -67,9 +67,6 @@ a.action.yellow, a.action-right.yellow {
   color: #192029;
   border: 1px solid #fdbc04;
 }
-a.action.go-right:after, a.action-right.go-right:after {
-  content: " >";
-}
 
 /* Disabled */
 a.action.disabled, a.action-right.disabled {

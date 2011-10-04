@@ -1345,7 +1345,6 @@ class Admin extends CI_Controller {
       $this->leaderboard->detPercentages();
 
       $this->load->view('includes/main', $data);
-
     }
     else
     {
