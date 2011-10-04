@@ -584,30 +584,6 @@ class Admin extends CI_Controller {
     }
   } // delete
 
-  function unpaidProjects()
-  {
-    if( $this->auth_user->isAdministrator() )
-    {
-      $this->load->model('project', 'project', true);
-      $data['projects'] = $this->project->get( array('start_date'=>null, 'status'=>1), array('id'=>'DESC') );
-      $data['projectObject'] = $this->project;
-
-      $data['assets'] = get_assets('admin/unpaidProjects');
-      $data['view'] = 'admin/wrapper';
-      $data['view_page'] = 'admin/unpaidProjects';
-      $data['page'] = 'unpaidProjects';
-      $data['page_description'] = '';
-      $data['page_title'] = 'Unpaid Projects';
-      $data['filter'] = $this->input->post('filter');
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
-      redirect('users/login');
-    }
-  }
-
   function loginAs($id)
   {
     if( $this->auth_user->isAdministrator() )
