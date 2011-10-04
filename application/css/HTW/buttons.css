@@ -4,6 +4,9 @@ a.action:hover, a.action-right:hover {
   color: #fff;
 /*  background-color: #0ca1ff;*/
 }
+a.action:visited, a.action-right:visited {
+  color: #fff;
+}
 a.action, a.action-right {
   background: #0978BE url('/application/images/cta-blue-button-bg.png') repeat-x 50% 0;
   text-decoration: none;
