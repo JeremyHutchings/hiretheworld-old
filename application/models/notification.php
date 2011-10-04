@@ -1185,7 +1185,7 @@ class Notification extends BaseModel
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
-    $data['body'] = 'Contest "'.$project->name.'" has received '.count( $project->entriesSinceLastRated( $project->owner() ) ).' entries since your last rating';
+    $data['body'] = 'Contest "'.$project->name.'" has received '.$project->entriesSinceLastRated( $project->owner() ).' entries since your last rating';
     $data['subject'] = 'New Entries on Your Contest';
     $this->event('16', $project->site(), $data, true);
   }
