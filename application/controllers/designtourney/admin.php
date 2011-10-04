@@ -246,8 +246,8 @@ class Admin extends CI_Controller {
 				$conditions += array('date >='=>$date_start, 'date <='=>$date_end);
 				$data['date_start'] = $date_start;
 				$data['date_end'] = $date_end;
-			}	
-						
+			}
+
 			$data['surveys'] = $this->survey->get($conditions);
 			$data['surveyObject'] = $this->survey;
 			$data['page'] = 'survey';
@@ -272,7 +272,6 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
 		}
-
   }
 	
 	
@@ -285,7 +284,6 @@ class Admin extends CI_Controller {
 			$temp[strtolower($userType->name)] = $userType->id;
 		
 		return $temp;
-	}
-	
+	}	
 }
 ?>
