@@ -355,7 +355,7 @@ class Admin extends CI_Controller {
       if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
       // Sorting order
-      $data['sort_by'] = 'publish_date';
+      $data['sort_by'] = 'start_date';
       $data['sort_order'] = 'DESC';
       $sortBy = self::prepareSortOrder($filter, $data);
 
@@ -365,12 +365,12 @@ class Admin extends CI_Controller {
         $data['page_number'] = $filter['page_number'];
         unset( $filter['page_number'] );
       }
-      $data['total_pages'] = $this->job->count($filter)/20;
+      $data['total_pages'] = $this->project->count($filter)/20;
       self::preparePagination($filter, $data);
       
       // Get the list
-      $data['jobs'] = $this->job->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
-      $data['jobObject'] = $this->job;
+      $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
+      $data['projectObject'] = $this->project;
       
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
 

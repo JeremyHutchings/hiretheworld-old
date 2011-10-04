@@ -16,52 +16,52 @@
       </tr>
     </thead>
     <tbody>
-    <? foreach( $jobs as $job ): $job = $jobObject->load($job) ?>
+    <? foreach( $projects as $project ): $project = $projectObject->load($project) ?>
       <tr>
         <td class="first">
-          <a href="<?= site_url('/freelance/jobs/view/'.$job->id) ?>" title="View Job"><?= $job->_html->id ?></a>
+          <a href="<?= site_url('/freelance/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->_html->id ?></a>
         </td>
         <td>
-          <a href="<?= site_url('/freelance/jobs/view/'.$job->id) ?>" title="View Job"><?= $job->_html->title ?></a><br />
-          Category: <?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?><br />
+          <a href="<?= site_url('/freelance/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->_html->title ?></a><br />
+          Category: <?= $project->subcategory()->category()->_html->name ?> &raquo; <?= $project->subcategory()->_html->name ?><br />
         </td>
         <td>
-          <?= $job->visibility() ?>
+          <?= $project->visibility() ?>
         </td>
         <td>
-          <? if ($job->deleted): ?>
+          <? if ($project->deleted): ?>
           <strong class="red">deleted</strong>
           <? else: ?>
-          <?= $job->status('short') ?>
+          <?= $project->status('short') ?>
           <? endif ?>
         </td>      
         <td>
-          <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
+          <a href="<?= site_url('freelance/projects/view/'.$project->id) ?>" title="View Applicants"><?= $project->numberOfCandidates() ?></a>
         </td>
         <td>
-          <?= $job->type() ?><br />
-          <? if ($job->type() == 'Fixed Budget'): ?>
-            <nobr>( <?=money($job->budget) ?> )</nobr>
+          <?= $project->type() ?><br />
+          <? if ($project->type() == 'Fixed Budget'): ?>
+            <nobr>( <?=money($project->budget) ?> )</nobr>
           <? endif ?>
         </td>      
-        <td><? if ($job->publish_date) echo format($job->publish_date,'m/d/y g:ia'); ?></td>
+        <td><? if ($project->publish_date) echo format($project->publish_date,'m/d/y g:ia'); ?></td>
         <td>
-          <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
-            <?= $job->owner()->_html->user_name ?>
+          <a href="<?= site_url('admin/loginAs/'.$project->owner_id.'/') ?>" target="_blank" title="Login as User">
+            <?= $project->owner()->_html->user_name ?>
           </a><br />
-          <?= $job->owner()->_html->first_name.' '.$job->owner()->_html->last_name ?><br />
-          <?= $job->owner()->_html->email_address ?><br />
-          <?= $job->owner()->address()->phone_number ?><br />
+          <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?><br />
+          <?= $project->owner()->_html->email_address ?><br />
+          <?= $project->owner()->address()->phone_number ?><br />
         </td>
-        <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active,'m/d/y g:ia') ?></td>
+        <td><? if ($project->owner()->_html->last_active) echo format($project->owner()->_html->last_active,'m/d/y g:ia') ?></td>
         <td>
-          <? if ($job->deleted): ?>
-          <a href="<?= site_url('/freelance/jobs/adminRestore/'.$job->id) ?>" class="delete">[Restore]</a>
+          <? if ($project->deleted): ?>
+          <a href="<?= site_url('/freelance/projects/adminRestore/'.$project->id) ?>" class="delete">[Restore]</a>
           <? else: ?>
-          <? if ($job->is('pending')): ?>
-          <a href="<?= site_url('freelance/jobs/adminApprove/'.$job->id) ?>">[Approve]</a>
+          <? if ($project->is('pending')): ?>
+          <a href="<?= site_url('freelance/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
           <? endif ?>
-          <a href="<?= site_url('/freelance/jobs/adminDelete/'.$job->id) ?>" class="delete">[Delete]</a>
+          <a href="<?= site_url('/freelance/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
         </td>
       </tr>

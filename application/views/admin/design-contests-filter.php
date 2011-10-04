@@ -1,7 +1,7 @@
 <div id="report" class="span-24 prepend-top last">
   <div id="filter" class="span-24">
     <div id="checkbox">
-      <form id="filter-form" method="get" action="<?= HTW.'admin/jobs/' ?>">
+      <form id="filter-form" method="get" action="<?= site_url('admin/designContests/') ?>">
         <input type="hidden" name="sort_by" id="sort_by" value="<?= $sort_by ?>"/>
         <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
         <input type="hidden" name="page_number" id="page_number" value="1"/>
@@ -37,7 +37,7 @@
     </div>
   </div>
   
-  <div id="jobs_list" class="container">
-  <? $this->load->view('admin/jobs-list') ?>
+  <div id="projects_list" class="container">
+  <? $this->load->view('admin/design-contests-list') ?>
   </div>
 </div>
