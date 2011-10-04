@@ -55,11 +55,11 @@
         </div>
 
         <div class="append-bottom span-17 append-6">
-          <?= form_label('Describe what the end deliverables are for your job:','deliverable') ?>
+          <?= form_label('Describe what the end deliverables are for your job:','deliverables') ?>
           <?= form_textarea( array(
-            'id' => 'deliverable',
-            'name' => 'deliverable'
-          ), $job->deliverable) // TODO need to create new field ?>
+            'id' => 'deliverables',
+            'name' => 'deliverables'
+          ), $job->deliverables) // TODO need to create new field ?>
         </div>
 
         <div class="append-bottom span-13 append-10">

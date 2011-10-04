@@ -139,15 +139,29 @@ class Jobs extends CI_Controller {
 
     // Retrieve cookie information, if you can find it
     $cookie = $this->input->cookie('htw_freelance_job');
-    if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+    if( !$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
     {
       $this->job->read( $cookie_job->id );
-      $step = $cookie_job->step;
+
+      if( $this->job->deleted )
+        $this->job->clear();
+
+      // If there actually is a job that corresponds to their cookies, then display a message ...
+      if( $this->job->exists() and !$step )
+      {
+        $message = 'We have found a saved draft job for you. Would you like to continue editing it? <a href="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'" class="action" >Yes</a>';
+        $message .= '<a href="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'" class="action silver">No</a>';
+        $this->session->set_usermsg(5, $message);
+      }
     }
 
     // If we're starting with no step get parameter, then assume it's the first step.
+    // Also make sure the job object is blank
     if( $step === false )
+    {
+      $this->job->clear();
       $step = 1;
+    }
     
     $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
