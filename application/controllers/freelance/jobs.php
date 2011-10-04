@@ -137,6 +137,7 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      
       $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
       $data['categories'] = $this->categories();
       $data['durations'] = $this->durations();
@@ -296,7 +297,7 @@ class Jobs extends CI_Controller {
             $this->file->clear();
             $this->file->type = $this->file->type('fjpf')->id;
             $this->file->source_id = $this->job->id;
-            $this->file->save( $this->upload->data());
+            $this->file->save( $this->upload->data() );
           }
           $this->job->saveSkills($this->input->post('skills'));
 
@@ -387,13 +388,17 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
     {
-      $this->job->deleteFile();
+      //$this->job->deleteFile();
+      // $this->load->model('file');
+      // $this->file->type = $this->file->type('fjpf')->id;
+      // $this->file->source_id = $this->job->id;
+      $this->job->file()->delete(true);
       $data['data'] = true;
       $this->load->view('ajax-response', $data);
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleteng files.');
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleting files.');
       $this->view($id);
     }
   }

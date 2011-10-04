@@ -689,16 +689,16 @@ class Job extends BaseProject
   // }
 
   /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */
-  public function deleteFile()
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
-    {
-      $this->file = '(null)';
-      $this->save();
-    }
-  }
+  // public function deleteFile()
+  // {
+    // $CI = &get_instance();
+    // $CI->load->library('s3');
+    // if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
+    // {
+      // $this->file = '(null)';
+      // $this->save();
+    // }
+  // }
 
   /*
    APPLICATIONS & ASSIGNMENTS

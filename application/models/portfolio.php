@@ -108,41 +108,41 @@ class Portfolio extends BaseModel
    *
    * @return boolean
    */
-  // public function saveImage($file_data)
-  // {
-    // $CI = &get_instance();
-    // $CI->load->library('s3');
-    // $contents = file_get_contents($file_data['full_path']);
-    // if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    // {
-      // $this->image = $file_data['file_name'];
-      // $this->save();
-      // unlink($file_data['full_path']);
-      // return true;
-    // }
-    // else
-    // {
-      // return false;
-    // }
-  // }
+  public function saveImage($file_data)
+  {
+    $CI = &get_instance();
+    $CI->load->library('s3');
+    $contents = file_get_contents($file_data['full_path']);
+    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
+    {
+      $this->image = $file_data['file_name'];
+      $this->save();
+      unlink($file_data['full_path']);
+      return true;
+    }
+    else
+    {
+      return false;
+    }
+  }
 
   /**
    * Returns the file corresponding to the job. @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
    */
-  public function file()
-  {
-    $index = '_file_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = & get_instance();
-      $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('pf')->id) );
-      $this->_custom_vars[$index] = $file;
-    }
-    return $this->_custom_vars[$index];
-  }  
+  // public function file()
+  // {
+    // $index = '_file_'.$this->id;
+    // if( !isset($this->_custom_vars[$index]) )
+    // {
+      // $ci = & get_instance();
+      // $file = $ci->load->model_temp('file');
+      // $file->read( array('source_id' => $this->id, 'type' => $file->type('pf')->id) );
+      // $this->_custom_vars[$index] = $file;
+    // }
+    // return $this->_custom_vars[$index];
+  // }  
   
   /**
    * Makes current portfolio item featured.

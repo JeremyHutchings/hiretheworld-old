@@ -495,6 +495,7 @@ class Applications extends CI_Controller {
 
       $this->application = $this->job->candidate( $provider_id );
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file');
       
       $errors = false;
       if( trim($_FILES['attachment']['name']) !='' )

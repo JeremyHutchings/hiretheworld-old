@@ -62,22 +62,22 @@ class File extends BaseModel
       'bucket'=>'messages-files'
     ),      
     array(
-    'id'=>9,
-    'purpose'=>'comment_files',
-    'code'=>'cf',
-    'bucket'=>'comment-files'
+      'id'=>9,
+      'purpose'=>'comment_files',
+      'code'=>'cf',
+      'bucket'=>'comment-files'
     ),
     array(
-    'id'=>10,
-    'purpose'=>'vt_contest_pitches_files',
-    'code'=>'vcpf',
-    'bucket'=>'vt-pitches-files'
+      'id'=>10,
+      'purpose'=>'vt_contest_pitches_files',
+      'code'=>'vcpf',
+      'bucket'=>'vt-pitches-files'
     ),
     array(
-    'id'=>11,
-    'purpose'=>'portfolio_files',
-    'code'=>'pf',
-    'bucket'=>'porfolio-images'
+      'id'=>11,
+      'purpose'=>'portfolio_files',
+      'code'=>'pf',
+      'bucket'=>'porfolio-images'
     )
   );
 
@@ -166,9 +166,23 @@ class File extends BaseModel
     }
   }
 
-  public function delete()
+  public function delete($deleteFromS3 = false)
   {
     $this->deleted = 1;
+    
+    if ( $deleteFromS3 == true ) {
+      $ci = &get_instance();
+      $ci->load->library('s3');
+      if( $this->s3->deleteObject($this->hashed_name, $this->type()->bucket) )
+      {
+        return $this->save();
+      }
+    }
+    else 
+    {
+      return $this->save();
+    }
+    // Tried to delete from s3, failed. Save as deleted anyway.
     return $this->save();
   }
   
