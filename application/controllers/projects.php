@@ -59,7 +59,15 @@ class Projects extends CI_Controller
 
     $data['filters'] = $this->auth_user->filters();
 
+    // load data by page, but reset to first page if there are no results
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10);
+    if (empty($data['projects']) && ($begin_page > 0))
+    {
+      $per_page = 1;
+      $begin_page = 0;
+      $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10);
+    }
+
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UserFilter;
 
