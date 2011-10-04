@@ -172,4 +172,10 @@ $(function() {
   // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
+
+  $('input.required').each(function() {
+    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  });
+
 });
