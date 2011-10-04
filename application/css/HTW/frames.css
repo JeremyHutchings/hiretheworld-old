@@ -15,8 +15,7 @@
 }
 .frame hr {
   background-color: #cecece;
-  height: 1px;
-  border-bottom: 1px solid #fff;
+  color: #fff;
 }
 
 .frame tbody tr:nth-child(even) td, .frame tbody tr.even td{
