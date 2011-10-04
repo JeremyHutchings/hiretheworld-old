@@ -66,8 +66,8 @@
     </div>
   <? endif ?>
   
-    <? /****************** Notifictaions *****************/ ?>
-    <? if( count($notifications) > 0 ): ?>
+  <? /****************** Notifictaions *****************/ ?>
+  <? if( count($notifications) > 0 ): ?>
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -116,7 +116,7 @@
     <? endif ?>
 
     <? /****************** Widget *****************/ ?>
-    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or ($this->auth_user->hasRole('client') and count($pr_contests) == 0 and count($pr_jobs) == 0 ) ): ?>
+    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') ): ?>
     
     <? // CLIENT - CONTESTS ?>
     <div class="widget">
@@ -334,7 +334,7 @@
     </div>
     <? endif ?>
   
-    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or ($this->auth_user->hasRole('provider') and count($cl_contests) == 0 and count($cl_jobs) == 0) ): ?>
+    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or $this->auth_user->hasRole('provider') ): ?>
     
     <? // PROVIDER - CONTESTS ?>
     <div class="widget">  
