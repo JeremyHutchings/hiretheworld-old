@@ -20,12 +20,12 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Category:', 'category_id') ?>
-          <?= form_dropdown('category_id', $categories, set_value('category_id', $job->subcategory()->category()->id), 'class="required description_field"') ?>
+          <?= form_dropdown('category_id', $categories, $job->subcategory()->category()->id, 'class="required description_field"') ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Subcategory:', 'subcategory_id') ?>
-          <?= form_hidden('selected_subcategory_id', set_value('subcategory_id', $job->subcategory_id)) ?>
+          <?= form_hidden('selected_subcategory_id', 'subcategory_id', $job->subcategory_id) ?>
           <select name="subcategory_id" class="required description_field">
             <option>Select One</option>
           </select>
@@ -65,7 +65,7 @@
         <div class="append-bottom span-13 append-10">
           <?= form_label('Skills Required:', 'skills') ?>
           <div>Separate with commas. E.g. Programming, Photoshop, HTML</div>
-          <?= form_input('skills', set_value('skills', commaDelimit($job->skills(), 'name')), 'class="description_field"') ?>
+          <?= form_input('skills', commaDelimit($job->skills(), 'name'), 'class="description_field"') ?>
         </div>
 
         <div class="files span-13 append-10 last prepend-top append-bottom">
@@ -96,7 +96,8 @@
             <?= form_radio( array(
               'id' => 'hourly',
               'name'=>'type',
-              'checked' => 'checked'
+              'checked' => $job->isHourly(),
+              'value' =>job::$_HOURLY_TYPE 
             ) ); ?>
             <?= form_label('Hourly Pricing', 'hourly') ?>
             <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
@@ -109,27 +110,40 @@
 
             <div class="align-left">
               <?= form_label('What is the rate per hour?', 'budget_input', array('class'=>'lite')) ?>
-              <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="hourly_budget" class="price"') ?> <span>USD</span>
+              <? ( $job->isHourly() )? $budget = $job->budget : $budget = null; ?>
+              <span class="dollar">$</span>&nbsp;<?= form_input('budget_hourly', format_number($budget, 2), 'id="hourly_budget" class="price"') ?> <span>USD</span>
               <? // TODO rating bar ?>
             </div>
           </li>
 
           <li class="job_type span-7">
-            <?= form_radio( array('id' => 'fixed', 'name'=>'type'), '0' ); ?>
+            <?= form_radio( array(
+              'id' => 'fixed',
+              'name'=>'type',
+              'checked' => $job->isFixed(),
+              'value' =>job::$_FIXED_BUDGET_TYPE 
+            ) ); ?>
             <?= form_label('Fixed Budget', 'fixed') ?>
             <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
 
             <?= form_label('What is your total budget?', 'budget_input', array('class'=>'lite')) ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget',set_value('budget', format_number($job->budget, 2)), 'id="fixed_budget" class="price"') ?> <span>USD</span>
+            <? ( $job->isFixed() )? $budget = $job->budget : $budget = null; ?>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="fixed_budget" class="price"') ?> <span>USD</span>
           </li>
 
           <li class="job_type span-7 last">
-            <?= form_radio( array('id' => 'per_unit','name'=>'type'), '0' ); ?>
+            <?= form_radio( array(
+              'id' => 'per_unit',
+              'name'=>'type',
+              'checked' => $job->isPerUnit(),
+              'value' =>job::$_PER_UNIT_TYPE
+            ) ); ?>
             <?= form_label('Per Unit', 'per_unit') ?>
             <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
 
             <?= form_label('What is your per-unit price?', 'budget_input', array('class'=>'lite')) ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget', set_value('budget', format_number($job->budget, 2)), 'id="per_unit_budget" class="price"') ?> <span>USD</span>
+            <? ( $job->isPerUnit() )? $budget = $job->budget : $budget = null; ?>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_per_unit', format_number($budget, 2), 'id="per_unit_budget" class="price"') ?> <span>USD</span>
           </li>
         </ul>
       </div>
@@ -156,7 +170,7 @@
               <?= form_label('Choose start date.', 'choose') ?>
               <?= form_input( array(
                 'id' => 'estimated_start_date',
-                'value' => set_value('estimated_start_date', format($job->estimated_start_date,'Y-m-d')),
+                'value' => format($job->estimated_start_date,'Y-m-d'),
                 'class' => 'dateISO') ) ?>
             </div>
           </div>
@@ -172,7 +186,8 @@
                 'name'=>'no_search',
                 'id'=>'no_search',
                 'value'=>'1',
-                'checked'=>set_checkbox('no_search','1', $job->isPrivate()))) // TODO set this to find no_search ?>
+                'checked'=> $job->isPrivate()
+              )) // TODO set this to find no_search ?>
             </div>
 
             <div class="clear">

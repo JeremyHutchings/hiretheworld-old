@@ -34,6 +34,7 @@
       <? elseif( $step == 3 ): ?>
         <? $this->load->view('freelance/jobs/account-information'); ?>
       <? endif ?>
+      <?= form_hidden('budget') ?>
       <?= form_hidden('publish_date') ?>
       <?= form_hidden('id', $job->id) ?>
       <?= form_hidden('draft') ?>

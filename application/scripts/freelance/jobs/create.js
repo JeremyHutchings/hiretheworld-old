@@ -195,4 +195,10 @@ $(function() {
     }); 
   });
 
+  // When we put in a budget, make sure the other budget fields get wiped
+  $('.price').change(function(ev) {
+    $('.price').not( $(this) ).val('');
+    $('input[name="budget"]').val( $(this).val() );
+  });
+
 });

@@ -78,6 +78,8 @@ class Job extends BaseProject
   /** @var static string */
   static $_FIXED_BUDGET_TYPE = 'f';
   /** @var static string */
+  static $_PER_UNIT_TYPE = 'p';
+  /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
   /** @var static array */
   static $_WORK_LOADS = array(
@@ -371,6 +373,16 @@ class Job extends BaseProject
   public function isFixed()
   {
     return ($this->type == self:: $_FIXED_BUDGET_TYPE)||(!$this->type);
+  }
+
+  /**
+   * Returns 'true' if the job is paid per unit.
+   *
+   * @return boolean
+   */
+  public function isPerUnit()
+  {
+    return ($this->type == self:: $_PER_UNIT_TYPE);
   }
 
   /**
