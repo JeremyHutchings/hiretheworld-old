@@ -1185,7 +1185,7 @@ class Notification extends BaseModel
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
-    $data['body'] = 'Contest "'.$project->name.'" has received '.count( $project->entriesSinceLastRated( $project->owner() ) ).' entries since your last rating';
+    $data['body'] = 'Contest "'.$project->name.'" has received '.$project->entriesSinceLastRated( $project->owner() ).' entries since your last rating';
     $data['subject'] = 'New Entries on Your Contest';
     $this->event('16', $project->site(), $data, true);
   }
@@ -1214,10 +1214,11 @@ class Notification extends BaseModel
     $this->event('28', $project->site(), $data);
   }
 
-  function wrapupCommentForDesigner($entry)
+  function wrapupCommentForDesigner($entry, $comment)
   {
     $data['user'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Winning Entry';
@@ -1225,11 +1226,12 @@ class Notification extends BaseModel
     $this->event('27', $entry->project()->site(), $data);
   }
 
-  function wrapupCommentForOwner($entry)
+  function wrapupCommentForOwner($entry, $comment)
   {
     $data['user'] = $entry->project()->owner();
     $data['designer'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Contest';
@@ -1237,10 +1239,11 @@ class Notification extends BaseModel
     $this->event('26', $entry->project()->site(), $data);
   }
 
-  function commentForDesigner($entry)
+  function commentForDesigner($entry, $comment)
   {
     $data['user'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
@@ -1248,11 +1251,12 @@ class Notification extends BaseModel
     $this->event('35', $entry->project()->site(), $data);
   }
 
-  function commentForOwner($entry)
+  function commentForOwner($entry, $comment)
   {
     $data['user'] = $entry->project()->owner();
     $data['designer'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';

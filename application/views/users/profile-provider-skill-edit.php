@@ -4,7 +4,7 @@
     <div class="span-16">
       <?= form_input('skill_id', $skillData->id, 'class="hidden"') ?>
       <div class="span-4">
-        <?= form_input('skill',$skillData->name,'class="required span-4"') ?>
+        <?= form_input('skill',$skillData->name,'class="required span-4" maxlength="50"') ?>
       </div>
       <div class="span-3">
         <?= form_dropdown('level',skill::$_LEVELS, $skillData->level, 'class="span-3"') ?>
@@ -16,7 +16,7 @@
         <?= form_input('last_used',$skillData->last_used,'class="required span-2" min="'.(date('Y')-130).'" max="'.date('Y').'"') ?>
       </div>
       <div class="span-5 last">
-        <?= form_input('description',$skillData->description,'class="span-5"') ?>
+        <?= form_input('description',$skillData->description,'class="span-5" maxlength="100"') ?>
       </div>
     </div>
   </div>
