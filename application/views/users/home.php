@@ -15,59 +15,18 @@
 
 <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
 <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
-<? $participated = $dt_user->numberOfContests('provider', 'all') > 0 || $fr_user->numberOfJobsApplied() > 0 ?>
-<? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
-<? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 <? $dashboard_placeholder = false; ?>
+
+<? $dashboard_placeholder = 0 ?>
 
 <div id="dashboard" class="container prepend-top">
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
   <div class="span-14">  
-  <? if ( $this->auth_user->hasRole('provider') and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): ?>
-  <? // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
-    <div class="portalBlock">
-      <div class="portalHeader">
-        <h3>Create your account!</h3>
-      </div>
-      <div class="portalContent">
-        <p>Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
-        <div class="part">
-          <ul class="checklist">
-            <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
-              <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
-            </li>
-            <li class="<?= $this->auth_user->confirmed ? 'done' : 'new' ?>">
-              <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
-            </li>
-          </ul>
-          <a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
-        </div>
-        <hr />
-        <div class="part">
-          <ul class="checklist">
-            <li class="<?= $this->auth_user->minProfileCompleteness() ? 'done' : 'new' ?>">
-              <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
-            </li>
-          </ul>
-          <div class="span-6 prepend-1">
-            <div class="completeness-bar thin">
-              <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
-            </div>
-            <div class="small">
-              Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%. A minimum of 75% is required to earn money on an hourly or contract basis.
-            </div>
-          </div>
-          <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
-        </div>
-        <hr />
-      </div>
-    </div>
-  <? endif ?>
   
-    <? /****************** Notifictaions *****************/ ?>
-    <? if( count($notifications) > 0 ): ?>
+  <? /****************** Notifictaions *****************/ ?>
+  <? if( count($notifications) > 0 ): ?>
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -116,7 +75,7 @@
     <? endif ?>
 
     <? /****************** Widget *****************/ ?>
-    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or ($this->auth_user->hasRole('client') and count($pr_contests) == 0 and count($pr_jobs) == 0 ) ): ?>
+    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') ): ?>
     
     <? // CLIENT - CONTESTS ?>
     <div class="widget">
@@ -233,9 +192,7 @@
         <span class="status">
           ( <?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
           <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress
-          <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('archive', true); ?> in Archive )
+          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress )
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
@@ -334,13 +291,13 @@
     </div>
     <? endif ?>
   
-    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or ($this->auth_user->hasRole('provider') and count($cl_contests) == 0 and count($cl_jobs) == 0) ): ?>
+    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or $this->auth_user->hasRole('provider') ): ?>
     
     <? // PROVIDER - CONTESTS ?>
     <div class="widget">  
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-contests.png')?>" alt="" />
-        <h4>Contests Entries
+        <h4>Contests I am Competing In
         <span class="status">
           ( <?= $dt_user->numberOfContests('provider', 'Open') ?> Open 
           <span class="divide"></span>
@@ -452,14 +409,12 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>My Work
+        <h4>Jobs I am Working On
         <span class="status">
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('hired') ?> 
           <?= ($hire != 1)? 'Jobs' : 'Job' ?>
           <span class="divide"></span>
-          <?= $applied = $this->fr_user->numberOfJobsApplied('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?>
-          <span class="divide"></span>
-          <?= $this->fr_user->numberOfJobsApplied('archive') ?> in Archive )
+          <?= $applied = $this->fr_user->numberOfJobsApplied('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?> )
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>
@@ -532,14 +487,14 @@
         <h2 class="center last">Welcome to HiretheWorld</h2>
         <h3 class="align-center last">Your shiny new HiretheWorld account lets you work <em>or</em> get work done - <strong>when</strong> you want, <strong>where</strong> you want and <strong>how</strong> you want.</h3>
         <hr class="space">
-        <div class="span-19 frame align-center append-bottom last">
+        <div class="span-19 frame grey align-center append-bottom last">
           <hr class="space" />
           <h3 class="prepend-top">We have two innovative ways to get your work done online: A Creative Contest, where hundreds of talented professionals strive to submit work that best meets your needs - or you can hire an individual contractor to complete any task that can be done online.</h3>
           <hr class="space" />
           <a class="action large center" href="<?= site_url('freelance/jobs/mine/active') ?>" title="Get Work Done">Get Your Work Done Now</a>
           <hr class="space" />
         </div>
-        <div class="span-19 frame align-center last">
+        <div class="span-19 frame grey align-center last">
           <hr class="space" />
           <h3 class="prepend-top">We also have two great ways to find work: look through $1000s of dollars worth of contracts available online right now, then just <em>apply and start earning</em>. Don’t see a job that fits you? Use our job filter to subscribe to your ideal contract and <em>we’ll alert you</em> when your perfect jobs get posted.</h3>
           <hr class="space" />

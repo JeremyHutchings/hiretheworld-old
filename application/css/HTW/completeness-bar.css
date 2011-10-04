@@ -29,8 +29,8 @@
 
 /* tiny variation of the progress bar */
 .completeness-bar.tiny {
-  height: 10px;
+  height: 7px;
 }
 .completeness-bar.tiny .completeness-progress {
-  height: 8px;
+  height: 5px;
 }

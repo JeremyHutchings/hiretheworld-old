@@ -146,7 +146,7 @@
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
           <div class="span-2 last">
-            <a href="<?= $submit_url ?>" class="small action-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
+            <a href="<?= $submit_url ?>" class="small action-right span-2"><?= $isOpen ? 'Submit an Entry' : 'View Contest' ?></a>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
             <?= nl2br($proj->obj->_html->public_description) ?>

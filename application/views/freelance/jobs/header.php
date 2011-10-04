@@ -30,11 +30,11 @@
       
       
       
-      <? if( !$auth_user->loggedIn() ): ?>
+      <? if( !$this->auth_user->loggedIn() ): ?>
       
         <a href="<?= site_url('users/register/?register_action=post-a-job') ?>" class="action-right right">Register and Post Your Job Now!</a>
       
-      <? elseif ($auth_user->owns($job)): ?>
+      <? elseif ($this->auth_user->owns($job)): ?>
       
         <ul class="links right">
           <? if( $job->is('draft') ): ?>
