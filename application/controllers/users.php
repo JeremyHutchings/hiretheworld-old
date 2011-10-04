@@ -1119,6 +1119,7 @@ class Users extends CI_Controller {
     if($this->auth_user->loggedIn())
     {
       $this->load->model('portfolio', 'portfolio', true);
+      $this->load->model('file');
       $this->portfolio->populate($this->input);
       $this->portfolio->user_id = $this->auth_user->id;
       $this->portfolio->save();
@@ -1140,16 +1141,13 @@ class Users extends CI_Controller {
       }
 
       if (!$errors) 
-      {
-        if ( isset($data) ) 
-        {    
-          $this->file->type = $this->file->type('cf')->id;
-          $this->file->source_id = $this->portfolio->id;
-        }
-      }
+      {  
+        $this->file->type = $this->file->type('pf')->id;
+        $this->file->source_id = $this->portfolio->id;
       
-      if( !$this->file->save($data, true); )
-        $errors = 'Error uploading file. Please try again.';
+        if( !$this->file->save($data, true) )
+          $errors = 'Error uploading file. Please try again.';
+      }
             
       $data['data'] = true;
       $this->session->set_usermsg(2, 'Success! Your portfolio has been saved.');
