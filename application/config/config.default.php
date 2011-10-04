@@ -247,12 +247,12 @@ $config['encryption_key'] = 'getshitdone';
 */
 $config['sess_cookie_name']   = 'ci_session';
 $config['sess_expiration']    = 86400;
-$config['sess_expire_on_close'] = FALSE;
-$config['sess_encrypt_cookie']  = TRUE;
-$config['sess_use_database']  = TRUE;
+$config['sess_expire_on_close'] = false;
+$config['sess_encrypt_cookie']  = true;
+$config['sess_use_database']  = true;
 $config['sess_table_name']    = 'sessions';
-$config['sess_match_ip']    = FALSE;
-$config['sess_match_useragent'] = FALSE;
+$config['sess_match_ip']    = false;
+$config['sess_match_useragent'] = false;
 $config['sess_time_to_update']  = 300;
 
 /*
@@ -269,7 +269,7 @@ $config['sess_time_to_update']  = 300;
 $config['cookie_prefix']  = "";
 $config['cookie_domain']  = "";
 $config['cookie_path']    = "/";
-$config['cookie_secure']  = FALSE;
+$config['cookie_secure']  = false;
 
 /*
 |--------------------------------------------------------------------------
@@ -280,7 +280,7 @@ $config['cookie_secure']  = FALSE;
 | COOKIE data is encountered
 |
 */
-$config['global_xss_filtering'] = TRUE;
+$config['global_xss_filtering'] = true;
 
 /*
 |--------------------------------------------------------------------------
@@ -294,7 +294,7 @@ $config['global_xss_filtering'] = TRUE;
 | 'csrf_cookie_name' = The cookie name
 | 'csrf_expire' = The number in seconds the token should expire.
 */
-$config['csrf_protection'] = FALSE;
+$config['csrf_protection'] = false;
 $config['csrf_token_name'] = 'htw_csrf_token';
 $config['csrf_cookie_name'] = 'htw_csrf_cookie';
 $config['csrf_expire'] = 7200;
@@ -316,7 +316,7 @@ $config['csrf_expire'] = 7200;
 | by the output class.  Do not 'echo' any values with compression enabled.
 |
 */
-$config['compress_output'] = FALSE;
+$config['compress_output'] = false;
 
 /*
 |--------------------------------------------------------------------------
@@ -342,7 +342,7 @@ $config['time_reference'] = 'local';
 | in your view files.  Options are TRUE or FALSE (boolean)
 |
 */
-$config['rewrite_short_tags'] = FALSE;
+$config['rewrite_short_tags'] = false;
 
 
 /*
