@@ -23,6 +23,13 @@ class ip_validation
   // ip address to check (internally stored as an int)
   protected $ip_addr;
 
+  // ip geolocated values
+  protected $ipgeo_city;
+  protected $ipgeo_region;  // state/province code
+  protected $ipgeo_country;  // country code
+  protected $ipgeo_lat;
+  protected $ipgeo_long;
+
   /**
    * resets internal state (to null)
    *
@@ -91,18 +98,113 @@ class ip_validation
    * is not a valid ip address, return the currently stored ip address
    * as a string.
    *
-   * @param string
+   * $ip_addr is normally a string, but may also be an int as returned
+   * by ip2long.
+   *
+   * @param mixed
    * @return string
    */
   public function ip_addr($ip_addr = null)
   {
-    $ip_addr = ip2long($ip_addr);
-    if ($ip_addr !== false)
+    if (is_numeric($ip_addr))
     {
+      // ip address as ip2long result
       $this->ip_addr = $ip_addr;
+    }
+    else
+    {
+      // ip address as string
+      $ip_addr = ip2long($ip_addr);
+      if ($ip_addr !== false)
+      {
+        $this->ip_addr = $ip_addr;
+      }
+
     }
 
     return long2ip($this->ip_addr);
+  }
+
+  /**
+   * call ip geolocation provider
+   *
+   * This is a wrapper function that calls a specific ip geolocation
+   * provider.
+   *
+   * $ip_addr is passed through to method ip_addr.  Return true if
+   * ip geolocation succeeded.
+   *
+   * @param mixed
+   * @return bool
+   */
+  public function ip_geolocate($ip_addr = null)
+  {
+    $this->ip_addr($ip_addr);
+    return $this->ip_geolocate_geoplugin('json');
+  }
+
+  /**
+   * ip geolocation provider: http://www.geoplugin.net/
+   *
+   * Available $service options are php, json, xml.  Only php and json
+   * are supported in this function.
+   *
+   * @param string
+   */
+  protected function ip_geolocate_geoplugin($service = 'php')
+  {
+    $url = "http://www.geoplugin.net/{$service}.gp?ip=" . long2ip($this->ip_addr);
+    $reply = $this->curl($url);
+    if ($reply !== false)
+    {
+      switch ($service)
+      {
+        case 'php' :
+          $data = unserialize($reply);
+          break;
+        case 'json' :
+          $reply = preg_replace('/^geoPlugin\((.*?)\)$/s', '$1', $reply);
+          $data = json_decode($reply, true);
+          break;
+      }
+
+      $this->ipgeo_city = $data['geoplugin_city'];
+      $this->ipgeo_region = $data['geoplugin_regionCode'];
+      $this->ipgeo_country = $data['geoplugin_countryCode'];
+      $this->ipgeo_lat = $data['geoplugin_latitude'];
+      $this->ipgeo_long = $data['geoplugin_longitude'];
+    }
+
+  }
+
+  /**
+   * curl wrapper
+   *
+   * CURL wrapper to make a request to $url, and return the result as a
+   * string.  If $post is an array, then include post fields in CURL
+   * request.
+   *
+   * @param string
+   * @param array
+   * @return string
+   */
+  protected function curl($url, $post = null)
+  {
+    $ch = curl_init($url);
+
+    curl_setopt($ch, CURLOPT_HEADER, 0);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER,1);
+
+    if (is_array($post))
+    {
+      curl_setopt($ch, CURLOPT_POST, 1);
+      curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
+    }
+
+    $reply=curl_exec($ch);
+    curl_close($ch);
+
+    return $reply;
   }
 
 }

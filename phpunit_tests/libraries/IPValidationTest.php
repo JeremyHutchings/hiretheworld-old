@@ -45,6 +45,10 @@ class IPValidationTest extends CIUnit_TestCase
     // Do not mock the class under test
     $ip_validation = $this->CI->ip_validation;
     $ip_validation->reset();
+
+$a=$ip_validation->ip_geolocate('198.103.238.30');
+print_r($ip_validation);
+exit();
   }
 
   /**
@@ -124,15 +128,15 @@ class IPValidationTest extends CIUnit_TestCase
     $ip_addrs = array(
       '192.168.0.2' => true,
       'null' => false,
-      '-1' => false,
-      '0' => false,
       '1.2.3.b' => false,
       '0.0.0.0' => true,
+      '0' => '0.0.0.0',
       '1.2.3.4' => true,
       '10.0.0.1' => true,
       '127.0.0.0' => true,
       '127.0.0.1' => true,
       '255.255.255.255' => true,
+      '-1' => '255.255.255.255',
       '255.255.255.256' => false,
     );
 
@@ -143,12 +147,14 @@ class IPValidationTest extends CIUnit_TestCase
 
       if ($expected)
       {
+        $ip_addr = (is_bool($expected)) ? $ip_addr : $expected;
+
         $this->assertEquals($ip_addr, $ip_validation->ip_addr(), "valid ip address: $ip_addr");
         $last_valid_ip = $ip_addr;
       }
       else
       {
-        $this->assertEquals($last_valid_ip, $ip_validation->ip_addr(), "invalid ip address; last valid: $last_valid_ip");
+        $this->assertEquals($last_valid_ip, $ip_validation->ip_addr(), "invalid ip address: $ip_addr; last valid: $last_valid_ip");
       }
 
     }
