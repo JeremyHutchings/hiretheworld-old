@@ -2281,7 +2281,7 @@ class Project extends BaseProject
   {
     if( is_null($status) )
     {
-      foreach( self::$_STATUS as $status_text=>$status_value )
+      foreach( self::$_STATUS as $status_text => $status_value )
       {
         if( $this->status == $status_value )
           return $status_text;

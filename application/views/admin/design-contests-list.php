@@ -4,13 +4,13 @@
     <thead>
       <tr>
         <th class="first span-1">Id</th>
-        <th class="span-5">Job</th>
-        <th class="span-2">Visibility</th>
-        <th class="span-2"><a href="#" class="sort" id="status">Job Status</a></th>
-        <th class="span-1">Appli cants</th>
-        <th class="span-1"><a href="#" class="sort" id="type">Payment Type</a></th>
-        <th class="span-1"><a href="#" class="sort" id="publish_date">Publish Date</a></th>
-        <th class="span-4">Posted By</th>
+        <th class="span-5">Contest</th>
+        <th class="span-2"><a href="#" class="sort" id="status">Status</a></th>
+        <th class="span-1">Prize</th>
+        <th class="span-1">Entries</th>
+        <th class="span-1"><a href="#" class="sort" id="start_date">Start Date</a></th>
+        <th class="span-1"><a href="#" class="sort" id="length">Length</a></th>
+        <th class="span-4">Owner</th>
         <th class="span-1">Last Active</th>
         <th class="span-2">Actions</th>
       </tr>
@@ -19,32 +19,25 @@
     <? foreach( $projects as $project ): $project = $projectObject->load($project) ?>
       <tr>
         <td class="first">
-          <a href="<?= site_url('/freelance/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->_html->id ?></a>
+          <a href="<?= site_url('designtourney/projects/viewBrief/'.$project->id) ?>" title="View Contest"><?= $project->_html->id ?></a>
         </td>
         <td>
-          <a href="<?= site_url('/freelance/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->_html->title ?></a><br />
-          Category: <?= $project->subcategory()->category()->_html->name ?> &raquo; <?= $project->subcategory()->_html->name ?><br />
+          <a href="<?= site_url('designtourney/projects/viewBrief/'.$project->id) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
+          Type: <?= $project->projectType()->_html->name ?>
         </td>
         <td>
-          <?= $project->visibility() ?>
-        </td>
-        <td>
-          <? if ($project->deleted): ?>
+          <? if( $project->deleted ): ?>
           <strong class="red">deleted</strong>
           <? else: ?>
-          <?= $project->status('short') ?>
+          <?= $project->status() ?>
           <? endif ?>
         </td>      
+        <td><?= money($project->combinedPrizeAmounts()) ?></td>
         <td>
-          <a href="<?= site_url('freelance/projects/view/'.$project->id) ?>" title="View Applicants"><?= $project->numberOfCandidates() ?></a>
+          <a href="<?= site_url('designtourney/projects/viewEntries/'.$project->id) ?>" title="View Entries"><?= $project->numberOfEntries() ?></a>
         </td>
-        <td>
-          <?= $project->type() ?><br />
-          <? if ($project->type() == 'Fixed Budget'): ?>
-            <nobr>( <?=money($project->budget) ?> )</nobr>
-          <? endif ?>
-        </td>      
-        <td><? if ($project->publish_date) echo format($project->publish_date,'m/d/y g:ia'); ?></td>
+        <td><? if( $project->start_date ) echo format($project->start_date, 'm/d/y g:ia'); ?></td>
+        <td><?= $project->length ?></td>
         <td>
           <a href="<?= site_url('admin/loginAs/'.$project->owner_id.'/') ?>" target="_blank" title="Login as User">
             <?= $project->owner()->_html->user_name ?>
@@ -53,17 +46,17 @@
           <?= $project->owner()->_html->email_address ?><br />
           <?= $project->owner()->address()->phone_number ?><br />
         </td>
-        <td><? if ($project->owner()->_html->last_active) echo format($project->owner()->_html->last_active,'m/d/y g:ia') ?></td>
+        <td><? if( $project->owner()->_html->last_active ) echo format($project->owner()->_html->last_active, 'm/d/y g:ia') ?></td>
         <td>
-          <? if ($project->deleted): ?>
+<!--           <? if( $project->deleted ): ?>
           <a href="<?= site_url('/freelance/projects/adminRestore/'.$project->id) ?>" class="delete">[Restore]</a>
           <? else: ?>
-          <? if ($project->is('pending')): ?>
+          <? if( $project->is('pending') ): ?>
           <a href="<?= site_url('freelance/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
           <? endif ?>
           <a href="<?= site_url('/freelance/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
-        </td>
+ -->        </td>
       </tr>
     <? endforeach ?>
     </tbody>
