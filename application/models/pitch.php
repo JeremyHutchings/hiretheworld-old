@@ -47,14 +47,32 @@ class Pitch extends BaseModel
     $this->_table = 'vt_pitches';
   }
 
+  // public function file()
+  // {
+    // $ci = &get_instance();
+    // $ci->load->helper('s3_auth');
+    // $container = $this->config->item('container_bucket');
+    // $bucket = self::$_FILES_BUCKET;
+    // return get_link($container, $bucket.'/'.$this->file);
+  // }
+  
+  /**
+   * Returns the file corresponding to the job. @todo unverified
+   *
+   * @return $this->_custom_vars[$index] @todo unverified
+   */   
   public function file()
   {
-    $ci = &get_instance();
-    $ci->load->helper('s3_auth');
-    $container = $this->config->item('container_bucket');
-    $bucket = self::$_FILES_BUCKET;
-    return get_link($container, $bucket.'/'.$this->file);
-  }
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('vcpf')->id) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }  
 
   public function saveSpecs($specs)
   {
@@ -62,22 +80,22 @@ class Pitch extends BaseModel
       $this->db->insert('vt_pitches_specs', array('pitch_id'=>$this->id, 'spec_id'=>$spec->id));
   }
 
-  public function saveFile($file)
-  {
-    if( count($file) > 0 )
-    {
-      $CI = & get_instance();
-      $CI->load->library('s3');
-      $CI->load->helper('file');
-      $contents = file_get_contents($file['full_path']);
-      if( $CI->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
-      {
-        unlink($file['full_path']);
-      }
-      $this->file = $file['file_name'];
-      $this->save();
-    }
-  }
+  // public function saveFile($file)
+  // {
+    // if( count($file) > 0 )
+    // {
+      // $CI = & get_instance();
+      // $CI->load->library('s3');
+      // $CI->load->helper('file');
+      // $contents = file_get_contents($file['full_path']);
+      // if( $CI->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
+      // {
+        // unlink($file['full_path']);
+      // }
+      // $this->file = $file['file_name'];
+      // $this->save();
+    // }
+  // }
 
   public function user()
   {

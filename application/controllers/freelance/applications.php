@@ -511,8 +511,8 @@ class Applications extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          if( !$this->comment->saveFile($data) )
-            $errors = true;
+          // if( !$this->comment->saveFile($data) )
+            // $errors = true;
         }
       }
       
@@ -522,7 +522,14 @@ class Applications extends CI_Controller {
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date( 'Y-m-d H:i:s' );
         $this->comment->toApplication( $this->application );
-      
+        
+        if ( isset($data) ) 
+        {    
+          $this->file->type = $this->file->type('cf')->id;
+          $this->file->source_id = $this->comment->id;
+          $this->file->save($data, true);
+        }
+     
         if( $title ) $this->application->provider_title = $title;
         $this->application->makeJobOffer();
 

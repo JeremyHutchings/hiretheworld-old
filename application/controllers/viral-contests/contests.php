@@ -794,11 +794,19 @@ class Contests extends CI_Controller
 			if( !$upload_errors )
 			{
 				$this->load->model('pitch', 'pitch', true);
+        $this->load->model('file');
 				$this->pitch->populate($this->input);
 				$this->pitch->status = $this->pitch->statusId('queued');
 				$this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
         $this->pitch->user_id = $this->auth_user->id;
-				$this->pitch->save(); 
+				// $this->pitch->save(); 
+        
+        if ( isset($data) )
+        {
+          $this->file->type = $this->file->type('vcpf')->id;
+          $this->file->source_id = $this->pitch->id;
+          $this->file->save($data, true);
+        }
 
         $this->load->model('notification', 'notification', true);
         $this->notification->pitchSubmitted($this->pitch);

@@ -670,23 +670,23 @@ class Job extends BaseProject
    *
    * @return bool
    */
-  public function saveFile($file_data)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $contents = file_get_contents($file_data['full_path']);
+  // public function saveFile($file_data)
+  // {
+    // $CI = &get_instance();
+    // $CI->load->library('s3');
+    // $contents = file_get_contents($file_data['full_path']);
 
-    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
-  }
+    // if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
+    // {
+      // $this->file = $file_data['file_name'];
+      // unlink($file_data['full_path']);
+      // return true;
+    // }
+    // else
+    // {
+      // return false;
+    // }
+  // }
 
   /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */
   public function deleteFile()

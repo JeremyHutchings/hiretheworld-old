@@ -203,27 +203,27 @@ class Message extends BaseModel
    *
    * @return boolean
    */
-  public function saveFile($file_data)
-  {
-    $CI = & get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    $contents = file_get_contents($file_data['full_path']);
+  // public function saveFile($file_data)
+  // {
+    // $CI = & get_instance();
+    // $CI->load->library('s3');
+    // $CI->load->helper('file');
+    // $contents = file_get_contents($file_data['full_path']);
 
-    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), null, true) )
-    {
-      // next two lines commented out in order not to delete the tmp file of the image upoload,
-      // as the file model is used in the messages controller to perform an upload to s3 as well using the tmp image
+    // if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), null, true) )
+    // {
+      next two lines commented out in order not to delete the tmp file of the image upoload,
+      as the file model is used in the messages controller to perform an upload to s3 as well using the tmp image
       
-      //$this->file = $file_data['file_name'];
-      // unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
-  }
+      $this->file = $file_data['file_name'];
+      unlink($file_data['full_path']);
+      // return true;
+    // }
+    // else
+    // {
+      // return false;
+    // }
+  // }
   
   /**
    * Returns the file corresponding to the job. @todo unverified

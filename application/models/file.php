@@ -61,12 +61,24 @@ class File extends BaseModel
       'code'=>'mf',
       'bucket'=>'messages-files'
     ),      
-      array(
+    array(
     'id'=>9,
     'purpose'=>'comment_files',
     'code'=>'cf',
     'bucket'=>'comment-files'
-    )  
+    ),
+    array(
+    'id'=>10,
+    'purpose'=>'vt_contest_pitches_files',
+    'code'=>'vcpf',
+    'bucket'=>'vt-pitches-files'
+    ),
+    array(
+    'id'=>11,
+    'purpose'=>'portfolio_files',
+    'code'=>'pf',
+    'bucket'=>'porfolio-images'
+    )
   );
 
   static $_HTW_FILES = array(
