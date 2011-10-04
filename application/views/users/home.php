@@ -15,9 +15,6 @@
 
 <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
 <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
-<? $participated = $dt_user->numberOfContests('provider', 'all') > 0 || $fr_user->numberOfJobsApplied() > 0 ?>
-<? $finished_part_1 = $this->auth_user->hasCompleted('registration') ?>
-<? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
 <? $dashboard_placeholder = false; ?>
 
 <div id="dashboard" class="container prepend-top">
@@ -25,46 +22,6 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
   <div class="span-14">  
-  <? if ( $this->auth_user->hasRole('provider') and !( $participated or ( $finished_part_1 and $finished_part_2 ) ) ): ?>
-  <? // FREELANCER AFTER-REGISTRATION DASHBOARD ?>
-    <div class="portalBlock">
-      <div class="portalHeader">
-        <h3>Create your account!</h3>
-      </div>
-      <div class="portalContent">
-        <p>Complete Steps 1 and 2 to compete in HiretheWorld contests. Complete Step 3 to earn money on an hourly or contract basis.</p>
-        <div class="part">
-          <ul class="checklist">
-            <li class="<?= $this->auth_user->hasCompleted('contact') ? 'done' : 'new' ?>">
-              <a href="<?= site_url('users/contact-information/home') ?>">Step 1: Fill out your personal information.</a>
-            </li>
-            <li class="<?= $this->auth_user->confirmed ? 'done' : 'new' ?>">
-              <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
-            </li>
-          </ul>
-          <a href="<?= site_url('browse/Design-Contests:(DESIGN)') ?>" class="action <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
-        </div>
-        <hr />
-        <div class="part">
-          <ul class="checklist">
-            <li class="<?= $this->auth_user->minProfileCompleteness() ? 'done' : 'new' ?>">
-              <a href="<?= site_url('freelancer-profile/'.$this->auth_user->user_name) ?>">Step 3: Create an attractive profile to work with the best employers.</a>
-            </li>
-          </ul>
-          <div class="span-6 prepend-1">
-            <div class="completeness-bar thin">
-              <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
-            </div>
-            <div class="small">
-              Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%. A minimum of 75% is required to earn money on an hourly or contract basis.
-            </div>
-          </div>
-          <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
-        </div>
-        <hr />
-      </div>
-    </div>
-  <? endif ?>
   
   <? /****************** Notifictaions *****************/ ?>
   <? if( count($notifications) > 0 ): ?>

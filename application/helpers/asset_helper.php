@@ -664,7 +664,7 @@ function get_assets($path)
 
       /* assets for users controller */
     case 'users/home':
-      $assets['style_sheets'] = array('users/home.css', 'HTW/buttons.css', 'HTW/completeness-bar.css', 'HTW/checklist.css', 'HTW/widget.css', 'HTW/icons.css', 'HTW/sidebar.css', 'freelance/contests-vs-freelance.css');
+      $assets['style_sheets'] = array('users/home.css', 'HTW/buttons.css', 'HTW/completeness-bar.css', 'HTW/widget.css', 'HTW/icons.css', 'HTW/sidebar.css', 'freelance/contests-vs-freelance.css');
       $assets['category'] = 'home';
       $assets['scripts'] = array('users/dashboard.js', 'HTW/widget.js');
       break;
@@ -769,7 +769,7 @@ function get_assets($path)
        ************************************************************************/
       /* assets for freelance lists */
     case 'freelance/list':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css', 'freelance/list.css', 'freelance/contests-vs-freelance.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/checklist.css', 'HTW/completeness-bar.css', 'freelance/list.css', 'freelance/contests-vs-freelance.css');
       $assets['scripts'] = array();
       $assets['category'] = 'my jobs';
     break;
