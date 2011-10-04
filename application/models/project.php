@@ -164,44 +164,117 @@ class Project extends BaseProject
     }
     return false;
   }
+  
+  /**
+   * handles aliases for complex statuses by generating a list of associated IDs
+   *
+   * @param {mixed} $status : a status to check
+   */
+  protected static function statusFilter( $status )
+  {
+    if( isset( $status ) and ($status != 'all') )
+    {
+      if (is_array($status))
+      {
+        $filter = array();
+        foreach ($status as $cur)
+        {
+          $ret = self::statusFilter($cur);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
+        }
+        return $filter;
+      }
+      else
+      {
+        if( $status == 'wrapup' )
+          return array(self::$_STATUS['Wrap Up']);
+        elseif( $status == 'active' )
+          return array(self::$_STATUS['Open'], self::$_STATUS['Wrap Up']);
+        elseif( $status == 'draft' )
+          return array(self::$_STATUS['Draft']);
+        elseif( $status == 'archive' )
+          return array(self::$_STATUS['Complete'], self::$_STATUS['Refund']);
+        elseif( isset(self::$_STATUS[$status]) )
+          return array(self::$_STATUS[$status]);
+        elseif (is_numeric($status))
+          return array($status);
+      }
+    }
+    return array();
+  }
 
   /**
-   * Returns a list of all projects owhed by a given user and (optional) having a given status
+   * prepares an array of filters for get/count functions
    *
-   * @param {mixed} $owner : Jobs' owner user object or jobs' owner id
-   * @param {mixed} $status : Job status to filter a list (could be a numeric ID or a string status alias)
+   * @param {array} $conditions : filters
    *
-   * @return {array} : a list of jobs satisfying giving filters
+   * @return {array} : a prepared list of filters
    */
-  public function all($owner, $status = 'all')
+  protected function parseConditions($conditions = null)
   {
-    $this->db->where('deleted', 0);
-    if (is_object($owner))
+    if ( !is_array($conditions) ) $conditions = array();
+    
+    if ( isset($conditions['campaign_id']) )
     {
-      if ($owner->exists())
-        $this->db->where('owner_id', $owner->id);
-      else
-        return array();
+      $this->db->join('users_campaigns', 'users_campaigns.user_id = dt_projects.owner_id', 'LEFT');
+      $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
+      unset($conditions['campaign_id']);
     }
-    else
-      $this->db->where('owner_id', $owner);
-
-    if (isset($status) and ($status != 'all'))
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+      
+    if ( isset($conditions['provider_id']) )
     {
-      if (is_numeric($status))
-      {
-        $this->db->where('status', $status);
-      }
-      elseif (isset(self::$_STATUS[$status]))
-      {
-        $this->db->where('status', self::$_STATUS[$status]);
-      }
+      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id');
+      $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
+      unset($conditions['provider_id']);
+    }    
 
+    return $conditions;
+  }
+  
+  /**
+   * returns a list of all contests (including end date, sort and active fields)
+   * filtered by given criteria
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of activity dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
+   *
+   * @return {array} : a list of contests satisfying giving criteria
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
+    $conditions = $this->parseConditions($conditions);
+
+    $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
+    $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
+    $this->db->join('categories', 'dt_project_types.category_id = categories.id');
+    $this->db->group_by('dt_projects.id');
+
+    if ( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC' );
+    if ( !is_null($limit) )
+    {
+      if ( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
     }
+    
+    return parent::get( $conditions, $order_by );
+  }
 
-    $this->db->order_by('start_date', 'DESC');
+  /**
+   * returns the number of applications filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {integer}
+   */
+  public function count( $conditions = null )
+  {
+    $conditions = $this->parseConditions($conditions);
 
-    return $this->db->from($this->_table)->get()->result();
+    return parent::count( $conditions );
   }
 
   /**
@@ -744,24 +817,6 @@ class Project extends BaseProject
         $this->_custom_vars[$index] = array();
     }
     return $this->_custom_vars[$index];
-  }
-  /**
-   * Get projects (including end date, sort and active fields) that matches $conditions. @todo unsure if fields are kept
-   *
-   * @param string $conditions
-   * @param a $order_by : Default value is array('id' => 'asc')
-   * @param string $return_type : Default value is 'object'
-   *
-   * @return array :stdClass (dt_projects + 'end_date', 'sort', 'active' fields)
-   */
-  public function get($conditions=null, $order_by = array('id'=>'asc'), $return_type = 'object')
-  {
-    $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
-    $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
-    $this->db->join('categories', 'dt_project_types.category_id = categories.id');
-    $this->db->where('deleted', 0);
-    $this->db->group_by('dt_projects.id');
-    return parent::get( $conditions, $order_by, $return_type );
   }
 
   /**
@@ -1679,14 +1734,21 @@ class Project extends BaseProject
    */
   public function owner()
   {
-    if ($this->isType('dt_project'))
+    $index = '_owner_'.$this->owner_id;
+    if( !isset($this->_custom_vars[$index]) )
     {
-      return $this->getRelatedModel( 'dt_user', 'owner_id' );
+      $name = $index.'_model';
+      if ($this->isType('dt_project'))
+      {
+        $this->$index = $this->getRelatedModel( 'dt_user', 'owner_id' );
+      }
+      else if ($this->isType('idea_contest'))
+      {
+        $this->$index = $this->getRelatedModel( 'it_user', 'owner_id' );
+      }
+      $this->_custom_vars[$index] = true;
     }
-    else if ($this->isType('idea_contest'))
-    {
-      return $this->getRelatedModel( 'it_user', 'owner_id' );
-    }
+    return $this->$index;
   }
 
   /**
@@ -2075,9 +2137,9 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns all entries for this project, since the last rated date.
+   * Returns number of all entries for this project, since the last rated date.
    *
-   * @return array : stdClass (dt_entries)
+   * @return {integer}
    */
   public function entriesSinceLastRated()
   {
@@ -2086,7 +2148,7 @@ class Project extends BaseProject
     {
       if( is_null( $this->last_rated ) )
         $this->last_rated = $this->start_date;
-      $this->$index = $this->db->select('dt_entries.*')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->result();
+      $this->$index = $this->db->select('COUNT(*) cnt')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->row()->cnt;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -2199,24 +2261,43 @@ class Project extends BaseProject
     return $this->db->query($query)->row()->type;
   }
 
-  public function getContestTypeImg()
+  /**
+   * returns a CSS class with a background icon indicating this contest's type
+   *
+   * @return {string}
+   */
+  public function getTypeIcon()
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
+    
     $contestType = $this->getContestType();
-    switch ($contestType) {
-      case category::$_TYPES['dt_project']:
-        return 'my-contest-icons-design';
-        break;
-      case category::$_TYPES['idea_contest']:
-        return 'my-contest-icons-idea';
-        break;
-      case category::$_TYPES['video_contest'];
-        return 'my-contest-icons-video';
-        break;
-      default: //something broke, we should probably go to home page
-        return 'Contest';
-    }
+    
+    if( $contestType == category::$_TYPES['dt_project'] )
+      return 'icon-design-contest';
+    elseif( $contestType == category::$_TYPES['idea_contest'] )
+      return 'icon-idea-contest';
+    elseif( $contestType == category::$_TYPES['video_contest'] )
+      return 'icon-video-contest';
+    else //something broke, however we should show something
+      return 'icon-idea-contest';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this contest's status
+   *
+   * @return {string}
+   */
+  public function getStatusIcon()
+  {
+    if( $this->status == self::$_STATUS['Open'] )
+      return 'icon-status-green';
+    elseif( $this->status == self::$_STATUS['Wrap Up'] )
+      return 'icon-status-yellow';
+    elseif( $this->status == self::$_STATUS['Draft'] )
+      return 'icon-status-white';
+    else
+      return 'icon-status-red';
   }
 
   public function getContestTypeString()
@@ -2331,54 +2412,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Move contest into moderation
-   *
-   * Treat contests in moderation as draft.  If we try to go into
-   * moderation without a phone number, and a phone number does not
-   * already exist in the 'address' table, change status to 'draft'.
-   *
-   * If a phone number is supplied, then set the 'phone' field in the
-   * address table.
-   *
-   * Return true if the status was successfully set to moderation.
-   * Return false if status was set to draft, regardless of whether
-   * the 'save' succeeded.
-   *
-   * @return bool
-   */
-  public function moderation($phone = null)
-  {
-    if (!empty($phone))
-    {
-      $address = $this->owner()->address();
-      if (!$address->exists())
-      {
-        $address->initialize($this->owner_id);
-      }
-
-      $address->phone_number = $phone;
-      $address->save();
-    }
-
-    $this->status = ($this->canModeration()) ? self::$_STATUS['Moderation'] : self::$_STATUS['Draft'];
-    $this->save();
-  }
-
-  /**
-   * Can this contest go to moderation?
-   *
-   * Contests can go into moderation only if the current address has a
-   * phone number.
-   *
-   * @return bool
-   */
-  public function canModeration()
-  {
-    $address = $this->owner()->address();
-    return ($address->exists() && (!empty($address->phone_number)));
-  }
-
-  /**
    * Retrieves all entries (that haven't been deleted) for a given contest, regardless of query result size
    * This is used in Idea Contests as pagination there is done via jquery
    *
@@ -2397,6 +2430,8 @@ class Project extends BaseProject
 
     return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
+
+
 
   public function site()
   {
@@ -2422,28 +2457,36 @@ class Project extends BaseProject
 
   public function remainingTime($format = 'full')
   {
-    if($format == 'short')
-    {
-      $day = ' d ';
-      $hour = ' h ';
-      $minute = 'm';
-    }
-    else
-    {
-      $day = ' days';
-      $hour = ' hours';
-      $minute = 'minutes';
-    }
     if( $date = diff( $this->end_date() ) )
     {
-      if ( $date->days > 0 and $date->hours > 0 )
-        return $date->days. $day . ' ' . $date->hours . $hour;
-      elseif ( $date->days > 0 )
-        return $date->days.$day;
-      elseif ( $date->hours > 0 )
-        return $date->hours.$hour;
-      elseif ( $date->minutes > 0 )
-        return $date->minutes.$minute;
+      $ret = '';
+
+      // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours
+      // Otherwise we just return one number
+      if( $date->days > 0 )
+        if( $format == 'short' )
+          $ret = $date->days.' d';
+        elseif( $date->days == 1 )
+          $ret = $date->days.' day';
+        else
+          $ret = $date->days.' days';
+      
+      if( $date->hours > 0 )
+        if( $format == 'short' )
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' h';
+        elseif( $date->hours == 1 )
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hour';
+        else
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hours';
+          
+      elseif( $date->minutes > 0 )
+        if( $format == 'short' )
+          return $date->minutes.' m';
+        elseif( $date->minutes == 1 )
+          return $date->minutes.' minute';
+        else
+          return $date->minutes.' minutes';
+      
       else
         return 0;
     }
