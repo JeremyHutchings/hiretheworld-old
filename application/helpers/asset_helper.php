@@ -170,7 +170,7 @@ function get_assets($path)
     break;
      */
     case 'projects/mine':
-      $assets['style_sheets'] = array('idea-contests/list.css');
+      $assets['style_sheets'] = array('idea-contests/list.css', 'HTW/icons.css');
       $assets['category'] = 'mine';
       break;
     case 'projects/watched':
@@ -710,7 +710,7 @@ function get_assets($path)
       $assets['category'] = 'settings';
       break;
     case 'users/mine':
-      $assets['style_sheets'] = array('HTW/portal.css');
+      $assets['style_sheets'] = array('HTW/portal.css', 'HTW/icons.css');
       $assets['category'] = 'mine';
       break;
     case 'users/profile':
