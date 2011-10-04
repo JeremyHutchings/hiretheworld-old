@@ -134,13 +134,33 @@ class ip_validation
    * $ip_addr is passed through to method ip_addr.  Return true if
    * ip geolocation succeeded.
    *
+   * ip geolocation data is normalized to all uppercase.
+   *
    * @param mixed
    * @return bool
    */
-  public function ip_geolocate($ip_addr = null)
+  public function ip_geolocate($ip_addr = null, $provider = "quova")
   {
     $this->ip_addr($ip_addr);
-    return $this->ip_geolocate_geoplugin('json');
+
+    $method = "ip_geolocate_$provider";
+    switch ($provider)
+    {
+      case 'geoplugin' :
+        $status = $this->{$method}('json');
+        break;
+      case 'geoio' :
+      case 'quova' :
+        $status = $this->{$method}();
+        break;
+    }
+
+    if ($status)
+    {
+      $this->ipgeo_normalize();
+    }
+
+    return $status;
   }
 
   /**
@@ -164,15 +184,95 @@ class ip_validation
           break;
         case 'json' :
           $reply = preg_replace('/^geoPlugin\((.*?)\)$/s', '$1', $reply);
-          $data = json_decode($reply, true);
+          $data = json_decode($reply);
           break;
       }
 
-      $this->ipgeo_city = $data['geoplugin_city'];
-      $this->ipgeo_region = $data['geoplugin_regionCode'];
-      $this->ipgeo_country = $data['geoplugin_countryCode'];
-      $this->ipgeo_lat = $data['geoplugin_latitude'];
-      $this->ipgeo_long = $data['geoplugin_longitude'];
+      $this->ipgeo_city = $data->geoplugin_city;
+      $this->ipgeo_region = $data->geoplugin_regionCode;
+      $this->ipgeo_country = $data->geoplugin_countryCode;
+      $this->ipgeo_lat = $data->geoplugin_latitude;
+      $this->ipgeo_long = $data->geoplugin_longitude;
+
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * ip geolocation provider: http://www.geoio.com/
+   *
+   * @param string
+   */
+  protected function ip_geolocate_geoio()
+  {
+    $url = "http://api.geoio.com/q.php?key=9HyYjylYPBVKBAM9&qt=geoip&d=pipe&q=" . long2ip($this->ip_addr);
+    $reply = $this->curl($url);
+    if ($reply !== false)
+    {
+      $data = explode('|', $reply);
+
+      $this->ipgeo_city = $data[0];
+      $this->ipgeo_region = $data[1];
+      $this->ipgeo_country = $data[6];
+      $this->ipgeo_lat = $data[4];
+      $this->ipgeo_long = $data[5];
+
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * ip geolocation provider: http://developer.quova.com/
+   *
+   * @param string
+   */
+  protected function ip_geolocate_quova()
+  {
+    // set options
+    $ipin = long2ip($this->ip_addr);
+    $ver = 'v1/';
+    $method = 'ipinfo/';
+    $apikey = '100.un6fzc7z39g5bxp8n2hf';
+    $secret = 'm78mUyW4';
+    $timestamp = gmdate('U');
+    $sig = md5($apikey . $secret . $timestamp);
+    $service = 'http://api.quova.com/';
+
+    $url = $service . $ver . $method . $ipin . '?apikey=' . $apikey . '&sig=' . $sig . '&format=json';
+    $reply = $this->curl($url, null, true);
+    if ($reply !== false)
+    {
+      $data = json_decode($reply);
+
+      $this->ipgeo_city = $data->ipinfo->Location->CityData->city;
+      $this->ipgeo_region = $data->ipinfo->Location->StateData->state_code;
+      $this->ipgeo_country = $data->ipinfo->Location->CountryData->country_code;
+      $this->ipgeo_lat = $data->ipinfo->Location->latitude;
+      $this->ipgeo_long = $data->ipinfo->Location->longitude;
+
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * normalize ipgeo_* member variables to uppercase
+   */
+  protected function ipgeo_normalize()
+  {
+    $vars = get_object_vars($this);
+    foreach ($vars as $key => $value)
+    {
+      if (preg_match('/^ipgeo_/', $key))
+      {
+        $this->$key = strtoupper($value);
+      }
+
     }
 
   }
@@ -184,11 +284,14 @@ class ip_validation
    * string.  If $post is an array, then include post fields in CURL
    * request.
    *
+   * Use ssl if $ssl is true
+   *
    * @param string
    * @param array
+   * @param bool
    * @return string
    */
-  protected function curl($url, $post = null)
+  protected function curl($url, $post = null, $ssl = false)
   {
     $ch = curl_init($url);
 
@@ -199,6 +302,12 @@ class ip_validation
     {
       curl_setopt($ch, CURLOPT_POST, 1);
       curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
+    }
+
+    if ($ssl)
+    {
+      curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_ANY);
+      curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     }
 
     $reply=curl_exec($ch);

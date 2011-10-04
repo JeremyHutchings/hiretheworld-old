@@ -46,7 +46,10 @@ class IPValidationTest extends CIUnit_TestCase
     $ip_validation = $this->CI->ip_validation;
     $ip_validation->reset();
 
-$a=$ip_validation->ip_geolocate('198.103.238.30');
+$ip_validation->ip_geolocate('198.103.238.30');
+print_r($ip_validation);
+$ip_validation->reset();
+$ip_validation->ip_geolocate('4.2.2.2');
 print_r($ip_validation);
 exit();
   }
