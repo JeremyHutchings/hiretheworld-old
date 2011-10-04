@@ -157,6 +157,11 @@ $(function() {
     })
   });
 
+  // selecting options under job types clicks on appropriate job type radio
+  $('div#job_types').find('input.price, select').click(function() {
+    $(this).parents('li.job_type').children('input[type="radio"]').click();
+  });
+
   // checking search engine box autoselects public radio button
   $('#no_search').click(function(ev) {
     if( $(this).is(':checked') ) {
@@ -173,6 +178,11 @@ $(function() {
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
 
+  $('input.required').each(function() {
+    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  });
+
   // Show tooltip for input fields that need it
   $('.help').each(function(){
     $(this).qtip({
@@ -188,4 +198,5 @@ $(function() {
       }
     });
   });
+
 });
