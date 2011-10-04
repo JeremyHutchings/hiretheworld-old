@@ -1191,6 +1191,16 @@ class Job extends BaseProject
     return $this->numberOfCandidates();
   }
 
+  /**
+   * Initialize a job with default values
+   *
+   *
+   */
+  public function initialize()
+  {
+    $this->status = self::$_STATUS['draft'];
+  }
+
   public function validateChild()
   {
     $valid = true;

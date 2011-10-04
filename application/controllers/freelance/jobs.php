@@ -200,6 +200,45 @@ class Jobs extends CI_Controller {
     }
   }
 
+  function save()
+  {
+    // Response is true by default
+    $data['response'] = true;
+
+    // Read from the cookie, if there is one
+    $cookie = $this->input->cookie('htw_freelance_job');
+    if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+      $this->job->read( $cookie_job->id );
+
+    $this->job->populate( $this->input );
+
+    // If this is the first time we're saving this job, let's
+    // put some default values in there
+
+    if( !$this->job->exists() )
+    {
+      $this->job->initialize();
+    }
+
+    // If we successfully save, then set the cookie
+    if( $this->job->save() )
+    {
+      $job_cookie_name = 'htw_freelance_job';
+      $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $cookie_object->id = $this->job->id;
+      $cookie_object->step = 1;
+      $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/'); 
+
+      $data['response'] = true;
+    }
+
+
+    // Return the data to the view
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   /**
    * Takes the inputs from the jobs/create form and saves the job object.
    * Because the parent save() function can insert or update depending on

@@ -2,49 +2,14 @@ $(function() {
   var skills = $('input[name="all_skills"]').val();
   skills = eval('(' + skills + ')');
 
-  // TODO this is all outdated
-  $('form#job').validate( {
-    onkeyup: false,
-    rules: {
-      type: "required",
-      duration: {
-        required: function(element) {
-          return $(element).closest('.dependency').find('input[type="radio"]').is(':checked');
-        }
-      },
-      workload: {
-        required: function(element) {
-          return $(element).closest('.dependency').find('input[type="radio"]').is(':checked');
-        },
-        number: true
-      },
-      budget: {
-        required: true,
-        parseFloatMin: function(element) {
-          if ( $('#job_type_dropdown option:selected').val() == 'h' ) { // if hourly job
-            return 1; // minimum budget is 1 dollar
-          } else { // if fixed job
-            return 5; // minimum budget is 5 dollars
-          }
-        },
-        parseFloatMax: 1000000
-      },
-      estimated_end_date: {
-        required: function(element) {
-          return $(element).closest('.dependency').find('input[type="radio"]').is(':checked');
-        }
-      }
-    },
-    submitHandler: function(form) {
-      form.submit();
-    }
-  });
+  // set up validation on the job form
+  $('#job-form').validate();
 
   // setting up the smart dropdowns and skills autocomplete
   $('select[name="category_id"]').change(function(ev) {
     var category_id = $(this).val();
     var sub_select  = $('select[name="subcategory_id"]');
-    sub_select.html('<option>Select a category first!</option>');
+    sub_select.html('<option value="">Select a category first!</option>');
     if (category_id) {
       var url = $('#base_url').val()+'freelance/jobs/subCategories/'+category_id+'/';
       $.getJSON(url,function(data) {
@@ -204,10 +169,30 @@ $(function() {
     ev.preventDefault();
   });
 
+  // Advancing out of the first page into the second page
   $('#job-desc a.confirm').click(function(ev) {
     ev.preventDefault();
     var url = $('#step2').attr('href');
     window.location.href = url;
+  });
+
+
+  // Every time something inside the job form changes, save the changes
+  // unless there is a nosave class on the field 
+  $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)', '#job-form').change(function(ev) {
+    var url = $('#base_url').val() + 'freelance/jobs/save'
+    $('#job-form').ajaxSubmit({
+      url : url,
+      dataType: 'json',
+      success: function( data ){
+        if( data.response === true ) {
+          console.log('success');
+        }
+        else {
+          console.log('failure');
+        }
+      }
+    }); 
   });
 
 });
