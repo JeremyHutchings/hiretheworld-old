@@ -57,6 +57,7 @@ class Jobs extends CI_Controller {
   public function view($id, $filter = 'description', $tab = 'active')
   {
     $this->job->read($id);
+
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
@@ -81,7 +82,7 @@ class Jobs extends CI_Controller {
       }
       elseif( $this->auth_user->hasApplied($this->job) ){
       }
-      $data['filter'] = $filter;
+      $data['page'] = 'brief';
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('file');
@@ -93,7 +94,8 @@ class Jobs extends CI_Controller {
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
       $data['invMsg'] = $application->_html->inviteMsg();
-      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['assets'] = get_assets('freelance/jobs/viewBrief');
+      $data['content_file'] = 'jobs/description';
       $data['view'] = 'jobs/view';
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
@@ -110,6 +112,30 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in first.');
       redirect('users/login');
     }
+  }
+
+  public function application($id)
+  {
+    $this->job->read($id);
+    $this->load->model('assignment', 'assignment', true);
+    $this->load->model('comment', 'comment', true);
+    $this->load->model('file');
+    $application = $this->job->candidate( $this->auth_user->id );
+    $data['application'] = $application;
+    
+    $data['comments'] = $this->comment->application( $application );
+    $data['commentObject'] = $this->comment;
+    $data['page'] = 'application';
+    $data['assignment'] = $this->assignment;
+    $data['job'] = $this->job;
+    $data['view'] = 'jobs/view';
+    $data['content_file'] = 'jobs/application';
+    $data['assets'] = get_assets('freelance/jobs/viewBrief');
+    $data['page_description'] = '';
+    $data['page_title'] = $this->job->title;
+    $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
+    $this->load->view('includes/main', $data);
+
   }
 
   /**
@@ -522,29 +548,6 @@ class Jobs extends CI_Controller {
 
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
-  }
-
-  public function viewBrief($id)
-  {
-    $this->job->read($id);
-
-    $data['content_file'] = 'jobs/description';
-    $data['view'] = 'jobs/view';
-    
-    $data['page_title'] = $this->job->title;
-    $data['job'] = $this->job;
-    $data['auth_user'] = $this->auth_user;
-
-    $data['page'] = 'brief';
-
-    $data['assets'] = get_assets('freelance/jobs/viewBrief');
-
-    $data['page_description'] = '';
-
-    $application = $this->job->candidate( $this->auth_user->id );
-    $data['application'] = $application;
-    $this->load->view('includes/main', $data);
-    
   }
 
   public function bill()
