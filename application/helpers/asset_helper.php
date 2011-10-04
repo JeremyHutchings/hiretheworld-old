@@ -55,7 +55,7 @@ function get_assets($path)
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;
     case 'projects/viewBrief':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/slider.css', 'designtourney/discussion.css', 'designtourney/mkt.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/buttons.css', 'HTW/slider.css', 'designtourney/discussion.css', 'designtourney/mkt.css');
       $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/validate.js', 'jquery/form.js', 'jquery/tooltip.js', 'designtourney/projects/view.js', 'jquery/timeago.js', 'jquery/slider.js');
       $assets['category'] = 'projects';
       $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
@@ -804,7 +804,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
       break;
     case 'freelance/jobs/viewBrief':
-      $assets['style_sheets'] = array('HTW/headers.css','HTW/modal.css','HTW/prompt.css', 'HTW/portal.css','freelance/view.css','freelance/candidates.css', 'HTW/tables.css', 'HTW/screen.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/custom.css');
+      $assets['style_sheets'] = array('HTW/headers.css','HTW/modal.css','HTW/prompt.css', 'HTW/portal.css','freelance/view.css','freelance/candidates.css', 'HTW/screen.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/button-tabs.css', 'HTW/custom.css');
       $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
       break;
     case 'freelance/jobs/browse':

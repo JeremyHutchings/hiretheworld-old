@@ -75,6 +75,46 @@ table.records-list thead tr th.entries {
   font-size: 60%;
 }
 
+/*----------------------------------------
+ *
+ * Freelance Job Application
+ *
+ ----------------------------------------*/
+.grey-background {
+  background-color: #F5F7F6;
+}
+
+table.application-form {  
+  padding: 10px;
+  border: 1px solid #CECECE;
+}
+
+table.application-form .left {
+  background-color: #FAFAFA;
+}
+
+table.application-form thead th{
+  padding-top: 20px;
+  padding-left: 0px;
+  background-color: transparent;
+  line-height: 12px;
+}
+
+table.application-form tbody td{
+  padding: 0;
+  background-color: transparent;
+}
+
+
+table.application-form tbody td.left-col {
+  border-right: 1px solid #CECECE;;
+  padding: 0;
+}
+
+table.application-form tbody td.header {
+  font-size: 21px;
+}
+
 
 /*----------------------------------------
  *
