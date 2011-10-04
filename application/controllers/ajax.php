@@ -55,7 +55,7 @@ class Ajax extends CI_Controller {
   }
 
   function featuredEntries($start, $end, $ajax = true)
-	{
+  {
     $this->load->model('entry', 'entry', true);
     $this->load->helper('s3_auth');
 		if( $ajax )
