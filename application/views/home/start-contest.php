@@ -4,16 +4,16 @@
     <h1 class="align-center prepend-top">Choose your contest type:</h1>
     <div class="frame grey span-24">
       <div class="span-24 prepend-top text-center ">
-        <img src="<?= site_url('application/images/choose-contest-logos.png') ?>" alt="Logo design example" />
-        <img src="<?= site_url('application/images/choose-contest-websites.png') ?>" alt="Web page design example" />
-        <img src="<?= site_url('application/images/choose-contest-stationery.png') ?>" alt="staionery design example" />
-        <img src="<?= site_url('application/images/choose-contest-other.png') ?>" alt="custom design example" />
+        <a href= <?= site_url("designtourney/projects/new/?pti=1&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-logos.png') ?>" alt="Logo design example" /></a>
+        <a href= <?= site_url("designtourney/projects/new/?pti=33&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-websites.png') ?>" alt="Web page design example" /></a>
+        <a href= <?= site_url("designtourney/projects/new/?pti=13&step=2", true) ?>><img src="<?= site_url('application/images/choose-contest-stationery.png') ?>" alt="staionery design example" /></a>
+        <a href= <?= site_url("designtourney/projects/new") ?>><img src="<?= site_url('application/images/choose-contest-other.png') ?>" alt="custom design example" /></a>
       </div>
       <div class="span-24 text-center" id="design">
-        <h2>Logos</h2>
-        <h2>Websites</h2>
-        <h2>Stationery</h2>
-        <h2 class="last">Other</h2>
+        <a href= <?= site_url("designtourney/projects/new/?pti=1&step=2", true) ?>><h2>Logos</h2></a>
+        <a href= <?= site_url("designtourney/projects/new/?pti=33&step=2", true) ?>><h2>Websites</h2></a>
+        <a href= <?= site_url("designtourney/projects/new/?pti=13&step=2", true) ?>><h2>Stationery</h2></a>
+        <a href= <?= site_url("designtourney/projects/new") ?>><h2 class="last">Other</h2></a>
       </div>
       <div class="span-24 text-center prepend-top append-bottom">
         <a href="<?= site_url('designtourney/projects/new') ?>" title="Start a design contest" class="action large">Start a Design Contest</a>
@@ -23,12 +23,12 @@
     </div>
     <div class="frame grey span-24 prepend-top">
       <div class="span-10 prepend-top">
-        <img src="<?= site_url('application/images/choose-contest-idea.png') ?>" alt="light bulb for idea contest" />
+        <a href="<?= site_url('idea-contests/projects/new') ?>"><img src="<?= site_url('application/images/choose-contest-idea.png') ?>" alt="light bulb for idea contest" /></a>
       </div>
       <div class="span-14 prepend-top last" id="idea">
-        <h2>Domain Naming</h2>
-        <h2>Company Naming</h2>
-        <h2>Creative Problem Solving</h2>
+        <a href="<?= site_url('idea-contests/projects/new') ?>"><h2>Domain Naming</h2></a>
+        <a href="<?= site_url('idea-contests/projects/new') ?>"><h2>Company Naming</h2></a>
+        <a href="<?= site_url('idea-contests/projects/new') ?>"><h2>Creative Problem Solving</h2></a>
       </div>
       <div class="span-24 text-center prepend-top append-bottom">
         <a href="<?= site_url('idea-contests/projects/new') ?>" title="Start an idea contest" class="action large">Start an Idea Contest</a>

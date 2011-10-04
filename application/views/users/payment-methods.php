@@ -1,22 +1,22 @@
 <? if( !$this->auth_user->hasVerifiedPaymentMethod() ): ?>
-<div class="span-18 last note append-bottom">
+<div class="span-17 last note append-bottom">
   <strong>Card Verification:</strong><br/>
   When you decide to verify your credit card, you are charged a temporary deposit of a random amount between $9-$10 USD. Insert the exact amounts of that charge to verify your card. The process may take several days to complete. Read more about the entire verification process
   <a target="blank" href="http://hiretheworld.zendesk.com/entries/504863-what-does-it-meant-to-verify-my-payment-method">here</a>.
 </div>
 <? endif ?>
-<div class="span-19">
-  <div id="addNewDiv" class="portalBlock hide sectionEdit span-19">
-    <div id="addNewHeader" class="portalHeaderEdit span-19">
+<div class="span-18">
+  <div id="addNewDiv" class="portalBlock hide sectionEdit span-18">
+    <div id="addNewHeader" class="portalHeaderEdit span-18">
       <div class="span-10 prepend-1 last">Add Payment Method</div>
       <div class="last submit portalButtons">
         <a class="btn-cancel action" href="<?= site_url('financials/payments/') ?>">Cancel</a>
         <a id="saveButton" class="btn-submit action" href="#">Save</a>
       </div>
     </div>
-    <div class="span-19 last">
+    <div class="span-18 last">
       <form id="payment-form" method="post" action="<?= site_url('users/savePaymentMethod') ?>">
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('Card Owner','cardOwner') ?>
             <strong class="red">*</strong>
@@ -26,7 +26,7 @@
           </div>
           <div class="tooltip">Full Name as it appears on the credit card</div>
         </div>
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('Card Number','cardNumber') ?>
             <strong class="red">*</strong>
@@ -35,7 +35,7 @@
             <?= form_input('cardNumber','','class="required digits forget"') ?>
           </div>
         </div>
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('Expiry','expMonth') ?>
             <strong class="red">*</strong>
@@ -45,7 +45,7 @@
             <?= form_dropdown('expYear',$years,'','class="required span-2"') ?>
           </div>
         </div>
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('CVD / CVV','CVDNumber') ?>
             <strong class="red">*</strong>
@@ -57,7 +57,7 @@
             The CVD / CVV is security feature created to protect cardholders. It is the last 3 digits on the back of your Visa or Mastercard.
           </div>
         </div>
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('Country','countryCode') ?>
             <strong class="red">*</strong>
@@ -66,7 +66,7 @@
             <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code,'class="required popup"') ?>
           </div>
         </div>
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('Address 1','address1') ?>
             <strong class="red">*</strong>
@@ -75,7 +75,7 @@
             <?= form_input('address1','','class="required"') ?>
           </div>
         </div>
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('Address 2','address2') ?>
           </div>
@@ -83,7 +83,7 @@
             <?= form_input('address2','') ?>
           </div>
         </div>
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('City','city') ?>
             <strong class="red">*</strong>
@@ -92,7 +92,7 @@
             <?= form_input('city','','class="required"') ?>
           </div>
         </div>
-        <div id="province" class="hidden span-19 last prepend-top">
+        <div id="province" class="hidden span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('State / Province','provinceCode') ?>
             <strong class="red">*</strong>
@@ -101,7 +101,7 @@
             <select name="provinceCode" class="popup required"></select>
           </div>
         </div>
-        <div class="span-19 last prepend-top">
+        <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('Zip / Postal Code','postalCode') ?>
             <strong class="red">*</strong>
@@ -110,7 +110,7 @@
             <?= form_input('postalCode','','class="required popup"') ?>
           </div>
         </div>
-        <div class="span-19 last append-bottom prepend-top">
+        <div class="span-18 last append-bottom prepend-top">
           <div class="span-8 align-right header-lg">
             <?= form_label('Phone','phone') ?>
             <strong class="red">*</strong>
@@ -124,14 +124,14 @@
         <?= form_hidden('orderNumber',$orderNumber) ?>
       </form>
     </div>
-    <div id="verifyDiv" class="hide sectionEdit span-19">
-      <div id="verifyHeader" class="portalHeaderEdit span-19">
+    <div id="verifyDiv" class="hide sectionEdit span-18">
+      <div id="verifyHeader" class="portalHeaderEdit span-18">
         <div class="span-16 prepend-1 last">Add Payment Method</div>
         <div id="verify-cancelButton" class="last span-3">
           <a class="btn-cancel action" href="<?= site_url('financials/payments/') ?>">Cancel</a>
         </div>
       </div>
-      <div class="span-19">
+      <div class="span-18">
         <div class="notice">
           Insert the exact amount (in USD) of the verification charge to verify your card. You can find out the amount within your bank's credit card transaction history.
         </div>

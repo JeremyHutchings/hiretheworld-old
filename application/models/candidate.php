@@ -41,7 +41,7 @@ class Candidate extends BaseModel
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
-    'rejected'       => 4,  // Rejected by the employer
+    'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
     'interviewing'   => 7,  // An interview process has started. @todo: do we need this status?
@@ -315,7 +315,7 @@ class Candidate extends BaseModel
     if( $this->status == self::$_STATUS['hired'] )
       return 'Hired';
     elseif( $this->status == self::$_STATUS['rejected'] ) 
-      return 'Rejected';
+      return 'Declined';
     elseif( $this->status == self::$_STATUS['withdrawn'] ) 
       return 'Withdrawn';  
     elseif($this->status == self::$_STATUS['pending'])
@@ -384,7 +384,7 @@ class Candidate extends BaseModel
         return 'Last message '.$diff;
 
       elseif( $this->status == self::$_STATUS['rejected'] )
-        return 'Rejected '.$diff;
+        return 'Declined '.$diff;
 
       elseif( $this->status == self::$_STATUS['invited'] ) 
         return 'Invited '.$diff;

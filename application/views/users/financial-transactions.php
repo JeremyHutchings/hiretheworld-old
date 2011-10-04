@@ -1,5 +1,5 @@
-<div class="span-19 append-bottom last">
-  <div class="span-19 last append-bottom">
+<div class="span-18 append-bottom last">
+  <div class="span-18 last append-bottom">
     <form id="date-form" action="<?= site_url('financials') ?>" method="post">
     <div class="span-2 last">
       <?= form_label('From', 'start_date') ?>
@@ -10,7 +10,7 @@
     <div class="span-1 last">
       <?= form_label('To', 'end_date') ?>
     </div>
-    <div class="span-10 last">
+    <div class="span-9 last">
       <?= form_input('end_date', format($end_date,'Y-m-d'), 'class="required dateISO span-3"') ?>
       <a href="#" class="action small date">Go</a>
     </div>
@@ -21,7 +21,7 @@
     <tr class="header">
       <th class="span-4">Date</th>
       <th class="span-2">Ref #</th>
-      <th class="span-10">Description</th>
+      <th class="span-9">Description</th>
       <th class="span-3">Amount</th>
     </tr>
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial) ?>
@@ -41,8 +41,8 @@
       </tr>
     <? endforeach ?>
   </table>
-  <div class="span-19 last">
-    <div class="span-8 prepend-11 last text-right">
+  <div class="span-18 last">
+    <div class="span-8 prepend-10 last text-right">
       <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
       <table class="statement">
         <tr>

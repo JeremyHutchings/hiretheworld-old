@@ -4,7 +4,7 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div class="span-19 last">  
+  <div id="page-content" class="span-18 last">  
     <? $cnt = $this->auth_user->numberOfContests($user_type, 'all'); ?>
     <? if( $cnt > 0 ): ?>
 
@@ -22,7 +22,7 @@
             Open<? $cnt = $this->auth_user->numberOfContests($user_type, 'active'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
         </li>
-        <li class="<?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+        <li class="<?= ( $user_type != 'client' ) ? 'last' : '' ?> <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
           <a href="<?= site_url('designtourney/projects/mine/'.$user_type.'/archive') ?>" title="Closed Contests">
             Closed<? $cnt = $this->auth_user->numberOfContests($user_type, 'archive'); if( $cnt>0 ) echo ' ('.$cnt.')'; ?>
           </a>
@@ -69,7 +69,7 @@
             $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
         ?>
         <tr>
-          <td class="span-10">
+          <td class="span-7">
             <? // CURRENT CONTEST TITLE: use a 'div' tag to keep the table CSS background colour ?>
             <div class="title <?= $project->getTypeIcon() ?>">
               <a class="name" href="<?= $link ?>"><?= $project->_html->name ?></a>
@@ -78,7 +78,7 @@
               </span>
             </div>
           </td>
-          <td class="span-14">
+          <td class="span-11">
             <? // CURRENT CONTEST STATUS BAR ?>
             <span class="<?= $project->getStatusIcon() ?> icon-right status"><?= $project->status() ?></span>
             <table class="statusbar small">
@@ -103,7 +103,7 @@
               </tr>
 
               <tr>
-                <td class = "action" colspan = '3'> </td>
+                <td class = "action last-child" colspan = '3'> </td>
                 <td class = "action last-child">
                   <?
                     $ret = '';
@@ -159,16 +159,7 @@
           <a href="/designtourney/projects/new" class="action medium">Start a Contest</a>
         </div>
       <? else: ?>
-        <h3 class="prepend-1 span-17 last append-bottom">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want. Here's how:</h3>
-        <div class="prepend-2 span-6">
-          <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />
-        </div>
-        <div class="prepend-2 span-7">
-          <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
-        </div>
-        <div class="span-12 prepend-top">
-          <a class="action-tab" href="<?= site_url('/browse/OPEN') ?>" title="Browse Jobs and Contests">Browse Jobs and Contests</a>
-        </div>
+        <? $this->load->view('users/freelancer-roadmap') ?>
       <? endif ?>
     <? endif ?>
   </div>

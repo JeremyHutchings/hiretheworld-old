@@ -10,7 +10,7 @@
       <a href="<?= site_url('users/contactInformation') ?>">Edit Your Profile</a>
     </div>
 
-    <? if ( $this->auth_user->hasRole('provider') and $this->auth_user->profileCompleteness() < 1 ): ?>
+    <? if ( ($this->auth_user->hasRole('provider') or !$this->auth_user->hasRole('client')) and $this->auth_user->profileCompleteness() < 1 ): ?>
       <div class="mini-completeness">
         <div class="completeness-bar tiny">
           <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
