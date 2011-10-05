@@ -1,30 +1,4 @@
-<? // POP-UP MESSAGE WINDOW ?>
-<div id="message-box" class="hidden">
-  <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
-    <div class="span-3">
-      <?= form_label('Subject','subject') ?>
-    </div>
-    <div class="span-6 last">
-      <?= form_input('subject','','class="span-6 last required"') ?>
-    </div>
-    <div class="span-9 last">
-      <?= form_textarea('body','','class="span-9 last required"') ?>
-    </div>
-    <div class="span-3">
-      <?= form_label('Attachment') ?>
-    </div>
-    <div class="span-6 last">
-      <?= form_upload('attachment') ?>
-    </div>
-    <?= form_hidden('receiver_name',$job->owner()->_html->displayName()) ?>
-    <?= form_hidden('receiver_id',$job->owner()->id) ?>
-    <?= form_hidden('ajax','1') ?>
-  </form>
-</div>
-
-
-  
-<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+  <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
   <div id = "page-title" class = "container span-24">
     <h1 class="word-wrap">
       <?= $job->_html->title ?>
