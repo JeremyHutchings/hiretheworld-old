@@ -307,7 +307,8 @@ class SystemLog extends BaseModel
    * get matching object and message types
    *
    * Given objectType and messageType, return all matching entries from
-   * the system_log table.
+   * the system_log table.  Only match entries where the successor field
+   * is null.
    *
    * @return array
    */
@@ -316,6 +317,7 @@ class SystemLog extends BaseModel
     $obj = new self();
     $table = $obj->_table;
 
+    $conditions['successor'] = null;
     $conditions['object_type'] = $objectType;
     $conditions['message_type'] = $messageType;
     if (!is_null($lastProcessed))
