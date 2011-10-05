@@ -203,10 +203,13 @@
         <?= form_hidden ('length', $project->length ) ?>
 
         <hr class="space" />
-        <h3>Bonus Prize Options</h3>
-        <p>Increase or add prizes to reward more designers for participating and doing a good job.  Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
-        <hr class="space" />
-        <p>Note: if any single bonus is greater than $200 then you can own an additional logo.</p>
+        <h3>Prize Options</h3>
+        <p>Increase or add prizes to reward more designers for participating and doing a good job. Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
+        <? 
+          $budgetType = $project->budgetType();
+          $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() ); 
+        ?>
+        <p id="prize-note">Note: You retain ownership of all designs who are awarded a prize of <?= money( $min_prize, true ) ?> or more. Thus, if you award a secondary prizes of over <?= money( $min_prize, true ) ?>, you would retain ownership of two designs.</p>
 
         <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>

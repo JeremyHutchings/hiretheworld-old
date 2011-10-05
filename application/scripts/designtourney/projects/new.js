@@ -469,6 +469,7 @@ $(function()
     }
 
     $('#prize_1').val( prize_amount );
+    $('#prize-note').html('Note: You retain ownership of all designs who are awarded a prize of $' + prize_amount + ' or more. Thus, if you award a secondary prizes of over $' + prize_amount + ', you would retain ownership of two designs.')
     setup();
   });
   

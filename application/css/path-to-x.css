@@ -137,6 +137,22 @@
  * Content
  *
  */
+/* Styles for colouring hovered options on step one */
+#start-a-contest #design-categories div.design-item:hover,
+#start-a-contest #design-categories div.design-item:hover p {
+  color: #0987BE;
+  text-decoration: underline;
+}
+#start-a-contest #design-categories div a {
+  text-decoration: none;
+}
+#start-a-contest #design-categories h2 {
+  color: #0987BE;
+  text-decoration: underline;
+}
+#start-a-contest #design-categories p {
+  color: #222;
+}
 #post-a-job div.tabContent,
 #start-a-contest div.tabContent {
   padding: 0;
@@ -458,14 +474,16 @@
   right: -20px;
   top: 0;
 }
-#start-a-contest #create-brief a.file {
+#start-a-contest #create-brief a.file,
+#post-a-job #job-desc a.file {
   width: 300px;
   float: left;
   margin-right: 10px;
   display: block;
 
 }
-#start-a-contest #create-brief .files hr {
+#start-a-contest #create-brief .files hr,
+#post-a-job #job-desc .files hr {
   height: 0;
   margin: 5px 0 0 0;
 }
