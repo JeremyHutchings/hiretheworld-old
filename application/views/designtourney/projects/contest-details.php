@@ -209,7 +209,7 @@
           $budgetType = $project->budgetType();
           $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() ); 
         ?>
-        <p id="prize-note">Note: You retain ownership of all designs who are awarded a prize of <?= money( $min_prize, true ) ?> or more. Thus, if you award a secondary prizes of over <?= money( $min_prize, true ) ?>, you would retain ownership of two designs.</p>
+        <p id="prize-note">Note: You retain ownership of all designs that are awarded a prize of <?= money( $min_prize, true ) ?> or more. Thus, if you award a secondary prizes of over <?= money( $min_prize, true ) ?>, you would retain ownership of two designs.</p>
 
         <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>

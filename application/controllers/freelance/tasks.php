@@ -1,7 +1,7 @@
 <?
 /**
- * Tasks 
- * 
+ * Tasks
+ *
  * @uses CI_Controller
  * @package Freelance
  */
@@ -11,7 +11,7 @@ class Tasks extends CI_Controller {
 	{
 		parent::__construct();
     $this->config->setSite('freelance');
-		$this->load->helper( array('email') );	
+		$this->load->helper( array('email') );
 	}
 
   function processTransactions($verification = null)
@@ -43,7 +43,7 @@ class Tasks extends CI_Controller {
             if( $this->paymentMethod->chargeProfile( number_format($amount, 2) ) )
             {
               $this->payment->clear();
-              $this->payment->site = config_item('sites')->freelance; 
+              $this->payment->site = config_item('sites')->freelance;
               $this->payment->amount = $amount;
               $this->payment->source_id = $this->paymentMethod->id;
               $this->payment->date = date( 'Y-m-d H:i:s' );
@@ -51,9 +51,9 @@ class Tasks extends CI_Controller {
               $this->payment->note = 'Credit Card payment for freelance contracts';
               $this->payment->save();
               $this->notification->paymentReceived($this->payment);
-              
+
               $users[$user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note);
-              
+
               $processed_objects++;
             }
             else
@@ -80,6 +80,27 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Process Transaction Cron Complete';
     sendEmail($data, false);
+  }
+
+  /**
+   * Run through all jobs and put log entries in for all jobs that will expire within the next 3 days
+   */
+  function processExpiry($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+    $this->load->model('job', 'job', true);
+    $this->load->model_only('systemlog');
+    
+    $jobs = $this->job->soonExpiring();
+
+    foreach($jobs as $job)
+    {
+      $this->job->load($job);
+      $messageType = SystemLog::getMessageOffset(get_class($this->job), job::$_LOG_TYPES['pending_expiry_message']);
+      SystemLog::log(1, 0, get_class($this->job), $this->job->id, $messageType);
+    }
   }
 }
 ?>
