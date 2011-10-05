@@ -4,7 +4,7 @@
     <h1 class="word-wrap">
       <?= $job->_html->title ?>
     </h1>
-    <div class = "span-16">Posted by: 
+    <div class = "span-20">Posted by: 
       <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
         <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>">
           <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
@@ -15,7 +15,8 @@
        &nbsp; in &nbsp;
        <?= $job->subcategory()->category()->_html->name ?> &#62; 
        <?= $job->subcategory()->_html->name ?>
-    </div> 
+    </div>
+    <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
   </div>
     
   <? if ($job->deleted): ?>
