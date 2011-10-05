@@ -26,7 +26,8 @@
   <div class="span-14">  
   
   <? /****************** Notifictaions *****************/ ?>
-  <? if( count($notifications) > 0 ): ?>
+  <? // Should decide what to do with this widget ?>
+  <? if( false /*count($notifications) > 0*/ ): ?>
     <div class="widget span-14">
       <div class="widget-header">
       <img class="type" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
@@ -477,7 +478,7 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>Jobs I Applier To
+        <h4>Jobs I Applied To
         <span class="status">
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('invited') ?> 
           <?= ($hire != 1)? 'Invitations' : 'Invitation' ?>
