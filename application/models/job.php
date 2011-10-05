@@ -120,7 +120,8 @@ class Job extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
-    'expiry_date_changed' => 10 //Type for when the expiry date has changed
+    'expiry_date_changed' => 10,    //Type for when the expiry date has changed
+    'pending_expiry_message' => 11  //Type for when the expiry date message is needing to be sent out
   );
 
   /** fr_job constructor */
@@ -458,6 +459,25 @@ class Job extends BaseProject
     return ( $this->status == $status );
   }
 
+  /**
+   * Returns the list of jobs which will expire in three days or less
+   * 
+   * @return array
+   */
+  public function soonExpiring(){
+    $this->load->model('systemlog','log',true);
+    $message_type = $this->log->getMessageOffset(get_class($this),self::$_LOG_TYPES['pending_expiry_message']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type',$message_type)->where('successor',null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    // foreach ($pending_job_expiry as $job_expiry_object)
+    // {
+      // $pending_job_ids[] += $job_expiry_object['object_key'];
+    // }
+    $this->load->helper('array');
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    $pending_job_ids[] += 0;
+    return $this->db->where('expiry_date <=', date('Y-m-d',strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d'))->where('close_date',null)->where_not_in('id',$pending_job_ids)->get($this->_table)->result();
+  }
+  
   /**
    * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
    *
@@ -892,17 +912,10 @@ class Job extends BaseProject
       $this->status = self::$_STATUS['open'];
       $this->accept_applications = 1;
       $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
-      $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
       return $this->save();
     }
     else return false;
   }
-  
-  /**
-   * Extends the job posting. Not sure how this should be implemented exactly
-   * @TODO
-   */
-  //public function extend();
 
   /**
    * Changes the job status to 'canceled' and sets the close date.
