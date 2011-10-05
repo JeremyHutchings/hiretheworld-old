@@ -34,6 +34,8 @@ class SystemLog extends BaseModel
   /** @var date */
   public $processed;
   /** @var integer */
+  public $successor;
+  /** @var integer */
   public $global_type;
   /** @var integer */
   public $global_key;
@@ -183,12 +185,10 @@ class SystemLog extends BaseModel
     if ($type_id === 0)
     {
       // BaseModel
-      echo "<p>I'm basemodel</p>";
       return ($type_id * self::$_object_group_size) + $type;
     }
     elseif ($type_id !== false)
     {
-      echo "<p>I'm global</p>";
       return ($type_id * self::$_object_group_size) + $type + self::$_global_offset;
     }
 
@@ -196,7 +196,6 @@ class SystemLog extends BaseModel
     $type_id = self::getObjectType($class);
     if ($type_id !== false)
     {
-      echo "<p>I'm local</p>";
       return ($type_id * self::$_object_group_size) + $type;
     }
 
