@@ -291,7 +291,7 @@ class Project extends BaseProject
     self::$_FEATURES = array();
     self::$_BUDGET_TYPES = array();
 
-    foreach ($this->db->query('select id, name from contest_feature_types;')->result_array() as $row)
+    foreach ($this->db->query('select id, name from feature_types;')->result_array() as $row)
     {
       self::$_FEATURE_TYPES[] = array('name'=> $row['name'], 'id'=> $row['id']);
     }
@@ -306,12 +306,12 @@ class Project extends BaseProject
       $date = date('Y-m-d');
     $features =
       $this->db
-      ->select('contest_features_available.id, code, name, can_edit, price, default, description')
-      ->from('contest_features_available')
-      ->join('contest_budget_types_features_project_types', ' contest_features_available.id = contest_budget_types_features_project_types.feature_id')
+      ->select('features_available.id, code, name, can_edit, price, default, description')
+      ->from('features_available')
+      ->join('contest_budget_types_features_project_types', ' features_available.id = contest_budget_types_features_project_types.feature_id')
       ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
       ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
-      ->where('( contest_features_available.start_date <= \''.$date.'\' AND ( contest_features_available.end_date > \''.$date.'\' OR contest_features_available.end_date IS NULL ) )')
+      ->where('( features_available.start_date <= \''.$date.'\' AND ( features_available.end_date > \''.$date.'\' OR features_available.end_date IS NULL ) )')
       ->get()
       ->result_array();
     foreach ( $features as $feature )
@@ -834,7 +834,7 @@ class Project extends BaseProject
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
         ->where('mkt_material', 1)
         ->like('dt_project_types.name', 'web page')
-        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN features_available ON features_available.id = dt_projects_features.feature_id WHERE features_available.code IN ( \'see\', \'nda\' ))')
         ->where('dt_projects.deleted', 0)
         ->order_by("start_date", "desc")
         ->limit($limit)
@@ -845,7 +845,7 @@ class Project extends BaseProject
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('mkt_material'=>1, 'dt_project_types.name'=>$projectType))
-      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
+      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN features_available ON features_available.id = dt_projects_features.feature_id WHERE features_available.code IN ( \'see\', \'nda\' ))')
       ->where('dt_projects.deleted', 0)
       ->order_by("start_date", "desc")
       ->limit($limit)
@@ -868,7 +868,7 @@ class Project extends BaseProject
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
         ->where('status', 4)
         ->like('dt_project_types.name', 'web page')
-        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN features_available ON features_available.id = dt_projects_features.feature_id WHERE features_available.code IN ( \'see\', \'nda\' ))')
         ->where('dt_projects.deleted', 0)
         ->having('entries > 50')
         ->order_by("start_date", "desc")
@@ -879,7 +879,7 @@ class Project extends BaseProject
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('status'=>4, 'dt_project_types.name'=>$projectType))
-      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN contest_features_available ON contest_features_available.id = dt_projects_features.feature_id WHERE contest_features_available.code IN ( \'see\', \'nda\' ))')
+      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN features_available ON features_available.id = dt_projects_features.feature_id WHERE features_available.code IN ( \'see\', \'nda\' ))')
         ->where('dt_projects.deleted', 0)
       ->having('entries > 100')
       ->order_by("start_date", "desc")
