@@ -822,6 +822,7 @@ function get_assets($path)
       $assets['style_sheets'] = 
         array(
           'HTW/autocomplete.css',
+          'HTW/modal.css',
           'path-to-x.css',
           'HTW/qtip.css',
           'freelance/posting-level.css'
@@ -833,6 +834,7 @@ function get_assets($path)
           'jquery/autocomplete.js', 
           'jquery/qtip.js',
           'jquery/form.js',
+          'jquery/modal.js',
           'freelance/jobs/create.js'
         );
       $assets['category'] = 'freelance';

@@ -76,10 +76,7 @@
             <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
             <hr />
           <? endforeach  ?>
-          <?= form_upload('file_1', '', '') ?>
-          <div>
-            <a href="#">Add more</a>
-          </div>
+          <?= form_upload('file_1', '', 'class="nosave"') ?>
         </div>
       </div>
 

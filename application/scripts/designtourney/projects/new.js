@@ -67,7 +67,7 @@ function saveBrief( onsuccess ) {
     dataType: 'json',
     success: function(data) {
       updateViews( data );
-      if( onsuccess !== null ) {
+      if( onsuccess != null ) {
         eval( onsuccess ); 
       }
     }
@@ -319,7 +319,7 @@ $(function()
   
   $(".file-remover").live("click", function(ev) {
     ev.preventDefault();
-    var link = $(this), url = $("#base_url").val() + "designtourney/ajax/removeFile/" + $(this).attr("name") + "/";
+    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("name") + "/";
     $.getJSON(url, function(data) {
       if (data.response === true) {
         link.next("br").remove();
