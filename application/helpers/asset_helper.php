@@ -751,7 +751,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/datepicker.js', 'jquery/modal.js', 'jquery/autocomplete.js', 'jquery/tooltip.js', 'freelance/jobs/create.js');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array('HTW/header.css','HTW/modal.css','HTW/prompt.css','HTW/header.css','HTW/portal.css','freelance/view.css','freelance/candidates.css', 'HTW/button-tabs.css');
+      $assets['style_sheets'] = array('HTW/header.css', 'HTW/modal.css', 'HTW/prompt.css', 'HTW/portal.css', 'freelance/view.css','freelance/candidates.css', 'HTW/button-tabs.css');
       $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
       break;
     case 'freelance/jobs/browse':
