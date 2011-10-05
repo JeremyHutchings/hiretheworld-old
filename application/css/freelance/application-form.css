@@ -1,0 +1,89 @@
+/*----------------------------------------
+ *
+ * Freelance Job Application
+ *
+ ----------------------------------------*/
+.grey-background {
+  background-color: #E6E6E6;
+}
+
+table.application-form {  
+  padding: 10px;
+  border: 1px solid #CECECE;
+  height: 100%;
+}
+
+table.application-form .left {
+  
+  padding: 0;
+  margin: 0;
+}
+
+
+table.application-form tbody #padding-adjust {
+  padding-top: 15px;
+  padding-left: 10px;
+  height: 220px;
+}
+
+table.application-form thead th{
+  padding-top: 20px;
+  padding-left: 0px;
+  background-color: transparent;
+  line-height: 12px;
+  padding-right: 0;
+}
+
+table.application-form tbody td{
+  padding: 0;
+  background-color: transparent;
+  vertical-align: top;
+}
+
+
+table.application-form tbody td.left-col
+{
+  border-right: 1px solid #CECECE;;
+  padding: 0 10px;
+  background-color: #FAFAFA;
+  height: 621px;
+  overflow-y:auto;
+  overflow-x: hidden;
+}
+
+table.application-form tbody td.right-col
+{
+  border-right: 1px solid #CECECE;;
+  padding: 0;
+  height: 100%;
+}
+
+table.application-form tbody td.header {
+  font-size: 21px;
+}
+
+table.application-form tbody td.warning {
+  color: red;
+  font-size: 11px;
+}
+
+table.application-form textarea {
+  width: 392px;
+  height: 80px;
+  padding: 0;
+}
+
+table.application-form tbody .sub-table {
+  margin: 0;
+}
+
+table.application-form tbody .interview{
+  height: 350px;
+  vertical-align: top;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+table.application-form tbody div.input-box {
+  width: 400px;
+}

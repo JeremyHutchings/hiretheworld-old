@@ -13,16 +13,16 @@
       </div>
       
       
-      <div class="span-12 last">
+      <div class="span-11 last">
         <?= nl2br($comment->_html->body) ?>
       </div>
 
       <? if( $comment->file()->exists() ): ?>
-      <div class="span-12 last">
+      <div class="span-11 last">
         <a href="<?= $comment->file()->link() ?>" title="file"><?= $comment->file()->name ?></a>
       </div>
       <? endif ?>
-      <div class="span-12 last">
+      <div class="span-11 last">
         <hr />
       </div>
     </div>
