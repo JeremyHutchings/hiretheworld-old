@@ -67,7 +67,7 @@
   <? endif ?>
 
   <? // SUBNAVIGATION ?>
-  <? if( $this->auth_user->owns($job) ): ?>
+  <? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job)): ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'brief') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>

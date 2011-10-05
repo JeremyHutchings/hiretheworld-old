@@ -14,7 +14,7 @@
           <th class = "header-lg span-3">Upfront Payment:</td>
         </thead>
         <tr >
-          <td class = "header"><?= date('M d, g:sa', strtotime($application->end_date)) ?></td>
+          <td class = "header"><?= $application->delivery() ?></td>
           <td class = "header"><?= money($application->bid(), true) ?></td>
           <td class = "header"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?>
           </td>
