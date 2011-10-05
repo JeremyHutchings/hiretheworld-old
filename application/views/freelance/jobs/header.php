@@ -1,3 +1,21 @@
+<? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
+<? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
+  <div id="span-24 notification-message-container">
+    <div class="notification-message-container notification-class-general">
+      <div class="notification-message-content">
+        <strong>Congratulations!</strong><br />
+        <div class="span-17">
+          <a href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
+        </div>
+        <div style="padding-bottom:39px">
+          <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action span-1">Yes</a>
+          <a href="<?= site_url('freelance/applications/declineJobOffer/'.$job->id) ?>" class="action span-1 reject-offer withdraw">No</a>
+        </div>
+      </div>
+    </div>
+  </div>
+<? endif ?>
+
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
   <? // JOB TITLE ?>
   <div id = "page-title" class = "container span-24">
@@ -47,24 +65,6 @@
       </tbody>
     </table>
   </div>
-  
-  <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
-  <? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
-    <div id="notification-message-container">
-      <div class="notification-message-container notification-class-general">
-        <div class="notification-message-content">
-          <strong>Congratulations!</strong><br />
-          <div class="span-17">
-            <a href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
-          </div>
-          <div style="padding-bottom:39px">
-            <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action span-1">Yes</a>
-            <a href="<?= site_url('freelance/applications/declineJobOffer/'.$job->id) ?>" class="action span-1 reject-offer withdraw">No</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  <? endif ?>
 
   <? // SUBNAVIGATION ?>
   <? if( $this->auth_user->owns($job) ): ?>
