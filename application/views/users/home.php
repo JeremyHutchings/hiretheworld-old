@@ -429,7 +429,7 @@
             <th class="title">Title</th>
             <th class="applicants"><span class="icon-entries-small">applicants</span></th>
             <th class="status"><span class="icon-time-small">status</span></th>
-            <th class="status-icon">job&nbsp;posting</th>
+            <th class="status-icon">&nbsp;</th>
           </tr>
           <tr><th colspan = '4'><hr></th></tr> 
           </thead>
@@ -459,7 +459,7 @@
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
               </td>
-              <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status('posting') ?></span></td>
+              <td></td>
             </tr>
             <? endforeach ?>
           </tbody>
