@@ -71,7 +71,7 @@
             <tr  class = "grey-background">
               <td id = "padding-adjust">
                 <table>
-                <form id = "bid-change" action="<?= site_url('freelance/applications/changeBidSubmit/'.$job->id) ?>" method="post" enctype="multipart/form-data">
+                <form id = "bid-change" name = "bid-change" action="<?= site_url('freelance/applications/changeBidSubmit/'.$job->id) ?>" method="post" enctype="multipart/form-data">
                  <tr>
                   <td class = "textarea">
                     <?
