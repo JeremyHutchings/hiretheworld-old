@@ -63,6 +63,14 @@
                 <td><?= $application->bidDescription('short') ?></td>
                 <td class = "last-child"><?= $application->lastActivity() ?></td>
               </tr>
+              <tr>
+                <td class = "action last-child"> </td>
+                <td class = "action last-child">
+                  <? if($application->is('pending')): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">accept offer!</a>
+                  <? endif ?>
+                </td>
+              </tr>
             </tbody>
             </table>
           </td>
