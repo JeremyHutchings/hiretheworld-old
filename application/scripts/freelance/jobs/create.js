@@ -1,3 +1,19 @@
+function saveJob() {
+  var url = $('#base_url').val() + 'freelance/jobs/save'
+  $('#job-form').ajaxSubmit({
+    url : url,
+    dataType: 'json',
+    success: function( data ){
+      if( data.response === true ) {
+        console.log('success');
+      }
+      else {
+        console.log('failure');
+      }
+    }
+  });
+}
+
 $(function() {
   var skills = $('input[name="all_skills"]').val();
   skills = eval('(' + skills + ')');
@@ -56,6 +72,10 @@ $(function() {
         }
       });
     }
+    // Every time a result is matched, save the brief
+    $('input[name="skills"]').result( function() {
+      saveJob();
+    });
   });
 
   // hiding advanced options and making it toggle on click
@@ -189,19 +209,7 @@ $(function() {
   // Every time something inside the job form changes, save the changes
   // unless there is a nosave class on the field 
   $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)', '#job-form').change(function(ev) {
-    var url = $('#base_url').val() + 'freelance/jobs/save'
-    $('#job-form').ajaxSubmit({
-      url : url,
-      dataType: 'json',
-      success: function( data ){
-        if( data.response === true ) {
-          console.log('success');
-        }
-        else {
-          console.log('failure');
-        }
-      }
-    }); 
+    saveJob(); 
   });
 
   // When we put in a budget, make sure the other budget fields get wiped

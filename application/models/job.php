@@ -850,6 +850,7 @@ class Job extends BaseProject
    */
   public function saveSkills($skills)
   {
+    $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
     if( trim($skills) != '' )
     {
       $CI = & get_instance();
@@ -867,7 +868,6 @@ class Job extends BaseProject
             $CI->skill->name = $skill;
             $CI->skill->save();
           }
-          $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
           $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
         }
       }

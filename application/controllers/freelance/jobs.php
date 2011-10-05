@@ -245,6 +245,8 @@ class Jobs extends CI_Controller {
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
+      $this->job->saveSkills($this->input->post('skills'));
+
       $job_cookie_name = 'htw_freelance_job';
       $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
       $cookie_object->id = $this->job->id;
