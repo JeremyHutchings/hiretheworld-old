@@ -114,6 +114,12 @@ class Job extends BaseProject
       'multiple' => 'true'
     )
   );
+  
+  // All log types for this model
+  /** @var static array **/
+  static $_LOG_TYPES = array(
+    'expiry_date_changed' => 10 //Type for when the expiry date has changed
+  );
 
   /** fr_job constructor */
   function __construct()
@@ -874,10 +880,17 @@ class Job extends BaseProject
       $this->status = self::$_STATUS['open'];
       $this->accept_applications = 1;
       $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+      $this->logClassMessage($_LOG_TYPES['expiry_date_changed'], $this->expiry_date);
       return $this->save();
     }
     else return false;
   }
+  
+  /**
+   * Extends the job posting. Not sure how this should be implemented exactly
+   * @TODO
+   */
+  public function extend();
 
   /**
    * Changes the job status to 'canceled' and sets the close date.
