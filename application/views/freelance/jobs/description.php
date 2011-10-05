@@ -47,7 +47,7 @@
           <? endif ?>
           </strong>
         </div>
-        <div class="span-6 prepend-top last">
+        <div class="span-6 last">
           <a href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>" class="action link small right" title="View Full Profile">View Full Profile</a>
         </div>
       </p>

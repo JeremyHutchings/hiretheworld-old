@@ -695,11 +695,11 @@ class Job extends BaseProject
   {
     if( $this->isFixed() )
     {
-      return 'Fixed - '.money($this->budget);
+      return 'Fixed - '.money($this->budget, true);
     }
     elseif( $this->isHourly() )
     {
-      return 'Hourly - '.money($this->budget);
+      return 'Hourly - '.money($this->budget, true);
     }
   }
 

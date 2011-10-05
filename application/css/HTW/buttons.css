@@ -105,7 +105,9 @@ a.action.disabled:hover, a.action-right.disabled:hover {
   display: inline-block;
   color: #0978BE;
   background: none;
-  padding: 0;
+  padding-right: 0;
+  padding-left: 0;
+  padding-top: 12px;
   margin: 0;
   border: none;
   text-decoration: none;

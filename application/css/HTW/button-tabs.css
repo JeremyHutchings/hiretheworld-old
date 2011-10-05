@@ -179,15 +179,16 @@ a.action-tab, a.action-tab:visited {
 
   display: block;
   float: left;
+  padding: 0.75em;
+  margin-left: 35px;
+
   color: #FFF;
   font-weight: bold;
-  padding: 0.75em;
   text-decoration: none;
   font-size: 115%;
   text-shadow:1px 1px 2px #333333;
   min-width: 150px;
   text-align: center;
-  margin-left: 35px;
 }
 
 a.action-tab:hover {
@@ -205,6 +206,11 @@ a.action-tab.current {
   filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0a78be', endColorstr='#00adee',GradientType=0 ); /* IE6-9 */
   background: linear-gradient(top, #0a78be 0%,#0080c4 14%,#00adee 100%); /* W3C */
   box-shadow: inset 0px 4px 8px 0px rgba(0, 0, 0, 0.5), 0px 1px 1px 0px rgba(0, 0, 0, 0.5);
+}
+
+a.action-tab.first {
+  margin-left: 0;
+  margin-right: 35px;
 }
 
 /* Tab pane content styles */
