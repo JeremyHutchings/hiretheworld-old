@@ -78,6 +78,8 @@ class Job extends BaseProject
   /** @var static string */
   static $_FIXED_BUDGET_TYPE = 'f';
   /** @var static string */
+  static $_PER_UNIT_TYPE = 'p';
+  /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
   /** @var static array */
   static $_WORK_LOADS = array(
@@ -380,6 +382,16 @@ class Job extends BaseProject
   }
 
   /**
+   * Returns 'true' if the job is paid per unit.
+   *
+   * @return boolean
+   */
+  public function isPerUnit()
+  {
+    return ($this->type == self:: $_PER_UNIT_TYPE);
+  }
+
+  /**
    * Returns a list of exclusions to open jobs owned by a given user
    *
    * this is used to prevent an employer from inviting a candidate who
@@ -648,15 +660,15 @@ class Job extends BaseProject
    *
    * @return $this->_custom_vars[$index] @todo unverified
    */
-  public function file()
+  public function files()
   {
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = & get_instance();
       $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id) );
-      $this->_custom_vars[$index] = $file;
+      $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id) );
+      $this->_custom_vars[$index] = $files;
     }
     return $this->_custom_vars[$index];
   }
@@ -826,7 +838,7 @@ class Job extends BaseProject
       $this->workload = null;
     }
 
-    if( $this->estimated_start_date )
+    if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
       $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
     if( $this->estimated_end_date )
       $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
@@ -844,6 +856,7 @@ class Job extends BaseProject
    */
   public function saveSkills($skills)
   {
+    $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
     if( trim($skills) != '' )
     {
       $CI = & get_instance();
@@ -861,7 +874,6 @@ class Job extends BaseProject
             $CI->skill->name = $skill;
             $CI->skill->save();
           }
-          $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
           $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
         }
       }
@@ -1214,6 +1226,16 @@ class Job extends BaseProject
   public function initialize()
   {
     $this->status = self::$_STATUS['draft'];
+  }
+
+  /**
+   * Returns true if the job will have to start immediately after hiring
+   *
+   *
+   */
+  Public function startsImmediately()
+  {
+    return empty( $this->estimated_start_date ); 
   }
 
   public function validateChild()

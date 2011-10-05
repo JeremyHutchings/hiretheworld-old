@@ -1,3 +1,30 @@
+function updateView( data ) {
+  if( data.file ) {
+    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
+  }
+  $('input[type="file"]').each( function()
+  {
+    $(this).wrap('<div id="file_input_container"></div>');
+    $('#file_input_container').html( $('#file_input_container').html());
+  });
+}
+
+function saveJob() {
+  var url = $('#base_url').val() + 'freelance/jobs/save'
+  $('#job-form').ajaxSubmit({
+    url : url,
+    dataType: 'json',
+    success: function( data ){
+      if( data.response === true ) {
+        updateView( data ); 
+      }
+      else {
+        console.log('failure');
+      }
+    }
+  });
+}
+
 $(function() {
   var skills = $('input[name="all_skills"]').val();
   skills = eval('(' + skills + ')');
@@ -56,6 +83,10 @@ $(function() {
         }
       });
     }
+    // Every time a result is matched, save the brief
+    $('input[name="skills"]').result( function() {
+      saveJob();
+    });
   });
 
   // hiding advanced options and making it toggle on click
@@ -93,20 +124,29 @@ $(function() {
   });
 
   // attach datepicker
-  $('input.dateISO#estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
+  $('input.dateISO#chosen_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   // attach start date box to radio button, attach start date validator
-  $('input.dateISO#estimated_start_date').click(function() {
-    $('#choose').click();
+  $('input.dateISO#chosen_start_date').click(function() {
+    $('#choose').attr('checked', true);
   });
-  $('input.dateISO#estimated_start_date').change(function(ev) {
-    var now = new Date(), v = $(this).val().split('-');
-    var d = new Date(v[0], v[1]-1, v[2]);
-    now.setFullYear(now.getFullYear(),now.getMonth(),now.getDate()-1,0,0,0);
-    if (now>d) {
-      alert('The job dates must not be before today');
-      $(this).val('');
-    }
-    $('#choose').click();
+  
+  // When the datepicker changes, set the date to the proper
+  // hidden field
+  $('input.dateISO#chosen_start_date').change(function(ev) {
+    $('input[name="estimated_start_date"]').val( $(this).val() ); 
+  });
+
+  // When we choose immediate for start date, then put (NULL)
+  // into the hidden field, so that the db field gets reset
+  $('#immediate').change(function(ev) {
+    if( $(this).is(':checked') )
+      $('input[name="estimated_start_date"]').val('(null)');
+  });
+
+  $('#choose').change(function(ev) {
+    if( $(this).is(':checked') )
+      $('input[name="estimated_start_date"]').val( $('#chosen_start_date').val() );
+      $('input.dateISO#chosen_start_date').focus();
   });
 
   // event for deleting attached file
@@ -180,19 +220,13 @@ $(function() {
   // Every time something inside the job form changes, save the changes
   // unless there is a nosave class on the field 
   $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)', '#job-form').change(function(ev) {
-    var url = $('#base_url').val() + 'freelance/jobs/save'
-    $('#job-form').ajaxSubmit({
-      url : url,
-      dataType: 'json',
-      success: function( data ){
-        if( data.response === true ) {
-          console.log('success');
-        }
-        else {
-          console.log('failure');
-        }
-      }
-    }); 
+    saveJob(); 
+  });
+
+  // When we put in a budget, make sure the other budget fields get wiped
+  $('.price').change(function(ev) {
+    $('.price').not( $(this) ).val('');
+    $('input[name="budget"]').val( $(this).val() );
   });
 
 });
