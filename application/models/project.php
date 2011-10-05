@@ -307,7 +307,7 @@ class Project extends BaseProject
       ->from('features_available')
       ->join('contest_budget_types_features_project_types', ' features_available.id = contest_budget_types_features_project_types.feature_id')
       ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
-      ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
+      ->where('contest_budget_types_features_project_types.budget_type_id', $new_budget_type_id)
       ->where('( features_available.start_date <= \''.$date.'\' AND ( features_available.end_date > \''.$date.'\' OR features_available.end_date IS NULL ) )')
       ->get()
       ->result_array();
@@ -329,7 +329,7 @@ class Project extends BaseProject
       $features = $this->db
         ->select('feature_id')
         ->from('contest_budget_types_features_project_types')
-        ->where('contest_budget_type_id', $type['id'])
+        ->where('budget_type_id', $type['id'])
         ->where('feature_included', 1)
         ->where('project_type_id', $new_project_type_id)
         ->get()
