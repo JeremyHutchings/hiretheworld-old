@@ -308,9 +308,9 @@ class Project extends BaseProject
       $this->db
       ->select('features_available.id, code, name, can_edit, price, default, description')
       ->from('features_available')
-      ->join('contest_budget_types_features_project_types', ' features_available.id = contest_budget_types_features_project_types.feature_id')
-      ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
-      ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
+      ->join('budget_types_features_project_types', ' features_available.id = budget_types_features_project_types.feature_id')
+      ->where('budget_types_features_project_types.project_type_id', $new_project_type_id)
+      ->where('budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
       ->where('( features_available.start_date <= \''.$date.'\' AND ( features_available.end_date > \''.$date.'\' OR features_available.end_date IS NULL ) )')
       ->get()
       ->result_array();
@@ -321,8 +321,8 @@ class Project extends BaseProject
 
     $budget_types = $this->db
       ->select('id, name, fee, min_length, max_length, prize_multiplier')
-      ->from('contest_budget_types')
-      ->where('( contest_budget_types.start_date <= \''.$date.'\' AND ( contest_budget_types.end_date > \''.$date.'\' OR contest_budget_types.end_date IS NULL ) )')
+      ->from('budget_types')
+      ->where('( budget_types.start_date <= \''.$date.'\' AND ( budget_types.end_date > \''.$date.'\' OR budget_types.end_date IS NULL ) )')
       ->get()
       ->result_array();
 
@@ -331,7 +331,7 @@ class Project extends BaseProject
       $cur_budget_type_features = array();
       $features = $this->db
         ->select('feature_id')
-        ->from('contest_budget_types_features_project_types')
+        ->from('budget_types_features_project_types')
         ->where('contest_budget_type_id', $type['id'])
         ->where('feature_included', 1)
         ->where('project_type_id', $new_project_type_id)
