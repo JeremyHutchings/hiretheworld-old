@@ -202,5 +202,20 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
 
   }
+
+  // Remove the file from the files table
+  public function removeFile ( $file_id )
+  {
+    // only allow ajax removal of file
+    if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
+    {
+      $this->load->model('file');
+      $this->file->read( $file_id );
+      $this->file->delete();
+      $data['response'] = true;
+    }
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
 }	
 ?>

@@ -9,7 +9,7 @@ function updateView( data ) {
   });
 }
 
-function saveJob() {
+function saveJob( next_action ) {
   var url = $('#base_url').val() + 'freelance/jobs/save'
   $('#job-form').ajaxSubmit({
     url : url,
@@ -17,6 +17,8 @@ function saveJob() {
     success: function( data ){
       if( data.response === true ) {
         updateView( data ); 
+        if( next_action != null )
+          eval( next_action ); 
       }
       else {
         console.log('failure');
@@ -149,19 +151,6 @@ $(function() {
       $('input.dateISO#chosen_start_date').focus();
   });
 
-  // event for deleting attached file
-  $('a#delete-file').click(function(ev) {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    var container_div = $(this).closest('div#file-container');
-    ev.preventDefault();
-    $.get($(this).attr('href'),function(data) {
-      if( data == true ) {
-        container_div.remove();
-        $.modal.close();
-      }
-    })
-  });
-
   // selecting options under job types clicks on appropriate job type radio
   $('div#job_types').find('input.price, select').click(function() {
     $(this).parents('li.job_type').children('input[type="radio"]').click();
@@ -227,6 +216,27 @@ $(function() {
   $('.price').change(function(ev) {
     $('.price').not( $(this) ).val('');
     $('input[name="budget"]').val( $(this).val() );
+  });
+
+  // Removing a file from the job
+  $(".file-remover").live('click', function(ev) {
+    ev.preventDefault();
+    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("name") + "/";
+    $.getJSON(url, function(data) {
+      if (data.response === true) {
+        link.next("br").remove();
+        $('a[name="' + link.attr("name") + '"]', ".files").remove();
+      }
+      else {
+        alert( 'unable to remove file' );
+      }
+    });
+  });
+
+  // show the modal and start uploading the file when the user chooses one
+  $('input[name="file_1"]').live('change', function(ev) {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveJob( '$.modal.close();' );
   });
 
 });

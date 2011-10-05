@@ -15,7 +15,7 @@ class Budget_types extends BaseModel
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'contest_budget_types';
+    $this->_table = 'budget_types';
   }
 
   /**
