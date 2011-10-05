@@ -440,4 +440,93 @@ abstract class BaseProject extends BaseModel
     return get_class();
   }
 
+  /**
+   * Returns the budget type of the project, or the budget type associated with
+   * the name parameter ( if one exists ).
+   * On failure (no budget types match the project) the function returns 'false'.
+   *
+   * @param string $name : if set to null, return the budget type of the current project object
+   *
+   * @return array|boolean : Array will be one of the entries from $_budget_types
+   */
+  public function budgetType( $name = null )
+  {
+    if( is_null( $name ) )
+    {
+      foreach( $this->_budget_types as $type )
+      {
+        if( $this->budget_type_id == $type['id'] )
+          return $type;
+      }
+    }
+    else
+    {
+      foreach( $this->_budget_types as $type )
+        if( strtolower( $type['name'] ) == strtolower( $name ) )
+          return (object)$type;
+    }
+    return false;
+  }
+
+  /**
+   * Returns true if a budget type exists (else false).
+   *
+   * @return boolean
+   */
+  public function budgetTypeExists($typeId)
+  {
+    foreach( $this->_budget_types as $type )
+    {
+      if( $typeId == $type['id'] )
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns the feature array of the project.
+   * On failure (no feature match the project) the function returns 'false'.
+   *
+   * @param {mixed} $feature_param : String (match against feature code) | integer (match against feature id)
+   *
+   * @return array|boolean : Array will be one of the entries from $_features
+   */
+  public function feature($feature_param, $return_object = false)
+  {
+    $return = false;
+    foreach( $this->_features as $feature )
+    {
+      if( is_numeric($feature_param) and $feature_param == $feature['id'] )
+        $return = $feature;
+      elseif( $feature_param == $feature['code'] )
+        $return = $feature;
+    }
+    if( $return and $return_object )
+      return (object)$return;
+    else
+      return $return;
+  }
+
+  /**
+   * Returns the feature type of $type.
+   *
+   * @param string $type : Name of the feature type
+   *
+   * @return object : Object has attributes 'name' and 'id'
+   */
+  public function featureType($type)
+  {
+    foreach( $this->_budget_types as $feature_type )
+    {
+      if( $feature_type['name'] == $type )
+      {
+        return (object)$feature_type;
+      }
+    }
+
+    // NEEDS RETURN
+  }
+
 }

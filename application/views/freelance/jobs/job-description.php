@@ -176,7 +176,7 @@
           <div class="prepend-top span-12 append-10">
             <h3>Job Visibility:</h3>
             <div class="span-12 append-bottom">
-              <?= form_radio( array('id' => 'public', 'name'=>'visibility'), '1' ); ?>
+              <?= form_radio( array('id' => 'public', 'name'=>'visibility', 'value'=>1, 'checked'=> !$job->private) ); ?>
               <?= form_label('Public', 'public') ?>
               <p class="hint">Everyone and search engines can see the posting.</p>
               <?= form_label('Don\'t allow search engines to view?', 'no_search', array('id' => "no_search_label")) ?>
@@ -189,7 +189,7 @@
             </div>
 
             <div class="clear">
-              <?= form_radio( array('id' => 'private', 'name'=>'visibility'), '0' ); ?>
+              <?= form_radio( array('id' => 'private', 'name'=>'visibility', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
               <p class="hint">Only contractors you invite to this job will see the posting.</p>
             </div>

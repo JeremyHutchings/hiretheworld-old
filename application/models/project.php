@@ -75,6 +75,9 @@ class Project extends BaseProject
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  var $_budget_types;
+  var $_feature_types;
+  var $_features;
 
   /** @var static integer */
   static $_EXTENSION_LENGTH = 5;
@@ -91,12 +94,6 @@ class Project extends BaseProject
   static $_TOURNEY_PERCENT = 0.1;
   /** @var static array */
   static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5);
-  /** @var static array */
-  static $_FEATURES = array();
-  /** @var static array */
-  static $_BUDGET_TYPES = array();
-  /** @var static array */
-  static $_FEATURE_TYPES = array();
   /** @var static array */
   static $_QUESTION_TYPES = array('text'=>1, 'slider'=>2, 'radio'=>3);
   /** @var static array */
@@ -287,13 +284,13 @@ class Project extends BaseProject
    */
   public function initializeProject($new_project_type_id, $new_budget_type_id = 6)
   {
-    self::$_FEATURE_TYPES = array();
-    self::$_FEATURES = array();
-    self::$_BUDGET_TYPES = array();
+    $this->_budget_types = array();
+    $this->_features = array();
+    $this->_budget_types = array();
 
     foreach ($this->db->query('select id, name from feature_types;')->result_array() as $row)
     {
-      self::$_FEATURE_TYPES[] = array('name'=> $row['name'], 'id'=> $row['id']);
+      $this->_budget_types[] = array('name'=> $row['name'], 'id'=> $row['id']);
     }
 
     // protect against sql injection attacks
@@ -308,15 +305,15 @@ class Project extends BaseProject
       $this->db
       ->select('features_available.id, code, name, can_edit, price, default, description')
       ->from('features_available')
-      ->join('budget_types_features_project_types', ' features_available.id = budget_types_features_project_types.feature_id')
-      ->where('budget_types_features_project_types.project_type_id', $new_project_type_id)
-      ->where('budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
+      ->join('contest_budget_types_features_project_types', ' features_available.id = contest_budget_types_features_project_types.feature_id')
+      ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
+      ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
       ->where('( features_available.start_date <= \''.$date.'\' AND ( features_available.end_date > \''.$date.'\' OR features_available.end_date IS NULL ) )')
       ->get()
       ->result_array();
     foreach ( $features as $feature )
     {
-      self::$_FEATURES[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description']);
+      $this->_features[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description']);
     }
 
     $budget_types = $this->db
@@ -331,7 +328,7 @@ class Project extends BaseProject
       $cur_budget_type_features = array();
       $features = $this->db
         ->select('feature_id')
-        ->from('budget_types_features_project_types')
+        ->from('contest_budget_types_features_project_types')
         ->where('contest_budget_type_id', $type['id'])
         ->where('feature_included', 1)
         ->where('project_type_id', $new_project_type_id)
@@ -341,7 +338,7 @@ class Project extends BaseProject
       {
         $cur_budget_type_features[] = $feature['feature_id'];
       }
-      self::$_BUDGET_TYPES[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
+      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
     }
   }
 
@@ -359,95 +356,6 @@ class Project extends BaseProject
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
-  }
-
-  /**
-   * Returns the budget type of the project, or the budget type associated with
-   * the name parameter ( if one exists ).
-   * On failure (no budget types match the project) the function returns 'false'.
-   *
-   * @param string $name : if set to null, return the budget type of the current project object
-   *
-   * @return array|boolean : Array will be one of the entries from $_BUDGET_TYPES
-   */
-  public function budgetType( $name = null )
-  {
-    if( is_null( $name ) )
-    {
-      foreach( self::$_BUDGET_TYPES as $type )
-      {
-        if( $this->budget_type_id == $type['id'] )
-          return $type;
-      }
-    }
-    else
-    {
-      foreach( self::$_BUDGET_TYPES as $type )
-        if( strtolower( $type['name'] ) == strtolower( $name ) )
-          return (object)$type;
-    }
-    return false;
-  }
-
-  /**
-   * Returns true if a budget type exists (else false).
-   *
-   * @return boolean
-   */
-  public function budgetTypeExists($typeId)
-  {
-    foreach( self::$_BUDGET_TYPES as $type )
-    {
-      if( $typeId == $type['id'] )
-      {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Returns the feature array of the project.
-   * On failure (no feature match the project) the function returns 'false'.
-   *
-   * @param {mixed} $feature_param : String (match against feature code) | integer (match against feature id)
-   *
-   * @return array|boolean : Array will be one of the entries from $_FEATURES
-   */
-  public function feature($feature_param, $return_object = false)
-  {
-    $return = false;
-    foreach( self::$_FEATURES as $feature )
-    {
-      if( is_numeric($feature_param) and $feature_param == $feature['id'] )
-        $return = $feature;
-      elseif( $feature_param == $feature['code'] )
-        $return = $feature;
-    }
-    if( $return and $return_object )
-      return (object)$return;
-    else
-      return $return;
-  }
-
-  /**
-   * Returns the feature type of $type.
-   *
-   * @param string $type : Name of the feature type
-   *
-   * @return object : Object has attributes 'name' and 'id'
-   */
-  public function featureType($type)
-  {
-    foreach( self::$_FEATURE_TYPES as $feature_type )
-    {
-      if( $feature_type['name'] == $type )
-      {
-        return (object)$feature_type;
-      }
-    }
-
-    // NEEDS RETURN
   }
 
   /**
@@ -498,7 +406,7 @@ class Project extends BaseProject
       }
       elseif( $type == 'not-existing' )
       { // else adding the features that are not in the budget type of this project
-        foreach ( self::$_FEATURES as $feature )
+        foreach ( $this->_features as $feature )
         {
           if( !in_array($feature['id'], $budgetType['features']) )
             $feature_array[] = $feature;
