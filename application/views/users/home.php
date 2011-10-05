@@ -291,7 +291,7 @@
     </div>
     <? endif ?>
   
-    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or $this->auth_user->hasRole('provider') ): ?>
+    <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or count($pr_applications) > 0 or $this->auth_user->hasRole('provider') ): ?>
     
     <? // PROVIDER - CONTESTS ?>
     <div class="widget">  
@@ -405,16 +405,14 @@
       </div>
     </div>
     
-    <? // PROVIDER - JOB APPLICATIONS ?>
+    <? // PROVIDER - JOBS ?>
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Jobs I am Working On
         <span class="status">
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('hired') ?> 
-          <?= ($hire != 1)? 'Jobs' : 'Job' ?>
-          <span class="divide"></span>
-          <?= $applied = $this->fr_user->numberOfJobsApplied('open') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?> )
+          <?= ($hire != 1)? 'Jobs' : 'Job' ?> )
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>
@@ -445,6 +443,76 @@
             ?>
             <? $counter++ ?>
               <? if($counter == count($pr_jobs)): ?>
+              <tr class="last-child">
+              <? else: ?>
+              <tr>
+              <? endif ?>
+              <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+              <td>
+                <? $short_name = $job->_html->title ?>
+                  <? if (strlen($short_name) > 25): ?>
+                    <? $short_name = substr($short_name, 0, 25) . '...' ?>
+                  <? endif ?>
+                <a class="bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+              </td>
+              <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
+              <td><span><?= $candidate->lastActivity(); ?></span>
+              </td>
+              <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status('posting') ?></span></td>
+            </tr>
+            <? endforeach ?>
+          </tbody>
+        </table>
+      </div>
+      <? endif ?>
+      
+      <div class="foot">
+        <div class="bluetext"><a href="<?= site_url('freelance/applications/mine/hired') ?>" class="bluelink">View All</a></div>
+        <span class="divide"></span>
+        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Jobs</a></div>
+      </div>
+    </div>
+    
+    <? // PROVIDER - JOB APPLICATIONS ?>
+    <div class="widget">
+      <div class="widget-header">
+        <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
+        <h4>Jobs I Applier To
+        <span class="status">
+          ( <?= $hire = $this->fr_user->numberOfJobsApplied('invited') ?> 
+          <?= ($hire != 1)? 'Invitations' : 'Invitation' ?>
+          <span class="divide"></span>
+          <?= $applied = $this->fr_user->numberOfJobsApplied('application') ?> <?= ($applied != 1)? 'Applications' : 'Application' ?> )
+        </span>
+        </h4>
+        <? if( count($pr_applications) > 0 ): ?>
+          <span class="down-arrow"></span>
+        <? endif ?>
+      </div>
+
+      <? if( count($pr_applications) > 0 ): ?>
+      <div class="widget-dropdown">
+        <table>
+          <thead>
+          <tr>
+            <th class="title">Title</th>
+            <th class="applicants"><span class="icon-entries-small">applicants</span></th>
+            <th class="status"><span class="icon-time-small">status</span></th>
+            <th class="status-icon">job&nbsp;posting</th>
+          </tr>
+          <tr><th colspan = '4'><hr></th></tr> 
+          </thead>
+          <tfoot>
+          <tr><th colspan = '4'><hr></th></tr>
+          </tfoot>
+          <tbody>
+            <? $counter = 0 ?>
+            <? foreach ($pr_applications as $job) :
+            $job = $jobObject->load($job);
+            $candidate = $job->candidate($this->auth_user);
+            ?>
+            <? $counter++ ?>
+              <? if($counter == count($pr_applications)): ?>
               <tr class="last-child">
               <? else: ?>
               <tr>
