@@ -1,0 +1,22 @@
+- id: 1
+  modified: 0000-00-00 00:00:00
+  processed:
+  successor:
+  global_type: 0
+  global_key: 0
+  object_type: 2
+  object_key: 3
+  message_type: 0
+  message_text:
+  message_text_only: 0
+- id: 2
+  modified: 0000-00-00 00:00:00
+  processed:
+  successor:
+  global_type: 0
+  global_key: 0
+  object_type: 2
+  object_key: 0
+  message_type: 0
+  message_text:
+  message_text_only: 0

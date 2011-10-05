@@ -34,6 +34,8 @@ class SystemLog extends BaseModel
   /** @var date */
   public $processed;
   /** @var integer */
+  public $successor;
+  /** @var integer */
   public $global_type;
   /** @var integer */
   public $global_key;
@@ -215,7 +217,7 @@ class SystemLog extends BaseModel
    * type        - client-defined message type
    * text        - client-supplied message text
    *
-   * Returns if the save (insert) was successful or not.
+   * Returns log object if the save (insert) was successful, else false.
    *
    * @param string
    * @param int
@@ -223,7 +225,9 @@ class SystemLog extends BaseModel
    * @param int
    * @param int
    * @param string
-   * @return bool
+   * @param bool
+   * @param bool
+   * @return mixed object|bool
    */
   public static function log($globalClass, $globalKey, $objectClass, $objectKey, $type, $text = null, $textOnly = false, $customType = false)
   {
@@ -233,6 +237,7 @@ class SystemLog extends BaseModel
 
     $obj->modified = date('Y-m-d H:i:s');
     $obj->processed = null;
+    $obj->successor = null;
     $obj->global_type = self::getGlobalType($globalClass);
     $obj->global_key = $globalKey;
     $obj->object_type = self::getObjectType($objectClass);
@@ -241,7 +246,53 @@ class SystemLog extends BaseModel
     $obj->message_text = $text;
     $obj->message_text_only = $textOnly;
 
-    return $obj->save();
+    if ($obj->save())
+    {
+      return $obj;
+    }
+
+    return false;
+  }
+
+  /**
+   * set the successor field to a new system log id
+   *
+   * $successor must be a valid system log id.  Currently this is not
+   * enforced, but may be enforced in the future.
+   *
+   * Match $objectClass, $objectKey, and $type to load a system log
+   * record.  see method log for definitions of objectClass, objectKey,
+   * and type.
+   *
+   * Returns log object if the save (update) was successful, else false.
+   *
+   * @param int
+   * @param string
+   * @param int
+   * @param int
+   * @param bool
+   * @return mixed object|bool
+   */
+  public static function setSuccessor($successor, $objectClass, $objectKey, $type, $customType = false)
+  {
+    $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
+    $objectType = self::getObjectType($objectClass);
+
+    $obj = new self();
+    $obj->read(array('object_type' => $objectType, 'object_key' => $objectKey, 'message_type' => $type));
+    if (!$obj->exists())
+    {
+      return false;
+    }
+
+    $obj->successor = $successor;
+
+    if ($obj->save())
+    {
+      return $obj;
+    }
+
+    return false;
   }
 
   /**

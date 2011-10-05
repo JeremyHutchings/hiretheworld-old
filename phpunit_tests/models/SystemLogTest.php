@@ -279,6 +279,31 @@ class SystemLogTest extends CIUnit_TestCase
   }
 
   /**
+   * set successors on a few log entries
+   */
+  public function testSetSuccessor()
+  {
+    // load fixtures
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
+
+    global $systemLog;
+
+    // set successor of existing record
+    $this->assertInstanceOf('SystemLog', $systemLog->setSuccessor(1, 'Project', 3, 0), "record exists");
+    $row = $this->CI->db->where('id', 1)->get('system_log')->row();
+    $this->assertEquals(1, $row->successor, "check successor set");
+
+    // try to set successor of non-existent record
+    $this->assertFalse($systemLog->setSuccessor(1, 'Project', 3, 1), "record does not exist");
+
+    // add a record and set successor
+    $systemLog->log('BaseModel', 0, 'BaseModel', 1, 2);
+    $this->assertInstanceOf('SystemLog', $systemLog->setSuccessor(3, 'Project', 0, 0), "record exists");
+    $row = $this->CI->db->where('id', 2)->get('system_log')->row();
+    $this->assertEquals(3, $row->successor, "check successor set");
+  }
+
+  /**
    * test getMatchingObjectMessages
    *
    * Load test-specific fixture and run getMatchingObjectMessages on it.
