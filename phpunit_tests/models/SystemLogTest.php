@@ -289,18 +289,94 @@ class SystemLogTest extends CIUnit_TestCase
     global $systemLog;
 
     // set successor of existing record
-    $this->assertInstanceOf('SystemLog', $systemLog->setSuccessor(1, 'Project', 3, 0), "record exists");
+    // - also check exclude self
+    $systemLog->setSuccessor(1, 'Project', 3, 0);
     $row = $this->CI->db->where('id', 1)->get('system_log')->row();
+    $this->assertNull($row->successor, "check successor not set");
+    $row = $this->CI->db->where('id', 2)->get('system_log')->row();
     $this->assertEquals(1, $row->successor, "check successor set");
 
-    // try to set successor of non-existent record
-    $this->assertFalse($systemLog->setSuccessor(1, 'Project', 3, 1), "record does not exist");
+    // try to set successor of non-existent record (last row should still be 3)
+    $systemLog->setSuccessor(1, 'Project', 3, 1);
+    $row = $this->CI->db->get('system_log')->last_row();
+    $this->assertEquals(3, $row->id, "did not add an extra row");
 
     // add a record and set successor
     $systemLog->log('BaseModel', 0, 'BaseModel', 1, 2);
-    $this->assertInstanceOf('SystemLog', $systemLog->setSuccessor(3, 'Project', 0, 0), "record exists");
+    $systemLog->setSuccessor(4, 'Project', 0, 0);
+    $row = $this->CI->db->where('id', 3)->get('system_log')->row();
+    $this->assertEquals(4, $row->successor, "check successor set");
+
+    // try to set a successor again after it has already been set
+    $systemLog->setSuccessor(1, 'Project', 0, 0);
+    $row = $this->CI->db->where('id', 3)->get('system_log')->row();
+    $this->assertEquals(4, $row->successor, "check successor not modified");
+  }
+
+  /**
+   * test logSetSuccessor with the systemLog object
+   *
+   * This test should be ok because logSetSuccessor is defined in the
+   * BaseModel and SystemLog is a descendent of BaseModel.
+   */
+  public function testLogSetSuccessor()
+  {
+    // load fixtures
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
+
+    global $systemLog;
+
+    // create some log entries
+    $systemLog->read(1);
+    $systemLog->logMessage(1);
+
+    // set successors for existing log entries
+    $systemLog->read(3);
+
+    $systemLog->logSetSuccessor(2, 1);
+    $row = $this->CI->db->where('id', 1)->get('system_log')->row();
+    $this->assertEquals(2, $row->successor, "successor is set");
     $row = $this->CI->db->where('id', 2)->get('system_log')->row();
-    $this->assertEquals(3, $row->successor, "check successor set");
+    $this->assertNull($row->successor, "successor is not set");
+
+    $systemLog->logSetSuccessor(3, 1);
+    $row = $this->CI->db->where('id', 1)->get('system_log')->row();
+    $this->assertEquals(2, $row->successor, "successor is set");
+    $row = $this->CI->db->where('id', 2)->get('system_log')->row();
+    $this->assertEquals(3, $row->successor, "successor is set");
+  }
+
+  /**
+   * test logSetClassSuccessor with the systemLog object
+   *
+   * This test is exactly the same as testLogSetSuccessor except that it
+   * calls logSetClassSuccessor instead of logSetSuccessor.
+   */
+  public function testLogSetClassSuccessor()
+  {
+    // load fixtures
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
+
+    global $systemLog;
+
+    // create some log entries
+    $systemLog->read(1);
+    $systemLog->logClassMessage(1);
+
+    // set successors for existing log entries
+    $systemLog->read(3);
+
+    $systemLog->logSetClassSuccessor(2, 1);
+    $row = $this->CI->db->where('id', 1)->get('system_log')->row();
+    $this->assertEquals(2, $row->successor, "successor is set");
+    $row = $this->CI->db->where('id', 2)->get('system_log')->row();
+    $this->assertNull($row->successor, "successor is not set");
+
+    $systemLog->logSetClassSuccessor(3, 1);
+    $row = $this->CI->db->where('id', 1)->get('system_log')->row();
+    $this->assertEquals(2, $row->successor, "successor is set");
+    $row = $this->CI->db->where('id', 2)->get('system_log')->row();
+    $this->assertEquals(3, $row->successor, "successor is set");
   }
 
   /**

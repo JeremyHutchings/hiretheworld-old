@@ -65,6 +65,7 @@ class SystemLog extends BaseModel
     'VT_Contest'    => 5,   // video contests
     'SystemProject' => 50,  // system projects
     'UserFilter'    => 100, // custom user filters
+    'SystemLog'     => 999, // allow the system log to log itself (for unit testing only)
   );
 
   /** @var array - mapping table to give each global model object an id */
@@ -257,42 +258,49 @@ class SystemLog extends BaseModel
   /**
    * set the successor field to a new system log id
    *
+   * $exclude is a list of log id's to exclude.  The $successor id is
+   * always excluded.  Pass in false or an empty array to not exclude
+   * anything else.
+   *
+   * Match $objectClass, $objectKey, and $type to load system log
+   * records (there may be more than one matching record).  If a
+   * successor has already been set, do not match that log entry.  See
+   * method log for definitions of objectClass, objectKey, and type.
+   *
+   * Do NOT update the modified time because the log entry should only
+   * record the time it was created at.
+   *
    * $successor must be a valid system log id.  Currently this is not
    * enforced, but may be enforced in the future.
    *
-   * Match $objectClass, $objectKey, and $type to load a system log
-   * record.  see method log for definitions of objectClass, objectKey,
-   * and type.
-   *
-   * Returns log object if the save (update) was successful, else false.
+   * Returns if the update was successful.
    *
    * @param int
+   * @param mixed int|array
    * @param string
    * @param int
    * @param int
    * @param bool
    * @return mixed object|bool
    */
-  public static function setSuccessor($successor, $objectClass, $objectKey, $type, $customType = false)
+  public static function setSuccessor($successor, $objectClass, $objectKey, $type, $exclude = false, $customType = false)
   {
+    $obj = new self();
+    $table = $obj->_table;
+
     $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
     $objectType = self::getObjectType($objectClass);
 
-    $obj = new self();
-    $obj->read(array('object_type' => $objectType, 'object_key' => $objectKey, 'message_type' => $type));
-    if (!$obj->exists())
-    {
-      return false;
-    }
+    $exclude = (is_array($exclude)) ? $exclude : array();
+    $exclude[] = $successor;
 
-    $obj->successor = $successor;
+    $ci = &get_instance();
+    $status = $ci->db->where(array('object_type' => $objectType, 'object_key' => $objectKey, 'message_type' => $type))
+      ->where('successor', null)
+      ->where_not_in('id', $exclude)
+      ->update($table, array('successor' => $successor));
 
-    if ($obj->save())
-    {
-      return $obj;
-    }
-
-    return false;
+    return $status;
   }
 
   /**
