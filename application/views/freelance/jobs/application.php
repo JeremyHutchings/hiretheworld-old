@@ -124,6 +124,7 @@
             </table>
             </td>
           </tr>
+        </form>
       </table>
     </td>
   </tr>
