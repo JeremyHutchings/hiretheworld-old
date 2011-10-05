@@ -325,11 +325,11 @@ class FR_User extends HTW_User
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive') )
         );
       elseif( $status == 'hired' )
-        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => $status), null, $limit );
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => $status), array( 'fr_candidates.status' => 'DESC', 'fr_candidates.activity_date' => 'DESC' ), $limit );
       elseif( $status == 'all' )
-        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), null, $limit );
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), array( 'fr_candidates.status' => 'DESC', 'fr_candidates.activity_date' => 'DESC' ), $limit );
       else
-        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => $status), null, $limit );
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => $status), array( 'fr_candidates.status' => 'DESC', 'fr_candidates.activity_date' => 'DESC' ), $limit );
     }
 
     return $this->_custom_vars[$index];
