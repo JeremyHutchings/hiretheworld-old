@@ -47,7 +47,7 @@ class Home extends CI_Controller {
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Draft'), 'owner_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
       $data['pr_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up'), 'provider_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
       $data['cl_jobs'] = $this->job->get(array('status' => array('active', 'draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), null, 5);
-      $data['pr_jobs'] = $this->fr_user->jobsApplied( 'active' );
+      $data['pr_jobs'] = $this->fr_user->jobsApplied( 'open', 5 );
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;

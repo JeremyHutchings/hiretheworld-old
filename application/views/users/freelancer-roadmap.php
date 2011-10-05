@@ -6,15 +6,15 @@
 <h2 class="center last">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want.</h2>
 <h4 class="align-center last">Two great ways to work:</h4>
 
-<div class="span-19 contests last">
-  <div class="span-8 frame align-center">
+<div class="span-19 contests append-bottom last">
+  <div class="span-8 frame grey align-center">
     <h2 class="center"><em>Apply Now</em></h2>
-    <img src="<?= site_url('/application/images/activate-contractor-images-1.png') ?>" />
+    <img src="<?= site_url('/application/images/activate-contractor-images-1-short.png') ?>" />
     <h3 class="prepend-top">Look through the 1000s of dollars worth of contracts that are available online right now, <strong>apply - and start earning</strong>.</h3>
   </div>
-  <div class="span-8 frame align-center">
+  <div class="span-8 frame grey align-center">
     <h2 class="center"><em>Subscribe &amp; Earn</em></h2>
-    <img src="<?= site_url('/application/images/activate-contractor-images-2.png') ?>" />
+    <img src="<?= site_url('/application/images/activate-contractor-images-2-short.png') ?>" />
     <h3 class="prepend-top">Don’t see a job that fits you? Use our job filter to subscribe to your ideal contract and <strong>we’ll alert you</strong> when jobs are available.</h3>
   </div>
 </div>
