@@ -80,10 +80,13 @@ table.records-list thead tr th.entries {
 table.application-form {  
   padding: 10px;
   border: 1px solid #CECECE;
+  height: 100%;
 }
 
 table.application-form .left {
-  background-color: #FAFAFA;
+  
+  padding: 0;
+  margin: 0;
 }
 
 table.application-form thead th{
@@ -91,21 +94,53 @@ table.application-form thead th{
   padding-left: 0px;
   background-color: transparent;
   line-height: 12px;
+  padding-right: 0;
 }
 
 table.application-form tbody td{
   padding: 0;
   background-color: transparent;
+  vertical-align: top;
 }
 
 
-table.application-form tbody td.left-col {
+table.application-form tbody td.left-col
+{
   border-right: 1px solid #CECECE;;
-  padding: 0;
+  padding: 0 10px;
+  background-color: #FAFAFA;
+  /*min-height: 512px;*/
+  height: 100%;
+}
+
+table.application-form tbody td.right-col
+{
+  border-right: 1px solid #CECECE;;
+  padding: 0 0 0 10px;
 }
 
 table.application-form tbody td.header {
   font-size: 21px;
+}
+
+table.application-form tbody td.warning {
+  color: red;
+  font-size: 11px;
+}
+
+table.application-form textarea {
+  width: 392px;
+  height: 80px;
+  padding: 0;
+}
+
+
+
+table.application-form tbody .interview{
+  height: 300px;
+  vertical-align: top;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 
