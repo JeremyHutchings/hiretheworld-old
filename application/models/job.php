@@ -890,7 +890,7 @@ class Job extends BaseProject
    * Extends the job posting. Not sure how this should be implemented exactly
    * @TODO
    */
-  public function extend();
+  //public function extend();
 
   /**
    * Changes the job status to 'canceled' and sets the close date.
