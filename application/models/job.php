@@ -832,7 +832,7 @@ class Job extends BaseProject
       $this->workload = null;
     }
 
-    if( $this->estimated_start_date )
+    if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
       $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
     if( $this->estimated_end_date )
       $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
@@ -1213,6 +1213,16 @@ class Job extends BaseProject
   public function initialize()
   {
     $this->status = self::$_STATUS['draft'];
+  }
+
+  /**
+   * Returns true if the job will have to start immediately after hiring
+   *
+   *
+   */
+  Public function startsImmediately()
+  {
+    return empty( $this->estimated_start_date ); 
   }
 
   public function validateChild()

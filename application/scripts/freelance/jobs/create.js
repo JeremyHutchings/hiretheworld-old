@@ -93,20 +93,29 @@ $(function() {
   });
 
   // attach datepicker
-  $('input.dateISO#estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
+  $('input.dateISO#chosen_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   // attach start date box to radio button, attach start date validator
-  $('input.dateISO#estimated_start_date').click(function() {
-    $('#choose').click();
+  $('input.dateISO#chosen_start_date').click(function() {
+    $('#choose').attr('checked', true);
   });
-  $('input.dateISO#estimated_start_date').change(function(ev) {
-    var now = new Date(), v = $(this).val().split('-');
-    var d = new Date(v[0], v[1]-1, v[2]);
-    now.setFullYear(now.getFullYear(),now.getMonth(),now.getDate()-1,0,0,0);
-    if (now>d) {
-      alert('The job dates must not be before today');
-      $(this).val('');
-    }
-    $('#choose').click();
+  
+  // When the datepicker changes, set the date to the proper
+  // hidden field
+  $('input.dateISO#chosen_start_date').change(function(ev) {
+    $('input[name="estimated_start_date"]').val( $(this).val() ); 
+  });
+
+  // When we choose immediate for start date, then put (NULL)
+  // into the hidden field, so that the db field gets reset
+  $('#immediate').change(function(ev) {
+    if( $(this).is(':checked') )
+      $('input[name="estimated_start_date"]').val('(null)');
+  });
+
+  $('#choose').change(function(ev) {
+    if( $(this).is(':checked') )
+      $('input[name="estimated_start_date"]').val( $('#chosen_start_date').val() );
+      $('input.dateISO#chosen_start_date').focus();
   });
 
   // event for deleting attached file

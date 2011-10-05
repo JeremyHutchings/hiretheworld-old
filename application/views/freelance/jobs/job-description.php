@@ -161,15 +161,16 @@
             <h3>Start Date:</h3>
 
             <div class="span-12 append-bottom">
-              <?= form_radio( array('id' => 'immediate', 'name'=>'now_or_later'), '1' ); ?>
+              <?= form_radio( array('id' => 'immediate', 'name'=>'now_or_later', 'value'=>1, 'checked'=> $job->startsImmediately() ) ); ?>
               <?= form_label('Immediately after hiring.', 'immediate') ?>
             </div>
 
             <div>
-              <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later'), '0' ); ?>
+              <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later', 'value'=>2, 'checked'=> !$job->startsImmediately() ) ); ?>
               <?= form_label('Choose start date.', 'choose') ?>
               <?= form_input( array(
-                'id' => 'estimated_start_date',
+                'name' => 'chosen_start_date',
+                'id' => 'chosen_start_date',
                 'value' => format($job->estimated_start_date,'Y-m-d'),
                 'class' => 'dateISO') ) ?>
             </div>
