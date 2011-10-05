@@ -60,12 +60,6 @@ function get_assets($path)
 				$assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;
-    case 'projects/viewBrief':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/slider.css', 'designtourney/discussion.css', 'designtourney/mkt.css');
-      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/validate.js', 'jquery/form.js', 'jquery/tooltip.js', 'designtourney/projects/view.js', 'jquery/timeago.js', 'jquery/slider.js');
-      $assets['category'] = 'projects';
-      $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
-      break;
     case 'projects/preview':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'designtourney/preview.css');
       $assets['scripts'] = array('jquery/tooltip.js', 'designtourney/projects/preview.js');
@@ -79,12 +73,6 @@ function get_assets($path)
 				$assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'jquery/validate.js', 'jquery/form.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js', 'jquery/fallr.js', 'designtourney/projects/new.js');
 				$assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
-      break;
-    case 'projects/wrapUp':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/discussion.css', 'designtourney/mkt.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'jquery/validate.js', 'jquery/form.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js');
-      $assets['category'] = 'projects';
-      $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;
       /*
       case 'projects/pdf':

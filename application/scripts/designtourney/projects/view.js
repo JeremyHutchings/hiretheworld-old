@@ -184,7 +184,7 @@ $(function()
     });
   }); 
 
-  $('input').focus(function(ev)
+  $('input#page_link').focus(function(ev)
   {
     $(this).select();
   });
