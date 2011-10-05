@@ -513,7 +513,7 @@ function get_assets($path)
       /* assets for admin controller */
     case 'admin/surveys':
       $assets['style_sheets'] = array('admin/report.css');
-      $assets['scripts'] = array('admin/common.js', 'admin/surveys.js');
+      $assets['scripts'] = array('admin/surveys.js');
       break;
     case 'admin/affiliates':
       $assets['style_sheets'] = array('HTW/sorter.css', 'admin/users.css', 'HTW/tooltip.css');
@@ -592,7 +592,7 @@ function get_assets($path)
       /* assets for messages controller */
     case 'messages/index':
       $assets['style_sheets'] = array('messages/messages.css');
-      $assets['scripts'] = array('messages/messages.js');
+      $assets['scripts'] = array();
       $assets['category'] = 'messages';
       break;
     case 'messages/view':
