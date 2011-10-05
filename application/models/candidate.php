@@ -74,7 +74,7 @@ class Candidate extends BaseModel
     elseif( $status == 'active' )
       return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['hired'], self::$_STATUS['pending']);
     elseif( $status == 'open' )
-      return array(self::$_STATUS['invited'], self::$_STATUS['applied'], self::$_STATUS['interviewing']);
+      return array(self::$_STATUS['invited'], self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending']);
     elseif( isset( $status ) and ($status != 'all') )
     {
       if( is_array($status) )

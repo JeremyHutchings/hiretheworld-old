@@ -1,9 +1,10 @@
-  <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+  <? // JOB TITLE ?>
   <div id = "page-title" class = "container span-24">
     <h1 class="word-wrap">
       <?= $job->_html->title ?>
     </h1>
-    <div class = "span-16">Posted by: 
+    <div class = "span-20">Posted by: 
       <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
         <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>">
           <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
@@ -14,17 +15,38 @@
        &nbsp; in &nbsp;
        <?= $job->subcategory()->category()->_html->name ?> &#62; 
        <?= $job->subcategory()->_html->name ?>
-    </div> 
+    </div>
+    <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
   </div>
-  
     
   <? if ($job->deleted): ?>
   <div class="span-17">
     <strong class="red big-text">This job is deleted</strong>
   </div>
   <? endif ?>
-
-    
+      
+  <? // STATUS-BAR ?>
+  <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
+    <table class="statusbar span-19 last">
+      <thead>
+        <tr>
+          <th><span class="icon-prize">terms
+          </span></th>
+          <th><span class="icon-entries">applicants</span></th>
+          <th class = "last-child"><span class="icon-time">applications deadline</span></th>
+        </tr>
+      </thead>    
+      <tbody>
+        <tr>
+          <td><?= $job->terms() ?></td>
+          <td><?= $job->numberOfAssignments() ?></td>
+          <td class = "last-child">
+          <?= date('M d, Y', strtotime($job->estimated_end_date)) ?>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
   
   <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
   <? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
@@ -43,50 +65,31 @@
       </div>
     </div>
   <? endif ?>
-      
-  <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
-    <table class="statusbar span-19 last">
-      <thead>
-        <tr>
-          <th><span class="icon-prize">terms
-          </span></th>
-          <th><span class="icon-entries">applicants</span></th>
-          <th class = "last-child"><span class="icon-time">applications deadline</span></th>
-        </tr>
-      </thead>    
-      <tbody>
-        <tr>
-          <td><?= ($job->isFixed())? 'Fixed - ' : 'Hourly - ' ?><?= money($job->budget,true) ?></td>
-          <td><?= $job->numberOfAssignments() ?></td>
-          <td class = "last-child">
-          <?= date('M d, Y', strtotime($job->estimated_end_date)) ?>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
 
   <? // SUBNAVIGATION ?>
+  <? if( $this->auth_user->owns($job) ): ?>
   <ul id="tabs" class="buttons dark-grey">
-  
-    <li class="first <?= ($page == 'brief')? 'current' :'' ?>">
+    <li class="first <?= ($page == 'brief') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>
     </li>
     <? if ($this->auth_user->hasApplied($job)): ?>
     <li class="last <?= ($page == 'application')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/jobs/application/'.$job->id) ?>">Your Application</a>
+      <a href = "<?= site_url('freelance/jobs/application/'.$job->id) ?>">Your Application</a>
     </li>
     <? elseif ($this->auth_user->owns($job)) :?>
     <li class="">
-        <a href = "#">Applicants</a>
+      <a href = "#">Applicants</a>
     </li>
     <li class="">
-        <a href = "#">Invitations</a>
+      <a href = "#">Invitations</a>
     </li>
     <li class="last ">
-        <a href = "#">Rejected</a>
+      <a href = "#">Rejected</a>
     </li>
     <? endif ?>
   </ul>
-
+  <? elseif( $this->job->allowApplication($this->auth_user) ): ?>
+    <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Job</a>
+    <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Job</a>
+  <? endif ?>
 </div>
