@@ -1225,6 +1225,29 @@ class Job extends BaseProject
     return empty( $this->estimated_start_date ); 
   }
 
+  /**
+   * Returns true if the job has the feature 
+   *
+   * @param string $code: feature code
+   */
+  Public function has( $code )
+  {
+    $budgetType = $this->budgetType();
+    $feature = $this->feature($feature);
+    $index = '_is_'.$this->id.'_'.$feature['id'];
+
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $this->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>config_item('sites')->freelance) )->get('projects_features')->num_rows() == 1;
+      elseif( $budgetType and in_array($feature['id'], $budgetType['features']) )
+        $this->$index = $feature['default'];
+      else
+        $this->$index = false;
+    }
+    return $this->$index; 
+  }
+
   public function validateChild()
   {
     $valid = true;

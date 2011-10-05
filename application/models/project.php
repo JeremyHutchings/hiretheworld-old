@@ -330,7 +330,7 @@ class Project extends BaseProject
         ->select('feature_id')
         ->from('contest_budget_types_features_project_types')
         ->where('budget_type_id', $type['id'])
-        ->where('feature_included', 1)
+        ->where('feature_type_id', 1)
         ->where('project_type_id', $new_project_type_id)
         ->get()
         ->result_array();
@@ -377,7 +377,7 @@ class Project extends BaseProject
       { // adding the 'paid' dt_project_features entries to $feature_array
         if( isset($date) )
           $this->db->where( array('date'=>$date) );
-        $features = $this->db->where( array('project_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id) )->get('dt_projects_features')->result();
+        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id, 'site'=>config_item('sites')->designtourney) )->get('projects_features')->result();
         foreach( $features as $feature )
         {
           $feature = $this->feature($feature->feature_id);
@@ -386,7 +386,7 @@ class Project extends BaseProject
       }
       elseif( $type == 'free' )
       { // else adding the 'free' dt_project_features entries to $feature_array
-        $features = $this->db->where( array('project_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id) )->get('dt_projects_features')->result();
+        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id, 'site'=>config_item('sites')->designtourney) )->get('projects_features')->result();
         foreach( $features as $feature )
         {
           if( is_numeric( $feature_id ) )
@@ -485,7 +485,7 @@ class Project extends BaseProject
 
   /**
    * For each features present in the $paid_features or $free_features arrays, they are updated.
-   * Update is done by deleting its previous entry, then inserting the feature into dt_projects_features again, with $date.
+   * Update is done by deleting its previous entry, then inserting the feature into projects_features again, with $date.
    * If both $pair_features and $free_features are empty and $date is set, all of this project's features are updated with $date.
    *
    * @param {mixed} $paid_features : Either an array or null
@@ -495,23 +495,23 @@ class Project extends BaseProject
   public function saveFeatures($paid_features = null, $free_features = null, $date = null)
   {
     if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
-      $this->db->update('dt_projects_features', array('date'=>$date), array('project_id'=>$this->id));
+      $this->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>config_item('sites')->designtourney));
     else
-      $this->db->delete('dt_projects_features', array('project_id'=>$this->id, 'date IS NULL'=>null));
+      $this->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>config_item('sites')->designtourney));
     if( is_array($paid_features) )
     {
       foreach( $paid_features as $feature_id )
       {
-        $values = array('project_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('paid')->id, 'date'=>$date);
-        $this->db->insert('dt_projects_features', $values);
+        $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('paid')->id, 'date'=>$date, 'site'=>config_item('sites')->designtourney);
+        $this->db->insert('projects_features', $values);
       }
     }
     if( is_array($free_features) )
     {
       foreach( $free_features as $feature_id )
       {
-        $values = array('project_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('free')->id, 'date'=>$date);
-        $this->db->insert('dt_projects_features', $values);
+        $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('free')->id, 'date'=>$date, 'site'=>config_item('sites')->designtourney);
+        $this->db->insert('projects_features', $values);
       }
     }
   }
@@ -742,7 +742,7 @@ class Project extends BaseProject
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
         ->where('mkt_material', 1)
         ->like('dt_project_types.name', 'web page')
-        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN features_available ON features_available.id = dt_projects_features.feature_id WHERE features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
         ->where('dt_projects.deleted', 0)
         ->order_by("start_date", "desc")
         ->limit($limit)
@@ -753,7 +753,7 @@ class Project extends BaseProject
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('mkt_material'=>1, 'dt_project_types.name'=>$projectType))
-      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN features_available ON features_available.id = dt_projects_features.feature_id WHERE features_available.code IN ( \'see\', \'nda\' ))')
+      ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
       ->where('dt_projects.deleted', 0)
       ->order_by("start_date", "desc")
       ->limit($limit)
@@ -776,7 +776,7 @@ class Project extends BaseProject
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
         ->where('status', 4)
         ->like('dt_project_types.name', 'web page')
-        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN features_available ON features_available.id = dt_projects_features.feature_id WHERE features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
         ->where('dt_projects.deleted', 0)
         ->having('entries > 50')
         ->order_by("start_date", "desc")
@@ -787,7 +787,7 @@ class Project extends BaseProject
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('status'=>4, 'dt_project_types.name'=>$projectType))
-      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features JOIN features_available ON features_available.id = dt_projects_features.feature_id WHERE features_available.code IN ( \'see\', \'nda\' ))')
+      ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
         ->where('dt_projects.deleted', 0)
       ->having('entries > 100')
       ->order_by("start_date", "desc")
@@ -1265,7 +1265,7 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $this->exists() )
-        $this->$index = $this->db->where( array('project_id'=>$this->id, 'feature_id'=>$feature['id']) )->get('dt_projects_features')->num_rows() == 1;
+        $this->$index = $this->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>config_item('sites')->designtourney) )->get('projects_features')->num_rows() == 1;
       elseif( $budgetType and in_array($feature['id'], $budgetType['features']) )
         $this->$index = $feature['default'];
       else

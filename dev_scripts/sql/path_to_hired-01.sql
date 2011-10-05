@@ -4,3 +4,7 @@ RENAME TABLE `contest_feature_types` TO `feature_types`;
 RENAME TABLE `contest_features_available` TO `features_available`;
 RENAME TABLE `contest_budget_types` TO `budget_types`;
 ALTER TABLE `contest_budget_types_features_project_types`     CHANGE `contest_budget_type_id` `budget_type_id` INT(11) NOT NULL;
+ALTER TABLE `contest_budget_types_features_project_types`     CHANGE `feature_included` `feature_type_id` TINYINT(4) NOT NULL COMMENT '1=included, 2=extra';
+ALTER TABLE `dt_projects_features`     ADD COLUMN `site` SMALLINT NOT NULL AFTER `source_id`,    CHANGE `project_id` `source_id` INT(11) NOT NULL;
+UPDATE `dt_projects_features` SET `site` = 2;
+RENAME TABLE `dt_projects_features` TO `projects_features`;
