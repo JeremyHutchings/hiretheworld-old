@@ -88,31 +88,35 @@ $(function()
        ev.preventDefault();
   });
 
-    $('a#vote').click(function(ev) {
+  $('a#vote').click(function(ev) {
     ev.preventDefault();
-    $('#ask_div').dialog(
-  {
-    autoOpen: false,
-    height: 200,
-    width:425,
-    modal: true,
-    draggable: true,
-    hide: 'slide',
-    title: 'Ask Your Friends'
-  }).dialog('open');
+
+    $.fallr('show', {content: $('div#ask_div').html(),
+        position: 'center',
+        icon: 'chat',
+        width: '485px'
+      });
+    $('input#page_link').click(function(ev) {
+      $(this).select();
+    });
   });
 
   $('a.close').click(function(ev) {
-    $('#close_div').dialog(
-    {
-      autoOpen: false,
-      height: 200,
-      width:425,
-      modal: true,
-      draggable: true,
-      hide: 'slide',
-      title: 'End Contest'
-    }).dialog('open');
+    ev.preventDefault();
+    var url = $('#base_url').val()+'designtourney/projects/closeContest/'+project_id;
+
+    var clicked = function(){
+      window.location.href = url;
+    };
+
+    $.fallr('show', {content: $('div#close_div').html(),
+        position: 'center',
+        icon: 'warning',
+        buttons: {
+          button1: {text: 'End Contest', onclick: clicked},
+          button2: {text: 'Cancel'}
+        }
+      });
   });
 
   $('select[name="comment_sorter"]').change(function(ev)
@@ -153,20 +157,15 @@ $(function()
     $('div#statsContainer').load(
       url,
       function()
-      {
-        $('div#statsContainer').dialog('open');
-      }
-    );
-  });
-  $('div#statsContainer').dialog(
-  {
-    autoOpen: false,
-    height: 500,
-    width:425,
-    modal: true,
-    draggable: true,
-    hide: 'slide',
-    title: 'Project Statistics'
+      { 
+        $.fallr('show', {content: $('div#statsContainer').html(),
+        position: 'center',
+        icon: 'form',
+        width: '550',
+        height: '630',
+        hide: 'slide'
+        });
+      })
   });
   $('a#send-message').click(function(ev)
   {
@@ -184,4 +183,10 @@ $(function()
       disabled: true
     });
   }); 
+
+  $('input#page_link').focus(function(ev)
+  {
+    $(this).select();
+  });
+
 });
