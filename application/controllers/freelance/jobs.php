@@ -162,7 +162,10 @@ class Jobs extends CI_Controller {
       $this->job->clear();
       $step = 1;
     }
+
+    $this->load->model('file');
     
+    $data['fileObj'] = $this->file;
     $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
     $data['categories'] = $this->categories();
@@ -246,6 +249,33 @@ class Jobs extends CI_Controller {
     if( $this->job->save() )
     {
       $this->job->saveSkills($this->input->post('skills'));
+
+      // Upload the file, if there is one, set the limit to 50MB
+      $config['upload_path'] = './application/tmp/';
+      $config['max_size'] = '52428800';
+      $config['encrypt_name'] = true;
+      $config['allowed_types'] = '*';
+      $this->load->library('upload', $config);
+      $this->load->model('file');
+
+      if( $_FILES['file_1']['name'] != '' )
+      {
+        if( !$this->upload->do_upload('file_1') )
+        {
+          $data['file_error'] = $this->upload->display_errors(); // this gets the standard display error
+        }
+        else
+        {
+          $this->load->model('file');
+          $this->file->clear();
+          $this->file->type = $this->file->type('fjpf')->id;
+          $this->file->source_id = $this->job->id;
+          $this->file->save( $this->upload->data() );
+          $data['file']['link'] = $this->file->link();
+          $data['file']['id'] = $this->file->id;
+          $data['file']['name'] = $this->file->name;
+        }
+      } 
 
       $job_cookie_name = 'htw_freelance_job';
       $job_cookie_expire = 5 * 365 * 24 * 60 * 60;

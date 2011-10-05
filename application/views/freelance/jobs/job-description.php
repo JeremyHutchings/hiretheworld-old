@@ -70,12 +70,12 @@
 
         <div class="files span-13 append-10 last prepend-top append-bottom">
           <?= form_label('Upload File(s)') ?>
-          <span>Upload any files you think would help your job posting.</span>
-          <? /* foreach($job->files() as $file): $file = $fileObj->load($file) ?>
+          <span>Upload any files you think would help your job posting.<br /></span>
+          <? foreach($job->files() as $file): $file = $fileObj->load($file) ?>
             <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->name ?></a>
             <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
             <hr />
-          <? endforeach */ ?>
+          <? endforeach  ?>
           <?= form_upload('file_1', '', '') ?>
           <div>
             <a href="#">Add more</a>

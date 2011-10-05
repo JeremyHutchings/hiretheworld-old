@@ -1,3 +1,14 @@
+function updateView( data ) {
+  if( data.file ) {
+    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
+  }
+  $('input[type="file"]').each( function()
+  {
+    $(this).wrap('<div id="file_input_container"></div>');
+    $('#file_input_container').html( $('#file_input_container').html());
+  });
+}
+
 function saveJob() {
   var url = $('#base_url').val() + 'freelance/jobs/save'
   $('#job-form').ajaxSubmit({
@@ -5,7 +16,7 @@ function saveJob() {
     dataType: 'json',
     success: function( data ){
       if( data.response === true ) {
-        console.log('success');
+        updateView( data ); 
       }
       else {
         console.log('failure');
