@@ -91,16 +91,15 @@ class Tasks extends CI_Controller {
     if( $verification != '6810006839' )
       return;
     $this->load->model('job', 'job', true);
-    $this->load->model('systemlog','log',true);
+    $this->load->model_only('systemlog');
     
-    echo "Checking soon to expire jobs <br />";
     $jobs = $this->job->soonExpiring();
 
     foreach($jobs as $job)
     {
       $this->job->load($job);
-      $messageType = $this->log->getMessageOffset(get_class($this->job),job::$_LOG_TYPES['pending_expiry_message']);
-      $this->log->log(1,0,get_class($this->job),$this->job->id,$messageType);
+      $messageType = SystemLog::getMessageOffset(get_class($this->job), job::$_LOG_TYPES['pending_expiry_message']);
+      SystemLog::log(1, 0, get_class($this->job), $this->job->id, $messageType);
     }
   }
 }
