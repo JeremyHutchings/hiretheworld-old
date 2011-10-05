@@ -41,7 +41,7 @@ function hideTopMessages(ev) {
  */
 function getTopMessages(ev) {
   var dd = $('#messagesDropdown');
-  if (unreadMessages && dd.is(':hidden')) {
+  if (dd.is(':hidden')) {
     dd.load('/messages/showUnread')
       .hover(function() {
         dd.show();
@@ -63,7 +63,7 @@ function hideTopNotifications(ev) {
  */
 function getTopNotifications(ev) {
   var dd = $('#notificationsDropdown');
-  if (unreadNotifications && dd.is(':hidden')) {
+  if (dd.is(':hidden')) {
     dd.load('/notifications/showUnread')
       .hover(function() {
         dd.show();
