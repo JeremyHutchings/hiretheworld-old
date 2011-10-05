@@ -34,8 +34,6 @@ class SystemLog extends BaseModel
   /** @var date */
   public $processed;
   /** @var integer */
-  public $successor;
-  /** @var integer */
   public $global_type;
   /** @var integer */
   public $global_key;

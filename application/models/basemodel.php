@@ -679,11 +679,6 @@ class BaseModel extends CI_Model
   }
 
   /**
-   * stub. @TODO for samson
-   */
-  public function logSetSuccessor(){}
-  
-  /**
    * get what the log expects as as the global class
    *
    * All base* models should implement their own version of this method

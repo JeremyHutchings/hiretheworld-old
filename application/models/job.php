@@ -892,7 +892,7 @@ class Job extends BaseProject
       $this->status = self::$_STATUS['open'];
       $this->accept_applications = 1;
       $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
-      $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed'], $this->expiry_date);
+      $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
       return $this->save();
     }
     else return false;
@@ -954,6 +954,8 @@ class Job extends BaseProject
 
     $this->accept_applications = 1;
     $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
+    $this->logSetSuccessor(self::$_LOG_TYPES['expiry_date_changed']);
     return $this->save();
   }
 
