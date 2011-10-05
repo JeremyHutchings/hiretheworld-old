@@ -326,7 +326,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns if the job is 'Public' or 'Invite Only'.
+   * Returns a string indicating the visibility of the job.
    *
    * @return string
    */
@@ -346,27 +346,40 @@ class Job extends BaseProject
 
   /**
    * Returns a string indicating the duration of the job.
-   * The model may have 1, 2, 3, 4, 5 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
    *
-   * @return string|error
+   * @return string
    */
   public function duration()
   {
     $this->load->model_only('candidate');
+    if( !$this->exists() or empty($this->duration) or !isset(candidate::$_DELIVERY[$this->duration]) ) return '';
     return candidate::$_DELIVERY[$this->duration];
   }
 
   /**
    * Returns a string indicating the workload for the job.
-   * The model may have 1, 2, 3 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
    *
-   * @return string|error
+   * @return string
    */
   public function workload()
   {
+    if( !$this->exists() or empty($this->workload) or !isset(self::$_WORK_LOADS[$this->workload]) ) return '';
     return self::$_WORK_LOADS[$this->workload];
+  }
+
+  /**
+   * Returns a string indicating the estimated start date for the job.
+   *
+   * @return string
+   */
+  public function startDate()
+  {
+    if( !$this->exists() ) return '';
+    elseif( empty($this->estimated_start_date) 
+        or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) ) 
+      return 'Immediately after hiring';
+    else
+      return date('Y-m-d', strtotime($this->estimated_start_date));
   }
 
   /**

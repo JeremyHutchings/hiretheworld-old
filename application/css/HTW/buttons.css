@@ -98,3 +98,26 @@ a.action.disabled:hover, a.action-right.disabled:hover {
   -moz-border-radius: 3px;
   border-radius: 3px;
 }
+
+/* Action links (not-button actions) */
+.action.link, .action.link:visited
+{
+  display: inline-block;
+  color: #0978BE;
+  background: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  text-decoration: none;
+  text-align: center;
+  font-weight: bold;
+  font-size: 130%;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+
+.action.link:hover
+{
+  color: #0978BE;
+  text-decoration: underline;
+}
