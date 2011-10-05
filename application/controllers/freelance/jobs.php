@@ -105,6 +105,7 @@ class Jobs extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
+      $data['fileObj'] = $this->file;
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
@@ -137,6 +138,7 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      $this->load->model('file');
       
       $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
       $data['categories'] = $this->categories();
@@ -144,6 +146,7 @@ class Jobs extends CI_Controller {
       $data['workloads'] = $this->workloads();
       $data['skills'] = $this->skills();
       $data['job'] = $this->job;
+      $data['fileObj'] = $this->file;
       $data['error'] = $error;
       $data['job_types'] = job:: $_TYPES;
       $data['workload_types'] = job:: $_WORK_LOADS;
@@ -383,16 +386,16 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function deleteFile($id)
+  public function deleteFile($job_id, $file_id)
   {
-    $this->job->read($id);
+    $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
       //$this->job->deleteFile();
       // $this->load->model('file');
       // $this->file->type = $this->file->type('fjpf')->id;
       // $this->file->source_id = $this->job->id;
-      $this->job->file()->delete(true);
+      $this->job->file($file_id)->delete(false);
       $data['data'] = true;
       $this->load->view('ajax-response', $data);
     }

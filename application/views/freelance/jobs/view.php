@@ -14,13 +14,15 @@
           <? endif ?>
         </div>
 
-        <? if( $job->file()->exists() ): ?>
-          <div class="span-17">
-            <?= form_label('Attachment') ?><br/>
-            <a href="<?= $job->file()->link() ?>" title="file"><?= $job->file()->name ?></a>
-          </div>
+        <div class="span-17">
+          <?= form_label('Attachment') ?><br/>
+          <? foreach ( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
+            <? if( $file->exists() ): ?>
+                <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a><br />
 
-        <? endif?>
+            <? endif?>
+          <? endforeach ?>
+        </div>
       </div>
 
       <div class="span-6 last">

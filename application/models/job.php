@@ -640,15 +640,40 @@ class Job extends BaseProject
    *
    * @return $this->_custom_vars[$index] @todo unverified
    */
-  public function file()
+  public function file($file_id = null)
   {
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = & get_instance();
       $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id) );
+      if ( isset($file_id) )
+      {
+        $file->read( array('deleted'=>0, 'id'=>$file_id) );
+      }  
+      else 
+      {
+        $file->read( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id, 'deleted'=>0, ) );
+      }
       $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }
+  
+  /** 
+   * returns job posting brief files 
+   */
+  public function files()
+  {
+    $index = '_project_files_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $ci->load->model('file');
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('fjpf')->id, 'deleted'=>0) );
+      else
+        $this->_custom_vars[$index] = array();
     }
     return $this->_custom_vars[$index];
   }

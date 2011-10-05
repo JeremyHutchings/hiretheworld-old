@@ -146,16 +146,19 @@
           <?= form_label('Attachment:','attachment') ?>
           </div>
           <div class="span-10 last">
-          <? if( $job->file()->exists() and $job->file()->deleted == 0 ): ?>
-            <div class="span-11 last" id="file-container">
-              <div class="span-9">
-                <a href="<?= $job->file()->link() ?>" title="file"><?= $job->file()->name ?></a>
+
+          <? foreach ( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
+            <? if( $file->exists() ): ?>
+              <div class="span-11 last" id="file-container">
+                <div class="span-9">
+                  <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
+                </div>
+                <div class="span-2 last">
+                  <a href="<?= HTW.'freelance/jobs/deleteFile/'.$job->id.'/'.$file->id ?>" title="delete file" id="delete-file">delete</a>
+                </div>
               </div>
-              <div class="span-2 last">
-                <a href="<?= HTW.'freelance/jobs/deleteFile/'.$job->id ?>" title="delete file" id="delete-file">delete</a>
-              </div>
-            </div>
-          <? endif ?>
+            <? endif ?>
+          <? endforeach ?>
           <?= form_upload('attachment') ?>
           <span class="hint">&nbsp;Must be less than 4MB</span>
           </div>
