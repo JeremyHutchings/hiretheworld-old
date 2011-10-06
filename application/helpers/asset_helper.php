@@ -79,8 +79,8 @@ function get_assets($path)
       break;
       /*
       case 'projects/pdf':
-        $assets['style_sheets'] = array('designtourney/view.css', 'HTW/tooltip.css'); 
-        $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/validate.js', 'jquery/form.js', 'designtourney/projects/view.js'); 
+        $assets['style_sheets'] = array('designtourney/view.css', 'HTW/tooltip.css');
+        $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/validate.js', 'jquery/form.js', 'designtourney/projects/view.js');
         $assets['category'] = 'projects';
         $assets['code'] = '<script type="text/javascript" src="https://static.addtoany.com/menu/page.js"></script>';
       break;*/
@@ -782,7 +782,7 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array('HTW/header.css', 'HTW/tooltip.css', 'freelance/view.css');
+      $assets['style_sheets'] = array('HTW/header.css', 'HTW/form.css','HTW/tooltip.css', 'freelance/view.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/buttons.css');
       $assets['scripts'] = array('jquery/tooltip.js', 'freelance/applications/create.js');
       break;
     case 'freelance/applications/hire':
@@ -800,7 +800,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/datepicker.js', 'jquery/modal.js', 'jquery/autocomplete.js', 'jquery/tooltip.js', 'freelance/jobs/create.js');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/buttons.css', 'HTW/slider.css', 'designtourney/discussion.css', 'designtourney/mkt.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/buttons.css');
       $assets['scripts'] = array('jquery/form.js', 'freelance/jobs/view.js', 'freelance/jobs/interview.js');
       break;
     case 'freelance/jobs/browse':
