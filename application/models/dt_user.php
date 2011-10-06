@@ -222,7 +222,8 @@ class DT_User extends HTW_User {
     $CI->load->model('project', 'project', true);
    
     $filter = array(
-      'status'    => $status
+      'status'    => $status,
+      'dt_projects.deleted'   => 0
     );
 
     if( strtolower($user_type) == 'client' ) 
