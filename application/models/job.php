@@ -474,7 +474,26 @@ class Job extends BaseProject
     {
       $this->db->where_not_in('id', $pending_job_ids);
     }
-    return $this->db->where('expiry_date <=', date('Y-m-d', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
+  }
+  
+  
+  /**
+   * Returns the list of jobs which have expired
+   * 
+   * @return array
+   */
+  public function soonExpiring(){
+    $this->load->model_only('systemlog');
+    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    $this->load->helper('array');
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    if ( !empty($pending_job_ids) )
+    {
+      $this->db->where_not_in('id', $pending_job_ids);
+    }
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
   }
   
   /**
