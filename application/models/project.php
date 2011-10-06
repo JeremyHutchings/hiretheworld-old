@@ -1811,7 +1811,7 @@ class Project extends BaseProject
       $pw = $ci->load->model_temp('projectwinner');
       $pw->read( array('project_id'=>$this->id, 'prize_rank'=>1) );
       $file = $ci->load->model_temp('file');
-      $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('dcwu')->id) );
+      $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('dcwu')->id, 'deleted'=>0) );
     }
     return $this->_custom_vars[$index];
   }
