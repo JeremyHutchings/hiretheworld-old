@@ -2,7 +2,7 @@
 /**
  * the job application controller
  *
- * Manages job applications
+ * Manages job applications. Use this controller's list function for contractor list pages
  *
  * @package Freelance
  * @subpackage applications
@@ -20,24 +20,23 @@ class Applications extends CI_Controller {
     $this->load->model('fr_user', 'fr_user', true);
   }
 
-  protected function myList($tab = 'all', $subTitle = 'All Applications')
+  public function mine($tab = 'open')
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push('freelance/applications/'.$tab.'/');
+      $this->history->push('freelance/applications/mine/'.$tab.'/');
       
-      $data['applicationObject'] = $this->application;
-      $data['applications'] = $this->application->get( array('provider_id' => $this->auth_user, 'status' => $tab) );
+      $data['jobObject'] = $this->job;
+      $data['jobs'] = $this->auth_user->jobsApplied($tab);
 
       $data['page'] = 'applications';
-      $data['view'] = 'list-view';
-      $data['view_tab'] = 'applications/list';
+      $data['view'] = 'applications/list';
       $data['filter_tab'] = $tab;
 
-      $data['page_title'] = 'My Job Applications';
-      $data['page_subtitle'] = $subTitle;
+      $data['page_title'] = 'My Work';
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
+      $data['sidebar'] = '';
 
       $this->load->view('includes/main', $data);
     }
@@ -48,34 +47,9 @@ class Applications extends CI_Controller {
     }
   }
 
-  function index($tab = 'all')
+  public function index()
   {
-    $this->$tab();
-  }
-
-  public function all()
-  {
-    $this->myList();
-  }
-
-  public function applied()
-  {
-    $this->myList('applied', 'Sent Applications');
-  }
-
-  public function interviewing()
-  {
-    $this->myList('interviewing', 'Interview in process');
-  }
-
-  public function invited()
-  {
-    $this->myList('invited', 'Invitations to Interview');
-  }
-
-  public function archive()
-  {
-    $this->myList('archive', 'Archive');
+    $this->mine('open');
   }
 
   public function view($object_id, $provider_id = null)
@@ -554,7 +528,6 @@ class Applications extends CI_Controller {
           $this->session->set_usermsg(4, 'Sorry, we were unable to send your message. There was a problem uploading the file. 
           You may <a class="scroll-to-interview-thread" href="#message-form">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
-        redirect($redirect_link, true);
       }
     }
 

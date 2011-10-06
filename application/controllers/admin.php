@@ -325,7 +325,7 @@ class Admin extends CI_Controller {
    *
    * Genrates a list of all design contests. Accepts filters and sort orders via $_GET parameters
    */
-  function designContests()
+  function designContests($excel = false)
   {
     if( $this->auth_user->isAdministrator() )
     {
@@ -381,6 +381,14 @@ class Admin extends CI_Controller {
       $data['page_description'] = '';
       $data['page_title'] = 'Design Contests';
 
+      // if( $excel )
+      // {
+      //   header("Content-type: application/x-msdownload");
+      //   header("Content-Disposition: attachment; filename=projects-unpaid.xls");
+      //   $data['data'] = $this->load->view('admin/unpaid-data', $data, true);
+      //   $this->load->view('ajax-response', $data);
+      // }
+      // else
       $this->load->view('includes/main', $data);
     }
     else
@@ -1509,4 +1517,127 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+    
+  function affiliates()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('dt_user', 'user', true);
+      $affiliates = $this->user->getAffiliates();
+      $data['page'] = 'affiliates';
+      $data['affiliates'] = $affiliates;
+      $data['userObject'] = $this->user;
+      $data['header'] = $this->load->view('admin/user-header', $data, true);
+      $data['main'] = $this->load->view('admin/affiliates', $data, true);
+      $data['view'] = 'admin/users';
+      $data['assets'] = get_assets('admin/affiliates');
+      $data['page_title'] = 'Administrator Panel &raquo; Affiliates';
+      $data['page_description'] = '';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+  
+  function userDetails($id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('dt_user', 'user', true);
+      $this->user->read($id);
+      $this->load->model('project', 'project');
+      $data['user'] = $this->user;
+      $data['project_funds'] = $this->user->getFunds(project::$_PROJECT_CHAR);
+      $data['affiliate_funds'] = $this->user->getFunds(project::$_AFFILIATE_CHAR);
+      $data['referral_funds'] = $this->user->getFunds(project::$_REFERRAL_CHAR);
+      $data['page'] = 'affiliates';
+      $data['header'] = $this->load->view('admin/user-header', $data, true);
+      $data['main'] = $this->load->view('admin/user-details', $data, true);
+      $data['view'] = 'admin/users';
+      $data['assets'] = get_assets('admin/userDetails');
+      $data['page_title'] = 'Administrator Panel &raquo; User Details &amp; Payment';
+      $data['page_description'] = '';
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+  
+  function payUser($user_id, $project_id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('dt_user', 'user', true);
+      $this->load->model('project', 'project', true);
+      $this->project->read($project_id);
+      $this->user->read($user_id);
+      $this->user->pay($this->project); 
+      $this->session->set_usermsg(2, 'Payment recorded in the database. Don\'t forget to submit the actual payment in PayPal!');
+      redirect('admin/userDetails/'.$this->user->id); 
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+ 
+  function surveys($excel = false)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('survey', 'survey', true);
+      $conditions = array('date !='=>'null');
+      if( !( !$this->input->post('year') or !$this->input->post('month') or $this->input->post('all') ))
+      {
+        $date_start = firstDayOfMonth($this->input->post('month'), $this->input->post('year'));
+        $date_end = lastDayOfMonth($this->input->post('month'), $this->input->post('year'));
+        $conditions += array('date >='=>$date_start, 'date <='=>$date_end);
+        $data['date_start'] = $date_start;
+        $data['date_end'] = $date_end;
+      }
+
+      $data['surveys'] = $this->survey->get($conditions);
+      $data['surveyObject'] = $this->survey;
+      $data['page'] = 'survey';
+      $data['header'] = $this->load->view('admin/project-header', $data, true);
+      $data['main'] = $this->load->view('admin/surveys', $data, true);
+      $data['view'] = 'admin/projects';
+      $data['assets'] = get_assets('admin/surveys');
+      $data['page_title'] = 'Administrator Panel &raquo; Client Information &amp; Feedback';
+      $data['page_description'] = '';
+      if( $excel )
+      {
+        header("Content-type: application/x-msdownload");
+        header("Content-Disposition: attachment; filename=clients.xls");
+        $data['data'] = $this->load->view('admin/archive-clients-excel', $data, true);
+        $this->load->view('ajax-response', $data);
+      }
+      else
+        $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }  
+  
+  private function getUserTypes()
+  {
+    $this->load->model('userType', 'userType', true);
+    $userTypes = $this->userType->all();
+    
+    foreach($userTypes as $userType)
+      $temp[strtolower($userType->name)] = $userType->id;
+    
+    return $temp;
+  } 
+
 }

@@ -101,8 +101,8 @@ class Message extends BaseModel
   /**
    * Returns up to $number messages that are unread.
    *
-   * @param integer $user_id
-   * @param integer $number
+   * @param integer $user_id : User to retrieve messages for
+   * @param integer $number : Limits the number of results returned. Defaults to 3.
    *
    * @return array : stdClass (messages)
    */
@@ -185,7 +185,7 @@ class Message extends BaseModel
    */
   public function readByThread($thread_id)
   {
-    $this->db->select('messages.*, LEFT(messages.body, 80) as excerpt, users.user_name as sender', false)->join('users', 'users.id=messages.sender_id');
+    $this->db->select('messages.*, LEFT(messages.body, 70) as excerpt, users.user_name as sender', false)->join('users', 'users.id=messages.sender_id');
     return $this->get( array('thread_id'=>$thread_id), array('thread_id, date_sent'=>'asc') );
   }
 

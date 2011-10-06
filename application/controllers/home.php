@@ -35,36 +35,34 @@ class Home extends CI_Controller {
       $this->fr_user->read($this->auth_user->id);
       $this->dt_user->read($this->auth_user->id);
       $this->load->model('notification', 'notification', true);
-      $this->load->model('assignment', 'assignment', true);
+      $this->load->model('job', 'job', true);
       $this->load->model('project', 'project', true);
+      $this->load->model('assignment', 'assignment', true);
 
-      if( $this->auth_user->isClient() )
-      {
-        $this->load->model('job', 'job', true);
-        $data['jobs'] = $this->fr_user->recentJobs('active', true);
-        $data['jobObject'] = $this->job;
-      }
-      else
-      {
-        $this->load->model('candidate', 'candidate', true);
-        $data['applications'] = $this->fr_user->recentApplications();
-        $data['applicationObject'] = $this->candidate;
-      }
+      $data['jobs'] = array();
+      $data['applications'] = array();
+      $data['contests'] = array();
 
       $data['now'] = date('Y-m-d H:i:s', now());
-      $data['assignments'] = $this->fr_user->recentActiveAssignments();
-      $data['contests'] = $this->dt_user->recentProjects();
+      $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Draft'), 'owner_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
+      $data['pr_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up'), 'provider_id' => $this->auth_user->id), array('end_date' => 'DESC'), 5);
+      $data['cl_jobs'] = $this->job->get(array('status' => array('active', 'draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), null, 5);
+      $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
+      $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
       $data['contestObject'] = $this->project;
-      $data['notifications'] = $this->notification->forUser( $this->auth_user, 5 );
+      $data['notifications'] = $this->notification->forUser( $this->auth_user, 5, true );
       $data['notificationObject'] = $this->notification;
+      $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
       $data['view'] = 'users/home';
       $data['assets'] = get_assets('users/home');
+      $data['view'] = 'users/home';
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
+      $data['sidebar'] = '';
       $this->load->view('includes/main', $data);
     }
     else

@@ -86,7 +86,7 @@
             <? endif ?>
           <? elseif( $project->published() and !$this->auth_user->owns($project) and !$project->ended() ): ?>
             <li <?= ($page == "add")? 'class="current"' : '' ?>>
-              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit Entry</a>
+              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit an Entry</a>
             </li>
           <? endif ?>
         </ul>

@@ -41,12 +41,13 @@ class Candidate extends BaseModel
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
-    'rejected'       => 4,  // Rejected by the employer
+    'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
     'interviewing'   => 7,  // An interview process has started. @todo: do we need this status?
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
-    'hired'          => 9   // A job offer was accepted
+    'hired'          => 9,  // A job offer was accepted
+    'completed'      => 10  // The job assignment is completed
   );
   /** @var string */
   static $_FILE_BUCKET = 'fr-candidates-files';
@@ -67,18 +68,22 @@ class Candidate extends BaseModel
    *
    * @return {array}
    */
-  protected static function statusFilter( $status )
+  public static function statusFilter( $status )
   {
     if( $status == 'archive' )
-      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['completed']);
     elseif( $status == 'active' )
-      return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['hired'], self::$_STATUS['pending']);
+      return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending'], self::$_STATUS['hired']);
+    elseif( $status == 'open' )
+      return array(self::$_STATUS['invited'], self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending']);
+    elseif( $status == 'application' )
+      return array( self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending']);
     elseif( isset( $status ) and ($status != 'all') )
     {
-      if (is_array($status))
+      if( is_array($status) )
       {
         $filter = array();
-        foreach ($status as $cur)
+        foreach( $status as $cur )
         {
           $ret = self::statusFilter($cur);
           if( is_array($ret) ) $filter = array_merge($filter, $ret);
@@ -230,16 +235,29 @@ class Candidate extends BaseModel
   }
 
   /**
-   * returns the bid description
+   * renders the bid description
+   * 
+   * @param {string} $type : a type of rentering, 'full' by default
    *
-   * @return string
+   * @return {string}
    */
-  public function bidDescription()
+  public function bidDescription($type = 'full')
   {
-    if( $this->job()->isFixed() )
-      return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
-    else
-      return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
+    switch($type)
+    {
+      case 'short':
+        if( $this->job()->isFixed() )
+          return 'Fixed - '.money($this->bid);
+        else
+          return 'Hourly - '.money($this->bid).'/hour';
+      case 'full':
+        if( $this->job()->isFixed() )
+          return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
+        else
+          return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
+      default:
+        return number_format($this->bid, 2, '.', '');
+    }
   }
 
   /**
@@ -254,9 +272,9 @@ class Candidate extends BaseModel
     {
       case 'short':
         if( $this->job()->isFixed() )
-          return money($this->bid).' USD';
+          return 'Fixed - '.money($this->bid);
         else
-          return money($this->bid).' USD / hour';
+          return 'Hourly - '.money($this->bid).'/hour';
       default:
         return number_format($this->bid, 2, '.', '');
     }
@@ -295,24 +313,106 @@ class Candidate extends BaseModel
    */
   public function status()
   {
+    if( !$this->exists() ) return 'Undefined';
+
+    if( $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
+      return 'Hired';
+    elseif( $this->status == self::$_STATUS['rejected'] ) 
+      return 'Declined';
+    elseif( $this->status == self::$_STATUS['withdrawn'] ) 
+      return 'Withdrawn';  
+    elseif($this->status == self::$_STATUS['pending'])
+      return 'Pending';
+
+    elseif(!$this->job()->acceptsApplications())
+      return 'Closed';
+
+
+    elseif( $this->status == self::$_STATUS['interviewing'] )
+      return 'Interviewing';
+    
+    elseif( $this->status == self::$_STATUS['invited'] ) 
+      return 'Invited';
+
+    elseif( $this->status == self::$_STATUS['draft'] ) 
+      return 'Draft';
+    else
+      return 'Applied';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this job's status
+   *
+   * @return {string}
+   */
+  public function getStatusIcon()
+  {
+    if( !$this->exists()) return 'icon-status-red';
+
+    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['completed'] )
+      return 'icon-status-red';
+
+    elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] )
+      return 'icon-status-green';
+
+    elseif( !$this->job()->acceptsApplications() )
+      return 'icon-status-red';
+      
+    elseif( $this->status == self::$_STATUS['applied'] or $this->status == self::$_STATUS['interviewing'] )
+      return 'icon-status-yellow';
+
+    else
+      return 'icon-status-white';
+  }
+
+ /**
+   * Returns the last activitiy of this application
+   *
+   * @return string
+   */
+   public function lastActivity()
+  {
+    if( !$this->exists() ) return 'No activity';    
+
     $now = date('Y-m-d H:i:s');
     if( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->assignment()->start_date));
-      $ret = 'Hired '.$diff;
+      return 'Work started '.$diff;
+    }
+    elseif( $this->status == self::$_STATUS['completed'] )
+    {
+      $diff = diffToString(diff($now, $this->assignment()->end_date));
+      return 'Work completed '.$diff;
     }
     else
     {
       $diff = diffToString(diff($now, $this->activity_date));
-      if( $this->status == self::$_STATUS['interviewing'] ) $ret = 'Last message '.$diff;
-      elseif( $this->status == self::$_STATUS['rejected'] ) $ret = 'Rejected '.$diff;
-      elseif( $this->status == self::$_STATUS['invited'] ) $ret = 'Invited '.$diff;
-      elseif( $this->status == self::$_STATUS['withdrawn'] ) $ret = 'Withdrawn '.$diff;
-      elseif( $this->status == self::$_STATUS['draft'] ) $ret = 'Application Draft';
-      else $ret = 'Applied '.$diff;
+      if( $this->status == self::$_STATUS['interviewing'] )
+        return 'Last message '.$diff;
+
+      elseif( $this->status == self::$_STATUS['rejected'] )
+        return 'Declined '.$diff;
+
+      elseif( $this->status == self::$_STATUS['invited'] ) 
+        return 'Invited '.$diff;
+
+      elseif( $this->status == self::$_STATUS['withdrawn'] ) 
+        return 'Withdrawn '.$diff;
+
+      elseif( $this->status == self::$_STATUS['draft'] ) 
+        return 'Created '.$diff;
+
+      elseif( $this->status == self::$_STATUS['applied'] ) 
+        return 'Applied '.$diff;
+
+      elseif( $this->status == self::$_STATUS['pending'])
+        return '<b>'.'Job Offered ' . $diff.'</b>';
     }
-    return $ret;
+
+    return 'No activity';
   }
+
 
   /**
    * Returns 'true' if a the application has the given status.
@@ -558,10 +658,10 @@ class Candidate extends BaseModel
     {
       $this->status = self::$_STATUS[$startStatus];
     }
-    // If the freelancer was previously invited for this job, the status changes straight to 'interviewing'
+    // If the freelancer was previously invited for this job, the status changes straight to 'applied'
     elseif( $previousStatus == self::$_STATUS['invited'] )
     {
-      $this->status = self::$_STATUS['interviewing'];
+      $this->status = self::$_STATUS['applied'];
     }
     // If the freelancer had withdraw this application before - reapply
     elseif( $previousStatus == self::$_STATUS['withdrawn'] )
@@ -689,6 +789,16 @@ class Candidate extends BaseModel
     $assignment->save();
 
     $this->job()->start();
+  }
+
+  /**
+   * changes the application status from 'hired' to 'completed'.
+   * It happens when a the related assignment gets done
+   */
+  public function end()
+  {
+    $this->status = self::$_STATUS['completed'];
+    $this->save();
   }
 
   /**

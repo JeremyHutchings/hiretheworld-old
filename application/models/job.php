@@ -150,7 +150,7 @@ class Job extends BaseProject
    *
    * @param {mixed} $status : a status to check
    */
-  protected static function statusFilter( $status )
+  public static function statusFilter( $status )
   {
     if( isset( $status ) and ($status != 'all') )
     {
@@ -203,8 +203,23 @@ class Job extends BaseProject
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
+    if ( isset($conditions['provider_id']) )
+    {
+      $this->db->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id');
+      $conditions['fr_candidates.provider_id'] = $conditions['provider_id'];
+      unset($conditions['provider_id']);
+      if ( isset($conditions['application_status']) )
+      {
+        $this->load->model_only('candidate');
+        $conditions['fr_candidates.status'] = candidate::statusFilter($conditions['application_status']);
+        unset($conditions['application_status']);
+      }
+    }
     if ( isset($conditions['status']) )
-      $conditions['status'] = self::statusFilter($conditions['status']);
+    {
+      $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
+      unset($conditions['status']);
+    }
     if ( isset($conditions['date_from']) )
     {
       $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
@@ -298,6 +313,19 @@ class Job extends BaseProject
   }
 
   /**
+   * returns a CSS class with a background icon indicating this job's type
+   *
+   * @return {string}
+   */
+  public function getTypeIcon()
+  {
+    if( $this->type == self::$_FIXED_BUDGET_TYPE )
+      return 'icon-job-fixed';
+    else
+      return 'icon-job-hourly';
+  }
+
+  /**
    * Returns if the job is 'Public' or 'Invite Only'.
    *
    * @return string
@@ -305,10 +333,10 @@ class Job extends BaseProject
   public function visibility()
   {
     if( !$this->exists() ) return 'Undefined';
-
-    if( $this->is('draft') or $this->is('canceled') )
-      return 'Not Active';
-    elseif( !$this->accept_applications )
+    
+    if( $this->is('draft') )
+      return 'Draft';
+    elseif( !$this->accept_applications or $this->is('canceled') )
       return 'Closed';
     elseif( $this->isPrivate() or $this->is('pending') )
       return 'Invite Only';
@@ -439,59 +467,108 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
+   * describes the job status in a short phrase
    *
    * @param {bool} $format : status description format
    *      'full'  - status + time description
    *      'short' - status description only
-   *      'time'  - time description only
    *
    * @return string
    */
   public function status($format = 'full')
   {
     if( !$this->exists() ) return 'Undefined';
+    if( $this->deleted ) return 'Deleted';
+    
+    if( $this->status == self::$_STATUS['draft'] )
+      return 'Draft';
 
+    elseif( $this->status == self::$_STATUS['pending'] )
+      return 'Pending';
+
+    elseif( $this->status == self::$_STATUS['open'] )
+      if( $this->accept_applications ) return 'Open';
+      else return 'Closed';
+
+    elseif( $this->status == self::$_STATUS['hired'] )
+      if( $format == 'short' ) return 'In Progress';
+      elseif( $this->accept_applications ) return 'Open';
+      else return 'Closed';
+
+    elseif( $this->status == self::$_STATUS['ended'] )
+      if( $this->accept_applications ) return 'Open';
+      elseif( $format == 'short' ) return 'Completed';
+      else return 'Closed';
+
+    elseif( $this->status == self::$_STATUS['canceled'] )
+      if( $format == 'short' ) return 'Canceled';
+      else return 'Closed';
+
+    return 'Undefined';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this job's status
+   *
+   * @return {string}
+   */
+  public function getStatusIcon()
+  {
+    if( !$this->exists() or $this->deleted ) return 'icon-status-red';
+    
+    if( $this->status == self::$_STATUS['draft'] )
+      return 'icon-status-white';
+    elseif( $this->status == self::$_STATUS['pending'] )
+      return 'icon-status-yellow';
+    elseif( $this->status('posting') == 'Open' )
+      return 'icon-status-green';
+    else
+      return 'icon-status-red';
+  }
+
+  /**
+   * Returns the last activitiy of this job
+   *
+   * @return string
+   */
+  public function lastActivity()
+  {
+    if( !$this->exists() ) return 'No activity';
+    
     $now = date('Y-m-d H:i:s');
 
     if( $this->status == self::$_STATUS['draft'] )
     {
       $diff = diffToString(diff($now, $this->last_change_date));
-      $short = 'Draft';
-      if( $format == 'full' ) return $short.' Created '.$diff;
+      return 'Created '.$diff;
     }
     elseif( $this->status == self::$_STATUS['pending'] )
     {
       $diff = diffToString(diff($now, $this->publish_date));
-      $short = 'Awaiting Approval';
-      if( $format == 'full' ) return $short.'. Posted '.$diff;
+      return 'Posted '.$diff;
     }
     elseif( $this->status == self::$_STATUS['open'] )
     {
       $diff = diffToString(diff($now, $this->publish_date));
-      $short = 'Open';
-      if( $format == 'full' ) return $short.'. Published '.$diff;
+      return 'Published '.$diff;
     }
     elseif( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->start_date));
-      $short = 'In Progress';
-      if( $format == 'full' ) return $short.'. Started '.$diff;
+      return 'In Progress';
     }
     elseif( $this->status == self::$_STATUS['ended'] )
     {
       $diff = diffToString(diff($now, $this->close_date));
-      $short = 'Completed';
+      return 'Completed '.$diff;
     }
     elseif( $this->status == self::$_STATUS['canceled'] )
     {
       $diff = diffToString(diff($now, $this->close_date));
-      $short = 'Canceled';
+      return 'Canceled '.$diff;
     }
 
-    if( $format == 'short' ) return $short;
-    elseif( $format == 'full' ) return $short.' '.$diff;
-    elseif( $format == 'time' ) return $diff;
+    return 'No activity';
   }
 
   /**
@@ -605,11 +682,11 @@ class Job extends BaseProject
   {
     if( $this->isFixed() )
     {
-      return 'Fixed budget - '.money($this->budget).' USD.';
+      return 'Fixed - '.money($this->budget);
     }
     elseif( $this->isHourly() )
     {
-      return 'Hourly - '.money($this->budget).' USD per hour. Estimated duration: '.$this->duration().', '.$this->workload();
+      return 'Hourly - '.money($this->budget);
     }
   }
 
@@ -798,6 +875,19 @@ class Job extends BaseProject
     $CI = &get_instance();
     $CI->load->model('assignment', 'assignment', true);
     return $CI->assignment->get( array('job_id' => $this->id) );
+  }
+
+  /**
+   * returns a number of assignments created for this job
+   *
+   * @return {integer}
+   */
+  public function numberOfAssignments()
+  {
+    if( !$this->exists() ) return false;
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+    return $CI->assignment->count( array('job_id' => $this->id) );
   }
 
   /**
