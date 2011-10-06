@@ -46,7 +46,7 @@
         <?= form_label('Image:','image') ?>
         </div>
         <div class="span-10 last">
-        <? if( isset($portfolio->file()->name) ): ?>
+        <? if( $portfolio->file()->exists() ): ?>
           <div class="span-10 last" id="file-container">
             <div class="span-9">
               <a href="<?= $portfolio->file()->link() ?>" title="image"><?= $portfolio->file()->name ?></a>

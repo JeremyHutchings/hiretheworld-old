@@ -321,7 +321,7 @@ class Entry extends BaseModel
       $this->portfolio->ddate = date('Y-m-d');
       $this->portfolio->save();
       $this->file->type = $this->file->type('pf')->id;
-      $this->file->source_id = $this->project->id;
+      $this->file->source_id = $this->portfolio->id;
       $this->file->save($file_data, true);
     // }
   }
