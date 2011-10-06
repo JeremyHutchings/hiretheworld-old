@@ -4,127 +4,123 @@
   else
     $respondent = $application->job()->owner();
 ?>
-<table class = "span-24 last application-form" >
-  <tr>
-    <td class = "left-col span-11 last left ">
-      <table class = "sub-table">
-        <thead>
-          <th class = "header-lg span-4">Estimated End Date:</td>
-          <th class = "header-lg span-2">Bid:</td>
-          <th class = "header-lg span-3">Upfront Payment:</td>
-        </thead>
-        <tr >
-          <td class = "header"><?= date('M d, g:sa', strtotime($application->end_date)) ?></td>
-          <td class = "header"><?= money($application->bid(), true) ?></td>
-          <td class = "header"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?>
-          </td>
-        </tr>
+<div class = "span-24 application-form" >
+  <div id="left-col" class = "left-col last">
+  
+    <div class = "title span-5 last">Estimated End Date:</div>
+    <div class = "title span-2 last">Bid:</div>
+    <div class = "title span-4 last">Upfront Payment:</div>
+
+    <div class = "header span-5 last"><?= $application->delivery() ?></div>
+    <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
+    <div class = "header span-4 last"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?></div>
+  <div id = "application-page" class = "span-11">
+    <? if (false): ?>
+      <div class = "warning span-11">
+        <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
+      </div>
+    <? endif ?>
+
+    
+    <? if( $application->file()->exists() ): ?>
+      <div class="span-11 header-lg last prepend-top" id = "application-attachment">Attachment:</div>
+      <div class="span-11 last header-sm ">
+        <a href="<?= $application->file()->link() ?>" title="file">
+          <?= $application->file()->name ?>
+        </a>
+      </div>
+    <? endif ?>
+    
+    <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
+    
+    <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
+  </div>
+  <a href = "#" id = "read-more" class="span-11 hidden prepend-top">Read More</a>
+  
+  </div>
+
+  
+
+  <div class = "right-col span-12 last">
+    <? if( count($comments) == 0 ): ?>
+      <div class="span-12 prepend-small2">
+      <b>If the Employer decides to initiate contact, their message will show here.</b>
+      </div>
+    <? endif ?>
+    
+    <?
+      $message = $application->allowMessage($this->auth_user);
+      $bidChange = true or $application->allowBidChange();
+      $interview_height = '';
+      $message_box = '';
+      if (!($message or $bidChange))
+      {
+        $interview_height = 'full';
+
+      }
+      elseif ($message and $bidChange)
+      {
         
-        <tr>
-          <td class = "warning">Note: this is after the employer's estimated end date.</td>
-          <td></td>
-          <td></td>
-        </tr>
-        <tr>
-        <? if( $application->file()->exists() ): ?>
-          <td colspan = '3'>
-            <div class="span-11 header-lg last prepend-top">Attachment:</div>
-            <div class="span-11 last header-sm  append-bottom">
-              <a href="<?= $application->file()->link() ?>" title="file">
-                <?= $application->file()->name ?>
-              </a>
+      }
+      else
+      {
+        $interview_height = 'tall';
+        $message_box = 'short';
+      }
+    ?>
+    <div class = "span-12 last interview <?= $interview_height ?>">
+      <? $this->load->view('jobs/interview-thread'); ?>
+    </div>
+
+    <? if ($message or $bidChange): ?>
+    <form id="bid-change" name="bid-change" action="<?= site_url('freelance/applications/changeBidSubmit/'.$job->id) ?>" method="post" enctype="multipart/form-data">  
+      <?= form_hidden('job_id',$job->id) ?>
+      <?= form_hidden('provider_id',$application->id) ?>
+      <?= form_hidden('upfront_payment','','class="forget"') ?>
+      <?= form_hidden('htw-fee-percent',$assignment->feeRate()) ?> 
+        <div class="span-12 grey-background message-box <?= $message_box ?>">
+        
+        <? if ($message): ?>
+          
+            <div class = "span-10"><?= form_textarea('body',set_value('body'),'class="send-message"') ?>
             </div>
-          </td>
-        </tr>
         <? endif ?>
-          <tr>
-            <td colspan = '3'>
-              <div class="span-11 last header-lg ">Cover Letter:</div>
-              <div class="span-11 last header-sm append-bottom"><?= nl2br($application->_html->cover_letter) ?></div>
-            </td>
-          </tr>
-      </table>
-    </td>
-    <td class = "span-13 right-col">
-      <table class = "sub-table" >
-        <thead>
-          <tr>
-            <th colspan = '2'>
-            <div class="span-12 prepend-small2">
-              <? if( count($comments) > 0 ): ?>
-                <b>Conversation between you and <?= $respondent->_html->displayName() ?></b>
-              <? else : ?>
-                <hb>If the Employer decides to initiate contact, their message will show here.</b>
-              <? endif ?>
-            </div>
-            </th>
-          </tr>
-        </thead>
-          <tr>
-            <td colspan = '2' class = "prepend-small2">
-              <div class = "interview">
-              <? $this->load->view('jobs/interview-thread2'); ?>
-              </div>
-            </td>
-          </tr>
-            
-            <tr  class = "grey-background">
-              <td id = "padding-adjust">
-                <table>
-                <form id = "bid-change" action="<?= site_url('freelance/applications/changeBidSubmit/'.$job->id) ?>" method="post" enctype="multipart/form-data">
-                 <tr>
-                  <td class = "textarea">
-                    <?
-                      $message = $application->allowMessage($this->auth_user);
-                    ?>
-                    <? if ($message): ?>
-                      <div class="span-10">
-                        <?= form_textarea('body',set_value('body'),'class="required"') ?>
-                        <?= form_hidden('job_id',$job->id) ?>
-                        <?= form_hidden('provider_id',$application->provider_id) ?>
-                      </div>
-                    <? endif ?>
-                    <? if( $application->allowBidChange() ): ?>
-                      <div class = "input-box last">
-                      <?= form_hidden('job_id',$job->id) ?>
-                      <?= form_hidden('provider_id',$application->id) ?>
-                      <?= form_hidden('upfront_payment','','class="forget"') ?>
-                      <?= form_hidden('htw-fee-percent',$assignment->feeRate()) ?>
-                      </div>
-                      <div class = "input-box last">
-                      <span class = "span-6"> Change your bid? (optional) </span>
-                      <span class = "align-right"> <?= form_input('bid','','class="number"') ?></span>
-                      </div>
+        <? if($message or $bidChange): ?>
+          <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a>
+          </div>
+        <? endif ?>
+        <? if( $bidChange ): ?>
+          
+          <div class = "span-10">
+            <span class = "span-6 last prepend-small"> Change your bid? (optional) </span>
+            <span class = "span-4 last"> <?= form_input('bid','','class="number"') ?></span>
+          </div>
 
-                      <div class = "input-box last">
-                      <span class = "span-6"> Change your upfront payment? (optional) </span>
-                      <span class = "align-right"> <?= form_input('upfront_percent','','class="digits"') ?></span>
-                      </div>
+          <div class = "span-10">
+            <span class = "span-6 last prepend-small"> Change upfront payment? (optional) </span>
+            <span class = "span-4 last"> <?= form_input('upfront_payment','','class="digits"') ?></span>
+          </div>
 
-                      <div class = "input-box last">
-                      <span class = "span-6"> Change estimated end date? </span>
-                      <span class = "align-right"> <?=form_input()?></span>
-                      </div>
-                    <? endif ?>
-                    <? if ($message): ?>
-                    <div class="span-4 font-dark">
-                      <?= form_label('Attachment','attachment') ?>
-                    </div>
-                    <div class="input-box last">
-                      <?= form_upload('attachment') ?>
-                    </div>
-                    </div>
-                    <? endif ?>
-                  </td>
-                  <td>
-                    <a class="btn-submit action small" href="#" >Send</a>
-                  </td>
-                </tr>
-            </form>
-            </table>
-            </td>
-          </tr>
-      </table>
-    </td>
-  </tr>
-</table>
+          <div class = "span-10">
+            <span class = "span-6 last prepend-small"> Change estimated end date? </span>
+            <span class = "span-4 last"> <?=form_input()?></span>
+          </div>
+        <? endif ?>
+        
+        <? if ($message): ?>
+        <div class = "span-12 last">
+          <span class="span-4 font-dark">
+            <?= form_label('Attachment','attachment') ?>
+          </span>
+          <span class="input-box last">
+            <?= form_upload('attachment') ?>
+          </span>
+        </div>
+        <? endif ?>
+        
+      
+      </div>
+    </form>
+    <? endif ?>
+  </div>
+</div>

@@ -12,45 +12,24 @@
   height: 100%;
 }
 
-table.application-form .left {
-  
-  padding: 0;
-  margin: 0;
+.candidate {  
+  border: 1px solid #CECECE;
+  height: 100%;
 }
 
-
-table.application-form tbody #padding-adjust {
-  padding-top: 15px;
-  padding-left: 10px;
-  height: 220px;
-}
-
-table.application-form thead th{
-  padding-top: 20px;
-  padding-left: 0px;
-  background-color: transparent;
-  line-height: 12px;
-  padding-right: 0;
-}
-
-table.application-form tbody td{
-  padding: 0;
-  background-color: transparent;
-  vertical-align: top;
-}
-
-
-.application-form .left-col
+.left-col
 {
   border-right: 1px solid #CECECE;;
   width: 440px;
   float: left;
   padding: 10px;
   background-color: #FAFAFA;
-  height: 578px;
   overflow-y:auto;
   overflow-x: hidden;
+}
 
+.application-form .left-col {
+  height: 578px;
 }
 
 .application-form .right-col
@@ -60,20 +39,20 @@ table.application-form tbody td{
   height: 100%;
 }
 
-.application-form .header {
+.header {
   font-size: 18px;
 }
 
-.application-form .title {
+.title {
   font-size: 11px;
   font-weight: bold;
 }
-.application-form .left-col .warning {
+.warning {
   color: red;
   font-size: 11px;
 }
 
-.application-form textarea {
+textarea {
   width: 390px;
   height: 80px;
   padding: 0;

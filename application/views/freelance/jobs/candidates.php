@@ -1,28 +1,6 @@
 <? // POSTING OWNER ONLY ?>
 <? if( $this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
-<div class="span-24 listFilter prepend-top append-bottom" name="applicants">
-  <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates/active') . '#applicants' ?>" <?= ($filter == 'active')? 'class="current"' : '' ?>>
-      Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-    </a>
-  </div>
-  <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates/invited') . '#applicants' ?>" <?= ($filter == 'invited')? 'class="current"' : '' ?>>
-      Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-    </a>
-  </div>
-  <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates/hired') . '#applicants' ?>" <?= ($filter == 'hired')? 'class="current"' : '' ?>>
-      Hired<? $cnt = $job->numberOfCandidates('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-    </a>
-  </div>
-  <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
-      Archive
-      <? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
-    </a>
-  </div>
-</div>
+
 <div class="white-background span-22 last">
   <? if (empty( $candidates )): ?>
   <div class="box span-23 candidate append-bottom">
@@ -31,7 +9,66 @@
   <? endif; ?>
   <? foreach( $candidates as $candidate ): ?>
   <? $application->load($candidate); $candidate = $application->provider() ?>
-  <div class="box span-23 candidate">
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div class="span-24 candidate">
+
+
+    <div id="left-col" class = "left-col last">
+    
+      <div class = "title span-5 last">Estimated End Date:</div>
+      <div class = "title span-2 last">Bid:</div>
+      <div class = "title span-4 last">Upfront Payment:</div>
+
+      <div class = "header span-5 last"><?= $application->delivery() ?></div>
+      <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
+      <div class = "header span-4 last"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?></div>
+      <div id = "application-page" class = "span-11">
+      <? if (false): ?>
+        <div class = "warning span-11">
+          <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
+        </div>
+      <? endif ?>
+
+      
+      <? if( $application->file()->exists() ): ?>
+        <div class="span-11 header-lg last prepend-top" id = "application-attachment">Attachment:</div>
+        <div class="span-11 last header-sm ">
+          <a href="<?= $application->file()->link() ?>" title="file">
+            <?= $application->file()->name ?>
+          </a>
+        </div>
+      <? endif ?>
+      
+      <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
+      
+      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
+    </div>
+    <a href = "#" id = "read-more" class="span-11 hidden prepend-top">Read More</a>
+    </div>
+    
+    
+    
     <div class="span-3 last container">
       <div class="span-3 last">
         <img src="<?= $candidate->avatar() ?>" />&nbsp;

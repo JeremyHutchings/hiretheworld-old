@@ -54,7 +54,7 @@ class Jobs extends CI_Controller {
     $this->mine('active');
   }
 
-  public function view($id, $filter = 'description', $tab = 'active')
+  public function view($id, $filter = 'description', $tab = null)
   {
     $this->job->read($id);
 
@@ -77,12 +77,12 @@ class Jobs extends CI_Controller {
       if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
       {
         $data['candidates'] = $this->job->candidates($tab);
-        $data['page'] = 'candidates';
+        $data['page'] = $filter;
         $data['tab'] = $tab;
       }
       elseif( $this->auth_user->hasApplied($this->job) ){
       }
-      $data['page'] = 'brief';
+      $data['page'] = $filter;
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('file');
@@ -96,7 +96,7 @@ class Jobs extends CI_Controller {
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
       $data['invMsg'] = $application->_html->inviteMsg();
       $data['assets'] = get_assets('freelance/jobs/view');
-      $data['content_file'] = 'jobs/description';
+      $data['content_file'] = 'jobs/'.$filter;
       $data['view'] = 'jobs/view';
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
@@ -130,7 +130,7 @@ class Jobs extends CI_Controller {
     $data['assignment'] = $this->assignment;
     $data['job'] = $this->job;
     $data['view'] = 'jobs/view';
-    $data['content_file'] = 'jobs/application';
+    $data['content_file'] = 'applications/view';
     $data['assets'] = get_assets('freelance/jobs/view');
     $data['page_description'] = '';
     $data['page_title'] = $this->job->title;

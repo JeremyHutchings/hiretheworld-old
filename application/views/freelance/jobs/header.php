@@ -69,7 +69,7 @@
   <? // SUBNAVIGATION ?>
   <? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job) ): ?>
   <ul id="tabs" class="buttons dark-grey">
-    <li class="first <?= ($page == 'brief') ? 'current' : '' ?>">
+    <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>
     </li>
     <? if ($this->auth_user->hasApplied($job)): ?>
@@ -77,14 +77,14 @@
       <a href = "<?= site_url('freelance/jobs/application/'.$job->id) ?>">Your Application</a>
     </li>
     <? else:?>
-    <li class="">
-      <a href = "#">Applicants</a>
+    <li class="<?= ($tab == 'active')? 'current' :'' ?>">
+      <a href = "<?= site_url('freelance/jobs/view/'.$job->id).'/candidates/active' ?>">Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
     </li>
-    <li class="">
-      <a href = "#">Invitations</a>
+    <li class="<?= ($tab == 'invited')? 'current' :'' ?>">
+      <a href = "<?= site_url('freelance/jobs/view/'.$job->id).'/candidates/invited' ?>">Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
     </li>
-    <li class="last ">
-      <a href = "#">Rejected</a>
+    <li class="<?= ($tab == 'archive')? 'current' :'' ?> last">
+      <a href = "<?= site_url('freelance/jobs/view/'.$job->id).'/candidates/archive' ?>">Rejected<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
     </li>
     <? endif ?>
   </ul>
