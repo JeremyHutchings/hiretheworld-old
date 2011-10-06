@@ -1,34 +1,42 @@
 <div id="brief" class="span-24 last">
   <? // LEFT SECTION ?>
   <div class="span-6 frame grey">
-    <h3>Project Type</h3>
-    <p><?= 'fghfgh' ?></p>
-    <hr/>
-    <h3>Project Name</h3>
-    <p><?= 'gfh' ?></p>
-    <? if( count( $job->files() ) ): ?>
+    <? if( $job->startDate() != '' ): ?>
+      <h3>Start Date</h3>
+      <p><?= $job->startDate() ?></p>
       <hr/>
+    <? endif ?>
+    <? if( $job->duration() != '' ): ?>
+      <h3>Job Duration</h3>
+      <p><?= $job->duration() ?></p>
+      <hr/>
+    <? endif ?>
+    <? if( $job->workload() != '' ): ?>
+      <h3>Workload</h3>
+      <p><?= $job->workload() ?></p>
+      <hr/>
+    <? endif ?>
+    <? if( count( $job->files() ) ): ?>
       <h3>Files</h3>
       <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
         <p><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a></p>
       <? endforeach ?>
+      <hr/>
     <? endif ?>
-
-    <hr/>
     <h3 id="facts">Employer Facts</h3>
     <p>
-      <div class="span-3">Location:</div>
-      <div class="span-2 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
+      <div class="span-2">Location:</div>
+      <div class="span-3 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
       <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
-      <div class="span-3">Feedback:</div>
-      <div class="span-3 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
-      <div class="span-3">Spent:</div>
-      <div class="span-3 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
-      <div class="span-3">Jobs Posted:</div>
-      <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
-      <div class="span-3">Jobs Filled:</div>
-      <div class="span-3 last"><strong>&nbsp;<?= 0 ?></strong></div>
-      <div class="span-6 last">
+      <div class="span-2">Feedback:</div>
+      <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
+      <div class="span-2">Spent:</div>
+      <div class="span-4 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
+      <div class="span-2">Jobs Posted:</div>
+      <div class="span-4 last"><strong>&nbsp;<?= 0 ?></strong></div>
+      <div class="span-2">Jobs Filled:</div>
+      <div class="span-4 last"><strong>&nbsp;<?= 0 ?></strong></div>
+      <div class="span-6 prepend-top last">
         <strong>
         <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
           <span class="green">Verified payment method</span>
@@ -39,8 +47,8 @@
         <? endif ?>
         </strong>
       </div>
-      <div class="span-6 prepend-top last">
-        <a href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>" class="action small" title="View Entire Profile">View Entire Profile</a>
+      <div class="span-6 last">
+        <a href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>" class="action link small right" title="View Full Profile">View Full Profile</a>
       </div>
     </p>
   </div>

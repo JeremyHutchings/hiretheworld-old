@@ -131,7 +131,7 @@ class Jobs extends CI_Controller {
     $data['job'] = $this->job;
     $data['view'] = 'jobs/view';
     $data['content_file'] = 'jobs/application';
-    $data['assets'] = get_assets('freelance/jobs/viewBrief');
+    $data['assets'] = get_assets('freelance/jobs/view');
     $data['page_description'] = '';
     $data['page_title'] = $this->job->title;
     $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);

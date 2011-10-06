@@ -318,18 +318,26 @@ class FR_User extends HTW_User
       $ci = &get_instance();
       $name = 'model'.$index;
       $ci->load->model('job', $name, true);
+
+      $sort = array( 'fr_candidates.status' => 'DESC', 'fr_candidates.activity_date' => 'DESC' );
+
       if( $status == 'archive' )
         $this->_custom_vars[$index] = array_merge( 
-          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 1) ),
-          $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'archive') ),
-          $ci->$name->get( array('provider_id' => $this->auth_user, 'application_status' => $status) )
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 1), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'accept_applications' => 0, 'application_status' => 'open'), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive'), $sort )
         );
       elseif( $status == 'hired' )
-        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => $status), null, $limit );
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'hired'), $sort, $limit );
       elseif( $status == 'all' )
-        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), null, $limit );
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), $sort, $limit );
+      elseif( $status == 'open' )
+        $this->_custom_vars[$index] = array_merge( 
+          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
+          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => 'open'), $sort, $limit )
+        );
       else
-        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'deleted' => 0, 'application_status' => $status), null, $limit );
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => $status), $sort, $limit );
     }
 
     return $this->_custom_vars[$index];
@@ -370,14 +378,16 @@ class FR_User extends HTW_User
       if( $status == 'archive' )
         $this->_custom_vars[$index] = 
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 1) ) +
-          $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'archive') ) +
-          $ci->job->count( array('provider_id' => $this->auth_user, 'application_status' => $status) );
+          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'accept_applications' => 0, 'application_status' => 'open') ) +
+          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive') );
       elseif( $status == 'hired' )
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => $status) );
       elseif( $status == 'all' )
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user) );
+      elseif( $status == 'open' )
+        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => 'open') );
       else
-        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'active', 'deleted' => 0, 'application_status' => $status) );
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => $status) );
     }
 
     return $this->_custom_vars[$index];

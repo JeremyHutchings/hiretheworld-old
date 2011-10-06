@@ -359,11 +359,83 @@ class Applications extends CI_Controller {
    */
   public function changeBidSubmit($job_id)
   {
-    $this->job->read($job_id);
+    $new_message = false;
+    $this->job->read($this->input->post('job_id'));
     $this->application = $this->job->candidate( $this->auth_user->id );
-
     if( $this->application->exists() )
     {
+    /***************************
+
+             Interview
+
+    ****************************/
+      if ($this->input->post('body') != NULL and ($this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job)))
+      {
+        
+        $this->load->model('comment', 'comment', true);
+        $this->load->model('file');
+
+        $errors = false;
+        if( trim($_FILES['attachment']['name']) !='' )
+        {
+          $config['upload_path'] = './application/tmp/';
+          $config['max_size'] = '5120';
+          $config['encrypt_name'] = true;
+          $config['allowed_types'] = '*';
+          $this->load->library('upload', $config);
+          if( !$this->upload->do_upload('attachment') )
+          {
+            $errors = $this->upload->display_errors();
+          }
+          else
+          {
+            $data = $this->upload->data();
+          }
+        }
+        
+        if( !$errors )
+        {
+          $this->load->model('notification', 'notification', true);
+          $this->comment->populate( $this->input );
+          $this->comment->user_id = $this->auth_user->id;
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->toApplication($this->application);
+          if ( isset($data) ) 
+          {    
+            $this->file->type = $this->file->type('cf')->id;
+            $this->file->source_id = $this->comment->id;
+            $this->file->save($data, true);
+          }
+          // Update last activity date of the application object and change application status to 'interviewing' if necessary
+          $this->application->interview();
+
+          if( $this->application->is('hired') ) // if the candidate is hired for this job
+            $this->notification->commentOnContract($this->comment, $this->application->assignment());
+          else
+            $this->notification->interview($this->comment, $this->application);
+          
+          $this->session->set_usermsg(2, 'Your message has been sent.');
+          $new_message = true;
+        }
+        else
+        {
+          if ( $this->upload->file_size > $config['max_size'] )
+          {
+            $this->session->set_usermsg(4, 'Sorry, the file you are attempting to upload is larger than the permitted size. <br />Please make sure the file size
+            is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#message-form">try again</a>.');
+          }
+          else 
+          {
+            $this->session->set_usermsg(4, 'Sorry, we were unable to send your message. There was a problem uploading the file. 
+            You may <a class="scroll-to-interview-thread" href="#message-form">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
+          }
+        }
+      }
+      /***************************
+
+               ChangeBid
+
+      ****************************/
       if( $this->application->allowBidChange() )
       {
         // sanitize bid amount
@@ -392,15 +464,15 @@ class Applications extends CI_Controller {
         }
         else
         {
-          // shouldn't get to here
-          $this->session->set_usermsg(4, 'You have supplied invalid bid amounts.');
+          if(!$new_message)
+            $this->session->set_usermsg(4, 'You have supplied invalid bid amounts.');
         }
       }
       else
       {
         $this->session->set_usermsg(4, 'Sorry, you may not change your bid after a job offer has been made to you.');
       }
-      redirect('freelance/jobs/view/'.$this->application->job()->id);
+      redirect('freelance/jobs/application/'.$this->application->job()->id);
     }
     else
     {
@@ -520,7 +592,6 @@ class Applications extends CI_Controller {
           $this->session->set_usermsg(4, 'Sorry, we were unable to send your message. There was a problem uploading the file. 
           You may <a class="scroll-to-interview-thread" href="#message-form">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
-        redirect($redirect_link, true);
       }
     }
 

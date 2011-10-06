@@ -7,10 +7,10 @@
     <? endif ?>
     <div class="name">
       <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>"><span class="profileName" itemprop="name"><?= $this->auth_user->_html->displayName() ?></span></a><br />
-      <a href="<?= site_url('users/contactInformation') ?>">Edit Your Profile</a>
+      <a href="<?= site_url('users/profile') ?>">Edit Your Profile</a>
     </div>
 
-    <? if ( ($this->auth_user->hasRole('provider') or !$this->auth_user->hasRole('client')) and $this->auth_user->profileCompleteness() < 1 ): ?>
+    <? if ( $this->auth_user->hasRole('provider') and $this->auth_user->profileCompleteness() < 1 ): ?>
       <div class="mini-completeness">
         <div class="completeness-bar tiny">
           <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
@@ -45,7 +45,7 @@
   <? // CONTRACTOR SECTION ?>
   <? if( $this->auth_user->hasRole('provider') ): ?>
     <? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?>
-    <? $myApplications = $auth_fr_user->numberOfJobsApplied('active'); ?>
+    <? $myApplications = $auth_fr_user->numberOfJobsApplied('open'); ?>
     <? $myJobs = $auth_fr_user->numberOfJobsApplied('hired'); ?>
     <div class="section">
       <div class="header">
@@ -54,7 +54,7 @@
       </div>
       <div class="list">
         <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
-        <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
+        <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'active'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
         <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
       </div>
     </div>

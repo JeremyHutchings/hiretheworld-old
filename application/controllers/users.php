@@ -1240,8 +1240,17 @@ class Users extends CI_Controller {
 
       $data['activities'] = $this->user->activities($profile_type);
 
-      // Providers (Freelancers, Contractors, Workers, Talants, Contestants, Employees)
-      if ($this->user->hasRole('provider'))
+      // Employers
+      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider')) )
+      {
+        $this->load->model('candidate');
+        $data['candidate'] = $this->candidate;
+
+        $data['view'] = 'users/profile-employer';
+        $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
+      }
+      // Providers (Freelancers, Contractors, Workers, Talents, Contestants, Employees)
+      else
       {
         $this->load->model('portfolio', 'portfolio', true);
         $data['portfolioObject'] = $this->portfolio;
@@ -1289,15 +1298,6 @@ class Users extends CI_Controller {
         // Describing the view
         $data['view'] = 'users/profile-provider';
         $data['view_tab'] = "users/profile-provider-$page";
-      }
-      // Employers
-      else
-      {
-        $this->load->model('candidate');
-        $data['candidate'] = $this->candidate;
-
-        $data['view'] = 'users/profile-employer';
-        $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
       }
 
       if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 )
