@@ -432,7 +432,7 @@ class Jobs extends CI_Controller {
           $this->load->model('subscription','subscription',true);
           $this->load->model_only('systemlog');
           $job_class = get_class($this->job);
-          $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class,job::$_LOG_TYPES['pending_email_message']), $this->job->id);
+          $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']), $this->job->id);
           
           redirect();
         }
