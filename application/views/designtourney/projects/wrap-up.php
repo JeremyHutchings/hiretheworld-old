@@ -1,5 +1,3 @@
-
-
 <div id="wrap-up-page">
   <div id="content">
     <div class="container">
@@ -41,7 +39,7 @@
             <div class="section span-24">
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
-                  <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount,true) ?></strong></h1>
+                  <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
                   <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_html->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
@@ -192,7 +190,7 @@
                                   </div>
                                   <div class="span-8 last">
                                     <? for( $i=1; $i<=5; $i++ ): ?>
-                                      <?= form_radio('site_rating['.$rating->id.']',$i,false,'class="rating required"') ?>
+                                      <?= form_radio('site_rating['.$rating->id.']', $i, false, 'class="rating required"') ?>
                                     <? endfor ?>
                                   </div>
                                 </div>
