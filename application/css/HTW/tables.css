@@ -59,7 +59,6 @@ table.records-list tbody .status {
 
 table.records-list tbody tr td.action {
   background-color: transparent;
-  
   padding: 0;
   padding-left: 0.5em;
 }
@@ -74,7 +73,7 @@ table.records-list thead tr th.entries {
  *
  ----------------------------------------*/
 div.frame.toolbar {
-  padding-left: 10;
+  padding: 1em 0.5em;
 }
 
 .statusbar {
@@ -85,9 +84,7 @@ div.frame.toolbar {
 .statusbar td,
 .statusbar th {
   margin: 0;
-  padding: 0;
-  padding-left: 10px;
-  padding-right: 20px;
+  padding: 0 20px 0 20px;
   background-color: transparent;
   border-right: 1px solid #999;
 }
@@ -107,10 +104,7 @@ div.frame.toolbar {
 
 .statusbar.small th {
   color: #666;
-  padding-bottom: 4px;
-  padding-top: 0px;
-  padding-right: 10px;
-  padding-left: 10px;
+  padding: 0 10px 4px 10px;
   font-size: 1.1em;
 }
 
@@ -118,8 +112,8 @@ div.frame.toolbar {
   color: #222;
   font-size: 1.5em;
   font-weight: bold;
-  padding-bottom: 0px;
-  padding-top: 0px;
+  padding-bottom: 0;
+  padding-top: 0;
 }
 
 .statusbar td.last-child,
@@ -137,7 +131,7 @@ div.frame.toolbar {
   list-style-type: none;
   float: right;
   margin: 0;
-  padding: 0;
+  padding: 0 0.5em 0 0;
 }
 
 .toolbar li {
