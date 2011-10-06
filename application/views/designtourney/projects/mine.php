@@ -57,7 +57,7 @@
             else
               $link = site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id );
         
-          elseif( ($project->status('Wrap Up') and $project->winnersSelected()) )
+          elseif( ($project->status('Wrap Up') and $project->winnersSelected() and ( $this->auth_user->wins($project) or $this->auth_user->owns($project))) )
             $link = site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id );
 
           elseif( $user_type == 'client' and  $project->status('Wrap Up'))
@@ -110,7 +110,7 @@
                     if($user_type == 'client')
                     {
                       
-                      if($project->status('Open') and $project->numberOfEntries() > 0)
+                      if($project->status('Open') and $project->entreisSinceLastRated() > 0)
                       {
                         $ret = 'rate your entries!';
                       }
@@ -127,14 +127,19 @@
                     else
                     {
                       if($this->auth_user->wins($project))
-                        if(!$project->fileUploaded())
+                      {
+                        if($project->status('Wrap Up'))
                         {
-                          $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
+                          if(!$project->fileUploaded())
+                          {
+                            $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
+                          }
+                          elseif( !$this->auth_user->rated($project) and $project->requiresRating())
+                          {
+                            $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
+                          }
                         }
-                        elseif( !$this->auth_user->rated($project) and $project->requiresRating())
-                        {
-                          $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
-                        }
+                      }
                     }
                     ?>
 
