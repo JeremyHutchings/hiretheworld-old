@@ -479,12 +479,14 @@ class Projects extends CI_Controller {
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
 
-        $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-        if( $numberOfComments > 0 )
-        {
-          $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+        if(!$this->project->ended()){
+          $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
+          if( $numberOfComments > 0 )
+          {
+            $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+          }
+          $this->auth_user->setVisit($this->project);
         }
-        $this->auth_user->setVisit($this->project);
         $this->load->view('includes/main', $data);
       }
     }
@@ -535,12 +537,14 @@ class Projects extends CI_Controller {
       
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
       $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
-      $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-      if( $numberOfComments > 0 )
-      {
-        $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+      if(!$this->project->ended()){
+        $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
+        if( $numberOfComments > 0 )
+        {
+          $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+        }
+        $this->auth_user->setVisit($this->project);
       }
-      $this->auth_user->setVisit($this->project);
       $this->load->view('includes/main', $data);
     }
   }
