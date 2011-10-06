@@ -261,7 +261,7 @@ class Projects extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
       redirect('admin/unpaidProjects');
     else
-      redirect('my-contests');
+      redirect('designtourney/projects/mine');
   }
 
   function update()
@@ -1095,9 +1095,9 @@ class Projects extends CI_Controller {
     }
     
     if( $user_type == 'client' )
-      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
+      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'deleted' => 0), array('end_date' => 'desc') );
     else
-      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
+      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'deleted' => 0), array('end_date' => 'desc') );
  
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
@@ -1342,10 +1342,12 @@ class Projects extends CI_Controller {
         $this->load->model('rating', 'rating', true);
         $this->load->model('file');
         $data['commentObject'] = $this->comment;
+
         if( $this->auth_user->owns($this->project) )
           $data['provider_ratings'] = $this->rating->provider();
         elseif( $this->auth_user->wins($this->project) )
           $data['client_ratings'] = $this->rating->client();
+
         $data['site_ratings'] = $this->rating->site();
         $data['project'] = $this->project;
         $data['winners'] = $this->project->winners();
