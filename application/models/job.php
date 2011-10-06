@@ -121,7 +121,7 @@ class Job extends BaseProject
   /** @var static array **/
   static $_LOG_TYPES = array(
     'expiry_date_changed' => 10,    //Type for when the expiry date has changed
-    'pending_expiry_message' => 11  //Type for when the expiry date message is needing to be sent out
+    'pending_expiry_message' => 11,  //Type for when the expiry date message is needing to be sent out
     'job_has_expired' => 12         //Type for when job has expired
   );
 
@@ -986,8 +986,12 @@ class Job extends BaseProject
 
     $this->accept_applications = 1;
     $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
-    $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
-    $this->logSetSuccessor(self::$_LOG_TYPES['expiry_date_changed']);
+    $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
+    //Set this expiry date changed message as the successor to any other expiry related messages
+    $job_class = get_class($this);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
     return $this->save();
   }
 

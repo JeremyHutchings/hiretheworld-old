@@ -98,15 +98,17 @@ class Tasks extends CI_Controller {
     foreach($jobs as $job)
     {
       $this->job->load($job);
-      $messageType = SystemLog::getMessageOffset(get_class($this->job), job::$_LOG_TYPES['pending_expiry_message']);
-      SystemLog::log(1, 0, get_class($this->job), $this->job->id, $messageType);
+      $job_class = get_class($this->job);
+
+      $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']);
+      SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
     }
   }
 
   /**
    * Run through all jobs and put log entries in for all jobs that have expired, and expire them
    */
-  function processJobExpired($verification = null)
+  function processJobsExpired($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -119,9 +121,16 @@ class Tasks extends CI_Controller {
     foreach($jobs as $job)
     {
       $this->job->load($job);
-      $messageType = SystemLog::getMessageOffset(get_class($this->job), job::$_LOG_TYPES['job_has_expired']);
-      SystemLog::log(1, 0, get_class($this->job), $this->job->id, $messageType);
-      SystemLog::logSetSuccessor(self::$_LOG_TYPES['expiry_date_changed']);
+      $job_class = get_class($this->job);
+      
+      var_dump($this->job);
+      
+      $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']);
+      $expired_log = SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
+
+      //Set all related "pending expiry" messages with this "has expired" message as their successor
+      SystemLog::setSuccessor($expired_log->id, $job_class, $this->job->id, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
+
       $this->job->accept_applications = 0;
       $this->job->save();
     }
