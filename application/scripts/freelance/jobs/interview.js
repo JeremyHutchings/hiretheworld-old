@@ -31,13 +31,19 @@ $(function()
     }
 	});
 
-  $('a.interview:not(".preface")').live('click',function(ev)
+  $('textarea.send-message').live('click',function(ev)
   {
     ev.preventDefault();
     $('textarea[name="body"]').focus();
     var top = $('textarea[name="body"]').offset().top - 50;
 	  $('html,body').animate({'scrollTop' :top}, 500);
   });
+
+
+  $(document).ready(function(){
+    $('div.interview').scrollTop($('div.interview-thread').height());
+  })
+  
 
   $('a.btn-send').click(function(ev)
   {
@@ -81,5 +87,19 @@ $(function()
       );
     $('form#form').submit();
   });  
+
+  var height = $('div#coverletter-content').height();
+  if( height > 100 ) 
+  {
+    $('div#coverletter-content').height(100);
+    $("a#read-more").show();
+  }
+
+  $("a#read-more").live('click', function(ev){
+    ev.preventDefault();
+    $('div#coverletter-content').height(height);
+  })
 });
+
+
 
