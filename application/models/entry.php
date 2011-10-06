@@ -296,6 +296,7 @@ class Entry extends BaseModel
     $CI = &get_instance();
     $CI->load->model('portfolio', 'portfolio', true);
     $CI->load->model('category', 'category', true);
+    $CI->load->model('file');
     $CI->load->helper('file');
     $CI->load->library('s3');
     $CI->category->readByName('Design');
@@ -305,12 +306,13 @@ class Entry extends BaseModel
     file_put_contents('./application/tmp/'.$this->name(), $image); // Temporarily saves $image to './application/tmp/'.$this->name()
 
     $file_data['file_name'] = $this->name();
+    $file_data['orig_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
     $file_data['file_type'] = get_mime_by_extension('./application/tmp/'.$this->name());
 
     $this->portfolio->clear();
-    if ($this->portfolio->saveImage($file_data)) // Saving the temporarily stored image into the portfolio
-    {
+    // if ($this->portfolio->saveImage($file_data)) // Saving the temporarily stored image into the portfolio
+    // {
       $this->portfolio->user_id = $this->designer()->id;
       $this->portfolio->title = $this->project()->name;
       $this->portfolio->category = $CI->category->id; // the 'Design' category
@@ -318,7 +320,10 @@ class Entry extends BaseModel
       $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/entries/'.$this->project()->id);
       $this->portfolio->ddate = date('Y-m-d');
       $this->portfolio->save();
-    }
+      $this->file->type = $this->file->type('pf')->id;
+      $this->file->source_id = $this->project->id;
+      $this->file->save($file_data, true);
+    // }
   }
   /**
    * Adds a watermark to the big image and small image files of this entry.

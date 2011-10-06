@@ -46,10 +46,10 @@
         <?= form_label('Image:','image') ?>
         </div>
         <div class="span-10 last">
-        <? if( isset($portfolio->image) ): ?>
+        <? if( isset($portfolio->file()->name) ): ?>
           <div class="span-10 last" id="file-container">
             <div class="span-9">
-              <a href="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$portfolio->image) ?>" title="image"><?= $portfolio->image ?></a>
+              <a href="<?= $portfolio->file()->link() ?>" title="image"><?= $portfolio->file()->name ?></a>
             </div>
           </div>
         <? endif ?>
