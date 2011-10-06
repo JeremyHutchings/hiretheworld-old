@@ -50,7 +50,6 @@
         <?
           $project = $projectObject->load($project);
           $remaining = $project->remainingTime();
-          
           if( $project->status('Draft') )
             if( $project->isType('dt_project') )
               $link = site_url('designtourney/projects/new/'.$this->project->id);
@@ -80,7 +79,12 @@
           </td>
           <td class="span-11">
             <? // CURRENT CONTEST STATUS BAR ?>
-            <span class="<?= $project->getStatusIcon() ?> icon-right status"><?= $project->status() ?></span>
+            <span class="<?= $project->getStatusIcon() ?> icon-right status">
+            <?= $project->status() ?>
+            <? if( $project->status('Draft') ) : ?>
+            <a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>">[delete]</a>
+            <? endif ?>            
+            </span>
             <table class="statusbar small">
             <thead>
               <tr>
@@ -105,50 +109,43 @@
               <tr>
                 <td class = "action last-child" colspan = '3'> </td>
                 <td class = "action last-child">
-                  <?
-                    $ret = '';
-                    if($user_type == 'client')
+                <?
+                  $ret = '';
+                  if($user_type == 'client')
+                  {
+                    
+                    if($project->status('Open') and $project->numberOfEntries() > 0)
                     {
-                      
-                      if($project->status('Open') and $project->entreisSinceLastRated() > 0)
-                      {
-                        $ret = 'rate your entries!';
-                      }
-                      elseif ($project->status('Wrap Up'))
-                      {
-                        if(!$project->winnersSelected() and $project->numberOfEntries() > 0)
-                        {
-                          $ret = 'pick a winner!';
-                        }
-                        elseif ($project->winnersSelected() and !$this->auth_user->rated($project) and $project->requiresRating())
-                          $ret = 'provide feeback!';
-                      }
+                      $ret = 'rate your entries!';
                     }
-                    else
+                    elseif ($project->status('Wrap Up'))
                     {
-                      if($this->auth_user->wins($project))
+                      if(!$project->winnersSelected() and $project->numberOfEntries() > 0)
                       {
-                        if($project->status('Wrap Up'))
-                        {
-                          if(!$project->fileUploaded())
-                          {
-                            $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
-                          }
-                          elseif( !$this->auth_user->rated($project) and $project->requiresRating())
-                          {
-                            $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
-                          }
-                        }
+                        $ret = 'pick a winner!';
                       }
+                      elseif ($project->winnersSelected() and !$this->auth_user->rated($project) and $project->requiresRating())
+                        $ret = 'provide feeback!';
                     }
-                    ?>
-
-                    <? if (!empty($ret)) : ?>
-                      <a class="action yellow tiny" href="<?= $link ?>"><?= $ret ?></a>
-                    <? endif ?>
-                  </td>
+                  }
+                  else
+                  {
+                    if($this->auth_user->wins($project))
+                      if(!$project->fileUploaded())
+                      {
+                        $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
+                      }
+                      elseif( !$this->auth_user->rated($project) and $project->requiresRating())
+                      {
+                        $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
+                      }
+                  }
+                ?>
+                <? if (!empty($ret)) : ?>
+                  <a class="action yellow tiny" href="<?= $link ?>"><?= $ret ?></a>
+                <? endif ?>
+                </td>
               </tr>
-
             </tbody>
             </table>
           </td>
