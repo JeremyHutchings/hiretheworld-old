@@ -122,6 +122,7 @@ class Job extends BaseProject
   static $_LOG_TYPES = array(
     'expiry_date_changed' => 10,    //Type for when the expiry date has changed
     'pending_expiry_message' => 11  //Type for when the expiry date message is needing to be sent out
+    'job_has_expired' => 12         //Type for when job has expired
   );
 
   /** fr_job constructor */
@@ -483,7 +484,7 @@ class Job extends BaseProject
    * 
    * @return array
    */
-  public function soonExpiring(){
+  public function hasExpired(){
     $this->load->model_only('systemlog');
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
     $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
@@ -929,7 +930,7 @@ class Job extends BaseProject
     {
       $this->status = self::$_STATUS['open'];
       $this->accept_applications = 1;
-      $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+      $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
       return $this->save();
     }
     else return false;
@@ -984,7 +985,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('canceled') ) return false;
 
     $this->accept_applications = 1;
-    $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->logSetSuccessor(self::$_LOG_TYPES['expiry_date_changed']);
     return $this->save();

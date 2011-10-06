@@ -85,14 +85,14 @@ class Tasks extends CI_Controller {
   /**
    * Run through all jobs and put log entries in for all jobs that will expire within the next 3 days
    */
-  function processExpiry($verification = null)
+  function processUpcomingJobExpiry($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
     $this->load->model('job', 'job', true);
     $this->load->model_only('systemlog');
-    
+
     $jobs = $this->job->soonExpiring();
 
     foreach($jobs as $job)
@@ -100,6 +100,30 @@ class Tasks extends CI_Controller {
       $this->job->load($job);
       $messageType = SystemLog::getMessageOffset(get_class($this->job), job::$_LOG_TYPES['pending_expiry_message']);
       SystemLog::log(1, 0, get_class($this->job), $this->job->id, $messageType);
+    }
+  }
+
+  /**
+   * Run through all jobs and put log entries in for all jobs that have expired, and expire them
+   */
+  function processJobExpired($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+    $this->load->model('job', 'job', true);
+    $this->load->model_only('systemlog');
+
+    $jobs = $this->job->hasExpired();
+
+    foreach($jobs as $job)
+    {
+      $this->job->load($job);
+      $messageType = SystemLog::getMessageOffset(get_class($this->job), job::$_LOG_TYPES['job_has_expired']);
+      SystemLog::log(1, 0, get_class($this->job), $this->job->id, $messageType);
+      SystemLog::logSetSuccessor(self::$_LOG_TYPES['expiry_date_changed']);
+      $this->job->accept_applications = 0;
+      $this->job->save();
     }
   }
 }
