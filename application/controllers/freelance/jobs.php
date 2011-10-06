@@ -735,19 +735,4 @@ class Jobs extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     return $this->skill->all();
   }
-
-  public function employer_link()
-  {
-
-    $data['view'] = 'freelance/jobs/employer-link';
-    $data['page'] = 'mine';
-    //$data['filter_tab'] = $tab;
-    //$data['user_type'] = $user_type;
-    $data['page_title'] = 'My Contests';
-    $data['page_description'] = '';
-    $data['sidebar'] = '';
-    $data['assets'] = get_assets('freelance/employer-link');
-    $this->load->view('includes/main', $data);
-  }
-
 }

@@ -1,0 +1,59 @@
+.htw-normalText{
+  font-size: 15px;
+}
+
+#htw-fee{
+  padding-top:4px;
+}
+
+.htw-charged{
+  padding-top:4px;
+}
+
+.bid-inputPositioning{
+  padding-top:3.3px;
+}
+
+.upfront-inputPositioning{
+  padding-top:3px;
+  margin-bottom:10px;
+}
+
+.hr-formStyle{
+  width: 300px;
+  color:black;
+  margin-left:6em;
+  margin-top:0.75em;
+  margin-bottom: 1em;
+}
+
+.htw-delivery{
+  padding-top:3.3px;
+  margin-bottom:25px;
+}
+
+a.noDecor{
+  text-decoration:none;
+}
+
+.dollar-sign-hack{
+  padding-top:0.5px;
+  margin-right:5px;
+  display:block;
+  float:left;
+  font-size:15px;
+  font-weight:bold;
+}
+
+.textAreaLabelFont{
+  font-size:12.5px;
+  font-weight:normal;
+}
+
+.jobPostingDesc{
+  padding-top: 4.5px;
+}
+
+.coverLetterTAPos{
+  padding-top:3px;
+}
