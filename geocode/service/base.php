@@ -7,6 +7,9 @@
    * Services should hold return data in $this->obj.  Required member
    * variables of $this->obj are:
    * - status: value of 0 is failure
+   *
+   * Recommended fields:
+   * - reason: if status == 0
    */
 
   abstract class BaseService
