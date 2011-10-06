@@ -339,7 +339,7 @@
                 else
                   $link = site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
             
-              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected()) )
+              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected() and $this->dt_user->wins($contest)) )
                 $link = site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id );
               else
                 $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
@@ -578,11 +578,12 @@
   <? if( !$dashboard_placeholder ): ?>
     <div class="span-4 last">
       <div class="widget help">
-        <h4>Welcome to your new Dashboard and Navigation System</h4>
-        <p>We’ve worked hard to integrate creative contests and individual jobs into one seamless user interface.</p>
-        <p>We thank all of our community members who helped give us feedback on the new system prior to it’s launch (in our <a href="/forum/">forum</a>).</p>
-        <p>For now we’ve put the <a href="#">product specs for the dashboard here</a> - these describe where all of your stuff is. We'll be replacing this document with an instructional video for employers and contractors soon.</p>
-        <p>Thanks for your help!</p>
+        <h4>Welcome to Your New Dashboard and Navigation System</h4>
+        <p>As first suggested by our community, we've been working hard to integrate creative contests and individual jobs into one seamless user interface.</p>
+        <p>We want to thank all of the community members who helped give us feedback on the new system prior to launch through our forum!</p>
+        <p>To help ease your transition over to the new system, we've provided two video tutorials for you, showing how it works.</p>
+        <p>There's one for <a href="http://youtu.be/AS4KfLT7y-8" target="__blank">employers</a>, and one for <a href="http://youtu.be/-5NRNar3K_s" target="__blank">contractors</a>.</p>
+        <p>We look forward to hearing all of your thoughts and feedback in the <a href="/forum">forums</a>. We'll see you there!</p>
         <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
       </div>
     </div>

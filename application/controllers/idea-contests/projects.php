@@ -1303,14 +1303,12 @@ class Projects extends CI_Controller
     $this->load->model('projectwinner', 'projectWinner', true);
     $this->entry->read($this->input->post('entry_id'));
 
-
     if (!$this->entry->project()->exists() or ($this->entry->project()->isDeleted() and !$this->auth_user->isAdministrator()))
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
       exit;
     }
-
 
     if( !$this->auth_user->owns($this->entry->project()) )
     {
