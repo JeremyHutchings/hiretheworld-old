@@ -87,18 +87,29 @@ $(function()
       );
     $('form#form').submit();
   });  
-
-  var height = $('div#coverletter-content').height();
-  if( height > 100 ) 
+  var height = $('div#application-page').height()-20;
+  var allowedHeight = $('div#left-col').height() - 118;
+  var currentHeight = $('div#application-page').height();
+  if( $('div#application-page').height() > allowedHeight ) 
   {
-    $('div#coverletter-content').height(100);
-    $("a#read-more").show();
+    $('div#application-page').height(allowedHeight);
+    $('a#read-more').show();
   }
 
   $("a#read-more").live('click', function(ev){
     ev.preventDefault();
-    $('div#coverletter-content').height(height);
-  })
+    if(currentHeight > allowedHeight){
+      $('div#application-page').height(height);
+      document.getElementById('read-more').innerHTML = 'Close';
+      currentHeight = allowedHeight;
+    }
+    else
+    {
+      $('div#application-page').height(allowedHeight);
+      document.getElementById('read-more').innerHTML = 'Read More';
+      currentHeight = height;
+    }
+  });
 });
 
 

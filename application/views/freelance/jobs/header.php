@@ -74,7 +74,7 @@
     </li>
     <? if ($this->auth_user->hasApplied($job)): ?>
     <li class="last <?= ($page == 'application')? 'current' :'' ?>">
-      <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">Your Application</a>
+      <a href = "<?= site_url('freelance/jobs/application/'.$job->id) ?>">Your Application</a>
     </li>
     <? else:?>
     <li class="">
