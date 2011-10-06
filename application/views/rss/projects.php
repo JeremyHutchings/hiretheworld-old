@@ -31,7 +31,7 @@
               <strong>Prize Amount</strong>: <?= money($project->combinedPrizeAmounts()) ?><br />
               <strong>End Date</strong>: <?= format_GMT($project->end_date()) ?> (GMT)<br />
               
-              <? if ($project->is('see') or $project->is('nda')): ?>
+              <? if ($project->has('see') or $project->has('nda')): ?>
                 Log in as a designer to view this contest</p>
               <? else: ?>
                 <strong>About our organization</strong>:<?= $project->_html->organization_description ?><br />

@@ -287,7 +287,7 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+    if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
     {
       $data['view'] = 'projects/nda';
       $data['project']= $this->project;
@@ -408,7 +408,7 @@ class Projects extends CI_Controller {
         $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
         redirect('users/login');  // checked message and aware of problems
       }
-      elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+      elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
         redirect('designtourney/projects/nda/'.$this->project->id);
       else
       {
@@ -502,7 +502,7 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
       redirect('users/login');
     }
-    elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+    elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
     {
       $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before viewing this contest.');
       redirect('designtourney/projects/nda/'.$this->project->id);
@@ -943,7 +943,7 @@ class Projects extends CI_Controller {
           $this->payment->save();
           $this->notification->paymentReceived($this->payment);
         }
-        if( $this->project->is('tp') and !$this->project->is('nda') and ENVIRONMENT == 'production' )
+        if( $this->project->has('tp') and !$this->project->has('nda') and ENVIRONMENT == 'production' )
         {
           $this->load->library('tweet');
           $this->config->item('tweet_access_token');
@@ -1497,7 +1497,7 @@ class Projects extends CI_Controller {
         $this->project->payWinner($this->projectWinner->prize_rank);
         $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
 
-        if (!$this->project->is('see') and !$this->project->is('nda'))
+        if (!$this->project->has('see') and !$this->project->has('nda'))
         {
           foreach( $this->project->winners() as $winner )
           {

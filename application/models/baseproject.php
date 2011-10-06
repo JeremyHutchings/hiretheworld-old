@@ -529,4 +529,44 @@ abstract class BaseProject extends BaseModel
     // NEEDS RETURN
   }
 
+  /**
+   * Returns true if the job has the feature 
+   *
+   * @param string $code: feature code
+   */
+  Public function has( $code )
+  {
+    $budgetType = $this->budgetType();
+    $feature = $this->feature( $code );
+    $index = '_is_'.$this->id.'_'.$feature['id'];
+
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $this->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>config_item('sites')->freelance) )->get('projects_features')->num_rows() == 1;
+      elseif( $budgetType and in_array($feature['id'], $budgetType['features']) )
+        $this->$index = $feature['default'];
+      else
+        $this->$index = false;
+    }
+    return $this->$index; 
+  } 
+
+  /**
+   * Returns a boolean indicating whether $feature is in the project's budgetType.
+   *
+   * @param {mixed} $feature : String (match against feature code) | integer
+   *
+   * @return boolean
+   */
+  public function inBudgetType( $feature )
+  {
+    $budgetType = $this->budgetType();
+    if( !is_array($feature) )
+      $feature = $this->feature( $feature );
+    if( $budgetType and in_array($feature['id'], $budgetType['features']) )
+      return true;
+    return false;
+  }
+
 }
