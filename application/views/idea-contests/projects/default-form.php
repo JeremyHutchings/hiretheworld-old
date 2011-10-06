@@ -184,7 +184,7 @@
                     'name'=>'features['.$feature['id'].']', 
                     'id'=>'features['.$feature['id'].']',
                     'value'=>$feature['id'],
-                    'checked'=>$project->is($feature)
+                    'checked'=>$project->has($feature)
                   );
                   if(!$feature['can_edit'])
                     $checkboxArray['disabled'] = 'disabled';
@@ -212,7 +212,7 @@
                     'name'=>'features['.$feature['id'].']', 
                     'id'=>'features['.$feature['id'].']',
                     'value'=>$feature['id'],
-                    'checked'=>$project->is($feature)
+                    'checked'=>$project->has($feature)
                   );
                   if(!$feature['can_edit'])
                     $checkboxArray['disabled'] = 'disabled';

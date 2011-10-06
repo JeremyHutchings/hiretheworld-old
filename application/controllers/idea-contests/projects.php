@@ -303,7 +303,7 @@ class Projects extends CI_Controller
     $this->checkDeleted();
 
     $this->checkType();
-    if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+    if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
     {
       $data['view'] = 'projects/nda';
       $data['project']= $this->project;
@@ -362,7 +362,7 @@ class Projects extends CI_Controller
         $this->session->set_usermsg(9, 'You must be logged in as a contractor or this contest\'s employer to view the entries. If you have not registered, please sign up.');
         redirect('users/login');  // checked message and aware of problems
       }
-      elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+      elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
         redirect('idea-contests/projects/nda/'.$this->project->id);
       else
       {
@@ -632,7 +632,7 @@ class Projects extends CI_Controller
       $this->session->set_usermsg(9, 'You must be logged in as a contractor or this contest\'s employer to view the brief. If you have not registered, please sign up.');
       redirect('users/login');
     }
-    elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+    elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
     {
       $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before viewing this contest.');
       redirect('idea-contests/projects/nda/'.$this->project->id);
@@ -851,7 +851,7 @@ class Projects extends CI_Controller
           $this->notification->paymentReceived($this->payment);
         }
 
-        if( $this->project->is('tp') and ENVIORNMENT == 'production' )
+        if( $this->project->has('tp') and ENVIORNMENT == 'production' )
         {
           $this->load->library('tweet');
           $this->config->item('tweet_access_token');

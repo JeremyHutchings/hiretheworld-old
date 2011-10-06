@@ -48,7 +48,7 @@
       </div>
       <div class="links container">
         <ul class="links">
-          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
+          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->has('gt') -->
             <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask Your Friends</a></li>
             <div id="ask_div" class="tooltip">
               Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?></a>

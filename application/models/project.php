@@ -1248,48 +1248,6 @@ class Project extends BaseProject
     return $this->deleted;
   }
    
-  /**
-   * Returns a boolean indicating whether $feature is in the project.
-   *
-   * @param {mixed} $feature : String (match against feature code) | integer
-   *
-   * @return boolean
-   */
-  public function is($feature)
-  {
-    $budgetType = $this->budgetType();
-    if( !is_array($feature) )
-      $feature = $this->feature($feature);
-    $index = '_is_'.$this->id.'_'.$feature['id'];
-
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      if( $this->exists() )
-        $this->$index = $this->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>config_item('sites')->designtourney) )->get('projects_features')->num_rows() == 1;
-      elseif( $budgetType and in_array($feature['id'], $budgetType['features']) )
-        $this->$index = $feature['default'];
-      else
-        $this->$index = false;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns a boolean indicating whether $feature is in the project's budgetType.
-   *
-   * @param {mixed} $feature : String (match against feature code) | integer
-   *
-   * @return boolean
-   */
-  public function inBudgetType( $feature )
-  {
-    $budgetType = $this->budgetType();
-    if( !is_array($feature) )
-      $feature = $this->feature( $feature );
-    if( $budgetType and in_array($feature['id'], $budgetType['features']) )
-      return true;
-    return false;
-  }
 
   /**
    * Returns the referral code for this project. Returns false on failure.

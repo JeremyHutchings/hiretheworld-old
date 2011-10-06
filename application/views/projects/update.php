@@ -99,7 +99,7 @@
         <div class="span-13">
           <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
           <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
-          <? if ($proj->obj->is('nda')): ?>
+          <? if ($proj->obj->has('nda')): ?>
             <img src="<?= site_url('application/images/job-locked.png') ?>" alt="NDA required" title="NDA required" class="lock-icon" />
           <? endif ?>
           <div class="small">
