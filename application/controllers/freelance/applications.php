@@ -18,6 +18,7 @@ class Applications extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('candidate', 'application', true);
     $this->load->model('fr_user', 'fr_user', true);
+    $this->load->model('UserFilter', 'UserFilter', true);
   }
 
   public function mine($tab = 'open')
