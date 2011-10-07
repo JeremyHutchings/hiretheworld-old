@@ -78,6 +78,24 @@ class Scripts extends CI_Controller {
     }
   }
   
+  function subscribeUsersJobExpiry()
+  {  
+    $this->load->model('subscription','subscription',true);
+    $this->load->model_only('systemlog');
+    $this->load->model('job','job',true);
+    $this->load->helper('array');
+    $job_class = get_class($this->job);
+    
+    $subscribed_users_query_result = $this->db->select('user_id')->from('subscriptions')->where('message_type', 3011)->get()->result();
+    $subscribed_users = extract_subelements_from_array($subscribed_users_query_result, 'user_id');
+    $users = $this->db->select('id')->from('users')->where_not_in('id', $subscribed_users)->get()->result();
+    foreach ($users as $user)
+    {
+      echo $user->id."<br /><br />";
+      $this->subscription->add($user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
+    }
+  }
+  
   /*function sendMail()
   {
     $this->load->helper('email');
