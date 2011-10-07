@@ -66,9 +66,35 @@
     </div>
     <a href = "#" id = "read-more" class="span-11 hidden prepend-top">Read More</a>
     </div>
-    
-    
-    
+
+    <div class = "right-col span-12 last">
+      
+      <div class = "span-12 last interview">
+        <? $this->load->view('jobs/interview-thread2'); ?>
+      </div>
+      
+
+     
+      <form id="bid-change" name="bid-change" action="<?= site_url('freelance/applications/changeBidSubmit/'.$job->id) ?>" method="post" enctype="multipart/form-data">  
+        <?= form_hidden('job_id',$job->id) ?>
+        <?= form_hidden('provider_id',$application->id) ?>
+        <div class="span-12 grey-background message-box ">
+        <div class = "span-10"><?= form_textarea('body',set_value('body'),'class="send-message"') ?>
+          </div>
+          <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a>
+          </div>
+          <div class = "span-12 last">
+            <span class="span-4 font-dark">
+              <?= form_label('Attachment','attachment') ?>
+            </span>
+            <span class="input-box last">
+              <?= form_upload('attachment') ?>
+            </span>
+          </div>
+        </div>
+      </form>
+    </div>
+
     <div class="span-3 last container">
       <div class="span-3 last">
         <img src="<?= $candidate->avatar() ?>" />&nbsp;

@@ -90,6 +90,8 @@ class Jobs extends CI_Controller {
       $data['fileObj'] = $this->file;
       $data['job'] = $this->job;
       $data['application'] = $application;
+      var_dump( $application);
+      exit;
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
