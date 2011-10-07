@@ -575,30 +575,6 @@ class Candidate extends BaseModel
   }
 
   /**
-   * saves the file name as a hash instead of its full path
-   *
-   * @param array $file_data
-   * @return boolean true if file saved, otherwise false
-   */
-  // public function saveFile($file_data)
-  // {
-    // $CI = &get_instance();
-    // $CI->load->library('s3');
-    // $contents = file_get_contents($file_data['full_path']);
-
-    // if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    // {
-      // $this->file = $file_data['file_name'];
-      // unlink($file_data['full_path']);
-      // return true;
-    // }
-    // else
-    // {
-      // return false;
-    // }
-  // }
-
-  /**
    * createNew
    *
    * creates a new application for a given user and a given job.

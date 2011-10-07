@@ -810,7 +810,6 @@ class Contests extends CI_Controller
             $video_specs[]->id = $spec;
         }
         $this->pitch->saveSpecs($video_specs);
-        //$this->pitch->saveFile($file_data);
         $this->file->type = $this->file->type('vcpf')->id;
         $this->file->source_id = $this->pitch->id;
         $this->file->save($file_data, true);

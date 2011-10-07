@@ -46,15 +46,6 @@ class Pitch extends BaseModel
     parent::__construct();
     $this->_table = 'vt_pitches';
   }
-
-  // public function file()
-  // {
-    // $ci = &get_instance();
-    // $ci->load->helper('s3_auth');
-    // $container = $this->config->item('container_bucket');
-    // $bucket = self::$_FILES_BUCKET;
-    // return get_link($container, $bucket.'/'.$this->file);
-  // }
   
   /**
    * Returns the file corresponding to the job. @todo unverified
@@ -79,23 +70,6 @@ class Pitch extends BaseModel
     foreach( $specs as $spec )
       $this->db->insert('vt_pitches_specs', array('pitch_id'=>$this->id, 'spec_id'=>$spec->id));
   }
-
-  // public function saveFile($file)
-  // {
-    // if( count($file) > 0 )
-    // {
-      // $CI = & get_instance();
-      // $CI->load->library('s3');
-      // $CI->load->helper('file');
-      // $contents = file_get_contents($file['full_path']);
-      // if( $CI->s3->putObject($file['file_name'], $contents, self::$_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
-      // {
-        // unlink($file['full_path']);
-      // }
-      // $this->file = $file['file_name'];
-      // $this->save();
-    // }
-  // }
 
   public function user()
   {

@@ -375,10 +375,6 @@ class Jobs extends CI_Controller {
     $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      //$this->job->deleteFile();
-      // $this->load->model('file');
-      // $this->file->type = $this->file->type('fjpf')->id;
-      // $this->file->source_id = $this->job->id;
       $this->job->file($file_id)->delete(false);
       $data['data'] = true;
       $this->load->view('ajax-response', $data);

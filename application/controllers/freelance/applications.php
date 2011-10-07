@@ -486,8 +486,8 @@ class Applications extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          // if( !$this->comment->saveFile($data) )
-            // $errors = true;
+          /* TODO: Want to be able to check if file save succeeds, if not throw an error.
+             Currently, the save happens after the file upload error check only, no save check. */
         }
       }
       

@@ -102,31 +102,6 @@ class Portfolio extends BaseModel
   }
 
   /**
-   * Saves an image file for current portfolio item. Returns 'true' if successful.
-   *
-   * @param {array} $file_data: file data to be saved
-   *
-   * @return boolean
-   */
-  // public function saveImage($file_data)
-  // {
-    // $CI = &get_instance();
-    // $CI->load->library('s3');
-    // $contents = file_get_contents($file_data['full_path']);
-    // if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    // {
-      // $this->image = $file_data['file_name'];
-      // $this->save();
-      // unlink($file_data['full_path']);
-      // return true;
-    // }
-    // else
-    // {
-      // return false;
-    // }
-  // }
-
-  /**
    * Returns the file corresponding to the job. @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified

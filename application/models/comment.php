@@ -242,30 +242,6 @@ class Comment extends BaseModel
   }
 
   /**
-   * saves the file as a hash instead of its full path
-   *
-   * @param string $file_data
-   * @return boolean true if file saved, otherwise false
-   */
-  // public function saveFile($file_data)
-  // {
-    // $CI = & get_instance();
-    // $CI->load->library('s3');
-    // $CI->load->helper('file');
-    // $contents = file_get_contents($file_data['full_path']);
-    // if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', get_mime_by_extension($file_data['full_path']), null, true) )
-    // {
-      // $this->file = $file_data['file_name'];
-      // unlink($file_data['full_path']);
-      // return true;
-    // }
-    // else
-    // {
-      // return false;
-    // }
-  // }
-
-  /**
    * Queries the database to return the comment timestamp as a Unix Timestamp
    *
    * @params void
