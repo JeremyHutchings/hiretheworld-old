@@ -26,10 +26,10 @@
       <p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning contractor(s) asking them to upload the files you requested in your brief.</p>
       <? if ( $date ): ?>
         <div class="deadline span-24">
-          <p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winning designs.</p>  
+          <p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winning designs.</p>
         </div>
       <? endif ?>
     </div>
   <? endif ?>
 </div>
-<div id="entries" class="span-24"></div>
+<div id="entries" class="span-24 pad_imagesDivider"></div>

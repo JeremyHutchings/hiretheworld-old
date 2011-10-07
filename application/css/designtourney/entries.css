@@ -350,8 +350,13 @@
 #entries .word-wrap
 {
   word-wrap: break-word;
-  white-spcae: pre-line;
+  white-space: pre-line;
 }
+
+.pad_imagesDivider{
+  padding-bottom:10px;
+}
+
 .tooltip img
 {
   width:100%;
