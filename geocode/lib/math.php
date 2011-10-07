@@ -82,12 +82,12 @@
      * @param float
      * @return float
      */
-    public static function sphericalDistance($lat_A, $long_A, $lat_B, $long_B, $radius = 1.0)
+    public static function sphericalDistance($latA, $longA, $latB, $longB, $radius = 1.0)
     {
-      $phi_A = deg2rad($lat_A);
-      $phi_B = deg2rad($lat_B);
-      $lambda_A = deg2rad($long_A);
-      $lambda_B = deg2rad($long_B);
+      $phi_A = deg2rad($latA);
+      $phi_B = deg2rad($latB);
+      $lambda_A = deg2rad($longA);
+      $lambda_B = deg2rad($longB);
 
       $del_rad = self::sphericalRads_haversine($phi_A, $lambda_A, $phi_B, $lambda_B);
 
@@ -107,9 +107,9 @@
      * @param float
      * @return float
      */
-    public static function earthDistanceBetween($lat_A, $long_A, $lat_B, $long_B)
+    public static function earthDistanceBetween($latA, $longA, $latB, $longB)
     {
-      $vars = explode(',', 'lat_A,long_A,lat_B,long_B');
+      $vars = array('latA', 'longA', 'latB', 'longB');
       foreach ($vars as $var)
       {
         if (!is_numeric(${$var}))
@@ -120,7 +120,7 @@
       }
 
       // use rms earth radius for distance approximation
-      return self::sphericalDistance($lat_A, $long_A, $lat_B, $long_B, self::$earth_radius_rms);
+      return self::sphericalDistance($latA, $longA, $latB, $longB, self::$earth_radius_rms);
     }
 
   } // class

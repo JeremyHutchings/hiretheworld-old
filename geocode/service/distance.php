@@ -27,7 +27,7 @@
         return false;
       }
 
-      $vars = explode(',', 'latA,longA,latB,longB');
+      $vars = array('latA', 'longA', 'latB', 'longB');
       foreach ($vars as $var)
       {
         if (!is_numeric($this->input->$var))
