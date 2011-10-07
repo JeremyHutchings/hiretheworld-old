@@ -20,8 +20,8 @@ $(function() {
   });
   $('span.customcheck').css('margin-left','5px');
 
-  $('h3').children('span.expandToggle').text('+');
-  $('h3').click(function() {
+  $('.settings-category').children('span.expandToggle').text('+');
+  $('.settings-category').click(function() {
     $(this).parent().next().toggle();
     if( $(this).parent().find('span.expandToggle').text() == '+' )
       $(this).parent().find('span.expandToggle').text('-');

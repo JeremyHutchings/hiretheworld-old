@@ -1,8 +1,8 @@
-<?php
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the job controller
  *
- * Manages freelance job postings
+ * Manages freelance job postings. List functions in this controller are used for employer views
  *
  * @package Freelance
  * @subpackage jobs
@@ -19,7 +19,7 @@ class Jobs extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  protected function myList($tab = 'active', $subTitle = 'Active Jobs')
+  public function mine($tab = 'active')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -27,15 +27,17 @@ class Jobs extends CI_Controller {
 
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
-      $data['jobs'] = $this->job->get(array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0), array('start_date' => 'DESC', 'publish_date' => 'DESC'));
+      $data['jobs'] = $this->job->get(
+        array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0),
+        array('start_date' => 'DESC', 'publish_date' => 'DESC')
+      );
 
-      $data['view'] = 'list-view';
-      $data['view_tab'] = 'jobs/list';
-      $data['page'] = 'jobs/'.$tab;
+      $data['view'] = 'jobs/list';
+      $data['filter_tab'] = $tab;
 
       $data['page_title'] = 'My Job Postings';
-      $data['page_subtitle'] = $subTitle;
       $data['page_description'] = '';
+      $data['sidebar'] = '';
       $data['assets'] = get_assets('freelance/list');
 
       $this->load->view('includes/main', $data);
@@ -47,32 +49,12 @@ class Jobs extends CI_Controller {
     }
   }
 
-  function index($tab = 'active')
+  public function index()
   {
-    $this->$tab();
+    $this->mine('active');
   }
 
-  public function draft()
-  {
-    $this->myList('draft', 'Draft Job Postings');
-  }
-
-  public function archive()
-  {
-    $this->myList('archive', 'Archive');
-  }
-
-  public function all()
-  {
-    $this->myList('all', 'All Jobs');
-  }
-
-  public function active()
-  {
-    $this->myList('active', 'Active Jobs');
-  }
-
-  public function view($id, $filter = 'active')
+  public function view($id, $filter = 'description', $tab = 'active')
   {
     $this->job->read($id);
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -93,11 +75,13 @@ class Jobs extends CI_Controller {
 
       if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
       {
-        $data['candidates'] = $this->job->candidates( $filter );
+        $data['candidates'] = $this->job->candidates($tab);
         $data['page'] = 'candidates';
-        $data['filter'] = $filter;
+        $data['tab'] = $tab;
       }
-
+      elseif( $this->auth_user->hasApplied($this->job) ){
+      }
+      $data['filter'] = $filter;
       $this->load->model('comment', 'comment', true);
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('file');
@@ -129,10 +113,10 @@ class Jobs extends CI_Controller {
   }
 
   /**
-    Create:
-    get all the available styles, a blank project
-    and load the form.
-  */
+   * create
+   *
+   * opens a new job posting form
+   */
   function create($error = null)
   {
     if( $this->auth_user->loggedIn() )
@@ -304,7 +288,7 @@ class Jobs extends CI_Controller {
           if( $this->job->is('draft') )
           {
             $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
-            $this->history->push('freelance/jobs/draft');
+            $this->history->push('freelance/jobs/mine/draft');
           }
           else
           {
@@ -429,7 +413,7 @@ class Jobs extends CI_Controller {
     {
       $this->job->cancel();
       $this->session->set_usermsg(2, 'Your job has now been canceled.');
-      redirect('freelance/jobs');
+      redirect();
     }
     else
     {
@@ -446,13 +430,12 @@ class Jobs extends CI_Controller {
     {
       if( $this->job->is('draft') )
       {
-        $tab = array_search($this->job->status, job::$_STATUS);
         $this->job->delete();
         $this->session->set_usermsg(2, 'You have successfully deleted your job posting.');
       }
       else
         $this->session->set_usermsg(9, 'Posted job can not be deleted!');
-      redirect('freelance/jobs/'.$tab);
+      redirect();
     }
     else
     {
@@ -725,4 +708,19 @@ class Jobs extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     return $this->skill->all();
   }
+
+  public function employer_link()
+  {
+
+    $data['view'] = 'freelance/jobs/employer-link';
+    $data['page'] = 'mine';
+    //$data['filter_tab'] = $tab;
+    //$data['user_type'] = $user_type;
+    $data['page_title'] = 'My Contests';
+    $data['page_description'] = '';
+    $data['sidebar'] = '';
+    $data['assets'] = get_assets('freelance/employer-link');
+    $this->load->view('includes/main', $data);
+  }
+
 }

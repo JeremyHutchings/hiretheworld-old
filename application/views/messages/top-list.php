@@ -1,8 +1,8 @@
 <div class="mdd">
-  <a href="<?= HTW.'messages/' ?>" class="mdd-top"><?= $page_title ?></a>
+  <a href="<?= site_url('messages/') ?>" class="mdd-top"><?= $page_title ?></a>
 <? if (count($messages)==0): ?>
   <div class="mdd-message-body">
-    <a href="<?= HTW.'messages/' ?>">
+    <a href="<?= site_url('messages/') ?>">
       <div class="mdd-message-text">There are no new messages</div>
     </a>
   </div>

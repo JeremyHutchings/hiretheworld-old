@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the AJAX controller
  *
