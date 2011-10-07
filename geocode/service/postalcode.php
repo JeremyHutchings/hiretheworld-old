@@ -49,6 +49,12 @@
         header("HTTP/1.1 503 Service Unavailable");
         return false;
       }
+      elseif (($this->obj->response === 1) && $this->input->want('lat, lon'))
+      {
+        // also calculate the distance between the supplied lat/lon, and
+        // the returning lat/lon
+
+      }
 
       return true;
     } // function
