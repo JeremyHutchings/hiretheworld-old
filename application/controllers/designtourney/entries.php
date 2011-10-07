@@ -112,7 +112,7 @@ class Entries extends CI_Controller {
       else
       {
         $this->session->set_usermsg(9, 'Please complete registration before submiting an entry.');
-        redirect('home');
+        redirect('designtourney/projects/mine/provider');
       }
     }
     else
