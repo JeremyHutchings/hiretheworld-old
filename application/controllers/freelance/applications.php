@@ -468,7 +468,7 @@ class Applications extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'Sorry, you may not change your bid after a job offer has been made to you.');
       }
-      redirect('freelance/jobs/application/'.$this->application->job()->id);
+      redirect('freelance/applications/view/'.$this->application->job()->id);
     }
     else
     {
