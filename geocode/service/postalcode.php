@@ -78,6 +78,8 @@
         return false;
       }
 
+      $stmt->closeCursor();
+
       // main results
       $fields = array('latitude', 'longitude', 'city', 'state', 'country');
       foreach ($fields as $field)

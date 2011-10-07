@@ -29,7 +29,7 @@
     public function __construct()
     {
       $this->obj = new StdClass;
-      $this->obj->response = '0';
+      $this->obj->response = 0;
 
       $this->input = new InputLib;
 
