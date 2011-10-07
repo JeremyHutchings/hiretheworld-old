@@ -1091,7 +1091,13 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('portfolio', 'portfolio', true);
-      if( is_numeric($id) ) $this->portfolio->read($id);
+      $this->load->model('file');
+      if ( is_numeric($id) ) {
+        $this->portfolio->read($id);  
+      }
+      else {
+        $this->portfolio->file()->id = null;  
+      }  
       $data['portfolio'] = $this->portfolio;
 
       $this->load->model('category', 'category', true);

@@ -1314,7 +1314,6 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(4, $this->upload->display_errors('', ''));
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
     }
-
   }
 
   function wrapUp($id)
