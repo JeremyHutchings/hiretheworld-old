@@ -121,6 +121,7 @@ class Job extends BaseProject
   /** @var static array **/
   static $_LOG_TYPES = array(
     'expiry_date_changed' => 10,    //Type for when the expiry date has changed
+    'pending_expiry_message' => 11  //Type for when the expiry date message is needing to be sent out
     'pending_expiry_message' => 11,  //Type for when the expiry date message is needing to be sent out
     'job_has_expired' => 12         //Type for when job has expired
   );
@@ -527,6 +528,7 @@ class Job extends BaseProject
   
   /**
    * describes the job status in a short phrase
+   * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
    *
    * @param {bool} $format : status description format
    *      'full'  - status + time description
@@ -1364,6 +1366,11 @@ class Job extends BaseProject
   Public function startsImmediately()
   {
     return empty( $this->estimated_start_date ); 
+  }
+
+  public function has( $code )
+  {
+    return parent::has( $code, config_item('sites')->freelance ); 
   }
 
 
