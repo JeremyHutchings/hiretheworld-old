@@ -70,18 +70,19 @@
     } // function
 
     /**
-     * calculates the distance between two points on earth (great circle
-     * distance)
+     * calculates the distance between two points on a circle with a
+     * given $radius
      *
-     * Parameters are latitude and longitude in decimal degrees.
+     * Parameters are coordinates in decimal degrees (phi, lamda).
      *
+     * @param float
      * @param float
      * @param float
      * @param float
      * @param float
      * @return float
      */
-    public static function sphericalDistance($lat_A, $long_A, $lat_B, $long_B)
+    public static function sphericalDistance($lat_A, $long_A, $lat_B, $long_B, $radius = 1.0)
     {
       $phi_A = deg2rad($lat_A);
       $phi_B = deg2rad($lat_B);
@@ -90,8 +91,36 @@
 
       $del_rad = self::sphericalRads_haversine($phi_A, $lambda_A, $phi_B, $lambda_B);
 
-      // use rms earth radius for distance approximation
-      return $del_rad * self::$earth_radius_rms;
+      return $del_rad * $radius;
     } // function
+
+    /**
+     * calculates the distance between two points on earth (great circle
+     * distance)
+     *
+     * Parameters are latitude and longitude in decimal degrees.  Return
+     * -1 if parameters are invalid.
+     *
+     * @param float
+     * @param float
+     * @param float
+     * @param float
+     * @return float
+     */
+    public static function distanceBetween($lat_A, $long_A, $lat_B, $long_B)
+    {
+      $vars = explode(',', 'lat_A,long_A,lat_B,long_B');
+      foreach ($vars as $var)
+      {
+        if (!is_numeric(${$var}))
+        {
+          return -1;
+        }
+
+      }
+
+      // use rms earth radius for distance approximation
+      return self::sphericalDistance($lat_A, $long_A, $lat_B, $long_B, self::$earth_radius_rms);
+    }
 
   } // class

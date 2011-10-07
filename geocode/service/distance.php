@@ -42,7 +42,7 @@
       // pass coordinates straight through to MathLib; no errors
       // expected
       $this->obj->response = 1;
-      $this->obj->distance = MathLib::sphericalDistance($this->input->latA, $this->input->longA, $this->input->latB, $this->input->longB);
+      $this->obj->distance = MathLib::distanceBetween($this->input->latA, $this->input->longA, $this->input->latB, $this->input->longB);
 
       return true;
     } // function
