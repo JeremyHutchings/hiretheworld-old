@@ -2124,11 +2124,13 @@ class HTW_User extends BaseModel
     switch($section)
     {
     case 'registration':
+    var_dump($this->hasRole(2));
+        exit; 
       if( $this->isAdministrator() )
         return true;
-      elseif( $this->hasRole('client') )
+      elseif( $this->hasRole('Client') )
         return $this->confirmed and $this->hasCompleted('company');
-      elseif( $this->hasRole('provider') )
+      elseif( $this->hasRole('Provider') )
       {
         /*if( $this->isInterestedIn('freelance') )
           return $this->confirmed and $this->hasCompleted('contact') and $this->hasCompleted('interests');
