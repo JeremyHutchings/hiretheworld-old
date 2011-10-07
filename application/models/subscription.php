@@ -159,10 +159,8 @@ class Subscription extends BaseModel
    */
   public function shouldRun()
   {
-    
     $options = $this->getDeliveryOptions();
-    
-    
+
     if ($options & 1)
     {
       // immediate always runs
@@ -440,7 +438,6 @@ class Subscription extends BaseModel
 
     $list = array();
     $results = $ci->db->get($table)->result();
-
     foreach ($results as $result)
     {
       $obj->load($result);
@@ -477,7 +474,6 @@ class Subscription extends BaseModel
 
     $list = array();
     $subscriptions = self::getPendingSubscriptions($user_id, $object_type, $message_type);
-
     foreach ($subscriptions as $subscription)
     {
       $obj->load($subscription);

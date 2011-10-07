@@ -218,9 +218,9 @@ class Users extends CI_Controller {
       register_user_to_campaign( $this->user );
       
       //When the user is registered, add a subscription for "job will expire" emails
-      $this->load->model('subscription','subscription',true);
+      $this->load->model('subscription', 'subscription', true);
       $this->load->model_only('systemlog');
-      $this->load->model('job','job',true);
+      $this->load->model('job', 'job', true);
       $job_class = get_class($this->job);
       $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
       

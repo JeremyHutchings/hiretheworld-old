@@ -123,8 +123,6 @@ class Tasks extends CI_Controller {
       $this->job->load($job);
       $job_class = get_class($this->job);
 
-      var_dump($this->job);
-
       $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']);
       $expired_log = SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
 
@@ -160,25 +158,24 @@ class Tasks extends CI_Controller {
         // load each user individually
         $this->HTW_User->read($user_id);
 
-
         // emit email through expiry email view
         $data['subject'] = 'Some of your jobs are expiring soon!';
         $data['recipients'] = $this->HTW_User->email_address;
         $data['reply-to'] = 'evan@hiretheworld.com';
-        
+
         $data['pending'] = true;
-        
+
         $data['logEntries'] = $logEntries;
         $data['user'] = $this->HTW_User;
 
         sendMassEmail('emails/batch-expiry', $data);
         $number_of_users++;
       }
-      
-      
+
+
       //After talking to Evan it seems people won't need "has expired" emails, as "will expire" emails are sent immediately. If "will expire" emails stop
       //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this block of code may need to be uncommented
-      
+
       // $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 3, 3012); //This is the object_type and message_type for jobs expired subscriptions
 
       // if (count($logEntries))

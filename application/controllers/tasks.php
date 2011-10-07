@@ -72,7 +72,7 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-      
+
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
 
@@ -82,13 +82,11 @@ class Tasks extends CI_Controller {
     foreach ($user_ids as $user_id)
     {
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
-      
       if (count($logEntries))
       {
         // load each user individually
         $this->HTW_User->read($user_id);
 
-        
         // emit email through standard email view
         $data['subject'] = 'There are some jobs waiting for you!';
         $data['recipients'] = $this->HTW_User->email_address;
