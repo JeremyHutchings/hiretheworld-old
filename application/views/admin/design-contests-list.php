@@ -51,10 +51,18 @@
         <td><? if( $project->owner()->_html->last_active ) echo format($project->owner()->_html->last_active, 'm/d/y g:ia') ?></td>
         <td>
           <? if( $project->deleted ): ?>
-          <a href="<?= site_url('/designtourney/projects/adminRestore/'.$project->id) ?>" class="delete">[Restore]</a>
-          <? elseif( $project->status('Draft') ): ?>
-          <a href="<?= site_url('designtourney/projects/publish/'.$project->id.'/manual') ?>">[Start]</a><br/>
-          <a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" class="delete">[Delete]</a>
+          <a href="<?= site_url('/designtourney/projects/adminRestore/'.$project->id) ?>">[Restore]</a>
+          <? else: ?>
+            <? if( $project->status('Moderation')): ?>
+            <a href="<?= site_url('designtourney/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
+            <a href="<?= site_url('designtourney/projects/adminDeleteFraud/'.$project->id) ?>" class="delete">[Fraud]</a>
+            <? elseif( $project->status('Draft') ): ?>
+            <a href="<?= site_url('designtourney/projects/publish/'.$project->id.'/manual') ?>">[Start]</a><br/>
+            <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
+            <? else: ?>            
+            <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
+            <a href="<?= site_url('designtourney/projects/adminDeleteFraud/'.$project->id) ?>" class="delete">[Fraud]</a>
+            <? endif ?>
           <? endif ?>
          </td>
       </tr>

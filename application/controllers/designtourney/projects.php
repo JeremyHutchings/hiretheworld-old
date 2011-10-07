@@ -239,6 +239,11 @@ class Projects extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  /**
+   * Deletes a contest if it is a draft. Intended for normal user deletion of their own drafts
+   * 
+   * @params int
+   */
   function delete($id)
   {
     $this->project->read($id);
@@ -259,11 +264,111 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(4, 'Only the employer of this contest can delete this posting.');
 
     if( $this->auth_user->isAdministrator() )
-      redirect('admin/unpaidProjects');
+      redirect('admin/designContests');
     else
       redirect('my-contests');
   }
 
+  /**
+   * Deletes a contest. Intended for administrators
+   * 
+   * @param int
+   */
+  function adminApprove($id)
+  {
+    $this->project->read($id);
+
+    $this->checkType();
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->approve();
+      $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');     
+    }
+    else 
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+    redirect('admin/designContests'); 
+  }
+  
+  /**
+   * Deletes a contest. Intended for administrators
+   * 
+   * @param int
+   */
+  function adminDelete($id)
+  {
+    $this->project->read($id);
+
+    $this->checkType();
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->delete();
+      $this->session->set_usermsg(2, 'This contest brief has been successfully deleted.');     
+    }
+    else 
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+    redirect('admin/designContests'); 
+  }
+  
+  /**
+   * Deletes a contest and marks it as fraudulent. Intended for administrators
+   * 
+   * @param int
+   */
+  function adminDeleteFraud($id)
+  {
+    $this->project->read($id);
+
+    $this->checkType();
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->deleteFraud();
+      $this->session->set_usermsg(2, 'This contest brief has been successfully deleted and marked as fraudulent.');     
+    }
+    else 
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+    redirect('admin/designContests'); 
+  }
+  
+  /**
+   * Restores a deleted a contest. Intended for administrators
+   * 
+   * @param int
+   */
+  function adminRestore($id)
+  {
+    $this->project->read($id);
+    
+    $this->checkType();
+    
+    if($this->auth_user->isAdministrator())
+    {
+      if($this->project->isDeleted())
+      {
+        $this->project->restore();
+        $this->session->set_usermsg(2, 'This contest brief has been successfully restored.');     
+      }
+      else
+      {
+        $this->session->set_usermsg(9, "This contest brief hasn't been deleted.");   
+      }
+    }
+    else 
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+    redirect('admin/designContests');    
+  }
+  
   function update()
   {
     $this->project->read( $this->input->post('id') );

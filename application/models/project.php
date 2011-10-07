@@ -712,9 +712,19 @@ class Project extends BaseProject
       $this->db->update('dt_prizes', array('date'=>$date), array('project_id'=>$this->id));
     }
   }
-
+  
   /**
-   * Sets this contest as deleted
+   * Approves this contest, setting it to open.
+   */
+  public function approve()
+  {
+    $this->start_date = date("Y-m-d H:i:s");
+    $this->status = self::$_STATUS['Open'];
+    return $this->save();
+  }
+  
+  /**
+   * Sets this contest as deleted.
    */
   public function delete()
   {
@@ -722,6 +732,25 @@ class Project extends BaseProject
     return $this->save();
   }
 
+  /**
+   * Sets this contest as deleted and fraudulent.
+   */
+  public function deleteFraud()
+  {
+    $this->fraud = 1;
+    $this->delete();
+  }
+
+  /**
+   * Sets this contest as restored. Removes deletion and fraudulent contest flags.
+   */
+  public function restore()
+  {
+    $this->deleted = 0;
+    $this->fraud = 0;
+    return $this->save();
+  }
+  
   /**
    * Returns 'true' if the prize with prize rank $prize_rank for this project is confirmed.
    *
