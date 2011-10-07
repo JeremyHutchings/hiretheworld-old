@@ -107,7 +107,7 @@
      * @param float
      * @return float
      */
-    public static function distanceBetween($lat_A, $long_A, $lat_B, $long_B)
+    public static function earthDistanceBetween($lat_A, $long_A, $lat_B, $long_B)
     {
       $vars = explode(',', 'lat_A,long_A,lat_B,long_B');
       foreach ($vars as $var)
