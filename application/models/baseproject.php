@@ -534,22 +534,22 @@ abstract class BaseProject extends BaseModel
    *
    * @param string $code: feature code
    */
-  Public function has( $code )
+  Public function has( $code, $site )
   {
     $budgetType = $this->budgetType();
     $feature = $this->feature( $code );
-    $index = '_is_'.$this->id.'_'.$feature['id'];
+    $index = '_has_'.$this->id.'_'.$feature['id'];
 
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $this->exists() )
-        $this->_custom_vars[$index] = $this->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>config_item('sites')->freelance) )->get('projects_features')->num_rows() == 1;
+        $this->_custom_vars[$index] = $this->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>$site) )->get('projects_features')->num_rows() == 1;
       elseif( $budgetType and in_array($feature['id'], $budgetType['features']) )
-        $this->$index = $feature['default'];
+        $this->_custom_vars[$index] = $feature['default'];
       else
-        $this->$index = false;
+        $this->_custom_vars[$index] = false;
     }
-    return $this->$index; 
+    return $this->_custom_vars[$index]; 
   } 
 
   /**

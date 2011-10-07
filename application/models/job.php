@@ -1252,6 +1252,11 @@ class Job extends BaseProject
     return empty( $this->estimated_start_date ); 
   }
 
+  public function has( $code )
+  {
+    return parent::has( $code, config_item('sites')->freelance ); 
+  }
+
 
   public function validateChild()
   {

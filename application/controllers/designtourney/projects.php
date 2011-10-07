@@ -196,7 +196,7 @@ class Projects extends CI_Controller {
     }
 
     // create-brief page
-      elseif ( $this->input->post('step') == 2 )
+    elseif ( $this->input->post('step') == 2 )
     {
       $this->project->saveAnswers();
       $this->project->saveStyles( $this->input->post('style_id') );

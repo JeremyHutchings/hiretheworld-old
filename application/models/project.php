@@ -2534,6 +2534,11 @@ class Project extends BaseProject
     return $this->numberOfEntries();
   }
 
+  public function has( $code )
+  {
+    return parent::has( $code, config_item('sites')->designtourney ); 
+  }
+
   public function validateChild()
   {
     $valid = true;
