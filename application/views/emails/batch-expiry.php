@@ -15,7 +15,7 @@
 
     if(count($logEntries) > 1)
     {
-      buf .= ", ";
+      $buf .= ", ";
     }
   } // foreach ($logEntries)
 ?>
@@ -26,7 +26,7 @@
   <p>Hello <?= $user->user_name ?></p>
 <? endif ?>
 <p>
-  Thanks again for posting your job with us at HiretheWorld. I just wanted to remind you that our job postings expire after one month and that your job<? if(count($logEntries) > 1): ?>s<? endif ?> titled <?= $buf ?> <? if($pending): ?>is set to expire in the next few days<? else ?>has recently expired<? endif ?>. If you'd like to keep this job active, or if there's anything else I can help you with, please feel free to contact me.
+  Thanks again for posting your job with us at HiretheWorld. I just wanted to remind you that our job postings expire after one month and that your job<? if($plural): ?>s<? endif ?> titled <?= $buf ?> <? if($pending): ?>is set to expire in the next few days<? else ?>has recently expired<? endif ?>. If you'd like to keep this job active, or if there's anything else I can help you with, please feel free to contact me.
 
   Thanks very much,
 

@@ -413,12 +413,6 @@ class Jobs extends CI_Controller {
               $this->session->set_usermsg(2, 'Congratulations, your job has now been posted!');
           }
           
-          $this->load->model('subscription','subscription',true);
-          $this->load->model_only('systemlog');
-          $job_class = get_class($this->job);
-          $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']), $this->job->id);
-          $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']), $this->job->id);
-          
           redirect();
         }
         else
