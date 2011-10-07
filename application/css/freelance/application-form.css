@@ -1,20 +1,5 @@
-/*----------------------------------------
- *
- * Freelance Job Application
- *
- ----------------------------------------*/
 .grey-background {
   background-color: #E6E6E6;
-}
-
-.application-form {  
-  border: 1px solid #CECECE;
-  height: 100%;
-}
-
-.candidate {  
-  border: 1px solid #CECECE;
-  height: 100%;
 }
 
 .left-col
@@ -28,15 +13,11 @@
   overflow-x: hidden;
 }
 
-.application-form .left-col {
-  height: 578px;
-}
-
-.application-form .right-col
-{
+.interview{
   vertical-align: top;
-  padding-top: 10px;
-  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 10px;
 }
 
 .header {
@@ -58,13 +39,42 @@ textarea {
   padding: 0;
 }
 
+.owner {
+  color: #01DF74;
+  font-size: 13px;
+  font-weight: bold;
+}
 
-.application-form .interview{
-  height: 373px;
+.respondent {
+  color: #F781F3;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.message-box.short{
+  padding: 15px 10px;
+  height: 105px;
+}
+
+/*----------------------------------------
+ *
+ * Freelance Job Application
+ *
+ ----------------------------------------*/
+.application-form {  
+  border: 1px solid #CECECE;
+  height: 100%;
+}
+
+.application-form .left-col {
+  height: 578px;
+}
+
+.application-form .right-col
+{
   vertical-align: top;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 0 10px;
+  padding-top: 10px;
+  height: 100%;
 }
 
 .application-form .interview.tall {
@@ -92,18 +102,58 @@ textarea {
   float: right;
 }
 
-.application-form .owner {
-  color: #01DF74;
-  font-size: 13px;
-  font-weight: bold;
-}
 
-.application-form .respondent {
-  color: #F781F3;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.application-form #application-page {
+#application-page {
   overflow: hidden;
 }
+
+.application-form .interview{
+  height: 373px;
+}
+ /*----------------------------------------
+ *
+ * Employer's Candidate
+ *
+ ----------------------------------------*/
+
+
+
+
+.candidate {  
+  border: 1px solid #CECECE;
+  height: 100%;
+}
+
+
+.candidate .interview {
+  height: 205px;
+}
+
+.candidate .left-col {
+  height: 320px;
+}
+
+.candidate .action-tab {
+  min-width: 0px;
+  width: 90px;
+  margin-left: 10px;
+}
+
+.candidate #candidate-header {
+  height: 80px;
+  padding: 10px 0;
+  vertical-align: middle;
+}
+
+.candidate #title-container {
+  padding-top: 10px;
+}
+
+.candidate #decline-link {
+  font-size: 14px;
+  text-decoration: none;
+}
+
+
+
+

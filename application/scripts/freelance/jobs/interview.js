@@ -92,7 +92,7 @@ $(function()
   var currentHeight = $('div#application-page').height();
   if( $('div#application-page').height() > allowedHeight ) 
   {
-    $('div#application-page').height(allowedHeight);
+    $this.('div#application-page').height(allowedHeight);
     $('a#read-more').show();
   }
 

@@ -34,15 +34,10 @@
     </div>
 
     <div class = "right-col span-12 last">
-      <? if( count($comments) == 0 ): ?>
-        <div class="span-12 prepend-small2">
-        <b>If the Employer decides to initiate contact, their message will show here.</b>
-        </div>
-      <? endif ?>
       
       <?
         $message = $application->allowMessage($this->auth_user);
-        $bidChange = true or $application->allowBidChange();
+        $bidChange = $application->allowBidChange();
         $interview_height = '';
         $message_box = '';
         if (!($message or $bidChange))
