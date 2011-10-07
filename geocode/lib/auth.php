@@ -6,6 +6,11 @@
 
   class AuthLib
   {
+    // Demo hmac string that will always authenticate.  If we don't want
+    // demo to always authenticate, set it to an invalid string (e.g.
+    // the empty string).
+    protected static $demo_hmac = 'demo';
+
     /**
      * See authencation description in index.php header comment
      *
@@ -32,10 +37,12 @@
         $http_query = $query_matches[1];
         $query_hmac = hash_hmac($auth_algol, $http_query, $auth_secret);
 
-// everything authenticates for now...
-return;
-
-        if ($http_hmac != $query_hmac)
+        // allow 'demo' to authenticate
+        if ($http_hmac == self::$demo_hmac)
+        {
+          return;
+        }
+        elseif ($http_hmac != $query_hmac)
         {
           echo "auth failed";
           header("HTTP/1.1 403 Forbidden");
