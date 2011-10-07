@@ -63,7 +63,7 @@ return;
     {
       try
       {
-        $dbh = new PDO("mysql:host={$creds['hostname']};dbname={$creds['database']}", $creds['username'], $creds['password'], array(PDO::ATTR_PERSISTENT => true));
+        $dbh = new PDO("mysql:host={$creds['hostname']};dbname={$creds['database']};charset=UTF-8", $creds['username'], $creds['password'], array(PDO::ATTR_PERSISTENT => true));
       }
       catch (PDOException $e)
       {
