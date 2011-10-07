@@ -320,23 +320,23 @@ class Projects extends CI_Controller {
    * 
    * @param int
    */
-  function adminDeleteFraud($id)
-  {
-    $this->project->read($id);
+  // function adminDeleteFraud($id)
+  // {
+    // $this->project->read($id);
 
-    $this->checkType();
-    if ($this->auth_user->isAdministrator())
-    {
-      $this->project->deleteFraud();
-      $this->session->set_usermsg(2, 'This contest brief has been successfully deleted and marked as fraudulent.');     
-    }
-    else 
-    {
-      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
-      redirect('users/login');
-    }
-    redirect('admin/designContests'); 
-  }
+    // $this->checkType();
+    // if ($this->auth_user->isAdministrator())
+    // {
+      // $this->project->delete();
+      // $this->session->set_usermsg(2, 'This contest brief has been successfully deleted and marked as fraudulent.');     
+    // }
+    // else 
+    // {
+      // $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      // redirect('users/login');
+    // }
+    // redirect('admin/designContests'); 
+  // }
   
   /**
    * Restores a deleted a contest. Intended for administrators

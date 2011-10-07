@@ -53,16 +53,12 @@
           <? if( $project->deleted ): ?>
           <a href="<?= site_url('/designtourney/projects/adminRestore/'.$project->id) ?>">[Restore]</a>
           <? else: ?>
-            <? if( $project->status('Moderation')): ?>
-            <a href="<?= site_url('designtourney/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
-            <a href="<?= site_url('designtourney/projects/adminDeleteFraud/'.$project->id) ?>" class="delete">[Fraud]</a>
-            <? elseif( $project->status('Draft') ): ?>
+            <? if( $project->status('Draft') ): ?>
             <a href="<?= site_url('designtourney/projects/publish/'.$project->id.'/manual') ?>">[Start]</a><br/>
-            <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
-            <? else: ?>            
-            <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
-            <a href="<?= site_url('designtourney/projects/adminDeleteFraud/'.$project->id) ?>" class="delete">[Fraud]</a>
+            <? elseif ($project->status('Moderation')): ?>
+            <a href="<?= site_url('designtourney/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
             <? endif ?>
+            <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
           <? endif ?>
          </td>
       </tr>

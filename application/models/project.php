@@ -733,15 +733,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Sets this contest as deleted and fraudulent.
-   */
-  public function deleteFraud()
-  {
-    $this->fraud = 1;
-    $this->delete();
-  }
-
-  /**
    * Sets this contest as restored. Removes deletion and fraudulent contest flags.
    */
   public function restore()
