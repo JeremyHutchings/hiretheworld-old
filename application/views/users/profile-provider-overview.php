@@ -58,7 +58,7 @@
   <? endif ?>
   
   <? // Invitation Display ?>  
-  <? if ($this->auth_user->numberOfJobs('active', true) > 0  and $user->id != $this->auth_user->id): ?>
+  <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0  and $user->id != $this->auth_user->id): ?>
     <?
       // manually create the dropdown list here because we want to exclude users who have withdrawn
       $filteredJobs = array();
@@ -244,7 +244,7 @@
       <div class="span-4 last">Total Earned</div>
       <div class="span-3 last">&nbsp;<?= money($user->totalEarned()) ?></div>    
       <div class="span-4 last">Hours Paid</div>
-      <div class="span-3 last">&nbsp;<?= format_number($fr_user->hours(),2) ?></div>    
+      <div class="span-3 last">&nbsp;<?= 0 ?></div>    
     </div>
   </div>
 </div>

@@ -78,6 +78,6 @@
 </div>
 <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
 <div class="span-23 align-right prepend-top append-bottom last">
-  <a href="<?= HTW.'designtourney/entries/add/'.$project->id ?>" class="action">Submit Entry</a>
+  <a href="<?= HTW.'designtourney/entries/add/'.$project->id ?>" class="action">Submit an Entry</a>
 </div>
 <? endif ?>

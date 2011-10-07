@@ -1673,10 +1673,13 @@ class Project extends BaseProject
     $index = '_winning_files_'.$prize_rank.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('files.*, dt_entries.designer_id')->from(array('files', 'dt_projects_winners', 'dt_entries'))->where('`files`.`source_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id.' AND `files`.`deleted` =0')->get()->result();
-      $this->_custom_vars[$index] = true;
+      $ci = & get_instance();
+      $pw = $ci->load->model_temp('projectwinner');
+      $pw->read( array('project_id'=>$this->id, 'prize_rank'=>1) );
+      $file = $ci->load->model_temp('file');
+      $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('dcwu')->id, 'deleted'=>0) );
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   /**

@@ -2,22 +2,22 @@
 <? if( $this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
 <div class="span-24 listFilter prepend-top append-bottom" name="applicants">
   <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/active') . '#applicants' ?>" <?= ($filter == 'active')? 'class="current"' : '' ?>>
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates/active') . '#applicants' ?>" <?= ($filter == 'active')? 'class="current"' : '' ?>>
       Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
   <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/invited') . '#applicants' ?>" <?= ($filter == 'invited')? 'class="current"' : '' ?>>
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates/invited') . '#applicants' ?>" <?= ($filter == 'invited')? 'class="current"' : '' ?>>
       Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
   <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/hired') . '#applicants' ?>" <?= ($filter == 'hired')? 'class="current"' : '' ?>>
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates/hired') . '#applicants' ?>" <?= ($filter == 'hired')? 'class="current"' : '' ?>>
       Hired<? $cnt = $job->numberOfCandidates('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
   </div>
   <div class="span-4">
-    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
+    <a href="<?= site_url('freelance/jobs/view/'.$job->id.'/candidates/archive') . '#applicants' ?>" <?= ($filter == 'archive')? 'class="current"' : '' ?>>
       Archive
       <? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
     </a>
