@@ -54,7 +54,7 @@ class Jobs extends CI_Controller {
     $this->mine('active');
   }
 
-  public function view($id, $filter = 'description', $tab = null)
+  public function view($id)
   {
     $this->job->read($id);
 
@@ -73,72 +73,70 @@ class Jobs extends CI_Controller {
         $this->create(null); 
         return; 
       }
-
-      if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
-      {
-        $data['candidates'] = $this->job->candidates($tab);
-        $data['page'] = $filter;
-        $data['tab'] = $tab;
-      }
-      elseif( $this->auth_user->hasApplied($this->job) ){
-      }
-      $data['page'] = $filter;
-      $this->load->model('comment', 'comment', true);
-      $this->load->model('assignment', 'assignment', true);
+      
       $this->load->model('file');
-      $application = $this->job->candidate( $this->auth_user->id );
-      $data['fileObj'] = $this->file;
+      $this->load->model('comment', 'comment', true);
       $data['job'] = $this->job;
-      $data['application'] = $application;
-      var_dump( $application);
-      exit;
-      $data['comments'] = $this->comment->application( $application );
-      $data['commentObject'] = $this->comment;
-      $data['assignment'] = $this->assignment;
-      $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $application->_html->inviteMsg();
+      $data['fileObj'] = $this->file;
+
       $data['assets'] = get_assets('freelance/jobs/view');
-      $data['content_file'] = 'jobs/'.$filter;
       $data['view'] = 'jobs/view';
+      $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
     }
-    elseif ($this->auth_user->loggedIn())
+    else
     {
       $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this job posting.');
       redirect();
     }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in first.');
-      redirect('users/login');
-    }
   }
 
-  public function application($id)
+  public function candidates($id, $tab = 'active')
   {
     $this->job->read($id);
-    $this->load->model('assignment', 'assignment', true);
-    $this->load->model('comment', 'comment', true);
-    $this->load->model('file');
-    $application = $this->job->candidate( $this->auth_user->id );
-    $data['application'] = $application;
-    
-    $data['comments'] = $this->comment->application( $application );
-    $data['commentObject'] = $this->comment;
-    $data['page'] = 'application';
-    $data['assignment'] = $this->assignment;
-    $data['job'] = $this->job;
-    $data['view'] = 'jobs/view';
-    $data['content_file'] = 'applications/view';
-    $data['assets'] = get_assets('freelance/jobs/view');
-    $data['page_description'] = '';
-    $data['page_title'] = $this->job->title;
-    $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-    $this->load->view('includes/main', $data);
 
+    if( $this->job->deleted and !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      redirect();
+    }
+    elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
+    {
+      // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
+      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
+      { 
+        $this->view($id);
+        return;
+      }
+      
+      $this->load->model('file');
+      $this->load->model('comment', 'comment', true);
+      $this->load->model('candidate', 'application', true);
+      $data['job'] = $this->job;
+      $data['fileObj'] = $this->file;
+      $data['commentObject'] = $this->comment;
+      $data['application'] = $this->application;
+
+      $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
+      $data['candidates'] = $this->job->candidates($tab);
+      
+      // View fileneme, assets and titles
+      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['view'] = 'jobs/candidates';
+      $data['page'] = $tab;
+      $data['page_title'] = $this->job->title;
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before reposting it.');
+      $this->view($id);
+    }
   }
 
   /**

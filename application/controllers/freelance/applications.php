@@ -52,39 +52,35 @@ class Applications extends CI_Controller {
     $this->mine('open');
   }
 
-  public function view($object_id, $provider_id = null)
+  public function view($job_id)
   {
-    if( is_null($provider_id) ) $this->application->read($object_id);
-    else $this->application->read( array('provider_id' => $provider_id, 'job_id' => $object_id) );
-    
-    $job = $this->application->job();
-    if( $this->auth_user->id == $this->application->provider_id )
+    $this->job->read($job_id);
+    $this->application = $this->job->candidate($this->auth_user);
+    if( $this->application->exists() )
     {
-      redirect('freelance/jobs/view/'.$job->id); 
-    }
-    elseif( $this->auth_user->owns($job) )
-    {
-      $this->load->model('dt_user', 'dt_user', true);
+      $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
-      $this->dt_user->read($provider_id);
+      $this->load->model('file');
+      
+      $data['job'] = $this->job;
       $data['application'] = $this->application;
-      $data['candidate'] = $this->application->provider();
-      $data['dt_user'] = $this->dt_user;
-      $data['job'] = $job;
-      $data['comments'] = $this->comment->application( $this->application );
       $data['commentObject'] = $this->comment;
+      $data['assignment'] = $this->assignment;
+    
+      $data['comments'] = $this->comment->application( $this->application );
+      $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
 
+      $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'applications/view';
-      $data['page'] = 'candidate';
-      $data['page_title'] = $job->title.' &raquo Candidates';
+      $data['page'] = 'application';
+      $data['page_title'] = $this->job->title.' &raquo Application';
       $data['page_description'] = '';
-      $data['assets'] = get_assets('freelance/applications/view');
 
       $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before viewing the contractor\'s application.');
+      $this->session->set_usermsg(9, 'Please log in as contractor to view your job application.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
