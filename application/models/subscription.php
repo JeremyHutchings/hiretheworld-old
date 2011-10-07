@@ -101,22 +101,33 @@ class Subscription extends BaseModel
 
     // start off by assuming the user doesn't want any notifications
     $preference = 0;
-
-    // If user wants email notification for new jobs and contests
-    if($user->prefers(37))
+    switch($this->message_type)
     {
-      // get the preferred notification days for new projects for
-      // this specific user
-      $preferred_days = $user->preferredNotificationDays(37);
+      //If this subscription is for pending job expiry (3011) or that a job has expired (3012) make sure the message is sent
+      case 3011:
+      case 3012:
+        //Set the preference to immediate (1). If this message type ever becomes a user option then this block of code will need to be augmented with preferred days for expiry notifications
+        $preference = 1; 
+        break;
+      
+      //If this subscription is for new jobs and contests 
+      case 50004:
+        // If user wants email notification for new jobs and contests
+        if($user->prefers(37))
+        {
+          // get the preferred notification days for new projects for
+          // this specific user
+          $preferred_days = $user->preferredNotificationDays(37);
 
-      // preference will be the sum of 2^x
-      // where x is the day the user wants notifications
-      // plus 2. (2^3 is the start which means user wants a
-      // notification on monday).
-      foreach ($preferred_days as $day)
-        $preference += pow(2, $day + 2);
+          // preference will be the sum of 2^x
+          // where x is the day the user wants notifications
+          // plus 2. (2^3 is the start which means user wants a
+          // notification on monday).
+          foreach ($preferred_days as $day)
+            $preference += pow(2, $day + 2);
+        }
     }
-    return $preference; // testing for immediate delivery
+    return $preference;
   }
 
   /**
@@ -201,7 +212,7 @@ class Subscription extends BaseModel
     {
       return true;
     }
-
+    
     // don't need to run right now
     return false;
   }
@@ -384,9 +395,11 @@ class Subscription extends BaseModel
    * return a list of subscription records (ids) to run
    *
    * @param int
+   * @param mixed int|array
+   * @param mixed int|array
    * @return array
    */
-  public static function getPendingSubscriptions($user_id = null)
+  public static function getPendingSubscriptions($user_id = null, $object_type = null, $message_type = null)
   {
     // TODO: we should write sql to only pull in subscriptions that
     // haven't been run yet, but for now, we'll run through every
@@ -399,6 +412,28 @@ class Subscription extends BaseModel
     if (!empty($user_id))
     {
       $ci->db->where('user_id', $user_id);
+    }
+    if (!empty($object_type))
+    {
+      if(is_array($object_type))
+      {
+        $ci->db->where_in('object_type', $object_type);
+      }
+      else 
+      {
+        $ci->db->where('object_type', $object_type);        
+      }
+    }
+    if (!empty($message_type))
+    {
+      if(is_array($message_type))
+      {
+        $ci->db->where_in('message_type', $message_type);
+      }
+      else 
+      {
+        $ci->db->where('message_type', $message_type);        
+      }
     }
 
     $list = array();
@@ -429,14 +464,16 @@ class Subscription extends BaseModel
    * being passed into a view.  The result array has duplicates removed.
    *
    * @param int
+   * @param mixed int|array
+   * @param mixed int|array
    * @return object (array 'identities', object 'data')
    */
-  public static function runPendingSubscriptions($user_id = null, $options = null)
+  public static function runPendingSubscriptions($user_id = null, $object_type = null, $message_type = null, $options = null)
   {
     $obj = new self();
 
     $list = array();
-    $subscriptions = self::getPendingSubscriptions($user_id);
+    $subscriptions = self::getPendingSubscriptions($user_id, $object_type, $message_type);
     foreach ($subscriptions as $subscription)
     {
       $obj->load($subscription);
