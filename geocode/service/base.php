@@ -6,10 +6,10 @@
    *
    * Services should hold return data in $this->obj.  Required member
    * variables of $this->obj are:
-   * - status: value of 0 is failure
+   * - response: value of 0 is failure
    *
    * Recommended fields:
-   * - reason: if status == 0
+   * - reason: if response == 0
    */
 
   abstract class BaseService
@@ -29,7 +29,7 @@
     public function __construct()
     {
       $this->obj = new StdClass;
-      $this->obj->status = '0';
+      $this->obj->response = '0';
 
       $this->input = new InputLib;
 

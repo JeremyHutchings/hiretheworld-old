@@ -26,7 +26,6 @@
       }
 
       // service function
-      $status = false;
       $this->input->cc = strtolower($this->input->cc);
       switch ($this->input->cc)
       {
@@ -40,7 +39,7 @@
           $this->obj->reason = 'not supported';
       }
 
-      if ($this->obj->status === 0)
+      if ($this->obj->response === 0)
       {
         echo "db error";
         header("HTTP/1.1 503 Service Unavailable");
@@ -75,7 +74,7 @@
       if ($row === false)
       {
         $this->obj->reason = "not found";
-        $this->obj->status = -1;
+        $this->obj->response = -1;
         return false;
       }
 
@@ -90,7 +89,7 @@
       }
 
       // success
-      $this->obj->status = 1;
+      $this->obj->response = 1;
 
       return true;
     } // function
