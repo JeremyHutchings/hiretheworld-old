@@ -1157,7 +1157,7 @@ class Job extends BaseProject
     {
       // Visibility returns false on private jobs, but we only have to
       // consider private jobs if the job is otherwise visible.
-      return( !$this->private and $this->status != self::$_STATUS['canceled'] ) ? 1 : 0;
+      return( !$this->private and $this->status != self::$_STATUS['canceled'] and $this->accept_applications == 1) ? 1 : 0;
     }
 
     return 0;
