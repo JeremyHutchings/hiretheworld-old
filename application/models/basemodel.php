@@ -194,7 +194,7 @@ class BaseModel extends CI_Model
    */
   protected function prepareFilters( $conditions )
   {
-    if ( !isset($conditions) or !is_array($conditions) ) 
+    if ( !isset($conditions) or !is_array($conditions) )
       return array( 'filter' => array(), 'key' => '' );
 
     $key = '';
@@ -657,7 +657,7 @@ class BaseModel extends CI_Model
    * @param string
    * @param bool
    * @param bool
-   * @return bool - result of SystemLog::log
+   * @return mixed - result of SystemLog::log
    */
   public function logMessage($type, $text = null, $textOnly = false, $customType = false)
   {
@@ -686,6 +686,52 @@ class BaseModel extends CI_Model
     $CI->load->model_only('SystemLog');
 
     return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $textOnly, $customType);
+  }
+
+  /**
+   * set successor for a custom message type to the activity log
+   *
+   * This is the same as setSuccessor except that it calls
+   * SystemLog::getMessageOffset on $type.
+   *
+   * See documentation for function setSuccessor
+   */
+  public function logSetClassSuccessor($successor, $type, $exclude = false)
+  {
+    return $this->logSetSuccessor($successor, $type, $exclude, true);
+  }
+
+  /**
+   * set successor
+   *
+   * $successor should be a valid system log id (this is currently not
+   * enforced).
+   *
+   * $type and $customType are the same as in logMessageEx
+   *
+   * @param int
+   * @param int
+   * @param bool
+   * @param bool
+   * @return mixed - result of SystemLog::setSuccessor
+   */
+  public function logSetSuccessor($successor, $type, $exclude = false, $customType = false)
+  {
+    // don't log empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $objClass = get_class($this);
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return SystemLog::setSuccessor($successor, $objClass, $this->{$this->_pk}, $type, $exclude, $customType);
   }
 
   /**

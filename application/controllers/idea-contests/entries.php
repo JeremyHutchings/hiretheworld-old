@@ -21,7 +21,7 @@ class Entries extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if ( $this->auth_user->hasCompleted('registration') )
+      if ( ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
       {
         $this->load->model('project', 'project', true);
         $this->project->read( $project_id );
