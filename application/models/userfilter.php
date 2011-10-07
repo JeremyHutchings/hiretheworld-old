@@ -197,7 +197,7 @@ class UserFilter extends BaseModel
             return true;
           }
 
-        };
+        }; 
         break;
         case 'c' :
         {
@@ -215,7 +215,7 @@ class UserFilter extends BaseModel
 
           }
 
-        };
+        }; 
         break;
         case 'F' :
         {
@@ -228,7 +228,7 @@ class UserFilter extends BaseModel
             return true;
           }
 
-        };
+        }; 
         break;
         case 'f' :
         {
@@ -246,7 +246,7 @@ class UserFilter extends BaseModel
 
           }
 
-        };
+        }; 
         break;
       }
 
@@ -302,7 +302,7 @@ class UserFilter extends BaseModel
 
         $type = Category::$_TYPES['dt_project'];
         $this->subcategory_list_contest = json_encode(array($type => $type));
-      };
+      }; 
       break;
       case "IDEA" :
       {
@@ -311,7 +311,7 @@ class UserFilter extends BaseModel
 
         $type = Category::$_TYPES['idea_contest'];
         $this->subcategory_list_contest = json_encode(array($type => $type));
-      };
+      }; 
       break;
       case "VIDEO" :
       {
@@ -320,7 +320,7 @@ class UserFilter extends BaseModel
 
         $type = Category::$_TYPES['video_contest'];
         $this->subcategory_list_contest = json_encode(array($type => $type));
-      };
+      }; 
       break;
       case "CONTESTS" :
       {
@@ -329,7 +329,7 @@ class UserFilter extends BaseModel
 
         $type = 0;
         $this->subcategory_list_contest = json_encode(array($type => $type));
-      };
+      }; 
       break;
       case "FREELANCE" :
       {
@@ -338,14 +338,14 @@ class UserFilter extends BaseModel
 
         $type = 0;
         $this->subcategory_list_freelance = json_encode(array($type => $type));
-      };
+      }; 
       break;
       case "OPEN" :
       case "CLOSE" :
       {
         $this->name = $name;
         $this->global_status_mask = self::getStatusGroup($name);
-      };
+      }; 
       break;
       default :
       {
@@ -1136,7 +1136,7 @@ class UserFilter extends BaseModel
 
         }
 
-      };
+      }; 
       break;
       case $sites->viral_contests :
       {
@@ -1149,7 +1149,7 @@ class UserFilter extends BaseModel
           'text' => 'Video Contests',
           'auto' => 'Video-Contests~(VIDEO)'
         );
-      };
+      }; 
       break;
       case $sites->freelance :
       {
@@ -1179,7 +1179,7 @@ class UserFilter extends BaseModel
 
         }
 
-      };
+      }; 
       break;
     }
 
@@ -1275,9 +1275,9 @@ class UserFilter extends BaseModel
       // remapping
       switch ($lc_order)
       {
-        case 'time' :
-          $lc_order = 'tsdiff';
-          $direction = !$direction;
+        case 'time' : 
+          $lc_order = 'tsdiff'; 
+          $direction = !$direction; 
           break;
       }
 
@@ -1452,8 +1452,7 @@ class UserFilter extends BaseModel
    * see superclass documentation
    *
    * Read filter with id $objectKey and apply it to all log entries with
-   * $messageType and modified date >= $lastProcessed (and successor is
-   * not null).
+   * $messageType and modified date >= $lastProcessed.
    */
   public function logMessageList($messageType, $lastProcessed = null)
   {
@@ -1477,7 +1476,6 @@ class UserFilter extends BaseModel
       $ci->db->where('modified >=', $lastProcessed);
     }
 
-    $ci->db->where('successor', null);
     return $ci->db->get()->result();
   }
 

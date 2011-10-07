@@ -89,8 +89,12 @@ class Scripts extends CI_Controller {
     $subscribed_users_query_result = $this->db->select('user_id')->from('subscriptions')->where('message_type', 3011)->get()->result();
     $subscribed_users = extract_subelements_from_array($subscribed_users_query_result, 'user_id');
     $users = $this->db->select('id')->from('users')->where_not_in('id', $subscribed_users)->get()->result();
+    
     foreach ($users as $user)
     {
+      if ($user->id % 400 == 0){
+        set_time_limit( 60 );
+      }
       echo $user->id."<br /><br />";
       $this->subscription->add($user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
     }
