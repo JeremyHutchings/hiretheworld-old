@@ -263,24 +263,21 @@ class Projects extends CI_Controller {
     else
       $this->session->set_usermsg(4, 'Only the employer of this contest can delete this posting.');
 
-    if( $this->auth_user->isAdministrator() )
-      redirect('admin/designContests');
-    else
-      redirect('my-contests');
+    redirect('my-contests');
   }
 
   /**
-   * Deletes a contest. Intended for administrators
+   * Approves a contest in moderation. Intended for administrators
    * 
    * @param int
    */
   function adminApprove($id)
   {
-    $this->project->read($id);
-
-    $this->checkType();
     if ($this->auth_user->isAdministrator())
     {
+      $this->project->read($id);
+
+      $this->checkType();
       $this->project->approve();
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');     
     }
@@ -299,11 +296,11 @@ class Projects extends CI_Controller {
    */
   function adminDelete($id)
   {
-    $this->project->read($id);
-
-    $this->checkType();
     if ($this->auth_user->isAdministrator())
     {
+      $this->project->read($id);
+
+      $this->checkType();
       $this->project->delete();
       $this->session->set_usermsg(2, 'This contest brief has been successfully deleted.');     
     }
@@ -316,41 +313,17 @@ class Projects extends CI_Controller {
   }
   
   /**
-   * Deletes a contest and marks it as fraudulent. Intended for administrators
-   * 
-   * @param int
-   */
-  // function adminDeleteFraud($id)
-  // {
-    // $this->project->read($id);
-
-    // $this->checkType();
-    // if ($this->auth_user->isAdministrator())
-    // {
-      // $this->project->delete();
-      // $this->session->set_usermsg(2, 'This contest brief has been successfully deleted and marked as fraudulent.');     
-    // }
-    // else 
-    // {
-      // $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
-      // redirect('users/login');
-    // }
-    // redirect('admin/designContests'); 
-  // }
-  
-  /**
    * Restores a deleted a contest. Intended for administrators
    * 
    * @param int
    */
   function adminRestore($id)
-  {
-    $this->project->read($id);
-    
-    $this->checkType();
-    
+  {    
     if($this->auth_user->isAdministrator())
     {
+      $this->project->read($id);
+
+      $this->checkType();
       if($this->project->isDeleted())
       {
         $this->project->restore();

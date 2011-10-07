@@ -738,7 +738,6 @@ class Project extends BaseProject
   public function restore()
   {
     $this->deleted = 0;
-    $this->fraud = 0;
     return $this->save();
   }
   
