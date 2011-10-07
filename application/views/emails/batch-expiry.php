@@ -13,7 +13,8 @@
     
     $buf .= "\"<a href=\"".site_url( 'freelance/jobs/view'.$proj->id)."\">".$proj->title."</a>\"";
 
-    if(count($logEntries) > 1)
+    $plural = count($logEntries) > 1;
+    if($plural)
     {
       $buf .= ", ";
     }
@@ -26,8 +27,20 @@
   <p>Hello <?= $user->user_name ?></p>
 <? endif ?>
 <p>
-  Thanks again for posting your job with us at HiretheWorld. I just wanted to remind you that our job postings expire after one month and that your job<? if($plural): ?>s<? endif ?> titled <?= $buf ?> <? if($pending): ?>is set to expire in the next few days<? else ?>has recently expired<? endif ?>. If you'd like to keep this job active, or if there's anything else I can help you with, please feel free to contact me.
-
+  Thanks again for posting your job<? if($plural): ?>s<? endif ?> with us at HiretheWorld. I just wanted to remind you that our job postings expire after one month and that your job<? if($plural): ?>s<? endif ?> titled <?= $buf ?> <? if($pending): ?><? if($plural): ?>are<? else: ?>is<? endif ?> set to expire in the next few days<? else: ?><? if($plural): ?>have<? else: ?>has<? endif ?> recently expired<? endif ?>. If you'd like to keep <? if($plural): ?>these jobs<? else: ?>this job<? endif ?> active, or if there's anything else I can help you with, please feel free to contact me.
+</p>
+<p>
   Thanks very much,
-
+</p>
+<p>
+  Evan Duxbury, Marketing & Community Engagement Officer<br />
+  HiretheWorld.com | Phone 888.771.9675
+</p>
+<p>
+  Friend Us: Facebook.com/Hiretheworld<br />
+  Follow Us: twitter.com/hiretheworld<br />
+  Read our Small Business <a href="http://hiretheworld.com/blog/">Blog</a>
+</p>
+<p>
+<a href="https://www.hiretheworld.com/how-it-works/">Design Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/idea/">Idea Contest</a> |  <a href="https://www.hiretheworld.com/how-it-works/freelance/">Hire a Designer</a>  |  <a href="http://hiretheworld.com/blog/">Blog</a>
 </p>

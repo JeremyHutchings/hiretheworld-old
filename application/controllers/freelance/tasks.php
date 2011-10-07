@@ -170,7 +170,8 @@ class Tasks extends CI_Controller {
         $data['logEntries'] = $logEntries;
         $data['user'] = $this->HTW_User;
 
-        sendMassEmail('emails/batch-expiry', $data);
+        $this->load->view('emails/batch-expiry', $data);
+        //sendMassEmail('emails/batch-expiry', $data);
         $number_of_users++;
       }
       
@@ -191,7 +192,8 @@ class Tasks extends CI_Controller {
         $data['logEntries'] = $logEntries;
         $data['user'] = $this->HTW_User;
 
-        sendMassEmail('emails/batch-expiry', $data);
+        $this->load->view('emails/batch-expiry', $data);
+        // sendMassEmail('emails/batch-expiry', $data);
         $number_of_users++;
       }
     }
