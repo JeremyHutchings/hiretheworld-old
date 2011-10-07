@@ -73,19 +73,19 @@
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>
     </li>
     <? if ($this->auth_user->hasApplied($job)): ?>
-    <li class="last <?= ($page == 'application')? 'current' :'' ?>">
-      <a href = "<?= site_url('freelance/jobs/application/'.$job->id) ?>">Your Application</a>
-    </li>
+      <li class="last <?= ($page == 'application')? 'current' :'' ?>">
+        <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">Your Application</a>
+      </li>
     <? else:?>
-    <li class="<?= ($tab == 'active')? 'current' :'' ?>">
-      <a href = "<?= site_url('freelance/jobs/view/'.$job->id).'/candidates/active' ?>">Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
-    </li>
-    <li class="<?= ($tab == 'invited')? 'current' :'' ?>">
-      <a href = "<?= site_url('freelance/jobs/view/'.$job->id).'/candidates/invited' ?>">Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
-    </li>
-    <li class="<?= ($tab == 'archive')? 'current' :'' ?> last">
-      <a href = "<?= site_url('freelance/jobs/view/'.$job->id).'/candidates/archive' ?>">Rejected<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
-    </li>
+      <li class="<?= ($page == 'active')? 'current' :'' ?>">
+        <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/active') ?>">Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+      </li>
+      <li class="<?= ($page == 'invited')? 'current' :'' ?>">
+        <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/invited') ?>">Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+      </li>
+      <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
+        <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/archive') ?>">Archive<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+      </li>
     <? endif ?>
   </ul>
   <? elseif( $this->job->allowApplication($this->auth_user) ): ?>
