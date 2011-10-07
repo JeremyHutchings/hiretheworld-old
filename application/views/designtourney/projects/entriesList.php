@@ -32,4 +32,4 @@
     </div>
   <? endif ?>
 </div>
-<div id="entries" class="span-24 pad_imagesDivider"></div>
+<div id="entries" class="span-24 pad-imagesDivider"></div>

@@ -5,10 +5,10 @@
     <input type="hidden" id="current_sorter" />
     <hr />
     <div class="span-24 last">
-      <div class="span-10 pad_projectDiscussion_title">
+      <div class="span-10 pad-projectDiscussion-title">
         <strong class="font-dark">Project Discussion</strong>
       </div>
-      <div class="span-5 prepend-9 last font-dark padding_dropDown">
+      <div class="span-5 prepend-9 last font-dark padding-dropDown">
         Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
       </div>
     </div>
