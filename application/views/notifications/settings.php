@@ -1,24 +1,24 @@
 <form id="preferences-form" action="<?= site_url('notifications/saveSettings') ?>" method="post">
   <? foreach($notifications as $groupCode => $group): ?>
     <? if (empty($group['content'])) continue; ?>
-    <div class="span-24 last groupHeader">
-      <h3 class="span-9 notification-settings-pointer-cursor"><span class="expandToggle"></span> <?= ucfirst( $group['name'] ) ?></h3>
-      <div class="span-15 last"><?= form_checkbox('','',false,'class="selectAll"') ?></div>
+    <div class="span-19 last groupHeader">
+      <strong class="settings-category span-9 notification-settings-pointer-cursor"><span class="expandToggle"></span> <?= ucfirst( $group['name'] ) ?></strong>
+      <div class="span-10 last"><?= form_checkbox('','',false,'class="selectAll"') ?></div>
     </div>
-    <div class="span-24 last hidden">
+    <div class="span-19 last hidden">
       <? foreach( $group['content'] as $key => $value ): ?>
         <div class="span-8 prepend-1"><?= form_label($value['label'],$key) ?></div>
-        <div class="span-15 last">
+        <div class="span-10 last">
           <? if( array_key_exists('days', $value) and $value['days'] ) $class = 'class="days"'; else $class=''; ?>
           <?= form_checkbox('notifications[]',$key,$user->prefers($key),'id="'.$key.'" '.$class) ?>
         </div>
         <? if( array_key_exists('days', $value) and $value['days'] ): ?>
-        <div class="span-14 prepend-2 last days hidden" id="<?= '_'.$key?>">
+        <div class="span-10 prepend-2 last days hidden" id="<?= '_'.$key?>">
           <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = $key.'_'.$dayValue; ?>
             <div class="span-7">
               <?= $dayKey ?>
             </div>
-            <div class="span-7 last">
+            <div class="span-2 last">
               <?= form_checkbox('notifications[]',$k,$user->prefers($k),'id="'.$k.'"') ?>
             </div>
           <? endforeach ?>
@@ -26,11 +26,11 @@
         <? endif ?>
       <? endforeach ?>
     </div>
-    <div class="span-24 last"><hr /></div>
+    <div class="span-19 last"><hr /></div>
   <? endforeach ?>
 
-  <div class="span-3 prepend-21 last">
-    <a class="btn-submit action" href="#">Submit</a>
+  <div class="span-3 prepend-16 last">
+    <a class="btn-submit action" href="#">Save</a>
   </div>
 
 	<?= form_hidden('email_addr', $this->auth_user->email_address) ?>

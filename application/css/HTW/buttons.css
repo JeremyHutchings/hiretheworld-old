@@ -4,6 +4,9 @@ a.action:hover, a.action-right:hover {
   color: #fff;
 /*  background-color: #0ca1ff;*/
 }
+a.action:visited, a.action-right:visited {
+  color: #fff;
+}
 a.action, a.action-right {
   background: #0978BE url('/application/images/cta-blue-button-bg.png') repeat-x 50% 0;
   text-decoration: none;
@@ -83,4 +86,15 @@ a.action.disabled:hover, a.action-right.disabled:hover {
 .align-right a.action, a.action-right {
   margin-right: 0;
   margin-left: 10px;
+}
+
+/* Tiny actions */
+.action.yellow.tiny 
+{
+  white-space: normal;
+  font-weight: normal; 
+  font-size: 60%;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
 }
