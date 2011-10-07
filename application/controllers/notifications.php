@@ -33,18 +33,19 @@ class Notifications extends CI_Controller {
     $this->inbox();
   }
 
-  protected function showList($page, $pageName, $errorMsg)
+  protected function showList($tab, $pageName, $errorMsg)
   {
     $this->checkLogged($errorMsg);
 
-    $data['notifications'] = $this->notification->$page( $this->auth_user );
+    $data['notifications'] = $this->notification->$tab( $this->auth_user );
     $data['user']       = $this->auth_user;
 
-    $data['page']       = $page;
+    $data['filter_tab'] = $tab;
     $data['view']       = 'notifications/list';
-    $data['view_tab']   = "notifications/$page";
+    $data['view_tab']   = "notifications/$tab";
     $data['page_title'] = "Notifications".(($pageName)?" &raquo; $pageName":"");
     $data['page_description'] = '';
+    $data['sidebar']    = '';
     $data['assets']     = get_assets('notifications/index');
 
     $this->load->view('includes/main', $data);
@@ -60,6 +61,13 @@ class Notifications extends CI_Controller {
     $this->showList('trash', 'Trash', 'Please log in to view your notifications.');
   }
 
+  public function showUnread($number = 3)
+  {
+    $data['notifications']   = $this->notification->inbox($this->auth_user, $number);
+    $data['page_title'] = 'Notifications (see all)';
+    $this->load->view('notifications/top-list', $data);
+  }
+ 
   public function delete($id, $view = "notifications")
   {
     if( ! $this->auth_user->loggedIn() )
@@ -133,11 +141,12 @@ class Notifications extends CI_Controller {
       $data['notifications'][$cur['code']]['content'][$code] = $cur;
     }
 
-    $data['page']       = 'settings';
+    $data['filter_tab'] = 'settings';
     $data['view']       = 'notifications/list';
     $data['view_tab']   = 'notifications/settings';
     $data['page_title'] = 'Notifications Settings';
     $data['page_description'] = '';
+    $data['sidebar'] = '';
     $data['assets']     = get_assets('notifications/settings');
 
     $this->load->view('includes/main', $data);

@@ -276,6 +276,11 @@ class BaseModel extends CI_Model
         ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
         ->get( $this->_table )->row()->cnt;
     }
+    // Descendant classes could've set some extra joins and/or where conditions 
+    // before caling this function, so we need to remove them if we don't perform
+    // the actual database request
+    else $this->db->_reset_select();
+
     return $this->_custom_vars[$index];
   }
 
@@ -316,6 +321,11 @@ class BaseModel extends CI_Model
       else
         $this->_custom_vars[$index] = $query->result();
     }
+    // Descendant classes could've set some extra joins and/or where conditions 
+    // before caling this function, so we need to remove them if we don't perform
+    // the actual database request
+    else $this->db->_reset_select();
+
     return $this->_custom_vars[$index];
   }
 
