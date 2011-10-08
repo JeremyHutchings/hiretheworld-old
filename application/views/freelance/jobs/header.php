@@ -59,6 +59,26 @@
       
   <? // STATUS-BAR ?>
   <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
+    <? if( $this->auth_user->owns($job) ): ?>
+      <ul class="links right">
+            <? if( $job->is('draft') ): ?>
+              <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
+              <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
+            <? elseif( $job->is('canceled') or $job->is('ended') ): ?>
+              <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
+            <? else: // pending and open ?>
+              <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
+              <li><a href="<?= site_url('freelance/jobs/cancel/'.$job->id) ?>" class="icon-delete">Cancel Job</a></li>
+              <? if( $job->private ): ?>
+              <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Public</a></li>
+              <? else: ?>
+              <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-job-locked">Make Private</a></li>
+              <? endif ?>
+            <? endif ?>
+          </ul>
+
+      <? endif ?>
+    </ul>
     <table class="statusbar span-19 last">
       <thead>
         <tr>

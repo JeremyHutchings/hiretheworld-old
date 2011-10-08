@@ -117,7 +117,7 @@
             <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
             </div>
             <div class = "span-12 last">
-              <span class="span-4 font-dark">
+              <span class="span-4 font-dark icon-attachment">
                 <?= form_label('Attachment','attachment') ?>
               </span>
               <span class="input-box last">
