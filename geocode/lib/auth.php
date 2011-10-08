@@ -44,16 +44,14 @@
         }
         elseif ($http_hmac != $query_hmac)
         {
-          echo "auth failed";
-          header("HTTP/1.1 403 Forbidden");
+          HeaderLib::generic_403('auth failed');
           exit();
         }
 
       }
       else
       {
-        echo "auth required";
-        header("HTTP/1.1 403 Forbidden");
+        HeaderLib::generic_403('auth required');
         exit();
       }
 
@@ -74,8 +72,7 @@
       }
       catch (PDOException $e)
       {
-        echo "db error";
-        header("HTTP/1.1 503 Service Unavailable");
+        HeaderLib::db_error_503();
         exit();
       }
 

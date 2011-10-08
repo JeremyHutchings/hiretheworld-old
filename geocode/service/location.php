@@ -23,8 +23,7 @@
     {
       if ($this->obj->response === 0)
       {
-        echo "db error";
-        header("HTTP/1.1 503 Service Unavailable");
+        HeaderLib::db_error_503();
         return false;
       }
       elseif (($this->obj->response > 0) && property_exists($this->obj, 'data') && $this->input->want('lat, lon'))

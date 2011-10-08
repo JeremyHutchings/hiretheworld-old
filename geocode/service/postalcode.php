@@ -20,8 +20,7 @@
       // check input
       if (!$this->input->want('pc, cc'))
       {
-        echo "invalid arguments";
-        header("HTTP/1.1 404 Not Found");
+        HeaderLib::invalid_args_404();
         return false;
       }
 

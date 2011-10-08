@@ -22,8 +22,7 @@
       // check input
       if (!$this->input->want('latA, longA, latB, longB'))
       {
-        echo "invalid arguments";
-        header("HTTP/1.1 404 Not Found");
+        HeaderLib::invalid_args_404();
         return false;
       }
 
@@ -32,8 +31,7 @@
       {
         if (!is_numeric($this->input->$var))
         {
-          echo "invalid arguments";
-          header("HTTP/1.1 404 Not Found");
+          HeaderLib::invalid_args_404();
           return false;
         }
 

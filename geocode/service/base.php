@@ -76,7 +76,7 @@
       }
 
       return $obj->$key;
-    }
+    } // function
 
     /**
      * increments the data index
@@ -84,6 +84,6 @@
     public function newData()
     {
       $this->obj->data[] = new Stdclass;
-    }
+    } // function
 
   } // class
