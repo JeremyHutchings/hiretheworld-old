@@ -3,6 +3,10 @@
    * Location Service (abstract)
    *
    * Provides additional services for location-type services.
+   *
+   * parameters:
+   * - lat: latitude to compare
+   * - lon: longitude to compare
    */
 
   abstract class LocationService extends BaseService
