@@ -10,7 +10,7 @@
    * - cc: country code (two character)
    */
 
-  class PostalcodeService extends BaseService
+  class PostalcodeService extends LocationService
   {
     /**
      * Process service request.
@@ -43,20 +43,7 @@
           $this->obj->reason = 'not supported';
       }
 
-      if ($this->obj->response === 0)
-      {
-        echo "db error";
-        header("HTTP/1.1 503 Service Unavailable");
-        return false;
-      }
-      elseif (($this->obj->response === 1) && $this->input->want('lat, lon'))
-      {
-        // also calculate the distance between the supplied lat/lon, and
-        // the returning lat/lon
-
-      }
-
-      return true;
+      return $this->calculateDistances();
     } // function
 
     /**
@@ -97,7 +84,7 @@
         $value = $row[$field];
         $value = (is_numeric($value)) ? (double)$value : strtolower($value);
 
-        $this->obj->$field = $value;
+        $this->data($field, $value);
       }
 
       // success
