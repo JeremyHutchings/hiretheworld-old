@@ -2,7 +2,7 @@
 --
 -- Host: localhost    Database: geocode
 -- ------------------------------------------------------
--- Server version	5.1.54-1ubuntu4
+-- Server version 5.1.54-1ubuntu4
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -31,6 +31,36 @@ CREATE TABLE `civicspace_pc_us` (
   `timezone` tinyint(1) NOT NULL,
   `dst` tinyint(1) NOT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COMMENT='from civicspace zipcode.csv';
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+--
+-- Table structure for table `fips_10_4`
+--
+
+DROP TABLE IF EXISTS `fips_10_4`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `fips_10_4` (
+  `cc` char(2) NOT NULL,
+  `code` char(2) NOT NULL,
+  `region` varchar(48) NOT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COMMENT='from fips_10_4.csv';
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+--
+-- Table structure for table `fips_3166_2`
+--
+
+DROP TABLE IF EXISTS `fips_3166_2`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `fips_3166_2` (
+  `cc` char(2) NOT NULL,
+  `code` char(2) NOT NULL,
+  `region` varchar(48) NOT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COMMENT='from fips_3166_2.csv';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
