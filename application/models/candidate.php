@@ -674,7 +674,7 @@ class Candidate extends BaseModel
     }
     // The application initial status depends on the freelancer's profile:
     // he can't really aply for jobs until he reaches the certain percent of profile completeness
-    elseif( !$ci->user->hasCompleted('registration') )
+    elseif( !($ci->user->hasCompleted('contact') and $ci->user->hasCompleted('email')) )
       $this->status = self::$_STATUS['draft'];
     else
     {

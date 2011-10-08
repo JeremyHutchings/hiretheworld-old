@@ -256,7 +256,7 @@
                   </a>
                 </div>
                 <div class="contract-title span-5 last">
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="Manage Contract">
                     <?= $person->_html->displayName(false) ?>
                     <? if( $assignment->application()->provider_title ): ?>
                       <?= ', '.$assignment->application()->_html->provider_title ?>
@@ -339,7 +339,7 @@
                 else
                   $link = site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
             
-              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected()) )
+              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected() and $this->dt_user->wins($contest)) )
                 $link = site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id );
               else
                 $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
