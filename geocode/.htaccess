@@ -1,0 +1,19 @@
+RewriteEngine on
+
+#Place an index.php in between the domain and the rest
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*?)/?$ ./index.php/$1/ [L,QSA]
+
+# 404 on all hidden files (not just svn and git anymore)
+RedirectMatch 404 /\\.[^/]+?(/|$)
+RedirectMatch 404 \.sh$
+RedirectMatch 404 \.sql$
+RedirectMatch 404 /import_scripts(/|$)
+RedirectMatch 404 /readme.txt$
+
+# use custom 404
+# - This is a hack!  /error_404 doesn't exist, so it will get handled by
+#   index.php, which will go through the normal 404 path.  We do this to
+#   hide the fact that we're doing a RedirectMatch 404.
+ErrorDocument 404 /error_404

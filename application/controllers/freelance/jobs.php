@@ -77,8 +77,6 @@ class Jobs extends CI_Controller {
       
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
-      $this->load->model('candidate', 'application', true);
-      
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
