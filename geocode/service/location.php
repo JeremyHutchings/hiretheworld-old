@@ -1,0 +1,89 @@
+<?php
+  /**
+   * Location Service (abstract)
+   *
+   * Provides additional services for location-type services.
+   */
+
+  abstract class LocationService extends BaseService
+  {
+    /**
+     * Calculate distances in the $obj->data array and re-order the
+     * array by distance.
+     *
+     * If obj->response === 0 output the 503 header and return false.
+     * Else if the data array exists and a user lat/lon pair is given,
+     * calculate the distances and return true.
+     */
+    protected function calculateDistances()
+    {
+      if ($this->obj->response === 0)
+      {
+        echo "db error";
+        header("HTTP/1.1 503 Service Unavailable");
+        return false;
+      }
+      elseif (($this->obj->response > 0) && property_exists($this->obj, 'data') && $this->input->want('lat, lon'))
+      {
+        // also calculate the distance between the supplied lat/lon, and
+        // the returning lat/lon
+        foreach ($this->obj->data as $key => $obj)
+        {
+          if (property_exists($obj, 'latitude') && property_exists($obj, 'longitude'))
+          {
+            $obj->distance = MathLib::earthDistanceBetween($obj->latitude, $obj->longitude, $this->input->lat, $this->input->lon);
+          }
+
+        }
+
+        // sort $this->obj->data by distance
+        usort($this->obj->data, 'self::cmpDistance');
+      }
+
+      return true;
+    } // function
+
+    /**
+     * Compare two distances where the distances are properties of
+     * objects $a, and $b.  A distance of -1 is always greater than any
+     * other distance, except that it is equal to another distance of
+     * -1.  A valid distance is less than no distance.
+     *
+     * Same semantics of the 'cmp' function otherwise.
+     *
+     * @param object
+     * @param object
+     * return int
+     */
+    private static function cmpDistance($a, $b)
+    {
+      if (property_exists($a, 'distance') && property_exists($b, 'distance'))
+      {
+        if ($a->distance == $b->distance)
+        {
+          return 0;
+        }
+        elseif ($a->distance < 0)
+        {
+          return 1;
+        }
+        elseif ($b->distance < 0)
+        {
+          return -1;
+        }
+
+        return ($a->distance < $b->distance) ? -1 : 1;
+      }
+      elseif (property_exists($a, 'distance'))
+      {
+        return 1;
+      }
+      elseif (property_exists($b, 'distance'))
+      {
+        return -1;
+      }
+
+      return 0;
+    } // function
+
+  } // class
