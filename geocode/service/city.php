@@ -115,8 +115,16 @@
     protected function geonames()
     {
       $params = array();
-      $params['city'] = $this->input->city;
-      $query = "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND g.alternateName= :city";
+      $params['city0'] = $this->input->city;
+      $params['city1'] = $this->input->city;
+      $params['city2'] = $this->input->city;
+
+      $query = '';
+      foreach (array('g.alternateName', 'm.name', 'm.asciiname') as $key => $field)
+      {
+        $query .= ($query == '') ? '' : ' UNION ';
+        $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND $field = :city$key";
+      }
 
       if (!is_null($this->input->cc))
       {
