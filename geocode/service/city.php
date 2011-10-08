@@ -34,8 +34,12 @@
       // service function
       switch ($this->input->cc)
       {
-        default :
+        case 'ca' :
+        case 'us' :
           self::maxmind_cities();
+          break;
+        default :
+          self::nga();
       }
 
       return $this->calculateDistances();
@@ -61,7 +65,7 @@
       $stmt = $this->dbh->prepare("$query LIMIT 100");
       foreach ($params as $key => $param)
       {
-        $stmt->bindParam(":$key", $param);
+        $stmt->bindValue(":$key", $param);
       }
 
       if (!$stmt->execute())
@@ -69,22 +73,18 @@
         return false;
       }
 
-      $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-      if (empty($rows))
-      {
-        $this->obj->reason = "not found";
-        $this->obj->response = -1;
-        return false;
-      }
-
-      $stmt->closeCursor();
-
       // main results
+      $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+      $stmt->closeCursor();
       $fields = array('latitude', 'longitude', 'city', 'state', 'country');
       foreach ($rows as $row)
       {
-        $this->newData();
+        if ($row['fc'] != 'P')
+        {
+          continue;
+        }
 
+        $this->newData();
         foreach ($fields as $field)
         {
           $value = $row[$field];
@@ -93,6 +93,13 @@
           $this->data($field, $value);
         }
 
+      }
+
+      if (empty($this->obj->data))
+      {
+        $this->obj->reason = "not found";
+        $this->obj->response = -1;
+        return false;
       }
 
       // success
@@ -110,12 +117,32 @@
       $params = array();
       $params['city'] = $this->input->city;
       $params['accent_city'] = $this->input->city;
-      $query = "SELECT c.latitude, c.longitude, c.city, IFNULL(r.short, r.region) AS state, c.country FROM maxmind_cities AS c INNER JOIN fips_maxmind AS r ON c.country=r.cc AND c.region=r.code WHERE (city = :city OR accent_city = :accent_city)";
+      $query = "SELECT c.latitude, c.longitude, c.city, IFNULL(r.short, r.region) AS state, c.country, 'P' AS fc FROM maxmind_cities AS c LEFT JOIN fips_maxmind AS r ON c.country=r.cc AND c.region=r.code WHERE (city = :city OR accent_city = :accent_city)";
 
       if (!is_null($this->input->cc))
       {
-        $params['country'] = $this->input->city;
+        $params['country'] = $this->input->cc;
         $query .= " AND country = :country";
+      }
+
+      return $this->genericQuery($query, $params);
+    } // function
+
+    /**
+     * nga
+     * @return bool
+     */
+    protected function nga()
+    {
+      $params = array();
+      $params['city'] = $this->input->city;
+      $params['accent_city'] = $this->input->city;
+      $query = "SELECT c.lat as latitude, c.long as longitude, c.full_name_ro AS city, r.region AS state, c.cc1 AS country, c.fc FROM nga AS c INNER JOIN fips_10_4 AS r ON c.cc1=r.cc AND c.adm1=r.code WHERE (full_name_nd_ro = :city OR full_name_ro = :accent_city)";
+
+      if (!is_null($this->input->cc))
+      {
+        $params['country'] = $this->input->cc;
+        $query .= " AND cc1 = :country";
       }
 
       return $this->genericQuery($query, $params);
