@@ -36,10 +36,10 @@
       {
         case 'ca' :
         case 'us' :
-          self::maxmind_cities();
+          self::maxmind();
           break;
         default :
-          self::nga();
+          self::geonames();
       }
 
       return $this->calculateDistances();
@@ -109,10 +109,29 @@
     } // function
 
     /**
+     * geonames.org
+     * @return bool
+     */
+    protected function geonames()
+    {
+      $params = array();
+      $params['city'] = $this->input->city;
+      $query = "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND g.alternateName= :city";
+
+      if (!is_null($this->input->cc))
+      {
+        $params['country'] = $this->input->cc;
+        $query .= " AND m.country = :country";
+      }
+
+      return $this->genericQuery($query, $params);
+    } // function
+
+    /**
      * maxmind cities
      * @return bool
      */
-    protected function maxmind_cities()
+    protected function maxmind()
     {
       $params = array();
       $params['city'] = $this->input->city;
