@@ -55,6 +55,7 @@
      *
      * Return false on failure.
      *
+     * @param string
      * @return bool
      */
     protected function genericQuery($query)
