@@ -638,7 +638,7 @@ class Users extends CI_Controller {
       $this->auth_user->save();
       $this->auth_user->searchAcceptance();
 
-      if($this->auth_user->hasCompleted('registration'))
+      if(($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
         $this->fr_user->releaseIncompleteApplications();
 
       if( $this->auth_user->isInterestedIn('video') )

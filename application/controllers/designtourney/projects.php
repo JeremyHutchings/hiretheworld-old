@@ -1099,9 +1099,9 @@ class Projects extends CI_Controller {
     }
     
     if( $user_type == 'client' )
-      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'deleted' => 0), array('end_date' => 'desc') );
+      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
     else
-      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'deleted' => 0), array('end_date' => 'desc') );
+      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
  
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
