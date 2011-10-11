@@ -33,8 +33,8 @@
       // cc should not have non-alpha-numeric characters
       if ($this->input->want('cc'))
       {
+        $this->input->cc = $this->countryToCC($this->input->cc);
         $this->input->cc = preg_replace('/\W/', '', $this->input->cc);
-        $this->input->cc = strtolower($this->input->cc);
       }
 
       // service function

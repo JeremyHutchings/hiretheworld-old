@@ -32,10 +32,11 @@
 
       // pc and cc should not have non-alpha-numeric characters
       $this->input->pc = preg_replace('/\W/', '', $this->input->pc);
+
+      $this->input->cc = $this->countryToCC($this->input->cc);
       $this->input->cc = preg_replace('/\W/', '', $this->input->cc);
 
       // service function
-      $this->input->cc = strtolower($this->input->cc);
       switch ($this->input->cc)
       {
         case 'ca' :

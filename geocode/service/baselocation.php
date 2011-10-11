@@ -28,6 +28,42 @@
     } // function
 
     /**
+     * map country name string to two letter country code
+     *
+     * Return $country if no match in database.  Only run query if
+     * length($country) > 2.
+     *
+     * @param string
+     * @return string
+     */
+    public function countryToCC($country)
+    {
+      if (strlen($country) <= 2)
+      {
+        return $country;
+      }
+
+      $query = "SELECT DISTINCT c.iso_alpha2 AS cc FROM geonames_alt AS a INNER JOIN geonames_country AS c ON a.geonameid = c.geonameid WHERE a.alternateName = :country";
+      $stmt = $this->dbh->prepare("$query LIMIT 1");
+      $stmt->bindParam(':country', $country);
+      if (!$stmt->execute())
+      {
+        return $country;
+      }
+
+      $row = $stmt->fetch(PDO::FETCH_ASSOC);
+      if ($row === false)
+      {
+        return $country;
+      }
+
+      $stmt->closeCursor();
+
+      // main results
+      return strtolower($row['cc']);
+    } // function
+
+    /**
      * Calculate distances in the $obj->data array and re-order the
      * array by distance.
      *
