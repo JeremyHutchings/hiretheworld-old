@@ -124,39 +124,38 @@
         <?= form_hidden('orderNumber',$orderNumber) ?>
       </form>
     </div>
-    <div id="verifyDiv" class="hide sectionEdit span-18">
-      <div id="verifyHeader" class="portalHeaderEdit span-18">
-        <div class="span-16 prepend-1 last">Add Payment Method</div>
-        <div id="verify-cancelButton" class="last span-3">
-          <a class="btn-cancel action" href="<?= site_url('financials/payments/') ?>">Cancel</a>
-        </div>
-      </div>
-      <div class="span-18">
-        <div class="notice">
-          Insert the exact amount (in USD) of the verification charge to verify your card. You can find out the amount within your bank's credit card transaction history.
-        </div>
-        <div id="verification-error" class="hidden error">
-          Verification failed. If you need assistance, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).
-        </div>
-        <form id="verify-form" method="post" action="<?= site_url('users/verifyPaymentMethod') ?>">
-          <div class="span-16 last append-bottom prepend-8" id="tries"></div>
-          <div class="span-16 last append-bottom prepend-8">
-            <div class="span-4 align-right header-lg">
-              <?= form_label('Transaction Amount','verification_amount') ?>
-            </div>
-            <div class="span-4 last">
-              <?= form_input('verification_amount','','class="required number span-3"') ?>
-            </div>
-            <div class="last span-3">
-              <a id="verifyButton" class="btn-submit action" href="#">Verify Your Card</a>
-            </div>
-          </div>
-          <?= form_hidden('id','','class="forget"') ?>
-        </form>
+  </div>
+  <div id="verifyDiv" class="hide portalBlock sectionEdit span-18">
+    <div id="verifyHeader" class="portalHeaderEdit span-18">
+      <div class="span-16 prepend-1 last">Add Payment Method</div>
+      <div id="verify-cancelButton" class="last span-3">
+        <a class="btn-cancel action" href="<?= site_url('financials/payments/') ?>">Cancel</a>
       </div>
     </div>
+    <div class="span-18">
+      <div class="notice">
+        Insert the exact amount (in USD) of the verification charge to verify your card. You can find out the amount within your bank's credit card transaction history.
+      </div>
+      <div id="verification-error" class="hidden error">
+        Verification failed. If you need assistance, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).
+      </div>
+      <form id="verify-form" method="post" action="<?= site_url('users/verifyPaymentMethod') ?>">
+        <div class="span-16 last append-bottom prepend-4" id="tries"></div>
+        <div class="span-16 last append-bottom prepend-4">
+          <div class="span-4 align-right header-lg">
+            <?= form_label('Transaction Amount','verification_amount') ?>
+          </div>
+          <div class="span-4 last">
+            <?= form_input('verification_amount','','class="required number span-3"') ?>
+          </div>
+          <div class="last span-3">
+            <a id="verifyButton" class="btn-submit action" href="#">Verify Your Card</a>
+          </div>
+        </div>
+        <?= form_hidden('id','','class="forget"') ?>
+      </form>
+    </div>
   </div>
-
   <table class="records-list">
     <thead class="header">
       <tr>
