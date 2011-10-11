@@ -119,6 +119,8 @@
       $params['city1'] = $this->input->city;
       $params['city2'] = $this->input->city;
 
+      // mysql query optimizer doesn't really optimize that well: need
+      // to use a union of selects for mysql to use indexes on $field
       $query = '';
       foreach (array('g.alternateName', 'm.name', 'm.asciiname') as $key => $field)
       {
