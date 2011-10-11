@@ -8,9 +8,61 @@
     </div>
     <? endif; ?>
     <? foreach( $candidates as $candidate ): ?>
-    <? $application->load($candidate); $candidate = $application->provider() ?>
+    <? 
+      $application->load($candidate); 
+      $candidate = $application->provider();
+      
+    ?>
 
-    <div class="span-24 candidate">
+    <div class="span-24 candidate append-bottom">
+      <div id = "candidate-header" class = "span-24 last grey-background">
+         <div class="span-3 last container align-center">
+        <div class="span-3 last">
+          <img src="<?= $candidate->avatar() ?>" />&nbsp;
+          <? $badge = $candidate->htwApproved(); ?>
+          <? if ($badge): ?>
+            <div class="approval_badge_container">
+              <img src="<?= $badge->url(); ?>" class="approval_badge">
+              <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+            </div>
+          <? endif ?>
+        </div>
+      </div>
+      <div class="span-21 last container" id = "title-container">
+        <div class="span-10 header-lg" id = "user-title">
+          <? if( !$application->is('hired') ):  ?>
+            <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
+          <? else: ?>
+            <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
+          <? endif ?>
+          <strong class="header-lg"><?= $candidate->_html->title ?></strong>
+          <div class = "span-18">
+            <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
+            <div class="span-3 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
+          </div>
+        </div>
+        
+        <div class="span-11 align-right last">
+        <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
+          <div class = "span-8 last">
+          <span class = "bold">Rate this applicant(optional): 
+            <? for ( $k = 1; $k <= 5; $k++ ): ?>
+              <?= form_radio('', $k, '', 'class="star"') ?>
+            <? endfor ?></span>
+          <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
+          </div>
+        
+          
+          <div class = "span-3 last"><a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action-tab span-3 align-right">Hire</a></div>
+          
+          <?= form_hidden('candidate_name',$candidate->displayName()) ?>
+          <?= form_hidden('candidate_id',$application->id) ?>
+        <? elseif( $application->is('hired') ): ?>
+          <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" title="View Contract" class="action small">View Contract</a>
+        <? endif ?>
+        </div>
+      </div>
+      </div>
 
 
       <div id="left-col" class = "left-col last">
@@ -49,21 +101,23 @@
       <div class = "right-col span-12 last">
         
         <div class = "span-12 last interview">
-          <? $this->load->view('jobs/interview-thread2'); ?>
+          <? 
+            $this->load->view('jobs/interview-thread'); 
+          ?>
         </div>
         
 
        
-        <form id="bid-change" name="bid-change" action="<?= site_url('freelance/applications/changeBidSubmit/'.$job->id) ?>" method="post" enctype="multipart/form-data">  
+        <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/changeBidSubmit/'.$job->id) ?>" method="post" enctype="multipart/form-data">  
           <?= form_hidden('job_id',$job->id) ?>
           <?= form_hidden('provider_id',$application->id) ?>
-          <div class="span-12 grey-background message-box ">
-          <div class = "span-10"><?= form_textarea('body',set_value('body'),'class="send-message"') ?>
+          <div class="span-12 grey-background message-box short">
+          <div class = "span-10"><?= form_textarea('body',set_value('body'),'class=""') ?>
             </div>
-            <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a>
+            <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
             </div>
             <div class = "span-12 last">
-              <span class="span-4 font-dark">
+              <span class="span-4 font-dark icon-attachment">
                 <?= form_label('Attachment','attachment') ?>
               </span>
               <span class="input-box last">
@@ -74,49 +128,7 @@
         </form>
       </div>
 
-      <div class="span-3 last container">
-        <div class="span-3 last">
-          <img src="<?= $candidate->avatar() ?>" />&nbsp;
-          <? $badge = $candidate->htwApproved(); ?>
-          <? if ($badge): ?>
-            <div class="approval_badge_container">
-              <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-              <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
-            </div>
-          <? endif ?>
-        </div>
-      </div>
-      <div class="span-20 last container">
-        <div class="span-12 last header-lg">
-        <? if( !$application->is('hired') ):  ?>
-          <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-        <? else: ?>
-          <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-        <? endif ?>
-          <strong class="header-sm"><?= $candidate->_html->title ?></strong>
-        </div>
-        <div class="span-8 last align-right header-lg">
-          <?= $application->status() ?>
-        </div>
-        <div class="span-12 last prepend-top">
-          <?= form_label('Bid') ?>: <?= $application->bidDescription() ?>
-        </div>
-        <div class="span-8 align-right prepend-top last">
-          <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id).'/#message-form' ?>" title="interview candidate" class="preface action small">Send Message</a>
-        <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
-          <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action small">Hire</a>
-          <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="reject application" class="action rejectApplication small">Reject</a>
-          <?= form_hidden('candidate_name',$candidate->displayName()) ?>
-          <?= form_hidden('candidate_id',$application->id) ?>
-        <? elseif( $application->is('hired') ): ?>
-          <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" title="View Contract" class="action small">View Contract</a>
-        <? endif ?>
-        </div>
-        <div class="span-12 prepend-top last">
-          <?= form_label('Cover Letter') ?>: <?= nl2br($application->_html->previewCoverLetter()) ?>
-          <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id) ?>" title="view candidate">more</a>
-        </div>
-      </div>
+ 
     </div>
     <? endforeach ?>
   </div>

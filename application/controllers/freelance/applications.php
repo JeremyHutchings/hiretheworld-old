@@ -18,6 +18,7 @@ class Applications extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('candidate', 'application', true);
     $this->load->model('fr_user', 'fr_user', true);
+    $this->load->model('UserFilter', 'UserFilter', true);
   }
 
   public function mine($tab = 'open')
@@ -367,7 +368,7 @@ class Applications extends CI_Controller {
     ****************************/
       if ($this->input->post('body') != NULL and ($this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job)))
       {
-        
+
         $this->load->model('comment', 'comment', true);
         $this->load->model('file');
 
@@ -464,7 +465,7 @@ class Applications extends CI_Controller {
             $this->session->set_usermsg(4, 'You have supplied invalid bid amounts.');
         }
       }
-      else
+      elseif( $this->input->post('bid')!= null )
       {
         $this->session->set_usermsg(4, 'Sorry, you may not change your bid after a job offer has been made to you.');
       }

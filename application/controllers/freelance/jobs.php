@@ -17,6 +17,7 @@ class Jobs extends CI_Controller {
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
+    $this->load->model('UserFilter', 'UserFilter', true);
   }
 
   public function mine($tab = 'active')

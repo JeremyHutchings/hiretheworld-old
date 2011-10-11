@@ -34,15 +34,10 @@
     </div>
 
     <div class = "right-col span-12 last">
-      <? if( count($comments) == 0 ): ?>
-        <div class="span-12 prepend-small2">
-        <b>If the Employer decides to initiate contact, their message will show here.</b>
-        </div>
-      <? endif ?>
       
       <?
         $message = $application->allowMessage($this->auth_user);
-        $bidChange = true or $application->allowBidChange();
+        $bidChange = $application->allowBidChange();
         $interview_height = '';
         $message_box = '';
         if (!($message or $bidChange))
@@ -74,11 +69,11 @@
             <?= form_textarea('body',set_value('body'),'class="send-message"') ?>
           <? endif ?>
           <? if($message or $bidChange): ?>
-            <div class = "span-2 last float-right"><a class="btn-submit action small " href="#" >Send</a></div>
+            <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
           <? endif ?>
 
           <? if( $bidChange ): ?>
-            <div class = "span-10">
+            <div class = "span-10 ">
               <span class = "span-6 last prepend-small"> Change your bid? (optional) </span>
               <span class = "span-4 last"> <?= form_input('bid','','class="number"') ?></span>
             </div>
@@ -88,7 +83,7 @@
               <span class = "span-4 last"> <?= form_input('upfront_payment','','class="digits"') ?></span>
             </div>
 
-            <div class = "span-10">
+            <div class = "span-10 hidden">
               <span class = "span-6 last prepend-small"> Change estimated end date? </span>
               <span class = "span-4 last"> <?=form_input()?></span>
             </div>
@@ -108,5 +103,8 @@
       </form>
       <? endif ?>
     </div>
+
+
   </div>
+  <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action-tab withdraw prepend-top first">Withdraw Application</a>
 </div>

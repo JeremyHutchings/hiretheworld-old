@@ -1,5 +1,7 @@
 <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
 <? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
+
+
   <div id="span-24 notification-message-container">
     <div class="notification-message-container notification-class-general">
       <div class="notification-message-content">
@@ -16,6 +18,19 @@
   </div>
 <? endif ?>
 
+<?
+  // freelance => 3
+  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3 , $this->job->subcategory_id);
+  
+  $breadcrumbStr = '';
+  foreach ($breadcrumbs as $breadcrumb)
+  {
+    $url = site_url('browse/' . $breadcrumb->auto);
+
+    $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
+    $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
+  }
+?>
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
   <? // JOB TITLE ?>
   <div id = "page-title" class = "container span-24">
@@ -31,8 +46,7 @@
        ( <a href="#" id="send-message">Send Message</a> )
       <? endif ?>
        &nbsp; in &nbsp;
-       <?= $job->subcategory()->category()->_html->name ?> &#62; 
-       <?= $job->subcategory()->_html->name ?>
+       <?= $breadcrumbStr ?>
     </div>
     <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
   </div>
@@ -45,6 +59,26 @@
       
   <? // STATUS-BAR ?>
   <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
+    <? if( $this->auth_user->owns($job) ): ?>
+      <ul class="links right">
+            <? if( $job->is('draft') ): ?>
+              <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
+              <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
+            <? elseif( $job->is('canceled') or $job->is('ended') ): ?>
+              <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
+            <? else: // pending and open ?>
+              <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
+              <li><a href="<?= site_url('freelance/jobs/cancel/'.$job->id) ?>" class="icon-delete">Cancel Job</a></li>
+              <? if( $job->private ): ?>
+              <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Public</a></li>
+              <? else: ?>
+              <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-job-locked">Make Private</a></li>
+              <? endif ?>
+            <? endif ?>
+          </ul>
+
+      <? endif ?>
+    </ul>
     <table class="statusbar span-19 last">
       <thead>
         <tr>
@@ -74,7 +108,7 @@
     </li>
     <? if ($this->auth_user->hasApplied($job)): ?>
       <li class="last <?= ($page == 'application')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">Your Application</a>
+        <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
     <? else:?>
       <li class="<?= ($page == 'active')? 'current' :'' ?>">

@@ -2,6 +2,13 @@
 
 
 <div class="span-12 last interview-thread">
+  <? $comments = $this->comment->application( $application ) ?>
+  <? if( count($comments) == 0 ): ?>
+        <div class="span-12 prepend-small2">
+        <b>If the Employer decides to initiate contact, their message will show here.</b>
+        </div>
+      
+  <? else: ?>   
   <? foreach($comments as $comment): 
     $file = $comment->file;
     $comment = $commentObject->load($comment);
@@ -31,6 +38,7 @@
 
     </div>
   <? endforeach ?>
+  <? endif ?>
 </div>
 
 <? if ( isset($page) and $page == 'hire' ): ?>
