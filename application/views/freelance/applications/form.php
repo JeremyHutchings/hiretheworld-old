@@ -42,7 +42,7 @@
           <?= form_label('Upfront Payment:', 'upfront_payment') ?><br/>
           <span class="header-lg">(optional)</span>
         </div>
-        <div class="span-6 last upfront-inputPositioning" >
+        <div class="span-6 last" >
           <?= form_input('upfront_percent', '', 'class="span-3 append-3 digits"') ?>
           <strong>%</strong>
           <br />
@@ -64,14 +64,13 @@
 
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
-        <?= form_label('Cover Letter:<br/><span class="char-count textAreaLabelFont">200</span><span class="textAreaLabelFont"> characters left</span>','cover_letter') ?><br/>
-
+        <?= form_label('Cover Letter:<br/><span class="char-count header-sm">200</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
         <? if( $this->application->is('invited') ): ?>
         <br /><span class="hint">(optional)</span>
         <? endif ?>
       </div>
       <div class="span-10 last">
-        <?= form_textarea('cover_letter','','class="span-8 last required char-count help" maxlength="200"') ?>
+        <?= form_textarea('cover_letter', '', 'class="span-8 last required char-count help" maxlength="200"') ?>
       </div>
       <div class="tooltip">
         <ul>
@@ -83,7 +82,7 @@
       </div>
     </div>
 
-    <div class="span-24 last append-bottom">
+    <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg">
         <?= form_label('Attachment:','attachment') ?>
       </div>
