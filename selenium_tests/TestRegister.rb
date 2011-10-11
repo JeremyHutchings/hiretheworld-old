@@ -69,7 +69,7 @@ class TestRegister < Test::Unit::TestCase
     register_form_fill_lando
 
     elem = $driver[:xpath => "//div[contains(@class,'register-box')]/div/label[@class='error']"]
-    assert_equal 'This email address is already registered.', elem.text
+    assert_equal 'This email address is in use. If you own this address, please log in to continue', elem.text
 
     elem = $driver[:xpath => "//div[contains(@class,'register-box')]/div[4]/label[@class='error']"]
     assert_equal 'This username is already taken', elem.text

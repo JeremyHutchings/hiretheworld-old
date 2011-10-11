@@ -261,7 +261,7 @@ class Projects extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
       redirect('admin/unpaidProjects');
     else
-      redirect('my-contests');
+      redirect('designtourney/projects/mine');
   }
 
   function update()
@@ -479,12 +479,14 @@ class Projects extends CI_Controller {
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
 
-        $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-        if( $numberOfComments > 0 )
-        {
-          $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+        if(!$this->project->ended()){
+          $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
+          if( $numberOfComments > 0 )
+          {
+            $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+          }
+          $this->auth_user->setVisit($this->project);
         }
-        $this->auth_user->setVisit($this->project);
         $this->load->view('includes/main', $data);
       }
     }
@@ -535,12 +537,14 @@ class Projects extends CI_Controller {
       
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
       $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
-      $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-      if( $numberOfComments > 0 )
-      {
-        $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+      if(!$this->project->ended()){
+        $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
+        if( $numberOfComments > 0 )
+        {
+          $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+        }
+        $this->auth_user->setVisit($this->project);
       }
-      $this->auth_user->setVisit($this->project);
       $this->load->view('includes/main', $data);
     }
   }
@@ -1086,40 +1090,28 @@ class Projects extends CI_Controller {
     get a list of my projects,
     both active and non-active.
    */
-
-  function mine()
+  function mine($user_type = 'client', $tab = 'all')
   {
     if( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    elseif( $this->auth_user->isClient() )
-    {
-      $data['user'] = $this->auth_user;
-      $this->project->setOwner($this->auth_user);
-      $data['projects'] = $this->project->get( array(), array('end_date'=>'desc') );
-      if( $this->auth_user->isAdministrator() )
-        $data['projects'] += $this->project->recent();
-    }
-    elseif( $this->auth_user->isProvider() )
-    {
-      $data['user'] = $this->auth_user;
-      $this->project->setWatcher($this->auth_user);
-      $projects = $this->project->paidProjects();
-      $data['projects'] = array();
-      foreach( $projects as $project)
-      {
-        $this->project->load($project);
-        $data['projects'][] = $project;
-      }
-    }
+    
+    if( $user_type == 'client' )
+      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
+    else
+      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
+ 
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
-    $data['assets'] = get_assets('projects/mine');
+    $data['filter_tab'] = $tab;
+    $data['user_type'] = $user_type;
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
+    $data['sidebar'] = '';
+    $data['assets'] = get_assets('projects/mine');
     $this->load->view('includes/main', $data);
   }
 
@@ -1354,10 +1346,12 @@ class Projects extends CI_Controller {
         $this->load->model('rating', 'rating', true);
         $this->load->model('file');
         $data['commentObject'] = $this->comment;
+
         if( $this->auth_user->owns($this->project) )
           $data['provider_ratings'] = $this->rating->provider();
         elseif( $this->auth_user->wins($this->project) )
           $data['client_ratings'] = $this->rating->client();
+
         $data['site_ratings'] = $this->rating->site();
         $data['project'] = $this->project;
         $data['winners'] = $this->project->winners();
@@ -1685,7 +1679,8 @@ class Projects extends CI_Controller {
     $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
     setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
 
-    if( $this->input->get('clear_old_contest') ) {
+    if( $this->input->get('clear_old_contest') )
+    {
       redirect('designtourney/projects/new');
       exit;
     }

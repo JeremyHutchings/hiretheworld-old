@@ -738,7 +738,11 @@ class Assignment extends BaseModel
     // Save the record
     $ret = parent::save();
 
-    if( !empty($this->end_date) ) $ret = $this->job()->end();
+    if( !empty($this->end_date) ) 
+    {
+      $this->job()->end();
+      $ret = $this->application()->end();
+    }
     
     return $ret;
   }

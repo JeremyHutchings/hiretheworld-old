@@ -671,7 +671,7 @@ class Contests extends CI_Controller
       redirect('viral-contests/contests/brief/'.$id);
       exit;
     }
-    if ( $this->auth_user->hasJoined($this->contest) and $this->auth_user->hasCompleted('registration') )
+    if ( $this->auth_user->hasJoined($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
     {
       $this->load->model('category', 'category', true);
       $this->load->model('videospec', 'spec', true);
@@ -733,7 +733,7 @@ class Contests extends CI_Controller
       redirect('viral-contests/contests/brief/'.$id);
       exit;
     }
-    if ( $this->auth_user->hasJoined( $this->contest ) and $this->auth_user->hasCompleted('registration') )
+    if ( $this->auth_user->hasJoined( $this->contest ) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
     {
       $this->contest->read($id);
       $this->load->model('category', 'category', true);
@@ -830,7 +830,7 @@ class Contests extends CI_Controller
 	function approvePitches($id)
 	{
 		$this->contest->read($id);
-		if ($this->auth_user->owns($this->contest) and $this->auth_user->hasCompleted('registration'))
+		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')))
 		{
 			$data['page'] = 'approve-pitches';
 			$this->load->model('pitch', 'pitch', true);
@@ -880,7 +880,7 @@ class Contests extends CI_Controller
   function approveVideos($id)
   {
     $this->contest->read($id);
-    if ( $this->auth_user->owns($this->contest) and $this->auth_user->hasCompleted('registration') )
+    if ( $this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')) )
     {
       $data['page'] = 'approve-videos';
       $this->load->model('vt_entry', 'entry', true);
@@ -980,7 +980,7 @@ class Contests extends CI_Controller
   function clientAnalytics($id)
   {
     $this->contest->read($id);
-    if ($this->auth_user->owns($this->contest) and $this->auth_user->hasCompleted('registration'))
+    if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')))
     {
       $data['page'] = 'client-analytics';
       $this->load->model('vt_entry', 'entry', true);

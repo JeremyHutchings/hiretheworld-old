@@ -1,66 +1,117 @@
-<? // THE POST A JOB BUTTON ON THE TOP ?>
-<div class="span-24">
-  <div class="prepend-21 span-3 right last">
-    <a href="<?= HTW.'freelance/jobs/create/' ?>" class="action">Post a Job</a>
+<div id="content" class="container prepend-top">
+  <? // SIDEBAR ?>
+  <div class="span-5">
+    <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
-</div>
 
-<div class="portalBlock span-24 prepend-top">
-  <div class="portalHeader span-24">
-    <h3><?= $page_subtitle ?></h3>
-  </div>
-  <div class="portalContent span-24">
-    <table class="span-23 last">
-      <thead><tr><th>Title</th><th>Status</th><th>Applicants</th><th>Terms</th><th>Visibility</th></tr></thead>
+  <div id="page-content" class="span-18 last">
+    <? $cnt = $this->auth_user->numberOfJobs('all', true); ?>
+    <? if( $cnt > 0 ): ?>
+
+    <? // PAGE HEADER ?>
+    <div id="page-header">
+      <? // SUBNAVIGATION ?>
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first <?= ($filter_tab == 'all') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/jobs/mine/all') ?>" title="All Jobs">
+            All Jobs<? if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
+        <li class="<?= ($filter_tab == 'active') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/jobs/mine/active') ?>" title="Jobs In Progress">
+            Active Jobs<? $cnt = $this->auth_user->numberOfJobs('active', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
+        <li class="<?= ($filter_tab == 'draft') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/jobs/mine/draft') ?>" title="Draft Job Postings">
+            Drafts<? $cnt = $this->auth_user->numberOfJobs('draft', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
+        <li class="last <?= ($filter_tab == 'archive') ? 'current' : '' ?>">
+          <a href="<?= site_url('freelance/jobs/mine/archive') ?>" title="Archive">
+            Archive<? $cnt = $this->auth_user->numberOfJobs('archive', true); if ($cnt>0) echo ' ('.$cnt.')'; ?>
+          </a>
+        </li>
+     </ul>
+
+      <a class="action-tab" href="<?= site_url('freelance/jobs/create/') ?>" title="Post a Job">Post a Job</a>
+    </div>
+
+    <? // LIST CONTENT ?>
+    <table class="records-list">
       <tbody>
-      <? foreach($jobs as $job): $job = $jobObject->load($job); ?>
+      <? foreach($jobs as $job): $job = $jobObject->load($job) ?>
         <tr>
-          <td><a href="<?= HTW.'freelance/jobs/view/'.$job->id ?>" title="view candidates"><?= $job->_html->title ?></a></td>
-          <td><?= $job->status() ?></td>
-          <td><a href="<?= HTW.'freelance/jobs/view/'.$job->id.'#applicants' ?>" title="view candidates"><?= $job->numberOfCandidates() ?></a></td>
-          <td><?= $job->terms() ?></td>
-          <td><?= $job->visibility() ?></td>
-        </tr>
-        <? if( $job->is('hired') or $job->is('ended') ): ?>
-        <tr>
-          <td colspan=5>
-          <?
-            $assignments = $job->assignments();
-            foreach( $assignments as $assignment ):
-              $assignment = $assignmentObject->load($assignment);
-              $person = $assignment->provider();
-              $badge = $person->htwApproved();
-          ?>
-            <div class="span-2 prepend-3 approval-profile-box">
-              <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                <img src="<?= $person->avatar() ?>" class="freelancer-avatar" width="40" height="40" />
-              </a>
-            <? if ($badge): ?>
-              <img src="<?= $badge->small_url(); ?>" class="approval_badge" id="home_current_contracts"/>
+          <td class="job-posting">
+            <div class="span-8 last">
+              <? // CURRENT JOB TITLE: use a 'div' tag to keep the table CSS background colour ?>
+              <div class="title <?= $job->getTypeIcon() ?>">
+                <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+                <span class="category">
+                  <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
+                </span>
+              </div>
+            </div>
+            <div class="span-10 last">
+              <? // CURRENT JOB STATUS BAR ?>
+              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
+              <table class="statusbar small">
+                <thead>
+                  <tr>
+                    <th class="span-3"><span class="icon-bid-small">terms</span></th>
+                    <th class="span-2"><span class="icon-entries-small">applicants</span></th>
+                    <th class="span-6 last-child"><span class="icon-time-small">status</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><?= $job->terms('short') ?></td>
+                    <td><?= $job->numberOfCandidates('active') ?></td>
+                    <td class = "last-child"><?= $job->lastActivity() ?></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <? if( $job->is('hired') or $job->is('ended') ): ?>
+              <? foreach( $job->assignments() as $assignment ): ?>
+              <?
+                $assignment = $assignmentObject->load($assignment);
+                $person = $assignment->provider();
+                $badge = $person->htwApproved();
+              ?>
+              <div class="contract span-16 last">
+                <div class="avatar span-1">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
+                    <img src="<?= $person->avatar() ?>" class="avatar" />
+                    <? if( $badge ): ?>
+                      <img src="<?= $badge->small_url(); ?>" class="approval_badge" />
+                    <? endif ?>
+                  </a>
+                </div>
+                <div class="contract-title span-5 last">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="Manage Contract">
+                    <?= $person->_html->displayName(false) ?>
+                    <? if( $assignment->application()->provider_title ): ?>
+                      <?= ', '.$assignment->application()->_html->provider_title ?>
+                    <? endif ?>
+                  </a>
+                  <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
+                </div>
+                <div>
+                  <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?><br />
+                  <strong>Status: </strong><?= $assignment->application()->lastActivity() ?>
+                </div>
+              </div>
+              <? endforeach ?>
             <? endif ?>
-            </div>
-            <div class="span-7 last">
-              <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Contract">
-                <?= $person->_html->displayName() ?>
-                <br/><?= $assignment->application()->_html->provider_title ?>
-              </a>
-              <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
-            </div>
-            <div class="span-9">
-              <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?>
-            </div>
-            <div class="span-3 align-right last">
-              <? if( $assignment->finalPaymentIsWithheld() ): ?>
-                <a class="span-3 button yellow" href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">leave feedback!</a>
-              <? endif ?>
-            </div>
-            <hr class="prepend-top" />
-          <? endforeach ?>
           </td>
         </tr>
-        <? endif ?>
       <? endforeach ?>
       </tbody>
     </table>
+
+    <? else: ?>
+      <? $this->load->view('users/employer-roadmap') ?>
+    <? endif ?>
   </div>
 </div>
