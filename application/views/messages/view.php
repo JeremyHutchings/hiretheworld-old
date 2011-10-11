@@ -16,7 +16,7 @@
       $excerpt = strip_tags(_htmltransform($message->excerpt));
     ?>
     <div class="message prepend-top">
-      <div class="sender<?= $is_viewer ? " viewer" : "" ?> span-3 clickable">
+      <div class="sender<?= $is_viewer ? " viewer" : "" ?> span-3 append-bottom clickable">
         <?= _htmltransform($message->sender) ?>
       </div>
       <div class="span-11 excerpt clickable">

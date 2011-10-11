@@ -32,7 +32,6 @@ $(function()
 //	var top = $('div.full-message:last').offset().top - 100;
 //	$('html,body').animate({'scrollTop' :top}, 1000);
 	$('div.short-message:last').hide();
-  $('div.sender:last').addClass('append-bottom');
 	$('div.clickable').click(function(ev)
 	{
     ev.preventDefault();
@@ -49,14 +48,12 @@ $(function()
 		    excerpt.hide();
         filler.show();
         full_message.show();
-        $(this).parent().children('div.sender').addClass('append-bottom');
       }
       else
       {
         full_message.hide();
         filler.hide();
         excerpt.show();
-        $(this).parent().children('div.sender').removeClass('append-bottom');
       }
     }
 	});
