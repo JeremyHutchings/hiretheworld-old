@@ -5,7 +5,6 @@ UPDATE `nga` SET `short_form`=NULL WHERE `short_form`="";
 UPDATE `nga` SET `note`=NULL WHERE `note`="";
 
 ALTER TABLE `nga`
- ADD INDEX `fc`(`fc`),
  ADD INDEX `dsg`(`dsg`),
  ADD INDEX `cc1`(`cc1`),
  ADD INDEX `nt`(`nt`),
