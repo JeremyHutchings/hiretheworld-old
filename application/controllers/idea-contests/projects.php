@@ -98,6 +98,8 @@ class Projects extends CI_Controller
       $this->project->budget_type_id = $budget_type_id;
       $data['budgetType'] = $this->project->budgetType();
       $data['project'] = $this->project;
+      $this->load->model('file');
+      $data['fileObj'] = $this->file;
 
       $data['mandatory_questions'] = $this->project->questions( 'mandatory' );
       $data['optional_questions'] = $this->project->questions( 'optional' );
@@ -133,6 +135,7 @@ class Projects extends CI_Controller
    */
   function process()
   {
+    $this->load->model('file');
     $this->project->read( $this->input->post('id') );
 
     if ($this->project->isDeleted() and !$this->auth_user->isAdministrator())
@@ -204,8 +207,18 @@ class Projects extends CI_Controller
       $this->project->status = project::$_STATUS['Draft'];
       $this->project->save();
       $this->project->saveAnswers();
+<<<<<<< Updated upstream
+      //if( count( $this->_uploaded) > 0 )
+        //$this->project->saveFiles($this->_uploaded);
+=======
       if( count( $this->_uploaded) > 0 )
-        $this->project->saveFiles($this->_uploaded);
+      {
+        //$this->project->saveFiles($this->_uploaded);
+        $this->file->type = $this->file->type('icbf')->id;
+        $this->file->source_id = $this->project->id;
+        $this->file->save($this->_uploaded, true);
+      }
+>>>>>>> Stashed changes
       $this->project->saveStyles($this->input->post('style_id'));
       $this->project->savePrizes($this->input->post('prize'));
       $this->project->saveFileFormats($this->input->post('file_formats'));
@@ -1181,14 +1194,15 @@ class Projects extends CI_Controller
   {
     $this->load->helper('path');
     $this->load->library('upload');
+    $this->load->model('file');
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
     $config['max_size'] = '20480';
     $config['encrypt_name'] = true;
 
     $this->load->model('entry', 'entry', true);
+    $this->load->model('file');
     $this->entry->read($this->input->post('entry_id'));
-
     if (!$this->entry->project()->exists() or ($this->entry->project()->isDeleted() and !$this->auth_user->isAdministrator()))
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
@@ -1201,8 +1215,10 @@ class Projects extends CI_Controller
     if ( $this->upload->do_upload('file') )
     {
       $data = $this->upload->data();
-
-      $this->entry->project()->uploadWinningFile($data, $this->entry);
+      
+      $this->file->type = $this->file->type('icwu')->id;
+      $this->file->source_id = $this->entry->winner()->id;
+      $this->file->save($data, true);
 
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->entry);
@@ -1215,7 +1231,6 @@ class Projects extends CI_Controller
       $this->session->set_usermsg(4, $this->upload->display_errors('', ''));
       redirect('idea-contests/projects/wrap-up/'.$this->entry->project()->id);
     }
-
   }
 
   function wrapUp($id)
@@ -1459,6 +1474,7 @@ class Projects extends CI_Controller
   function removeFile($project_id, $file_id = null)
   {
     $this->project->read($project_id);
+    $this->load->model('file');
 
     $this->checkDeleted();
 

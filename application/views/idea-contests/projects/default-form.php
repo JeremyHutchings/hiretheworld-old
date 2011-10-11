@@ -300,6 +300,7 @@
             </div>
           </div>
         </div>
+        <!--
         <div class="span-24 prepend-top">
           <div class="section span-24">
             <div class="section-header">
@@ -310,26 +311,36 @@
             </div>
             <div class="span-24 prepend-top">
               <div class="span-6 prepend-1">
-                <?= form_label('Upload a file','') ?>
+                <?//= form_label('Upload a file','') ?>
               </div>
               <div class="span-17 last append-bottom">
-                <?= form_upload('file_1','','class="help"') ?>
+                <?//= form_upload('file_1','','class="help"') ?>
                 <div class="tooltip">
                   Here you can upload screen shots, logos or materials that you like or dislike or any files you'd like to share with our community.
                 </div>
               </div>
-              <? if( $project->file() ): ?>
+<<<<<<< Updated upstream
+              <?// if( $project->file() ): ?>
+=======
+              <? if( $project->ideaFile()->exists() ): ?>
+>>>>>>> Stashed changes
                 <div class="span-6 prepend-1">
-                  <?= form_label('Existing File') ?>
+                  <?//= form_label('Existing File') ?>
                 </div>
                 <div class="span-17 last">
-                  <a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
-                  [ <a href="<?= HTW.'idea-contests/projects/removeFile/'.$project->id ?>" class="remove-file">remove</a> ]
+<<<<<<< Updated upstream
+                  <a href="<?//= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><//?= $project->file()->file ?></a>
+                  [ <a href="<//?= HTW.'idea-contests/projects/removeFile/'.$project->id ?>" class="remove-file">remove</a> ]
+=======
+                  <a href="<?= $project->ideaFile()->link() ?>" title="file"><?= $project->ideaFile()->name ?></a>
+                  [ <a href="<?= HTW.'idea-contests/projects/removeFile/'.$project->id ?>" class="<remove-file">remove</a> ]
+>>>>>>> Stashed changes
                 </div>
-              <? endif ?>
+              <//? endif ?>
             </div>
           </div>
         </div>
+        -->
         <div class="span-24 align-right prepend-top">
           <a href="#" class="action save cancel">Save for later</a>
           <a href="#" class="action confirm last">Continue to next step</a>
