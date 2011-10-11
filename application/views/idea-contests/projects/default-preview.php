@@ -106,13 +106,13 @@
           </div>
         <? endif?>
         <? endforeach?>
-        <? if( $project->file() ): ?>
+        <? if( $project->ideaFile()->exists() ): ?>
           <div class="span-6 box last">
             <div class="span-6 font-dark">
               <strong class="font-dark">Files</strong>
             </div>
             <div class="span-6 font-dark append-bottom last">
-              <a href="<?= get_link($this->config->item('container_bucket'),'dt-projects-files/'.$project->file()->file) ?>" title="file"><?= $project->file()->file ?></a>
+              <a href="<?= $project->ideaFile()->link() ?>" title="file"><?= $project->ideaFile()->name ?></a>
             </div>
           </div>
         <? endif ?>

@@ -802,7 +802,7 @@ class Project extends BaseProject
     return true;
   }
 
-  /** Get project contest brief files **/
+  /** Get design contest brief files **/
 
   public function files()
   {
@@ -818,6 +818,21 @@ class Project extends BaseProject
     }
     return $this->_custom_vars[$index];
   }
+  
+   /** Get idea contest brief file **/
+  
+  public function ideaFile()
+  {
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('icbf')->id) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }  
 
   /**
    * Returns the manually hand-picked marketing-ready contests
