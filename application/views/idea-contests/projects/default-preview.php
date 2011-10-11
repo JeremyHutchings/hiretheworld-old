@@ -106,13 +106,19 @@
           </div>
         <? endif?>
         <? endforeach?>
-        <? if( $project->ideaFile()->exists() ): ?>
+        <? if( $project->ideaFiles() ): ?>
           <div class="span-6 box last">
             <div class="span-6 font-dark">
               <strong class="font-dark">Files</strong>
             </div>
             <div class="span-6 font-dark append-bottom last">
-              <a href="<?= $project->ideaFile()->link() ?>" title="file"><?= $project->ideaFile()->name ?></a>
+              <ol>
+                <? foreach ( $project->ideaFiles() as $file ): $file = $fileObj->load( $file ) ?>
+                  <li>
+                    <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
+                  </li>  
+                <? endforeach ?>  
+              </ol>
             </div>
           </div>
         <? endif ?>

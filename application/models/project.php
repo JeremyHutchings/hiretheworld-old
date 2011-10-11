@@ -778,29 +778,29 @@ class Project extends BaseProject
    *
    * @return boolean : Always returns 'true'
    */
-  public function deleteFile( $type = 'project_file', $file_id = null)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    switch( $type )
-    {
-      case 'project_file':
-        if( $this->file() )
-        {
-          $this->s3->deleteObject($this->file()->file, 'dt-projects-files');
-          $this->db->delete('dt_projects_files', array('project_id'=>$this->id));
-        }
-      break;
-      case 'winning_file':
-        if( $this->file($file_id) )
-        {
-          $this->s3->deleteObject($this->file($file_id)->name, 'dt-projects-winning-files');
-          $this->db->delete('dt_files', array('id'=>$file_id));
-        }
-      break;
-    }
-    return true;
-  }
+  // public function deleteFile( $type = 'project_file', $file_id = null)
+  // {
+    // $CI = &get_instance();
+    // $CI->load->library('s3');
+    // switch( $type )
+    // {
+      // case 'project_file':
+        // if( $this->file() )
+        // {
+          // $this->s3->deleteObject($this->file()->file, 'dt-projects-files');
+          // $this->db->delete('dt_projects_files', array('project_id'=>$this->id));
+        // }
+      // break;
+      // case 'winning_file':
+        // if( $this->file($file_id) )
+        // {
+          // $this->s3->deleteObject($this->file($file_id)->name, 'dt-projects-winning-files');
+          // $this->db->delete('dt_files', array('id'=>$file_id));
+        // }
+      // break;
+    // }
+    // return true;
+  // }
 
   /** Get design contest brief files **/
 
@@ -819,20 +819,22 @@ class Project extends BaseProject
     return $this->_custom_vars[$index];
   }
   
-   /** Get idea contest brief file **/
+   /** Get idea contest brief files **/
   
-  public function ideaFile()
+  public function ideaFiles()
   {
-    $index = '_file_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    $index = '_project_files_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance();
-      $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('icbf')->id) );
-      $this->_custom_vars[$index] = $file;
+      $ci->load->model('file');
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('icbf')->id, 'deleted'=>0) );
+      else
+        $this->_custom_vars[$index] = array();
     }
     return $this->_custom_vars[$index];
-  }  
+  }
 
   /**
    * Returns the manually hand-picked marketing-ready contests
@@ -1791,26 +1793,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Uploads the winning file $file to Amazon Simple Storage Service, and associates it with $entry.
-   *
-   * @param {array} $file : file data to be saved
-   * @param dt_entries object $entry : The entry uploading the $file
-   */
-  public function uploadWinningFile($file, $entry)
-  {
-    $CI = & get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    $contents = file_get_contents($file['full_path']);
-    if( $CI->s3->putObject($file['file_name'], $contents, self::$_WINNING_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
-    {
-      unlink($file['full_path']);
-    }
-    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('entry_id'=>$entry->id))->get()->row();
-    $this->db->insert('dt_files', array('projects_winners_id'=>$result->id, 'name'=>$file['file_name']));
-  }
-
-  /**
    * Returns the dt_files entries of the winning files, filtered by $prize_rank.
    *
    * @param integer $prize_rank
@@ -1827,6 +1809,20 @@ class Project extends BaseProject
       $pw->read( array('project_id'=>$this->id, 'prize_rank'=>1) );
       $file = $ci->load->model_temp('file');
       $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('dcwu')->id, 'deleted'=>0) );
+    }
+    return $this->_custom_vars[$index];
+  }
+  
+  public function ideaWinningFiles($prize_rank)
+  {
+    $index = '_winning_files_'.$prize_rank.'_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = & get_instance();
+      $pw = $ci->load->model_temp('projectwinner');
+      $pw->read( array('project_id'=>$this->id, 'prize_rank'=>1) );
+      $file = $ci->load->model_temp('file');
+      $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('icwu')->id, 'deleted'=>0) );
     }
     return $this->_custom_vars[$index];
   }

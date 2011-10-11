@@ -207,18 +207,12 @@ class Projects extends CI_Controller
       $this->project->status = project::$_STATUS['Draft'];
       $this->project->save();
       $this->project->saveAnswers();
-<<<<<<< Updated upstream
-      //if( count( $this->_uploaded) > 0 )
-        //$this->project->saveFiles($this->_uploaded);
-=======
       if( count( $this->_uploaded) > 0 )
       {
-        //$this->project->saveFiles($this->_uploaded);
         $this->file->type = $this->file->type('icbf')->id;
         $this->file->source_id = $this->project->id;
         $this->file->save($this->_uploaded, true);
       }
->>>>>>> Stashed changes
       $this->project->saveStyles($this->input->post('style_id'));
       $this->project->savePrizes($this->input->post('prize'));
       $this->project->saveFileFormats($this->input->post('file_formats'));
@@ -445,6 +439,7 @@ class Projects extends CI_Controller
 
   function preview($id)
   {
+    $this->load->model('file');
     $this->project->read( $id );
 
     $this->checkDeleted();
@@ -460,6 +455,7 @@ class Projects extends CI_Controller
       $data['budgetType'] = $this->project->budgetType();
       $data['project'] = $this->project;
       $data['page'] = 'preview';
+      $data['fileObj'] = $this->file;
       $data['view'] ='projects/default-preview';
 
       $data['assets'] = get_assets('projects/preview');
@@ -654,10 +650,12 @@ class Projects extends CI_Controller
     {
       $this->load->model('comment', 'comment', true);
       $this->load->model('dt_user', 'author', true);
+      $this->load->model('file');
       $this->comment->project_id = $this->project->id;
 
       $data['budgetType'] = $this->project->budgetType();
       $data['commentObject'] = $this->comment;
+      $data['fileObj'] = $this->file;
       $data['comments'] = $this->project->comments();
       $data['project'] = $this->project;
       $data['page'] = 'brief';
@@ -1474,7 +1472,6 @@ class Projects extends CI_Controller
   function removeFile($project_id, $file_id = null)
   {
     $this->project->read($project_id);
-    $this->load->model('file');
 
     $this->checkDeleted();
 
@@ -1486,10 +1483,39 @@ class Projects extends CI_Controller
       if( !$this->project->deleteFile() )
         $data['data'] = false;
     }
-    elseif( is_numeric($file_id) and $this->project->file($file_id) and $this->project->file($file_id)->designer_id == $this->auth_user->id )
+    elseif( is_numeric($file_id) )
     {
-      if( !$this->project->deleteFile('winning_file', $file_id) )
-        $data['data'] = false;
+      $this->load->model('file');
+      $this->file->read($file_id);
+      if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
+      {      
+        $data['data'] = $this->file->delete();
+      }
+    }
+    else
+      $data['data'] = false;
+
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response', $data);
+  }
+  
+  function deleteFile($project_id, $file_id = null)
+  {
+    $this->project->read($project_id);
+
+    $this->checkDeleted();
+
+    $data['data'] = true;
+    if( !$this->auth_user->owns($this->project) and is_null($file_id) )
+      $data['data'] = false;
+    elseif( is_numeric($file_id) )
+    {
+      $this->load->model('file');
+      $this->file->read($file_id);
+      if( $this->file->exists() )
+      {      
+        $data['data'] = $this->file->delete();
+      }
     }
     else
       $data['data'] = false;
