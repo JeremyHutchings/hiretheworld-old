@@ -40,9 +40,6 @@
       <div class="span-19 last">
         <hr />
       </div>
-      <div class="span-5 last">
-        <br />
-      </div>
     </div>
   <? endforeach ?>
   <div class="span-19 last">
