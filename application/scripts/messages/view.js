@@ -25,13 +25,14 @@ $(function()
     }
   });
 	$('div.full-message').not(':last').hide();
-  $('div.sender:even').css('color','#688A32');
-  $('div.sender:odd').css('color','#D5C036');
+  $('div.sender').css('color','#3cb878')
+  $('div.sender.viewer').css('color','#f06eaa');
   $('div.excerpt:last').hide();
   $('div.filler:last').show();
 //	var top = $('div.full-message:last').offset().top - 100;
 //	$('html,body').animate({'scrollTop' :top}, 1000);
 	$('div.short-message:last').hide();
+  $('div.sender:last').addClass('append-bottom');
 	$('div.clickable').click(function(ev)
 	{
     ev.preventDefault();
@@ -48,12 +49,14 @@ $(function()
 		    excerpt.hide();
         filler.show();
         full_message.show();
+        $(this).parent().children('div.sender').addClass('append-bottom');
       }
       else
       {
         full_message.hide();
         filler.hide();
         excerpt.show();
+        $(this).parent().children('div.sender').removeClass('append-bottom');
       }
     }
 	});

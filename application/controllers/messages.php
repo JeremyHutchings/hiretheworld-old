@@ -189,6 +189,8 @@ class Messages extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, you have to be logged in as the sender or receiver of this message to read it.');
       redirect('users/login');
     }
+    
+    $this->load->helper('text');
 
     $subject = trim( str_ireplace('RE:', '', $this->message->subject) );
     $subject = 'RE: '.$subject;

@@ -5,16 +5,18 @@
       if($message->sender_id != $user->id)
       {
         $receiver_id = $message->sender_id;
+        $isViewer = false;
       }
       else
       {
         $receiver_id = $message->receiver_id;
+        $isViewer = true;
       }
       $thread_id = $message->thread_id;
     ?>
-    <div class="message">
-      <div class="sender span-3 clickable append-bottom">
-        <?= _htmltransform($message->sender) ?>
+    <div class="message prepend-top">
+      <div class="sender <?= $isViewer ? "viewer" : "" ?> span-3 clickable">
+        <?= ellipsize(_htmltransform($message->sender),14,1) ?>
       </div>
       <div class="span-11 excerpt clickable">
         <?= strip_tags(_htmltransform($message->excerpt)) ?>...
@@ -40,6 +42,9 @@
       </div> 
       <div class="span-19 last">
         <hr />
+      </div>
+      <div class="span-5 last">
+        <br />
       </div>
     </div>
   <? endforeach ?>
