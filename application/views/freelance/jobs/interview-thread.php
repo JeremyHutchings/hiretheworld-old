@@ -4,8 +4,8 @@
 <div class="span-12 last interview-thread">
   <? $comments = $this->comment->application( $application ) ?>
   <? if( count($comments) == 0 ): ?>
-        <div class="span-12 prepend-small2">
-        <b>If the Employer decides to initiate contact, their message will show here.</b>
+        <div class="span-12 prepend-small2 append-small">
+        <?= $this->auth_user->owns($job) ?'<b>There has been no messages sent yet. Ask any questions you have by clicking on the box below.</b>': '<b>If the Employer decides to initiate contact, their message will show here.</b>' ?>
         </div>
       
   <? else: ?>   
