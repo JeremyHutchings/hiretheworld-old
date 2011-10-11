@@ -9,7 +9,7 @@
    * - lon: longitude to compare
    */
 
-  abstract class LocationService extends BaseService
+  abstract class BaseLocationService extends BaseService
   {
     /**
      * Service function of a location service sorts raw data in
@@ -43,7 +43,7 @@
     {
       if ($this->obj->response === 0)
       {
-        HeaderLib::db_error_503();
+        $this->setError(503, 'db error');
         return false;
       }
       elseif (($this->obj->response > 0) && property_exists($this->obj, 'data') && $this->input->want('lat, lon'))

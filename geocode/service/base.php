@@ -9,9 +9,12 @@
    * - response: value of 0 is failure
    *
    * Recommended fields:
-   * - reason: if response == 0
-   * - type:   if response  > 0; type of service responding
-   * - data:   if response  > 0; should be an array of objects
+   * - if response == 0
+   *   - reason: reason for failure
+   *   - rcode : http response code for failure
+   * - if response > 0
+   *   - type: type of service responding
+   *   - data: should be an array of objects
    *
    * The data array is to allow multiple responses.  If reason > 1,
    * there should be at least one entry in the data array to make
@@ -74,6 +77,21 @@
     } // function
 
     /**
+     * sets error reason
+     *
+     * $code is an http response code
+     * $reason is the reason to display
+     *
+     * @param int
+     * @param string
+     */
+    protected function setError($code, $reason)
+    {
+      $this->obj->rcode = $code;
+      $this->obj->reason = $reason;
+    } // function
+
+    /**
      * sets (or gets) the current data array index by reference
      *
      * If a data element does not already exist, then create one.  If
@@ -83,7 +101,7 @@
      * @param mixed
      * @return mixed element|object
      */
-    public function &data($key = null, $value = null)
+    protected function &data($key = null, $value = null)
     {
       if (!property_exists($this->obj, 'data'))
       {
@@ -117,7 +135,7 @@
      *
      * @param string
      */
-    public function newData($type = null)
+    protected function newData($type = null)
     {
       $type = (is_null($type)) ? $this->type : $type;
       $this->obj->data[] = (object)array('type' => $type);

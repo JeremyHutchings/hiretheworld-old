@@ -113,3 +113,7 @@
     // output json encoded object
     echo json_encode($serviceObj->obj);
   }
+  elseif (property_exists($serviceObj->obj, 'rcode'))
+  {
+    HeaderLib::generic($serviceObj->obj->rcode, $serviceObj->obj->reason);
+  }

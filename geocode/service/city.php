@@ -10,7 +10,7 @@
    * - cc: country code (two character)
    */
 
-  class CityService extends LocationService
+  class CityService extends BaseLocationService
   {
     public function __construct()
     {
@@ -26,7 +26,7 @@
       // check input
       if (!$this->input->want('city'))
       {
-        HeaderLib::invalid_args_404();
+        $this->setError(404, 'invalid arguments');
         return false;
       }
 

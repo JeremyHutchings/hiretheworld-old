@@ -22,7 +22,7 @@
       // check input
       if (!$this->input->want('latA, longA, latB, longB'))
       {
-        HeaderLib::invalid_args_404();
+        $this->setError(404, 'invalid arguments');
         return false;
       }
 
@@ -31,7 +31,7 @@
       {
         if (!is_numeric($this->input->$var))
         {
-          HeaderLib::invalid_args_404();
+          $this->setError(404, 'invalid arguments');
           return false;
         }
 

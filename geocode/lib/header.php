@@ -6,6 +6,19 @@
   class HeaderLib
   {
     /**
+     * generic response
+     */
+    public static function generic($code, $str)
+    {
+      $method = "generic_$code";
+      if (method_exists(__CLASS__, $method))
+      {
+        call_user_func(array(__CLASS__, $method), $str);
+      }
+
+    } // function
+
+    /**
      * generic 403
      */
     public static function generic_403($str)
