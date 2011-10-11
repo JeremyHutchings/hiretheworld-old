@@ -63,7 +63,6 @@ class Message extends BaseModel
         SELECT thread_id, MAX(date_sent) as date_sent
         FROM messages m2
         WHERE (m2.receiver_id = $receiver_id AND m2.receiver_deleted = 0)
-        OR (m2.sender_id = $receiver_id AND m2.sender_deleted = 0)
         GROUP BY thread_id
       ) threads
       ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
@@ -214,7 +213,7 @@ class Message extends BaseModel
     {
       // next two lines commented out in order not to delete the tmp file of the image upoload,
       // as the file model is used in the messages controller to perform an upload to s3 as well using the tmp image
-      
+
       //$this->file = $file_data['file_name'];
       // unlink($file_data['full_path']);
       return true;
@@ -224,7 +223,7 @@ class Message extends BaseModel
       return false;
     }
   }
-  
+
   /**
    * Returns the file corresponding to the job. @todo unverified
    *
@@ -241,7 +240,7 @@ class Message extends BaseModel
       $this->_custom_vars[$index] = $file;
     }
     return $this->_custom_vars[$index];
-  }  
+  }
 
   public function validateChild()
   {
