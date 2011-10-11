@@ -1,6 +1,6 @@
 <?php
   /**
-   * Location Service (abstract)
+   * Base Location Service (abstract)
    *
    * Provides additional services for location-type services.
    *
