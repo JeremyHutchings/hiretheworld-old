@@ -1825,10 +1825,13 @@ class Project extends BaseProject
     $index = '_winning_files_'.$prize_rank.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('files.*, dt_entries.designer_id')->from(array('files', 'dt_projects_winners', 'dt_entries'))->where('`files`.`source_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id.' AND `files`.`deleted` =0')->get()->result();
-      $this->_custom_vars[$index] = true;
+      $ci = & get_instance();
+      $pw = $ci->load->model_temp('projectwinner');
+      $pw->read( array('project_id'=>$this->id, 'prize_rank'=>1) );
+      $file = $ci->load->model_temp('file');
+      $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('dcwu')->id, 'deleted'=>0) );
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2479,7 +2482,6 @@ class Project extends BaseProject
     if( $date = diff( $this->end_date() ) )
     {
       $ret = '';
-
       // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours
       // Otherwise we just return one number
       if( $date->days > 0 )
@@ -2500,14 +2502,14 @@ class Project extends BaseProject
           
       elseif( $date->minutes > 0 )
         if( $format == 'short' )
-          return $date->minutes.' m';
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' m';
         elseif( $date->minutes == 1 )
-          return $date->minutes.' minute';
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minute';
         else
-          return $date->minutes.' minutes';
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minutes';
       
       else
-        return 0;
+        return $ret;
     }
   }
 

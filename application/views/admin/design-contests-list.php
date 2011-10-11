@@ -3,7 +3,7 @@
   <table>
     <thead>
       <tr>
-        <th class="first span-1">Id</th>
+        <th class="first span-1"><a href="#" class="sort" id="id">Id</a></th>
         <th class="span-5">Contest</th>
         <th class="span-2"><a href="#" class="sort" id="status">Status</a></th>
         <th class="span-1">Prize</th>

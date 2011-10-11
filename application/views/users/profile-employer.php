@@ -3,28 +3,9 @@
     <h1><?= $page_title ?></h1>
     <div id="sub-tabs">
       <ul>
-        <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= HTW.'employer-profile/'.$user->_html->user_name.'/overview' ?>">Overview</a></li>
+        <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= site_url('employer-profile/'.$user->_html->user_name.'/overview') ?>">Overview</a></li>
       </ul>
     </div>
-
-    <? // Toggle button if Employer is on his/her own profile ?>
-    <? if( $edit and $this->auth_user->isClient() ): ?>
-      <div class="toggleBtn">
-        <? if( $this->auth_user->hasRole(htw_user::$_USER_TYPES['Provider']) ): ?>
-          <a href="<?= HTW.'users/setType/Provider/' ?>">
-            <img class="normal" src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
-            <img class="invert hide" src="<?= HTW.'application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
-            Switch to Contractor view
-          </a>
-        <? else: ?>
-          <a href="<?= HTW.'users/setType/Provider/' ?>">
-            <img class="normal" src="<?= HTW.'application/images/toggle-freelancer-employer.png' ?>" style="vertical-align: middle" />
-            <img class="invert hide" src="<?= HTW.'application/images/toggle-freelancer-employer-black.png' ?>" style="vertical-align: middle" />
-            Activate your Contractor account
-          </a>
-        <? endif ?>
-      </div>
-    <? endif ?>
   </div>
 </div>
 <div id="content" class="container">
@@ -68,7 +49,9 @@
             <? if( $user->show_name ): ?>
               <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
             <? else: ?>
+              
               <a href="<?= site_url('users/toggleName') ?>" class="help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
+              
             <? endif ?>
           <? endif ?>
         </div>
@@ -181,11 +164,11 @@
           <div class="span-4 last">Spent</div>
           <div class="span-3 last"><?= money($dt_user->totalSpent()) ?></div>
           <div class="span-4 last">Current Contracts</div>
-          <div class="span-3 last"><?= $user->numberOfJobs('hired') ?></div>
+          <div class="span-3 last"><?= $fr_user->numberOfJobs('hired', true) ?></div>
           <div class="span-4 last">Total Contracts</div>
-          <div class="span-3 last"><?= $user->numberOfJobs('hired') + $user->numberOfJobs('ended') ?></div>
+          <div class="span-3 last"><?= $fr_user->numberOfJobs('hired', true) + $fr_user->numberOfJobs('ended', true) ?></div>
           <div class="span-4 last">Total Contractors</div>
-          <div class="span-3 last"><?= $fr_user->numberOfAssignments() ?></div>
+          <div class="span-3 last"><?= $fr_user->numberOfContractors() ?></div>
           <div class="span-4 last">Total Hours</div>
           <div class="span-3 last"><?= 0 ?></div>
         </div>

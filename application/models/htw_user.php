@@ -274,6 +274,19 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * returns a product-specific model for the current user
+   *
+   * @return {object}
+   */
+  public function childModel($className)
+  {
+    $ci = &get_instance();
+    $ret = $ci->load->model_temp($className, true);
+    if( $this->exists() ) $ret->read($this->getPk());
+    return $ret;
+  }
+
+  /**
    * checks if this user is (was) hired as a freelancer for the given job
    *
    * @return boolean
@@ -315,67 +328,6 @@ class HTW_User extends BaseModel
     if( $CI->assignment->provider_id == $this->id ) return true;
     elseif( $CI->assignment->job()->owner_id == $this->id ) return true;
     else return false;
-  }
-
-  /**
-   * loads job model and prepares a filter to work with this user's jobs
-   *
-   * @param string $status job status
-   * @access protected
-   * @return array
-   */
-  protected function jobFilter($status, $includePrivate)
-  {
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    $filter = array(
-      'owner_id'  => $this->auth_user,
-      'status'    => $status,
-      'deleted'   => 0
-    );
-    if ( !$includePrivate ) $filter['private'] = 0;
-    return $filter;
-  }
-
-  /**
-   * Returns all jobs owned by this user with optional job status in parameter
-   *
-   * @param string $status job status
-   * @access public
-   * @return array
-   */
-  public function jobs($status = 'all', $includePrivate = false)
-  {
-    $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->get($filter);
-  }
-
-  /**
-   * Counts the number of jobs owned by this user with optional job status in parameter
-   *
-   * @param mixed $status
-   * @access public
-   * @return integer
-   */
-  public function numberOfJobs($status = 'all', $includePrivate = false)
-  {
-    $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->count($filter);
-  }
-
-  /**
-   * Returns up to the last five jobs by this user with option job status
-   *
-   * @param int $status job status
-   * @access public
-   * @return array
-   */
-  public function recentJobs($status = 'all', $includePrivate = false)
-  {
-    $this->db->limit(5);
-    return $this->jobs($status, $includePrivate);
   }
 
   /**
@@ -634,7 +586,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( $this->isProvider() )
+    if( $this->hasRole('provider') )
       return $CI->notification->defaultFor('m', 'p').$CI->notification->defaultFor('f', 'p').$CI->notification->defaultFor('s', 'p').$CI->notification->defaultFor('t', 'p');
     else
       return $CI->notification->defaultFor(null, 'c');
@@ -1882,9 +1834,7 @@ class HTW_User extends BaseModel
     {
       if( $this->isInterestedIn('freelance') )
       {
-        $ci->load->model('FR_User', 'fr_user', true);
-        $ci->fr_user->read($this->id);
-        if( $ci->fr_user->numberOfJobs() > 0 )
+        if( $this->childModel('fr_user')->numberOfJobs('open') > 0 )
         {
           // add payment method sticky
           $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
@@ -2014,7 +1964,7 @@ class HTW_User extends BaseModel
    */
   public function isProvider()
   {
-    return ( $this->user_type_id == self::$_USER_TYPES['Provider'] ) or ( $this->user_type_id== self::$_USER_TYPES['Moderator']) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
+    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] ) );
   }
 
   /**
@@ -2024,7 +1974,7 @@ class HTW_User extends BaseModel
    */
   public function isClient()
   {
-    return ( $this->user_type_id== self::$_USER_TYPES['Client'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] );
+    return ( $this->hasRole('Client') or ( $this->user_type_id == self::$_USER_TYPES['Administrator'] ) );
   }
 
   /**
@@ -2078,15 +2028,26 @@ class HTW_User extends BaseModel
    */
   public function hasRole($type)
   {
-    if( !is_numeric($type) )
-      $type = self::$_USER_TYPES[ucfirst($type)];
+    if( !$this->exists() ) return false;
+
+    if( !is_numeric($type) ) $type = self::$_USER_TYPES[ucfirst($type)];
+
     $index = '_has_role_'.$this->id.'_'.$type;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->$index = $this->db->where( array('type'=>$type, 'user_id'=>$this->id) )->get('users_types')->num_rows();
-      $this->_custom_vars[$index] = true;
+      if( $type == self::$_USER_TYPES['Client'] )
+        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id, '(contests+jobs)>' => 0) )->get('user_activity')->row()->cnt > 0);
+      elseif( $type == self::$_USER_TYPES['Provider'] )
+        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id, '(applications+entries)>' => 0) )->get('user_activity')->row()->cnt > 0);
+      elseif( $type == self::$_USER_TYPES['Administrator'] )
+        $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Administrator']);
+      elseif( $type == self::$_USER_TYPES['Moderator'] )
+        $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Moderator']);
+      else
+        $this->_custom_vars[$index] = false;
     }
-    return $this->$index;
+    
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2162,19 +2123,6 @@ class HTW_User extends BaseModel
   {
     switch($section)
     {
-    case 'registration':
-      if( $this->isAdministrator() )
-        return true;
-      elseif( $this->isClient() )
-        return $this->confirmed and $this->hasCompleted('company');
-      elseif( $this->isProvider() )
-      {
-        /*if( $this->isInterestedIn('freelance') )
-          return $this->confirmed and $this->hasCompleted('contact') and $this->hasCompleted('interests');
-        else*/
-          return $this->confirmed and $this->hasCompleted('contact');
-      }
-      break;
     case 'email':
       return $this->confirmed;
       break;

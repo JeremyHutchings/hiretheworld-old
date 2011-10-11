@@ -5,10 +5,10 @@
 </div>
 <div id="content" class="prepend-top">
   <div class="container">
-    <? if ($user->isClient()):?>
+    <? if( $user_type == 'client' ): ?>
     <div class="span-24 append-bottom">
       <a href="/designtourney/projects/new" class="action right">Create a Contest</a>
-    <? elseif ($user->isProvider()):?>
+    <? elseif( $user_type == 'provider' ): ?>
     <div class="span-24 append-bottom right">
       <a href="/browse/Design-Contests~(DESIGN)" class="action right">Participate in a Contest</a>
     <? endif ?>
@@ -34,9 +34,6 @@
             </thead>
             <tbody>
               <? foreach($projects as $project): ?>
-              <? if ($dt_user->isProvider() and $dt_user->id == $project->owner_id): // $project is an stdClass, so owns() function does not work ?>
-                <? $projectObject->clear($project) ?>
-              <? else: ?>
               <? $project = $projectObject->load($project); $budgetType = $project->budgetType(); ?>
                 <tr>
                   <td class="span-1">
@@ -127,10 +124,9 @@
                   </td>
                 </tr>
                 <? $projectObject->clear($project) ?>
-                <? endif ?>
               <? endforeach ?>
               <? foreach($vt_contests as $vt_contest): ?>
-              <? if ($user->isProvider() and $user->id == $vt_contest->user_id): // $vt_contest is an stdClass, so owns() function does not work ?>
+              <? if( $user_type == 'provider' and $user->id == $vt_contest->user_id ): // $vt_contest is an stdClass, so owns() function does not work ?>
                 <? $vt_contestObject->clear($vt_contest) ?>
               <? else: ?>
               <? $vt_contest = $vt_contestObject->load($vt_contest); ?>
@@ -198,10 +194,10 @@
         <? else: ?>
           <div class="span-22 note">
             <h4>No Contests!</h4>
-            <? if($user->isClient()): ?>
+            <? if( $user_type == 'client' ): ?>
               <p>You don't currently have any contests in the system! To fix that, <a href="/designtourney/projects/new">click here to create a new contest</a>.</p>
-            <? elseif ($user->isProvider()): ?>
-              <p>You're not currently involved in any contests in the system! To fix that, <a href="/browse/Design-Contests~(DESIGN)">click here to get involved</a>.</p>
+            <? elseif( $user_type == 'provider' ): ?>
+              <p>You're not currently involved in any contests in the system! To fix that, <a href="/browse/Design-Contests:(DESIGN)">click here to get involved</a>.</p>
             <? else: ?>
               <p>No contests found, sorry.</p>
             <? endif ?>

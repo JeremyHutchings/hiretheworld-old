@@ -176,8 +176,12 @@
             <a href="#" class="profile-provider-editable-button" id="edit-hourly_rate">
               <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
             </a>
-              <?= form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')) ?>
-              <div id="hourly_rate_caption"> USD</div>
+              <?=
+              
+                form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')).
+                form_label('USD', 'hourly_rate_edit_box', array('id' => 'hourly_rate_caption'))
+
+              ?>
               <a href="#" class="profile-provider-button left" id="save-hourly_rate">Save</a>
               <a href="#" class="profile-provider-button left" id="cancel-hourly_rate">Cancel</a>
           <? endif ?>

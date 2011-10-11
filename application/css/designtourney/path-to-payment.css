@@ -117,9 +117,29 @@
  * Content
  *
  */
+/*
+/* Stykes for colouring hovered options on step one */
+#start-a-contest #design-categories div.design-item:hover,
+#start-a-contest #design-categories div.design-item:hover p {
+  color: #0987BE;
+  text-decoration: underline;
+}
+
+
 #start-a-contest div.tabContent {
   padding: 0;
 }
+#start-a-contest #design-categories div a {
+  text-decoration: none;
+}
+#start-a-contest #design-categories h2 {
+  color: #0987BE;
+  text-decoration: underline;
+}
+#start-a-contest #design-categories p {
+  color: #222;
+}
+
 #start-a-contest h2 {
   text-align: left;
   margin: 0;

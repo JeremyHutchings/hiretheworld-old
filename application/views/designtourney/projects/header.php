@@ -45,18 +45,9 @@
     <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
     <h1 itemprop="name"><?= $project->_html->name ?></h1>  
     <div class = "span-16">Held by: 
-      <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>">
-          <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span>
-        </a>
-      </span>
-      <? if( $this->auth_user->canMessage($project->owner()) ): ?>
-       ( <a href="#" id="send-message">Send Message</a> )
-      <? endif ?>
-       &nbsp; in &nbsp;
-      <a href="<?= site_url('browse/'.url_title(ucfirst($project->projectType()->_html->name)).'-Design-Contests~(c'.$project->projectType()->id.')/') ?>" title="view all projects in this category">
-        <?= $project->projectType()->_html->name ?> Design
-      </a>
+    <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
+      <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>">
+        <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
     </div>
     <!--
     <a href="#" class="icon-facebook span-3">Share on Facebook</a>
@@ -88,18 +79,21 @@
       <? if( $project->published() ): ?> <!--  and $project->is('gt') -->
         <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
         <div id="ask_div" class="tooltip">
+        <h5> Ask Your Friends </h5>
           Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
           <br /><br />
+          <form action = ''>
+          <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>'>
+          </form>
           <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>">
-            <?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>
+            
           </a>
         </div>
         <? if( !$project->ended() ): ?>
         <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
         <div id="close_div" class="tooltip">
+        <h5>End Contest</h5>
           Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
-          <br /><br />
-          <a href="<?= site_url('designtourney/projects/closeContest/'.$project->id) ?>" class="action right">End Contest</a>
         </div>
         <? endif ?>
       <? else: ?>
@@ -184,5 +178,5 @@
       <a href="<?= site_url('designtourney/projects/new') ?>" class="action-tab">Start Your Contest Now!</a>
     <? endif ?>
   <? endif ?>
-  <div id="statsContainer"></div>
+  <div id="statsContainer" class = "hidden"></div>
 </div>

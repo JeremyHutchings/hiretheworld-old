@@ -185,7 +185,7 @@ class Notification extends BaseModel
       'default' => true
     ),
     '18' => array(
-      'label' => 'Application Rejected',
+      'label' => 'Application Declined',
       'code'  => 'j',
       'email' => 'emails/application-rejected',
       'user'  => 'p',
@@ -347,7 +347,7 @@ class Notification extends BaseModel
       'default' => true
     ),
     '41' => array(
-      'label' => 'Job Offer Rejected',
+      'label' => 'Job Offer Declined',
       'code'  => 'j',
       'email' => 'emails/job-offer-rejected',
       'user'  => 'c',
@@ -533,23 +533,25 @@ class Notification extends BaseModel
    *
    * @param user object $user
    * @param integer $limit : If set, limits the number of results returned. Default null.
+   * @param boolean $unreadOnly : if set, the funcion returns only unread notifications
    *
    * @return array : stdClass (notification)
    */
-  function forUser($user, $limit=null)
+  function forUser($user, $limit=null, $unreadOnly = false)
   {
     $ci = & get_instance();
 
-    if( isset($limit) )
-      $this->db->limit($limit);
-
     $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0 ');
+
+    if( isset($limit) ) $this->db->limit($limit);
+    if( $unreadOnly ) $this->db->where( 'read = 0' );
+
     $result = $this->db->order_by('read ASC, date DESC')->get($this->_table)->result();
 
     // If we're not accessing the user's account through
     // the admin panel, mark the notification as read
-    if ( !isset($limit) and !$ci->auth_user->isHacked())
-      $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array ('read' => 1) );
+    if ( !isset($limit) and !$ci->auth_user->isHacked() )
+      $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array('read' => 1) );
 
     return $result;
   }
@@ -727,7 +729,7 @@ class Notification extends BaseModel
       case '14':  // Assignment Ended and feedback wanted
         return site_url('freelance/assignments/feedback/'.$this->source_id);
       break;
-      case '18':  // Application Rejected
+      case '18':  // Application Declined
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19':  // Comments on Contract
@@ -783,7 +785,7 @@ class Notification extends BaseModel
       case '40': // Job Offer
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
-      case '41': // Job Offer Rejected
+      case '41': // Job Offer Declined
         return site_url('freelance/jobs/view/'.$this->source_id.'/archive');
       break;
       //source_id here is a project id
@@ -1050,7 +1052,7 @@ class Notification extends BaseModel
     $data['job'] = $application->job();
     $data['source_id'] = $application->id;
     $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
-    $data['subject'] = 'Application for "'.$application->job()->title.'" was Rejected';
+    $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
     $this->event('18', 'freelance', $data, true);
   }
 
@@ -1118,7 +1120,7 @@ class Notification extends BaseModel
     $data['sender'] = $author;
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your job offer for '.$application->job()->title;
-    $data['subject'] = 'Offer for "'.$application->job()->title.'" was Rejected';
+    $data['subject'] = 'Offer for "'.$application->job()->title.'" was Declined';
     $this->event('41', 'freelance', $data);
   }
 
@@ -1185,7 +1187,7 @@ class Notification extends BaseModel
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
-    $data['body'] = 'Contest "'.$project->name.'" has received '.$project->entriesSinceLastRated( $project->owner() ).' entries since your last rating';
+    $data['body'] = 'Contest "'.$project->name.'" has received '. $project->entriesSinceLastRated( $project->owner() ) .' entries since your last rating';
     $data['subject'] = 'New Entries on Your Contest';
     $this->event('16', $project->site(), $data, true);
   }

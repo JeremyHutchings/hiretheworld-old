@@ -25,6 +25,7 @@ class Users extends CI_Controller {
 
   public function toggleName()
   {
+    $this->history->push($_SERVER['HTTP_REFERER']);
     if( $this->auth_user->show_name )
       $this->auth_user->show_name = 0;
     else
@@ -637,7 +638,7 @@ class Users extends CI_Controller {
       $this->auth_user->save();
       $this->auth_user->searchAcceptance();
 
-      if($this->auth_user->hasCompleted('registration'))
+      if(($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
         $this->fr_user->releaseIncompleteApplications();
 
       if( $this->auth_user->isInterestedIn('video') )
@@ -1171,7 +1172,7 @@ class Users extends CI_Controller {
 
   function team($status = 'active')
   {
-    if( $this->auth_user->isClient() )
+    if( $this->auth_user->loggedIn() )
     {
       $this->load->model('candidate', 'candidate', true);
       $data['members'] = $this->auth_user->team($status);
@@ -1199,16 +1200,8 @@ class Users extends CI_Controller {
       redirect('users/login');
       return;
     }
-    if (!$username) $username = $this->auth_user->user_name;
-    if ($username === $this->auth_user->user_name)
-    { 
-      if (($this->auth_user->isClient() or $this->auth_user->isProvider()) and !is_null($profile_type))
-      {
-        redirect('profile/'.$this->auth_user->user_name.'/'.$page);
-      }
-      $this->history->clear();
-      $this->history->push($this->uri->uri_string());
-    }
+    if( !$username ) $username = $this->auth_user->user_name;
+
     if( $this->user->readFromUsername($username) )
     {
       if ($this->auth_user->id === $this->user->id)
@@ -1216,10 +1209,8 @@ class Users extends CI_Controller {
       else
         $data['edit'] = false;
 
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->load->model('dt_user', 'dt_user', true);
-      $this->fr_user->read($this->user->id);
-      $this->dt_user->read($this->user->id);
+      $this->fr_user = $this->user->childModel('fr_user');
+      $this->dt_user = $this->user->childModel('dt_user');
       $this->load->model('project', 'project', true);
       $this->load->model('job', 'job', true);
       $this->load->model('category', 'category', true);
@@ -1249,8 +1240,17 @@ class Users extends CI_Controller {
 
       $data['activities'] = $this->user->activities($profile_type);
 
-      // Providers (Freelancers, Contractors, Workers, Talants, Contestants, Employees)
-      if ($this->user->isProvider())
+      // Employers
+      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider')) )
+      {
+        $this->load->model('candidate');
+        $data['candidate'] = $this->candidate;
+
+        $data['view'] = 'users/profile-employer';
+        $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
+      }
+      // Providers (Freelancers, Contractors, Workers, Talents, Contestants, Employees)
+      else
       {
         $this->load->model('portfolio', 'portfolio', true);
         $data['portfolioObject'] = $this->portfolio;
@@ -1299,22 +1299,10 @@ class Users extends CI_Controller {
         $data['view'] = 'users/profile-provider';
         $data['view_tab'] = "users/profile-provider-$page";
       }
-      // Employers
-      else
-      {
-        $this->load->model('fr_user', 'fr_user', true);
-        $this->load->model('candidate');
-        $this->fr_user->read($this->auth_user->id);
-        $data['fr_user'] = $this->fr_user;
-        $data['candidate'] = $this->candidate;
 
-        $data['view'] = 'users/profile-employer';
-        $data['view_tab'] = "users/profile-employer-$page";
-        $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
-      }
-      if( $this->auth_user->user_name && $this->auth_user->numberOfJobs('active', true) > 0 )
+      if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 )
       {
-        $openJobs = $this->auth_user->jobs('active', true);
+        $openJobs = $this->auth_user->childModel('fr_user')->jobs('active', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
@@ -1324,6 +1312,7 @@ class Users extends CI_Controller {
       $data['page_title'] = 'Profile of '.$this->user->user_name;
 
       $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+
       $this->load->view('includes/main', $data);
     }
     else
@@ -1449,9 +1438,9 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->numberOfJobs('active', true) > 0 )
+    if( $this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 )
     {
-      $openJobs = $this->auth_user->jobs('active', true);
+      $openJobs = $this->auth_user->childModel('fr_user')->jobs('active', true);
       $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
@@ -1553,13 +1542,15 @@ class Users extends CI_Controller {
       $data['withdrawal_methods'] = prepare_for_dropdown($withdrawal_methods, 'name', 'type');
       $data['financials'] = $this->auth_user->financials($start_date, $end_date);
       $data['start_date'] = $start_date;
+      $data['filter_tab'] = 'activities';
+      $data['sidebar']    = '';
       $data['end_date'] = $end_date;
       $data['financialObject'] = $this->payment;
       $data['page_title'] = 'Financials &raquo; Activities';
       $data['page_description'] = '';
-      $data['page'] = 'activities';
       $data['assets'] = get_assets('users/financials');
       $data['view'] = 'users/financials';
+      $data['view_tab'] = 'users/financial-transactions';
       $this->load->view('includes/main', $data);
     }
     else
@@ -1582,16 +1573,21 @@ class Users extends CI_Controller {
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
+      
       for( $i = 0; $i <= 10; $i++ )
       {
         $year = date('y') + $i;
         $data['years'][$year] = date('Y') + $i;
       }
+
       $data['page_title'] = 'Financials &raquo; Payment Methods';
       $data['page_description'] = '';
-      $data['page'] = 'payments';
+      $data['filter_tab'] = 'payments';
       $data['assets'] = get_assets('users/paymentMethods');
-      $data['view'] = 'users/payment-methods';
+      $data['sidebar']    = '';
+      $data['view'] = 'users/financials';
+      $data['view_tab'] = 'users/payment-methods';
+
       $this->load->view('includes/main', $data);
     }
     else
@@ -1749,11 +1745,14 @@ class Users extends CI_Controller {
       $data['methods'] = $this->auth_user->withdrawalMethods();
       $data['page_title'] = 'Financials &raquo; Withdrawal Methods';
       $data['page_description'] = '';
-      $data['page'] = 'withdrawals';
+      $data['filter_tab'] = 'withdrawals';
       $data['withdrawal_methods'] = prepare_for_dropdown(withdrawalMethod::$_TYPES, 'name', 'type');
       $data['types'] = withdrawalMethod::$_TYPES;
       $data['assets'] = get_assets('users/withdrawalMethods');
-      $data['view'] = 'users/withdrawal-methods';
+      $data['sidebar']    = '';
+      $data['view'] = 'users/financials';
+      $data['view_tab'] = 'users/withdrawal-methods';
+
       $this->load->view('includes/main', $data);
     }
     else
@@ -1923,53 +1922,38 @@ class Users extends CI_Controller {
     }
   }
 
-  function myContests()
+  function myContests($user_type = 'client', $tab = 'all')
   {
-  if( !$this->auth_user->loggedIn() )
+    if( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
-      exit;
     }
+    
     $this->load->model('project', 'project', true);
     $this->load->model('vt_contest', 'contest', true);
-    $this->load->model('dt_user', 'dt_user', true);
-    $this->load->model('vt_user', 'vt_user', true);
-    $this->dt_user->read( $this->auth_user->id );
-    $this->vt_user->read( $this->auth_user->id );
-    if( $this->auth_user->isClient() )
+
+    if( $user_type == 'client' )
     {
-      $data['user'] = $this->auth_user;
-      $this->project->setOwner($this->auth_user);
-      $data['projects'] = $this->project->get( array(), array('end_date'=>'desc') );
-      $this->contest->setOwner($this->auth_user);
+      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
       $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-      if( $this->auth_user->isAdministrator() )
-        $data['projects'] += $this->project->recent();
     }
-    elseif( $this->auth_user->isProvider() )
+    else
     {
-      $data['user'] = $this->auth_user;
-      $this->project->setWatcher($this->auth_user);
-      $projects = $this->project->paidProjects();
-      $data['vt_contests'] = array();
-      $data['projects'] = array();
+      $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
       $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
-      foreach( $projects as $project)
-      {
-        $this->project->load($project);
-        $data['projects'][] = $project;
-      }
     }
-    $data['dt_user'] = $this->dt_user;
-    $data['vt_user'] = $this->vt_user;
-    $data['vt_contestObject'] = $this->contest;
+ 
     $data['projectObject'] = $this->project;
+    $data['vt_contestObject'] = $this->contest;
     $data['view'] = 'users/mine';
     $data['page'] = 'mine';
-    $data['assets'] = get_assets('users/mine');
+    $data['filter_tab'] = $tab;
+    $data['user_type'] = $user_type;
     $data['page_title'] = 'My Contests';
     $data['page_description'] = '';
+    $data['sidebar'] = '';
+    $data['assets'] = get_assets('users/mine');
     $this->load->view('includes/main', $data);
   }
 
