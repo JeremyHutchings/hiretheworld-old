@@ -747,7 +747,7 @@ function get_assets($path)
       break;
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application-form.css'));
-      $assets['scripts'] = array('jquery/form.js', 'freelance/jobs/view.js', 'freelance/jobs/interview.js');
+      $assets['scripts'] = array('jquery/form.js', 'freelance/jobs/view.js');
       break;
     case 'freelance/jobs/browse':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/portal.css', 'HTW/pagination.css', 'HTW/modal.css', 'freelance/browse.css');

@@ -18,6 +18,43 @@ $(function(){
     if( !confirm('Are you sure you want to delete this job?') )
       ev.preventDefault();
   });
+
+  $('form#message-form').validate();
+
+  $('a.btn-send').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#message-form').submit();
+  });
+  
+  $('div#coverletter-content').each(function(index){
+    var self = this;
+    var allowedHeight = $(this).parent().height()-$(this).parent().find('div#application-header').height()-38;
+    var originalHeight = $(this).height()-20;
+    var currentHeight = 0;
+
+    var fncExpand = function(ev){
+      ev.preventDefault();
+      currentHeight = $(self).height()-20;
+      if(currentHeight > allowedHeight){
+        currentHeight = allowedHeight;
+        $(self).next('a#read-more').html('Read More');
+      }
+      else {
+        currentHeight = originalHeight;
+        $(self).next('a#read-more').html('Close');
+      }
+      $(self).height(currentHeight);
+    }
+
+    if( originalHeight > allowedHeight ){
+      currentHeight = allowedHeight;
+      $(this).height(currentHeight);
+      $(this).next('a#read-more').show().click(fncExpand);
+    }
+  });
+
+  $('div.interview').scrollTop($('div.interview-thread').height());
 });
 
 // allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message 
