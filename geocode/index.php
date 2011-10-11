@@ -69,8 +69,7 @@
     }
 
     // throw a 404 because a required class is not found
-    echo "$name not found";
-    header("HTTP/1.1 404 Not Found");
+    HeaderLib::generic_404("$name not found");
     exit();
   }
 
@@ -94,8 +93,7 @@
   $http_uri = $_SERVER['REQUEST_URI'];
   if (!preg_match('/^\/?\w+\/(\w+)/', $http_uri, $matches))
   {
-    echo "no service";
-    header("HTTP/1.1 404 Not Found");
+    HeaderLib::generic_404('no service');
     exit();
   }
 
@@ -114,4 +112,8 @@
   {
     // output json encoded object
     echo json_encode($serviceObj->obj);
+  }
+  elseif (property_exists($serviceObj->obj, 'rcode'))
+  {
+    HeaderLib::generic($serviceObj->obj->rcode, $serviceObj->obj->reason);
   }

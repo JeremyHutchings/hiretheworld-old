@@ -28,7 +28,8 @@ UPDATE `geonames_country` SET `equivalentFipsCode`=NULL WHERE `equivalentFipsCod
 
 ALTER TABLE `geonames_country`
  ADD PRIMARY KEY (`iso_alpha2`),
- ADD INDEX `name`(`name`);
+ ADD INDEX `name`(`name`),
+ ADD INDEX `geonameid`(`geonameid`);
 
 UPDATE `geonames_admin1Codes` SET `name`=NULL WHERE `name`="";
 UPDATE `geonames_admin1Codes` SET `nameAscii`=NULL WHERE `nameAscii`="";
@@ -44,7 +45,7 @@ UPDATE `geonames_featureCodes` SET `description`=NULL WHERE `description`="";
 ALTER TABLE `geonames_featureCodes`
  ADD PRIMARY KEY (`code`),
  ADD INDEX `name`(`name`);
- 
+
 -- optimize
 OPTIMIZE TABLE `geonames_main`;
 OPTIMIZE TABLE `geonames_alt`;
