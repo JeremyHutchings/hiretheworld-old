@@ -90,7 +90,7 @@
         {
           if (property_exists($obj, 'latitude') && property_exists($obj, 'longitude'))
           {
-            $obj->distance = MathLib::earthDistanceBetween($obj->latitude, $obj->longitude, $this->input->lat, $this->input->lon);
+            $obj->distance = round(MathLib::earthDistanceBetween($obj->latitude, $obj->longitude, $this->input->lat, $this->input->lon));
           }
 
         }
