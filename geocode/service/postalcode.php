@@ -12,10 +12,16 @@
 
   class PostalcodeService extends LocationService
   {
+    public function __construct()
+    {
+      parent::__construct();
+      $this->type = 'Z';
+    } // function
+
     /**
-     * Process service request.
+     * Process service request (see superclass).
      */
-    public function service()
+    public function process()
     {
       // check input
       if (!$this->input->want('pc, cc'))
@@ -42,7 +48,7 @@
           $this->obj->reason = 'not supported';
       }
 
-      return $this->calculateDistances();
+      return true;
     } // function
 
     /**

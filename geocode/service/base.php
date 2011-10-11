@@ -10,6 +10,7 @@
    *
    * Recommended fields:
    * - reason: if response == 0
+   * - type:   if response  > 0; type of service responding
    * - data:   if response  > 0; should be an array of objects
    *
    * The data array is to allow multiple responses.  If reason > 1,
@@ -28,6 +29,10 @@
     // database object
     protected $dbh;
 
+    // type of this object
+    // - set by subclass (in constructor)
+    protected $type;
+
     /**
      * initialize $obj and $input
      */
@@ -40,6 +45,32 @@
 
       global $dbh;
       $this->dbh = &$dbh;
+    } // function
+
+    /**
+     * process input
+     *
+     * Process input arguments and place raw data in $this->obj.
+     * Return true if service was successful.
+     *
+     * @return bool
+     */
+    abstract public function process();
+
+    /**
+     * service handler
+     *
+     * Service request and doing final processing on raw data in
+     * $this->obj before it is returned to the client.  Calls 'process'
+     * by default.
+     *
+     * Return true if service was successful.
+     *
+     * @return bool
+     */
+    public function service()
+    {
+      return $this->process();
     } // function
 
     /**
@@ -80,10 +111,16 @@
 
     /**
      * increments the data index
+     *
+     * May take a type identifier for the data row, or use the 'type'
+     * member variable.
+     *
+     * @param string
      */
-    public function newData()
+    public function newData($type = null)
     {
-      $this->obj->data[] = new Stdclass;
+      $type = (is_null($type)) ? $this->type : $type;
+      $this->obj->data[] = (object)array('type' => $type);
     } // function
 
   } // class

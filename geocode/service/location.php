@@ -12,12 +12,32 @@
   abstract class LocationService extends BaseService
   {
     /**
+     * Service function of a location service sorts raw data in
+     * $this->obj by calculated distance (if possible).
+     *
+     * See superclass.
+     */
+    public function service()
+    {
+      if (!$this->process())
+      {
+        return false;
+      }
+
+      return $this->calculateDistances();
+    } // function
+
+    /**
      * Calculate distances in the $obj->data array and re-order the
      * array by distance.
      *
      * If obj->response === 0 output the 503 header and return false.
      * Else if the data array exists and a user lat/lon pair is given,
      * calculate the distances and return true.
+     *
+     * return true if calculate was successful.
+     *
+     * @return bool
      */
     protected function calculateDistances()
     {
