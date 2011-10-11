@@ -53,7 +53,7 @@
         <?= form_hidden('candidate_name',$candidate->displayName()) ?>
         <?= form_hidden('candidate_id',$application->id) ?>
       <? elseif( $application->is('hired') ): ?>
-        <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" title="View Contract" class="action small">View Contract</a>
+        <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" title="Manage Contract" class="action small">Manage Contract</a>
       <? endif ?>
       </div>
       <div class="span-12 prepend-top last">
