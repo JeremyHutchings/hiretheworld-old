@@ -110,7 +110,7 @@ input[type=text].ok,
 input[type=password].ok,
 textarea.ok {
   border: 2px solid #46A612;
-  background-image: url('/common/images/validation-ok-sm.png');
+  background-image: url('/application/images/validation-ok-sm.png');
   background-repeat: no-repeat;
   background-position: 98% 50%;
 }
@@ -170,13 +170,13 @@ input[type=text].jesusbig.ok,
 input[type=password].jesusbig.ok,
 textarea.jesusbig.ok {
   border: 2px solid #46A612;
-  background-image: url('/common/images/validation-ok.png');
+  background-image: url('/application/images/validation-ok.png');
   background-repeat: no-repeat;
   background-position: 97% 50%;
 }
 
 textarea.jesusbig.ok {
-  background-position: 97% 5%;
+  background-position: 97% 7%;
 }
 
 

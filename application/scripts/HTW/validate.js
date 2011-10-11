@@ -1,5 +1,50 @@
 var i;
 
+/**
+ * functions for the default validator callbacks.  See the style guide for 
+ * more detailed comments on how to use/when they're fired.
+ */
+function suck(element) {
+  $(element).removeClass('ok').addClass('notok')
+  .prev('label').removeClass('ok').addClass('notok');
+}
+function notsuck(element) {
+  $(element).removeClass('notok').addClass('ok')
+  .prev('label').removeClass('notok').addClass('ok');
+}
+function feedbackPlacement(error, element) {
+  var elem = $(element);
+
+  // check for valid error message
+  if(!error.is(':empty')) {
+    elem.qtip({
+      overwrite: false,
+      content: error,
+      position: {
+        my: 'left center',
+        at: 'right center',
+        viewport: $(window)
+      },
+      show: {
+        event: false,
+        ready: true
+      },
+      hide: false,
+      style: {
+        classes: 'ui-tooltip-red' // Make it red... the classic error colour!
+      }
+    }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
+
+    // If we have a tooltip on this element already, just update its content
+    .qtip('option', 'content.text', error);
+
+  } else {
+    // if the error is empty, the field is ok so destroy the qTip
+    elem.qtip('destroy');
+  }
+}
+// End callback functions
+
 jQuery.validator.addMethod("parseFloatMin", function(value, element, params) {
   value = value.replace(/,/g, "");
   return this.optional(element) || value >= params;
@@ -53,5 +98,19 @@ jQuery.validator.addMethod("accept", function(value, element, param) {
 jQuery.validator.addMethod("has", function(value, element, param) {
   return value.toLowerCase().indexOf( param.toLowerCase() ) !== -1;
 }, function(param) {
-    return "Your input must contain "+param;
+  return "Your input must contain "+param;
+});
+
+// setting defaults for le validator
+jQuery.validator.setDefaults({
+  errorClass: 'error-message',
+  errorElement: 'span',
+
+  highlight: function(element, errorClass) { suck(element); },
+
+  unhighlight: function(element, errorClass) { notsuck(element); },
+
+  errorPlacement: function(error, element) { feedbackPlacement(error, element); },
+
+  success: $.noop, // Odd workaround for errorPlacement not firing!
 });
