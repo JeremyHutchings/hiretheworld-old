@@ -25,8 +25,8 @@ $(function()
     }
   });
 	$('div.full-message').not(':last').hide();
-  $('div.sender').css('color','#3cb878')
-  $('div.sender.viewer').css('color','#f06eaa');
+  $('div.sender').css('color','#f06eaa')
+  $('div.sender.viewer').css('color','#3cb878');
   $('div.excerpt:last').hide();
   $('div.filler:last').show();
 //	var top = $('div.full-message:last').offset().top - 100;

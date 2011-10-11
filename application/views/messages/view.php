@@ -1,42 +1,39 @@
-<div id="content" class="pan-19 container prepend-top">
+<div id="content" class="span-19 container prepend-top">
   <h3><?= $subject ?></h3>
   <? foreach($messages as $message): $messageObject->load( $message ) ?>
     <? 
       if($message->sender_id != $user->id)
       {
         $receiver_id = $message->sender_id;
-        $isViewer = false;
+        $is_viewer = true;
       }
       else
       {
         $receiver_id = $message->receiver_id;
-        $isViewer = true;
+        $is_viewer = false;
       }
       $thread_id = $message->thread_id;
+      $excerpt = strip_tags(_htmltransform($message->excerpt));
     ?>
     <div class="message prepend-top">
-      <div class="sender <?= $isViewer ? "viewer" : "" ?> span-3 clickable">
-        <?= ellipsize(_htmltransform($message->sender),14,1) ?>
+      <div class="sender<?= $is_viewer ? " viewer" : "" ?> span-3 clickable">
+        <?= _htmltransform($message->sender) ?>
       </div>
       <div class="span-11 excerpt clickable">
-        <?= strip_tags(_htmltransform($message->excerpt)) ?>...
+        <? //Only show ellipsis when message is actually longer than the excerpt field can handle ?>
+        <?= $excerpt.(strlen($excerpt) == 70 ? "&hellip;" : "") ?>
       </div>
       <div class="filler span-11 clickable">&nbsp;</div>
       <div class="text-right expand span-5 last date">
         <?= format($message->date_sent) ?>
       </div>
-      <div class="span-19 append-bottom last full-message">
+      <div class="span-15 append-bottom last full-message">
         <div class="span-15 last">
           <?= nl2br(_htmltransform($message->body)) ?>
         </div>
       <? if( $messageObject->file()->exists() ): ?>
         <div class="span-24 last">
           <a href="<?= $messageObject->file()->link() ?>" title="file"><?= $messageObject->file()->name ?></a>
-        </div>
-      <? endif ?>
-      <? if($message->sender_id != $user->id): ?>
-        <div class="span-19 last prepend-top">
-          <a href="#" class="reply action">Reply</a>
         </div>
       <? endif ?>
       </div> 
