@@ -87,6 +87,7 @@ $(function()
       );
     $('form#form').submit();
   });  
+  
   var height = $('div#application-page').height()-20;
   var allowedHeight = $('div#left-col').height() - 118;
   var currentHeight = $('div#application-page').height();

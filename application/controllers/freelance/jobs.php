@@ -197,7 +197,7 @@ class Jobs extends CI_Controller {
    * @access public
    * @return void
    */
-  function repost($id)
+  function duplicate($id)
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
@@ -446,6 +446,40 @@ class Jobs extends CI_Controller {
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this job\'s employer before canceling it.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function repost($id)
+  {
+    $this->job->read($id);
+
+    if( $this->auth_user->owns($this->job) )
+    {
+      $this->job->openPosting();
+      $this->session->set_usermsg(2, 'Your have successfully reposted your job.');
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before reposting it.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function close($id)
+  {
+    $this->job->read($id);
+
+    if( $this->auth_user->owns($this->job) )
+    {
+      $this->job->closePosting();
+      $this->session->set_usermsg(2, 'Job posting has been closed.');
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before reposting it.');
       redirect('users/login');  // checked message and aware of problems
     }
   }

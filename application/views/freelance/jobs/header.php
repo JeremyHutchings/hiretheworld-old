@@ -20,7 +20,7 @@
 
 <?
   // freelance => 3
-  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3 , $this->job->subcategory_id);
+  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->subcategory_id);
   
   $breadcrumbStr = '';
   foreach ($breadcrumbs as $breadcrumb)
@@ -48,7 +48,7 @@
        &nbsp; in &nbsp;
        <?= $breadcrumbStr ?>
     </div>
-    <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
+    <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is <?= $job->status('posting') ?></span>
   </div>
     
   <? if ($job->deleted): ?>
@@ -58,28 +58,32 @@
   <? endif ?>
       
   <? // STATUS-BAR ?>
-  <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
+  <div id="status-bar"  class="frame toolbar grey span-24 append-bottom">
     <? if( $this->auth_user->owns($job) ): ?>
       <ul class="links right">
-            <? if( $job->is('draft') ): ?>
-              <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
-              <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
-            <? elseif( $job->is('canceled') or $job->is('ended') ): ?>
-              <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
-            <? else: // pending and open ?>
-              <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
-              <li><a href="<?= site_url('freelance/jobs/cancel/'.$job->id) ?>" class="icon-delete">Cancel Job</a></li>
-              <? if( $job->private ): ?>
-              <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Public</a></li>
-              <? else: ?>
-              <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-job-locked">Make Private</a></li>
-              <? endif ?>
-            <? endif ?>
-          </ul>
+        <? if( $job->is('draft') ): ?>
+          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
+          <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
+        <? elseif( $job->is('open') or $job->is('pending') ): ?>
+          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
+          <li><a href="<?= site_url('freelance/jobs/cancel/'.$job->id) ?>" class="icon-delete">Cancel Job</a></li>
+          <? if( $job->private ): ?>
+          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Public</a></li>
+          <? else: ?>
+          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-job-locked">Make Private</a></li>
+          <? endif ?>
+        <? endif ?>
+        <? if( $job->is('open') or $job->is('hired') ): ?>
+          <? if( $job->acceptsApplications() ): ?>
+          <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-repost">Close Posting</a></li>
+          <? else: ?>
+          <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
+          <? endif?>
+        <? endif ?>
+      </ul>
+    <? endif ?>
 
-      <? endif ?>
-    </ul>
-    <table class="statusbar span-19 last">
+    <table class="statusbar span-19">
       <thead>
         <tr>
           <th><span class="icon-prize">terms

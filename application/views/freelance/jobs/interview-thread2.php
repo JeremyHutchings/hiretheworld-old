@@ -15,7 +15,7 @@
       </div>
     <? else: ?>
       <div class="sender span-11 respondent ">
-        <?= ($job->owner()->user_name == $this->auth_user->user_name)?' Contractor aid ' : 'Employer said ' ?>
+        <?= ($job->owner()->user_name == $this->auth_user->user_name)?' Contractor said ' : 'Employer said ' ?>
         (<?= format($comment->date) ?>):
       </div>
     <? endif ?>

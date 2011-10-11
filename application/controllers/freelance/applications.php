@@ -71,7 +71,7 @@ class Applications extends CI_Controller {
       $data['comments'] = $this->comment->application( $this->application );
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
 
-      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['assets'] = get_assets('freelance/applications/view');
       $data['view'] = 'applications/view';
       $data['page'] = 'application';
       $data['page_title'] = $this->job->title.' &raquo Application';
