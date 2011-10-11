@@ -1,6 +1,3 @@
-
-
-
 <div class="span-12 last interview-thread">
   <? $comments = $this->comment->application( $application ) ?>
   <? if( count($comments) == 0 ): ?>
@@ -18,7 +15,7 @@
 
     <? if($own_message): ?>
       <div class="sender span-11 owner ">
-        Your said (<?= format($comment->date) ?>):
+        You said (<?= format($comment->date) ?>):
       </div>
     <? else: ?>
       <div class="sender span-11 respondent ">

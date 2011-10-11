@@ -11,7 +11,7 @@
 
     <? if($own_message): ?>
       <div class="sender span-11 owner ">
-        Your said (<?= format($comment->date) ?>):
+        You said (<?= format($comment->date) ?>):
       </div>
     <? else: ?>
       <div class="sender span-11 respondent ">

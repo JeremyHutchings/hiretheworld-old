@@ -18,14 +18,6 @@ $(function(){
     if( !confirm('Are you sure you want to delete this job?') )
       ev.preventDefault();
   });
-
-  $('form#message-form').validate();
-
-  $('a.btn-send').click(function(ev)
-  {
-    ev.preventDefault();
-    $('form#message-form').submit();
-  });
   
   $('div#coverletter-content').each(function(index){
     var self = this;
@@ -52,6 +44,17 @@ $(function(){
       $(this).height(currentHeight);
       $(this).next('a#read-more').show().click(fncExpand);
     }
+  });
+
+  $('a.btn-send').click(function(ev)
+  {
+    ev.preventDefault();
+    $(this).parents('form#message-box').ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        alert(data['message']);
+      }
+    });
   });
 
   $('div.interview').scrollTop($('div.interview-thread').height());
