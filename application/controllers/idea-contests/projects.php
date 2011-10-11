@@ -204,8 +204,8 @@ class Projects extends CI_Controller
       $this->project->status = project::$_STATUS['Draft'];
       $this->project->save();
       $this->project->saveAnswers();
-      if( count( $this->_uploaded) > 0 )
-        $this->project->saveFiles($this->_uploaded);
+      //if( count( $this->_uploaded) > 0 )
+        //$this->project->saveFiles($this->_uploaded);
       $this->project->saveStyles($this->input->post('style_id'));
       $this->project->savePrizes($this->input->post('prize'));
       $this->project->saveFileFormats($this->input->post('file_formats'));
