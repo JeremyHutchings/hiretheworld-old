@@ -5,12 +5,12 @@
       if($message->sender_id != $user->id)
       {
         $receiver_id = $message->sender_id;
-        $is_viewer = true;
+        $is_viewer = false;
       }
       else
       {
         $receiver_id = $message->receiver_id;
-        $is_viewer = false;
+        $is_viewer = true;
       }
       $thread_id = $message->thread_id;
       $excerpt = strip_tags(_htmltransform($message->excerpt));
