@@ -3,7 +3,7 @@
  * SystemMessage 
  * 
  * @uses BaseModel
- * @package Application
+ * @package HTW
  * @copyright 2009-2011 HiretheWorld Enterprises
  * @license PHP Version 3.0 {@link http://www.php.net/license/3_0.txt}
  */
