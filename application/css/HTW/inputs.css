@@ -1,27 +1,5 @@
 /*----------------------------------------
  *
- * Styles for a specific named form
- *
- ----------------------------------------*/
-#test-form1, #test-form2 {
-  width: 630px;
-}
-#test-form1 fieldset li label {
-  width: 220px;
-}
-#test-form1 input[type=text],
-#test-form1 input[type=password],
-#test-form1 select {
-  width: 300px;
-}
-
-#test-form2 textarea {
-  height: 100px;
-}
-
-
-/*----------------------------------------
- *
  * Styles for both ul>li and freestyle forms
  *
  ----------------------------------------*/
@@ -34,7 +12,7 @@ form fieldset label {
 }
 
 form fieldset {
-  /* border: none; */
+  border: none;
 }
 
 input[type=text],
@@ -46,8 +24,7 @@ select {
   -webkit-border-radius: 3px;
   -moz-border-radius: 3px;
   border-radius: 3px;
-  padding: 2px 4px;
-  width: 300px;
+  padding: 2px 20px 2px 4px;
 }
 
 input[type=checkbox]+label,
@@ -63,7 +40,6 @@ textarea {
   display: block;
   font-family: Helvetica, Arial, sans-serif;
   font-size: 12px;
-  width: 284px;
   padding-right: 20px;
 }
 
@@ -112,42 +88,7 @@ textarea.ok {
   border: 2px solid #46A612;
   background-image: url('/application/images/validation-ok-sm.png');
   background-repeat: no-repeat;
-  background-position: 98% 50%;
-}
-
-textarea.ok {
-  background-position: 98% 3%;
-}
-
-
-/*----------------------------------------
- *
- * Styles for a ul > li form (all lined up)
- *
- ----------------------------------------*/
-form fieldset ul {
-  list-style-type: none;
-}
-
-form fieldset li.fieldrow {
-  margin: 0.8em 0;
-  position: relative;
-  float: left;
-  width: 100%;
-}
-
-form fieldset li.fieldrow label {
-  margin: 0.2em 1em 0 0;
-  float: left;
-  text-align: right;
-  width: 180px; /* sensible-ish default */
-}
-
-form fieldset li.fieldrow input[type=text],
-form fieldset li.fieldrow input[type=password],
-form fieldset li.fieldrow select {
-  display: block;
-  float: left;
+  background-position: top right;
 }
 
 
@@ -163,20 +104,12 @@ input[type=password].jesusbig {
 
 textarea.jesusbig {
   padding: 10px 30px 10px 10px;
-  width: 280px;
 }
 
 input[type=text].jesusbig.ok,
 input[type=password].jesusbig.ok,
 textarea.jesusbig.ok {
-  border: 2px solid #46A612;
   background-image: url('/application/images/validation-ok.png');
-  background-repeat: no-repeat;
-  background-position: 97% 50%;
-}
-
-textarea.jesusbig.ok {
-  background-position: 97% 7%;
 }
 
 
@@ -200,8 +133,8 @@ form fieldset li.fieldrow label {
   margin: 0.2em 1em 0 0;
   float: left;
   text-align: right;
-  width: 180px; /* sensible-ish default */
 }
+
 
 /*----------------------------------------
  *
