@@ -36,3 +36,6 @@
   <? endforeach ?>
   <? endif ?>
 </div>
+<div id="ajax-loader-local" class="noprint hidden">
+  <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+</div>
