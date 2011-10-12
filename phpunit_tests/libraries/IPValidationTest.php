@@ -245,10 +245,10 @@ class IPValidationTest extends CIUnit_TestCase
       //array('198.103.238.30', null, 'v6a1b2', 'ca', 0),  // www.gc.ca vs. 1 alexander st.
 
       array('204.244.192.235', null, 'V6A 1B2', 'ca', 100),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
-      array(null, null, 'V5A 1S6', 'ca', 100),  // rysk-1.ryskmanagement.com vs. sfu
-      array(null, null, 'V2C 1A2', 'ca', 85),  // rysk-1.ryskmanagement.com vs. city of kamloops
-      array(null, null, 'T2P 2M5', 'ca', 39),  // rysk-1.ryskmanagement.com vs. city of calgary
-      array(null, null, 'K1A 0A9', 'ca', 0),  // rysk-1.ryskmanagement.com vs. www.gc.ca @ ottawa
+      array('204.244.192.235', null, 'V5A 1S6', 'ca', 100),  // rysk-1.ryskmanagement.com vs. sfu
+      array('204.244.192.235', null, 'V2C 1A2', 'ca', 85),  // rysk-1.ryskmanagement.com vs. city of kamloops
+      array('204.244.192.235', null, 'T2P 2M5', 'ca', 39),  // rysk-1.ryskmanagement.com vs. city of calgary
+      array('204.244.192.235', null, 'K1A 0A9', 'ca', 0),  // rysk-1.ryskmanagement.com vs. www.gc.ca @ ottawa
     );
 
     foreach ($tests as $test)

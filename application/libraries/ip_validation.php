@@ -168,8 +168,9 @@ class ip_validation
   /**
    * get confidence score of ip address geolocated to physical address
    *
-   * If the ip_addr is null, do not reset or do ip geolocation.  Use the
-   * stored ip geolocation results instead to calculate confidence.
+   * If the ip_addr is null or is the same as the stored ip address, do
+   * not reset or do ip geolocation.  Use the stored ip geolocation
+   * results instead to calculate confidence.
    *
    * The confidence score is currently:
    * - 100 - if ip and physical distance < 100km
@@ -185,7 +186,9 @@ class ip_validation
    */
   public function confidence($ip_addr, $city, $postalcode, $country)
   {
-    if (!is_null($ip_addr))
+    $old_ip_addr = $this->ip_addr;
+    $this->ip_addr($ip_addr);
+    if ($old_ip_addr != $this->ip_addr)
     {
       $this->reset();
       $this->ip_geolocate($ip_addr);
@@ -219,7 +222,9 @@ class ip_validation
    * provider.
    *
    * $ip_addr is passed through to method ip_addr.  Return true if
-   * ip geolocation succeeded.
+   * ip geolocation succeeded.  Immediately return true if the ip
+   * address provided is the same as the ip address used in the last
+   * call to this function.
    *
    * ip geolocation data is normalized to all uppercase.
    *
@@ -228,7 +233,12 @@ class ip_validation
    */
   public function ip_geolocate($ip_addr = null, $provider = "maxmind")
   {
+    $old_ip_addr = $this->ip_addr;
     $this->ip_addr($ip_addr);
+    if ($old_ip_addr == $this->ip_addr)
+    {
+      return true;
+    }
 
     $method = "ip_geolocate_$provider";
     switch ($provider)
