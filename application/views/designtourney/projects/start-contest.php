@@ -215,20 +215,18 @@
           <div class="span-4"><strong class="total-amount"><?= money( $total_amount ) ?></strong></div>
         </div>
       </div>
+
       <? if( !$this->auth_user->loggedIn() ): ?>
-        <hr class="append-bottom"/>
-        <div class="large">Contact Information</div>
-        <div class="span-23 append-bottom">
-          <div class="span-2 text-right">
-            <?= form_label('Email:','email','class="forget nosave"') ?>
-          </div>
-          <div class="span-19 last">
-            <?= form_input('email','') ?>
-          </div>
-        </div>
+        <hr class="span-23 prepend-top append-bottom"/>
+        <fieldset class="span-23">
+          <legend class="large">Contact Information</legend>
+          <?= form_label('Email:', 'email', 'class="forget nosave"') ?>
+          <?= form_input('email', '', 'id="email" class="jesusbig"') ?>
+        </fieldset>
       <? else: ?>
         <?= form_hidden('email',$this->auth_user->email_address) ?>
       <? endif ?>
+
       <div class="span-24 align-left prepend-top append-bottom">
         <? if( $balance_credit < $project->amount() ): ?>
           <a href="#" id="from-start-contest" class="action confirm last">Pay and Start Your Contest!</a>

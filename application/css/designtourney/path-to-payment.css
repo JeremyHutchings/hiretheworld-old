@@ -378,6 +378,10 @@
   width: 118px;
 }
 
+#start-a-contest input#email {
+  width: 350px;
+}
+
 .ui-tooltip-content div#help-text {
   font-size: 12px;
 }
