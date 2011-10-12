@@ -21,7 +21,7 @@
           <? if ($badge): ?>
             <div class="approval_badge_container">
               <img src="<?= $badge->url(); ?>" class="approval_badge">
-              <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+              
             </div>
           <? endif ?>
         </div>
@@ -50,7 +50,7 @@
           <div class = "span-3 last">
           <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
           
-            <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="hire-button action-tab span-3 align-right" id = "hire">Hire</a>
+            <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
           
             
           <? elseif( $application->is('hired') ): ?>
@@ -101,7 +101,7 @@
           What is the Position Title you would like to give for this job?
           </div>
           <div class = "span-11 last">
-          <?= form_input('','','class = "span-5"') ?>
+          <?= form_input('','','class = "span-5 required"') ?>
           </div>
           <div class = "span-11 last append-bottom">
           Ex. Art Director, Junior Writer, Data Entry Assistant

@@ -59,7 +59,7 @@ $(function(){
     });
   });
 
-  $('a.hire-button').click(function(ev)
+  $('a#hire-button').click(function(ev)
   {
     ev.preventDefault();
     var leftCol = $(this).parents('div#candidate').find('div#left-col');
@@ -67,6 +67,7 @@ $(function(){
     var coverletter = $(this).parents('div#candidate').find('div#left-col').find('div#coverletter');
     var hire = $(this).parents('div#candidate').find('div#left-col').find('form#hire-page');
 
+    $(this).hide();
     coverletter.hide();
     hire.show()
     leftCol.height(602);
@@ -84,12 +85,16 @@ $(function(){
     var coverletter = $(this).parents('div#candidate').find('div#left-col').find('div#coverletter');
     var hire = $(this).parents('div#candidate').find('div#left-col').find('form#hire-page');
 
+    $(this).parent().hide();
     coverletter.show();
     hire.hide()
+    // change the left column height, show hire action button
+    // change interview
     leftCol.height(340);
     rightCol.find('div#message-iputbox').height(105);
-    rightCol.find('div#message-iputbox').find('div#hire-action').hide();
+    rightCol.parent().find('a#hire-button').show();
     rightCol.find('div.interview').height(205);
+    rightCol.find('div.interview').scrollTop(rightCol.find('div.interview-thread').height());
   });
 
   $('div.interview').change(function(ev){

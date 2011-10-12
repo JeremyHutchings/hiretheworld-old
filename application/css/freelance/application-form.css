@@ -54,6 +54,12 @@ textarea {
   font-weight: bold;
 }
 
+.approval_badge {
+  position: relative;
+  left: 35px;
+  top: -25px;
+}
+
 
 
 /*----------------------------------------
