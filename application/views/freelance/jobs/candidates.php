@@ -98,10 +98,8 @@
         </div>
 
         <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">  
-          <?= form_hidden('candidate_name',$candidate->displayName()) ?>
-          <?= form_hidden('candidate_id',$application->id) ?>
           <?= form_hidden('job_id', $job->id) ?>
-          <?= form_hidden('provider_id', $application->id) ?>
+          <?= form_hidden('application_id', $application->id) ?>
           <div class="span-12 grey-background message-box short">
           <div class = "span-10"><?= form_textarea('body',set_value('body'),'class=""') ?>
             </div>

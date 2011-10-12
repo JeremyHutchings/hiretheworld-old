@@ -186,8 +186,6 @@ class Applications extends CI_Controller {
       }
       if( !$errors )
       {
-        // $this->application->populate( $this->input );
-        // $this->application->provider_id = $this->auth_user->id;
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
         if ( isset($data) ) 
         {
@@ -274,12 +272,16 @@ class Applications extends CI_Controller {
 
   public function interview()
   {
-    $redirect_link = $_SERVER['HTTP_REFERER'];
+    $jobId = $this->input->post('job_id');
+    $applicationId = $this->input->post('application_id');
+
+    $this->job->read($jobId);
+    $this->application->read($applicationId);
     
-    $this->job->read($this->input->post('job_id'));
+    $response['success'] = false;
+
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
-      $this->application = $this->job->candidate( $this->input->post('provider_id') );
       $this->load->model('comment', 'comment', true);
       $this->load->model('file');
       
@@ -322,8 +324,8 @@ class Applications extends CI_Controller {
         else
           $this->notification->interview($this->comment, $this->application);
 
-        $this->session->set_usermsg(2, 'Your message has been sent.');
-        redirect($redirect_link, true);
+        $response['message'] = $this->comment->body;
+        $response['success'] = true;
       }
       else
       {
@@ -337,14 +339,14 @@ class Applications extends CI_Controller {
           $this->session->set_usermsg(4, 'Sorry, we were unable to send your message. There was a problem uploading the file. 
           You may <a class="scroll-to-interview-thread" href="#message-form">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
-        redirect($redirect_link, true);
       }
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as the employer of this job or a contractor who applied for this job to continue.');
-      redirect('users/login');
     }
+
+    $this->load->view('ajax-response', array('data' => json_encode($response)));
   }
 
   /**
