@@ -166,6 +166,46 @@ class ip_validation
   }
 
   /**
+   * get confidence score of ip address geolocated to physical address
+   *
+   * The confidence score is currently:
+   * - 100 - if ip and physical distance < 100km
+   * - subtract 1 for every 10km greater than 100km
+   *
+   * Confidence is 0 if distance is null.
+   *
+   * @param mixed
+   * @param string
+   * @param string
+   * @param string
+   * @return int
+   */
+  public function confidence($ip_addr, $city, $postalcode, $country)
+  {
+    $this->reset();
+    $this->ip_geolocate($ip_addr);
+    $this->geocode($city, $postalcode, $country);
+
+    if (is_null($this->geocode_distance))
+    {
+      return 0;
+    }
+
+    // distance in km
+    $distance = $this->geocode_distance / 1000;
+
+    if ($distance <= 100)
+    {
+      return 100;
+    }
+
+    $distance -= 100;
+    $score = 100 - ($distance / 10);
+
+    return ($score < 0) ? 0 : $score;
+  }
+
+  /**
    * call ip geolocation provider
    *
    * This is a wrapper function that calls a specific ip geolocation
@@ -351,8 +391,15 @@ class ip_validation
    * method does not enforce values except that one of city and postal
    * code must be non-null.  Country should ideally be non-null.
    *
+   * Geocoding providers should use the ipgeo_lat and ipgeo_long if they
+   * are not nul.
+   *
    * Return true on success.
    *
+   * @param string
+   * @param string
+   * @param string
+   * @param string
    * @return bool
    */
   public function geocode($city = null, $postalcode = null, $country = null, $provider = "htw")
@@ -396,6 +443,13 @@ class ip_validation
       }
 
     }
+
+    if ((!is_null($this->ipgeo_lat)) && (!is_null($this->ipgeo_long)))
+    {
+      $query[] = 'lat=' . $this->ipgeo_lat;
+      $query[] = 'lon=' . $this->ipgeo_long;
+    }
+
     $query = implode('&', $query);
 
     $auth = hash_hmac($auth_algol, $query, $auth_secret);

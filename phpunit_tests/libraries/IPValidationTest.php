@@ -170,7 +170,7 @@ class IPValidationTest extends CIUnit_TestCase
 
     $ip_addrs = array(
       //'198.103.238.30' => array(45.42, -75.70),  // canada.gc.ca @ ottawa
-      //'204.244.192.235' => array(49.25, -123.13), // rysk-1.ryskmanagement.com @ 1 alexander st.
+      //'204.244.192.235' => array(49.25, -123.13),  // rysk-1.ryskmanagement.com @ 1 alexander st.
     );
 
     foreach ($ip_addrs as $ip_addr => $location)
@@ -215,6 +215,7 @@ class IPValidationTest extends CIUnit_TestCase
       $lat = $location[3];
       $long = $location[4];
 
+      $ip_validation->reset();
       $ip_validation->geocode($city, $postalcode, $country);
       $geocode_data = $ip_validation->data_geocode();
 
@@ -222,6 +223,38 @@ class IPValidationTest extends CIUnit_TestCase
       $this->assertLessThanOrEqual($lat + 0.5, $geocode_data->lat, "latitude within 0.5 degrees for $city, $postalcode, $country");
       $this->assertGreaterThanOrEqual($long - 0.5, $geocode_data->long, "longitude within 0.5 degrees for $city, $postalcode, $country");
       $this->assertLessThanOrEqual($long + 0.5, $geocode_data->long, "longitude within 0.5 degrees for $city, $postalcode, $country");
+    }
+
+  }
+
+  /**
+   * test confidence
+   *
+   * Confidence calls ip_geolocate, so we should test only one ip
+   * address at a time.  Confidence should be within 5.
+   */
+  public function testConfidence()
+  {
+    global $ip_validation;
+
+    $tests = array(
+      //array('204.244.192.235', null, 'v6a1b2', 'ca', 100),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
+      //array('142.58.102.68', null, 'v6a1b2', 'ca', 100),  // www.sfu.ca vs. 1 alexander st.
+      //array('198.162.157.161', null, 'v6a1b2', 'ca', 85),  // www.kamloops.ca vs. 1 alexander st.
+      //array('208.98.229.39', null, 'v6a1b2', 'ca', 39),  // www.calgary.ca vs. 1 alexander st.
+    );
+
+    foreach ($tests as $test)
+    {
+      $ip_addr = $test[0];
+      $city = $test[1];
+      $postalcode = $test[2];
+      $country = $test[3];
+      $expected_confidence = $test[4];
+
+      $confidence = $ip_validation->confidence($ip_addr, $city, $postalcode, $country);
+      $this->assertGreaterThanOrEqual($expected_confidence - 5, $confidence, "confidence within 5 for $ip_addr, $city, $postalcode, $country");
+      $this->assertLessThanOrEqual($expected_confidence + 5, $confidence, "confidence within 5 for $ip_addr, $city, $postalcode, $country");
     }
 
   }
