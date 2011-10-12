@@ -4,16 +4,26 @@ var i;
  * functions for the default validator callbacks.  See the style guide for 
  * more detailed comments on how to use/when they're fired.
  */
+function makeZen(element) {
+  $(element).removeClass('ok notok').prev('label').removeClass('ok notok');
+}
 function suck(element) {
-  $(element).removeClass('ok').addClass('notok')
-  .prev('label').removeClass('ok').addClass('notok');
+  makeZen(element);
+  $(element).addClass('notok').prev('label').addClass('notok');
 }
 function notsuck(element) {
-  $(element).removeClass('notok').addClass('ok')
-  .prev('label').removeClass('notok').addClass('ok');
+  var elem = $(element);
+  makeZen(element);
+  elem.qtip('destroy');
+  // only show checkmark if the field has stuff in it
+  if( elem.val() != '' ) {
+    elem.addClass('ok').prev('label').addClass('ok');
+  }
 }
 function feedbackPlacement(error, element) {
-  var elem = $(element);
+  var elem = $(element),
+  corners = ['right center', 'left center'],
+  flipIt = elem.is('.flipIt');
 
   // check for valid error message
   if(!error.is(':empty')) {
@@ -21,8 +31,8 @@ function feedbackPlacement(error, element) {
       overwrite: false,
       content: error,
       position: {
-        my: 'left center',
-        at: 'right center',
+        my: corners[ flipIt ? 0 : 1 ],
+        at: corners[ flipIt ? 1 : 0 ],
         viewport: $(window)
       },
       show: {
@@ -43,7 +53,7 @@ function feedbackPlacement(error, element) {
     elem.qtip('destroy');
   }
 }
-// End callback functions
+// End validator callback functions
 
 jQuery.validator.addMethod("parseFloatMin", function(value, element, params) {
   value = value.replace(/,/g, "");

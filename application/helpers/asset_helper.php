@@ -95,7 +95,7 @@ function get_assets($path)
       break;
     case 'projects/newProject':
       $assets['style_sheets'] = array('HTW/qtip.css', 'HTW/inputs.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/fallr.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css');
-      $assets['scripts'] = array('jquery/qtip.js', 'jquery/slider.js', 'jquery/form.js', 'jquery/selectToSlider.js', 'jquery/modal.js', 'jquery/fallr.js', 'designtourney/projects/new.js');
+      $assets['scripts'] = array('jquery/qtip.js', 'jquery/slider.js', 'jquery/form.js', 'jquery/selectToSlider.js', 'jquery/modal.js', 'jquery/fallr.js', 'jquery/autoresize.js', 'designtourney/projects/new.js');
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/designtourney/path-to-payment-ie7.css').'" /><![endif]-->');
       break;

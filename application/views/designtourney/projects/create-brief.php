@@ -91,7 +91,7 @@
           ?>
           <strong><?= $num_pages->question_text ?></strong> 
           <? foreach( $options as $option ): ?>
-            <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required jesusbig', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?> 
+            <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required flipIt', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?> 
             <?= form_label( $radio.$option->text, 'option_'.$option->value) ?>
           <? endforeach ?> 
         </div>

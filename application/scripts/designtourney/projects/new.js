@@ -243,6 +243,20 @@ function setup()
 
 $(function()
 {
+  $('form').find('input, select, textarea').blur(function() {
+    $(this).prev('label').removeClass('focused');
+    // force 'eager' validation by calling validate element programmatically when:
+    validator.element(this);
+  });
+
+  $('form').find('input, select, textarea').focus(function() {
+    $(this).prev('label').addClass('focused');
+  });
+
+  // optionally, LE AUTOMAGICALLY AUTORESIZING TEXTAREA for everyone except IE
+  if( !$.browser.msie )
+    $('textarea').autoResize();
+
   $('input, textarea, select').live('focus', function(ev) {
     active_element = $(this);
   });
