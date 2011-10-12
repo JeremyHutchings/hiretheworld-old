@@ -1,11 +1,11 @@
-$(function()
-{
+$(function(){
+  
   $('a.withdraw').click(function(ev){
     if( !confirm('Are you sure you want to withdraw your application?') )
       ev.preventDefault();
   });
 
-  $('form#bid-change').validate({
+  $('form#message-box').validate({
     rules: {
       bid: {min: 0},
       upfront_percent: {min: 0, max: 100}

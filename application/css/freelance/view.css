@@ -1,9 +1,11 @@
-.clickable {
-  cursor: pointer;
-	color: #0987BE;
+a.reject-offer {
+  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eee;
+  color: #0978BE !important;
+  border: #c9c9c9 1px solid;
 }
-.clickable:hover {
-	text-decoration: underline;
+a.reject-offer:hover {
+  color: #0978BE !important;
+  text-decoration: underline;
 }
 .excerpt, .date {
   color: #808080;
@@ -16,9 +18,6 @@
 }
 textarea {
   height: 100px; 
-}
-.black {
-	color: black;
 }
 #content hr
 {
@@ -102,32 +101,10 @@ textarea {
 .filler {
   display:none;
 }
-textarea {
-  height: 100px; 
-}
 
 img.flag
 {
   height:10px !important;
-}
-
-.verified
-{
-  color: green !important;
-}
-
-.non-verified
-{
-  color: red !important;
-}
-
-.facts
-{
-  border: 1px solid #b4b5b0;
-  background-color: #f7f7f7;
-  color: #222222 !important;
-  padding: 18px;
-  line-height: 26px;
 }
 
 #original-posting
@@ -135,37 +112,11 @@ img.flag
   margin-top: 5px;
 }
 
-#bid-change div.note
-{
-  margin-top: 16px;
-}
-
-#bid-change-left
-{
-  float: left;
-}
-
-#bid-change-right
-{
-  border-left: 1px solid #609ED0;
-  float: left;
-  padding-left: 8px;
-}
-
 #note a.action, #facts a.action, #actions a.action
 {
   display: block;
   margin: 0;
   padding: 4px;
-}
-
-#actions-right a.action
-{
-  display: block;
-  margin-left: 5px;
-  padding: 4px;
-  min-width: 100px;
-  float: right;
 }
 
 .hired-notice
@@ -180,9 +131,4 @@ img.flag
 #feedback-notice
 {
   width: 916px !important;
-}
-
-div.fr_header
-{
-  float: none;
 }

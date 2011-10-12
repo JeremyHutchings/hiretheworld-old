@@ -43,8 +43,7 @@
           <span class="header-lg">(optional)</span>
         </div>
         <div class="span-6 last" >
-          <?= form_input('upfront_percent', '', 'class="span-3 append-3 digits"') ?>
-          <strong>%</strong>
+          <div class="dollar-sign">$</div>&nbsp;<?= form_input('upfront_payment', '', 'class="span-3 append-3 digits"') ?>
           <br />
           <span class="span-6 last hint">
             You can limit your risk by requiring an upfront payment. <a href="#" class="noDecor">What is an upfront payment?</a>
@@ -84,7 +83,7 @@
 
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg">
-        <?= form_label('Attachment:','attachment') ?>
+        <?= form_label('Attachment:', 'attachment') ?>
       </div>
       <div class="span-10 last">
         <?= form_upload('attachment') ?>

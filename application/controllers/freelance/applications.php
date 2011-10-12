@@ -302,7 +302,6 @@ class Applications extends CI_Controller {
       
       if( !$errors )
       {
-        $this->load->model('notification', 'notification', true);
         $this->comment->populate( $this->input );
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date('Y-m-d H:i:s');
@@ -317,6 +316,7 @@ class Applications extends CI_Controller {
         // Update last activity date of the application object and change application status to 'interviewing' if necessary
         $this->application->interview();
 
+        $this->load->model('notification', 'notification', true);
         if( $this->application->is('hired') ) // if the candidate is hired for this job
           $this->notification->commentOnContract($this->comment, $this->application->assignment());
         else
@@ -356,7 +356,6 @@ class Applications extends CI_Controller {
   public function changeBid()
   {
     $jobId = $this->input->post('job_id');
-    echo $jobId; exit;
     $applicationId = $this->input->post('application_id');
 
     $this->job->read($jobId);
@@ -371,7 +370,7 @@ class Applications extends CI_Controller {
   
         if ($this->form_validation->run())
         {
-          $this->application->createNew($job_id, $this->auth_user->id, $this->input);
+          $this->application->createNew($jobId, $this->auth_user->id, $this->input);
           if( $this->application->is('interviewing') )
           { 
             $this->load->model('notification', 'notification', true);

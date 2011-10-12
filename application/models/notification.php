@@ -709,9 +709,9 @@ class Notification extends BaseModel
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);
         if( $this->user()->owns( $ci->$name ) )
-          return site_url('freelance/applications/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread', true);
-        else
           return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread', true);
+        else
+          return site_url('freelance/applications/view/'.$comment->job_id.'/#interview-thread', true);
       break;
       case '20':  // Job Invitation
         return site_url('freelance/jobs/view/'.$this->source_id);
@@ -1070,25 +1070,17 @@ class Notification extends BaseModel
     {
       $data['user'] = $application->provider();
       $data['body'] = $author->displayName().' has asked you an interview question for '.$job->title;
+      $data['redirect_link'] = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
     }
     else
     {
       $data['user'] = $job->owner();
       $data['body'] = $author->displayName().' has responded to your interview question for '.$job->title;
+      $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
-
-    $redirect_link = '';
-    if( $application->is('hired') )
-      $redirect_link = 'freelance/assignments/view/'.$application->assignment()->id.'/#interview-thread';
-    elseif($author->owns($job))
-      $redirect_link = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
-    else
-      $redirect_link = 'freelance/applications/view/'.$job->id.'/'.$application->provider_id.'/#interview-thread';
 
     $data['redirect_link'] = $redirect_link;
     $this->event('17', 'freelance', $data);
-
-    return $redirect_link;
   }
 
   function jobCriteriaChange($job, $application)

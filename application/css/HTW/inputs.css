@@ -47,7 +47,6 @@ select {
   -moz-border-radius: 3px;
   border-radius: 3px;
   padding: 2px 4px;
-  width: 300px;
 }
 
 input[type=checkbox]+label,
@@ -226,10 +225,10 @@ textarea:focus {
  *
  ----------------------------------------*/
 .dollar-sign{
-  padding-top:0.5px;
-  margin-right:5px;
-  display:block;
-  float:left;
-  font-size:15px;
-  font-weight:bold;
+  padding-top: 2px;
+  margin-right: 5px;
+  display: block;
+  float: left;
+  font-size: 15px;
+  font-weight: bold;
 }

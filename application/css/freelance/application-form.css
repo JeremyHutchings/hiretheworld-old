@@ -2,8 +2,7 @@
   background-color: #E6E6E6;
 }
 
-.left-col
-{
+.left-col {
   border-right: 1px solid #CECECE;;
   width: 440px;
   float: left;
@@ -28,6 +27,7 @@
   font-size: 11px;
   font-weight: bold;
 }
+
 .warning {
   color: red;
   font-size: 11px;
@@ -110,20 +110,17 @@ textarea {
 .application-form .interview{
   height: 373px;
 }
- /*----------------------------------------
+
+
+/*----------------------------------------
  *
  * Employer's Candidate
  *
  ----------------------------------------*/
-
-
-
-
 .candidate {  
   border: 1px solid #CECECE;
   height: 100%;
 }
-
 
 .candidate .interview {
   height: 205px;
@@ -153,7 +150,3 @@ textarea {
   font-size: 14px;
   text-decoration: none;
 }
-
-
-
-

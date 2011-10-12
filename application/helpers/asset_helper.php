@@ -579,7 +579,7 @@ function get_assets($path)
       $assets['category'] = 'home';
       break;
     case 'home/contactUs':
-      $assets['style_sheets'] = array('home/contact-us.css');
+      $assets['style_sheets'] = array('home/contact-us.css', 'home/help.css');
       $assets['category'] = 'contact';
       break;
     case 'home/help':
@@ -598,11 +598,11 @@ function get_assets($path)
       $assets['scripts'] = array('users/dashboard.js', 'HTW/widget.js');
       break;
     case 'users/register':
-      $assets['style_sheets'] = array('home/login-registration.css', 'users/connect.css');
+      $assets['style_sheets'] = array('home/login-registration.css', 'users/connect.css', 'home/help.css');
       $assets['scripts'] = array('users/register.js');
       break;
     case 'users/login':
-      $assets['style_sheets'] = array('home/login-registration.css');
+      $assets['style_sheets'] = array('home/login-registration.css', 'home/help.css');
       $assets['scripts'] = array('users/login.js');
       break;
     case 'users/contactInformation':
