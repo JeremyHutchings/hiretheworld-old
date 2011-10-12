@@ -1778,20 +1778,6 @@ class Project extends BaseProject
     }
     return $this->_custom_vars[$index];
   }
-  
-  public function winningIdeaFiles($prize_rank)
-  {
-    $index = '_winning_files_'.$prize_rank.'_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = & get_instance();
-      $pw = $ci->load->model_temp('projectwinner');
-      $pw->read( array('project_id'=>$this->id, 'prize_rank'=>1) );
-      $file = $ci->load->model_temp('file');
-      $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('icwu')->id, 'deleted'=>0) );
-    }
-    return $this->_custom_vars[$index];
-  }
 
   /**
    * @deprecated may be deprecated, could not find usage

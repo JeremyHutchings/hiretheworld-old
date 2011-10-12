@@ -84,12 +84,6 @@ class File extends BaseModel
       'purpose'=>'idea_contest_brief_files',
       'code'=>'icbf',
       'bucket'=>'dt-projects-files'
-    ),
-    array(
-      'id'=>13,
-      'purpose'=>'idea_contest_wrap_up',
-      'code'=>'icwu',
-      'bucket'=>'dt-projects-winning-files'
     )
   );
 
