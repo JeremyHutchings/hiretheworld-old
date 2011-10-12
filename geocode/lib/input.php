@@ -13,11 +13,14 @@
      * the internal member variable of the same name set to null.
      *
      * $vars could be a comma separated string, or an array of names.
+     * If $notEmpty is true, a variable is considered 'found' only if
+     * it is not empty.
      *
      * @param mixed string|array
+     * @param bool
      * @return bool
      */
-    public function want($vars)
+    public function want($vars, $notEmpty = true)
     {
       $vars = (is_array($vars)) ? $vars : explode(',', $vars);
 
@@ -28,6 +31,7 @@
         if (array_key_exists($key, $_REQUEST))
         {
           $this->$key = $_REQUEST[$key];
+          $foundAll &= ((!$notEmpty) || (!empty($this->$key)));
         }
         else
         {
