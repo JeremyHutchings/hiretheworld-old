@@ -186,7 +186,8 @@ class Users extends CI_Controller {
     $this->user->notifications = $this->user->defaultNotifications();
 
     if( $this->user->save() )
-    {
+    { 
+      $this->auth_user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
@@ -359,6 +360,7 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
     }
+    $this->auth_user->searchAcceptance();
 
     redirect();
   }
@@ -785,7 +787,7 @@ class Users extends CI_Controller {
       $this->fr_user->populate($this->input);
       $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
       $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
-      // $this->auth_user->searchAcceptance();
+      $this->auth_user->searchAcceptance();
       $this->session->set_usermsg(2, 'Success! Your job categories have been saved.');
       if( $this->input->post('redirect') == 'home' )
         redirect('home');
