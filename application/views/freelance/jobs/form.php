@@ -22,10 +22,10 @@
 
         <div class="span-22 prepend-1 append-1 last append-bottom">
           <div class="span-4 align-right header-lg">
-          <?= form_label('Job Category:','category_id') ?>
+          <?= form_label('Job Category:', 'category_id') ?>
           </div>
           <div class="span-10 last">
-          <?= form_dropdown('category_id',$categories,set_value('category_id',$job->subcategory()->category()->id),'class="required"') ?>
+          <?= form_dropdown('category_id',$categories,set_value('category_id', $job->subcategory()->category()->id), 'class="required"') ?>
           </div>
         </div>
 

@@ -62,8 +62,26 @@
 	display: inline-block;
 	min-height: 20px;
 }
-.icon-delete {
+.icon-delete, .icon-close {
 	background: url("/application/images/icon/toolbars-icons-close.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-edit {
+	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-lock {
+	background: url("/application/images/icon/toolbars-icons-locked.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-unlock {
+	background: url("/application/images/icon/toolbars-icons-unlocked.png") no-repeat left;
 	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;

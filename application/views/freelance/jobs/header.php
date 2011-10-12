@@ -1,7 +1,6 @@
 <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
 <? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
 
-
   <div id="span-24 notification-message-container">
     <div class="notification-message-container notification-class-general">
       <div class="notification-message-content">
@@ -62,20 +61,19 @@
     <? if( $this->auth_user->owns($job) ): ?>
       <ul class="links right">
         <? if( $job->is('draft') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
+          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Job</a></li>
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-pencil">Edit Job</a></li>
-          <li><a href="<?= site_url('freelance/jobs/cancel/'.$job->id) ?>" class="icon-delete">Cancel Job</a></li>
+          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Job</a></li>
           <? if( $job->private ): ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Public</a></li>
+          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-unlock">Make Public</a></li>
           <? else: ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-job-locked">Make Private</a></li>
+          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Private</a></li>
           <? endif ?>
         <? endif ?>
         <? if( $job->is('open') or $job->is('hired') ): ?>
           <? if( $job->acceptsApplications() ): ?>
-          <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-repost">Close Posting</a></li>
+          <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-close">Close Posting</a></li>
           <? else: ?>
           <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
           <? endif?>

@@ -356,6 +356,7 @@ class Applications extends CI_Controller {
   public function changeBid()
   {
     $jobId = $this->input->post('job_id');
+    echo $jobId; exit;
     $applicationId = $this->input->post('application_id');
 
     $this->job->read($jobId);
@@ -371,29 +372,28 @@ class Applications extends CI_Controller {
         if ($this->form_validation->run())
         {
           $this->application->createNew($job_id, $this->auth_user->id, $this->input);
-          $this->load->model('notification', 'notification', true);
           if( $this->application->is('interviewing') )
           { 
+            $this->load->model('notification', 'notification', true);
             $this->notification->jobBidChange($this->job, $this->application);
           }
           $this->session->set_usermsg(2, 'Success! Your bid has been updated. Your new bid is ' . $this->application->bid('short'));
+          
+          return true;
         }
         else
-        {
           $this->session->set_usermsg(4, 'You have supplied invalid bid amounts.');
-        }
       }
       elseif( $this->input->post('bid')!= null )
-      {
         $this->session->set_usermsg(4, 'Sorry, you may not change your bid after a job offer has been made to you.');
-      }
-      redirect('freelance/applications/view/'.$this->application->job()->id);
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a contractor who applied for this job to continue.');
       redirect('users/login');
     }
+
+    return false;
   }
 
   public function interview()

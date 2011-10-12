@@ -61,11 +61,11 @@ class File extends BaseModel
       'code'=>'mf',
       'bucket'=>'messages-files'
     ),      
-      array(
-    'id'=>9,
-    'purpose'=>'comment_files',
-    'code'=>'cf',
-    'bucket'=>'comment-files'
+    array(
+      'id'=>9,
+      'purpose'=>'comment_files',
+      'code'=>'cf',
+      'bucket'=>'comment-files'
     )  
   );
 

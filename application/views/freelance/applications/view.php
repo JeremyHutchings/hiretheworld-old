@@ -27,29 +27,24 @@
           </div>
         <? endif ?>
         
-          <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
-        </div>
-        <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
+        <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
+      </div>
+      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
       
       <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
-    
-  </div>
-    <div class = "right-col span-12 last">
-      
+    </div>
+
+    <div class = "right-col span-12 last">      
       <?
         $message = $application->allowMessage($this->auth_user);
         $bidChange = $application->allowBidChange();
         $interview_height = '';
         $message_box = '';
-        if (!($message or $bidChange))
+        if( !$message and !$bidChange )
         {
           $interview_height = 'full';
         }
-        elseif ($message and $bidChange)
-        {
-          
-        }
-        else
+        elseif( !($message and $bidChange) )
         {
           $interview_height = 'tall';
           $message_box = 'short';
@@ -59,42 +54,39 @@
         <? $this->load->view('jobs/interview-thread'); ?>
       </div>
 
-      <? if ($message or $bidChange): ?>
-      <form id="bid-change" name="bid-change" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">  
+      <? if( $message or $bidChange ): ?>
+      <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">  
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
         <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
         <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?> 
         <div class="span-12 grey-background message-box <?= $message_box ?>">
-          <? if ($message): ?>
-            <?= form_textarea('body',set_value('body'),'class="send-message"') ?>
-          <? endif ?>
-          <? if($message or $bidChange): ?>
-            <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
+          <? if( $message ): ?>
+            <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
           <? endif ?>
 
+          <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
+
           <? if( $bidChange ): ?>
-            <div class = "span-10 ">
-              <span class = "span-6 last prepend-small"> Change your bid? (optional) </span>
-              <span class = "span-4 last"> <?= form_input('bid','','class="number"') ?></span>
+            <div class = "span-10">
+              <span class = "span-6 last prepend-small">Change your bid? (optional)</span>
+              <?= form_input('bid', '', 'class="number span-4 last"') ?>
             </div>
 
             <div class = "span-10">
-              <span class = "span-6 last prepend-small"> Change upfront payment? (optional) </span>
-              <span class = "span-4 last"> <?= form_input('upfront_payment','','class="digits"') ?></span>
+              <span class = "span-6 last prepend-small">Change upfront payment? (optional) </span>
+              <?= form_input('upfront_payment', '', 'class="digits span-4 last"') ?>
             </div>
 
             <div class = "span-10 hidden">
               <span class = "span-6 last prepend-small"> Change estimated end date? </span>
-              <span class = "span-4 last"> <?=form_input()?></span>
+              <span class = "span-4 last"> <?= form_input() ?></span>
             </div>
           <? endif ?>
           
-          <? if ($message): ?>
-          <div class = "span-12 last">
-            <span class="span-4 font-dark">
-              <?= form_label('Attachment','attachment') ?>
-            </span>
+          <? if( $message ): ?>
+          <div class = "span-12 prepend-top">
+            <span class="span-4 prepend-small">Attachment</span>
             <span class="input-box last">
               <?= form_upload('attachment') ?>
             </span>
