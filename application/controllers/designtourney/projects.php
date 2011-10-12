@@ -1567,36 +1567,6 @@ class Projects extends CI_Controller {
     $data['data'] = true;
     if( !$this->auth_user->owns($this->project) and is_null($file_id) )
       $data['data'] = false;
-    elseif( $this->auth_user->owns($this->project) )
-    {
-      if( !$this->project->deleteFile() )
-        $data['data'] = false;
-    }
-    elseif( is_numeric($file_id) )
-    {
-      $this->load->model('file');
-      $this->file->read($file_id);
-      if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
-      {      
-        $data['data'] = $this->file->delete();
-      }
-    }
-    else
-      $data['data'] = false;
-
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
-  }
-  
-  function deleteFile($project_id, $file_id = null)
-  {
-    $this->project->read($project_id);
-
-    $this->checkDeleted();
-
-    $data['data'] = true;
-    if( !$this->auth_user->owns($this->project) and is_null($file_id) )
-      $data['data'] = false;
     elseif( is_numeric($file_id) )
     {
       $this->load->model('file');

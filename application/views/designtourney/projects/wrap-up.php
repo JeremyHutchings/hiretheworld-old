@@ -138,7 +138,7 @@
                           <ol>
                             <? foreach( $project->winningFiles( $winner->prize_rank ) as $file ): $file = $fileObj->load( $file ) ?>
                               <li>
-                                <a href="<?= $file->link() ?>"><?= $file->name ?></a> [ <a href="<?= site_url('designtourney/projects/deleteFile/'.$project->id.'/'.$file->id) ?>" title="delete file" class="delete">remove</a> ]
+                                <a href="<?= $file->link() ?>"><?= $file->name ?></a> [ <a href="<?= site_url('designtourney/projects/removeFile/'.$project->id.'/'.$file->id) ?>" title="delete file" class="delete">remove</a> ]
                               </li>
                             <? endforeach ?>
                           </ol>

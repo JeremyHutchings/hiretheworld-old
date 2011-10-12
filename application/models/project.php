@@ -768,40 +768,6 @@ class Project extends BaseProject
     return $this->$index;
   }
 
-  /**
-   * If $type is 'project_file', all files from dt_projects_files for this project are deleted.
-   * If $type is 'winning_file', the file with $file_id is deleted from dt_files.
-   * The files will also be deleted from the Amazon Simple Storage Service.
-   *
-   * @param $type : Default value 'project_file'
-   * @param integer $file_id
-   *
-   * @return boolean : Always returns 'true'
-   */
-  // public function deleteFile( $type = 'project_file', $file_id = null)
-  // {
-    // $CI = &get_instance();
-    // $CI->load->library('s3');
-    // switch( $type )
-    // {
-      // case 'project_file':
-        // if( $this->file() )
-        // {
-          // $this->s3->deleteObject($this->file()->file, 'dt-projects-files');
-          // $this->db->delete('dt_projects_files', array('project_id'=>$this->id));
-        // }
-      // break;
-      // case 'winning_file':
-        // if( $this->file($file_id) )
-        // {
-          // $this->s3->deleteObject($this->file($file_id)->name, 'dt-projects-winning-files');
-          // $this->db->delete('dt_files', array('id'=>$file_id));
-        // }
-      // break;
-    // }
-    // return true;
-  // }
-
   /** Get design contest brief files **/
 
   public function files()

@@ -327,7 +327,7 @@
                     <? foreach ( $project->ideaFiles() as $file ): $file = $fileObj->load( $file ) ?>
                       <li>
                         <a href="<?= $file->link() ?>" title="file"><?= $file->name ?></a>
-                        [ <a href="<?= HTW.'idea-contests/projects/deleteFile/'.$project->id.'/'.$file->id ?>" class="remove-file">remove</a> ]
+                        [ <a href="<?= HTW.'idea-contests/projects/removeFile/'.$project->id.'/'.$file->id ?>" class="remove-file">remove</a> ]
                       </li>  
                     <? endforeach ?>  
                   </ol>
