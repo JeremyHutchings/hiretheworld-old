@@ -25,8 +25,7 @@ select {
   -webkit-border-radius: 3px;
   -moz-border-radius: 3px;
   border-radius: 3px;
-  padding: 2px 4px;
-  width: 300px;
+  padding: 2px 20px 2px 4px;
 }
 
 input[type=checkbox]+label,
@@ -42,7 +41,6 @@ textarea {
   display: block;
   font-family: Helvetica, Arial, sans-serif;
   font-size: 12px;
-  width: 284px; /* width = input's width minus 16px */
   padding-right: 20px;
 }
 
@@ -91,39 +89,7 @@ textarea.ok {
   border: 2px solid #46A612;
   background-image: url('/application/images/validation-ok-sm.png');
   background-repeat: no-repeat;
-  background-position: 289px 4px; /* position-x = input's width minus 11px */
-}
-
-
-
-/*----------------------------------------
- *
- * Styles for a ul > li form (all lined up)
- *
- ----------------------------------------*/
-form fieldset ul {
-  list-style-type: none;
-}
-
-form fieldset li.fieldrow {
-  margin: 0.8em 0;
-  position: relative;
-  float: left;
-  width: 100%;
-}
-
-form fieldset li.fieldrow label {
-  margin: 0.2em 1em 0 0;
-  float: left;
-  text-align: right;
-  width: 180px; /* sensible-ish default */
-}
-
-form fieldset li.fieldrow input[type=text],
-form fieldset li.fieldrow input[type=password],
-form fieldset li.fieldrow select {
-  display: block;
-  float: left;
+  background-position: top right;
 }
 
 
@@ -139,20 +105,12 @@ input[type=password].jesusbig {
 
 textarea.jesusbig {
   padding: 10px 30px 10px 10px;
-  width: 280px;
 }
 
 input[type=text].jesusbig.ok,
 input[type=password].jesusbig.ok,
 textarea.jesusbig.ok {
-  border: 2px solid #46A612;
   background-image: url('/application/images/validation-ok.png');
-  background-repeat: no-repeat;
-  background-position: 97% 50%;
-}
-
-textarea.jesusbig.ok {
-  background-position: 97% 7%;
 }
 
 
@@ -176,8 +134,8 @@ form fieldset li.fieldrow label {
   margin: 0.2em 1em 0 0;
   float: left;
   text-align: right;
-  width: 180px; /* sensible-ish default */
 }
+
 
 /*----------------------------------------
  *
