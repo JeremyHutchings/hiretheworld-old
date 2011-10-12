@@ -45,13 +45,6 @@ class IPValidationTest extends CIUnit_TestCase
     // Do not mock the class under test
     $ip_validation = $this->CI->ip_validation;
     $ip_validation->reset();
-
-$ip_validation->ip_geolocate('198.103.238.30');
-print_r($ip_validation);
-$ip_validation->reset();
-$ip_validation->ip_geolocate('4.2.2.2');
-print_r($ip_validation);
-exit();
   }
 
   /**
@@ -160,6 +153,75 @@ exit();
         $this->assertEquals($last_valid_ip, $ip_validation->ip_addr(), "invalid ip address: $ip_addr; last valid: $last_valid_ip");
       }
 
+    }
+
+  }
+
+  /**
+   * test ip_geolocate
+   *
+   * Should only test for one ip address at a time because each run of
+   * this test either uses a rate-limited service, or a cost per query
+   * service.
+   */
+  public function testIpGeolocate()
+  {
+    global $ip_validation;
+
+    $ip_addrs = array(
+      //'198.103.238.30' => array(45.42, -75.70),  // canada.gc.ca @ ottawa
+      //'204.244.192.235' => array(49.25, -123.13), // rysk-1.ryskmanagement.com @ 1 alexander st.
+    );
+
+    foreach ($ip_addrs as $ip_addr => $location)
+    {
+      $ip_validation->reset();
+      $ip_validation->ip_geolocate($ip_addr);
+      $ipgeo_data = $ip_validation->data_ipgeo();
+
+      // check ip geolocated data within 0.5 degrees of stored data
+      $lat = $location[0];
+      $long = $location[1];
+
+      $this->assertGreaterThanOrEqual($lat - 0.5, $ipgeo_data->lat, "latitude within 0.5 degrees for $ip_addr");
+      $this->assertLessThanOrEqual($lat + 0.5, $ipgeo_data->lat, "latitude within 0.5 degrees for $ip_addr");
+      $this->assertGreaterThanOrEqual($long - 0.5, $ipgeo_data->long, "longitude within 0.5 degrees for $ip_addr");
+      $this->assertLessThanOrEqual($long + 0.5, $ipgeo_data->long, "longitude within 0.5 degrees for $ip_addr");
+    }
+
+  }
+
+  /**
+   * test geocoding
+   *
+   * Test a set of cities, postal codes, countries
+   */
+  public function testGeocode()
+  {
+    global $ip_validation;
+
+    $locations = array(
+      array('vancouver', null, 'ca', 49.25, -123.13),
+      array(null, 'V6A 1B2', 'ca', 49.25, -123.13),
+      array(null, 'v6a1b2', 'ca', 49.25, -123.13),
+      array('rome', null, 'it', 41.9, 12.5),
+    );
+
+    foreach ($locations as $location)
+    {
+      $city = $location[0];
+      $postalcode = $location[1];
+      $country = $location[2];
+      $lat = $location[3];
+      $long = $location[4];
+
+      $ip_validation->geocode($city, $postalcode, $country);
+      $geocode_data = $ip_validation->data_geocode();
+
+      $this->assertGreaterThanOrEqual($lat - 0.5, $geocode_data->lat, "latitude within 0.5 degrees for $city, $postalcode, $country");
+      $this->assertLessThanOrEqual($lat + 0.5, $geocode_data->lat, "latitude within 0.5 degrees for $city, $postalcode, $country");
+      $this->assertGreaterThanOrEqual($long - 0.5, $geocode_data->long, "longitude within 0.5 degrees for $city, $postalcode, $country");
+      $this->assertLessThanOrEqual($long + 0.5, $geocode_data->long, "longitude within 0.5 degrees for $city, $postalcode, $country");
     }
 
   }

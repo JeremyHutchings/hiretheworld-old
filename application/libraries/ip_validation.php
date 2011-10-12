@@ -30,6 +30,16 @@ class ip_validation
   protected $ipgeo_lat;
   protected $ipgeo_long;
 
+  // values to geocode for
+  protected $geocode_city;  // city
+  protected $geocode_pc;    // postal code
+  protected $geocode_cc;    // two letter (iso-2) country code
+
+  // geocoded values
+  protected $geocode_lat;
+  protected $geocode_long;
+  protected $geocode_distance;
+
   /**
    * resets internal state (to null)
    *
@@ -123,6 +133,36 @@ class ip_validation
     }
 
     return long2ip($this->ip_addr);
+  }
+
+  /**
+   * get ip geolocated data object
+   *
+   * @return object
+   */
+  public function data_ipgeo()
+  {
+    return (object)array(
+      'city' => $this->ipgeo_city,
+      'region' => $this->ipgeo_region,
+      'country' => $this->ipgeo_country,
+      'lat' => $this->ipgeo_lat,
+      'long' => $this->ipgeo_long,
+    );
+  }
+
+  /**
+   * get geocoded data object
+   *
+   * @return object
+   */
+  public function data_geocode()
+  {
+    return (object)array(
+      'lat' => $this->geocode_lat,
+      'long' => $this->geocode_long,
+      'distance' => $this->geocode_distance,
+    );
   }
 
   /**
@@ -299,6 +339,88 @@ class ip_validation
 
     }
 
+  }
+
+  /**
+   * geocoding
+   *
+   * This is a wrapper function that calls a specific geocoding
+   * provider.
+   *
+   * Pass city, country, and postal code to geocoding method.  This
+   * method does not enforce values except that one of city and postal
+   * code must be non-null.  Country should ideally be non-null.
+   *
+   * Return true on success.
+   *
+   * @return bool
+   */
+  public function geocode($city = null, $postalcode = null, $country = null, $provider = "htw")
+  {
+    if (is_null($city) && is_null($postalcode))
+    {
+      return false;
+    }
+
+    $this->geocode_city = $city;
+    $this->geocode_pc = $postalcode;
+    $this->geocode_cc = $country;
+
+    $method = "geocode_$provider";
+    switch ($provider)
+    {
+      case 'htw' :
+        $status = $this->{$method}();
+        break;
+    }
+
+    return $status;
+  }
+
+  /**
+   * geocoding provider: http://geocode.hiretheworld.com/
+   */
+  protected function geocode_htw()
+  {
+    $auth_secret = 'htw geocoding service';
+    $auth_algol = 'md5';
+
+    $query = array();
+    foreach (array('city', 'pc', 'cc') as $field)
+    {
+      $varname = "geocode_$field";
+      $var = $this->$varname;
+      if (!is_null($var))
+      {
+        $query[] = $field . '=' . rawurlencode($var);
+      }
+
+    }
+    $query = implode('&', $query);
+
+    $auth = hash_hmac($auth_algol, $query, $auth_secret);
+    $url = "http://geocode.hiretheworld.com/$auth/location/?$query";
+    $reply = $this->curl($url);
+    if ($reply !== false)
+    {
+      $data = json_decode($reply);
+
+      if ($data->response > 0)
+      {
+        $this->geocode_lat = $data->data[0]->latitude;
+        $this->geocode_long = $data->data[0]->longitude;
+
+        if (property_exists($data->data[0], 'distance'))
+        {
+          $this->geocode_distance = $data->data[0]->distance;
+        }
+
+        return true;
+      }
+
+    }
+
+    return false;
   }
 
   /**
