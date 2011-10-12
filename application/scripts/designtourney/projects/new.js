@@ -522,12 +522,12 @@ $(function()
   });
 	$('#pay-with-paypal').live('click',function(ev)
 	{
-		$('#cc-section').hide();
+		$('#cc-section').hide().find('input, select').qtip('destroy');
 		$('#paypal-section').show();
 	});
   $('#pay-with-cc').live('click', function(ev) {
     $('#cc-section').show();
-    $('#paypal-section').hide(); 
+    $('#paypal-section').hide().find('input, select').qtip('destroy'); 
   });
   $('input[type="radio"][name="payment_method_id"]').live('change',function(ev)
   {
