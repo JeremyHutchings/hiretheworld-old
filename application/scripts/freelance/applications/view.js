@@ -69,7 +69,7 @@ $(function()
     $('div#htw-fee').html('$'+htw_fee.toFixed(2));
     $('div#paid-to-contractor').html('$'+paid.toFixed(2));
     $('input[name="upfront_percent"]').keyup();
-  });
+  }).keyup();
 
   $('input[name="upfront_percent"]').keyup(function(ev)
   {
@@ -77,8 +77,43 @@ $(function()
 
     $('div#upfront-amount').html('$'+amount.toFixed(2));
     $('input[name="upfront_payment"]').val(amount);
+  }).keyup();
+  
+  var originalHeight = $('div#coverletter-content').height()-20;
+  var allowedHeight = $('div#left-col').parent().height() - $('div#application-header').height() - 60;
+  var currentHeight = 0;
+  if( $('div#coverletter-content').height() > allowedHeight ) 
+  {
+    $('div#coverletter-content').height(allowedHeight);
+    $('a#read-more').show();
+  }
+
+  $("a#read-more").live('click', function(ev){
+    ev.preventDefault();
+    if(currentHeight > allowedHeight){
+      currentHeight = allowedHeight;
+      $('a#read-more').html('Read More');
+    }
+    else {
+      currentHeight = originalHeight;
+      $('a#read-more').html('Close');
+    }
+    $('div#coverletter-content').height(currentHeight);
   });
 
-  $('input[name="bid"]').keyup();
-  $('input[name="upfront_percent"]').keyup();
+  $('a.btn-submit').click(function(ev)
+  {
+    ev.preventDefault();
+    var form = $(this).parents('form#message-box');
+    form.ajaxSubmit({
+      success: function(data) {
+        form.parent().find('div.interview').html(data).change();
+        form.find('.body').val('');
+      }
+    });
+  });
+
+  $('div.interview').change(function(ev){
+    $(this).scrollTop($(this).find('div.interview-thread').height());
+  }).change();
 });

@@ -60,11 +60,11 @@
       </div>
 
       <? if ($message or $bidChange): ?>
-      <form id="bid-change" name="bid-change" action="<?= site_url('freelance/applications/changeBidSubmit/'.$job->id) ?>" method="post" enctype="multipart/form-data">  
-        <?= form_hidden('job_id',$job->id) ?>
-        <?= form_hidden('provider_id',$application->id) ?>
-        <?= form_hidden('upfront_payment','','class="forget"') ?>
-        <?= form_hidden('htw-fee-percent',$assignment->feeRate()) ?> 
+      <form id="bid-change" name="bid-change" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">  
+        <?= form_hidden('job_id', $job->id) ?>
+        <?= form_hidden('application_id', $application->id) ?>
+        <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
+        <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?> 
         <div class="span-12 grey-background message-box <?= $message_box ?>">
           <? if ($message): ?>
             <?= form_textarea('body',set_value('body'),'class="send-message"') ?>
