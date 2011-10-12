@@ -5,8 +5,6 @@
    * Calculates the distance between two points (returns result in
    * meters).  Parameters are in decimal degrees.
    *
-   * This is a test service for the MathLib class.
-   *
    * parameters:
    * - latA, longA: point A
    * - latB, longB: point B
@@ -17,16 +15,17 @@
     /**
      * Process service request.
      */
-    public function service()
+    public function process()
     {
+      $vars = array('latA', 'longA', 'latB', 'longB');
+
       // check input
-      if (!$this->input->want('latA, longA, latB, longB'))
+      if (!$this->input->want($vars, false))
       {
         $this->setError(404, 'invalid arguments');
         return false;
       }
 
-      $vars = array('latA', 'longA', 'latB', 'longB');
       foreach ($vars as $var)
       {
         if (!is_numeric($this->input->$var))
