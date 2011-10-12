@@ -356,8 +356,13 @@
  * The beautiful credit card page
  *
  */
+
+#start-a-contest ul#new-card input[type=text] {
+  width: 280px;
+}
+
 #start-a-contest select {
-  width: 120px;
+  width: 140px;
   margin-right: 10px;
 }
 
@@ -365,4 +370,10 @@
   width: 180px;
 }
 
-#start-a-contest 
+#start-a-contest fieldset label {
+  width: 118px;
+}
+
+.ui-tooltip-content div#help-text {
+  font-size: 12px;
+}

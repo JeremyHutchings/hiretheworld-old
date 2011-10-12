@@ -1,14 +1,14 @@
 <?= form_hidden('organization_name', $project->organization_name) ?>
-<? 
+<?
   if
-  ( 
+  (
     strtolower( $project->projectType()->name ) != 'custom design'
-    and 
-    strtolower( $project->projectType()->name ) != 'custom' 
-  ) 
+    and
+    strtolower( $project->projectType()->name ) != 'custom'
+  )
     $has = 'has="'.$project->projectType()->name.' Design"';
-  else 
-    $has = ''; 
+  else
+    $has = '';
 ?>
 <div id="start-contest">
   <?= form_hidden('project_id',$project->id) ?>
@@ -48,22 +48,26 @@
 
       <? if( $balance_credit < $project->amount() ): ?>
         <div class="payment-details span-24 append-bottom">
+
           <div class="span-23 last">
-            <div class="prepend-2 span-1">
+            <div class="prepend-4 span-1">
               <?= form_radio(array('name'=>'payment_type','id'=>'pay-with-cc','value'=>'', 'checked'=>true)) ?>
             </div>
             <div class="span-3">
               <?= form_label('<img src="/application/images/visa.png"/><img src="/application/images/master.png"/>', 'add')  ?>
             </div>
-            <div class="prepend-2 span-1">
+            <div class="prepend-1 span-1">
               <?= form_radio(array('name'=>'payment_type','id'=>'pay-with-paypal','value'=>'','checked'=>false)) ?>
             </div>
-            <div class ="span-4">
+            <div class="span-4">
               <?= form_label('<img src="/application/images/amex.png"/><img src="/application/images/paypal.png"/>', 'paypal')  ?>
             </div>
           </div>
+
           <div id="cc-section" class="span-23 append-bottom">
+
             <? $count = 1; ?>
+
             <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
               <div class="span-23 last">
                 <div class="span-1 prepend-2">
@@ -75,11 +79,12 @@
               </div>
               <? $count++ ?>
             <? endforeach ?>
+
             <div class="span-23 prepend-top">
-              <div class="span-1 prepend-2">
+              <div class="prepend-4 span-1">
                 <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
               </div>
-              <div class="span-20 last">
+              <div class="span-17 last">
                 <?= form_label('Add a new Visa or Master Card', 'payment_method_id'.$count) ?>
               </div>
             </div>
@@ -88,53 +93,52 @@
 
               <ul class="span-23" id="new-card">
                 <li class="fieldrow">
-                  <?= form_label('Card Owner', 'cardOwner') ?>
+                  <?= form_label('Card Owner:', 'cardOwner') ?>
                   <?= form_input('cardOwner', '', 'class="nosave"') ?>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('Card Number', 'cardNumber') ?>
+                  <?= form_label('Card Number:', 'cardNumber') ?>
                   <?= form_input('cardNumber', '', 'class="digits forget nosave"') ?>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('Expiry', 'expMonth') ?>
+                  <?= form_label('Expiry:', 'expMonth') ?>
                   <?= form_dropdown('expMonth', $months, '', 'id="expMonth" class="nosave"') ?>
                   <?= form_dropdown('expYear', $years, '', 'id="expYear" class="nosave"') ?>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('CVD / CVV', 'CVDNumber') ?>
+                  <?= form_label('CVD/CVV:', 'CVDNumber') ?>
                   <?= form_input('CVDNumber', '', 'class="digits forget nosave"') ?>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('Country', 'countryCode') ?>
+                  <?= form_label('Country:', 'countryCode') ?>
                   <?= form_dropdown('countryCode', $countries, $this->auth_user->address()->country()->_html->code, 'class="nosave"') ?>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('Address 1', 'address1') ?>
+                  <?= form_label('Address 1:', 'address1') ?>
                   <?= form_input('address1', '', 'class="nosave"') ?>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('Address 2', 'address2') ?>
+                  <?= form_label('Address 2:', 'address2') ?>
                   <?= form_input('address2', '', 'class="nosave"') ?>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('City', 'city') ?>
+                  <?= form_label('City:', 'city') ?>
                   <?= form_input('city', '', 'class="nosave"') ?>
                 </li>
                 <li class="fieldrow hidden province">
-                  <?= form_label('State / Province','provinceCode') ?>
+                  <?= form_label('State/Province:','provinceCode') ?>
                   <select name="provinceCode" class="nosave provinceCode"></select>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('Zip / Postal Code', 'postalCode') ?>
+                  <?= form_label('Zip/Postal Code:', 'postalCode') ?>
                   <?= form_input('postalCode', '', 'class="nosave"') ?>
                 </li>
                 <li class="fieldrow">
-                  <?= form_label('Phone', 'phone') ?>
+                  <?= form_label('Phone:', 'phone') ?>
                   <?= form_input('phone', '','class="digits nosave"') ?>
                 </li>
               </ul>
             </fieldset>
-
           </div>
 
           <div id="paypal-section" class="hide span-23">
@@ -155,7 +159,7 @@
 
       <? endif ?>
       <div class="price-summary append-bottom">
-        <? 
+        <?
           $budgetType = $project->budgetType();
           $price = round( $project->minimumPrize() * $budgetType['prize_multiplier'] + $budgetType['fee'] );
           $bonus = $project->prize(1)->amount - round( $project->minimumPrize() * $budgetType['prize_multiplier'] );
@@ -166,28 +170,29 @@
             <div class="span-4"><?= money( $project->amount(false, false) ) ?></div>
           </div>
           <div class="span-1 append-14 last">
-            <a href="#" class="help">( ? )</a>
-          </div>
-          <div class="tooltip span-10 append-13 last">
-            <div class="span-6"><?= $budgetType['name'] ?> package</div>
-            <div class="span-4 last"><?= money( $price ) ?></div>
-            <? if( $bonus > 0 ): ?>
-              <div class="span-6">1st place bonus prize</div>
-              <div class="span-4 last"><?= money( $bonus ) ?></div>
-            <? endif ?>
-            <? for( $i = 1; $i < count( $project->prizes() ); $i++ ): ?>
-              <div class="span-6"><?= ordinal( $i + 1 ) ?> place prize</div>
-              <div class="span-4 last"><?= money( $project->prize( $i + 1 )->amount ) ?></div>
-            <? endfor ?>
-            <hr />
-            <? foreach( $project->features('paid') as $feature ): ?>
-              <div class="span-6"><?= $feature['name'] ?></div>
-              <div class="span-4 last"><?= money( $feature['price'] ) ?></div>
-              <hr />
-            <? endforeach ?>
+            <a href="#" class="help" title="
+              <div class='span-8 last' id='help-text'>
+                <div class='span-4'><?= $budgetType['name'] ?> package</div>
+                <div class='span-4 last'><?= money( $price ) ?></div>
+                <? if( $bonus > 0 ): ?>
+                  <div class='span-4'>1st place bonus prize</div>
+                  <div class='span-4 last'><?= money( $bonus ) ?></div>
+                <? endif ?>
+                <? for( $i = 1; $i < count( $project->prizes() ); $i++ ): ?>
+                  <div class='span-4'><?= ordinal( $i + 1 ) ?> place prize</div>
+                  <div class='span-4 last'><?= money( $project->prize( $i + 1 )->amount ) ?></div>
+                <? endfor ?>
+                <hr />
+                <? foreach( $project->features('paid') as $feature ): ?>
+                  <div class='span-4'><?= $feature['name'] ?></div>
+                  <div class='span-4 last'><?= money( $feature['price'] ) ?></div>
+                  <hr />
+                <? endforeach ?>
+              </div>
+            ">( ? )</a>
           </div>
         </div>
-        
+
         <div class="text-right span-8">
           <div class="span-3">- promo discount</div>
           <div class="span-4 promo-amount"><?= money( $project->adjustment() ) ?></div>

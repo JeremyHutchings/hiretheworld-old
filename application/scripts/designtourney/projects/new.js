@@ -125,7 +125,7 @@ function setup()
 
   if( $('a.help').length >=1 )
   {
-    $('a.help').tooltip();
+    $('a.help').qtip( { position: { my: 'bottom center', at: 'top center' } } );
     $('a.help').live('click',function(ev)
     {
       ev.preventDefault(); 
