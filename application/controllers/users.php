@@ -821,6 +821,7 @@ class Users extends CI_Controller {
         $this->form_validation->max_length($this->htw_user->description, 200)
       ){
         $this->htw_user->save();
+        $this->htw_user->searchAcceptance();
         $this->session->set_usermsg(2, 'Your profile has been updated.');
       }
       else $this->session->set_usermsg(4, 'Sorry, an error has occured. Please try again with correct values.');
@@ -1145,6 +1146,7 @@ class Users extends CI_Controller {
       }
       $data['data'] = true;
       $this->session->set_usermsg(2, 'Success! Your portfolio has been saved.');
+      $this->auth_user->searchAcceptance();
       redirect('freelancer-profile/'.$this->auth_user->user_name.'/portfolio');
     }
     else
@@ -1163,6 +1165,7 @@ class Users extends CI_Controller {
       $this->portfolio->delete();
       $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your portfolio item.');
+      $this->auth_user->searchAcceptance();
       redirect('freelancer-profile/'.$this->auth_user->user_name.'/portfolio');
     }
     else
