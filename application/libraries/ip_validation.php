@@ -11,6 +11,11 @@
  * Report a confidence value that indicates how likely the ip address
  * matches one of the locations associated with the user.
  *
+ * IP Address is stored internally as an integer.  Use method ip_addr to
+ * convert back to a dotted quad string.  Latitude and longitude
+ * coordinates are stored as decimal degrees and are returned in that
+ * format too.
+ *
  * @package application
  * @subpackage libraries
  */
@@ -39,6 +44,9 @@ class ip_validation
   protected $geocode_lat;
   protected $geocode_long;
   protected $geocode_distance;
+
+  // last confidence value
+  protected $confidence;
 
   /**
    * resets internal state (to null)
@@ -138,6 +146,9 @@ class ip_validation
   /**
    * get ip geolocated data object
    *
+   * city, region, country, lat, long is from ip geolocation data (from
+   * the last ip geolocation call).
+   *
    * @return object
    */
   public function data_ipgeo()
@@ -154,6 +165,9 @@ class ip_validation
   /**
    * get geocoded data object
    *
+   * lat, long, distance is from geocoding data (from the last geocoding
+   * call).
+   *
    * @return object
    */
   public function data_geocode()
@@ -166,6 +180,30 @@ class ip_validation
   }
 
   /**
+   * get confidence data
+   *
+   * Combination of data useful for logging: ip address used for ip
+   * geolocation, ip geolocated lat/long and geocoded lat/long used to
+   * calculate confidence.  Data comes from the last call to method
+   * 'confidence'.
+   *
+   * IP address is in string format.
+   *
+   * @return object
+   */
+  public function data_confidence()
+  {
+    return (object)array(
+      'ip' => $this->ip_addr(),
+      'ip_lat' => $this->ipgeo_lat,
+      'ip_long' => $this->ipgeo_long,
+      'confidence' => $this->confidence,
+      'geo_lat' => $this->geocode_lat,
+      'geo_long' => $this->geocode_long,
+    );
+  }
+
+  /**
    * get confidence score of ip address geolocated to physical address
    *
    * If the ip_addr is null or is the same as the stored ip address, do
@@ -173,7 +211,7 @@ class ip_validation
    * results instead to calculate confidence.
    *
    * The confidence score is currently:
-   * - 100 - if ip and physical distance < 100km
+   * - 50 - if ip and physical distance <= 100km
    * - subtract 1 for every 10km greater than 100km
    *
    * Confidence is 0 if distance is null.
@@ -198,21 +236,24 @@ class ip_validation
 
     if (is_null($this->geocode_distance))
     {
-      return 0;
+      $this->confidence = 0;
+      return $this->confidence;
     }
 
     // distance in km
     $distance = $this->geocode_distance / 1000;
 
-    if ($distance <= 100)
+    if ($distance <= 50)
     {
-      return 100;
+      $this->confidence = 100;
+      return $this->confidence;
     }
 
-    $distance -= 100;
+    $distance -= 50;
     $score = 100 - ($distance / 10);
 
-    return ($score < 0) ? 0 : $score;
+    $this->confidence = ($score < 0) ? 0 : $score;
+    return $this->confidence;
   }
 
   /**

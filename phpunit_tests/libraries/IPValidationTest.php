@@ -240,14 +240,16 @@ class IPValidationTest extends CIUnit_TestCase
     $tests = array(
       //array('204.244.192.235', null, 'v6a1b2', 'ca', 100),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
       //array('142.58.102.68', null, 'v6a1b2', 'ca', 100),  // www.sfu.ca vs. 1 alexander st.
-      //array('198.162.157.161', null, 'v6a1b2', 'ca', 85),  // www.kamloops.ca vs. 1 alexander st.
-      //array('208.98.229.39', null, 'v6a1b2', 'ca', 39),  // www.calgary.ca vs. 1 alexander st.
+      //array('207.194.125.100', null, 'v6a1b2', 'ca', 96),  // www.chilliwack.com vs. 1 alexander st.
+      //array('198.162.157.161', null, 'v6a1b2', 'ca', 79),  // www.kamloops.ca vs. 1 alexander st.
+      //array('208.98.229.39', null, 'v6a1b2', 'ca', 37),  // www.calgary.ca vs. 1 alexander st.
       //array('198.103.238.30', null, 'v6a1b2', 'ca', 0),  // www.gc.ca vs. 1 alexander st.
 
       array('204.244.192.235', null, 'V6A 1B2', 'ca', 100),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
       array('204.244.192.235', null, 'V5A 1S6', 'ca', 100),  // rysk-1.ryskmanagement.com vs. sfu
-      array('204.244.192.235', null, 'V2C 1A2', 'ca', 85),  // rysk-1.ryskmanagement.com vs. city of kamloops
-      array('204.244.192.235', null, 'T2P 2M5', 'ca', 39),  // rysk-1.ryskmanagement.com vs. city of calgary
+      array('204.244.192.235', null, 'V2P 1C3', 'ca', 96),  // rysk-1.ryskmanagement.com vs. city of chilliwack
+      array('204.244.192.235', null, 'V2C 1A2', 'ca', 79),  // rysk-1.ryskmanagement.com vs. city of kamloops
+      array('204.244.192.235', null, 'T2P 2M5', 'ca', 37),  // rysk-1.ryskmanagement.com vs. city of calgary
       array('204.244.192.235', null, 'K1A 0A9', 'ca', 0),  // rysk-1.ryskmanagement.com vs. www.gc.ca @ ottawa
     );
 
