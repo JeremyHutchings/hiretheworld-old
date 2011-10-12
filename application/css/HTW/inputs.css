@@ -13,7 +13,7 @@ form fieldset label {
 }
 
 form fieldset {
-  /* border: none; */
+  border: none;
 }
 
 input[type=text],

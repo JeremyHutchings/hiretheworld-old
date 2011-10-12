@@ -349,3 +349,20 @@
 {
   height: 100px;
 }
+
+
+/**
+ *
+ * The beautiful credit card page
+ *
+ */
+#start-a-contest select {
+  width: 120px;
+  margin-right: 10px;
+}
+
+#start-a-contest select#provinceCode {
+  width: 180px;
+}
+
+#start-a-contest 
