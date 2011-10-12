@@ -58,6 +58,19 @@ $(function(){
     });
   });
 
+  $('a.hire-button').click(function(ev)
+  {
+    ev.preventDefault();
+    var leftCol = $(this).parents('div#candidate').find('div#left-col');
+    var hire = $(this).parents('div#candidate').find('div#hire-page');
+    leftCol.ajaxSubmit({
+      success: function(data) {
+        leftCol.html(data).change();
+        hire.val('');
+      }
+    });
+  });
+
   $('div.interview').change(function(ev){
     $(this).scrollTop($(this).find('div.interview-thread').height());
   }).change();

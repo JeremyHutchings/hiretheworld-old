@@ -122,6 +122,11 @@ textarea {
   height: 100%;
 }
 
+.candidate .message-box {
+  padding: 15px 10px;
+  height: 165px;
+}
+
 .candidate .interview {
   height: 205px;
 }
@@ -150,3 +155,33 @@ textarea {
   font-size: 14px;
   text-decoration: none;
 }
+
+.candidate #hire-page {
+  background-color: #FFF5A5;
+  padding: 15px;
+  border: 1px solid #FFCD55;
+  border-right: 1px solid #CECECE;
+}
+
+.candidate #sub-total {
+  border-top: 1px solid black;
+}
+
+.candidate #money {
+  font-size: 16px;
+}
+
+.candidate #term {
+  padding: 15px;
+}
+
+.candidate .prepend-top1 {
+  padding-top: 5px;
+}
+
+.candidate .append-bottom1 {
+  padding-bottom: 5px;
+}
+
+
+
