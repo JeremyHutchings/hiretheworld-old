@@ -2,16 +2,19 @@
   background-color: #E6E6E6;
 }
 
-.left-col {
-  border-right: 1px solid #CECECE;;
+.application-form .left-col {
   width: 440px;
-  float: left;
   padding: 10px;
   background-color: #FAFAFA;
-  overflow-y:auto;
-  overflow-x: hidden;
+  
 }
 
+.left-col {
+  float: left;
+  overflow-y:auto;
+  overflow-x: hidden;
+  border-right: 1px solid #CECECE;;
+}
 .interview{
   vertical-align: top;
   overflow-y: auto;
@@ -51,10 +54,7 @@ textarea {
   font-weight: bold;
 }
 
-.message-box.short{
-  padding: 15px 10px;
-  height: 105px;
-}
+
 
 /*----------------------------------------
  *
@@ -122,17 +122,13 @@ textarea {
   height: 100%;
 }
 
-.candidate .message-box {
-  padding: 15px 10px;
-  height: 165px;
-}
-
 .candidate .interview {
   height: 205px;
 }
 
 .candidate .left-col {
-  height: 320px;
+  height: 340px;
+  width: 461px;
 }
 
 .candidate .action-tab{
@@ -183,5 +179,12 @@ textarea {
   padding-bottom: 5px;
 }
 
+.candidate .left-col #coverletter{
+  padding: 10px;
+}
 
 
+.message-box.short{
+  padding: 15px 10px;
+  height: 105px;
+}

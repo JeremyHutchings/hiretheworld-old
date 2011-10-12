@@ -21,10 +21,11 @@ $(function(){
   
   $('div#coverletter-content').each(function(index){
     var self = this;
-    var allowedHeight = $(this).parent().height()-$(this).parent().find('div#application-header').height()-38;
+
+    var allowedHeight = $(this).parents('div#left-col').height()-$(this).parents('div#left-col').find('div#application-header').height()-58;
     var originalHeight = $(this).height()-20;
     var currentHeight = 0;
-
+    console.log(allowedHeight);
     var fncExpand = function(ev){
       ev.preventDefault();
       currentHeight = $(self).height()-20;
@@ -62,13 +63,33 @@ $(function(){
   {
     ev.preventDefault();
     var leftCol = $(this).parents('div#candidate').find('div#left-col');
-    var hire = $(this).parents('div#candidate').find('div#hire-page');
-    leftCol.ajaxSubmit({
-      success: function(data) {
-        leftCol.html(data).change();
-        hire.val('');
-      }
-    });
+    var rightCol = $(this).parents('div#candidate').find('div#right-col');
+    var coverletter = $(this).parents('div#candidate').find('div#left-col').find('div#coverletter');
+    var hire = $(this).parents('div#candidate').find('div#left-col').find('form#hire-page');
+
+    coverletter.hide();
+    hire.show()
+    leftCol.height(602);
+    rightCol.find('div#message-iputbox').height(165);
+    rightCol.find('div#message-iputbox').find('div#hire-action').show();
+    rightCol.find('div.interview').height(407);
+
+  });
+
+  $('a.cancel-hire-button').click(function(ev)
+  {
+    ev.preventDefault();
+    var leftCol = $(this).parents('div#candidate').find('div#left-col');
+    var rightCol = $(this).parents('div#candidate').find('div#right-col');
+    var coverletter = $(this).parents('div#candidate').find('div#left-col').find('div#coverletter');
+    var hire = $(this).parents('div#candidate').find('div#left-col').find('form#hire-page');
+
+    coverletter.show();
+    hire.hide()
+    leftCol.height(340);
+    rightCol.find('div#message-iputbox').height(105);
+    rightCol.find('div#message-iputbox').find('div#hire-action').hide();
+    rightCol.find('div.interview').height(205);
   });
 
   $('div.interview').change(function(ev){
