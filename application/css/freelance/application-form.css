@@ -2,16 +2,19 @@
   background-color: #E6E6E6;
 }
 
-.left-col {
-  border-right: 1px solid #CECECE;;
+.application-form .left-col {
   width: 440px;
-  float: left;
   padding: 10px;
   background-color: #FAFAFA;
-  overflow-y:auto;
-  overflow-x: hidden;
+  
 }
 
+.left-col {
+  float: left;
+  overflow-y:auto;
+  overflow-x: hidden;
+  border-right: 1px solid #CECECE;;
+}
 .interview{
   vertical-align: top;
   overflow-y: auto;
@@ -51,10 +54,13 @@ textarea {
   font-weight: bold;
 }
 
-.message-box.short{
-  padding: 15px 10px;
-  height: 105px;
+.approval_badge {
+  position: relative;
+  left: 35px;
+  top: -25px;
 }
+
+
 
 /*----------------------------------------
  *
@@ -127,7 +133,8 @@ textarea {
 }
 
 .candidate .left-col {
-  height: 320px;
+  height: 340px;
+  width: 461px;
 }
 
 .candidate .action-tab{
@@ -149,4 +156,41 @@ textarea {
 .candidate #decline-link {
   font-size: 14px;
   text-decoration: none;
+}
+
+.candidate #hire-page {
+  background-color: #FFF5A5;
+  padding: 15px;
+  border: 1px solid #FFCD55;
+  border-right: 1px solid #CECECE;
+}
+
+.candidate #sub-total {
+  border-top: 1px solid black;
+}
+
+.candidate #money {
+  font-size: 16px;
+}
+
+.candidate #term {
+  padding: 15px;
+}
+
+.candidate .prepend-top1 {
+  padding-top: 5px;
+}
+
+.candidate .append-bottom1 {
+  padding-bottom: 5px;
+}
+
+.candidate .left-col #coverletter{
+  padding: 10px;
+}
+
+
+.message-box.short{
+  padding: 15px 10px;
+  height: 105px;
 }
