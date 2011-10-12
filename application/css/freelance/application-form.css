@@ -117,7 +117,12 @@ textarea {
   height: 373px;
 }
 
-
+.hired-sign {
+  font-size: 38px;
+  margin-top: -15px;
+  font-weight: bold;
+  height:50px;
+}
 /*----------------------------------------
  *
  * Employer's Candidate
@@ -154,10 +159,17 @@ textarea {
 }
 
 .candidate #decline-link {
+  margin-top: -20px;
+  float: left;
+  margin-left: 190px;
   font-size: 14px;
   text-decoration: none;
 }
 
+.candidate a#head{
+  font-size: 14px;
+  text-decoration: none;
+}
 .candidate #hire-page {
   background-color: #FFF5A5;
   padding: 15px;
@@ -190,7 +202,7 @@ textarea {
 }
 
 
-.message-box.short{
+.message-box.short {
   padding: 15px 10px;
   height: 105px;
 }
