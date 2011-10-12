@@ -88,14 +88,19 @@ class Portfolio extends BaseModel
     else
     {
       $this->db->where( 'user_id = '.$owner_id)->where('featured = 1')->order_by('ddate', 'DESC');
+      $this->db->join( 'files', 'files.source_id = '.$this->_table.'.id'); 
       $res = $this->db->get($this->_table)->result();
-      if (count($res) > 0) $this->$index = $res[0]->image;
+      if (count($res) > 0) 
+        $this->$index = $res[0]->hashed_name;
       else
       {
         $this->db->where( 'user_id = '.$owner_id)->order_by('ddate', 'DESC');
+        $this->db->join( 'files', 'files.source_id = '.$this->_table.'.id'); 
         $res = $this->db->from($this->_table)->get()->result();
-        if (count($res) > 0) $this->$index = $res[0]->image;
-        else return false;
+        if (count($res) > 0) 
+          $this->$index = $res[0]->hashed_name;
+        else 
+          return false;
       }
       return $this->$index;
     }

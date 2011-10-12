@@ -1482,7 +1482,7 @@ class Projects extends CI_Controller
     {
       $this->load->model('file');
       $this->file->read($file_id);
-      if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
+      if( $this->file->exists() )
       {      
         $data['data'] = $this->file->delete();
       }
