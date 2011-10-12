@@ -10,11 +10,13 @@
  *     - HTW/dropdown.css
  *     - HTW/ui.css
  *     - HTW/buttons.css
+ *     - HTW/qtip.css
  *   - javascript
  *     - jquery/jquery.js
  *     - jquery/ui.js
  *     - jquery/dialog.js
  *     - jquery/validate.js
+ *     - jquery/qtip.js
  *     - jquery/dropdown.js
  *     - HTW/main.js
  *     - HTW/validate.js
@@ -94,8 +96,8 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/newProject':
-      $assets['style_sheets'] = array('HTW/qtip.css', 'HTW/inputs.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/fallr.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css');
-      $assets['scripts'] = array('jquery/qtip.js', 'jquery/slider.js', 'jquery/form.js', 'jquery/selectToSlider.js', 'jquery/modal.js', 'jquery/fallr.js', 'jquery/autoresize.js', 'designtourney/projects/new.js');
+      $assets['style_sheets'] = array('HTW/inputs.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/fallr.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css');
+      $assets['scripts'] = array('jquery/slider.js', 'jquery/form.js', 'jquery/selectToSlider.js', 'jquery/modal.js', 'jquery/fallr.js', 'jquery/autoresize.js', 'designtourney/projects/new.js');
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/designtourney/path-to-payment-ie7.css').'" /><![endif]-->');
       break;
@@ -501,7 +503,6 @@ function get_assets($path)
           'jquery/form.js',
           'jquery/slider.js',
           'jquery/modal.js',
-          'jquery/qtip.js',
           'projects/browse.js'
         );
       $assets['style_sheets']=
@@ -509,7 +510,6 @@ function get_assets($path)
           'HTW/portal.css',
           'HTW/slider.css',
           'HTW/modal.css',
-          'HTW/qtip.css',
           'HTW/pagination.css',
           'projects/browse.css'
         );

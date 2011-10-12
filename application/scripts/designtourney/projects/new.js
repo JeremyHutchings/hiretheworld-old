@@ -135,10 +135,11 @@ function setup()
   validator = $('#brief-form').validate({
     invalidHandler: function(form)
     {
+      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
       setTimeout(function()
       {
-        var top = $(':input.error:first').offset().top;
-        $(document).scrollTop(top - 20);
+        var top = $(':input.notok:first').offset().top;
+        $('html,body').animate({scrollTop:top-20}, 'fast');
       }, 0);
     }
   });

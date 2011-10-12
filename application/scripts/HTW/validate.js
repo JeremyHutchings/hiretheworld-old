@@ -9,14 +9,17 @@ function makeZen(element) {
 }
 function suck(element) {
   makeZen(element);
-  $(element).addClass('notok').prev('label').addClass('notok');
+  var elem = $(element);
+  if( elem.is('input:text, input:password, select, textarea') ) {
+    elem.addClass('notok').prev('label').addClass('notok');
+  }
 }
 function notsuck(element) {
   var elem = $(element);
   makeZen(element);
   elem.qtip('destroy');
   // only show checkmark if the field has stuff in it
-  if( elem.val() != '' ) {
+  if( elem.is('input:text, input:password, select, textarea') && elem.val() != '' ) {
     elem.addClass('ok').prev('label').addClass('ok');
   }
 }

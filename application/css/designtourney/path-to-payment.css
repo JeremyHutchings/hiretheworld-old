@@ -109,8 +109,8 @@
 #start-a-contest #tabs.steps li.future a {
   text-decoration: none;
   cursor: default;
-}  
-  
+}
+
 
 /**
  *
@@ -235,8 +235,8 @@
 #start-a-contest .price-summary hr {
   margin: 0;
 }
-  
-  
+
+
 /**
  *
  * Design Project Type Page
@@ -251,7 +251,7 @@
 }
 
 #start-a-contest input.project_field{
-  width: 400px;
+  width: 300px;
 }
 
 /**
@@ -278,7 +278,7 @@
   color: #fff;
 }
 #start-a-contest .ribbon-img.blue h1,
-#start-a-contest .ribbon-img.blue a, 
+#start-a-contest .ribbon-img.blue a,
 #start-a-contest .ribbon-img.blue p {
   color: #fff;
 }
@@ -321,7 +321,7 @@
 }
 #start-a-contest #create-brief .files hr
 {
-  height: 0; 
+  height: 0;
   margin: 5px 0 0 0;
 }
 
@@ -334,18 +334,18 @@
 #start-a-contest #num-pages label
 {
   display: block;
-  padding: 10px 0 0 0; 
+  padding: 10px 0 0 0;
   font-weight: normal;
 }
 
-#start-a-contest #num-pages input 
+#start-a-contest #num-pages input
 {
-  vertical-align: top; 
+  vertical-align: top;
   margin-top: 2px;
   margin-right: 10px;
 }
 
 #start-a-contest textarea
 {
-  height: 100px; 
+  height: 100px;
 }
