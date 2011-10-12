@@ -8,3 +8,12 @@ ALTER TABLE `contest_budget_types_features_project_types`     CHANGE `feature_in
 ALTER TABLE `dt_projects_features`     ADD COLUMN `site` SMALLINT NOT NULL AFTER `source_id`,    CHANGE `project_id` `source_id` INT(11) NOT NULL;
 UPDATE `dt_projects_features` SET `site` = 2;
 RENAME TABLE `dt_projects_features` TO `projects_features`;
+ALTER TABLE `budget_types`     ADD COLUMN `site` SMALLINT NOT NULL AFTER `id`;
+UPDATE budget_types SET site = 2;
+INSERT INTO `budget_types`(`id`,`site`,`name`,`fee`,`min_length`,`max_length`,`prize_multiplier`,`start_date`,`end_date`) VALUES ( NULL,'3','Basic','0.0000','0','0','1',NOW(),NULL);
+INSERT INTO `budget_types`(`id`,`site`,`name`,`fee`,`min_length`,`max_length`,`prize_multiplier`,`start_date`,`end_date`) VALUES ( NULL,'3','Verified','0.0000','0','0','1',NOW(),NULL);
+INSERT INTO `budget_types`(`id`,`site`,`name`,`fee`,`min_length`,`max_length`,`prize_multiplier`,`start_date`,`end_date`) VALUES ( NULL,'3','Highlighted','20.0000','0','0','1',NOW(),NUL
+ALTER TABLE `fr_jobs`     ADD COLUMN `budget_type_id` INT NULL AFTER `id`;
+INSERT INTO `features_available`(`id`,`code`,`name`,`description`,`price`,`start_date`,`end_date`) VALUES ( NULL,'f','Featured','Add the featured flag in the browse page','10',NOW(),NULL);
+INSERT INTO `features_available`(`id`,`code`,`name`,`description`,`price`,`start_date`,`end_date`) VALUES ( NULL,'hl','Highlighted','Highlight the listing in the browse','10',NOW(),NULL);
+INSERT INTO `features_available`(`id`,`code`,`name`,`description`,`price`,`start_date`,`end_date`) VALUES ( NULL,'sej','Search Engine exclusion','Exclude the job posting from search engines','0',NOW(),NULL);

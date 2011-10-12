@@ -286,16 +286,16 @@ class Project extends BaseProject
   {
     $this->_budget_types = array();
     $this->_features = array();
-    $this->_budget_types = array();
-
-    foreach ($this->db->query('select id, name from feature_types;')->result_array() as $row)
-    {
-      $this->_budget_types[] = array('name'=> $row['name'], 'id'=> $row['id']);
-    }
+    $this->_feature_types = array();
 
     // protect against sql injection attacks
     $new_project_type_id = intval($new_project_type_id);
     $new_budget_type_id = intval($new_budget_type_id);
+
+    foreach ($this->db->query('select id, name from feature_types')->result_array() as $row)
+    {
+      $this->_feature_types[] = array('name'=> $row['name'], 'id'=> $row['id']);
+    }
 
     if( isset($this->start_date) )
       $date = $this->start_date;
@@ -319,7 +319,7 @@ class Project extends BaseProject
     $budget_types = $this->db
       ->select('id, name, fee, min_length, max_length, prize_multiplier')
       ->from('budget_types')
-      ->where('( budget_types.start_date <= \''.$date.'\' AND ( budget_types.end_date > \''.$date.'\' OR budget_types.end_date IS NULL ) )')
+      ->where('( budget_types.site = '.config_item('sites')->designtourney.' AND budget_types.start_date <= \''.$date.'\' AND ( budget_types.end_date > \''.$date.'\' OR budget_types.end_date IS NULL ) )')
       ->get()
       ->result_array();
 
@@ -358,65 +358,6 @@ class Project extends BaseProject
     return $this->$index;
   }
 
-  /**
-   * Returns the features that match $type. Date can be specified for 'paid' type features if $date is set.
-   *
-   * @param string $type : Name of the feature type
-   * @param $date @todo type (string or datetime object) unsure
-   *
-   * @return array : Returning a array of $_FEATURES entries @todo verify
-   */
-  public function features($type, $date = null)
-  {
-    $index = '_features_'.$type.'_'.$this->id;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      $budgetType = $this->budgetType();
-      $feature_array = array();
-      if( $type == 'paid' )
-      { // adding the 'paid' dt_project_features entries to $feature_array
-        if( isset($date) )
-          $this->db->where( array('date'=>$date) );
-        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id, 'site'=>config_item('sites')->designtourney) )->get('projects_features')->result();
-        foreach( $features as $feature )
-        {
-          $feature = $this->feature($feature->feature_id);
-          $feature_array[] = $feature;
-        }
-      }
-      elseif( $type == 'free' )
-      { // else adding the 'free' dt_project_features entries to $feature_array
-        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id, 'site'=>config_item('sites')->designtourney) )->get('projects_features')->result();
-        foreach( $features as $feature )
-        {
-          if( is_numeric( $feature_id ) )
-          {
-            $feature = $this->feature($feature_id);
-            $feature_array[] = $feature;
-          }
-        }
-      }
-      elseif( $type == 'existing' )
-      { // else adding the features from the budget type of this project
-        foreach( $budgetType['features'] as $feature_id )
-        {
-          $feature = $this->feature($feature_id);
-          $feature_array[] = $feature;
-        }
-      }
-      elseif( $type == 'not-existing' )
-      { // else adding the features that are not in the budget type of this project
-        foreach ( $this->_features as $feature )
-        {
-          if( !in_array($feature['id'], $budgetType['features']) )
-            $feature_array[] = $feature;
-        }
-      }
-      $this->$index = $feature_array;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
 
   /**
    * Returns the file formats for this project.
@@ -483,37 +424,9 @@ class Project extends BaseProject
     return false;
   }
 
-  /**
-   * For each features present in the $paid_features or $free_features arrays, they are updated.
-   * Update is done by deleting its previous entry, then inserting the feature into projects_features again, with $date.
-   * If both $pair_features and $free_features are empty and $date is set, all of this project's features are updated with $date.
-   *
-   * @param {mixed} $paid_features : Either an array or null
-   * @param {mixed} $free_features : Either an array or null
-   * @param datetime $date : Used to update the date of the features @todo unsure of type
-   */
-  public function saveFeatures($paid_features = null, $free_features = null, $date = null)
+  public function saveFeatures($paid_features = null, $free_features = null, $date = null )
   {
-    if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
-      $this->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>config_item('sites')->designtourney));
-    else
-      $this->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>config_item('sites')->designtourney));
-    if( is_array($paid_features) )
-    {
-      foreach( $paid_features as $feature_id )
-      {
-        $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('paid')->id, 'date'=>$date, 'site'=>config_item('sites')->designtourney);
-        $this->db->insert('projects_features', $values);
-      }
-    }
-    if( is_array($free_features) )
-    {
-      foreach( $free_features as $feature_id )
-      {
-        $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('free')->id, 'date'=>$date, 'site'=>config_item('sites')->designtourney);
-        $this->db->insert('projects_features', $values);
-      }
-    }
+    parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date); 
   }
 
   /**
@@ -2540,6 +2453,11 @@ class Project extends BaseProject
   public function has( $code )
   {
     return parent::has( $code, config_item('sites')->designtourney ); 
+  }
+
+  public function features($type, $date = null)
+  {
+    return parent::features($type, config_item('sites')->designtourney, $date);
   }
 
   public function validateChild()

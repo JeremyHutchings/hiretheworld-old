@@ -510,6 +510,39 @@ abstract class BaseProject extends BaseModel
   }
 
   /**
+   * For each features present in the $paid_features or $free_features arrays, they are updated.
+   * Update is done by deleting its previous entry, then inserting the feature into projects_features again, with $date.
+   * If both $pair_features and $free_features are empty and $date is set, all of this project's features are updated with $date.
+   *
+   * @param {mixed} $paid_features : Either an array or null
+   * @param {mixed} $free_features : Either an array or null
+   * @param datetime $date : Used to update the date of the features @todo unsure of type
+   */
+  public function saveFeatures($site, $paid_features = null, $free_features = null, $date = null )
+  {
+    if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
+      $this->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>$site));
+    else
+      $this->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>$site));
+    if( is_array($paid_features) )
+    {
+      foreach( $paid_features as $feature_id )
+      {
+        $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('paid')->id, 'date'=>$date, 'site'=>$site);
+        $this->db->insert('projects_features', $values);
+      }
+    }
+    if( is_array($free_features) )
+    {
+      foreach( $free_features as $feature_id )
+      {
+        $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('free')->id, 'date'=>$date, 'site'=>$site);
+        $this->db->insert('projects_features', $values);
+      }
+    }
+  }
+
+  /**
    * Returns the feature type of $type.
    *
    * @param string $type : Name of the feature type
@@ -518,7 +551,7 @@ abstract class BaseProject extends BaseModel
    */
   public function featureType($type)
   {
-    foreach( $this->_budget_types as $feature_type )
+    foreach( $this->_feature_types as $feature_type )
     {
       if( $feature_type['name'] == $type )
       {
@@ -527,6 +560,66 @@ abstract class BaseProject extends BaseModel
     }
 
     // NEEDS RETURN
+  }
+
+    /**
+   * Returns the features that match $type. Date can be specified for 'paid' type features if $date is set.
+   *
+   * @param string $type : Name of the feature type
+   * @param $date @todo type (string or datetime object) unsure
+   *
+   * @return array : Returning a array of $_FEATURES entries @todo verify
+   */
+  public function features($type, $site, $date = null)
+  {
+    $index = '_features_'.$type.'_'.$this->id.'_'.$site;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $budgetType = $this->budgetType();
+      $feature_array = array();
+      if( $type == 'paid' )
+      { 
+        if( isset($date) )
+          $this->db->where( array('date'=>$date) );
+        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id, 'site'=>$site) )->get('projects_features')->result();
+        foreach( $features as $feature )
+        {
+          $feature = $this->feature($feature->feature_id);
+          $feature_array[] = $feature;
+        }
+      }
+      elseif( $type == 'free' )
+      { 
+        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id, 'site'=>$site) )->get('projects_features')->result();
+        foreach( $features as $feature )
+        {
+          if( is_numeric( $feature_id ) )
+          {
+            $feature = $this->feature($feature_id);
+            $feature_array[] = $feature;
+          }
+        }
+      }
+      elseif( $type == 'existing' )
+      { // else adding the features from the budget type of this project
+        foreach( $budgetType['features'] as $feature_id )
+        {
+          $feature = $this->feature($feature_id);
+          $feature_array[] = $feature;
+        }
+      }
+      elseif( $type == 'not-existing' )
+      { // else adding the features that are not in the budget type of this project
+        foreach ( $this->_features as $feature )
+        {
+          if( !in_array($feature['id'], $budgetType['features']) )
+            $feature_array[] = $feature;
+        }
+      }
+      $this->$index = $feature_array;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
   }
 
   /**

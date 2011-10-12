@@ -3,6 +3,7 @@ class Budget_types extends BaseModel
 {
   // db attributes;
   var $id;
+  var $site;
   var $name;
   var $fee;
   var $min_length;

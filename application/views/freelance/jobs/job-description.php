@@ -176,21 +176,21 @@
           <div class="prepend-top span-12 append-10">
             <h3>Job Visibility:</h3>
             <div class="span-12 append-bottom">
-              <?= form_radio( array('id' => 'public', 'name'=>'visibility', 'value'=>1, 'checked'=> !$job->isPrivate()) ); ?>
+              <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->isPrivate()) ); ?>
               <?= form_label('Public', 'public') ?>
               <p class="hint">Everyone and search engines can see the posting.</p>
               <?= form_label('Don\'t allow search engines to view?', 'no_search', array('id' => "no_search_label")) ?>
-              <? $see = $job->feature('see'); ?>
+              <? $sej = $job->feature('sej', true); ?>
               <?= form_checkbox(array(
-                'name'=>'feature['.$see->code.']',
-                'id'=>'feature['.$see->code.']',
-                'value'=>'1',
-                'checked'=> $job->has('see')
+                'name'=>'feature['.$sej->code.']',
+                'id'=>'feature['.$sej->code.']',
+                'value'=>$sej->id,
+                'checked'=> $job->has('sej')
               )) // TODO set this to find no_search ?>
             </div>
 
             <div class="clear">
-              <?= form_radio( array('id' => 'private', 'name'=>'visibility', 'value'=>1, 'checked'=> $job->isPrivate()) ); ?>
+              <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->isPrivate()) ); ?>
               <?= form_label('Private', 'private') ?>
               <p class="hint">Only contractors you invite to this job will see the posting.</p>
             </div>

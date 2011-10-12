@@ -17,6 +17,8 @@ class Job extends BaseProject
   // db attributes;
   /** @var integer fr_job id */
   var $id;
+  /** @var int */
+  var $budget_type_id;
   /** @var string */
   var $title;
   /** @var string */
@@ -67,6 +69,9 @@ class Job extends BaseProject
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  var $_budget_types;
+  var $_feature_types;
+  var $_features;
   static $_TYPES = array(
     'f' => 'Fixed Budget',
     'h' => 'Hourly'
@@ -758,6 +763,10 @@ class Job extends BaseProject
    */
   public function files()
   {
+    // if this job is not a populated object
+    // return an empty array
+    if( !$this->exists() )
+      return array();
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -1322,15 +1331,6 @@ class Job extends BaseProject
     return $this->numberOfCandidates();
   }
 
-  /**
-   * Initialize a job with default values
-   *
-   *
-   */
-  public function initialize()
-  {
-    $this->status = self::$_STATUS['draft'];
-  }
 
   /**
    * Returns true if the job will have to start immediately after hiring
@@ -1345,6 +1345,94 @@ class Job extends BaseProject
   public function has( $code )
   {
     return parent::has( $code, config_item('sites')->freelance ); 
+  }
+
+  /**
+  * Initializes the budget type and the features
+  * types for a job
+  *
+  */
+  public function initialize( $budget_type_id = null )
+  {
+    if( !is_numeric( $budget_type_id ) and !$this->exists() )
+      $this->status = self::$_STATUS['draft'];
+    // init them to empty arrays
+    $this->_budget_types = array();
+    $this->_feature_types = array();
+    $this->_features = array();
+
+    $this->_feature_types = $this->db->query('select id, name from feature_types;')->result_array();
+
+    // If the start date for this job object
+    // is not set, then set it to today
+    if( isset($this->start_date) )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d');
+
+    $this->_features = $this->db
+      ->select('features_available.*')
+      ->from('features_available')
+      ->join('job_budget_types_features', 'job_budget_types_features.feature_id = features_available.id')
+      ->join('budget_types', 'budget_types.id = job_budget_types_features.budget_type_id')
+      ->where('budget_types.site', config_item('sites')->freelance)
+      ->where('features_available.start_date <=', $date)
+      ->where(' ( `features_available`.`end_date` > \''.$date.'\' OR `features_available`.`end_date` IS NULL )', null, false)
+      ->get()
+      ->result_array();
+    
+    $budget_types = $this->db
+      ->select('budget_types.*')
+      ->from('budget_types')
+      ->where('site', config_item('sites')->freelance)
+      ->where('start_date <=', $date)
+      ->where(' ( `budget_types`.`end_date` > \''.$date.'\' OR `budget_types`.`end_date` IS NULL )', null, false )
+      ->get()
+      ->result_array();
+
+    // Add the free features to the budget types
+    foreach ($budget_types as $type)
+    {
+      $cur_budget_type_features = array();
+      $features = $this->db
+        ->select('feature_id')
+        ->from('job_budget_types_features')
+        ->where('budget_type_id', $type['id'])
+        ->where('feature_type_id', 1)
+        ->get()
+        ->result_array();
+      foreach ( $features as $feature )
+      {
+        $cur_budget_type_features[] = $feature['feature_id'];
+      }
+      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
+    }
+  }
+
+  public function features($type, $date = null)
+  {
+    return parent::features($type, config_item('sites')->freelance, $date);
+  }
+
+  public function saveFeatures($paid_features = null, $free_features = null, $date = null )
+  {
+    parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date); 
+  }
+
+  /**
+   * Overrides the read method from the basemodel and runs initialize() as well
+   *
+   * @param $id integer
+   * @return boolean true if object is created, otherwise false
+   */
+  public function read($id)
+  {
+    if(parent::read($id))
+    {
+      $this->initialize($this->budget_type_id);
+      return $this;
+    }
+    return false;
   }
 
 

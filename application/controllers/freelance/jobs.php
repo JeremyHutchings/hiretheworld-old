@@ -120,6 +120,7 @@ class Jobs extends CI_Controller {
   function create($error = null)
   {
     $step = $this->input->get('step');
+    $clear_cookie = $this->input->get('clear_old_job');
 
     // Retrieve cookie information, if you can find it
     $cookie = $this->input->cookie('htw_freelance_job');
@@ -131,7 +132,7 @@ class Jobs extends CI_Controller {
         $this->job->clear();
 
       // If there actually is a job that corresponds to their cookies, then display a message ...
-      if( $this->job->exists() and !$step )
+      if( $this->job->exists() and !$step and !$clear_cookie )
       {
         $message = 'We have found a saved draft job for you. Would you like to continue editing it? <a href="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'" class="action" >Yes</a>';
         $message .= '<a href="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'" class="action silver">No</a>';
@@ -140,11 +141,20 @@ class Jobs extends CI_Controller {
     }
 
     // If we're starting with no step get parameter, then assume it's the first step.
-    // Also make sure the job object is blank
-    if( $step === false )
+    // Also make sure the job object is blank. Also clear the job, if we're clearing
+    // an old cookie, and set the expiry of the cookie to 0.
+    if( $step === false or $clear_cookie )
     {
       $this->job->clear();
       $step = 1;
+      if( $clear_cookie )
+      {
+        $job_cookie_name = 'htw_freelance_job';
+        $job_cookie_expire = 0;
+        $cookie_object->id = 0;
+        $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+        $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/'); 
+      }
     }
 
     $this->load->model('file');
@@ -221,18 +231,35 @@ class Jobs extends CI_Controller {
 
     $this->job->populate( $this->input );
 
-    // If this is the first time we're saving this job, let's
-    // put some default values in there
+    // Let's setup the features and budget types for this job 
+
+    $this->job->initialize();
+
+    // If the job doesn't exist yet, set the budget type
+    // to basic
 
     if( !$this->job->exists() )
-    {
-      $this->job->initialize();
-    }
+      $this->job->budget_type_id = $this->job->budgetType('basic')->id;
 
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
       $this->job->saveSkills($this->input->post('skills'));
+      
+      // setup the paid and the free features
+      $paid_features = array();
+      $free_features = array();
+      foreach( $this->job->features('existing') as $feature )
+      {
+        if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+          $free_features[] = $feature['id'];
+      }
+      foreach( $this->job->features('not-existing') as $feature )
+      {
+        if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+          $paid_features[] = $feature['id'];
+      }
+      $this->job->saveFeatures( $paid_features, $free_features );
 
       // Upload the file, if there is one, set the limit to 50MB
       $config['upload_path'] = './application/tmp/';
