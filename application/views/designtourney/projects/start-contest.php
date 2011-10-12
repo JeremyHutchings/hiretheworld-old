@@ -49,18 +49,18 @@
       <? if( $balance_credit < $project->amount() ): ?>
         <div class="payment-details span-24 append-bottom">
 
-          <div class="span-23 last">
+          <div class="span-23 append-bottom">
             <div class="prepend-4 span-1">
               <?= form_radio(array('name'=>'payment_type','id'=>'pay-with-cc','value'=>'', 'checked'=>true)) ?>
             </div>
             <div class="span-3">
-              <?= form_label('<img src="/application/images/visa.png"/><img src="/application/images/master.png"/>', 'add')  ?>
+              <?= form_label('<img src="/application/images/visa.png" alt="Visa"/><img src="/application/images/master.png" alt="Mastercard" />', 'add')  ?>
             </div>
             <div class="prepend-1 span-1">
               <?= form_radio(array('name'=>'payment_type','id'=>'pay-with-paypal','value'=>'','checked'=>false)) ?>
             </div>
             <div class="span-4">
-              <?= form_label('<img src="/application/images/amex.png"/><img src="/application/images/paypal.png"/>', 'paypal')  ?>
+              <?= form_label('<img src="/application/images/amex.png" alt="American Express"/><img src="/application/images/paypal.png" alt="Paypal"/>', 'paypal')  ?>
             </div>
           </div>
 
@@ -70,10 +70,10 @@
 
             <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
               <div class="span-23 last">
-                <div class="span-1 prepend-2">
+                <div class="prepend-4 span-1">
                   <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
                 </div>
-                <div class="span-20 last">
+                <div class="span-17 last">
                   <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
                 </div>
               </div>
@@ -141,7 +141,7 @@
             </fieldset>
           </div>
 
-          <div id="paypal-section" class="hide span-23">
+          <div id="paypal-section" class="hide prepend-4 span-19">
             <fieldset>
               <ul>
                 <li class="fieldrow">

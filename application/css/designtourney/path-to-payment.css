@@ -356,9 +356,13 @@
  * The beautiful credit card page
  *
  */
+#start-a-contest input#pay-with-cc,
+#start-a-contest input#pay-with-paypal {
+  margin-top: 9px;
+}
 
 #start-a-contest ul#new-card input[type=text] {
-  width: 280px;
+  width: 300px;
 }
 
 #start-a-contest select {
