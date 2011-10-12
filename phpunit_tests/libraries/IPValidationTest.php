@@ -319,4 +319,39 @@ class IPValidationTest extends CIUnit_TestCase
 
   }
 
+  /**
+   * test distance
+   *
+   * Test the distance function by feeding it known coordinates and
+   * checking against known distances.
+   */
+  public function testDistance()
+  {
+    global $ip_validation;
+
+    $tests = array(
+      array(49.28349, -123.10372, 49.2675, -122.9296, 12.8),  // 1 alexander st. vs. sfu
+      array(49.28349, -123.10372, 49.1757, -121.9301, 86.1),  // 1 alexander st. vs. city of chilliwack
+      array(49.28349, -123.10372, 50.6697, -120.3253, 251),   // 1 alexander st. vs. city of kamloops
+      array(49.28349, -123.10372, 51.0519, -114.0838, 672),   // 1 alexander st. vs. city of calgary
+      array(49.28349, -123.10372, 45.4168,  -75.7002, 3539),  // 1 alexander st. vs. www.gc.ca @ ottawa
+    );
+
+    foreach ($tests as $test)
+    {
+      $latA = $test[0];
+      $longA = $test[1];
+      $latB = $test[2];
+      $longB = $test[3];
+      $expected_distance = $test[4];
+
+      $distance = $ip_validation->distance($latA, $longA, $latB, $longB);
+      $distance /= 1000;
+
+      $this->assertGreaterThanOrEqual($expected_distance * 0.99, $distance, "distance should be within 1%: $latA, $longA, $latB, $longB");
+      $this->assertLessThanOrEqual($expected_distance * 1.01, $distance, "distance should be within 1%: $latA, $longA, $latB, $longB");
+    }
+
+  }
+
 }

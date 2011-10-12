@@ -210,6 +210,10 @@ class ip_validation
    * not reset or do ip geolocation.  Use the stored ip geolocation
    * results instead to calculate confidence.
    *
+   * If both city and postal code are null, the call to geocode will not
+   * change the internal state of the object, so the confidence
+   * calculation will be done on stored geocoding data.
+   *
    * The confidence score is currently:
    * - 50 - if ip and physical distance <= 100km
    * - subtract 1 for every 10km greater than 100km
@@ -222,7 +226,7 @@ class ip_validation
    * @param string
    * @return int
    */
-  public function confidence($ip_addr, $city, $postalcode, $country)
+  public function confidence($ip_addr = null, $city = null, $postalcode = null, $country = null)
   {
     $old_ip_addr = $this->ip_addr;
     $this->ip_addr($ip_addr);
@@ -511,7 +515,7 @@ class ip_validation
     $query = implode('&', $query);
 
     $auth = hash_hmac($auth_algol, $query, $auth_secret);
-    $url = "http://geocode.hiretheworld.com/$auth/location/?$query";
+    $url = "http://geocode.hiretheworld.com/$auth/location?$query";
     $reply = $this->curl($url);
     if ($reply !== false)
     {
@@ -528,6 +532,46 @@ class ip_validation
         }
 
         return true;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * calculate distance between two points
+   *
+   * use the distance provider at http://geocode.hiretheworld.com
+   *
+   * @param float
+   * @param float
+   * @param float
+   * @param float
+   * @return float
+   */
+  public function distance($latA, $longA, $latB, $longB)
+  {
+    $auth_secret = 'htw geocoding service';
+    $auth_algol = 'md5';
+
+    $query = array();
+    foreach (array('latA', 'longA', 'latB', 'longB') as $field)
+    {
+      $query[] = $field . '=' . ${$field};
+    }
+
+    $query = implode('&', $query);
+
+    $auth = hash_hmac($auth_algol, $query, $auth_secret);
+    $url = "http://geocode.hiretheworld.com/$auth/distance?$query";
+    $reply = $this->curl($url);
+    if ($reply !== false)
+    {
+      $data = json_decode($reply);
+      if ($data->response > 0)
+      {
+        return $data->distance;
       }
 
     }
