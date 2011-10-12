@@ -277,9 +277,6 @@ class Applications extends CI_Controller {
 
     $this->job->read($jobId);
     $this->application->read($applicationId);
-    
-    $response['success'] = false;
-
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
       $this->load->model('comment', 'comment', true);
@@ -323,9 +320,9 @@ class Applications extends CI_Controller {
           $this->notification->commentOnContract($this->comment, $this->application->assignment());
         else
           $this->notification->interview($this->comment, $this->application);
-
-        $response['message'] = $this->comment->body;
-        $response['success'] = true;
+    
+        $this->load->view('jobs/interview-thread', array('job' => $this->job, 'application' => $this->application, 'commentObject' => $this->comment));
+        return;
       }
       else
       {
@@ -345,8 +342,6 @@ class Applications extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as the employer of this job or a contractor who applied for this job to continue.');
     }
-
-    $this->load->view('ajax-response', array('data' => json_encode($response)));
   }
 
   /**

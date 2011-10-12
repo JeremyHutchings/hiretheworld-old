@@ -1,15 +1,16 @@
 <div class="span-12 last interview-thread">
   <? $comments = $this->comment->application( $application ) ?>
   <? if( count($comments) == 0 ): ?>
-        <div class="span-12 prepend-small2">
-        <b>If the Employer decides to initiate contact, their message will show here.</b>
-        </div>
+    <div class="span-12 prepend-small2">
+      <b>If the Employer decides to initiate contact, their message will show here.</b>
+    </div>
       
   <? else: ?>   
   <? foreach($comments as $comment): 
     $file = $comment->file;
     $comment = $commentObject->load($comment);
-    $comment->file = $file; ?>
+    $comment->file = $file; 
+  ?>
     <div class="comment">
 		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
 
@@ -37,15 +38,3 @@
   <? endforeach ?>
   <? endif ?>
 </div>
-
-<? if ( isset($page) and $page == 'hire' ): ?>
-  <div class="span-12 last">
-		<? $this->load->view('freelance/applications/form-hire'); ?>
-	</div>
-<? elseif( $job->allowMessage($this->auth_user) ): ?>
-  <div class="span-12 last">
-
-  </div>
-<? endif ?>
-
-

@@ -99,7 +99,7 @@
           <?= form_hidden('job_id', $job->id) ?>
           <?= form_hidden('application_id', $application->id) ?>
           <div class="span-12 grey-background message-box short">
-          <div class = "span-10"><?= form_textarea('body',set_value('body'),'class=""') ?>
+          <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
             </div>
             <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
             </div>

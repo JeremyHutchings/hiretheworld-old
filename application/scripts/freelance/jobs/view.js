@@ -49,15 +49,18 @@ $(function(){
   $('a.btn-send').click(function(ev)
   {
     ev.preventDefault();
-    $(this).parents('form#message-box').ajaxSubmit({
-      dataType: 'json',
+    var form = $(this).parents('form#message-box');
+    form.ajaxSubmit({
       success: function(data) {
-        alert(data['message']);
+        form.parent().find('div.interview').html(data).change();
+        form.find('.body').val('');
       }
     });
   });
 
-  $('div.interview').scrollTop($('div.interview-thread').height());
+  $('div.interview').change(function(ev){
+    $(this).scrollTop($(this).find('div.interview-thread').height());
+  }).change();
 });
 
 // allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message 
