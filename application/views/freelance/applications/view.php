@@ -3,36 +3,37 @@
 
   <div class = "span-24 application-form" >
     <div id="left-col" class = "left-col last">
-    
-      <div class = "title span-5 last">Estimated End Date:</div>
-      <div class = "title span-2 last">Bid:</div>
-      <div class = "title span-4 last">Upfront Payment:</div>
+      <div class = "span-12 last" id = "application-header">
+        <div class = "title span-5 last">Estimated End Date:</div>
+        <div class = "title span-2 last">Bid:</div>
+        <div class = "title span-4 last">Upfront Payment:</div>
 
-      <div class = "header span-5 last"><?= $application->delivery() ?></div>
-      <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
-      <div class = "header span-4 last"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?></div>
-      <div id = "application-page" class = "span-11">
-      <? if (false): ?>
-        <div class = "warning span-11">
-          <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
+        <div class = "header span-5 last"><?= $application->delivery() ?></div>
+        <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
+        <div class = "header span-4 last"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?></div>
+        
+        <? if (false): ?>
+          <div class = "warning span-11">
+            <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
+          </div>
+        <? endif ?>
+        
+        <? if( $application->file()->exists() ): ?>
+          <div class="span-11 header-lg last prepend-top" id = "application-attachment">Attachment:</div>
+          <div class="span-11 last header-sm ">
+            <a href="<?= $application->file()->link() ?>" title="file">
+              <?= $application->file()->name ?>
+            </a>
+          </div>
+        <? endif ?>
+        
+          <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
         </div>
-      <? endif ?>
-      
-      <? if( $application->file()->exists() ): ?>
-        <div class="span-11 header-lg last prepend-top" id = "application-attachment">Attachment:</div>
-        <div class="span-11 last header-sm ">
-          <a href="<?= $application->file()->link() ?>" title="file">
-            <?= $application->file()->name ?>
-          </a>
-        </div>
-      <? endif ?>
-      
-        <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
         <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
-      </div>
-      <a href = "#" id = "read-more" class="span-11 hidden prepend-top">Read More</a>
-    </div>
-
+      
+      <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
+    
+  </div>
     <div class = "right-col span-12 last">
       
       <?

@@ -133,9 +133,9 @@ textarea {
   height: 320px;
 }
 
-.candidate .action-tab {
+.candidate .action-tab{
   min-width: 0px;
-  width: 90px;
+  width: 100px;
   margin-left: 10px;
 }
 

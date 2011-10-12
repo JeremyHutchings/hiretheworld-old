@@ -1,17 +1,16 @@
 <div class="span-12 last interview-thread">
   <? $comments = $this->comment->application( $application ) ?>
   <? if( count($comments) == 0 ): ?>
-    <div class="span-12 prepend-small2">
-      <b>If the Employer decides to initiate contact, their message will show here.</b>
-    </div>
+        <div class="span-12 prepend-small2 append-small">
+        <?= $this->auth_user->owns($job) ?'<b>There has been no messages sent yet. Ask any questions you have by clicking on the box below.</b>': '<b>If the Employer decides to initiate contact, their message will show here.</b>' ?>
+        </div>
       
   <? else: ?>   
   <? foreach($comments as $comment): 
     $file = $comment->file;
     $comment = $commentObject->load($comment);
-    $comment->file = $file; 
-  ?>
-    <div class="comment">
+    $comment->file = $file; ?>
+    <div class="comment span-11 append-bottom">
 		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
 
     <? if($own_message): ?>
@@ -24,16 +23,15 @@
         (<?= format($comment->date) ?>):
       </div>
     <? endif ?>
-      <div class="span-11 last append-bottom">
+      <div class="span-11 last">
         <?= nl2br($comment->_html->body) ?>
       </div>
 
       <? if( $comment->file()->exists() ): ?>
       <div class="span-11 last">
-        <a href="<?= $comment->file()->link() ?>" title="file"><?= $comment->file()->name ?></a>
+        <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file"><?= $comment->file()->name ?></a>
       </div>
       <? endif ?>
-
     </div>
   <? endforeach ?>
   <? endif ?>
