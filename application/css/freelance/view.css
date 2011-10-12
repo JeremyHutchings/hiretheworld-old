@@ -16,12 +16,14 @@ a.reject-offer:hover {
 .filler {
   display:none;
 }
-textarea {
-  height: 100px; 
+
+#cover_letter {
+  height: 200px;
+  width: 300px;
 }
-#content hr
-{
-  margin:0;
+
+#content hr {
+  margin: 6px;
 }
 
 #content #form-header

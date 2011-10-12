@@ -17,7 +17,7 @@
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?>
 
-    <div class="span-24 last prepend-top">
+    <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
@@ -32,12 +32,12 @@
     <div class="span-20 prepend-3">
       <hr class="span-8"/>
     </div>
-    <div class="span-24 last">
+    <div class="span-24 last append-bottom">
       <strong class="span-6 align-right header-sm">Paid to you:</strong>
       <div class="span-3" id="paid-to-contractor"><?= money(0) ?></div>
     </div>
     <? if( $job->isFixed() ): ?>
-      <div class="span-24 last prepend-top">
+      <div class="span-24 last prepend-top append-bottom">
         <div class="span-6 align-right header-xlg">
           <?= form_label('Upfront Payment:', 'upfront_payment') ?><br/>
           <span class="header-lg">(optional)</span>
@@ -52,7 +52,7 @@
         <div class="span-3" id="upfront-amount"><?= money(0) ?></div>
       </div>
     <? endif ?>
-    <div class="span-24 last prepend-top">
+    <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
         <?= form_label('Estimated Delivery:', 'delivery') ?>
       </div>
@@ -63,13 +63,13 @@
 
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
-        <?= form_label('Cover Letter:<br/><span class="char-count header-sm">200</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
+        <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
         <? if( $this->application->is('invited') ): ?>
         <br /><span class="hint">(optional)</span>
         <? endif ?>
       </div>
-      <div class="span-10 last">
-        <?= form_textarea('cover_letter', '', 'class="span-8 last required char-count help" maxlength="200"') ?>
+      <div class="span-8 last">
+        <?= form_textarea('cover_letter', '', 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
       </div>
       <div class="tooltip">
         <ul>

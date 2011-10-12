@@ -184,6 +184,7 @@ class Applications extends CI_Controller {
           $data = $this->upload->data();
         }      
       }
+
       if( !$errors )
       {
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
@@ -223,6 +224,7 @@ class Applications extends CI_Controller {
       // shouldn't get to here
       $this->session->set_usermsg(4, 'You have supplied an invalid budget.');
     }
+    
     redirect();
   }
 

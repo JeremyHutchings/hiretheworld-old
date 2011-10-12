@@ -221,6 +221,7 @@ class Projects extends CI_Controller {
           }
           else
           {
+            // @todo: move this functionality into the 'project' model
             $this->file->clear();
             $this->file->type = $this->file->type('dcbf')->id;
             $this->file->source_id = $this->project->id;

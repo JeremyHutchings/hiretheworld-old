@@ -803,7 +803,6 @@ class Project extends BaseProject
   }
 
   /** Get project contest brief files **/
-
   public function files()
   {
     $index = '_project_files_'.$this->id;

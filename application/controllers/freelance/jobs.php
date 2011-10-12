@@ -302,15 +302,9 @@ class Jobs extends CI_Controller {
 
           // Save the job
           $this->job->save();
-          if( $_FILES['attachment']['name'] != '' )
-          {
-            $this->load->model('file');
-            $this->file->clear();
-            $this->file->type = $this->file->type('fjpf')->id;
-            $this->file->source_id = $this->job->id;
-            $this->file->save( $this->upload->data());
-          }
           $this->job->saveSkills($this->input->post('skills'));
+          if( $_FILES['attachment']['name'] != '' )
+            $this->job->saveFile( $this->upload->data() );
 
           // if it's a draft, contractors should not be notified
           if( $this->job->is('draft') )
