@@ -361,7 +361,7 @@
   margin-right: 10px;
 }
 
-#start-a-contest select#provinceCode {
+#start-a-contest select.provinceCode {
   width: 180px;
 }
 

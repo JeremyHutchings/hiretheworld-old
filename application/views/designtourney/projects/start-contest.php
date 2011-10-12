@@ -122,7 +122,7 @@
                 </li>
                 <li class="fieldrow hidden province">
                   <?= form_label('State / Province','provinceCode') ?>
-                  <select name="provinceCode" id="provinceCode" class="nosave"></select>
+                  <select name="provinceCode" class="nosave provinceCode"></select>
                 </li>
                 <li class="fieldrow">
                   <?= form_label('Zip / Postal Code', 'postalCode') ?>
@@ -138,26 +138,21 @@
           </div>
 
           <div id="paypal-section" class="hide span-23">
-            <div class="span-23 prepend-top">
-              <div class="span-4 text-right">
-                <?= form_label('Country','paypal-country') ?>
-              </div>
-              <div class="span-19 last">
-                <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->_html->code, 'class="nosave"') ?>
-              </div>
-              <div class="span-23">
-                <div class="province hidden">
-                  <div class="span-4 text-right">
-                    <?= form_label('State / Province','paypal-province') ?>
-                  </div>
-                  <div class="span-19 last">
-                    <select name="paypal-province" class="nosave"></select>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <fieldset>
+              <ul>
+                <li class="fieldrow">
+                  <?= form_label('Country','paypal-country') ?>
+                  <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->_html->code, 'class="nosave"') ?>
+                </li>
+                <li class="fieldrow province hidden">
+                  <?= form_label('State / Province','paypal-province') ?>
+                  <select name="paypal-province" class="nosave provinceCode"></select>
+                </li>
+              </ul>
+            </fieldset>
           </div>
         </div>
+
       <? endif ?>
       <div class="price-summary append-bottom">
         <? 
