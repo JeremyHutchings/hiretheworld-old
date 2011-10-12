@@ -2461,7 +2461,7 @@ class Project extends BaseProject
   {
     if( $date = diff( $this->end_date() ) )
     {
-      $ret = '';
+      $ret = '0';
       // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours
       // Otherwise we just return one number
       if( $date->days > 0 )

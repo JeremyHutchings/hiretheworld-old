@@ -124,6 +124,8 @@
       <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
         <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/archive') ?>">Archive<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
+
+      <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab">Invite Contractors</a>
     <? endif ?>
   </ul>
   <? elseif( $this->job->allowApplication($this->auth_user) ): ?>
