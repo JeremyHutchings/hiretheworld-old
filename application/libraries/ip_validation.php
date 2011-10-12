@@ -194,7 +194,7 @@ class ip_validation
   public function data_confidence()
   {
     return (object)array(
-      'ip' => $this->ip_addr(),
+      'ip_addr' => $this->ip_addr(),
       'ip_lat' => $this->ipgeo_lat,
       'ip_long' => $this->ipgeo_long,
       'confidence' => $this->confidence,

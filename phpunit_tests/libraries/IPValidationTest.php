@@ -239,18 +239,18 @@ class IPValidationTest extends CIUnit_TestCase
 
     $tests = array(
       //array('204.244.192.235', null, 'v6a1b2', 'ca', 100),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
-      //array('142.58.102.68', null, 'v6a1b2', 'ca', 100),  // www.sfu.ca vs. 1 alexander st.
-      //array('207.194.125.100', null, 'v6a1b2', 'ca', 96),  // www.chilliwack.com vs. 1 alexander st.
-      //array('198.162.157.161', null, 'v6a1b2', 'ca', 79),  // www.kamloops.ca vs. 1 alexander st.
-      //array('208.98.229.39', null, 'v6a1b2', 'ca', 37),  // www.calgary.ca vs. 1 alexander st.
-      //array('198.103.238.30', null, 'v6a1b2', 'ca', 0),  // www.gc.ca vs. 1 alexander st.
+      //array('142.58.102.68',   null, 'v6a1b2', 'ca', 100),  // www.sfu.ca vs. 1 alexander st.
+      //array('207.194.125.100', null, 'v6a1b2', 'ca', 96),   // www.chilliwack.com vs. 1 alexander st.
+      //array('198.162.157.161', null, 'v6a1b2', 'ca', 79),   // www.kamloops.ca vs. 1 alexander st.
+      //array('208.98.229.39',   null, 'v6a1b2', 'ca', 37),   // www.calgary.ca vs. 1 alexander st.
+      //array('198.103.238.30',  null, 'v6a1b2', 'ca', 0),    // www.gc.ca vs. 1 alexander st.
 
       array('204.244.192.235', null, 'V6A 1B2', 'ca', 100),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
       array('204.244.192.235', null, 'V5A 1S6', 'ca', 100),  // rysk-1.ryskmanagement.com vs. sfu
-      array('204.244.192.235', null, 'V2P 1C3', 'ca', 96),  // rysk-1.ryskmanagement.com vs. city of chilliwack
-      array('204.244.192.235', null, 'V2C 1A2', 'ca', 79),  // rysk-1.ryskmanagement.com vs. city of kamloops
-      array('204.244.192.235', null, 'T2P 2M5', 'ca', 37),  // rysk-1.ryskmanagement.com vs. city of calgary
-      array('204.244.192.235', null, 'K1A 0A9', 'ca', 0),  // rysk-1.ryskmanagement.com vs. www.gc.ca @ ottawa
+      array('204.244.192.235', null, 'V2P 1C3', 'ca',  96),  // rysk-1.ryskmanagement.com vs. city of chilliwack
+      array('204.244.192.235', null, 'V2C 1A2', 'ca',  79),  // rysk-1.ryskmanagement.com vs. city of kamloops
+      array('204.244.192.235', null, 'T2P 2M5', 'ca',  37),  // rysk-1.ryskmanagement.com vs. city of calgary
+      array('204.244.192.235', null, 'K1A 0A9', 'ca',   0),  // rysk-1.ryskmanagement.com vs. www.gc.ca @ ottawa
     );
 
     foreach ($tests as $test)
@@ -264,6 +264,57 @@ class IPValidationTest extends CIUnit_TestCase
       $confidence = $ip_validation->confidence($ip_addr, $city, $postalcode, $country);
       $this->assertGreaterThanOrEqual($expected_confidence - 5, $confidence, "confidence within 5 for $ip_addr, $city, $postalcode, $country");
       $this->assertLessThanOrEqual($expected_confidence + 5, $confidence, "confidence within 5 for $ip_addr, $city, $postalcode, $country");
+    }
+
+  }
+
+  /**
+   * test data_confidence
+   *
+   * Test the data_confidence method by feeding it a known ip and postal
+   * code, and checking to see if the expected data is returned.
+   */
+  public function testDataConfidence()
+  {
+    global $ip_validation;
+
+    $tests = array(
+      array('204.244.192.235', 'V6A 1B2', 'ca', 49.28349, -123.10372, 100, 49.2769, -123.0891),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
+      array('204.244.192.235', 'V5A 1S6', 'ca', 49.28349, -123.10372, 100, 49.2675, -122.9296),  // rysk-1.ryskmanagement.com vs. sfu
+      array('204.244.192.235', 'V2P 1C3', 'ca', 49.28349, -123.10372,  96, 49.1757, -121.9301),  // rysk-1.ryskmanagement.com vs. city of chilliwack
+      array('204.244.192.235', 'V2C 1A2', 'ca', 49.28349, -123.10372,  79, 50.6697, -120.3253),  // rysk-1.ryskmanagement.com vs. city of kamloops
+      array('204.244.192.235', 'T2P 2M5', 'ca', 49.28349, -123.10372,  37, 51.0519, -114.0838),  // rysk-1.ryskmanagement.com vs. city of calgary
+      array('204.244.192.235', 'K1A 0A9', 'ca', 49.28349, -123.10372,   0, 45.4168,  -75.7002),  // rysk-1.ryskmanagement.com vs. www.gc.ca @ ottawa
+    );
+
+    foreach ($tests as $test)
+    {
+      $ip_addr = $test[0];
+      $postalcode = $test[1];
+      $country = $test[2];
+      $ipgeo_lat = $test[3];
+      $ipgeo_long = $test[4];
+      $confidence = $test[5];
+      $geocode_lat = $test[6];
+      $geocode_long = $test[7];
+
+      $ip_validation->confidence($ip_addr, null, $postalcode, $country);
+      $data = $ip_validation->data_confidence();
+
+      $this->assertEquals($ip_addr, $data->ip_addr, "ip addresses should match for $ip_addr, $postalcode");
+
+      $this->assertGreaterThanOrEqual($ipgeo_lat - 0.5, $data->ip_lat, "latitude within 0.5 degrees for $ip_addr, $postalcode");
+      $this->assertLessThanOrEqual($ipgeo_lat + 0.5, $data->ip_lat, "latitude within 0.5 degrees for $ip_addr, $postalcode");
+      $this->assertGreaterThanOrEqual($ipgeo_long - 0.5, $data->ip_long, "longitude within 0.5 degrees for $ip_addr, $postalcode");
+      $this->assertLessThanOrEqual($ipgeo_long + 0.5, $data->ip_long, "longitude within 0.5 degrees for $ip_addr, $postalcode");
+
+      $this->assertGreaterThanOrEqual($confidence - 5, $data->confidence, "confidence within 5 for $ip_addr, $postalcode");
+      $this->assertLessThanOrEqual($confidence + 5, $data->confidence, "confidence within 5 for $ip_addr, $postalcode");
+
+      $this->assertGreaterThanOrEqual($geocode_lat - 0.5, $data->geo_lat, "latitude within 0.5 degrees for $ip_addr, $postalcode");
+      $this->assertLessThanOrEqual($geocode_lat + 0.5, $data->geo_lat, "latitude within 0.5 degrees for $ip_addr, $postalcode");
+      $this->assertGreaterThanOrEqual($geocode_long - 0.5, $data->geo_long, "longitude within 0.5 degrees for $ip_addr, $postalcode");
+      $this->assertLessThanOrEqual($geocode_long + 0.5, $data->geo_long, "longitude within 0.5 degrees for $ip_addr, $postalcode");
     }
 
   }
