@@ -728,7 +728,7 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array('HTW/inputs.css', 'HTW/tooltip.css', 'freelance/view.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css');
+      $assets['style_sheets'] = array('HTW/inputs.css', 'HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'freelance/view.css');
       $assets['scripts'] = array('jquery/tooltip.js', 'freelance/applications/create.js');
       break;
     case 'freelance/applications/hire':

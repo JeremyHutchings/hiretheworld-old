@@ -4,8 +4,8 @@ $(function(){
       ev.preventDefault();
   });
 
-  $('a.rejectApplication').click(function(ev){
-    if( !confirm('Are you sure you want to reject this application?') )
+  $('a#decline-link').click(function(ev){
+    if( !confirm('Are you sure you want to decline this application?') )
       ev.preventDefault();
   });
 
@@ -50,9 +50,14 @@ $(function(){
   {
     ev.preventDefault();
     var form = $(this).parents('form#message-box');
+    var loader = form.parent().find('#ajax-loader-local');
+    var msgs = form.parent().find('div.interview');
+    loader.show();
+    msgs.change();
     form.ajaxSubmit({
       success: function(data) {
-        form.parent().find('div.interview').html(data).change();
+        loader.hide();
+        msgs.html(data).change();
         form.find('.body').val('');
       }
     });
@@ -97,7 +102,7 @@ $(function(){
   });
 
   $('div.interview').change(function(ev){
-    $(this).scrollTop($(this).find('div.interview-thread').height());
+    $(this).scrollTop($(this).find('div.interview-thread').height()+30);
   }).change();
 });
 
