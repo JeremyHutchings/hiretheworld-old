@@ -62,8 +62,7 @@ class Message extends BaseModel
       (
         SELECT thread_id, MAX(date_sent) as date_sent
         FROM messages m2
-        WHERE (m2.receiver_id = $receiver_id AND m2.receiver_deleted = 0)
-        OR (m2.sender_id = $receiver_id AND m2.sender_deleted = 0)
+        WHERE m2.receiver_id = $receiver_id AND m2.receiver_deleted = 0
         GROUP BY thread_id
       ) threads
       ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
@@ -86,12 +85,19 @@ class Message extends BaseModel
   public function sent($sender_id)
   {
     $query = "
-      SELECT messages.*, senders.user_name AS sender, receivers.user_name AS receiver
-      FROM messages
-      JOIN users senders ON senders.id = messages.sender_id
-      JOIN users receivers ON receivers.id = messages.receiver_id
-      WHERE messages.sender_id = $sender_id AND messages.sender_deleted = 0
-      ORDER BY messages.date_sent DESC
+      SELECT m1.*, senders.user_name AS sender, receivers.user_name AS receiver
+      FROM messages m1
+      JOIN
+      (
+        SELECT thread_id, MAX(date_sent) as date_sent
+        FROM messages m2
+        WHERE m2.sender_id = $sender_id AND m2.sender_deleted = 0
+        GROUP BY thread_id
+      ) threads
+      ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
+      JOIN users senders ON senders.id = m1.sender_id
+      JOIN users receivers ON receivers.id = m1.receiver_id
+      ORDER BY m1.date_sent DESC
       ";
 
     $messages = $this->db->query( $query );
@@ -131,13 +137,20 @@ class Message extends BaseModel
   public function trash($user_id)
   {
     $query = "
-      SELECT messages.*, senders.user_name AS sender, receivers.user_name AS receiver
-      FROM messages
-      JOIN users senders ON senders.id = messages.sender_id
-      JOIN users receivers ON receivers.id = messages.receiver_id
-      WHERE (messages.sender_id = $user_id AND messages.sender_deleted = 1)
-         OR (messages.receiver_id = $user_id AND messages.receiver_deleted = 1)
-      ORDER BY messages.date_sent DESC
+      SELECT m1.*, senders.user_name AS sender, receivers.user_name AS receiver
+      FROM messages m1
+      JOIN
+      (
+        SELECT thread_id, MAX(date_sent) as date_sent
+        FROM messages m2
+        WHERE (m2.sender_id = $user_id AND m2.sender_deleted = 1)
+         OR (m2.receiver_id = $user_id AND m2.receiver_deleted = 1)
+        GROUP BY thread_id
+      ) threads
+      ON m1.thread_id = threads.thread_id and m1.date_sent = threads.date_sent
+      JOIN users senders ON senders.id = m1.sender_id
+      JOIN users receivers ON receivers.id = m1.receiver_id
+      ORDER BY m1.date_sent DESC
       ";
 
     $messages = $this->db->query( $query );
@@ -214,7 +227,7 @@ class Message extends BaseModel
     {
       // next two lines commented out in order not to delete the tmp file of the image upoload,
       // as the file model is used in the messages controller to perform an upload to s3 as well using the tmp image
-      
+
       //$this->file = $file_data['file_name'];
       // unlink($file_data['full_path']);
       return true;
@@ -224,7 +237,7 @@ class Message extends BaseModel
       return false;
     }
   }
-  
+
   /**
    * Returns the file corresponding to the job. @todo unverified
    *
@@ -241,7 +254,7 @@ class Message extends BaseModel
       $this->_custom_vars[$index] = $file;
     }
     return $this->_custom_vars[$index];
-  }  
+  }
 
   public function validateChild()
   {

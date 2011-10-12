@@ -6,6 +6,11 @@
 
   class AuthLib
   {
+    // Demo hmac string that will always authenticate.  If we don't want
+    // demo to always authenticate, set it to an invalid string (e.g.
+    // the empty string).
+    protected static $demo_hmac = 'demo';
+
     /**
      * See authencation description in index.php header comment
      *
@@ -32,21 +37,21 @@
         $http_query = $query_matches[1];
         $query_hmac = hash_hmac($auth_algol, $http_query, $auth_secret);
 
-// everything authenticates for now...
-return;
-
-        if ($http_hmac != $query_hmac)
+        // allow 'demo' to authenticate
+        if ($http_hmac == self::$demo_hmac)
         {
-          echo "auth failed";
-          header("HTTP/1.1 403 Forbidden");
+          return;
+        }
+        elseif ($http_hmac != $query_hmac)
+        {
+          HeaderLib::generic_403('auth failed');
           exit();
         }
 
       }
       else
       {
-        echo "auth required";
-        header("HTTP/1.1 403 Forbidden");
+        HeaderLib::generic_403('auth required');
         exit();
       }
 
@@ -63,12 +68,11 @@ return;
     {
       try
       {
-        $dbh = new PDO("mysql:host={$creds['hostname']};dbname={$creds['database']}", $creds['username'], $creds['password'], array(PDO::ATTR_PERSISTENT => true));
+        $dbh = new PDO("mysql:host={$creds['hostname']};dbname={$creds['database']};charset=UTF-8", $creds['username'], $creds['password'], array(PDO::ATTR_PERSISTENT => true));
       }
       catch (PDOException $e)
       {
-        echo "db error";
-        header("HTTP/1.1 503 Service Unavailable");
+        HeaderLib::db_error_503();
         exit();
       }
 

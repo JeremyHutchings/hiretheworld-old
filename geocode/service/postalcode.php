@@ -10,23 +10,33 @@
    * - cc: country code (two character)
    */
 
-  class PostalcodeService extends BaseService
+  class PostalcodeService extends BaseLocationService
   {
+    public function __construct()
+    {
+      parent::__construct();
+      $this->type = 'Z';
+    } // function
+
     /**
-     * Process service request.
+     * Process service request (see superclass).
      */
-    public function service()
+    public function process()
     {
       // check input
       if (!$this->input->want('pc, cc'))
       {
-        echo "invalid arguments";
-        header("HTTP/1.1 404 Not Found");
+        $this->setError(404, 'invalid arguments');
         return false;
       }
 
+      // pc and cc should not have non-alpha-numeric characters
+      $this->input->pc = preg_replace('/\W/', '', $this->input->pc);
+
+      $this->input->cc = $this->countryToCC($this->input->cc);
+      $this->input->cc = preg_replace('/\W/', '', $this->input->cc);
+
       // service function
-      $this->input->cc = strtolower($this->input->cc);
       switch ($this->input->cc)
       {
         case 'ca' :
@@ -37,13 +47,6 @@
           break;
         default :
           $this->obj->reason = 'not supported';
-      }
-
-      if ($this->obj->response === 0)
-      {
-        echo "db error";
-        header("HTTP/1.1 503 Service Unavailable");
-        return false;
       }
 
       return true;
@@ -59,6 +62,7 @@
      *
      * Return false on failure.
      *
+     * @param string
      * @return bool
      */
     protected function genericQuery($query)
@@ -87,7 +91,7 @@
         $value = $row[$field];
         $value = (is_numeric($value)) ? (double)$value : strtolower($value);
 
-        $this->obj->$field = $value;
+        $this->data($field, $value);
       }
 
       // success
