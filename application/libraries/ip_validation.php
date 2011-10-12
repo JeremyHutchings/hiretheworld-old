@@ -168,6 +168,9 @@ class ip_validation
   /**
    * get confidence score of ip address geolocated to physical address
    *
+   * If the ip_addr is null, do not reset or do ip geolocation.  Use the
+   * stored ip geolocation results instead to calculate confidence.
+   *
    * The confidence score is currently:
    * - 100 - if ip and physical distance < 100km
    * - subtract 1 for every 10km greater than 100km
@@ -182,8 +185,12 @@ class ip_validation
    */
   public function confidence($ip_addr, $city, $postalcode, $country)
   {
-    $this->reset();
-    $this->ip_geolocate($ip_addr);
+    if (!is_null($ip_addr))
+    {
+      $this->reset();
+      $this->ip_geolocate($ip_addr);
+    }
+
     $this->geocode($city, $postalcode, $country);
 
     if (is_null($this->geocode_distance))
