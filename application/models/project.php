@@ -1779,7 +1779,7 @@ class Project extends BaseProject
     return $this->_custom_vars[$index];
   }
   
-  public function ideaWinningFiles($prize_rank)
+  public function winningIdeaFiles($prize_rank)
   {
     $index = '_winning_files_'.$prize_rank.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )

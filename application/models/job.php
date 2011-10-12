@@ -713,7 +713,8 @@ class Job extends BaseProject
    */
 
   /**
-   * Returns the file corresponding to the job. @todo unverified
+   * Returns the file corresponding to the job. 
+   * @param takes id of record in files table as parameter in order to delete a file, intially set to null @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
    */
