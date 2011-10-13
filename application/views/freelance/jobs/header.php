@@ -103,7 +103,7 @@
   </div>
 
   <? // SUBNAVIGATION ?>
-  <? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job) ): ?>
+<? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job) ): ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>
@@ -121,16 +121,16 @@
       </li>
       <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
         <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/archive') ?>">Archive<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
-      </li>
-      
+      </li>      
     <? endif ?>
   </ul>
+
   <? if( $this->auth_user->owns($job) ): ?>
     <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab">Invite Contractors</a>
   <? endif ?>
 
-  <? elseif( $this->job->allowApplication($this->auth_user) ): ?>
-    <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Job</a>
-    <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Job</a>
-  <? endif ?>
+<? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
+  <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Job</a>
+  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Job</a>
+<? endif ?>
 </div>

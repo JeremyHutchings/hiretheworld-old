@@ -9,7 +9,7 @@
   <div class="span-15 last" id="form-header">
     <div class="span-14 prepend-1 last">Make Payment</div>
   </div>
-  <form class="span-15 last" id="form" action="<?= HTW.'freelance/assignments/pay' ?>" method="post">
+  <form class="span-15 last" id="form" action="<?= site_url('freelance/assignments/pay') ?>" method="post">
     <div class="span-14 prepend-1 prepend-top last">
       <div class="span-4 align-right header-sm">
         <?= form_label('Payment Type:','subtype') ?>

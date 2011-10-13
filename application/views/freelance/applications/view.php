@@ -18,13 +18,12 @@
           </div>
         <? endif ?>
         
-        <? if( $application->file()->exists() ): ?>
-          <div class="span-11 header-lg last prepend-top" id = "application-attachment">Attachment:</div>
-          <div class="span-11 last header-sm ">
-            <a href="<?= $application->file()->link() ?>" title="file">
-              <?= $application->file()->name ?>
-            </a>
-          </div>
+        <? if( count( $application->files() ) ): ?>
+          <h3>Files</h3>
+          <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
+            <p><a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a></p>
+          <? endforeach ?>
+          <hr/>
         <? endif ?>
         
         <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
