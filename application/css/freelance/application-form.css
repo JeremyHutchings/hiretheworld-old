@@ -5,15 +5,14 @@
 .application-form .left-col {
   width: 440px;
   padding: 10px;
-  background-color: #FAFAFA;
-  
 }
 
 .left-col {
   float: left;
   overflow-y:auto;
   overflow-x: hidden;
-  border-right: 1px solid #CECECE;;
+  border-right: 1px solid #E6E6E6;;
+  background-color: #FAFAFA;
 }
 .interview{
   vertical-align: top;
@@ -68,7 +67,7 @@ textarea {
  *
  ----------------------------------------*/
 .application-form {  
-  border: 1px solid #CECECE;
+  border: 1px solid #E6E6E6;
   height: 100%;
 }
 
@@ -129,7 +128,7 @@ textarea {
  *
  ----------------------------------------*/
 .candidate {  
-  border: 1px solid #CECECE;
+  border: 1px solid #E6E6E6;
   height: 100%;
 }
 
@@ -159,8 +158,6 @@ textarea {
 }
 
 .candidate #decline-link {
-  margin-top: -20px;
-  float: left;
   margin-left: 190px;
   font-size: 14px;
   text-decoration: none;

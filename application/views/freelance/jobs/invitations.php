@@ -26,18 +26,19 @@
           <? endif ?>
         </div>
         <div class="span-21 last container" id = "title-container">
-          <div class="span-21 header-lg last" id = "user-title">
+          <div class="span-10 header-lg last" id = "user-title">
             <? if( !$application->is('hired') ):  ?>
               <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
             <? else: ?>
               <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
             <? endif ?>
             <?= $candidate->_html->title ?>
+            
           </div>
           <div class = "span-18">
             <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
             <div class="span-3 header-sm bold"><?= $job->owner()->address()->country()->_html->name ?></div>
-            <div class = "span-6 icon-mail">Your Invitation Has Been Sent</div>
+            <div class = "span-6 last icon-mail">Your Invitation Has Been Sent</div>
           </div>
         </div>
           

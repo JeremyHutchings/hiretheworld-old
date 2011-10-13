@@ -46,14 +46,16 @@
                   <?= form_radio('', $k, '', 'class="star"') ?>
                 <? endfor ?>
                 </span>
-              
+                <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
+                  <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
+                <? endif ?>
             </div>
           
             <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
               <div class = "span-3 last">
-              <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
+              <a href="#" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
               </div>
-              <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-8">Decline Application</a>
+              
             <? elseif( $application->is('hired') ): ?>
               <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
               <div class = "span-11 prepend-4">
