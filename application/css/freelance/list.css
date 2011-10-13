@@ -54,3 +54,14 @@
 	color: #8A1F11;
 }
 
+#email-confirmation-box strong {
+	font-weight:bold;
+}
+
+#fallr-wrapper #fallr-buttons #fallr-button-button1{
+	position: relative;
+	left: -230px;
+	top: -50px;
+	margin: 0px;
+	padding: 6px 15px;
+}

@@ -25,7 +25,7 @@ $(function() {
       var clicked = function(){
         $('#email-form').submit();
       };
-      $.fallr('show', {content: $('#confirm-email-box'),
+      $.fallr('show', {content: $('#confirm-email-box').show(),
           position: 'center',
           icon: 'info',
           width: '800px',
@@ -33,6 +33,9 @@ $(function() {
             button1: {text: 'Resend', onclick: clicked},
             button2: {text: 'Cancel'}
           }
+      });
+      $('input[name = "email_address"]').click(function(ev) {
+        $(this).select();
       });
     }
   });
