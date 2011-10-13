@@ -1,6 +1,7 @@
 var unreadMessages = 0;
 var unreadNotifications = 0;
 var checkTimeout = 60000;
+var emailValidator;
 
 function checkUserMsgs() {
   $.getJSON('/users/pollMsgs', function(data) {
@@ -155,6 +156,27 @@ function confirmDelete() {
   return confirm('Are you sure you want to delete this?');
 }
 
+function resendEmailConfirmation() {
+  if( emailValidator == null) {
+      emailValidator = $('#email-form').validate({
+      rules: {
+        email_address: {
+          remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
+        }
+      },
+      messages: {
+        email_address: {
+          remote: 'That email address already exists.'
+        }
+      }
+    });
+  }
+
+  if( emailValidator.form() ) {
+    $('form#email-form').submit();
+  }
+}
+
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
  */
@@ -165,17 +187,12 @@ $(function() {
   $('a#confirm-email').live('click', function(ev) {
     ev.preventDefault();
     $.get('/ajax/confirmEmail', function(data) {
-      $.fallr('show', { content: data } );
-      $('#email-form').validate({
-        rules: {
-          email_address: {
-            remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
-          }
-        },
-        messages: {
-          email_address: {
-            remote: 'That email address already exists.'
-          }
+      $.fallr('show', {
+        icon    : 'info',
+        content : data,
+        buttons : {
+          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
+          'email-cancel' : { text : 'Cancel' }
         }
       });
     });
