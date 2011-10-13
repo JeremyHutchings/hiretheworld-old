@@ -876,7 +876,6 @@ class Users extends CI_Controller {
             )
           );
       $this->auth_user->searchAcceptance();
-      $data['data'] = true;
       $this->session->set_usermsg(2, 'Success! Your skills have been saved.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
@@ -899,7 +898,6 @@ class Users extends CI_Controller {
       $this->skill->read($skill_id);
       $this->user->deleteSkill($this->skill);
       $this->auth_user->searchAcceptance();
-      $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your skill.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
@@ -961,7 +959,6 @@ class Users extends CI_Controller {
         $this->employment->user_id = $this->auth_user->id;
         $this->employment->save();
         $this->auth_user->searchAcceptance();
-        $data['data'] = true;
         $this->session->set_usermsg(2, 'Success! Your employment history has been saved.');
       }
 
@@ -982,7 +979,6 @@ class Users extends CI_Controller {
       $this->employment->read($employment_id);
       $this->employment->delete();
       $this->auth_user->searchAcceptance();
-      $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your employment history record.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
@@ -1055,7 +1051,6 @@ class Users extends CI_Controller {
         $this->education->user_id = $this->auth_user->id;
         $this->education->save();
         $this->auth_user->searchAcceptance();
-        $data['data'] = true;
         $this->session->set_usermsg(2, 'Success! Your education has been saved.');
       }
       redirect('freelancer-profile/'.$this->auth_user->user_name);
@@ -1075,7 +1070,6 @@ class Users extends CI_Controller {
       $this->education->read($education_id);
       $this->education->delete();
       $this->auth_user->searchAcceptance();
-      $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your education record.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
@@ -1257,7 +1251,7 @@ class Users extends CI_Controller {
       $data['activities'] = $this->user->activities($profile_type);
 
       // Employers
-      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider')) )
+      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider') and empty($profile_type)) )
       {
         $this->load->model('candidate');
         $data['candidate'] = $this->candidate;
