@@ -2,7 +2,41 @@
 <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
 <? $finished_part_1 = ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) ?>
 <? $finished_part_2 = $this->auth_user->minProfileCompleteness() ?>
-
+<div id="confirm-email-box" class="hidden">
+  <div id = "email-confirmation-box" class = "span-18">
+  <?= form_hidden('user_id',$this->auth_user->id) ?>
+  <?= form_hidden('part_1', $finished_part_1) ?>
+  <div class="span-18">
+    <p>
+      We have already sent you a confirmation email to <strong><?= $this->auth_user->_html->email_address ?></strong>.
+    </p>
+    <p>
+      If you haven't received it:
+    </p>
+    <ol>
+      <li>
+        Please wait a few minutes. Emails could take some time to arrive.
+      </li>
+      <li>
+        Check your Spam folders. If you find it there, make sure you add us to your address book so we don't get flagged again.
+      </li>
+      <li>
+        If the above email address is incorrect, type the correct one in the box below
+      </li>
+    </ol>
+  </div>
+  <div class="span-18 prepend-top">
+    <form id="email-form" method="post" action="<?= site_url('freelance/applications/mine/open') ?>">
+      <div class="span-2" id = "label">
+        <?= form_label('Email') ?>
+      </div>
+      <div class="span-6 last">
+        <?= form_input('email_address',$this->auth_user->email_address,'class="required email"') ?>
+      </div>
+    </form>
+  </div>
+  </div>
+</div>
 <h2 class="center last">HiretheWorld allows you to work <strong>when</strong> you want,<br/><strong>where</strong> you want and <strong>how</strong> you want.</h2>
 <h4 class="align-center last">Two great ways to work:</h4>
 
