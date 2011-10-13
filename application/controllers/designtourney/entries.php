@@ -18,7 +18,7 @@ class Entries extends CI_Controller {
     $this->load->library(array('upload'));
     $this->load->model('entry', 'entry', true);
   }
-  
+
   /**
    * Displays the code of conduct page if the user has not yet agreed to it.
    */
@@ -30,7 +30,7 @@ class Entries extends CI_Controller {
       $data['assets'] = get_assets('entries/codeofconduct');
       $data['page_title'] = 'Code of Conduct';
       $data['page_description'] = '';
-      
+
       $this->load->view('includes/main', $data);
     }
     else //They have agreed, don't show it again
@@ -38,7 +38,7 @@ class Entries extends CI_Controller {
       redirect();
     }
   }
-  
+
   /**
    * Sets a code of conduct table entry for the active user for the designtourney site.
    * Does not check whether it should.
@@ -71,7 +71,7 @@ class Entries extends CI_Controller {
           $this->history->push($this->uri->uri_string());
           redirect('designtourney/code-of-conduct');
         }
-        
+
         if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
         {
           $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');

@@ -54,19 +54,19 @@ class File extends BaseModel
       'purpose'=>'freelance_job_application_files',
       'code'=>'fjaf',
       'bucket'=>'fr-candidates-files'
-    ), 
+    ),
     array(
       'id'=>8,
       'purpose'=>'messages_files',
       'code'=>'mf',
       'bucket'=>'messages-files'
-    ),      
+    ),
       array(
     'id'=>9,
     'purpose'=>'comment_files',
     'code'=>'cf',
     'bucket'=>'comment-files'
-    )  
+    )
   );
 
   static $_HTW_FILES = array(
@@ -128,22 +128,44 @@ class File extends BaseModel
       $ci->load->library('s3');
       $ci->load->helper('file');
       $permission = $authenticated ? 'authenticated-read' : 'public-read';
+
+      // increase the memory limit by (n) times the file upload size
+      // - n > 1: currently 3 because memory is not handled very
+      //   efficiently
+      $file_size = filesize($file_data['full_path']);
+      $memory_limit = ini_get('memory_limit');
+      if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+      {
+        $memory_limit = $matches[1] * 1024 * 1024;
+      }
+
+      $old_memory_limit = $memory_limit;
+      $memory_limit += ($file_size * 3);
+      ini_set('memory_limit', $memory_limit);
+
+      // buffer file in memory to pass into the s3 library
       $contents = file_get_contents($file_data['full_path']);
       $file_type = get_mime_by_extension($file_data['full_path']);
       if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true))
       {
+        // restore old memory limit to make sure we don't leak
+        ini_set('memory_limit', $old_memory_limit);
+
         unlink($file_data['full_path']);
         $this->date = date('Y-m-d H:i:s');
         return parent::save();
       }
+
+      // restore old memory limit to make sure we don't leak
+      ini_set('memory_limit', $old_memory_limit);
     }
     elseif ( $this->exists() )
     {
       return parent::save();
-    }  
+    }
     return false;
   }
-  
+
   public function source()
   {
     switch( $this->type()->code )
@@ -159,7 +181,7 @@ class File extends BaseModel
     $this->deleted = 1;
     return $this->save();
   }
-  
+
   public function validateChild()
   {
     $valid = true;
