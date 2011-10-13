@@ -947,15 +947,6 @@ table.summary tbody {
   display: block;
   margin-top: 1em;
 }
-a.reject-offer {
-  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eee;
-  color: #0978BE !important;
-  border: #c9c9c9 1px solid;
-}
-a.reject-offer:hover {
-  color: #0978BE !important;
-  text-decoration: underline;
-}
 .clickable {
   cursor: pointer;
 }
