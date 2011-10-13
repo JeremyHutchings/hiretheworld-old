@@ -49,8 +49,6 @@ class Candidate extends BaseModel
     'hired'          => 9,  // A job offer was accepted
     'completed'      => 10  // The job assignment is completed
   );
-  /** @var string */
-  static $_FILE_BUCKET = 'fr-candidates-files';
 
   /**
    * calls parent constructor to construct a table named fr_candidates
@@ -546,32 +544,22 @@ class Candidate extends BaseModel
     return round($this->bid * (1 + $assignment->feeRate() * $assignment->taxRate()), 2);
   }
 
-  /**
-   * Returns the file corresponding to the job. @todo unverified
-   *
-   * @return $this->_custom_vars[$index] @todo unverified
-   */   
-  public function file()
+  /** 
+   * returns job posting brief files 
+   */
+  public function files()
   {
-    $index = '_file_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    $index = '_application_files_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance();
-      $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('fjaf')->id) );
-      $this->_custom_vars[$index] = $file;
+      $ci->load->model('file');
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('fjaf')->id, 'deleted'=>0) );
+      else
+        $this->_custom_vars[$index] = array();
     }
     return $this->_custom_vars[$index];
-  }  
-  
-    /**
-   * returns the file
-   *
-   * @return string
-   */
-  public function fileBucket()
-  {
-    return self::$_FILE_BUCKET;
   }
 
   /**
@@ -583,19 +571,11 @@ class Candidate extends BaseModel
   public function saveFile($file_data)
   {
     $CI = &get_instance();
-    $CI->load->library('s3');
-    $contents = file_get_contents($file_data['full_path']);
-
-    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
+    $CI->load->model('file');
+    $CI->file->clear();
+    $CI->file->type = $CI->file->type('fjaf')->id;
+    $CI->file->source_id = $this->id;
+    $CI->file->save( $file_data );
   }
 
   /**

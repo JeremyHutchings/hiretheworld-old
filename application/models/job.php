@@ -75,8 +75,6 @@ class Job extends BaseProject
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
   static $_FIXED_BUDGET_TYPE = 'f';
-  /** @var static string */
-  static $_FILE_BUCKET = 'fr-jobs-files';
   /** @var static array */
   static $_WORK_LOADS = array(
     1 => 'Less than 10 hours a week',
@@ -748,7 +746,7 @@ class Job extends BaseProject
    */
   public function files()
   {
-    $index = '_project_files_'.$this->id;
+    $index = '_job_files_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance();
@@ -762,21 +760,9 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns the fileBucket directory of fr_job objects ('fr-jobs-files').
-   *
-   * @return string
-   */
-  public function fileBucket()
-  {
-    return self::$_FILE_BUCKET;
-  }
-
-  /**
-   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. @todo unsure
+   * Saves a file associated with this job to Amazon's S3 Simple Storage Service.
    *
    * @param array $file_data: file data to be saved
-   *
-   * @return bool
    */
   public function saveFile($file_data)
   {

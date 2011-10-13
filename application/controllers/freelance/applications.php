@@ -132,7 +132,9 @@ class Applications extends CI_Controller {
   }
 
   /**
-   * add Submits a new job application.
+   * add 
+   * 
+   * Submits a new job application.
    *
    * @param string $redirect
    * @access public
@@ -179,54 +181,46 @@ class Applications extends CI_Controller {
         $this->load->library('upload', $config);
         if( !$this->upload->do_upload('attachment') )
           $errors = $this->upload->display_errors();
-        else
-        {
-          $data = $this->upload->data();
-        }      
       }
 
       if( !$errors )
       {
         $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
-        if ( isset($data) ) 
-        {
-          $this->file->type = $this->file->type('fjaf')->id;
-          $this->file->source_id = $this->application->id; 
-          $this->file->save($data, true);            
-        }
-        $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
+        if( $_FILES['attachment']['name'] != '' )
+          $this->application->saveFile( $this->upload->data() );
+
         $this->load->model('notification', 'notification', true);
+
         if ($invited)
           $this->notification->invitationAccepted($this->application);
         else
         {
           if ($this->application->provider()->hasCompleted('contact'))
-          {
             $this->notification->newCandidate($this->application);
-          }
         }
+
+        $msg = 'Success! You have submitted your application.'.$msg_addendum;
+        if ( $this->application->is('draft') )
+          $this->session->set_usermsg(3, $msg);
+        else
+          $this->session->set_usermsg(2, $msg);
+
+        redirect('freelance/applications/view/'.$this->job->id);
       }
       else
       {
         $this->session->set_usermsg(2, 'There was an error submitting your application.'); //@todo
         redirect('freelance/applications/create/'.$this->job->id);
       }
-
-      $msg = 'Success! You have submitted your application.'.$msg_addendum;
-      
-      if ( $this->application->is('draft') )
-        $this->session->set_usermsg(3, $msg);
-      else
-        $this->session->set_usermsg(2, $msg);
     }
     else
     {
       // shouldn't get to here
       $this->session->set_usermsg(4, 'You have supplied an invalid budget.');
     }
-    
+
     redirect();
-  }
+  } // add
 
   public function withdraw($job_id)
   {
