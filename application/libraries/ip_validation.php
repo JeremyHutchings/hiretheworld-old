@@ -214,12 +214,6 @@ class ip_validation
    * change the internal state of the object, so the confidence
    * calculation will be done on stored geocoding data.
    *
-   * The confidence score is currently:
-   * - 50 - if ip and physical distance <= 100km
-   * - subtract 1 for every 10km greater than 100km
-   *
-   * Confidence is 0 if distance is null.
-   *
    * @param mixed
    * @param string
    * @param string
@@ -238,6 +232,58 @@ class ip_validation
 
     $this->geocode($city, $postalcode, $country);
 
+    return $this->calculate_confidence();
+  }
+
+  /**
+   * get confidence score of an ip address compared to known coordinates
+   *
+   * If $ip_addr is the same or null, don't do another ip geolocation
+   * lookup.
+   *
+   * Sets geocode_lat and geocode_long to $lat and $long.  This allows
+   * data_confidence to return a populated data set.
+   *
+   * @param mixed
+   * @param float
+   * @param float
+   * @return int
+   */
+  public function confidence_coordinates($ip_addr, $lat, $long)
+  {
+    $old_ip_addr = $this->ip_addr;
+    $this->ip_addr($ip_addr);
+    if ($old_ip_addr != $this->ip_addr)
+    {
+      $this->reset();
+      $this->ip_geolocate($ip_addr);
+    }
+
+    $this->geocode_lat = $lat;
+    $this->geocode_long = $long;
+
+    $this->geocode_distance = $this->distance($this->ipgeo_lat, $this->ipgeo_long, $this->geocode_lat, $this->geocode_long);
+
+    return $this->calculate_confidence();
+  }
+
+  /**
+   * internal confidence method
+   *
+   * Used to calculate confidence assuming that the required fields have
+   * already been populated.  So far the only required field is
+   * 'geocode_distance'.
+   *
+   * The confidence score is currently:
+   * - 50 - if ip and physical distance <= 100km
+   * - subtract 1 for every 10km greater than 100km
+   *
+   * Confidence is 0 if distance is null.
+   *
+   * @return int
+   */
+  protected function calculate_confidence()
+  {
     if (is_null($this->geocode_distance))
     {
       $this->confidence = 0;

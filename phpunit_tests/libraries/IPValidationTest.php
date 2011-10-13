@@ -269,6 +269,40 @@ class IPValidationTest extends CIUnit_TestCase
   }
 
   /**
+   * test confidence_coordinates
+   *
+   * confidence_coordinates calls ip_geolocate, so we should test only
+   * one ip address at a time.  Confidence should be within 5.
+   */
+  public function testConfidenceCoordinates()
+  {
+    global $ip_validation;
+
+    $tests = array(
+      array('204.244.192.235', 100, 49.2769, -123.0891),  // rysk-1.ryskmanagement.com vs. 1 alexander st.
+      array('204.244.192.235', 100, 49.2675, -122.9296),  // rysk-1.ryskmanagement.com vs. sfu
+      array('204.244.192.235',  96, 49.1757, -121.9301),  // rysk-1.ryskmanagement.com vs. city of chilliwack
+      array('204.244.192.235',  79, 50.6697, -120.3253),  // rysk-1.ryskmanagement.com vs. city of kamloops
+      array('204.244.192.235',  37, 51.0519, -114.0838),  // rysk-1.ryskmanagement.com vs. city of calgary
+      array('204.244.192.235',   0, 45.4168,  -75.7002),  // rysk-1.ryskmanagement.com vs. www.gc.ca @ ottawa
+    );
+
+    foreach ($tests as $test)
+    {
+      $ip_addr = $test[0];
+      $expected_confidence = $test[1];
+      $geocode_lat = $test[2];
+      $geocode_long = $test[3];
+
+      $confidence = $ip_validation->confidence_coordinates($ip_addr, $geocode_lat, $geocode_long);
+
+      $this->assertGreaterThanOrEqual($confidence - 5, $expected_confidence, "confidence within 5 for $ip_addr, $geocode_lat, $geocode_long");
+      $this->assertLessThanOrEqual($confidence + 5, $expected_confidence, "confidence within 5 for $ip_addr, $geocode_lat, $geocode_long");
+    }
+
+  }
+
+  /**
    * test data_confidence
    *
    * Test the data_confidence method by feeding it a known ip and postal
