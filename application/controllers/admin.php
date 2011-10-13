@@ -137,12 +137,11 @@ class Admin extends CI_Controller {
    *
    * fetches pagination settings from the filters
    *
-   * @param {array} &$filter : an original filter array
    * @param {array} &$data : a data array optionally containing default sort parameters
    *
    * @return {array}
    */
-  static protected function preparePagination(&$filter, &$data)
+  static protected function preparePagination(&$data)
   {
     if( !isset($data['page_number']) ) $data['page_number'] = 1;
 
@@ -758,7 +757,7 @@ class Admin extends CI_Controller {
         if (isset($tmp[$subs['revenue']]))
           $tmp[$subs['revenue']][] = $key;
         else
-          $tmp[$subs['revenue']]=array($key);
+          $tmp[$subs['revenue']] = array($key);
       }
       krsort($tmp);
       $sortedSubcategories = array();
@@ -857,7 +856,7 @@ class Admin extends CI_Controller {
         if (isset($tmp[$subs['revenue']]))
           $tmp[$subs['revenue']][] = $key;
         else
-          $tmp[$subs['revenue']]=array($key);
+          $tmp[$subs['revenue']] = array($key);
       }
       krsort($tmp);
       $sortedProjectTypes = array();
@@ -985,9 +984,10 @@ class Admin extends CI_Controller {
        $this->chartData->detStats($start_date, $end_date, 'day');
       }
 
-
-      for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
+      $testYear = date('Y');
+      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
         $years[$i] = $i;
+
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
       $data['years'] = $years;
@@ -1112,8 +1112,10 @@ class Admin extends CI_Controller {
       $end_date = strtotime($end_date);
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-      for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
-      $years[$i] = $i;
+      $testYear = date('Y');
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
+        $years[$i] = $i;
+
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
 
@@ -1292,12 +1294,10 @@ class Admin extends CI_Controller {
       $end_date = strtotime($end_date);
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight'));
+      $testYear = date('Y');
+      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+        $years[$i] = $i;
 
-      for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
-      $years[$i] = $i;
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
       $month_count = $this->leaderboard->detNum($start_date, $end_date, 'month');
@@ -1319,9 +1319,6 @@ class Admin extends CI_Controller {
       $data['month_count'] = $month_count;
       $data['week_count'] = $week_count;
       $data['day_count'] = $day_count;
-
-      $amount_array = array();
-      $name_array = array();
 
       $this->leaderboard->detAmounts($start_date, $end_date);
       $this->leaderboard->detTotal();
@@ -1354,17 +1351,15 @@ class Admin extends CI_Controller {
       $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
-      $end_date = strtotime('23:59:59');
+        $end_date = strtotime('23:59:59');
       else
-      $end_date = strtotime($end_date);
+        $end_date = strtotime($end_date);
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight'));
+      $testYear = date('Y');
+      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+        $years[$i] = $i;
 
-      for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
-      $years[$i] = $i;
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
       $data['years'] = $years;
@@ -1416,12 +1411,10 @@ class Admin extends CI_Controller {
       $end_date = strtotime($end_date);
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
-      $last_month = date('Y-m-d H:i:s', strtotime('-1 month midnight'));
-      $last_week = date('Y-m-d H:i:s', strtotime('-1 week midnight'));
-      $last_day = date('Y-m-d H:i:s', strtotime('-1 day midnight'));
+      $testYear = date('Y');
+      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+        $years[$i] = $i;
 
-      for( $i = date('Y')- 5; $i <= date('Y'); $i++ )
-      $years[$i] = $i;
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
       $data['years'] = $years;
@@ -1628,16 +1621,4 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }  
-  
-  private function getUserTypes()
-  {
-    $this->load->model('userType', 'userType', true);
-    $userTypes = $this->userType->all();
-    
-    foreach($userTypes as $userType)
-      $temp[strtolower($userType->name)] = $userType->id;
-    
-    return $temp;
-  } 
-
 }

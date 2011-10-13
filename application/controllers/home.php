@@ -18,6 +18,11 @@ class Home extends CI_Controller {
 
   function index()
   {
+    redirect( site_url('home/dashboard') );
+  }
+
+  function dashboard()
+  {
     $this->history->clear();
     $this->history->push('home');
     if ( $this->auth_user->loggedIn() )
