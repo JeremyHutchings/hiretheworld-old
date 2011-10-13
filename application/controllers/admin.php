@@ -985,7 +985,8 @@ class Admin extends CI_Controller {
       }
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) $years[$i] = $i;
+      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+        $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
@@ -1112,7 +1113,8 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) $years[$i] = $i;
+      for( $i = $testYear - 5; $i <= $testYear; $i++ )
+        $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
@@ -1293,7 +1295,8 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) $years[$i] = $i;
+      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+        $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
@@ -1354,7 +1357,8 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) $years[$i] = $i;
+      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+        $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
@@ -1408,7 +1412,8 @@ class Admin extends CI_Controller {
       $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
-      for( $i = $testYear - 5; $i <= $testYear; $i++ ) $years[$i] = $i;
+      for( $i = $testYear - 5; $i <= $testYear; $i++ ) 
+        $years[$i] = $i;
 
       $months = array(1=>'January', 2=>'February', 3=>'March', 4=>'April', 5=>'May', 6=>'June', 7=>'July', 8=>'August', 9=>'September', 10=>'October', 11=>'November', 12=>'December');
 
