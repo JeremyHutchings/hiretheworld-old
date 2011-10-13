@@ -35,7 +35,7 @@
           <a href="#" id="confirm-email">Step 2: Confirm your email address.</a>
         </li>
       </ul>
-      <a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>" class="action right <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
+      <a href="<?= $finished_part_1 ? site_url('browse/Design-Contests~(DESIGN)'): '#' ?>" class="action right <?= $finished_part_1 ? '' : 'disabled' ?>">Compete in Contests</a>
     </div>
     <hr />
     <div class="part">
@@ -52,7 +52,7 @@
           Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%. A minimum of 75% is required to earn money on an hourly or contract basis.
         </div>
       </div>
-      <a href="<?= site_url('freelance/jobs/browse-by-category') ?>" class="right action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
+      <a href="<?= $finished_part_2 ? site_url('freelance/jobs/browse-by-category') : '#' ?>" class="right action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
     </div>
   </div>
 </div>

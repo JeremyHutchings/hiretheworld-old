@@ -1240,7 +1240,7 @@ class Users extends CI_Controller {
       $data['activities'] = $this->user->activities($profile_type);
 
       // Employers
-      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider')) )
+      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider') and empty($profile_type)) )
       {
         $this->load->model('candidate');
         $data['candidate'] = $this->candidate;
