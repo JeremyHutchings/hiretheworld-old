@@ -20,6 +20,11 @@ class Jobs extends CI_Controller {
     $this->load->model('UserFilter', 'UserFilter', true);
   }
 
+  public function index()
+  {
+    $this->mine('active');
+  }
+
   public function mine($tab = 'active')
   {
     if( $this->auth_user->loggedIn() )
@@ -50,12 +55,7 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function index()
-  {
-    $this->mine('active');
-  }
-
-  public function view($id)
+  public function view($id, $filter = 'description', $tab = 'active')
   {
     $this->job->read($id);
 
@@ -407,28 +407,6 @@ class Jobs extends CI_Controller {
     }
   }
 
-  /**
-   * Notifies the active applicants for a job that the employer has changed the criteria for the job.
-   *
-   * @param $id : The job id
-   */
-  private function jobChangeNotification($id)
-  {
-    $this->load->model('candidate', 'candidate', true);
-    $this->load->model('notification', 'notification', true);
-
-    // read the job
-    $this->job->read($id);
-
-    $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
-
-    foreach( $candidates as $candidate )
-    {
-      $this->candidate->load($candidate);
-      $this->notification->jobCriteriaChange($this->job, $this->candidate);
-    }
-  }
-
   public function deleteFile($id)
   {
     $this->job->read($id);
@@ -621,146 +599,6 @@ class Jobs extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  public function bill()
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('assignment_id') );
-    if( $this->auth_user->isAssignedTo($this->assignment) )
-    {
-      $this->load->model('hour', 'hour', true);
-      $this->hour->populate( $this->input );
-      $this->hour->date = date('Y-m-d H:i:s');
-      $this->hour->save();
-      $data['data'] = true;
-      $this->load->view('ajax-response', $data);
-    }
-    else
-      $data['data'] = false;
-    $this->load->view('ajax-response', $data);
-  }
-
-  public function browseCategories()
-  {
-    $this->load->model('category', 'category', true);
-    $this->load->model('subcategory', 'subcategory', true);
-    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
-
-
-    $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
-    $data['filter_parameters']['search'] = null;
-
-    $data['view'] = 'jobs/browse-view';
-    $data['view_tab'] = 'jobs/browse-category';
-    $data['page'] = 'job-category';
-    $data['page_title'] = 'Browse Jobs';
-    $data['page_description'] = 'World&#8217;s best freelance jobs! Post a job for free and hire professionals from all over the globe.';
-    $data['assets'] = get_assets('freelance/jobs/browse');
-
-    $this->load->view('includes/main', $data);
-  }
-
-  public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
-  {
-    $this->load->helper('array');
-    $data['filter_parameters']['search'] = null;
-    if( $this->input->post('page_number') )
-      $page_number = $this->input->post('page_number');
-
-    // if there are post content, that means we are using the filters on the page
-    if( isNull($id) ) $id = array();
-
-    // categories_all should override subcategories
-    if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
-    {
-      $type = 'subcategories';
-      foreach( $this->input->post('subcategories') as $subcategory_id )
-        $id[] = $subcategory_id;
-    }
-    elseif( $this->input->post('categories') or $this->input->post('categories_all') )
-    {
-      $type = 'categories';
-      if( $this->input->post('categories') )
-        foreach( $this->input->post('categories') as $category_id )
-          $id[] = $category_id;
-    }
-    else
-    {
-      $type = '';
-    }
-
-    if( !is_array($id) ) $id = array($id);
-
-    $conditions = array(
-      'status'   => 'open',
-      'private'  => 0,
-      'deleted'  => 0
-    );
-
-    switch( $type )
-    {
-      case 'categories':
-        if( count($id) > 0 )
-        {
-          $id = $id[0];
-          $data['filter_parameters']['categories'] = array($id);
-          $conditions['category_id'] = $id;
-        }
-        $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/categories/'.$id);
-      break;
-      case 'subcategories':
-        $this->load->model('subcategory', 'subcategory', true);
-        $this->subcategory->read($id[0]);
-        $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
-        $data['filter_parameters']['subcategories'] = $id;
-        $conditions['subcategory_id'] = $id;
-        $pagination['base_url'] = site_url('freelance/jobs/browse-by-category/subcategories/'.$id[0]);
-      break;
-      default :
-        // need a default base_url (or else it will default to '/')
-        $pagination['base_url'] = site_url('freelance/jobs/browse');
-    }
-    if( !isNull($this->input->post('search'), true) or $type == 'search' )
-    {
-      $keyword = $this->input->post('search');
-      $data['filter_parameters']['search'] = $keyword;
-      $conditions['search'] = $keyword;
-    }
-
-    if( is_numeric($page_number) )
-      $data['jobs'] = $this->job->get( $conditions, null, 20, ($page_number - 1) * 20 );
-    else
-      $data['jobs'] = $this->job->get( $conditions );
-    $data['jobObject'] = $this->job;
-
-    $pagination['base_url'] = preg_replace('/#.*$/', '', $pagination['base_url']);
-    $pagination['uri_segment'] = 5;
-    $pagination['total_rows'] = ceil( $this->job->count($conditions) / 20 );
-    $pagination['per_page'] = 1;
-    $pagination['cur_page'] = $page_number;
-    $this->load->library('pagination', $pagination);
-    $data['pagination'] = $this->pagination;
-
-    if( count($data['jobs']) == 0 )
-      $data['error'] = 'No Jobs matched your search criteria.';
-
-    $data['page_number'] = $page_number;
-
-    $data['assets'] = get_assets('freelance/jobs/browse');
-    $data['page_title'] = 'Browse Jobs';
-    $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best freelance jobs! Post a job for free and hire professionals from all over the globe.';
-    $data['view'] = 'jobs/browse-view';
-    $data['view_tab'] = 'jobs/browse-jobs-list';
-    $data['page'] = 'job-category';
-    $data['ajax'] = $ajax;
-
-    if( $ajax )
-      $this->load->view('jobs/browse-jobs-list', $data);
-    else
-      $this->load->view('includes/main', $data);
-  }
-
   public function subCategories($category_id)
   {
     $this->load->model('category', 'category', true);
@@ -779,6 +617,9 @@ class Jobs extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  /*****************************************************************
+   * PRIVATE FUNCTIONS
+   *****************************************************************/
   private function categories()
   {
     $this->load->model('category', 'category', true);
@@ -805,4 +646,29 @@ class Jobs extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     return $this->skill->all();
   }
+<<<<<<< HEAD
+=======
+
+  /**
+   * Notifies the active applicants for a job that the employer has changed the criteria for the job.
+   *
+   * @param $id : The job id
+   */
+  private function jobChangeNotification($id)
+  {
+    $this->load->model('candidate', 'candidate', true);
+    $this->load->model('notification', 'notification', true);
+
+    // read the job
+    $this->job->read($id);
+
+    $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
+
+    foreach( $candidates as $candidate )
+    {
+      $this->candidate->load($candidate);
+      $this->notification->jobCriteriaChange($this->job, $this->candidate);
+    }
+  }
+>>>>>>> master
 }
