@@ -52,7 +52,7 @@ class Users extends CI_Controller {
 
   /**
    * Register
-   * 
+   *
    * is passed a string user_type_id designer or client,
    * it is then turned into an integer and passed to the form page.
    */
@@ -143,7 +143,7 @@ class Users extends CI_Controller {
 
   /**
    * Add
-   * 
+   *
    * runs the validation on the form inputs. If it passes, save the user in the
    * database, and send out confirmation email.
    * If validation fails, retrieve the user type from the submitted data and render
@@ -162,7 +162,7 @@ class Users extends CI_Controller {
     $this->load->library('facebook');
     $this->load->library('tweet');
     $this->load->helper('campaign_tracking_helper');
-    
+
     // disallow user_type_id = 3 during registration
     $this->form_validation->set_rules('user_type_id', 'User Type', 'in[1, 2]');
 
@@ -1366,7 +1366,7 @@ class Users extends CI_Controller {
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
-    
+
     // if there is post content, that means we are using the filters on the page
     if( !is_array($id) )
       if( isNull($id) ) $id = array();
@@ -1392,7 +1392,7 @@ class Users extends CI_Controller {
     $conditions = array();
     $subcategories = '';
     $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
-    
+
     switch( $type )
     {
       case 'categories':
@@ -1447,7 +1447,7 @@ class Users extends CI_Controller {
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
     $data['pagination'] = $this->pagination;
-    
+
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
@@ -1586,7 +1586,7 @@ class Users extends CI_Controller {
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
-      
+
       for( $i = 0; $i <= 10; $i++ )
       {
         $year = date('y') + $i;
@@ -1942,7 +1942,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    
+
     $this->load->model('project', 'project', true);
     $this->load->model('vt_contest', 'contest', true);
 
@@ -1956,7 +1956,7 @@ class Users extends CI_Controller {
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
       $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
     }
- 
+
     $data['projectObject'] = $this->project;
     $data['vt_contestObject'] = $this->contest;
     $data['view'] = 'users/mine';

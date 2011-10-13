@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# first parameter: main application branch name - defaults to 'master'
+# first parameter: main application branch name - defaults to 'development'
 # second parameter: mkt branch - defaults to 'master'
 
-APP_BR="master"
+APP_BR="development"
 MKT_BR="master"
 
 if [ $# -ge 1 ]; then

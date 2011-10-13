@@ -206,8 +206,7 @@ class Projects extends CI_Controller {
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
         $config['upload_path'] = './application/tmp/';
-        // 50MB
-          $config['max_size'] = '52428800';
+        $config['max_size'] = 51200;  // 50MB
         $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
@@ -533,7 +532,7 @@ class Projects extends CI_Controller {
       $data['assets'] = get_assets('projects/viewBrief');
 
       $data['assets']['code'] .= self::getConversionCode();
-      
+
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
       $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
       if(!$this->project->ended()){
@@ -1095,12 +1094,12 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    
+
     if( $user_type == 'client' )
       $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
     else
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
- 
+
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
@@ -1278,7 +1277,7 @@ class Projects extends CI_Controller {
     $this->load->model('file');
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
-    $config['max_size'] = '20480';
+    $config['max_size'] = 51200;  // 50MB
     $config['encrypt_name'] = true;
 
     $this->load->model('entry', 'entry', true);
@@ -1296,7 +1295,7 @@ class Projects extends CI_Controller {
     if ( $this->upload->do_upload('file') )
     {
       $data = $this->upload->data();
-      
+
       $this->file->type = $this->file->type('dcwu')->id;
       $this->file->source_id = $this->entry->winner()->id;
       $this->file->save($data, true);
@@ -1570,7 +1569,7 @@ class Projects extends CI_Controller {
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
-      {      
+      {
         $data['data'] = $this->file->delete();
       }
     }
@@ -1824,7 +1823,7 @@ class Projects extends CI_Controller {
         <img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/956779500/?label=Ay5YCMzIgwMQ7JedyAM&amp;guid=ON&amp;script=0"/>
         </div>
         </noscript>';
-        
+
     }
     return '';
   }
