@@ -18,7 +18,17 @@ class Home extends CI_Controller {
 
   function index()
   {
-    redirect( site_url('home/dashboard') );
+    if ( $this->auth_user->loggedIn() )
+      redirect( site_url('home/dashboard') );
+    else
+    {
+      // to support the marketing wrapper, if we're logged out, we
+      // should go to '/' if we're currently at /home
+      if( preg_match('/\/home\/?$/', $this->uri->uri_string) )
+      {
+        redirect('/');
+      }
+    }
   }
 
   function dashboard()
@@ -74,7 +84,7 @@ class Home extends CI_Controller {
     {
       // to support the marketing wrapper, if we're logged out, we
       // should go to '/' if we're currently at /home
-      if (preg_match('/\/home\/?$/', $this->uri->uri_string))
+      if( preg_match('/\/home\/?$/', $this->uri->uri_string) or preg_match('/\/home\/dashboard\/?$/', $this->uri->uri_string) )
       {
         redirect('/');
       }
