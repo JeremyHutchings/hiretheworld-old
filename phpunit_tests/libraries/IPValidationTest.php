@@ -296,8 +296,8 @@ class IPValidationTest extends CIUnit_TestCase
 
       $confidence = $ip_validation->confidence_coordinates($ip_addr, $geocode_lat, $geocode_long);
 
-      $this->assertGreaterThanOrEqual($confidence - 5, $expected_confidence, "confidence within 5 for $ip_addr, $geocode_lat, $geocode_long");
-      $this->assertLessThanOrEqual($confidence + 5, $expected_confidence, "confidence within 5 for $ip_addr, $geocode_lat, $geocode_long");
+      $this->assertGreaterThanOrEqual($expected_confidence - 5, $confidence, "confidence within 5 for $ip_addr, $geocode_lat, $geocode_long");
+      $this->assertLessThanOrEqual($expected_confidence + 5, $confidence, "confidence within 5 for $ip_addr, $geocode_lat, $geocode_long");
     }
 
   }
