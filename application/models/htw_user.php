@@ -1834,7 +1834,7 @@ class HTW_User extends BaseModel
     {
       if( $this->isInterestedIn('freelance') )
       {
-        if( $this->childModel('fr_user')->numberOfJobs('open, pending, hired') > 0 )
+        if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
         {
           // add payment method sticky
           $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
