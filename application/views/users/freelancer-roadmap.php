@@ -52,7 +52,7 @@
           Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%. A minimum of 75% is required to earn money on an hourly or contract basis.
         </div>
       </div>
-      <a href="<?= $finished_part_2 ? site_url('freelance/jobs/browse-by-category') : '#' ?>" class="right action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
+      <a href="<?= $finished_part_2 ? site_url('browse/Freelance-Jobs~(FREELANCE)/') : '#' ?>" class="right action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
     </div>
   </div>
 </div>
