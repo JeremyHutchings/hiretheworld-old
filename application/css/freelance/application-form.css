@@ -136,6 +136,10 @@ textarea {
   height: 205px;
 }
 
+.candidate .interview.tall {
+  height: 340px;
+}
+
 .candidate .left-col {
   height: 340px;
   width: 461px;
@@ -202,4 +206,20 @@ textarea {
 .message-box.short {
   padding: 15px 10px;
   height: 105px;
+}
+
+.candidate .toggler {
+  float: right;
+  margin-right: 165px;
+  background: url("/application/images/expand.png") no-repeat left;
+  width: 25px;
+  height: 25px;
+}
+
+.candidate .de-toggler {
+  float: right;
+  margin-right: 165px;
+  background: url("/application/images/collapse.png") no-repeat left;
+  width: 25px;
+  height: 25px;
 }

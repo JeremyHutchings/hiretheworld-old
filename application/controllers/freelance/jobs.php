@@ -646,8 +646,7 @@ class Jobs extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     return $this->skill->all();
   }
-<<<<<<< HEAD
-=======
+
 
   /**
    * Notifies the active applicants for a job that the employer has changed the criteria for the job.
@@ -670,5 +669,4 @@ class Jobs extends CI_Controller {
       $this->notification->jobCriteriaChange($this->job, $this->candidate);
     }
   }
->>>>>>> master
 }

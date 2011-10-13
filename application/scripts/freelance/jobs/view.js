@@ -19,6 +19,23 @@ $(function(){
       ev.preventDefault();
   });
   
+  $('a.collapse').click(function(ev){
+    ev.preventDefault();
+    var page = $(this).parents('div#candidate').find('div#collapse');
+    if(page.is(":visible")){
+      $(this).html('Open Full Application<span class = "de-toggler"></span>');
+      page.hide('fast');
+      $(this).parent().find('span.toggler').attr('class', 'de-toggler');
+    }
+    else
+    {
+      $(this).html('Close Full Application<span class = "toggler"></span>');
+      page.show('fast');
+      $(this).parent().find('span.de-toggler').attr('class', 'toggler');
+    }
+    
+  });
+
   $('div#coverletter-content').each(function(index){
     var self = this;
 
