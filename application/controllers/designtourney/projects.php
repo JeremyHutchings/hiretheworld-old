@@ -206,14 +206,13 @@ class Projects extends CI_Controller {
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
         $config['upload_path'] = './application/tmp/';
-        // 50MB
-          $config['max_size'] = '52428800';
+        $config['max_size'] = 51200;  // 50MB
         $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
         $this->load->model('file');
 
-        foreach($_FILES as $key=>$val)
+        foreach($_FILES as $key => $val)
         {
           if( !$this->upload->do_upload($key) )
           {
@@ -460,7 +459,7 @@ class Projects extends CI_Controller {
       $this->load->model('HTW_user', 'user', true);
       foreach($all as $guy)
       {
-        $user = $this->user->load($guy);
+        $user = $this->user->load($guy); // @todo: I don't get it... Should we be using $user instead of $guy in the next statement?
         $this->notification->contestEndedEarly($this->project, $guy);
       }
     }
@@ -516,7 +515,6 @@ class Projects extends CI_Controller {
         $this->load->model('entry', 'entry', true);
 
         $data['entryObject'] = $this->entry;
-        $filterOptions = array("all"=>"Show all", 'rated'=>'Show rated', 'unrated'=>'Show unrated');
 
         $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
         $data['years'] = array();
@@ -744,7 +742,6 @@ class Projects extends CI_Controller {
         }
         if( $data['prizes'] )
         {
-          $prize_amount = 0;
           foreach( $data['prizes'] as $prize )
           {
             $newPrize += $prize;
@@ -1037,7 +1034,7 @@ class Projects extends CI_Controller {
 
         if( ENVIRONMENT == 'production' )
         {
-          $users[$user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
+          $users[$this->auth_user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
           $this->load->helper('email');
           $data['user']->email_address = 'payments@hiretheworld.com';
           $data['subject'] = 'WOOT';
@@ -1356,7 +1353,7 @@ class Projects extends CI_Controller {
     $this->load->library('upload');
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
-    $config['max_size'] = '20480';
+    $config['max_size'] = 51200;  // 50MB
     $config['encrypt_name'] = true;
 
     $this->load->model('entry', 'entry', true);
@@ -1816,7 +1813,6 @@ class Projects extends CI_Controller {
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/
-
   /*
     getStyles:
     performs a query of the db to get all styles, then puts
@@ -1828,68 +1824,6 @@ class Projects extends CI_Controller {
   {
     $this->load->model('style', 'style', true);
     return $this->style->all();
-  }
-
-  private function guaranteeEntries()
-  {
-    $this->load->library('s3');
-    $container = $this->config->item('container_bucket');
-    $bucket = $this->project->bucket();
-
-    $this->load->model('entry', 'entryObject', true);
-    foreach($this->project->entries(null, null) as $entry)
-    {
-      $entry = $this->entryObject->load($entry);
-      $image = $this->s3->getObject($entry->name(), $bucket);
-      file_put_contents('./application/tmp/'.$entry->name(), $image);
-      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
-      $entry->createThumb($image);
-      if( $entry->deleted )
-        $entry->waterMark('withdrawn');
-      if( file_exists($image) )
-        unlink($image);
-    }
-  }
-
-
-  private function setDirections($list, $order_by, $direction)
-  {
-    $directions['active'] = array('start_date'=>'asc', 'end_date'=>'desc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    $directions['recent'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    $directions['old'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    if( $order_by == 'start_date')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['start_date'] = 'desc';
-      else
-        $directions[$list]['start_date'] = 'asc';
-    }
-
-    if( $order_by == 'end_date')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['end_date'] = 'desc';
-      else
-        $directions[$list]['end_date'] = 'asc';
-    }
-
-    if( $order_by == 'number_of_entries')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['number_of_entries'] = 'desc';
-      else
-        $directions[$list]['number_of_entries'] = 'asc';
-    }
-
-    if( $order_by == 'category')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['category'] = 'desc';
-      else
-        $directions[$list]['category'] = 'asc';
-    }
-
-    return $directions;
   }
 
   private function setupPayPal($type, $data = null)
@@ -1936,9 +1870,9 @@ class Projects extends CI_Controller {
     return $temp;
   }
 
-  /*
-    helper function to return the google conversion code
-  */
+  /**
+   * returns the google conversion code to be included in view pages
+   */
   private function getConversionCode()
   {
     if

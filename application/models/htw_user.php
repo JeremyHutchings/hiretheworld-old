@@ -1824,11 +1824,13 @@ class HTW_User extends BaseModel
     // Hardcoded to return just email and payment method verfs for now
     // Check the database for all system/admin messages in the future
 
+    /*
     if( !$this->hasCompleted('email') )
     {
       // add email verification sticky to queue
       $system_msgs[] = SystemMessage::$_TYPES['email'];
     }
+    */
 
     if( !$this->hasVerifiedPaymentMethod() )
     {
