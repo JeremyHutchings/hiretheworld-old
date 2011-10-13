@@ -218,7 +218,7 @@ class ip_validation
    * @param string
    * @param string
    * @param string
-   * @return int
+   * @return float
    */
   public function confidence($ip_addr = null, $city = null, $postalcode = null, $country = null)
   {
@@ -247,7 +247,7 @@ class ip_validation
    * @param mixed
    * @param float
    * @param float
-   * @return int
+   * @return float
    */
   public function confidence_coordinates($ip_addr, $lat, $long)
   {
@@ -275,12 +275,12 @@ class ip_validation
    * 'geocode_distance'.
    *
    * The confidence score is currently:
-   * - 50 - if ip and physical distance <= 100km
-   * - subtract 1 for every 10km greater than 100km
+   * - 1.0 - if ip and physical distance <= 50km
+   * - subtract 0.001 for every km greater than 50km
    *
    * Confidence is 0 if distance is null.
    *
-   * @return int
+   * @return float
    */
   protected function calculate_confidence()
   {
@@ -295,12 +295,12 @@ class ip_validation
 
     if ($distance <= 50)
     {
-      $this->confidence = 100;
+      $this->confidence = 1.0;
       return $this->confidence;
     }
 
     $distance -= 50;
-    $score = 100 - ($distance / 10);
+    $score = 1.0 - ($distance / 1000);
 
     $this->confidence = ($score < 0) ? 0 : $score;
     return $this->confidence;
