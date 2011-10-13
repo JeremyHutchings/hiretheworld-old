@@ -54,27 +54,28 @@
       </div>
 
       <? if( $message or $bidChange ): ?>
-      <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">  
-        <?= form_hidden('job_id', $job->id) ?>
-        <?= form_hidden('application_id', $application->id) ?>
-        <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
+      <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
+        <input type="hidden" id="job_id" name="job_id" value="<?= $job->id ?>" />  
+        <input type="hidden" id="application_id" name="application_id" value="<?= $application->id ?>" />  
         <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?> 
         <div class="span-12 grey-background message-box <?= $message_box ?>">
           <? if( $message ): ?>
-            <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
+            <div class = "span-10">
+              <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
+            </div>
           <? endif ?>
 
           <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
 
           <? if( $bidChange ): ?>
-            <div class = "span-10">
+            <div class = "span-11">
               <span class = "span-6 last prepend-small">Change your bid? (optional)</span>
-              <?= form_input('bid', '', 'class="number span-4 last"') ?>
+              <?= form_input('bid', '', 'class="number span-4"') ?>
             </div>
 
-            <div class = "span-10">
+            <div class = "span-11">
               <span class = "span-6 last prepend-small">Change upfront payment? (optional) </span>
-              <?= form_input('upfront_payment', '', 'class="digits span-4 last"') ?>
+              <?= form_input('upfront_payment', '', 'class="digits span-4"') ?>
             </div>
 
             <div class = "span-10 hidden">

@@ -86,6 +86,29 @@ class Applications extends CI_Controller {
     }
   }
 
+  /**
+   * renders the interview thread for the given job/application combination.
+   * This functon is supposed to be called via AJAX, so it will not do anything
+   * if the current user doesn't have rights to view this comment thread
+   */
+  public function interviewThread($job_id, $application_id)
+  {
+    $this->job->read($job_id);
+    if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
+    {
+      $this->application->read($application_id);
+      $this->load->model('comment', 'comment', true);
+      $this->load->model('file');
+      
+      $data['job'] = $this->job;
+      $data['application'] = $this->application;
+      $data['commentObject'] = $this->comment;
+    
+      $this->load->view('freelance/jobs/interview-thread', $data);
+    }
+    return;
+  }
+
   function create($jobID)
   {
     if( $this->auth_user->loggedIn() )
@@ -318,28 +341,34 @@ class Applications extends CI_Controller {
         else
           $this->notification->interview($this->comment, $this->application);
 
-        return true;
+        return array('success' => true);
       }
       else
       {
-        if ( $this->upload->file_size > $config['max_size'] )
+        if( $this->upload->file_size > $config['max_size'] )
         {
-          $this->session->set_usermsg(4, 'Sorry, the file you are attempting to upload is larger than the permitted size. <br />Please make sure the file size
-          is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#message-form">try again</a>.');
+          return array(
+            'success' => false, 
+            'action' => 'error',
+            'message' => 'Sorry, the file you are attempting to upload is larger than the permitted size. <br />Please make sure the file size is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#message-form">try again</a>.'
+          );
         }
         else 
         {
-          $this->session->set_usermsg(4, 'Sorry, we were unable to send your message. There was a problem uploading the file. 
-          You may <a class="scroll-to-interview-thread" href="#message-form">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
+          return array(
+            'success' => false, 
+            'action' => 'error',
+            'message' => 'There was a problem uploading the file. You may try again, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).'
+          );
         }
       }
     }
     else
-    {
-      $this->session->set_usermsg(9, 'Please log in as the employer of this job or a contractor who applied for this job to continue.');
-    }
-
-    return false;
+      return array(
+        'success' => false, 
+        'action' => 'login',
+        'message' => 'Please log in as the employer of this job or a contractor who applied for this job to continue.'
+      );
   }
 
   /**
@@ -361,8 +390,8 @@ class Applications extends CI_Controller {
       if( $this->application->allowBidChange() )
       {
         // sanitize bid amount
-        $this->form_validation->set_rules('bid', 'Bid', 'required|abs');
-        $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
+        $this->form_validation->set_rules('bid', 'Bid', 'abs');
+        $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs');
   
         if ($this->form_validation->run())
         {
@@ -374,84 +403,48 @@ class Applications extends CI_Controller {
           }
           $this->session->set_usermsg(2, 'Success! Your bid has been updated. Your new bid is ' . $this->application->bid('short'));
           
-          return true;
+          return array(
+            'success' => true, 
+            'bid' => $this->application->bid,
+            'upfront_payment' => $this->application->upfront_payment
+          );
         }
         else
-          $this->session->set_usermsg(4, 'You have supplied invalid bid amounts.');
+          return array(
+            'success' => false, 
+            'action' => 'login',
+            'message' => 'You have supplied invalid bid amounts.'
+          );
       }
-      elseif( $this->input->post('bid')!= null )
-        $this->session->set_usermsg(4, 'Sorry, you may not change your bid after a job offer has been made to you.');
+      elseif( $this->input->post('bid') != null )
+        return array(
+          'success' => false, 
+          'action' => 'login',
+          'message' => 'Sorry, you may not change your bid after a job offer has been made to you.'
+        );
     }
     else
-    {
-      $this->session->set_usermsg(9, 'Please log in as a contractor who applied for this job to continue.');
-      redirect('users/login');
-    }
-
-    return false;
+      return array(
+        'success' => false, 
+        'action' => 'login',
+        'message' => 'Please log in as a contractor who applied for this job to continue.'
+      );
   }
 
   public function interview()
   {
-    $this->saveComment();
-    $this->load->view('jobs/interview-thread', array('job' => $this->job, 'application' => $this->application, 'commentObject' => $this->comment));
+    $ret = $this->saveComment();
+    $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
   }
 
   public function interviewReply()
   {
-    $this->saveComment();
-    $this->changeBid();
-    $this->load->view('jobs/interview-thread', array('job' => $this->job, 'application' => $this->application, 'commentObject' => $this->comment));
+    $ret = $this->saveComment();
+    if( $ret['success'] and ($this->input->post('bid') != null or $this->input->post('upfront_payment') != null) ) 
+      $ret = $this->changeBid();
+    $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
-  }
-
-  public function hire($job_id, $provider_id)
-  {
-    $this->job->read($job_id);
-    $this->application = $this->job->candidate( $provider_id );
-    if( $this->auth_user->owns($this->job) )
-    {
-      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
-      // of the job budget on his account
-      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->bid, 2)) )
-      {
-        $this->load->model('dt_user', 'dt_user', true);
-        $this->load->model('assignment', 'assignment', true);
-        $this->load->model('comment', 'comment', true);
-        $this->assignment->job_id = $job_id;
-  
-        $this->dt_user->read($provider_id);
-        $data['assignment'] = $this->assignment;
-        $data['application'] = $this->application;
-        $data['candidate'] = $this->application->provider();
-        $data['comments'] = $this->comment->application( $this->application );
-        $data['commentObject'] = $this->comment;
-        $data['dt_user'] = $this->dt_user;
-        $data['job'] = $this->job;
-        $data['taxRate'] = $this->assignment->taxRate();
-        $data['feeRate'] = $this->assignment->feeRate();
-  
-        $data['view'] = 'applications/view';
-        $data['page'] = 'hire';
-        $data['page_title'] = $this->job->title.' &raquo Hire Candidate';
-        $data['page_description'] = '';
-        $data['assets'] = get_assets('freelance/applications/hire');
-  
-        $this->load->view('includes/main', $data);
-      }
-      else
-      {
-        $a = '<a href="' . HTW . '/financials/payments/">';
-        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> and start a '.$a.'payment method verification</a> process before hiring the contractor.');
-        redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before hiring the contractor.');
-      redirect('users/login');  // checked message and aware of problems
-    }
   }
 
   public function hireSubmit()

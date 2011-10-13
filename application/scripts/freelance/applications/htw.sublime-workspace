@@ -1,0 +1,762 @@
+{
+	"auto_complete":
+	{
+		"selected_items":
+		[
+			[
+				"left",
+				"left"
+			],
+			[
+				"list",
+				"listCSS"
+			],
+			[
+				"de",
+				"decoration"
+			],
+			[
+				"_",
+				"_TYPES"
+			],
+			[
+				"sho",
+				"show_rate_entries"
+			],
+			[
+				"jobA",
+				"jobsApplied"
+			],
+			[
+				"par",
+				"param"
+			],
+			[
+				"exi",
+				"exists"
+			],
+			[
+				"col",
+				"color"
+			],
+			[
+				"min",
+				"min"
+			],
+			[
+				"si",
+				"size"
+			],
+			[
+				"di",
+				"display: display: block"
+			],
+			[
+				"ri",
+				"right"
+			],
+			[
+				"d",
+				"div"
+			]
+		]
+	},
+	"buffers":
+	[
+		{
+			"file": "/home/anthony/hiretheworld/application/controllers/freelance/jobs.php",
+			"settings":
+			{
+				"buffer_size": 21644,
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"file": "/home/anthony/hiretheworld/application/controllers/freelance/applications.php",
+			"settings":
+			{
+				"buffer_size": 21220,
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"file": "/home/anthony/hiretheworld/application/views/freelance/applications/view.php",
+			"settings":
+			{
+				"buffer_size": 4272,
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"contents": "$(function(){\n  \n  $('a.withdraw').click(function(ev){\n    if( !confirm('Are you sure you want to withdraw your application?') )\n      ev.preventDefault();\n  });\n\n  $('form#message-box').validate({\n    rules: {\n      bid: {min: 0},\n      upfront_percent: {min: 0, max: 100}\n    },\n    messages: {\n      bid: {min: 'Please enter a valid bid'},\n      upfront_percent: {\n        min: 'Please enter a valid percentage',\n        max: 'Please enter a valid percentage'\n      }\n    }\n  });\n  \n  var originalHeight = $('div#coverletter-content').height()-20;\n  var allowedHeight = $('div#left-col').parent().height() - $('div#application-header').height() - 60;\n  var currentHeight = 0;\n  if( $('div#coverletter-content').height() > allowedHeight ) \n  {\n    $('div#coverletter-content').height(allowedHeight);\n    $('a#read-more').show();\n  }\n\n  $(\"a#read-more\").live('click', function(ev){\n    ev.preventDefault();\n    if(currentHeight > allowedHeight){\n      currentHeight = allowedHeight;\n      $('a#read-more').html('Read More');\n    }\n    else {\n      currentHeight = originalHeight;\n      $('a#read-more').html('Close');\n    }\n    $('div#coverletter-content').height(currentHeight);\n  });\n\n  $('a.btn-submit').click(function(ev){\n    ev.preventDefault();\n    var form = $(this).parents('form#message-box');\n    if( $('input[name=\"bid\"]').val() != null )\n      $('input[name=\"bid\"]').val($('input[name=\"bid\"]').val().replace(/,/g, ''));\n    form.ajaxSubmit({\n      success: function(data) {\n        form.parent().find('div.interview').html(data).change();\n        form.find('.body').val('');\n        \n      }\n    });\n  });\n\n  $('div.interview').change(function(ev){\n    $(this).scrollTop($(this).find('div.interview-thread').height());\n  }).change();\n});\n",
+			"file": "view.js",
+			"file_size": 1743,
+			"file_write_time": 1318537323000000,
+			"settings":
+			{
+				"buffer_size": 1752,
+				"line_ending": "Unix"
+			}
+		}
+	],
+	"build_system": "",
+	"command_palette":
+	{
+		"height": 392.0,
+		"selected_items":
+		[
+		],
+		"width": 392.0
+	},
+	"console":
+	{
+		"height": 129.0
+	},
+	"distraction_free":
+	{
+		"menu_visible": true,
+		"show_minimap": false,
+		"show_open_files": true,
+		"show_tabs": false,
+		"side_bar_visible": false,
+		"status_bar_visible": false
+	},
+	"file_history":
+	[
+		"/home/anthony/hiretheworld/application/models/notification.php",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/header.php",
+		"/home/anthony/hiretheworld/application/views/freelance/applications/form.php",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/invitations.php",
+		"/home/anthony/hiretheworld/application/views/freelance/applications/view.php",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/view.php",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/applicants.php",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/interview-thread.php",
+		"/home/anthony/hiretheworld/application/views/freelance/assignments/form-pay.php",
+		"/home/anthony/hiretheworld/application/views/freelance/assignments/end-contract.php",
+		"/home/anthony/hiretheworld/application/views/freelance/assignments/feedback.php",
+		"/home/anthony/hiretheworld/application/models/job.php",
+		"/home/anthony/hiretheworld/application/controllers/freelance/jobs.php",
+		"/home/anthony/hiretheworld/application/controllers/freelance/validate.php",
+		"/home/anthony/hiretheworld/application/controllers/idea-contests/validate.php",
+		"/home/anthony/hiretheworld/application/controllers/designtourney/validate.php",
+		"/home/anthony/hiretheworld/application/controllers/validate.php",
+		"/home/anthony/hiretheworld/application/models/userfilter.php",
+		"/home/anthony/hiretheworld/application/models/fr_user.php",
+		"/home/anthony/hiretheworld/application/models/candidate.php",
+		"/home/anthony/hiretheworld/application/helpers/HTW_xml_helper.php",
+		"/home/anthony/hiretheworld/application/helpers/HTW_string_helper.php",
+		"/home/anthony/hiretheworld/application/controllers/scripts.php",
+		"/home/anthony/hiretheworld/application/scripts/users/contact.js",
+		"/home/anthony/hiretheworld/application/views/users/contact.php",
+		"/home/anthony/hiretheworld/application/scripts/users/forgot.js",
+		"/home/anthony/hiretheworld/application/controllers/freelance/applications.php",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/summary-header.php",
+		"/home/anthony/hiretheworld/application/css/HTW/custom.css",
+		"/home/anthony/hiretheworld/.htaccess",
+		"/home/anthony/hiretheworld/.htaccess.default",
+		"/home/anthony/hiretheworld/application/models/file.php",
+		"/home/anthony/hiretheworld/application/controllers/admin.php",
+		"/home/anthony/hiretheworld/application/controllers/home.php",
+		"/home/anthony/hiretheworld/application/views/users/home.php",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/list.php",
+		"/home/anthony/hiretheworld/application/views/freelance/applications/list.php",
+		"/home/anthony/hiretheworld/application/views/admin/jobs-list.php",
+		"/home/anthony/hiretheworld/application/views/includes/top.php",
+		"/home/anthony/hiretheworld/application/controllers/users.php",
+		"/home/anthony/hiretheworld/application/controllers/designtourney/projects.php",
+		"/home/anthony/hiretheworld/application/models/address.php",
+		"/home/anthony/hiretheworld/application/models/basemodel.php",
+		"/home/anthony/hiretheworld/application/models/budget_types.php",
+		"/home/anthony/hiretheworld/application/models/assignment.php",
+		"/home/anthony/hiretheworld/application/controllers/messages.php",
+		"/home/anthony/hiretheworld/application/models/vt_contest.php",
+		"/home/anthony/hiretheworld/application/controllers/idea-contests/projects.php",
+		"/home/anthony/hiretheworld/application/controllers/designtourney/tasks.php",
+		"/home/anthony/hiretheworld/application/views/emails/admin/payment-received-admin.php",
+		"/home/anthony/hiretheworld/application/controllers/notifications.php",
+		"/home/anthony/hiretheworld/application/views/includes/css.php",
+		"/home/anthony/hiretheworld/application/models/project.php",
+		"/home/anthony/hiretheworld/application/scripts/freelance/applications/create.js",
+		"/home/anthony/hiretheworld/application/css/HTW/inputs.css",
+		"/home/anthony/hiretheworld/application/css/freelance/view.css",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/candidates.php",
+		"/home/anthony/hiretheworld/application/scripts/freelance/jobs/view.js",
+		"/home/anthony/hiretheworld/application/views/includes/main.php",
+		"/home/anthony/hiretheworld/application/scripts/HTW/main.js",
+		"/home/anthony/hiretheworld/application/helpers/asset_helper.php",
+		"/home/anthony/hiretheworld/application/css/freelance/application-form.css",
+		"/home/anthony/hiretheworld/application/scripts/freelance/assignments/view.js",
+		"/home/anthony/hiretheworld/application/css/HTW/frames.css",
+		"/home/anthony/hiretheworld/application/css/HTW/headers.css",
+		"/home/anthony/hiretheworld/application/css/HTW/help.css",
+		"/home/anthony/hiretheworld/application/views/users/login.php",
+		"/home/anthony/hiretheworld/application/models/htw_user.php",
+		"/home/anthony/hiretheworld/application/scripts/freelance/applications/view.js",
+		"/home/anthony/hiretheworld/dev_scripts/sql/comments-body-nullable.sql",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/form.php",
+		"/home/anthony/hiretheworld/application/css/HTW/icons.css",
+		"/home/anthony/hiretheworld/application/scripts/freelance/applications/hire.js",
+		"/home/anthony/hiretheworld/application/scripts/freelance/jobs/interview.js",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/interview-thread2.php",
+		"/home/anthony/hiretheworld/application/views/ajax-response.php",
+		"/home/anthony/hiretheworld/application/scripts/designtourney/projects/new.js",
+		"/home/anthony/hiretheworld/application/css/freelance/candidates.css",
+		"/home/anthony/hiretheworld/application/css/HTW/form.css",
+		"/home/anthony/hiretheworld/application/views/admin/design-contests-list.php",
+		"/home/anthony/hiretheworld/application/views/admin/design-contests-filter.php",
+		"/home/anthony/hiretheworld/application/models/contract_terms.php",
+		"/home/anthony/hiretheworld/application/models/comment.php",
+		"/home/anthony/hiretheworld/application/controllers/designtourney/entries.php",
+		"/home/anthony/hiretheworld/application/models/message.php",
+		"/home/anthony/hiretheworld/application/views/facebook_view.php",
+		"/home/anthony/hiretheworld/application/controllers/designtourney/ajax.php",
+		"/home/anthony/hiretheworld/application/models/systemlog.php",
+		"/home/anthony/hiretheworld/application/controllers/ajax.php",
+		"/home/anthony/hiretheworld/application/controllers/freelance/assignments.php",
+		"/home/anthony/hiretheworld/application/views/designtourney/projects/default-brief.php",
+		"/home/anthony/hiretheworld/application/views/designtourney/projects/header.php",
+		"/home/anthony/temp/unknown payment",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/application.php",
+		"/home/anthony/hiretheworld/application/models/payment.php",
+		"/home/anthony/hiretheworld/application/views/users/financial-transactions.php",
+		"/home/anthony/hiretheworld/application/views/designtourney/projects/mine.php",
+		"/home/anthony/hiretheworld/application/views/includes/sidebar.php",
+		"/home/anthony/hiretheworld/application/models/dt_user.php",
+		"/home/anthony/hiretheworld/application/views/messages/inbox.php",
+		"/home/anthony/hiretheworld/application/views/designtourney/projects/wrap-up.php",
+		"/home/anthony/hiretheworld/application/models/projectwinner.php",
+		"/home/anthony/hiretheworld/application/views/designtourney/projects/watched.php",
+		"/home/anthony/hiretheworld/application/css/HTW/widget.css",
+		"/home/anthony/hiretheworld/application/config/autoload.php",
+		"/home/anthony/hiretheworld/application/libraries/carabiner.php",
+		"/home/anthony/hiretheworld/application/css/users/settings.css",
+		"/home/anthony/hiretheworld/application/css/users/registration-dashboard.css",
+		"/home/anthony/hiretheworld/application/css/users/new-profile.css",
+		"/home/anthony/hiretheworld/application/css/messages/messages.css",
+		"/home/anthony/hiretheworld/application/css/messages/notifications.css",
+		"/home/anthony/hiretheworld/application/css/freelance/contests-vs-freelance.css",
+		"/home/anthony/hiretheworld/application/css/HTW/header.css",
+		"/home/anthony/hiretheworld/application/views/freelance/assignments/view.php",
+		"/home/anthony/hiretheworld/application/views/freelance/jobs/description.php",
+		"/home/anthony/hiretheworld/application/views/users/freelancer-roadmap.php",
+		"/home/anthony/hiretheworld/application/views/notifications/top-list.php",
+		"/home/anthony/hiretheworld/application/views/messages/top-list.php",
+		"/home/anthony/hiretheworld/application/scripts/home/home.js",
+		"/home/anthony/hiretheworld/dev_scripts/sql/completed-aplications.sql",
+		"/home/anthony/hiretheworld/application/css/HTW/button-tabs.css",
+		"/home/anthony/hiretheworld/application/css/HTW/screen.css",
+		"/home/anthony/hiretheworld/application/css/HTW/style.css",
+		"/home/anthony/hiretheworld/application/css/HTW/buttons.css",
+		"/home/anthony/hiretheworld/application/css/designtourney/mkt.css",
+		"/home/anthony/hiretheworld/application/css/HTW/mkt.css",
+		"/home/anthony/hiretheworld/application/views/users/employer-roadmap.php",
+		"/home/anthony/hiretheworld/application/css/freelance/list.css"
+	],
+	"find":
+	{
+		"height": 33.0
+	},
+	"find_in_files":
+	{
+		"height": 87.0,
+		"include_history":
+		[
+			"*.php",
+			"",
+			"*.php",
+			"",
+			"*.js",
+			"",
+			"*.css",
+			"*.js",
+			"",
+			"*.php",
+			".php",
+			"",
+			"*.php",
+			""
+		],
+		"location_history":
+		[
+			"/home/anthony/hiretheworld/application/",
+			"/home/anthony/hiretheworld/application/views/designtourney",
+			"/home/anthony/hiretheworld/application",
+			"/home/anthony/hiretheworld/application/views",
+			"/home/anthony/hiretheworld/application",
+			"/home/anthony/hiretheworld/application/views",
+			"/home/anthony/hiretheworld/application",
+			"/home/anthony/hiretheworld/application/views",
+			"/home/anthony/hiretheworld/application/views/designtourney/projects",
+			"/home/anthony/hiretheworld/application/scripts/designtourney/projects",
+			"/home/anthony/hiretheworld/application/",
+			"/home/anthony/hiretheworld/application/views/includes",
+			"/home/anthony/hiretheworld/application",
+			"/home/anthony/hiretheworld/application/views",
+			"/home/anthony/hiretheworld/application",
+			"/home/anthony/hiretheworld/application/css",
+			"/home/anthony/hiretheworld/system",
+			"/home/anthony/hiretheworld/system/database",
+			"/home/anthony/hiretheworld/application/models",
+			"/home/anthony/hiretheworld/application",
+			"/home/anthony/hiretheworld"
+		]
+	},
+	"find_state":
+	{
+		"case_sensitive": true,
+		"find_history":
+		[
+			"NULL",
+			"reject-offer",
+			"optionValue",
+			"filterOptions",
+			"private",
+			"subCategories",
+			"bill",
+			"bill(",
+			"bill",
+			"employer_link",
+			"browseCategories",
+			"preparePagination",
+			"->status('",
+			"$format",
+			"visibility",
+			"category",
+			"filterOptions",
+			"end_time",
+			"start_time",
+			"WOOT",
+			"$user",
+			"prize_amount",
+			"filterOptions",
+			"setupPayPal",
+			"setDirections",
+			"guaranteeEntries",
+			"getStyles",
+			"setDirections",
+			"guaranteeEntries",
+			"$container",
+			"mergevars",
+			"last_day",
+			"_FILE_BUCKET",
+			"fileBucket",
+			"saveFile",
+			"file->save",
+			"$this->file->clear();",
+			"ajax-loader",
+			"modal",
+			".header-lg",
+			"application-form",
+			"important",
+			"note",
+			"extra-large",
+			"plain",
+			"actions-right",
+			"filler",
+			"form-header",
+			"excerpt",
+			"original-posting",
+			"verified",
+			"facts",
+			"bid-change",
+			"form-bid",
+			"bid-change-left",
+			"feedback-notice",
+			"fr_header",
+			"reject-offer",
+			" box",
+			"box",
+			"categoryHeader",
+			"word-wrap",
+			"no-float",
+			"sub-tabs",
+			"coming-soon-arrow",
+			"login-register-filter",
+			"need-help",
+			"home/contactUs",
+			"contact-us",
+			"need-help",
+			"plot.css",
+			"need-help",
+			"header-nav",
+			"CTA",
+			"need-help",
+			"notification-message-x",
+			"upfront_percent",
+			"apply-form",
+			"form",
+			"message_box",
+			"interview_height",
+			"min-height: 20px;",
+			"no-repeat left",
+			"form.css",
+			"interv",
+			"changeBid",
+			"$new_message",
+			"$_FILES[",
+			"if( $_FILES['attachment']['name'] != '' )",
+			"if( trim($_FILES['attachment']['name']) !='' )",
+			"$application",
+			"Your said",
+			"Your",
+			"ajax-",
+			"ajaxSubmi",
+			"candid",
+			"application-page",
+			"openPosting",
+			"normal",
+			"header-xlg",
+			"fjaf",
+			"->file(",
+			"function file()",
+			"assignment",
+			"$_DELIVERY",
+			"var_du",
+			"date('Y')",
+			"freelance/jobs/appli",
+			"HTW.",
+			"freelance/jobs/appli",
+			"$respondent",
+			"invMsg",
+			"deleted",
+			"trans",
+			"'design contest'",
+			"design contest",
+			"Please note that this is strictly a credit transfer.",
+			"function numberOfContests",
+			"This con",
+			"file",
+			"projectWinner->confirmed",
+			"confirmed",
+			"The pri",
+			"$minimum_prize",
+			"produ",
+			"carabiner",
+			"widget.css",
+			".widget"
+		],
+		"highlight": true,
+		"in_selection": false,
+		"preserve_case": false,
+		"regex": false,
+		"replace_history":
+		[
+			"min-height: 15px;",
+			"no-repeat left top",
+			"header-lg",
+			"project",
+			"', '",
+			"padding-left: 28px;",
+			"span-10",
+			"span-19"
+		],
+		"reverse": false,
+		"show_context": true,
+		"use_buffer": true,
+		"whole_word": false,
+		"wrap": true
+	},
+	"groups":
+	[
+		{
+			"selected": 3,
+			"sheets":
+			[
+				{
+					"buffer": 0,
+					"file": "/home/anthony/hiretheworld/application/controllers/freelance/jobs.php",
+					"settings":
+					{
+						"buffer_size": 21644,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/PHP/PHP.tmLanguage",
+							"tab_size": 2.0,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 672.0,
+						"zoom_level": 1.0
+					},
+					"type": "text"
+				},
+				{
+					"buffer": 1,
+					"file": "/home/anthony/hiretheworld/application/controllers/freelance/applications.php",
+					"settings":
+					{
+						"buffer_size": 21220,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								10206,
+								10206
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/PHP/PHP.tmLanguage",
+							"tab_size": 2.0,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 4218.0,
+						"zoom_level": 1.0
+					},
+					"type": "text"
+				},
+				{
+					"buffer": 2,
+					"file": "/home/anthony/hiretheworld/application/views/freelance/applications/view.php",
+					"settings":
+					{
+						"buffer_size": 4272,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								913,
+								913
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/PHP/PHP.tmLanguage",
+							"tab_size": 2.0,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"type": "text"
+				},
+				{
+					"buffer": 3,
+					"file": "view.js",
+					"settings":
+					{
+						"buffer_size": 1752,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1597,
+								1597
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/JavaScript/JavaScript.tmLanguage",
+							"tab_size": 2.0,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 240.0,
+						"zoom_level": 1.0
+					},
+					"type": "text"
+				}
+			]
+		}
+	],
+	"incremental_find":
+	{
+		"height": 32.0
+	},
+	"input":
+	{
+		"height": 29.0
+	},
+	"layout":
+	{
+		"cells":
+		[
+			[
+				0,
+				0,
+				1,
+				1
+			]
+		],
+		"cols":
+		[
+			0.0,
+			1.0
+		],
+		"rows":
+		[
+			0.0,
+			1.0
+		]
+	},
+	"menu_visible": true,
+	"replace":
+	{
+		"height": 62.0
+	},
+	"save_all_on_build": true,
+	"select_file":
+	{
+		"height": 0.0,
+		"selected_items":
+		[
+			[
+				"job.php",
+				"application/models/job.php"
+			],
+			[
+				"emails/admin/payment-received-admin",
+				"application/views/emails/admin/payment-received-admin.php"
+			],
+			[
+				"cont/use",
+				"application/controllers/users.php"
+			],
+			[
+				"fr/appl/fo",
+				"application/views/freelance/applications/form.php"
+			],
+			[
+				"fr/appl/form",
+				"application/views/freelance/applications/form.php"
+			],
+			[
+				"htw_use",
+				"application/models/htw_user.php"
+			],
+			[
+				"projectw",
+				"application/models/projectwinner.php"
+			],
+			[
+				"asset_he",
+				"application/helpers/asset_helper.php"
+			],
+			[
+				"top-list",
+				"application/views/messages/top-list.php"
+			],
+			[
+				"freelance/li",
+				"application/views/freelance/applications/list.php"
+			],
+			[
+				"mo/jo",
+				"application/models/job.php"
+			],
+			[
+				"sideba",
+				"application/views/includes/sidebar.php"
+			],
+			[
+				"asset_",
+				"application/helpers/asset_helper.php"
+			],
+			[
+				"inc/si",
+				"application/views/includes/sidebar.php"
+			],
+			[
+				"users/home",
+				"application/views/users/home.php"
+			],
+			[
+				"de/mine",
+				"application/views/designtourney/projects/mine.php"
+			],
+			[
+				"side",
+				"application/views/includes/sidebar.php"
+			],
+			[
+				"fr_user",
+				"application/models/fr_user.php"
+			],
+			[
+				"applications",
+				"application/controllers/freelance/applications.php"
+			],
+			[
+				"scri",
+				"application/controllers/scripts.php"
+			],
+			[
+				"mo/project",
+				"application/models/project.php"
+			],
+			[
+				"de/projects",
+				"application/controllers/designtourney/projects.php"
+			],
+			[
+				"projects.p",
+				"application/controllers/projects.php"
+			],
+			[
+				"project.",
+				"application/models/project.php"
+			],
+			[
+				"jobs.",
+				"application/controllers/freelance/jobs.php"
+			],
+			[
+				"job.",
+				"application/models/job.php"
+			],
+			[
+				"candid",
+				"application/models/candidate.php"
+			],
+			[
+				"application.",
+				"application/controllers/freelance/applications.php"
+			],
+			[
+				"home.",
+				"application/controllers/home.php"
+			],
+			[
+				"fr_us",
+				"application/models/fr_user.php"
+			],
+			[
+				"fr_use",
+				"application/models/fr_user.php"
+			]
+		],
+		"width": 0.0
+	},
+	"select_project":
+	{
+		"height": 0.0,
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"show_minimap": true,
+	"show_open_files": true,
+	"show_tabs": true,
+	"side_bar_visible": true,
+	"side_bar_width": 330.0,
+	"status_bar_visible": true
+}

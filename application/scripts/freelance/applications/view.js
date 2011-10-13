@@ -1,4 +1,7 @@
 $(function(){
+  var base_url = $('#base_url').val();  
+  var job_id = $('#job_id').val();  
+  var application_id = $('#application_id').val();  
   
   $('a.withdraw').click(function(ev){
     if( !confirm('Are you sure you want to withdraw your application?') )
@@ -44,17 +47,33 @@ $(function(){
   $('a.btn-submit').click(function(ev){
     ev.preventDefault();
     var form = $(this).parents('form#message-box');
+    var loader = form.parent().find('#ajax-loader-local');
+    var msgs = form.parent().find('div.interview');
     if( $('input[name="bid"]').val() != null )
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
+    loader.show();
+    msgs.change();
     form.ajaxSubmit({
+      dataType: 'json',
       success: function(data) {
-        form.parent().find('div.interview').html(data).change();
-        form.find('.body').val('');
-      }
+        loader.hide();
+        if(data.success == true)
+        {
+          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
+            msgs.html(data).change();
+            form.find('.body').val('');
+          });
+        }
+        else
+        {
+          form.find('.body').addClass('notok');
+        }
+      },
+      error: function(){loader.hide();}
     });
   });
 
   $('div.interview').change(function(ev){
-    $(this).scrollTop($(this).find('div.interview-thread').height());
+    $(this).scrollTop($(this).find('div.interview-thread').height()+30);
   }).change();
 });
