@@ -195,11 +195,11 @@ class ip_validation
   {
     return (object)array(
       'ip_addr' => $this->ip_addr(),
-      'ip_lat' => $this->ipgeo_lat,
-      'ip_long' => $this->ipgeo_long,
-      'confidence' => $this->confidence,
-      'geo_lat' => $this->geocode_lat,
-      'geo_long' => $this->geocode_long,
+      'ip_lat' => is_numeric($this->ipgeo_lat) ? $this->ipgeo_lat : null,
+      'ip_long' => is_numeric($this->ipgeo_long) ? $this->ipgeo_long : null,
+      'confidence' => is_numeric($this->confidence) ? $this->confidence : null,
+      'geo_lat' => is_numeric($this->geocode_lat) ? $this->geocode_lat : null,
+      'geo_long' => is_numeric($this->geocode_long) ? $this->geocode_long : null,
     );
   }
 

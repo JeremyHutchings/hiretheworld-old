@@ -34,6 +34,18 @@ class PaymentMethod extends BaseModel
   var $deleted;
   /** @var integer */
   var $external;
+  /** @var integer */
+  var $ip_addr;
+  /** @var double */
+  var $ip_lat;
+  /** @var double */
+  var $ip_long;
+  /** @var integer */
+  var $confidence;
+  /** @var double */
+  var $geo_lat;
+  /** @var double */
+  var $geo_long;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -412,6 +424,24 @@ class PaymentMethod extends BaseModel
       $this->verification_amount = -1;
       $this->deleted = 0;
       $this->external = 0;
+
+      // ip validation
+      $ip_addr = $this->input->ip_address();
+      $city = isset($params['city']) ? $params['city'] : null;
+      $postalCode = isset($params['postalCode']) ? $params['postalCode'] : null;
+      $countryCode = isset($params['countryCode']) ? $params['countryCode'] : null;
+
+      $CI->load->library('ip_validation');
+      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $countryCode);
+      $data = $CI->ip_validation->data_confidence();
+
+      $this->ip_addr = ip2long($ip_addr);
+      $this->ip_lat = $data->ip_lat;
+      $this->ip_long = $data->ip_long;
+      $this->confidence = $data->confidence;
+      $this->geo_lat = $data->geo_lat;
+      $this->geo_long = $data->geo_long;
+
       $this->save();
       return true;
     }
