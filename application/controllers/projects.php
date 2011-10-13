@@ -255,8 +255,6 @@ class Projects extends CI_Controller
     $data['page_language'] = 'en-ca';
     $data['creator_email'] = 'Support(at)hiretheworld.com';
 
-
-
     header("Content-Type: application/rss+xml");
     $this->load->view('projects/rssFeeds', $data);
   }
