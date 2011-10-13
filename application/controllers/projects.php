@@ -231,4 +231,21 @@ class Projects extends CI_Controller
     $this->session->set_userdata('current_filter_reload', 1);
   }
 
+  public function rssFeeds($username = null, $filter = null)
+  {
+    $this->UserFilter->readUserFilter($username, $filter);
+
+    $data = $this->getUpdateData();
+    $data['encoding'] = 'utf-8';
+    $data['feed_name'] = 'HiretheWorld.com Jobs';
+    $data['feed_url'] = 'http://www.hiretheworld.com/projects/rssFeeds';
+    $data['page_description'] = 'Active freelance jobs on HiretheWorld.com';
+    $data['page_language'] = 'en-ca';
+    $data['creator_email'] = 'Support(at)hiretheworld.com';
+
+
+    header("Content-Type: application/rss+xml");
+    $this->load->view('projects/rssFeeds', $data);
+  }
+
 }
