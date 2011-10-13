@@ -41,13 +41,15 @@
           
           <div class="span-11 last"> 
             <div class = "span-8 last align-right">
-              <span class = "bold">Rate this applicant(optional): 
+            &nbsp;
+              <span class = "bold hidden">Rate this applicant(optional): 
                 <? for ( $k = 1; $k <= 5; $k++ ): ?>
                   <?= form_radio('', $k, '', 'class="star"') ?>
                 <? endfor ?>
-                </span>
+              </span>
+            
                 <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
-                  <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
+                  <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
                 <? endif ?>
             </div>
           
@@ -60,7 +62,7 @@
               <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
               <div class = "span-11 prepend-4">
               <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head" class = "collapse">Close Full Application
-              <span class = "toggler">
+              <span class = "toggler span-2">
               </span>
               </a>
               </div>
