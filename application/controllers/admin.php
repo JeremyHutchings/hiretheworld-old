@@ -197,7 +197,7 @@ class Admin extends CI_Controller {
         unset( $filter['page_number'] );
       }
       $data['total_pages'] = $this->user->count($filter)/20;
-      self::preparePagination($filter, $data);
+      self::preparePagination($data);
 
       // Get the list
       $this->load->model('htw_user', 'user', true);
@@ -295,7 +295,7 @@ class Admin extends CI_Controller {
         unset( $filter['page_number'] );
       }
       $data['total_pages'] = $this->job->count($filter)/20;
-      self::preparePagination($filter, $data);
+      self::preparePagination($data);
       
       // Get the list
       $data['jobs'] = $this->job->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
@@ -365,7 +365,7 @@ class Admin extends CI_Controller {
         unset( $filter['page_number'] );
       }
       $data['total_pages'] = $this->project->count($filter)/20;
-      self::preparePagination($filter, $data);
+      self::preparePagination($data);
       
       // Get the list
       $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
