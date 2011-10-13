@@ -620,18 +620,59 @@ class SystemProject extends BaseModel
 
   /**
   * Saves a new record into the projects_payment_methods table.
+  *
   * The table is used to keep track of the payment method that's used
-  * to pay for a project ( contest or freelance job )
+  * to pay for a project ( contest or freelance job ).
+  *
+  * Log the ip address of the client.  If the ip address is the same as
+  * the ip address stored in the payment method table (with the same
+  * payment method id), we have probably just created the payment method
+  * so we don't need to do another ip geolocation.  If the ip addresses
+  * are different, do an ip geolocation and log the results into the
+  * projects_payment_methods table.
   *
   * @access public
-  * @param paymentMethod $paymentMethod
+  * @param object paymentMethod model
   * @return void
   */
-
-  public function savePaymentMethod( $paymentMethod )
+  public function savePaymentMethod($paymentMethod)
   {
-    if( $this->db->where('project_id', $this->{$this->_pk})->where('payment_method_id', $paymentMethod->id)->get('projects_payment_methods')->num_rows() == 0 )
-      $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->{$this->_pk}, 'payment_method_id'=>$paymentMethod->id ) );
+    if($this->db->where('project_id', $this->{$this->_pk})->where('payment_method_id', $paymentMethod->id)->get('projects_payment_methods')->num_rows() == 0)
+    {
+      // ip validation
+      $ip_addr = $this->input->ip_address();
+      $data['ip_addr'] = ip2long($ip_addr);
+
+      if ($paymentMethod->ip_addr == $ip_addr)
+      {
+        $data['ip_lat'] = $paymentMethod->ip_lat;
+        $data['ip_long'] = $paymentMethod->ip_long;
+        $data['confidence'] = 1.0;
+      }
+      else
+      {
+        $ci = & get_instance();
+        $ci->load->library('ip_validation');
+
+        // choose the highest confidence we have: either by ip or
+        // billing address
+        $ci->ip_validation->confidence_coordinates($ip_addr, $paymentMethod->ip_lat, $paymentMethod->ip_long);
+        $data_ip = $ci->ip_validation->data_confidence();
+        $ci->ip_validation->confidence_coordinates($ip_addr, $paymentMethod->geo_lat, $paymentMethod->geo_long);
+        $data_geo = $ci->ip_validation->data_confidence();
+
+        $data['ip_lat'] = $data_ip->ip_lat;
+        $data['ip_long'] = $data_ip->ip_long;
+        $data['confidence'] = ($data_ip->confidence > $data_geo->confidence) ? $data_ip->confidence : $data_geo->confidence;
+      }
+
+      // payment fields
+      $data['project_id'] = $this->{$this->_pk};
+      $data['payment_method_id'] = $paymentMethod->id;
+
+      $this->db->insert('projects_payment_methods', $data);
+    }
+
   }
 
   /**
@@ -641,7 +682,6 @@ class SystemProject extends BaseModel
   * @param string $type
   * @return paymentmethod $paymentMethod
   */
-
   public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
@@ -668,6 +708,7 @@ class SystemProject extends BaseModel
         $temp_paymentmethod->load( $result );
       break;
     }
+
     return $temp_paymentmethod;
   }
 

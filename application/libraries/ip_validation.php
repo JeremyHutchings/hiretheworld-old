@@ -615,7 +615,7 @@ class ip_validation
     if ($reply !== false)
     {
       $data = json_decode($reply);
-      if ($data->response > 0)
+      if ((!is_null($data)) && property_exists($data, 'response') && ($data->response > 0))
       {
         return $data->distance;
       }

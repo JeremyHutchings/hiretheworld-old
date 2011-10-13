@@ -241,7 +241,7 @@ class Projects extends CI_Controller {
 
   /**
    * Deletes a contest if it is a draft. Intended for normal user deletion of their own drafts
-   * 
+   *
    * @params int
    */
   function delete($id)
@@ -268,7 +268,7 @@ class Projects extends CI_Controller {
 
   /**
    * Approves a contest in moderation. Intended for administrators
-   * 
+   *
    * @param int
    */
   function adminApprove($id)
@@ -279,19 +279,19 @@ class Projects extends CI_Controller {
 
       $this->checkType();
       $this->project->approve();
-      $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');     
+      $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
     }
-    else 
+    else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
     }
-    redirect('admin/designContests'); 
+    redirect('admin/designContests');
   }
-  
+
   /**
    * Deletes a contest. Intended for administrators
-   * 
+   *
    * @param int
    */
   function adminDelete($id)
@@ -302,23 +302,23 @@ class Projects extends CI_Controller {
 
       $this->checkType();
       $this->project->delete();
-      $this->session->set_usermsg(2, 'This contest brief has been successfully deleted.');     
+      $this->session->set_usermsg(2, 'This contest brief has been successfully deleted.');
     }
-    else 
+    else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
     }
-    redirect('admin/designContests'); 
+    redirect('admin/designContests');
   }
-  
+
   /**
    * Restores a deleted a contest. Intended for administrators
-   * 
+   *
    * @param int
    */
   function adminRestore($id)
-  {    
+  {
     if($this->auth_user->isAdministrator())
     {
       $this->project->read($id);
@@ -327,21 +327,21 @@ class Projects extends CI_Controller {
       if($this->project->isDeleted())
       {
         $this->project->restore();
-        $this->session->set_usermsg(2, 'This contest brief has been successfully restored.');     
+        $this->session->set_usermsg(2, 'This contest brief has been successfully restored.');
       }
       else
       {
-        $this->session->set_usermsg(9, "This contest brief hasn't been deleted.");   
+        $this->session->set_usermsg(9, "This contest brief hasn't been deleted.");
       }
     }
-    else 
+    else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
     }
-    redirect('admin/designContests');    
+    redirect('admin/designContests');
   }
-  
+
   function update()
   {
     $this->project->read( $this->input->post('id') );
@@ -612,7 +612,7 @@ class Projects extends CI_Controller {
       $data['assets'] = get_assets('projects/viewBrief');
 
       $data['assets']['code'] .= self::getConversionCode();
-      
+
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
       $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
       if(!$this->project->ended()){
@@ -1009,7 +1009,6 @@ class Projects extends CI_Controller {
           break;
         }
 
-
         // If there is a paymentMethod that the user paid with
         if( $this->paymentMethod->exists() )
         {
@@ -1175,12 +1174,12 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    
+
     if( $user_type == 'client' )
       $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
     else
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
- 
+
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
@@ -1375,7 +1374,7 @@ class Projects extends CI_Controller {
     if ( $this->upload->do_upload('file') )
     {
       $data = $this->upload->data();
-      
+
       $this->file->type = $this->file->type('dcwu')->id;
       $this->file->source_id = $this->entry->winner()->id;
       $this->file->save($data, true);
@@ -1655,7 +1654,7 @@ class Projects extends CI_Controller {
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
-      {      
+      {
         $data['data'] = $this->file->delete();
       }
     }
@@ -1972,7 +1971,7 @@ class Projects extends CI_Controller {
             <img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/956779500/?label=Ay5YCMzIgwMQ7JedyAM&amp;guid=ON&amp;script=0"/>
             </div>
             </noscript>';
-            
+
         }
         return '';
   }
