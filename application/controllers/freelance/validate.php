@@ -56,7 +56,7 @@ class Validate extends CI_Controller {
   }
 
   function username()
-	{
+  {
     $this->history->exclude();
     $user_name = $this->input->get('user_name');
 		$permitted_chars = 'a-z 0-9~.:_-';

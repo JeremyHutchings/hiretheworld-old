@@ -26,11 +26,11 @@ class Scripts extends CI_Controller {
       ->select('dt_files.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date', false)
       ->join('dt_projects_winners', 'dt_projects_winners.id = dt_files.projects_winners_id')
       ->join('dt_projects', 'dt_projects.id = dt_projects_winners.project_id')
-      ->where('dt_files.name IS NOT NULL', NULL)->where('dt_files.name !=', '')->get('dt_files')->result();
+      ->where('dt_files.name IS NOT NULL', null)->where('dt_files.name !=', '')->get('dt_files')->result();
       
     foreach( $result as $project ) 
     {
-      if ($project->end_date == NULL) 
+      if ($project->end_date == null) 
       {
         $project->end_date = time();
         $project->end_date = date('Y-m-d H:i:s');
@@ -44,7 +44,7 @@ class Scripts extends CI_Controller {
     set_time_limit( 300 );
     ini_set('memory_limit', '128M');
     
-    $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('fr_candidates')->result();
+    $result = $this->db->where('file IS NOT NULL', null)->where('file !=', '')->get('fr_candidates')->result();
     
     foreach( $result as $candidate )
     {
@@ -57,7 +57,7 @@ class Scripts extends CI_Controller {
     set_time_limit( 300 );
     ini_set('memory_limit', '128M');
   
-    $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('messages')->result();
+    $result = $this->db->where('file IS NOT NULL', null)->where('file !=', '')->get('messages')->result();
     
     foreach ( $result as $message )
     {
@@ -70,7 +70,7 @@ class Scripts extends CI_Controller {
     set_time_limit( 300 );
     ini_set('memory_limit', '128M');
   
-    $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('comments')->result();
+    $result = $this->db->where('file IS NOT NULL', null)->where('file !=', '')->get('comments')->result();
     
     foreach ( $result as $comment )
     {

@@ -1,6 +1,6 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
-  function commaDelimit($array,$property=NULL)
+  function commaDelimit($array, $property = null)
   {
     $comma = '';
     $return = '';

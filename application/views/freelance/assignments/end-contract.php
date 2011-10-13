@@ -4,7 +4,7 @@
   </div>
 </div>
 <div id="content" class="container">
-  <form class="span-15 last" id="form" action="<?= HTW.('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
+  <form class="span-15 last" id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
     <div class="portalBlock span-24 prepend-top" id="payment">
       <div class="portalContent span-24">
         <div class="span-22 prepend-1 last">

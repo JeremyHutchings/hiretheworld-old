@@ -368,7 +368,7 @@ class Candidate extends BaseModel
    *
    * @return string
    */
-   public function lastActivity()
+  public function lastActivity()
   {
     if( !$this->exists() ) return 'No activity';    
 
@@ -405,7 +405,7 @@ class Candidate extends BaseModel
         return 'Applied '.$diff;
 
       elseif( $this->status == self::$_STATUS['pending'])
-        return '<b>'.'Job Offered ' . $diff.'</b>';
+        return '<b>Job Offered '.$diff.'</b>';
     }
 
     return 'No activity';

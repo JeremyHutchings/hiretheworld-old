@@ -1,4 +1,5 @@
 <div id="content" class="container">
+  <? $this->applying = true ?>
   <? $this->load->view('freelance/jobs/header'); ?>
 
   <div class="span-22 append-bottom header-xlg">
