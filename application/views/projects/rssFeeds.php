@@ -51,9 +51,26 @@
 
           ]]>
         </description>
-        <pubDate><?= format_GMT($proj->obj->publish_date,'r')?></pubDate>
-
+        <pubDate><?= format_GMT($proj->obj->publish_date,'r') ?></pubDate>
         </item>
+      <? else: ?>
+        <item>
+        <title><?= $proj->obj->name?></title>
+        <link><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></link>
+        <guid><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></guid>
+        <description>
+          <![CDATA[
+            <p>
+              <strong>Contest Prize</strong>: <?= '$'.number_format($proj->obj->combinedPrizeAmounts(), 2, '.', ''); ?><br />
+              <strong>Contest Type</strong>: <?= $proj->obj->getContestTypeString(); ?><br />
+              <strong>Contest Subcategory</strong>: <?= $proj->obj->projectType()->name .' Design'; ?><br />
+              <strong>Contest Description</strong>: <?= $proj->obj->public_description; ?>
+            </p>
+          ]]>
+        </description>
+        <pubDate><?= format($proj->obj->start_date) ?></pubDate>
+        </item>
+
       <? endif ?>
   <? endforeach;?>
     </channel></rss>
