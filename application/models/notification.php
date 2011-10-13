@@ -1079,7 +1079,6 @@ class Notification extends BaseModel
       $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
 
-    $data['redirect_link'] = $redirect_link;
     $this->event('17', 'freelance', $data);
   }
 
