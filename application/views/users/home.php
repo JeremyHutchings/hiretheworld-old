@@ -235,7 +235,7 @@
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $job->lastActivity() ?></span></td>
-              <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
+              <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status() ?></span></td>
             </tr>
             <? if( $job->is('hired') or $job->is('ended') ): ?>
             <tr>
@@ -532,7 +532,7 @@
                 <a class="action yellow tiny" href="<?= $link ?>">accept offer!</a>
               <? endif ?>
               </td>
-              <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status('posting') ?></span></td>
+              <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status() ?></span></td>
             </tr>
             <? endforeach ?>
           </tbody>

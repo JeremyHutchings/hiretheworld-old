@@ -47,7 +47,7 @@
        &nbsp; in &nbsp;
        <?= $breadcrumbStr ?>
     </div>
-    <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is <?= $job->status('posting') ?></span>
+    <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is <?= $job->status() ?></span>
   </div>
     
   <? if ($job->deleted): ?>

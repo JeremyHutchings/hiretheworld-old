@@ -75,6 +75,8 @@ class Job extends BaseProject
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
   static $_FIXED_BUDGET_TYPE = 'f';
+  /** @var static string */
+  static $_FILE_BUCKET = 'fr-jobs-files';
   /** @var static array */
   static $_WORK_LOADS = array(
     1 => 'Less than 10 hours a week',
@@ -324,7 +326,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns a string indicating the visibility of the job.
+   * Returns if the job is 'Public' or 'Invite Only'.
    *
    * @return string
    */
@@ -344,40 +346,27 @@ class Job extends BaseProject
 
   /**
    * Returns a string indicating the duration of the job.
+   * The model may have 1, 2, 3, 4, 5 as possible duration values.
+   * Calling the function with any other duration value will return an 'Undefined index' error.
    *
-   * @return string
+   * @return string|error
    */
   public function duration()
   {
     $this->load->model_only('candidate');
-    if( !$this->exists() or empty($this->duration) or !isset(candidate::$_DELIVERY[$this->duration]) ) return '';
     return candidate::$_DELIVERY[$this->duration];
   }
 
   /**
    * Returns a string indicating the workload for the job.
+   * The model may have 1, 2, 3 as possible duration values.
+   * Calling the function with any other duration value will return an 'Undefined index' error.
    *
-   * @return string
+   * @return string|error
    */
   public function workload()
   {
-    if( !$this->exists() or empty($this->workload) or !isset(self::$_WORK_LOADS[$this->workload]) ) return '';
     return self::$_WORK_LOADS[$this->workload];
-  }
-
-  /**
-   * Returns a string indicating the estimated start date for the job.
-   *
-   * @return string
-   */
-  public function startDate()
-  {
-    if( !$this->exists() ) return '';
-    elseif( empty($this->estimated_start_date) 
-        or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) ) 
-      return 'Immediately after hiring';
-    else
-      return date('Y-m-d', strtotime($this->estimated_start_date));
   }
 
   /**
@@ -457,7 +446,7 @@ class Job extends BaseProject
    *
    * @param {mixed} $status
    *
-   * @return boolean
+   * @return {boolean}
    */
   public function is($status)
   {
@@ -478,15 +467,11 @@ class Job extends BaseProject
   }
 
   /**
-   * describes the job status in a short phrase
+   * describes the job POSTING status 
    *
-   * @param {bool} $format : status description format
-   *      'full'  - status + time description
-   *      'short' - status description only
-   *
-   * @return string
+   * @return {string}
    */
-  public function status($format = 'full')
+  public function status()
   {
     if( !$this->exists() ) return 'Undefined';
     if( $this->deleted ) return 'Deleted';
@@ -497,23 +482,18 @@ class Job extends BaseProject
     elseif( $this->status == self::$_STATUS['pending'] )
       return 'Pending';
 
-    elseif( $this->status == self::$_STATUS['open'] )
-      if( $this->accept_applications ) return 'Open';
-      else return 'Closed';
-
-    elseif( $this->status == self::$_STATUS['hired'] )
-      if( $format == 'short' ) return 'In Progress';
-      elseif( $this->accept_applications ) return 'Open';
-      else return 'Closed';
-
-    elseif( $this->status == self::$_STATUS['ended'] )
-      if( $this->accept_applications ) return 'Open';
-      elseif( $format == 'short' ) return 'Completed';
+    elseif( $this->status == self::$_STATUS['open'] 
+         or $this->status == self::$_STATUS['hired'] 
+         or $this->status == self::$_STATUS['ended'] )
+      if( $this->accept_applications )
+      {
+        if( $this->isPrivate() ) return 'Invite Only';
+        else return 'Open';
+      }
       else return 'Closed';
 
     elseif( $this->status == self::$_STATUS['canceled'] )
-      if( $format == 'short' ) return 'Canceled';
-      else return 'Closed';
+      return 'Closed';
 
     return 'Undefined';
   }
@@ -531,7 +511,7 @@ class Job extends BaseProject
       return 'icon-status-white';
     elseif( $this->status == self::$_STATUS['pending'] )
       return 'icon-status-yellow';
-    elseif( $this->status('posting') == 'Open' )
+    elseif( $this->status() == 'Open' )
       return 'icon-status-green';
     else
       return 'icon-status-red';
@@ -693,11 +673,11 @@ class Job extends BaseProject
   {
     if( $this->isFixed() )
     {
-      return 'Fixed - '.money($this->budget, true);
+      return 'Fixed - '.money($this->budget);
     }
     elseif( $this->isHourly() )
     {
-      return 'Hourly - '.money($this->budget, true);
+      return 'Hourly - '.money($this->budget);
     }
   }
 
@@ -741,37 +721,39 @@ class Job extends BaseProject
     return $this->_custom_vars[$index];
   }
 
-  /** 
-   * returns job posting brief files 
+  /**
+   * Returns the fileBucket directory of fr_job objects ('fr-jobs-files').
+   *
+   * @return string
    */
-  public function files()
+  public function fileBucket()
   {
-    $index = '_job_files_'.$this->id;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      $ci = & get_instance();
-      $ci->load->model('file');
-      if( $this->exists() )
-        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('fjpf')->id, 'deleted'=>0) );
-      else
-        $this->_custom_vars[$index] = array();
-    }
-    return $this->_custom_vars[$index];
+    return self::$_FILE_BUCKET;
   }
 
   /**
-   * Saves a file associated with this job to Amazon's S3 Simple Storage Service.
+   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. @todo unsure
    *
    * @param array $file_data: file data to be saved
+   *
+   * @return bool
    */
   public function saveFile($file_data)
   {
     $CI = &get_instance();
-    $CI->load->model('file');
-    $CI->file->clear();
-    $CI->file->type = $CI->file->type('fjpf')->id;
-    $CI->file->source_id = $this->id;
-    $CI->file->save( $file_data );
+    $CI->load->library('s3');
+    $contents = file_get_contents($file_data['full_path']);
+
+    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
+    {
+      $this->file = $file_data['file_name'];
+      unlink($file_data['full_path']);
+      return true;
+    }
+    else
+    {
+      return false;
+    }
   }
 
   /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */

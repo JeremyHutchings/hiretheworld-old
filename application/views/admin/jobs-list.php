@@ -32,7 +32,7 @@
           <? if ($job->deleted): ?>
           <strong class="red">deleted</strong>
           <? else: ?>
-          <?= $job->status('short') ?>
+          <?= $job->status() ?>
           <? endif ?>
         </td>      
         <td>
