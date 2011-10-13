@@ -113,19 +113,22 @@
         <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
     <? else:?>
-      <li class="<?= ($page == 'active')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/active') ?>">Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+      <li class="<?= ($page == 'applicants')? 'current' :'' ?>">
+        <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
-      <li class="<?= ($page == 'invited')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/invited') ?>">Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+      <li class="<?= ($page == 'invitations')? 'current' :'' ?>">
+        <a href = "<?= site_url('freelance/jobs/invitations/'.$job->id) ?>">Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
       <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
         <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/archive') ?>">Archive<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
-
-      <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab">Invite Contractors</a>
+      
     <? endif ?>
   </ul>
+  <? if( $this->auth_user->owns($job) ): ?>
+    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab">Invite Contractors</a>
+  <? endif ?>
+
   <? elseif( $this->job->allowApplication($this->auth_user) ): ?>
     <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Job</a>
     <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Job</a>

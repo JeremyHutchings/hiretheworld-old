@@ -25,7 +25,6 @@ $(function(){
     var allowedHeight = $(this).parents('div#left-col').height()-$(this).parents('div#left-col').find('div#application-header').height()-58;
     var originalHeight = $(this).height()-20;
     var currentHeight = 0;
-    console.log(allowedHeight);
     var fncExpand = function(ev){
       ev.preventDefault();
       currentHeight = $(self).height()-20;

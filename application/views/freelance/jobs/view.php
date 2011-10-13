@@ -3,7 +3,7 @@
 
   <div id="brief" class="span-24 last">
     <? // LEFT SECTION ?>
-    <div class="span-6 frame grey">
+    <div class="span-6 frame grey last">
       <? if( $job->startDate() != '' ): ?>
         <h3>Start Date</h3>
         <p><?= $job->startDate() ?></p>
@@ -57,7 +57,7 @@
     </div>
 
     <? // RIGHT SECTION ?>
-    <div class="span-17 last">
+    <div class="span-17 last prepend-quarter">
       <h3>Job Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
       <h3>Skills Required</h3>

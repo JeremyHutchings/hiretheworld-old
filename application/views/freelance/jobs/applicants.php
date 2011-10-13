@@ -32,7 +32,7 @@
             <? else: ?>
               <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
             <? endif ?>
-            <strong class="header-lg"><?= $candidate->_html->title ?></strong>
+            <?= $candidate->_html->title ?>
             <div class = "span-18">
               <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
               <div class="span-3 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
@@ -40,23 +40,29 @@
           </div>
           
           <div class="span-11 last"> 
-          <div class = "span-8 last align-right">
-            <span class = "bold">Rate this applicant(optional): 
-              <? for ( $k = 1; $k <= 5; $k++ ): ?>
-                <?= form_radio('', $k, '', 'class="star"') ?>
-              <? endfor ?></span>
-            <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "prepend-4">Decline Application</a>
-          </div>
-          <div class = "span-3 last">
-          <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
+            <div class = "span-8 last align-right">
+              <span class = "bold">Rate this applicant(optional): 
+                <? for ( $k = 1; $k <= 5; $k++ ): ?>
+                  <?= form_radio('', $k, '', 'class="star"') ?>
+                <? endfor ?>
+                </span>
+                <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
+                  <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
+                <? endif ?>
+            </div>
           
-            <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
-          
-            
-          <? elseif( $application->is('hired') ): ?>
-            <a href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" title="View Contract" class="action-tab align-right" id = "view-contract">View Contract</a>
-          <? endif ?>
-          </div>
+            <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
+              <div class = "span-3 last">
+              <a href="#" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
+              </div>
+              
+            <? elseif( $application->is('hired') ): ?>
+              <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
+              <div class = "span-11 prepend-4">
+              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head">Close Full Application</a>
+              </div>
+
+            <? endif ?>
           </div>
         </div>
       </div>

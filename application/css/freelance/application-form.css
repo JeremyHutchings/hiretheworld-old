@@ -5,15 +5,14 @@
 .application-form .left-col {
   width: 440px;
   padding: 10px;
-  background-color: #FAFAFA;
-  
 }
 
 .left-col {
   float: left;
   overflow-y:auto;
   overflow-x: hidden;
-  border-right: 1px solid #CECECE;;
+  border-right: 1px solid #E6E6E6;;
+  background-color: #FAFAFA;
 }
 .interview{
   vertical-align: top;
@@ -68,7 +67,7 @@ textarea {
  *
  ----------------------------------------*/
 .application-form {  
-  border: 1px solid #CECECE;
+  border: 1px solid #E6E6E6;
   height: 100%;
 }
 
@@ -117,14 +116,19 @@ textarea {
   height: 373px;
 }
 
-
+.hired-sign {
+  font-size: 38px;
+  margin-top: -15px;
+  font-weight: bold;
+  height:50px;
+}
 /*----------------------------------------
  *
  * Employer's Candidate
  *
  ----------------------------------------*/
 .candidate {  
-  border: 1px solid #CECECE;
+  border: 1px solid #E6E6E6;
   height: 100%;
 }
 
@@ -154,10 +158,15 @@ textarea {
 }
 
 .candidate #decline-link {
+  margin-left: 190px;
   font-size: 14px;
   text-decoration: none;
 }
 
+.candidate a#head{
+  font-size: 14px;
+  text-decoration: none;
+}
 .candidate #hire-page {
   background-color: #FFF5A5;
   padding: 15px;
@@ -190,7 +199,7 @@ textarea {
 }
 
 
-.message-box.short{
+.message-box.short {
   padding: 15px 10px;
   height: 105px;
 }
