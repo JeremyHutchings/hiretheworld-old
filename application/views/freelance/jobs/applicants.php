@@ -59,13 +59,19 @@
             <? elseif( $application->is('hired') ): ?>
               <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
               <div class = "span-11 prepend-4">
-              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head">Close Full Application</a>
+              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head" class = "collapse">Close Full Application
+              <span class = "toggler">
+              </span>
+              </a>
               </div>
 
             <? endif ?>
           </div>
         </div>
       </div>
+
+      <div class = "span-24 last" id = "collapse">
+
 
       <div id="left-col" class = "left-col last">
         <div class = "span-11 last" id = "coverletter">
@@ -164,35 +170,43 @@
         </form>
       </div>
 
+      <? 
+        $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() );
+        $hired = $application->is('hired');
+      
+      ?>
+
+
       <div class = "right-col span-12 last" id = "right-col">
-        <div class = "span-12 last interview">
+        <div class = "span-12 last interview <?= $acceptable ? '':'tall'?>">
           <? $this->load->view('jobs/interview-thread'); ?>
         </div>
-
-        <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">  
-          <?= form_hidden('job_id', $job->id) ?>
-          <?= form_hidden('application_id', $application->id) ?>
-          <div class="span-12 grey-background message-box short" id = "message-iputbox">
-            <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
+        <? if($acceptable): ?>
+          <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">  
+            <?= form_hidden('job_id', $job->id) ?>
+            <?= form_hidden('application_id', $application->id) ?>
+            <div class="span-12 grey-background message-box short" id = "message-iputbox">
+              <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
+              </div>
+              <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
+              </div>
+              <div class = "span-12 last">
+                <span class="span-4 font-dark icon-attachment">
+                  <?= form_label('Attachment','attachment') ?>
+                </span>
+                <span class="input-box last">
+                  <?= form_upload('attachment') ?>
+                </span>
+              </div>
+              <div class = "span-12 prepend-top align-right hidden" id = "hire-action">
+              <a class = "cancel-hire-button action medium" href = "#">Cancel</a>
+              <a class = "action medium" href = "#">Start Contract</a>
+              </div>
             </div>
-            <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
-            </div>
-            <div class = "span-12 last">
-              <span class="span-4 font-dark icon-attachment">
-                <?= form_label('Attachment','attachment') ?>
-              </span>
-              <span class="input-box last">
-                <?= form_upload('attachment') ?>
-              </span>
-            </div>
-            <div class = "span-12 prepend-top align-right hidden" id = "hire-action">
-            <a class = "cancel-hire-button action medium" href = "#">Cancel</a>
-            <a class = "action medium" href = "#">Start Contract</a>
-            </div>
-          </div>
-        </form>
+          </form>
+        <? endif ?>
       </div>
-      
+    </div>
     </div>
     <? endforeach ?>
 
