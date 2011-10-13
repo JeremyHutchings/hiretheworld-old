@@ -250,14 +250,14 @@ class Projects extends CI_Controller
     $data['system_project'] = $this->SystemProject;
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
     $data['feed_name'] = 'HiretheWorld.com Jobs';
-    $data['feed_url'] = 'http://www.hiretheworld.com/projects/rssFeeds';
+    $data['feed_url'] = site_url('projects/rssFeeds');
     $data['page_description'] = 'Active freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['creator_email'] = 'Support(at)hiretheworld.com';
 
 
 
-    //header("Content-Type: application/rss+xml");
+    header("Content-Type: application/rss+xml");
     $this->load->view('projects/rssFeeds', $data);
   }
 
