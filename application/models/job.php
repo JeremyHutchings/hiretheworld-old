@@ -93,26 +93,6 @@ class Job extends BaseProject
     'ended'        => 6    // Has an assignment finished. Visible on the browse page. Owner can repost (create another job with the same content)
   );
 
-  // All the select filters applicable to this model
-  /** @var static array */
-  static $_FILTERS = array(
-    array(
-      'name' => 'categories',
-      "type" => "checkbox",
-      "label" => "Categories",
-      "all" => "All Categories",
-      'multiple' => 'false'
-    ),
-    array(
-      'name' => 'subcategories',
-      "type" => "checkbox",
-      "label" => "Subcategories",
-      "all" => "All Subcategories",
-      'parent' => 'categories',
-      'multiple' => 'true'
-    )
-  );
-
   /** fr_job constructor */
   function __construct()
   {
@@ -1103,71 +1083,6 @@ class Job extends BaseProject
   public function fee()
   {
     return $this->budget * $this->feeRate();
-  }
-
-  /**
-   * Sets the filter options, checkboxes and names for categories or subcategories, using $filter and $params.
-   *
-   * @param array $filter : one of the entries of the static $_FILTERS arrays in this class' variables
-   * @param array $params : set when filtering subcategories; it is set to the category id
-   *
-   * @return array : stdClass (categories OR subcategories)
-   */
-  public static function filterOptions($filter, $params = null)
-  {
-    if( isset($filter['options']) )
-    {
-      return $filter['options'];
-    }
-    else
-    {
-      $ci = &get_instance();
-      switch( strtolower( $filter['name'] ) )
-      {
-        case 'categories':
-          $ci->load->model('category');
-          return $ci->db->order_by('name', 'asc')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
-          break;
-        case 'subcategories':
-          if( isset($params) )
-          {
-            return $ci->db->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
-          }
-          else
-          {
-            return array();
-          }
-          break;
-      }
-
-      // NEEDS RETURN (unless $filter['name'] can only be categories or subcategories)
-    }
-  }
-
-  /** @todo
-   *
-   * @param string $filter_name
-   * @param integer $option_id
-   *
-   * @return @todo
-   */
-  public static function optionValue($filter_name, $option_id)
-  {
-    $ci = &get_instance();
-    foreach( self::$_FILTERS as $filter )
-    {
-      if( $filter['name'] == $filter_name )
-      {
-        foreach( self::filterOptions($filter) as $option )
-        {
-          if( $option['id'] == $option_id )
-          {
-            return $option['value'];
-          }
-        }
-      }
-    }
-    return false;
   }
 
   /**

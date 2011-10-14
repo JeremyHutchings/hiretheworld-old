@@ -1824,17 +1824,19 @@ class HTW_User extends BaseModel
     // Hardcoded to return just email and payment method verfs for now
     // Check the database for all system/admin messages in the future
 
+    /*
     if( !$this->hasCompleted('email') )
     {
       // add email verification sticky to queue
       $system_msgs[] = SystemMessage::$_TYPES['email'];
     }
+    */
 
     if( !$this->hasVerifiedPaymentMethod() )
     {
       if( $this->isInterestedIn('freelance') )
       {
-        if( $this->childModel('fr_user')->numberOfJobs('open') > 0 )
+        if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
         {
           // add payment method sticky
           $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
