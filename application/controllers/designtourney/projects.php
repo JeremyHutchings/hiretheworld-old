@@ -1007,13 +1007,13 @@ class Projects extends CI_Controller {
         }
 
         // If there is a paymentMethod that the user paid with
-        if( $this->paymentMethod->exists() )
+        if ($this->paymentMethod->exists())
         {
           // Read the systemProject based on the child id and the project type
           // In order to understand this bit, you need to know how the project
           // hierarchy works ( or talk to Samson, because he's awesome ).
           $this->load->model('systemproject', 'systemProject');
-          $this->systemProject->read_job( config_item('sites')->designtourney, $this->project->id )->savePaymentMethod( $this->paymentMethod );
+          $this->systemProject->read_job(config_item('sites')->designtourney, $this->project->id)->savePaymentMethod($this->paymentMethod);
         }
 
         if ( ($amount - $balance_credit) > 0)
