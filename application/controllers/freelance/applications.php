@@ -451,69 +451,35 @@ class Applications extends CI_Controller {
   {
     $job_id = $this->input->post('job_id');
     $this->job->read($job_id);
-
+    $this->application->read($this->input->post('application_id'));
     if( $this->auth_user->owns($this->job) )
     {
-      $provider_id = $this->input->post('provider_id');
-      $title = $this->input->post('provider_title');
+      // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
+      // of the job budget on his account
+      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->bid, 2)) )
+      {
+        $title = $this->input->post('provider_title');
 
-      $this->application = $this->job->candidate( $provider_id );
-      $this->load->model('comment', 'comment', true);
-      
-      $errors = false;
-      if( trim($_FILES['attachment']['name']) !='' )
-      {
-        $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = '5120';
-        $config['encrypt_name'] = true;
-        $config['allowed_types'] = '*';
-        $this->load->library('upload', $config);
-        if( !$this->upload->do_upload('attachment') )
-        {
-          $errors = $this->upload->display_errors();
-        }
-        else
-        {
-          $data = $this->upload->data();
-          if( !$this->comment->saveFile($data) )
-            $errors = true;
-        }
-      }
-      
-      if( !$errors )
-      {
-        $this->comment->populate( $this->input );
-        $this->comment->user_id = $this->auth_user->id;
-        $this->comment->date = date( 'Y-m-d H:i:s' );
-        $this->comment->toApplication( $this->application );
-      
         if( $title ) $this->application->provider_title = $title;
         $this->application->makeJobOffer();
 
         if( $this->input->post('accept_applications') ) $this->job->openPosting();
         else $this->job->closePosting();
-  
+
         $this->load->model('notification', 'notification', true);
         $this->notification->jobOffer($this->job, $this->application);
-  
+
         $this->session->set_usermsg(2, 'You have successfully sent a job offer to '.$this->application->provider()->displayName().'.');
       }
       else
       {
-        if ( $this->upload->file_size > $config['max_size'] )
-        {
-          $this->session->set_usermsg(4, 'Sorry, the file you are attempting to upload is larger than the permitted size. <br />Please make sure the file size
-          is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#message-form">try again</a>.');
-        }
-        else 
-        {
-          $this->session->set_usermsg(4, 'Sorry, we were unable to send your message. There was a problem uploading the file. 
-          You may <a class="scroll-to-interview-thread" href="#message-form">try again</a>, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        }
+        $a = '<a href="' . site_url('/financials/payments/'). '">';
+        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> and start a '.$a.'payment method verification</a> process before hiring the contractor.');
+        redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
       }
+      
     }
-
-    redirect("freelance/applications/view/$job_id/$provider_id");
+    redirect('freelance/jobs/applicants/'.$job_id);
   }
 
   public function declineJobOffer($job_id)
