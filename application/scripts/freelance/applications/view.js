@@ -49,24 +49,33 @@ $(function(){
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
+    var errorBox = form.parent().find('div#error-box');
     if( $('input[name="bid"]').val() != null )
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
+    errorBox.hide();
     loader.show();
     msgs.change();
     form.ajaxSubmit({
       dataType: 'json',
       success: function(data) {
         loader.hide();
-        if(data.success == true)
-        {
+        if(data.success == true) {
+          if( 'bid' in data ) {
+            $('div#view-bid').html(data.bid); 
+            $('input[name="bid"]').val('');
+          }
+          if( 'upfront_payment' in data ) {
+            $('div#view-upfront-payment').html(data.upfront_payment); 
+            $('input[name="upfront_payment"]').val('');
+          }
           $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
             msgs.html(data).change();
             form.find('.body').val('');
           });
         }
-        else
-        {
-          form.find('.body').addClass('notok');
+        else {          
+          if( data.action == 'login' ) window.location = base_url+'/users/login';
+          else errorBox.html(data.message).show();
         }
       },
       error: function(){loader.hide();}

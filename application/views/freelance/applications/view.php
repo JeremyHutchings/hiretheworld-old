@@ -8,9 +8,9 @@
         <div class = "title span-2 last">Bid:</div>
         <div class = "title span-4 last">Upfront Payment:</div>
 
-        <div class = "header span-5 last"><?= $application->delivery() ?></div>
-        <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
-        <div class = "header span-4 last"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?></div>
+        <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
+        <div class = "header span-2 last" id="view-bid"><?= money($application->bid(), true) ?></div>
+        <div class = "header span-4 last" id="view-upfront-payment"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?></div>
         
         <? if( false ): ?>
           <div class = "warning span-11">
@@ -59,6 +59,8 @@
         <input type="hidden" id="application_id" name="application_id" value="<?= $application->id ?>" />  
         <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?> 
         <div class="span-12 grey-background message-box <?= $message_box ?>">
+          <div class = "span-12 red bold" id = "error-box"></div>
+
           <? if( $message ): ?>
             <div class = "span-10">
               <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
@@ -69,12 +71,12 @@
 
           <? if( $bidChange ): ?>
             <div class = "span-11">
-              <span class = "span-6 last prepend-small">Change your bid? (optional)</span>
+              <?= form_label('Change your bid? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('bid', '', 'class="number span-4"') ?>
             </div>
 
             <div class = "span-11">
-              <span class = "span-6 last prepend-small">Change upfront payment? (optional) </span>
+              <?= form_label('Change upfront payment? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('upfront_payment', '', 'class="digits span-4"') ?>
             </div>
 

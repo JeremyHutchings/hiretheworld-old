@@ -291,6 +291,8 @@ class Applications extends CI_Controller {
 
   protected function saveComment()
   {
+    if( trim($this->input->post('body')) == '' and trim($_FILES['attachment']['name']) == '' ) return array('success' => true);
+
     $jobId = $this->input->post('job_id');
     $applicationId = $this->input->post('application_id');
 
@@ -300,7 +302,7 @@ class Applications extends CI_Controller {
     {
       $this->load->model('comment', 'comment', true);
       $this->load->model('file');
-      
+
       $errors = false;
       if( trim($_FILES['attachment']['name']) !='' )
       {
@@ -325,7 +327,7 @@ class Applications extends CI_Controller {
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->toApplication($this->application);
-        if ( isset($data) ) 
+        if( isset($data) ) 
         {    
           $this->file->type = $this->file->type('cf')->id;
           $this->file->source_id = $this->comment->id;
@@ -350,7 +352,7 @@ class Applications extends CI_Controller {
           return array(
             'success' => false, 
             'action' => 'error',
-            'message' => 'Sorry, the file you are attempting to upload is larger than the permitted size. <br />Please make sure the file size is smaller than 4 MB and <a class="scroll-to-interview-thread" href="#message-form">try again</a>.'
+            'message' => 'Sorry, the file you are attempting to upload is larger than the permitted size (4 MB)'
           );
         }
         else 
@@ -364,11 +366,13 @@ class Applications extends CI_Controller {
       }
     }
     else
+    {
+      $this->session->set_usermsg(9, 'Please log in as the employer of this job or a contractor who applied for this job to continue.');
       return array(
         'success' => false, 
-        'action' => 'login',
-        'message' => 'Please log in as the employer of this job or a contractor who applied for this job to continue.'
+        'action' => 'login'
       );
+    }
   }
 
   /**
@@ -401,34 +405,35 @@ class Applications extends CI_Controller {
             $this->load->model('notification', 'notification', true);
             $this->notification->jobBidChange($this->job, $this->application);
           }
-          $this->session->set_usermsg(2, 'Success! Your bid has been updated. Your new bid is ' . $this->application->bid('short'));
           
           return array(
             'success' => true, 
-            'bid' => $this->application->bid,
-            'upfront_payment' => $this->application->upfront_payment
+            'bid' => money($this->application->bid(), true),
+            'upfront_payment' => $this->application->upfrontPayment()
           );
         }
         else
           return array(
             'success' => false, 
-            'action' => 'login',
+            'action' => 'error',
             'message' => 'You have supplied invalid bid amounts.'
           );
       }
       elseif( $this->input->post('bid') != null )
         return array(
           'success' => false, 
-          'action' => 'login',
+          'action' => 'error',
           'message' => 'Sorry, you may not change your bid after a job offer has been made to you.'
         );
     }
     else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a contractor who applied for this job to continue.');
       return array(
         'success' => false, 
-        'action' => 'login',
-        'message' => 'Please log in as a contractor who applied for this job to continue.'
+        'action' => 'login'
       );
+    }
   }
 
   public function interview()
