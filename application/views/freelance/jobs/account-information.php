@@ -1,4 +1,4 @@
-<div class="span-24 box container">
+<div class="span-24 box container" id="account-info">
   <div class="boxContent">
 
     <div class="span-23">
@@ -10,47 +10,118 @@
       <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
       <p>Check out our <a href="#">Privacy Policy</a>.</p>
 
-      <div class="span-12 prepend-top append-bottom">
-        <?= form_label('First Name', 'first_name') // TODO jquery to add asterisk if field is required ?>
-        <?= form_input('first_name', '', 'class="required"') ?>
-      </div>
+      <? $budgetType = $job->budgetType(); $budgetType = $budgetTypeObj->load( $budgetType ); ?>
 
-      <div class="span-12 append-bottom">
-        <?= form_label('Last Name', 'last_name') ?>
-        <?= form_input('last_name', '', '') ?>
-      </div>
+      <? if ( !$this->auth_user->loggedIn() ): ?>
+        <? if( $budgetType->amount() == 0 ): ?>
+          <div class="span-12 prepend-top append-bottom">
+            <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
+            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required') ) ?>
+          </div>
+        <? endif ?>
+        <div class="span-12 append-bottom">
+          <?= form_label('Email', 'email') ?>
+          <?= form_input( array('name'=>'email', 'class'=>'required', 'id'=>'email') ) ?>
+        </div>
 
-      <div class="span-12 append-bottom">
-        <?= form_label('Email', 'email') ?>
-        <?= form_input('email', '', 'class="required"') ?>
-      </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Username', 'username') ?>
+          <?= form_input('username', '', 'class="required"') ?>
+        </div>
 
-      <div class="span-12 append-bottom">
-        <?= form_label('Username', 'username') ?>
-        <?= form_input('username', '', 'class="required"') ?>
-      </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Password', 'password') ?>
+          <?= form_input('password', '', 'class="required"') ?>
+        </div>
 
-      <div class="span-12 append-bottom">
-        <?= form_label('Password', 'password') ?>
-        <?= form_input('password', '', 'class="required"') ?>
-      </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Retype Password', 'confirm_password') ?>
+          <?= form_input('confirm_password', '', 'class="required"') ?>
+        </div>
+        <? if( $budgetType->amount() == 0 ): ?>
+          <div class="span-15 append-bottom">
+            <?= form_label('Phone Number', 'country_code') ?></th>
+            <?= form_input('country_code', '', 'class="country-code digits"') ?>
+            <?= form_input('area_code', '', 'class="area-code digits"') ?>
+            <?= form_input('number', '', 'class="local-number digits"') ?>
+            <?= form_hidden('phone_number', '') ?>
+            <div class="country-code hint">(Country Code)</div>
+            <div class="area-code hint">(Area Code)</div>
+            <div class="local-number hint">(Dialing Number)</div>
+            <p class="hint clear">We will only contact you when needed to make sure your job is successful.</p>
+          </div>
+        <? endif?>
+      <? else: ?>
+        <? form_hidden('email', $this->auth_user->email) ?>
+      <? endif ?>
 
-      <div class="span-12 append-bottom">
-        <?= form_label('Retype Password', 'confirm_password') ?>
-        <?= form_input('confirm_password', '', 'class="required"') ?>
-      </div>
-
-      <div class="span-15 append-bottom">
-        <?= form_label('Phone Number', 'country_code') ?></th>
-        <?= form_input('country_code', '', 'class="country-code digits"') ?>
-        <?= form_input('area_code', '', 'class="area-code digits"') ?>
-        <?= form_input('number', '', 'class="local-number digits"') ?>
-        <?= form_hidden('phone_number', '') ?>
-        <div class="country-code hint">(Country Code)</div>
-        <div class="area-code hint">(Area Code)</div>
-        <div class="local-number hint">(Dialing Number)</div>
-        <p class="hint clear">We will only contact you when needed to make sure your job is successful.</p>
-      </div>
+      <? if( $budgetType->amount() > 0 ): ?>
+        <hr />
+        <div class="span-12 append-bottom">
+          <? if( $budgetType->amount() > 0 ): ?>
+            <h2 class="span-5 last">Total: <?= money( $budgetType->amount() ) ?></h2>
+            <a href="#" id="price-breakdown-link" class="help">?</a>
+            <div class="hidden help-content span-3">
+              <? if( $budgetType->fee > 0 ): ?>
+                <strong>Posting fee: <?= money( $budgetType->fee ) ?></strong>
+                <br />
+              <? endif ?>
+              <? if( $budgetType->deposit > 0 ): ?>
+                <strong>Verification Deposit: <?= money( $budgetType->deposit ) ?></strong>
+                <br />
+              <? endif ?>
+            </div>
+          <? endif ?>
+        </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Full Name', 'cardOwner') ?>
+          <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required nosave') ) ?>
+        </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Card Number', 'cardNumber') ?>
+          <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'required digits nosave') ) ?>
+        </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
+          <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits nosave') ) ?>
+        </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Expiry', 'expMonth') ?>
+          <?= form_dropdown( 'expMonth', $months, '', 'class="required nosave" id="expMonth"' ) ?>
+          <?= form_dropdown( 'expYear', $years, '', 'class="required nosave" id="expYear"' ) ?>
+        </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Address', 'address1') ?>
+          <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'required nosave', 'maxlength'=>30) ) ?>
+          <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave"') ) ?>
+        </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('City', 'city') ?>
+          <?= form_input( array('name'=>'city', 'id'=>'city', 'class="required nosave"') ) ?>
+        </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Country', 'countryCode') ?>
+          <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave"') ?>
+        </div>
+        <div class="span-12 append-bottom hidden">
+          <?= form_label('State / Province', 'provinceCode') ?>
+          <select name="provinceCode" id="provinceCode" class="nosave"></select>
+        </div>
+        <div class="span-12 append-bottom">
+          <?= form_label('Zip / Postal Code', 'postalCode') ?>
+          <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class="required nosave"') ) ?>
+        </div>
+        <div class="span-15 append-bottom">
+          <?= form_label('Phone Number', 'country_code') ?></th>
+          <?= form_input('country_code', '', 'class="required country-code digits"') ?>
+          <?= form_input('area_code', '', 'class="required area-code digits"') ?>
+          <?= form_input('number', '', 'class="required local-number digits"') ?>
+          <div class="country-code hint">(Country Code)</div>
+          <div class="area-code hint">(Area Code)</div>
+          <div class="local-number hint">(Dialing Number)</div>
+          <?= form_hidden('phone', '') ?>
+        </div>
+      <? endif ?>
     </div>
 
     <p>By clicking Post My Job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>

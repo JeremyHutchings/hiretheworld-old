@@ -6,6 +6,7 @@ class Budget_types extends BaseModel
   var $site;
   var $name;
   var $fee;
+  var $deposit;
   var $min_length;
   var $max_length;
   var $prize_multiplier;
@@ -40,6 +41,18 @@ class Budget_types extends BaseModel
   {
     return $this->db->get_where($this->_table, array('id' => $budget_type_id))->row_array();
   }
+
+  /**
+  *
+  * returns the sum of the fee and the deposit
+  * for this budget type
+  *
+  */
+  public function amount()
+  {
+    return $this->fee + $this->deposit; 
+  }
+
 
   public function validateChild()
   {

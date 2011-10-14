@@ -14,7 +14,7 @@
 
           <div class="features">
             <p>Post a job and verify your payment method later.</p>
-            <a href="#" class="button action">Post a Basic Job</a>
+            <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
           </div>
         </li>
 
@@ -32,7 +32,7 @@
               <li>Faster Process</li>
               <li>More Applicants</li>
             </ul>
-            <a href="#" class="button action">Post a Verified Job</a>
+            <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
           </div>
         </li>
 
@@ -51,7 +51,7 @@
               <li>Faster Process</li>
               <li><em>Way</em> More Applicants</li>
             </ul>
-            <a href="#" class="button action">Post a Highlighted Job</a>
+            <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a Highlighted Job</a>
           </div>
         </li>
       <ul>

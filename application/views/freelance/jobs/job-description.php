@@ -59,7 +59,7 @@
           <?= form_textarea( array(
             'id' => 'deliverables',
             'name' => 'deliverables'
-          ), $job->deliverables) // TODO need to create new field ?>
+          ), $job->deliverables) ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
@@ -179,8 +179,8 @@
               <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->isPrivate()) ); ?>
               <?= form_label('Public', 'public') ?>
               <p class="hint">Everyone and search engines can see the posting.</p>
-              <?= form_label('Don\'t allow search engines to view?', 'no_search', array('id' => "no_search_label")) ?>
               <? $sej = $job->feature('sej', true); ?>
+              <?= form_label('Don\'t allow search engines to view?', 'feature['.$sej->code.']', array('id' => "no_search")) ?>
               <?= form_checkbox(array(
                 'name'=>'feature['.$sej->code.']',
                 'id'=>'feature['.$sej->code.']',

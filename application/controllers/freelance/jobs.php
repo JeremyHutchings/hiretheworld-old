@@ -154,12 +154,18 @@ class Jobs extends CI_Controller {
         $cookie_object->id = 0;
         $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
         $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/'); 
+        redirect('freelance/jobs/create');
       }
     }
 
+    // Initialize the budget types and the features
+    $this->job->initialize( $this->job->budget_type_id );
+
     $this->load->model('file');
+    $this->load->model('budget_types');
     
     $data['fileObj'] = $this->file;
+    $data['budgetTypeObj'] = $this->budget_types;
     $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
     $data['categories'] = $this->categories();
@@ -170,8 +176,20 @@ class Jobs extends CI_Controller {
     $data['error'] = $error;
     $data['job_types'] = job:: $_TYPES;
     $data['workload_types'] = job:: $_WORK_LOADS;
+    $this->load->model_only('paymentmethod');
+    $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
+    $data['years'] = array();
+    $data['years'][''] = 'Select One ...';
+    for( $i = 0; $i <= 10; $i++ )
+    {
+      $year = date('y') + $i;
+      $data['years'][$year] = date('Y') + $i;
+    }
 
     $this->load->model_only('candidate');
+    $this->load->model('country');
+    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+    
     $data['duration_types'] = candidate:: $_DELIVERY;
     $data['view'] = 'jobs/form';
 
@@ -269,7 +287,7 @@ class Jobs extends CI_Controller {
       $this->load->library('upload', $config);
       $this->load->model('file');
 
-      if( $_FILES['file_1']['name'] != '' )
+      if( !empty( $_FILES ) and $_FILES['file_1']['name'] != '' )
       {
         if( !$this->upload->do_upload('file_1') )
         {

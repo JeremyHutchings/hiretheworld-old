@@ -40,6 +40,7 @@
       <?= form_hidden('id', $job->id) ?>
       <?= form_hidden('draft') ?>
       <?= form_hidden('step', $step) ?>
+      <?= form_hidden('budget_type_id', $job->budget_type_id) ?>
     </form>
   </div>
 </div>

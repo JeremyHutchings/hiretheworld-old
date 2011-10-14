@@ -17,6 +17,7 @@ function saveJob( next_action ) {
     success: function( data ){
       if( data.response === true ) {
         updateView( data ); 
+        console.log( next_action );
         if( next_action != null )
           eval( next_action ); 
       }
@@ -172,7 +173,7 @@ $(function() {
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
 
-  $('input.required').each(function() {
+  $('input.required, select.required').each(function() {
     $(this).prev('label').append('<span style="color: red;"> *</span>');
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
@@ -181,7 +182,7 @@ $(function() {
   $('.help').each(function(){
     $(this).qtip({
       content: $(this).next('.help-content').html(),
-      show: 'focus',
+      show: 'focus click',
       hide: 'blur',
       position: {
         my: 'left center',
@@ -191,6 +192,11 @@ $(function() {
         classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
       }
     });
+  });
+
+  // event handler for the price breakdown link
+  $('#price-breakdown-link').click(function(ev) {
+    ev.preventDefault();
   });
 
   // Don't allow clicking on tabs in the future
@@ -237,6 +243,16 @@ $(function() {
   $('input[name="file_1"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveJob( '$.modal.close();' );
+  });
+
+  // event handler for picking a budget type for
+  // a job posting
+  $('.budget_type').click(function(ev) {
+    ev.preventDefault();
+    var next_url = $(this).attr('href');
+    $('input[name="budget_type_id"]').val( $(this).attr('id') );
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveJob( 'window.location.href = "'+next_url+'";' ); 
   });
 
 });
