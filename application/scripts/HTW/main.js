@@ -196,7 +196,7 @@ $(function() {
         width   : '800px',
         content : data,
         buttons : {
-          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
+          'email-resend' : { text : 'Resend Confirmation Email', onclick : resendEmailConfirmation },
           'email-cancel' : { text : 'Cancel' }
         }
       });
