@@ -320,30 +320,30 @@ class HTW_Form_validation extends CI_Form_validation {
       $localLen = strlen($local);
       $domainLen = strlen($domain);
       if ( $localLen < 1 or $localLen > 64 )
-        $return = false;
+        $return = 'local too long or too short';
       elseif ( $domainLen < 1 or $domainLen > 255 )
-        $return = false;
+        $return = 'domain too long or too short';
       // local part starts or ends with '.'
       elseif ( $local[0] == '.' || $local[$localLen-1] == '.' )
-        $return = false;
+        $return = 'local part starts or ends with .';
       // local part has two consecutive dots
       elseif ( preg_match('/\\.\\./', $local) )
-        $return = false;
+        $return = 'local has two consecutive dots';
       // character not valid in domain part
       elseif ( !preg_match('/^[A-Za-z0-9\\-\\.]+$/', $domain) )
-        $return = false;
+        $return = 'invalid char in domain';
       // domain part has two consecutive dots
       elseif ( preg_match('/\\.\\./', $domain) )
-        $return = false;
+        $return = 'domain has two consecutive dots';
       // character not valid in local part unless local part is quoted
       elseif ( !preg_match('/^(\\\\.|[A-Za-z0-9!#%&`_=\\/$\'*+?^{}|~.-])+$/', str_replace("\\\\", "", $local)) )
       {
         if ( !preg_match('/^"(\\\\"|[^"])+"$/', str_replace("\\\\", "", $local)) )
-          $return = false;
+          $return = 'invalid char in local';
       }
       // domain not found in DNS
       if ( $return and !( checkdnsrr($domain, "MX") or checkdnsrr($domain, "A") ) )
-        $return = false;
+        $return = 'domain not found';
       return $return;
     }
   }

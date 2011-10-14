@@ -164,12 +164,12 @@ function resendEmailConfirmation() {
   if( emailValidator == null) {
       emailValidator = $('#confirm-email-form').validate({
       rules: {
-        confirm_email_address: {
+        email_address: {
           remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
         }
       },
       messages: {
-        confirm_email_address: {
+        email_address: {
           remote: 'That email address already exists.'
         }
       }

@@ -976,7 +976,7 @@ a.extra-large {
 #fallr form#confirm-email-form label {
   font-weight: bold;
 }
-#fallr form#confirm-email-form input#confirm_email_address {
+#fallr form#confirm-email-form input#email_address {
   width: 300px;
 }
 #fallr-wrapper #fallr-buttons a#fallr-button-email-cancel ,
