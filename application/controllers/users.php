@@ -186,7 +186,8 @@ class Users extends CI_Controller {
     $this->user->notifications = $this->user->defaultNotifications();
 
     if( $this->user->save() )
-    {
+    { 
+      $this->auth_user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
@@ -359,6 +360,7 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
     }
+    $this->auth_user->searchAcceptance();
 
     redirect();
   }
@@ -785,7 +787,7 @@ class Users extends CI_Controller {
       $this->fr_user->populate($this->input);
       $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
       $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
-      // $this->auth_user->searchAcceptance();
+      $this->auth_user->searchAcceptance();
       $this->session->set_usermsg(2, 'Success! Your job categories have been saved.');
       if( $this->input->post('redirect') == 'home' )
         redirect('home');
@@ -819,6 +821,7 @@ class Users extends CI_Controller {
         $this->form_validation->max_length($this->htw_user->description, 200)
       ){
         $this->htw_user->save();
+        $this->htw_user->searchAcceptance();
         $this->session->set_usermsg(2, 'Your profile has been updated.');
       }
       else $this->session->set_usermsg(4, 'Sorry, an error has occured. Please try again with correct values.');
@@ -1137,6 +1140,7 @@ class Users extends CI_Controller {
       }
       $data['data'] = true;
       $this->session->set_usermsg(2, 'Success! Your portfolio has been saved.');
+      $this->auth_user->searchAcceptance();
       redirect('freelancer-profile/'.$this->auth_user->user_name.'/portfolio');
     }
     else
@@ -1155,6 +1159,7 @@ class Users extends CI_Controller {
       $this->portfolio->delete();
       $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your portfolio item.');
+      $this->auth_user->searchAcceptance();
       redirect('freelancer-profile/'.$this->auth_user->user_name.'/portfolio');
     }
     else
