@@ -1,6 +1,6 @@
 <!-- Styles  -->
     <?
-      $base_styles = array('HTW/screen.css', 'HTW/custom.css', 'HTW/dropdown.css', 'HTW/ui.css', 'HTW/buttons.css');
+      $base_styles = array('HTW/screen.css', 'HTW/custom.css', 'HTW/dropdown.css', 'HTW/ui.css', 'HTW/buttons.css', 'HTW/fallr.css');
       if( ENVIRONMENT == 'production' )
       {
         $style_sheets = array_merge($assets['style_sheets'],$base_styles);

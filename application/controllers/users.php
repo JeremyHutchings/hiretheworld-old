@@ -186,7 +186,7 @@ class Users extends CI_Controller {
     $this->user->notifications = $this->user->defaultNotifications();
 
     if( $this->user->save() )
-    { 
+    {
       $this->auth_user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 

@@ -202,5 +202,11 @@ class Ajax extends CI_Controller {
     $this->load->view('ajax-response', $data);
 
   }
+
+  public function confirmEmail()
+  {
+    $this->load->helper('form');
+    $this->load->view('users/confirm-email');
+  }
 }	
 ?>
