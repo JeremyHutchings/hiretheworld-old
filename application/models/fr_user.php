@@ -186,7 +186,7 @@ class FR_User extends HTW_User
     else
       return $this->db->select('fr_assignments.*')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->limit(5)->order_by('end_date', 'DESC')->get('fr_assignments')->result();
   }
-  
+
   /**
    * returns a provider's assignment object based on the job id:
    * the assignment is closed-(but provider has not given final feedback yet)
@@ -237,7 +237,7 @@ class FR_User extends HTW_User
     }
     return $this->_custom_vars[$index];
   }
-  
+
   /**
    * checks if an assignment or job is taken by a user
    *
@@ -256,14 +256,14 @@ class FR_User extends HTW_User
    * checks if this user is invited to apply for a job
    * @todo: join this function with the hasApplied functoin
    * @param {mixed} $job
-   * 
+   *
    * @return {boolean}
    */
   public function isInvitedTo($job)
   {
     if( is_object($job) ) $jobId = $job->id;
     else $jobId = $job;
-    
+
     $index = '_isInvitedTo_'.$this->id.'_'.$jobId;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -279,14 +279,14 @@ class FR_User extends HTW_User
    * checks if this user has applied for a job
    *
    * @param {mixed} $job
-   * 
+   *
    * @return {boolean}
    */
   public function hasApplied($job)
   {
     if( is_object($job) ) $jobId = $job->id;
     else $jobId = $job;
-    
+
     $index = '_hasApplied_'.$this->id.'_'.$jobId;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -322,7 +322,7 @@ class FR_User extends HTW_User
       $sort = array( 'fr_candidates.status' => 'DESC', 'fr_candidates.activity_date' => 'DESC' );
 
       if( $status == 'archive' )
-        $this->_custom_vars[$index] = array_merge( 
+        $this->_custom_vars[$index] = array_merge(
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 1), $sort ),
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'accept_applications' => 0, 'application_status' => 'open'), $sort ),
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive'), $sort )
@@ -332,7 +332,7 @@ class FR_User extends HTW_User
       elseif( $status == 'all' )
         $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), $sort, $limit );
       elseif( $status == 'open' )
-        $this->_custom_vars[$index] = array_merge( 
+        $this->_custom_vars[$index] = array_merge(
           $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
           $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => 'open'), $sort, $limit )
         );
@@ -376,7 +376,7 @@ class FR_User extends HTW_User
       $ci = &get_instance();
       $ci->load->model('job', 'job', true);
       if( $status == 'archive' )
-        $this->_custom_vars[$index] = 
+        $this->_custom_vars[$index] =
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 1) ) +
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'accept_applications' => 0, 'application_status' => 'open') ) +
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive') );
@@ -422,7 +422,7 @@ class FR_User extends HTW_User
    * makes the user interested in freelance jobs
    */
   public function addInterest()
-  {      
+  {
     if( !$this->db->where('fr_users.user_id = '.$this->id)->get('fr_users')->num_rows() )
     {
       $this->db->insert('fr_users', array('user_id'=>$this->id));
@@ -494,7 +494,7 @@ class FR_User extends HTW_User
 
   public function rated($object, $type = 'user')
   {
-    return parent::rated($object, $type, 'freelance'); 
+    return parent::rated($object, $type, 'freelance');
   }
 
   public function validateChild()
