@@ -979,12 +979,8 @@ a.extra-large {
 #fallr form#confirm-email-form input#email_address {
   width: 300px;
 }
-#fallr-wrapper #fallr-buttons a#fallr-button-email-cancel ,
-#fallr-wrapper #fallr-buttons a#fallr-button-email-resend {
-  position: relative;
-  left: -190px;
-  top: -87px;
-  padding: 6px 15px;
+#fallr-wrapper #fallr-buttons {
+  text-align: center;
 }
 #fallr-wrapper strong {
   font-weight: bold; /* wtf why is this overriden */

@@ -161,7 +161,7 @@ function confirmDelete() {
  * 
  */
 function resendEmailConfirmation() {
-    emailValidator = $('#confirm-email-form').validate({
+  emailValidator = $('#confirm-email-form').validate({
     rules: {
       email_address: {
         remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
@@ -191,7 +191,7 @@ $(function() {
       $.fallr('show', {
         icon    : 'info',
         position: 'center',
-        width   : '800px',
+        width   : '470px',
         content : data,
         buttons : {
           'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
