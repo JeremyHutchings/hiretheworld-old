@@ -162,21 +162,21 @@ function confirmDelete() {
  */
 function resendEmailConfirmation() {
   if( emailValidator == null) {
-      emailValidator = $('#email-form').validate({
+      emailValidator = $('#confirm-email-form').validate({
       rules: {
-        email_address: {
+        confirm_email_address: {
           remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
         }
       },
       messages: {
-        email_address: {
+        confirm_email_address: {
           remote: 'That email address already exists.'
         }
       }
     });
   }
   if( emailValidator.form() ) {
-    $('form#email-form').submit();
+    $('form#confirm-email-form').submit();
   }
 }
 
@@ -196,7 +196,7 @@ $(function() {
         width   : '800px',
         content : data,
         buttons : {
-          'email-resend' : { text : 'Resend Confirmation Email', onclick : resendEmailConfirmation },
+          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
           'email-cancel' : { text : 'Cancel' }
         }
       });
