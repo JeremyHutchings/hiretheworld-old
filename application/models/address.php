@@ -6,7 +6,6 @@
  *
  * @package HTW
  * @subpackage users
- * @todo verification of documentation
  */
 class Address extends BaseModel
 {

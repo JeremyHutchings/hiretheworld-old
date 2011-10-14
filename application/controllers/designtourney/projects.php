@@ -112,60 +112,60 @@ class Projects extends CI_Controller {
 
     if( $this->project->exists() )
     {
-    $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
-    $this->project->populate( $this->input );
-    $this->project->saved = date('Y-m-d H:i:s');
-    $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name);
-      if( trim( $this->project->organization_name ) != '' )
-    $project_name = str_replace('company_name', $this->project->organization_name, $project_name);
-    $this->project->name = $project_name;
-    $this->project->owner_id = $this->auth_user->id;
-    $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id );
-    if( !isset( $this->project->public_description ) and isset($org_desc) )
-      $this->project->public_description = $org_desc;
-    $this->project->save();
-    if( !$this->auth_user->loggedIn() )
-      $this->session->set_userdata('project_id', $this->project->id);
-    $data['project']['name'] = $this->project->_html->name;
-    $data['project']['public_description'] = $this->project->_html->public_description;
+      $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
+      $this->project->populate( $this->input );
+      $this->project->saved = date('Y-m-d H:i:s');
+      $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name);
+        if( trim( $this->project->organization_name ) != '' )
+      $project_name = str_replace('company_name', $this->project->organization_name, $project_name);
+      $this->project->name = $project_name;
+      $this->project->owner_id = $this->auth_user->id;
+      $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id );
+      if( !isset( $this->project->public_description ) and isset($org_desc) )
+        $this->project->public_description = $org_desc;
+      $this->project->save();
+      if( !$this->auth_user->loggedIn() )
+        $this->session->set_userdata('project_id', $this->project->id);
+      $data['project']['name'] = $this->project->_html->name;
+      $data['project']['public_description'] = $this->project->_html->public_description;
 
-    // payment page
-    if( $this->input->post('step') == 4 )
-    {
-      if( $code = $this->input->post('promo_code') )
+      // payment page
+      if( $this->input->post('step') == 4 )
       {
-        $this->load->model('promocode', 'promoCode', true);
-        $this->promoCode->readByCode($code);
-        if( $this->promoCode->exists() )
-          $this->project->savePromoCode($this->promoCode);
-      }
-      elseif( $this->auth_user->promoCode()->exists() )
-        $this->project->savePromoCode($this->auth_user->promoCode());
-      if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
-        $tax = $this->project->tax();
-      else
-        $tax = $this->project->tax( null, $this->input->post('provinceCode') );
+        if( $code = $this->input->post('promo_code') )
+        {
+          $this->load->model('promocode', 'promoCode', true);
+          $this->promoCode->readByCode($code);
+          if( $this->promoCode->exists() )
+            $this->project->savePromoCode($this->promoCode);
+        }
+        elseif( $this->auth_user->promoCode()->exists() )
+          $this->project->savePromoCode($this->auth_user->promoCode());
+        if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
+          $tax = $this->project->tax();
+        else
+          $tax = $this->project->tax( null, $this->input->post('provinceCode') );
 
-      if( $this->auth_user->loggedIn() )
-      {
-        $balance_credit = $this->auth_user->balance(null, null, true);
-        if ( $balance_credit <= 0 )
-          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-      }
-      else
-        $balance_credit = 0;
+        if( $this->auth_user->loggedIn() )
+        {
+          $balance_credit = $this->auth_user->balance(null, null, true);
+          if ( $balance_credit <= 0 )
+            $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+        }
+        else
+          $balance_credit = 0;
 
-      $subtotal =  $this->project->amount( false, false );
-      $adjustment =  $this->project->adjustment();
-      $total = $tax +  $subtotal + $adjustment - $balance_credit;
-      if( $total < 0 )
-        $total = 0;
+        $subtotal =  $this->project->amount( false, false );
+        $adjustment =  $this->project->adjustment();
+        $total = $tax +  $subtotal + $adjustment - $balance_credit;
+        if( $total < 0 )
+          $total = 0;
 
-      $data['project']['tax'] = money( $tax );
-      $data['project']['adjustment'] = money( $adjustment );
-      $data['project']['subtotal'] = money( $subtotal );
-      $data['project']['total'] = money( $total );
-      $data['user']['balance_credit'] = money( $balance_credit );
+        $data['project']['tax'] = money( $tax );
+        $data['project']['adjustment'] = money( $adjustment );
+        $data['project']['subtotal'] = money( $subtotal );
+        $data['project']['total'] = money( $total );
+        $data['user']['balance_credit'] = money( $balance_credit );
 
       $data['step'] = 4;
     }
@@ -382,7 +382,7 @@ class Projects extends CI_Controller {
       $this->load->model('HTW_user', 'user', true);
       foreach($all as $guy)
       {
-        $user = $this->user->load($guy);
+        $user = $this->user->load($guy); // @todo: I don't get it... Should we be using $user instead of $guy in the next statement?
         $this->notification->contestEndedEarly($this->project, $guy);
       }
     }
@@ -438,7 +438,6 @@ class Projects extends CI_Controller {
         $this->load->model('entry', 'entry', true);
 
         $data['entryObject'] = $this->entry;
-        $filterOptions = array("all"=>"Show all", 'rated'=>'Show rated', 'unrated'=>'Show unrated');
 
         $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
         $data['years'] = array();
@@ -534,7 +533,7 @@ class Projects extends CI_Controller {
       $data['assets'] = get_assets('projects/viewBrief');
 
       $data['assets']['code'] .= self::getConversionCode();
-      
+
       $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
       $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
       if(!$this->project->ended()){
@@ -666,7 +665,6 @@ class Projects extends CI_Controller {
         }
         if( $data['prizes'] )
         {
-          $prize_amount = 0;
           foreach( $data['prizes'] as $prize )
           {
             $newPrize += $prize;
@@ -960,7 +958,7 @@ class Projects extends CI_Controller {
 
         if( ENVIRONMENT == 'production' )
         {
-          $users[$user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
+          $users[$this->auth_user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
           $this->load->helper('email');
           $data['user']->email_address = 'payments@hiretheworld.com';
           $data['subject'] = 'WOOT';
@@ -1097,12 +1095,12 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    
+
     if( $user_type == 'client' )
       $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
     else
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
- 
+
     $data['projectObject'] = $this->project;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
@@ -1279,7 +1277,7 @@ class Projects extends CI_Controller {
     $this->load->library('upload');
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
-    $config['max_size'] = '20480';
+    $config['max_size'] = 51200;  // 50MB
     $config['encrypt_name'] = true;
 
     $this->load->model('entry', 'entry', true);
@@ -1297,7 +1295,7 @@ class Projects extends CI_Controller {
     if ( $this->upload->do_upload('file') )
     {
       $data = $this->upload->data();
-      
+
       $this->file->type = $this->file->type('dcwu')->id;
       $this->file->source_id = $this->entry->winner()->id;
       $this->file->save($data, true);
@@ -1577,7 +1575,7 @@ class Projects extends CI_Controller {
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
-      {      
+      {
         $data['data'] = $this->file->delete();
       }
     }
@@ -1739,7 +1737,6 @@ class Projects extends CI_Controller {
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/
-
   /*
     getStyles:
     performs a query of the db to get all styles, then puts
@@ -1751,68 +1748,6 @@ class Projects extends CI_Controller {
   {
     $this->load->model('style', 'style', true);
     return $this->style->all();
-  }
-
-  private function guaranteeEntries()
-  {
-    $this->load->library('s3');
-    $container = $this->config->item('container_bucket');
-    $bucket = $this->project->bucket();
-
-    $this->load->model('entry', 'entryObject', true);
-    foreach($this->project->entries(null, null) as $entry)
-    {
-      $entry = $this->entryObject->load($entry);
-      $image = $this->s3->getObject($entry->name(), $bucket);
-      file_put_contents('./application/tmp/'.$entry->name(), $image);
-      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
-      $entry->createThumb($image);
-      if( $entry->deleted )
-        $entry->waterMark('withdrawn');
-      if( file_exists($image) )
-        unlink($image);
-    }
-  }
-
-
-  private function setDirections($list, $order_by, $direction)
-  {
-    $directions['active'] = array('start_date'=>'asc', 'end_date'=>'desc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    $directions['recent'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    $directions['old'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    if( $order_by == 'start_date')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['start_date'] = 'desc';
-      else
-        $directions[$list]['start_date'] = 'asc';
-    }
-
-    if( $order_by == 'end_date')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['end_date'] = 'desc';
-      else
-        $directions[$list]['end_date'] = 'asc';
-    }
-
-    if( $order_by == 'number_of_entries')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['number_of_entries'] = 'desc';
-      else
-        $directions[$list]['number_of_entries'] = 'asc';
-    }
-
-    if( $order_by == 'category')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['category'] = 'desc';
-      else
-        $directions[$list]['category'] = 'asc';
-    }
-
-    return $directions;
   }
 
   private function setupPayPal($type, $data = null)
@@ -1859,44 +1794,44 @@ class Projects extends CI_Controller {
     return $temp;
   }
 
-  /*
-    helper function to return the google conversion code
-  */
+  /**
+   * returns the google conversion code to be included in view pages
+   */
   private function getConversionCode()
   {
     if
-        (
-          ENVIRONMENT == 'production' and
-          $this->project->published() and
-          $this->input->cookie('conversion_cookie') and
-          pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') ) and
-          pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') )->id === $this->project->id
-        )
-        {
-          $this->load->helper('cookie');
-          expire_conversion_cookie( $this->project );
-          return '
-            <!-- Google Code for Completed Path to Payment (Design Contest) Conversion Page -->
-            <script type="text/javascript">
-            /* <![CDATA[ */
-            var google_conversion_id = 956779500;
-            var google_conversion_language = "en";
-            var google_conversion_format = "3";
-            var google_conversion_color = "ffffff";
-            var google_conversion_label = "Ay5YCMzIgwMQ7JedyAM";
-            var google_conversion_value = 0;
-            /* ]]> */
-            </script>
-            <script type="text/javascript" src="https://www.googleadservices.com/pagead/conversion.js">
-            </script>
-            <noscript>
-            <div style="display:inline;">
-            <img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/956779500/?label=Ay5YCMzIgwMQ7JedyAM&amp;guid=ON&amp;script=0"/>
-            </div>
-            </noscript>';
-            
-        }
-        return '';
+    (
+      ENVIRONMENT == 'production' and
+      $this->project->published() and
+      $this->input->cookie('conversion_cookie') and
+      pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') ) and
+      pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') )->id === $this->project->id
+    )
+    {
+      $this->load->helper('cookie');
+      expire_conversion_cookie( $this->project );
+      return '
+        <!-- Google Code for Completed Path to Payment (Design Contest) Conversion Page -->
+        <script type="text/javascript">
+        /* <![CDATA[ */
+        var google_conversion_id = 956779500;
+        var google_conversion_language = "en";
+        var google_conversion_format = "3";
+        var google_conversion_color = "ffffff";
+        var google_conversion_label = "Ay5YCMzIgwMQ7JedyAM";
+        var google_conversion_value = 0;
+        /* ]]> */
+        </script>
+        <script type="text/javascript" src="https://www.googleadservices.com/pagead/conversion.js">
+        </script>
+        <noscript>
+        <div style="display:inline;">
+        <img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/956779500/?label=Ay5YCMzIgwMQ7JedyAM&amp;guid=ON&amp;script=0"/>
+        </div>
+        </noscript>';
+
+    }
+    return '';
   }
 }
 ?>

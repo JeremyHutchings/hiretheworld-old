@@ -203,6 +203,12 @@ class Ajax extends CI_Controller {
 
   }
 
+  public function confirmEmail()
+  {
+    $this->load->helper('form');
+    $this->load->view('users/confirm-email');
+  }
+
   // Remove the file from the files table
   public function removeFile ( $file_id )
   {

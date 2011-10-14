@@ -388,8 +388,6 @@ class Projects extends CI_Controller
 
         $data['entryObject'] = $this->entry;
 
-        $filterOptions = array("all"=>"Show all", 'rated'=>'Show rated', 'unrated'=>'Show unrated');
-
         $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
         $data['years'] = array();
         for( $i = 0; $i <= 10; $i++ )
@@ -548,7 +546,6 @@ class Projects extends CI_Controller
         }
         if( $data['prizes'] )
         {
-          $prize_amount = 0;
           foreach( $data['prizes'] as $prize )
           {
             $newPrize += $prize;
@@ -1655,67 +1652,6 @@ class Projects extends CI_Controller
   {
     $this->load->model('style', 'style', true);
     return $this->style->all();
-  }
-
-  private function guaranteeEntries()
-  {
-    $this->load->library('s3');
-    $container = $this->config->item('container_bucket');
-    $bucket = $this->project->bucket();
-
-    $this->load->model('entry', 'entryObject', true);
-    foreach($this->project->entries(null, null) as $entry)
-    {
-      $entry = $this->entryObject->load($entry);
-      $image = $this->s3->getObject($entry->name(), $bucket);
-      file_put_contents('./application/tmp/'.$entry->name(), $image);
-      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
-      $entry->createThumb($image);
-      if( $entry->deleted )
-        $entry->waterMark('withdrawn');
-      if( file_exists($image) )
-        unlink($image);
-    }
-  }
-
-  private function setDirections($list, $order_by, $direction)
-  {
-    $directions['active'] = array('start_date'=>'asc', 'end_date'=>'desc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    $directions['recent'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    $directions['old'] = array('start_date'=>'asc', 'end_date'=>'asc', 'number_of_entries'=>'desc', 'category'=>'asc');
-    if( $order_by == 'start_date')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['start_date'] = 'desc';
-      else
-        $directions[$list]['start_date'] = 'asc';
-    }
-
-    if( $order_by == 'end_date')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['end_date'] = 'desc';
-      else
-        $directions[$list]['end_date'] = 'asc';
-    }
-
-    if( $order_by == 'number_of_entries')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['number_of_entries'] = 'desc';
-      else
-        $directions[$list]['number_of_entries'] = 'asc';
-    }
-
-    if( $order_by == 'category')
-    {
-      if( $direction == 'asc' )
-        $directions[$list]['category'] = 'desc';
-      else
-        $directions[$list]['category'] = 'asc';
-    }
-
-    return $directions;
   }
 
   private function setupPayPal($type, $data = null)

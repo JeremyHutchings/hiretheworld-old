@@ -947,15 +947,6 @@ table.summary tbody {
   display: block;
   margin-top: 1em;
 }
-a.reject-offer {
-  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eee;
-  color: #0978BE !important;
-  border: #c9c9c9 1px solid;
-}
-a.reject-offer:hover {
-  color: #0978BE !important;
-  text-decoration: underline;
-}
 .clickable {
   cursor: pointer;
 }
@@ -976,4 +967,21 @@ a.reject-offer:hover {
 }
 a.extra-large {
   font-size: 240%;
+}
+
+#fallr form#confirm-email-form {
+  padding: 30px 0 0 0;
+  margin-bottom: 0;
+}
+#fallr form#confirm-email-form label {
+  font-weight: bold;
+}
+#fallr form#confirm-email-form input#email_address {
+  width: 300px;
+}
+#fallr-wrapper #fallr-buttons {
+  text-align: center;
+}
+#fallr-wrapper strong {
+  font-weight: bold; /* wtf why is this overriden */
 }

@@ -3,7 +3,7 @@
  * SystemMessage 
  * 
  * @uses BaseModel
- * @package Application
+ * @package HTW
  * @copyright 2009-2011 HiretheWorld Enterprises
  * @license PHP Version 3.0 {@link http://www.php.net/license/3_0.txt}
  */
@@ -16,7 +16,7 @@ class SystemMessage extends BaseModel
   static $_TYPES = array(
     'email' => array(
       'sticky'  => true,
-      'message' => 'You haven\'t confirmed your email yet! <a href="/home">Remedy this in your dashboard.</a>'
+      'message' => 'You haven\'t confirmed your email yet! <a href="#" id="confirm-email">Remedy this now!</a>'
     ),
     'payment_method' => array(
       'sticky'  => true,

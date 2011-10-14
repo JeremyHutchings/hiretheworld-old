@@ -99,8 +99,22 @@
         <div class="span-13">
           <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
           <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
-          <? if ($proj->obj->has('nda')): ?>
-            <img src="<?= site_url('application/images/job-locked.png') ?>" alt="NDA required" title="NDA required" class="lock-icon" />
+          <?
+            // handle NDA and SEE
+            $lockText = '';
+            if ($proj->obj->has('nda'))
+            {
+              $lockText = 'NDA required';
+            }
+
+            if ($proj->obj->has('see') && (!$this->auth_user->exists()))
+            {
+              $lockText .= ($lockText == '') ? '' : '; ';
+              $lockText .= 'Log in required';
+            }
+          ?>
+          <? if ($lockText != ''): ?>
+            <img src="<?= site_url('application/images/job-locked.png') ?>" alt="<?= $lockText ?>" title="<?= $lockText ?>" class="lock-icon" />
           <? endif ?>
           <div class="small">
             <?= $breadcrumbStr ?>
