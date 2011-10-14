@@ -968,3 +968,20 @@ table.summary tbody {
 a.extra-large {
   font-size: 240%;
 }
+
+#fallr form#confirm-email-form {
+  padding: 30px 0 0 0;
+  margin-bottom: 0;
+}
+#fallr form#confirm-email-form label {
+  font-weight: bold;
+}
+#fallr form#confirm-email-form input#email_address {
+  width: 300px;
+}
+#fallr-wrapper #fallr-buttons {
+  text-align: center;
+}
+#fallr-wrapper strong {
+  font-weight: bold; /* wtf why is this overriden */
+}
