@@ -4,26 +4,26 @@ $(function() {
     rules: {
       email_address: {
         required: true,
-        remote: $('#base_url').val()+'validate/unique/email_address/' 
+        remote: $('#base_url').val()+'validate/unique/email_address/'
       },
       password: {
         required: true,
-        remote: $('#base_url').val()+'validate/password' 
+        remote: $('#base_url').val()+'validate/password'
       }
     },
-    messages: {    
+    messages: {
       email_address: {
-        remote: 'This email address is already in use' 
+        remote: 'This email address is already in use'
       },
       password: {
-        remote: 'Invalid password' 
+        remote: 'Invalid password'
       }
     }
   })
 
   $('#email .action').click( function(ev) {
     ev.preventDefault();
-    $('#email').submit(); 
+    $('#email').submit();
   })
   $('#contact-form').validate({
     rules: {
@@ -99,10 +99,27 @@ $(function() {
         } else {
           error.insertAfter("#phone-tooltip");
         }
+      } else if (element.attr("name") === 'phone_number') {
+        $.noop;
       } else {
-        error.insertAfter(element);
+        feedbackPlacement(error,element);
       }
     }
+    /*
+    errorPlacement: function(error, element) {
+      // if it's for the phone numbers, make with only one qtip
+      if (element.attr('name') === 'country_code' ||
+          element.attr('name') === 'area_code' ||
+          element.attr('name') === 'number' ||
+          element.attr('name') === 'phone_number') {
+        $('#phone-tooltip').qtip({
+          content: error
+        });
+      } else {
+        feedbackPlacement(error, element);
+      }
+    }
+    */
   });
   $('input[name="country_code"],input[name="area_code"],input[name="number"]').change(function(ev) {
     var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
@@ -111,7 +128,7 @@ $(function() {
   $('a.btn-submit').click(function(ev) {
     ev.preventDefault();
     $('#contact-form').submit();
-  }); 
+  });
   $('select[name="country_id"]', '#contact-form').change(function(ev) {
     var state_div = $('#state-div'),
         url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
