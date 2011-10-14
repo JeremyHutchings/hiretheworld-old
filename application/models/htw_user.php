@@ -1535,13 +1535,21 @@ class HTW_User extends BaseModel
   /**
    * returns user's profile completeness index, from 0 to 1
    *
-   * A user's profile completeness is calculated based on rules defined in #1389, first defined in #607, then in #1073.
+   * A user's profile completeness is calculated based on rules defined
+   * in #1389, first defined in #607, then in #1073.
+   *
+   * If $this->id is not currently available, return 0.
    *
    * @access public
    * @return integer
    */
   public function profileCompleteness()
   {
+    if (empty($this->id))
+    {
+      return 0;
+    }
+
     $categoryCount   = count($this->categories());
     $skillsCount     = count($this->skills());
     $employmentCount = count($this->employments());
@@ -1657,6 +1665,8 @@ class HTW_User extends BaseModel
   /**
    * returns list of skills of user; can be optionally filtered by category
    *
+   * If $this->id is not currently available, return the empty array.
+   *
    * @todo implement multiton properly with separate instances for defined categories
    *
    * @param mixed $category
@@ -1665,10 +1675,16 @@ class HTW_User extends BaseModel
    */
   public function skills($category=null)
   {
+    if (empty($this->id))
+    {
+      return array();
+    }
+
     if( isset($category) and $category->exists() )
       $this->db->where('skills.category_id = '.$category->id);
     elseif( isset($category) )
       $this->db->where('skills.category_id IS null');
+
     $this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
     $this->_custom_vars['_skills'] = true;
     return $this->_skills;
@@ -1677,10 +1693,17 @@ class HTW_User extends BaseModel
   /**
    * Returns all the employment records the user is employed at.
    *
+   * If $this->id is not currently available, return the empty array.
+   *
    * @return array : stdClass (fr_users_employments)
    */
   public function employments()
   {
+    if (empty($this->id))
+    {
+      return array();
+    }
+
     if( !isset($this->_custom_vars['_employments']) )
     {
       $this->_employments = $this->db->where('user_id = '.$this->id)->get('fr_users_employments')->result();
@@ -1692,10 +1715,17 @@ class HTW_User extends BaseModel
   /**
    * Returns all the education records of the user.
    *
+   * If $this->id is not currently available, return the empty array.
+   *
    * @return array : stdClass (fr_users_education)
    */
   public function education()
   {
+    if (empty($this->id))
+    {
+      return array();
+    }
+
     if( !isset($this->_custom_vars['_education']) )
     {
       $this->_education = $this->db->where('user_id = '.$this->id)->get('fr_users_education')->result();
@@ -1707,10 +1737,17 @@ class HTW_User extends BaseModel
   /**
    * Returns all the portfolio records of the user.
    *
+   * If $this->id is not currently available, return the empty array.
+   *
    * @return array : stdClass (portfolio)
    */
   public function portfolio()
   {
+    if (empty($this->id))
+    {
+      return array();
+    }
+
     if( !isset($this->_custom_vars['_portfolio']) )
     {
       $this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio')->result();
@@ -1731,15 +1768,22 @@ class HTW_User extends BaseModel
 
   /**
    * Returns the categories this user belongs in.
-   * The result will be through joining on 'subcategories' if $type is 'subcategories'.
-   * Otherwise result will be through joining on 'skills'.
+   * The result will be through joining on 'subcategories' if $type is
+   * 'subcategories'.  Otherwise result will be through joining on
+   * 'skills'.
+   *
+   * If $this->id is not currently available, return the empty array.
    *
    * @param string $type : Default 'subcategory'.
-   *
    * @return array : stdClass (categories)
    */
   public function categories($type='subcategory')
   {
+    if (empty($this->id))
+    {
+      return array();
+    }
+
     if( !isset($this->_custom_vars['_categories']) or !isset($this->_custom_vars['_categories_type']) or $this->_custom_vars['_categories_type'] != $type )
     {
       if( $type == 'subcategory' )
@@ -1749,6 +1793,7 @@ class HTW_User extends BaseModel
       $this->_custom_vars['_categories'] = true;
       $this->_custom_vars['_categories_type'] = $type;
     }
+
     return $this->_categories;
   }
 
@@ -2048,7 +2093,7 @@ class HTW_User extends BaseModel
       else
         $this->_custom_vars[$index] = false;
     }
-    
+
     return $this->_custom_vars[$index];
   }
 
