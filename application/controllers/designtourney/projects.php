@@ -954,9 +954,25 @@ class Projects extends CI_Controller {
         $this->funded = 1;
         $this->payment->save();
         $date = $this->payment->date;
-        $this->payment->clear();
+
+        // If there is a paymentMethod that the user paid with
+        // - log paymentmethod before the payment object is updated
+        //   because we get the payment confidence from here
+        $paymentConfidence = 0;
+        if ($this->paymentMethod->exists())
+        {
+          // Read the systemProject based on the child id and the project type
+          // In order to understand this bit, you need to know how the project
+          // hierarchy works ( or talk to Samson, because he's awesome ).
+          $this->load->model('systemproject', 'systemProject');
+          $paymentConfidence = $this->systemProject->read_job(config_item('sites')->designtourney, $this->project->id)->savePaymentMethod($this->paymentMethod);
+        }
+
+        // confident in the payment if greater than threshold
+        $paymentConfident = ($paymentConfidence > 0.80);
 
         // Payment for paying for the contest
+        $this->payment->clear();
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->designtourney;
         $this->payment->amount = $amount - $balance_credit; // when paying it off, we pay what our existing credits can't pay off
@@ -975,6 +991,19 @@ class Projects extends CI_Controller {
               $this->project->savePrizes(null, $date);
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
+
+              // additional processing if we're not confident in the
+              // payment - do this first so that this message is at the
+              // bottom of the stack
+              if (!$paymentConfident)
+              {
+                $this->project->start_date = null;
+                $this->project->status = project::$_STATUS['Moderation'];
+                $this->project->save();
+
+                $contactUrl = site_url('users/contactInformation');
+                $this->session->set_usermsg(3, "Your contest won't go live immediately because we need to verify your payment first.  Please make sure that the <a href=\"$contactUrl\">phone number in your profile</a> is current; we will contact you at that number within one business day.");
+              }
 
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
             }
@@ -1004,16 +1033,6 @@ class Projects extends CI_Controller {
 
             $this->session->set_usermsg(2, 'Thank you. Your payment of ' .money($this->payment->amount($this->auth_user) ). ' has been received and the changes have been applied to your contest.');
           break;
-        }
-
-        // If there is a paymentMethod that the user paid with
-        if ($this->paymentMethod->exists())
-        {
-          // Read the systemProject based on the child id and the project type
-          // In order to understand this bit, you need to know how the project
-          // hierarchy works ( or talk to Samson, because he's awesome ).
-          $this->load->model('systemproject', 'systemProject');
-          $this->systemProject->read_job(config_item('sites')->designtourney, $this->project->id)->savePaymentMethod($this->paymentMethod);
         }
 
         if ( ($amount - $balance_credit) > 0)

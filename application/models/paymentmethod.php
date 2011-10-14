@@ -414,7 +414,7 @@ class PaymentMethod extends BaseModel
       $this->code = $result['customerCode'];
       $this->user_id = $owner_id;
 
-      $this->date = (array_key_exists('trnDate', $result)) ? strtotime($result['trnDate']) ? time();
+      $this->date = (array_key_exists('trnDate', $result)) ? strtotime($result['trnDate']) : time();
       $this->date = date('Y-m-d H:i:s', $this->date);
 
       $this->primary = ($this->db->where(array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0))->get($this->_table)->num_rows() == 0);

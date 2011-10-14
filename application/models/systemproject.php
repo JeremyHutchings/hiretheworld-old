@@ -631,9 +631,12 @@ class SystemProject extends BaseModel
   * are different, do an ip geolocation and log the results into the
   * projects_payment_methods table.
   *
+  * Return the confidence of the payment.  This is the confidence of the
+  * payment method multiplied by the confidence of this transaction.
+  *
   * @access public
   * @param object paymentMethod model
-  * @return void
+  * @return float
   */
   public function savePaymentMethod($paymentMethod)
   {
@@ -671,6 +674,8 @@ class SystemProject extends BaseModel
       $data['payment_method_id'] = $paymentMethod->id;
 
       $this->db->insert('projects_payment_methods', $data);
+
+      return $paymentMethod->confidence * $data['confidence'];
     }
 
   }
