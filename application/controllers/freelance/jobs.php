@@ -347,29 +347,7 @@ class Jobs extends CI_Controller {
       redirect('users/login');  // checked message and aware of problems
     }
   }
-
-  /**
-   * Notifies the active applicants for a job that the employer has changed the criteria for the job.
-   *
-   * @param $id : The job id
-   */
-  private function jobChangeNotification($id)
-  {
-    $this->load->model('candidate', 'candidate', true);
-    $this->load->model('notification', 'notification', true);
-
-    // read the job
-    $this->job->read($id);
-
-    $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
-
-    foreach( $candidates as $candidate )
-    {
-      $this->candidate->load($candidate);
-      $this->notification->jobCriteriaChange($this->job, $this->candidate);
-    }
-  }
-
+  
   public function deleteFile($job_id, $file_id)
   {
     $this->job->read($job_id);
