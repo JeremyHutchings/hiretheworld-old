@@ -156,6 +156,10 @@ function confirmDelete() {
   return confirm('Are you sure you want to delete this?');
 }
 
+/**
+ * resendEmailConfirmation 
+ * 
+ */
 function resendEmailConfirmation() {
   if( emailValidator == null) {
       emailValidator = $('#email-form').validate({
@@ -171,7 +175,6 @@ function resendEmailConfirmation() {
       }
     });
   }
-
   if( emailValidator.form() ) {
     $('form#email-form').submit();
   }
@@ -189,6 +192,8 @@ $(function() {
     $.get('/ajax/confirmEmail', function(data) {
       $.fallr('show', {
         icon    : 'info',
+        position: 'center',
+        width   : '800px',
         content : data,
         buttons : {
           'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
