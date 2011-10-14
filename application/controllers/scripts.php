@@ -78,6 +78,17 @@ class Scripts extends CI_Controller {
     }
   }
   
+  function correctProfileCompleteness()
+  {
+    $this->load->model('htw_user','user',true);
+    $incomplete_users = $this->user->get(array('profile_completeness' => 0));
+    foreach ($incomplete_users as $incomplete_user)
+    {
+      $this->user->read($incomplete_user->id);
+      $this->user->searchAcceptance();
+    }
+  }
+  
   /*function sendMail()
   {
     $this->load->helper('email');
