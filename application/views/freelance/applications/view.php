@@ -71,12 +71,12 @@
 
           <? if( $bidChange ): ?>
             <div class = "span-11">
-              <span class = "span-6 last prepend-small">Change your bid? (optional)</span>
+              <?= form_label('Change your bid? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('bid', '', 'class="number span-4"') ?>
             </div>
 
             <div class = "span-11">
-              <span class = "span-6 last prepend-small">Change upfront payment? (optional) </span>
+              <?= form_label('Change upfront payment? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('upfront_payment', '', 'class="digits span-4"') ?>
             </div>
 
