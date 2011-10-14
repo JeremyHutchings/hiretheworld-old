@@ -457,6 +457,7 @@ class Jobs extends CI_Controller {
             elseif( $this->job->status == job::$_STATUS['open'] )
               $this->session->set_usermsg(2, 'Congratulations, your job has now been posted!');
           }
+          
           redirect();
         }
         else

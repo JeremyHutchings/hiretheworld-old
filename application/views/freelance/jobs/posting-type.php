@@ -1,4 +1,4 @@
-<div class="span-24 box container">
+<div class="span-24 box container" id="posting-type">
   <div class="boxContent">
 
     <div class="span-22">

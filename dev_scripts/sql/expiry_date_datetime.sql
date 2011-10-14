@@ -1,0 +1,1 @@
+ALTER TABLE `fr_jobs`     CHANGE `expiry_date` `expiry_date` DATETIME NULL ;

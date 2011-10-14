@@ -104,8 +104,9 @@ class Job extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
-    'expiry_date_changed' => 10,    //Type for when the expiry date has changed
-    'pending_expiry_message' => 11  //Type for when the expiry date message is needing to be sent out
+    'expiry_date_changed' => 10,     //Type for when the expiry date has changed
+    'pending_expiry_message' => 11,  //Type for when the expiry date message is needing to be sent out
+    'job_has_expired' => 12          //Type for when job has expired
   );
 
   /** fr_job constructor */
@@ -486,10 +487,30 @@ class Job extends BaseProject
     {
       $this->db->where_not_in('id', $pending_job_ids);
     }
-    return $this->db->where('expiry_date <=', date('Y-m-d', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
+  }
+  
+  
+  /**
+   * Returns the list of jobs which have expired
+   * 
+   * @return array
+   */
+  public function hasExpired(){
+    $this->load->model_only('systemlog');
+    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    $this->load->helper('array');
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    if ( !empty($pending_job_ids) )
+    {
+      $this->db->where_not_in('id', $pending_job_ids);
+    }
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
   }
   
   /**
+   * describes the job status in a short phrase
    * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
    *
    * @param {bool} $format : status description format
@@ -988,7 +1009,7 @@ class Job extends BaseProject
     {
       $this->status = self::$_STATUS['open'];
       $this->accept_applications = 1;
-      $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+      $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
       return $this->save();
     }
     else return false;
@@ -1043,9 +1064,13 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('canceled') ) return false;
 
     $this->accept_applications = 1;
-    $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
-    $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
-    $this->logSetSuccessor(self::$_LOG_TYPES['expiry_date_changed']);
+    $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
+    //Set this expiry date changed message as the successor to any other expiry related messages
+    $job_class = get_class($this);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
     return $this->save();
   }
 
@@ -1146,7 +1171,7 @@ class Job extends BaseProject
     {
       // Visibility returns false on private jobs, but we only have to
       // consider private jobs if the job is otherwise visible.
-      return( !$this->private and $this->status != self::$_STATUS['canceled'] ) ? 1 : 0;
+      return( !$this->private and $this->status != self::$_STATUS['canceled'] and $this->accept_applications == 1) ? 1 : 0;
     }
 
     return 0;

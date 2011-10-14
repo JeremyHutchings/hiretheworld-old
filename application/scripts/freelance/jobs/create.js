@@ -247,12 +247,24 @@ $(function() {
 
   // event handler for picking a budget type for
   // a job posting
-  $('.budget_type').click(function(ev) {
+  $('#posting-type .budget_type').click(function(ev) {
     ev.preventDefault();
     var next_url = $(this).attr('href');
     $('input[name="budget_type_id"]').val( $(this).attr('id') );
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveJob( 'window.location.href = "'+next_url+'";' ); 
+  });
+
+
+  //event handler for post My Job button
+  // This function will register the user
+  // and then post the job ( if payment is zero 
+  // or payment is successfully processed )
+  $('#account-info .confirm').click( function(ev) {
+    ev.preventDefault();
+    var registration_url = $('#base_url').val() + 'ajax/autoRegister';
+    var registration_form = $('<form id="registration-form" method="post" action="' + registration_url + '"');
+    var collection = $('input.account-info, select.account-info');
   });
 
 });
