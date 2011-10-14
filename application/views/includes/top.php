@@ -32,7 +32,7 @@
       <ul id="nav" class="dropdown">
         <? // Dashboard section (for logged in users) ?>
         <li class="<?= ($assets['category'] == 'home')? 'emptyNav-active' : 'nav-inactive' ?>">
-          <a class="aTop" href="<?= site_url() ?>">Dashboard</a>
+          <a class="aTop" href="<?= site_url('home/dashboard') ?>">Dashboard</a>
         </li>
         <? // Hire (for logged in users) ?>
         <li class="<?= ($assets['category'] == 'my jobs')? 'nav-active' : 'nav-inactive' ?>">

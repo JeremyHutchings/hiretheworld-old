@@ -52,7 +52,7 @@ class Users extends CI_Controller {
 
   /**
    * Register
-   * 
+   *
    * is passed a string user_type_id designer or client,
    * it is then turned into an integer and passed to the form page.
    */
@@ -143,7 +143,7 @@ class Users extends CI_Controller {
 
   /**
    * Add
-   * 
+   *
    * runs the validation on the form inputs. If it passes, save the user in the
    * database, and send out confirmation email.
    * If validation fails, retrieve the user type from the submitted data and render
@@ -162,7 +162,7 @@ class Users extends CI_Controller {
     $this->load->library('facebook');
     $this->load->library('tweet');
     $this->load->helper('campaign_tracking_helper');
-    
+
     // disallow user_type_id = 3 during registration
     $this->form_validation->set_rules('user_type_id', 'User Type', 'in[1, 2]');
 
@@ -876,7 +876,6 @@ class Users extends CI_Controller {
             )
           );
       $this->auth_user->searchAcceptance();
-      $data['data'] = true;
       $this->session->set_usermsg(2, 'Success! Your skills have been saved.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
@@ -899,7 +898,6 @@ class Users extends CI_Controller {
       $this->skill->read($skill_id);
       $this->user->deleteSkill($this->skill);
       $this->auth_user->searchAcceptance();
-      $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your skill.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
@@ -961,7 +959,6 @@ class Users extends CI_Controller {
         $this->employment->user_id = $this->auth_user->id;
         $this->employment->save();
         $this->auth_user->searchAcceptance();
-        $data['data'] = true;
         $this->session->set_usermsg(2, 'Success! Your employment history has been saved.');
       }
 
@@ -982,7 +979,6 @@ class Users extends CI_Controller {
       $this->employment->read($employment_id);
       $this->employment->delete();
       $this->auth_user->searchAcceptance();
-      $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your employment history record.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
@@ -1055,7 +1051,6 @@ class Users extends CI_Controller {
         $this->education->user_id = $this->auth_user->id;
         $this->education->save();
         $this->auth_user->searchAcceptance();
-        $data['data'] = true;
         $this->session->set_usermsg(2, 'Success! Your education has been saved.');
       }
       redirect('freelancer-profile/'.$this->auth_user->user_name);
@@ -1075,7 +1070,6 @@ class Users extends CI_Controller {
       $this->education->read($education_id);
       $this->education->delete();
       $this->auth_user->searchAcceptance();
-      $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your education record.');
       redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
@@ -1241,7 +1235,7 @@ class Users extends CI_Controller {
       $data['activities'] = $this->user->activities($profile_type);
 
       // Employers
-      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider')) )
+      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider') and empty($profile_type)) )
       {
         $this->load->model('candidate');
         $data['candidate'] = $this->candidate;
@@ -1353,7 +1347,7 @@ class Users extends CI_Controller {
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
-    
+
     // if there is post content, that means we are using the filters on the page
     if( !is_array($id) )
       if( isNull($id) ) $id = array();
@@ -1379,7 +1373,7 @@ class Users extends CI_Controller {
     $conditions = array();
     $subcategories = '';
     $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
-    
+
     switch( $type )
     {
       case 'categories':
@@ -1434,7 +1428,7 @@ class Users extends CI_Controller {
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
     $data['pagination'] = $this->pagination;
-    
+
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
@@ -1573,7 +1567,7 @@ class Users extends CI_Controller {
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['years'] = array();
-      
+
       for( $i = 0; $i <= 10; $i++ )
       {
         $year = date('y') + $i;
@@ -1929,7 +1923,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
     }
-    
+
     $this->load->model('project', 'project', true);
     $this->load->model('vt_contest', 'contest', true);
 
@@ -1943,7 +1937,7 @@ class Users extends CI_Controller {
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab), array('end_date' => 'desc') );
       $data['vt_contests'] = $this->contest->get( array(), array('end_date'=>'desc') );
     }
- 
+
     $data['projectObject'] = $this->project;
     $data['vt_contestObject'] = $this->contest;
     $data['view'] = 'users/mine';
