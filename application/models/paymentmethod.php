@@ -394,32 +394,32 @@ class PaymentMethod extends BaseModel
    *
    * Creates a new payment method
    *
+   * @param mixed object|int
+   * @param array
    * @return boolean
    */
-  public function add( $owner, $params )
+  public function add($owner, $params)
   {
-    if ( is_object($owner) ) $owner_id = $owner->id;
-    else $owner_id = $owner;
-
     $CI = &get_instance();
     $CI->load->library('beanstream');
     $CI->beanstream->populate($params);
     $CI->beanstream->orderNumber = time();
     $result = $CI->beanstream->createProfile();
-    if( $result['responseCode'] == '1' )
+    if ($result['responseCode'] == '1')
     {
-      $this->type = self::getTypeByCode( $result['cardType'] );
-      $this->identifier = self::extractIdentifier( $result['trnCardNumber'] );
+      $owner_id = (is_object($owner)) ? $owner->id : $owner;
+
+      $this->type = self::getTypeByCode($result['cardType']);
+      $this->identifier = self::extractIdentifier($result['trnCardNumber']);
       $this->code = $result['customerCode'];
       $this->user_id = $owner_id;
-      if( array_key_exists('trnDate', $result) )
-        $this->date = date( 'Y-m-d H:i:s', strtotime($result['trnDate']) );
-      else
-        $this->date = date( 'Y-m-d H:i:s' );
-      if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0 ) )->get($this->_table)->num_rows() == 0 )
-        $this->primary = 1;
-      else
-        $this->primary = 0;
+
+      $this->date = (array_key_exists('trnDate', $result)) ? strtotime($result['trnDate']) ? time();
+      $this->date = date('Y-m-d H:i:s', $this->date);
+
+      $this->primary = ($this->db->where(array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0))->get($this->_table)->num_rows() == 0);
+      $this->primary = ($this->primary) ? 1 : 0;
+
       $this->status = 1;
       $this->verification_amount = -1;
       $this->deleted = 0;
@@ -427,9 +427,9 @@ class PaymentMethod extends BaseModel
 
       // ip validation
       $ip_addr = $this->input->ip_address();
-      $city = isset($params['city']) ? $params['city'] : null;
-      $postalCode = isset($params['postalCode']) ? $params['postalCode'] : null;
-      $countryCode = isset($params['countryCode']) ? $params['countryCode'] : null;
+      $city = (isset($params['city'])) ? $params['city'] : null;
+      $postalCode = (isset($params['postalCode'])) ? $params['postalCode'] : null;
+      $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
 
       $CI->load->library('ip_validation');
       $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $countryCode);
@@ -445,8 +445,8 @@ class PaymentMethod extends BaseModel
       $this->save();
       return true;
     }
-    else
-      return false;
+
+    return false;
   } // add
 
   /**
