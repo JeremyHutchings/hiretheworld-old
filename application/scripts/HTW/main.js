@@ -1,6 +1,7 @@
 var unreadMessages = 0;
 var unreadNotifications = 0;
 var checkTimeout = 60000;
+var emailValidator;
 
 function checkUserMsgs() {
   $.getJSON('/users/pollMsgs', function(data) {
@@ -151,6 +152,7 @@ function displayNotificationMessage() {
   }
 }
 
+/* TODO These functions are not used. If not used by April 2012 then let's remove them!
 function queueNotificationMessage(type, msg) {
   var global_message_class;
   switch (type) {
@@ -174,9 +176,32 @@ function setNotificationMessage(type, msg) {
   queueNotificationMessage(type, msg);
   displayNotificationMessage();
 }
+*/
 
 function confirmDelete() {
   return confirm('Are you sure you want to delete this?');
+}
+
+/**
+ * resendEmailConfirmation 
+ * 
+ */
+function resendEmailConfirmation() {
+  emailValidator = $('#confirm-email-form').validate({
+    rules: {
+      email_address: {
+        remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
+      }
+    },
+    messages: {
+      email_address: {
+        remote: 'That email address already exists.'
+      }
+    }
+  });
+  if( emailValidator.form() ) {
+    $('form#confirm-email-form').submit();
+  }
 }
 
 /*
@@ -185,6 +210,22 @@ function confirmDelete() {
 $(function() {
   displayNotificationMessage();
   displaySystemMessage();
+
+  $('a#confirm-email').live('click', function(ev) {
+    ev.preventDefault();
+    $.get('/ajax/confirmEmail', function(data) {
+      $.fallr('show', {
+        icon    : 'info',
+        position: 'center',
+        width   : '470px',
+        content : data,
+        buttons : {
+          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
+          'email-cancel' : { text : 'Cancel' }
+        }
+      });
+    });
+  });
 
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
