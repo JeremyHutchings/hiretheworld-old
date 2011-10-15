@@ -318,7 +318,7 @@ class Project extends BaseProject
     }
 
     $budget_types = $this->db
-      ->select('id, name, fee, min_length, max_length, prize_multiplier')
+      ->select('contest_budget_types.*')
       ->from('contest_budget_types')
       ->get()
       ->result_array();
@@ -338,7 +338,7 @@ class Project extends BaseProject
       {
         $cur_budget_type_features[] = $feature['feature_id'];
       }
-      self::$_BUDGET_TYPES[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
+      self::$_BUDGET_TYPES[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier'], 'end_date'=>$type['end_date']);
     }
   }
 
@@ -379,8 +379,12 @@ class Project extends BaseProject
     }
     else
     {
+      if( isset($this->start_date) )
+        $date = $this->start_date;
+      else
+        $date = date('Y-m-d');
       foreach( self::$_BUDGET_TYPES as $type )
-        if( strtolower( $type['name'] ) == strtolower( $name ) )
+        if( strtolower( $type['name'] ) == strtolower( $name ) and ( is_null( $type['end_date'] ) or $type['end_date'] > $date ) )
           return (object)$type;
     }
     return false;
