@@ -1515,7 +1515,14 @@ class Project extends BaseProject
   public function adjustment()
   {
     if( $this->hasPromoCode() )
-      return - $this->adminFee() * $this->promoCode()->percentage() / 100;
+    {
+      if( $this->promoCode()->type == promocode:: $_TYPES['credit'] )
+      {
+        return - $this->promocode()->amount;
+      }
+      else
+        return - $this->adminFee() * $this->promoCode()->percentage() / 100;
+    }
     else
       return 0;
   }
@@ -2518,7 +2525,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() and $code->type == PromoCode::$_TYPES['percentage'] )
+    if( $code->exists() and !$code->expired() )
     {
       $this->promo_code_id = $code->id;
       return $this->save();
