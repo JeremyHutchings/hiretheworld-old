@@ -309,8 +309,6 @@ class Project extends BaseProject
       ->select('contest_features_available.id, code, name, can_edit, price, default, description')
       ->from('contest_features_available')
       ->join('contest_budget_types_features_project_types', ' contest_features_available.id = contest_budget_types_features_project_types.feature_id')
-      ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
-      ->where('contest_budget_types_features_project_types.contest_budget_type_id', $new_budget_type_id)
       ->where('( contest_features_available.start_date <= \''.$date.'\' AND ( contest_features_available.end_date > \''.$date.'\' OR contest_features_available.end_date IS NULL ) )')
       ->get()
       ->result_array();
@@ -320,9 +318,8 @@ class Project extends BaseProject
     }
 
     $budget_types = $this->db
-      ->select('id, name, fee, min_length, max_length, prize_multiplier')
+      ->select('contest_budget_types.*')
       ->from('contest_budget_types')
-      ->where('( contest_budget_types.start_date <= \''.$date.'\' AND ( contest_budget_types.end_date > \''.$date.'\' OR contest_budget_types.end_date IS NULL ) )')
       ->get()
       ->result_array();
 
@@ -341,7 +338,7 @@ class Project extends BaseProject
       {
         $cur_budget_type_features[] = $feature['feature_id'];
       }
-      self::$_BUDGET_TYPES[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
+      self::$_BUDGET_TYPES[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier'], 'end_date'=>$type['end_date']);
     }
   }
 
@@ -382,8 +379,12 @@ class Project extends BaseProject
     }
     else
     {
+      if( isset($this->start_date) )
+        $date = $this->start_date;
+      else
+        $date = date('Y-m-d');
       foreach( self::$_BUDGET_TYPES as $type )
-        if( strtolower( $type['name'] ) == strtolower( $name ) )
+        if( strtolower( $type['name'] ) == strtolower( $name ) and ( is_null( $type['end_date'] ) or $type['end_date'] > $date ) )
           return (object)$type;
     }
     return false;
@@ -1534,7 +1535,14 @@ class Project extends BaseProject
   public function adjustment()
   {
     if( $this->hasPromoCode() )
-      return - $this->adminFee() * $this->promoCode()->percentage() / 100;
+    {
+      if( $this->promoCode()->type == promocode:: $_TYPES['credit'] )
+      {
+        return - $this->promocode()->amount;
+      }
+      else
+        return - $this->adminFee() * $this->promoCode()->percentage() / 100;
+    }
     else
       return 0;
   }
@@ -2538,7 +2546,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() and $code->type == PromoCode::$_TYPES['percentage'] )
+    if( $code->exists() and !$code->expired() )
     {
       $this->promo_code_id = $code->id;
       return $this->save();
