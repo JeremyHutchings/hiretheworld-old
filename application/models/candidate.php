@@ -236,7 +236,7 @@ class Candidate extends BaseModel
 
   /**
    * renders the bid description
-   * 
+   *
    * @param {string} $type : a type of rentering, 'full' by default
    *
    * @return {string}
@@ -317,10 +317,10 @@ class Candidate extends BaseModel
 
     if( $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
       return 'Hired';
-    elseif( $this->status == self::$_STATUS['rejected'] ) 
+    elseif( $this->status == self::$_STATUS['rejected'] )
       return 'Declined';
-    elseif( $this->status == self::$_STATUS['withdrawn'] ) 
-      return 'Withdrawn';  
+    elseif( $this->status == self::$_STATUS['withdrawn'] )
+      return 'Withdrawn';
     elseif($this->status == self::$_STATUS['pending'])
       return 'Pending';
 
@@ -330,11 +330,11 @@ class Candidate extends BaseModel
 
     elseif( $this->status == self::$_STATUS['interviewing'] )
       return 'Interviewing';
-    
-    elseif( $this->status == self::$_STATUS['invited'] ) 
+
+    elseif( $this->status == self::$_STATUS['invited'] )
       return 'Invited';
 
-    elseif( $this->status == self::$_STATUS['draft'] ) 
+    elseif( $this->status == self::$_STATUS['draft'] )
       return 'Draft';
     else
       return 'Applied';
@@ -357,7 +357,7 @@ class Candidate extends BaseModel
 
     elseif( !$this->job()->acceptsApplications() )
       return 'icon-status-red';
-      
+
     elseif( $this->status == self::$_STATUS['applied'] or $this->status == self::$_STATUS['interviewing'] )
       return 'icon-status-yellow';
 
@@ -372,7 +372,7 @@ class Candidate extends BaseModel
    */
    public function lastActivity()
   {
-    if( !$this->exists() ) return 'No activity';    
+    if( !$this->exists() ) return 'No activity';
 
     $now = date('Y-m-d H:i:s');
     if( $this->status == self::$_STATUS['hired'] )
@@ -394,16 +394,16 @@ class Candidate extends BaseModel
       elseif( $this->status == self::$_STATUS['rejected'] )
         return 'Declined '.$diff;
 
-      elseif( $this->status == self::$_STATUS['invited'] ) 
+      elseif( $this->status == self::$_STATUS['invited'] )
         return 'Invited '.$diff;
 
-      elseif( $this->status == self::$_STATUS['withdrawn'] ) 
+      elseif( $this->status == self::$_STATUS['withdrawn'] )
         return 'Withdrawn '.$diff;
 
-      elseif( $this->status == self::$_STATUS['draft'] ) 
+      elseif( $this->status == self::$_STATUS['draft'] )
         return 'Created '.$diff;
 
-      elseif( $this->status == self::$_STATUS['applied'] ) 
+      elseif( $this->status == self::$_STATUS['applied'] )
         return 'Applied '.$diff;
 
       elseif( $this->status == self::$_STATUS['pending'])
@@ -424,9 +424,17 @@ class Candidate extends BaseModel
    */
   public function is($status)
   {
-    if( !$this->exists() ) return false;
-    if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
-    return ( $this->status == $status );
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    if(isset(self::$_STATUS[$status]))
+    {
+      $status = self::$_STATUS[$status];
+    }
+
+    return ($this->status == $status);
   }
 
   /**
@@ -464,7 +472,7 @@ class Candidate extends BaseModel
    */
   public function allowWithdraw()
   {
-    return ($this->exists() 
+    return ($this->exists()
         and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
@@ -479,7 +487,7 @@ class Candidate extends BaseModel
    */
   public function allowReject()
   {
-    return ($this->exists() 
+    return ($this->exists()
         and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['rejected']
         and $this->status != self::$_STATUS['withdrawn']
@@ -550,7 +558,7 @@ class Candidate extends BaseModel
    * Returns the file corresponding to the job. @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
-   */   
+   */
   public function file()
   {
     $index = '_file_'.$this->id;
@@ -562,8 +570,8 @@ class Candidate extends BaseModel
       $this->_custom_vars[$index] = $file;
     }
     return $this->_custom_vars[$index];
-  }  
-  
+  }
+
     /**
    * returns the file
    *
