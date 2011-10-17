@@ -640,21 +640,24 @@ class SystemProject extends BaseModel
   */
   public function savePaymentMethod($paymentMethod)
   {
-    if($this->db->where('project_id', $this->{$this->_pk})->where('payment_method_id', $paymentMethod->id)->get('projects_payment_methods')->num_rows() == 0)
+    $ci = & get_instance();
+    $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod');
+
+    $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentMethod->id);
+    if (!$projectsPaymentMethod->exists())
     {
       // ip validation
       $ip_addr = $this->input->ip_address();
-      $data['ip_addr'] = ip2long($ip_addr);
+      $projectsPaymentMethod->ip_addr = ip2long($ip_addr);
 
       if ($paymentMethod->ip_addr == $ip_addr)
       {
-        $data['ip_lat'] = $paymentMethod->ip_lat;
-        $data['ip_long'] = $paymentMethod->ip_long;
-        $data['confidence'] = 1.0;
+        $projectsPaymentMethod->ip_lat = $paymentMethod->ip_lat;
+        $projectsPaymentMethod->ip_long = $paymentMethod->ip_long;
+        $projectsPaymentMethod->confidence = 1.0;
       }
       else
       {
-        $ci = & get_instance();
         $ci->load->library('ip_validation');
 
         // choose the highest confidence we have: either by ip or
@@ -664,20 +667,23 @@ class SystemProject extends BaseModel
         $ci->ip_validation->confidence_coordinates($ip_addr, $paymentMethod->geo_lat, $paymentMethod->geo_long);
         $data_geo = $ci->ip_validation->data_confidence();
 
-        $data['ip_lat'] = $data_ip->ip_lat;
-        $data['ip_long'] = $data_ip->ip_long;
-        $data['confidence'] = ($data_ip->confidence > $data_geo->confidence) ? $data_ip->confidence : $data_geo->confidence;
+        $projectsPaymentMethod->ip_lat = $data_ip->ip_lat;
+        $projectsPaymentMethod->ip_long = $data_ip->ip_long;
+        $projectsPaymentMethod->confidence = ($data_ip->confidence > $data_geo->confidence) ? $data_ip->confidence : $data_geo->confidence;
       }
 
       // payment fields
-      $data['project_id'] = $this->{$this->_pk};
-      $data['payment_method_id'] = $paymentMethod->id;
+      $projectsPaymentMethod->project_id = $this->{$this->_pk};
+      $projectsPaymentMethod->payment_method_id = $paymentMethod->id;
 
-      $this->db->insert('projects_payment_methods', $data);
+      if ($projectsPaymentMethod->save())
+      {
+        return $paymentMethod->confidence * $projectsPaymentMethod->confidence;
+      }
 
-      return $paymentMethod->confidence * $data['confidence'];
     }
 
+    return 0;
   }
 
   /**
