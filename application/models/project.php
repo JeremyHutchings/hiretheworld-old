@@ -306,7 +306,7 @@ class Project extends BaseProject
       $date = date('Y-m-d');
     $features =
       $this->db
-      ->select('contest_features_available.id, code, name, can_edit, price, default, description')
+      ->select('contest_features_available.id, code, name, can_edit, price, default, description, contest_budget_types_features_project_types.contest_budget_type_id, contest_budget_types_features_project_types.project_type_id')
       ->from('contest_features_available')
       ->join('contest_budget_types_features_project_types', ' contest_features_available.id = contest_budget_types_features_project_types.feature_id')
       ->where('( contest_features_available.start_date <= \''.$date.'\' AND ( contest_features_available.end_date > \''.$date.'\' OR contest_features_available.end_date IS NULL ) )')
@@ -314,7 +314,7 @@ class Project extends BaseProject
       ->result_array();
     foreach ( $features as $feature )
     {
-      self::$_FEATURES[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description']);
+      self::$_FEATURES[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description'], 'budget_type_id'=>$feature['contest_budget_type_id'], 'project_type_id'=>$feature['project_type_id']);
     }
 
     $budget_types = $this->db
@@ -501,7 +501,7 @@ class Project extends BaseProject
       { // else adding the features that are not in the budget type of this project
         foreach ( self::$_FEATURES as $feature )
         {
-          if( !in_array($feature['id'], $budgetType['features']) )
+          if( $feature['budget_type_id'] == $budgetType['id'] and $feature['project_type_id'] == $this->project_type_id and !in_array($feature['id'], $budgetType['features']) )
             $feature_array[] = $feature;
         }
       }
