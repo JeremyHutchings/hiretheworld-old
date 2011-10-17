@@ -36,7 +36,7 @@
 
       <? if ($proj->project_type == $this->config->item('sites')->freelance): ?>
         <item>
-        <title><?= $proj->obj->title?></title>
+        <title><?= $proj->obj->_html->title?></title>
         <link><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></link>
         <guid><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></guid>
         <description>
@@ -55,7 +55,7 @@
         </item>
       <? else: ?>
         <item>
-        <title><?= $proj->obj->name?></title>
+        <title><?= $proj->obj->_html->name?></title>
         <link><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></link>
         <guid><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></guid>
         <description>
