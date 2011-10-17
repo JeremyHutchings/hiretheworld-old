@@ -73,12 +73,24 @@ $(function(){
     msgs.change();
     form.ajaxSubmit({
       success: function(data) {
+        alert(form.find('.body').length);
         loader.hide();
         msgs.html(data).change();
         form.find('.body').val('');
       }
     });
   });
+
+
+  $('a.offer-contract-button').click(function(ev){
+    ev.preventDefault();
+    var form = $(this).parents('form#message-box');
+    var loader = form.parent().find('#ajax-loader-local');
+    var msgs = form.parent().find('div.interview');
+    var contract = $(this).parents('div#candidate').find('form#hire-page');
+    $(contract).submit();
+    
+  })
 
   $('a#hire-button').click(function(ev)
   {
@@ -90,11 +102,11 @@ $(function(){
 
     $(this).hide();
     coverletter.hide();
-    hire.show()
-    leftCol.height(602);
+    hire.show();
+    leftCol.height(leftCol.find('form#hire-page').height()+32);
     rightCol.find('div#message-iputbox').height(165);
     rightCol.find('div#message-iputbox').find('div#hire-action').show();
-    rightCol.find('div.interview').height(407);
+    rightCol.find('div.interview').height(leftCol.height() - 195);
 
   });
 
@@ -113,7 +125,7 @@ $(function(){
     // change interview
     leftCol.height(340);
     rightCol.find('div#message-iputbox').height(105);
-    rightCol.parent().find('a#hire-button').show();
+    rightCol.parents('div#candidate').find('a#hire-button').show();
     rightCol.find('div.interview').height(205);
     rightCol.find('div.interview').scrollTop(rightCol.find('div.interview-thread').height());
   });

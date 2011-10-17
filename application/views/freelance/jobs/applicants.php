@@ -11,6 +11,10 @@
     <? 
       $application->load($candidate); 
       $candidate = $application->provider();
+      $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() );
+      $hired = $application->is('hired');
+      $pending = $application->is('pending');
+      
     ?>
 
     <div class="span-24 candidate append-bottom" id = "candidate">
@@ -27,11 +31,9 @@
         </div>
         <div class="span-21 last container" id = "title-container">
           <div class="span-10 header-lg last" id = "user-title">
-            <? if( !$application->is('hired') ):  ?>
-              <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-            <? else: ?>
-              <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-            <? endif ?>
+            
+            <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
+            
             <?= $candidate->_html->title ?>
             <div class = "span-18">
               <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
@@ -48,17 +50,17 @@
                 <? endfor ?>
               </span>
             
-                <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
+                <? if( $acceptable ): ?>
                   <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
                 <? endif ?>
             </div>
           
-            <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
+            <? if( $acceptable and !$pending ) : ?>
               <div class = "span-3 last">
               <a href="#" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
               </div>
               
-            <? elseif( $application->is('hired') ): ?>
+            <? elseif( $hired ): ?>
               <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
               <div class = "span-11 prepend-4">
               <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head" class = "collapse">Close Full Application
@@ -66,7 +68,14 @@
               </span>
               </a>
               </div>
-
+            <? elseif( $pending ): ?>
+              <div class = "span-3 last header-xlg prepend-quarter">Offer Sent</div>
+              <div class = "span-11 prepend-4">
+              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head" class = "collapse">Close Full Application
+              <span class = "toggler span-2">
+              </span>
+              </a>
+              </div>
             <? endif ?>
           </div>
         </div>
@@ -98,15 +107,18 @@
           <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
           </div>
 
-          <form class = "span-11 last hidden" id = "hire-page">
+          <form class = "span-11 last hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
+          <?= form_hidden('job_id', $job->id) ?>
+          <?= form_hidden('application_id', $application->id) ?>
+          <?= form_hidden('attachment') ?>
           <div class = "span-11 last append-bottom">
-            <h3>Hire <?= $candidate->first_name. ' '.$candidate->last_name .' ('.$candidate->user_name.')?'?>wut if the name is too long</h3>
+            <h3>Hire <?= $candidate->first_name. ' '.$candidate->last_name .' ('.$candidate->user_name.')?'?></h3>
           </div>
           <div class = "span-11 last bold">
           What is the Position Title you would like to give for this job?
           </div>
           <div class = "span-11 last">
-          <?= form_input('','','class = "span-5 required"') ?>
+          <?= form_input('provider_title','','class = "span-5 required"') ?>
           </div>
           <div class = "span-11 last append-bottom">
           Ex. Art Director, Junior Writer, Data Entry Assistant
@@ -115,12 +127,12 @@
           Would you like to keep this job open to accet more applicants or close the job posting? (You can always repost it later)
           </div>
           <div class = "span-11 last bold">
-          <input type = "radio" value = "1" id = "job-open" name = "job-status[]" checked ="true"/>
+          <?= form_radio(array('name'=>'accept_applications','value'=>'1','checked'=>true)) ?>
           <label for="job-open">Keep job posting open</label>
           
           </div>
           <div class = "span-11 last bold">
-          <input class = "prepend-top1" type = "radio" value = "2" id = "job-close" name = "job-status[]" />
+          <?= form_radio(array('name'=>'accept_applications','value'=>'0')) ?>
           <label for="job-close">Close job posting</label>
         
           </div>
@@ -172,11 +184,7 @@
         </form>
       </div>
 
-      <? 
-        $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() );
-        $hired = $application->is('hired');
       
-      ?>
 
 
       <div class = "right-col span-12 last" id = "right-col">
@@ -202,7 +210,7 @@
               </div>
               <div class = "span-12 prepend-top align-right hidden" id = "hire-action">
               <a class = "cancel-hire-button action medium" href = "#">Cancel</a>
-              <a class = "action medium" href = "#">Start Contract</a>
+              <a class = "offer-contract-button action medium" href = "#">Offer Contract</a>
               </div>
             </div>
           </form>
