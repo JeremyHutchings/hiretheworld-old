@@ -317,7 +317,6 @@ class Project extends BaseProject
     }
 
     $budget_types = $this->db
-      ->select('id, name, fee, min_length, max_length, prize_multiplier')
       ->from('budget_types')
       ->where('( budget_types.site = '.config_item('sites')->designtourney.' AND budget_types.start_date <= \''.$date.'\' AND ( budget_types.end_date > \''.$date.'\' OR budget_types.end_date IS NULL ) )')
       ->get()
@@ -358,6 +357,39 @@ class Project extends BaseProject
     return $this->$index;
   }
 
+<<<<<<< HEAD
+=======
+  /**
+   * Returns the budget type of the project, or the budget type associated with
+   * the name parameter ( if one exists ).
+   * On failure (no budget types match the project) the function returns 'false'.
+   *
+   * @param string $name : if set to null, return the budget type of the current project object
+   *
+   * @return array|boolean : Array will be one of the entries from $_BUDGET_TYPES
+   */
+  public function budgetType( $name = null )
+  {
+    if( is_null( $name ) )
+    {
+      foreach( self::$_BUDGET_TYPES as $type )
+      {
+        if( $this->budget_type_id == $type['id'] )
+          return $type;
+      }
+    }
+    else
+    {
+      if( isset($this->start_date) )
+        $date = $this->start_date;
+      else
+        $date = date('Y-m-d');
+      foreach( self::$_BUDGET_TYPES as $type )
+        if( strtolower( $type['name'] ) == strtolower( $name ) and ( is_null( $type['end_date'] ) or $type['end_date'] > $date ) )
+          return (object)$type;
+    }
+    return false;
+  }
 
   /**
    * Returns the file formats for this project.
@@ -1294,7 +1326,14 @@ class Project extends BaseProject
   public function adjustment()
   {
     if( $this->hasPromoCode() )
-      return - $this->adminFee() * $this->promoCode()->percentage() / 100;
+    {
+      if( $this->promoCode()->type == promocode:: $_TYPES['credit'] )
+      {
+        return - $this->promocode()->amount;
+      }
+      else
+        return - $this->adminFee() * $this->promoCode()->percentage() / 100;
+    }
     else
       return 0;
   }
@@ -2297,7 +2336,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() and $code->type == PromoCode::$_TYPES['percentage'] )
+    if( $code->exists() and !$code->expired() )
     {
       $this->promo_code_id = $code->id;
       return $this->save();

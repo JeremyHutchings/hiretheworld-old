@@ -128,7 +128,7 @@
 
     <div class="span-24 align-left prepend-top append-bottom">
       <a href="#" class="action save silver cancel">Back</a>
-      <a href="#" id="from-create-brief" class="action confirm">Post my Job!</a>
+      <a href="#" id="" class="action confirm">Post my Job!</a>
     </div>
 
 

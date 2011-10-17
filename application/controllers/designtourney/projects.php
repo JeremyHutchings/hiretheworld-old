@@ -112,6 +112,7 @@ class Projects extends CI_Controller {
 
     if( $this->project->exists() )
     {
+
       $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
       $this->project->populate( $this->input );
       $this->project->saved = date('Y-m-d H:i:s');
@@ -121,13 +122,13 @@ class Projects extends CI_Controller {
       $this->project->name = $project_name;
       $this->project->owner_id = $this->auth_user->id;
       $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id );
-      if( !isset( $this->project->public_description ) and isset($org_desc) )
+      if( $this->input->post('step') == 2 and isset($org_desc) )
         $this->project->public_description = $org_desc;
       $this->project->save();
       if( !$this->auth_user->loggedIn() )
         $this->session->set_userdata('project_id', $this->project->id);
-      $data['project']['name'] = $this->project->_html->name;
-      $data['project']['public_description'] = $this->project->_html->public_description;
+      $data['project']['name'] = $this->project->name;
+      $data['project']['public_description'] = $this->project->public_description;
 
       // payment page
       if( $this->input->post('step') == 4 )

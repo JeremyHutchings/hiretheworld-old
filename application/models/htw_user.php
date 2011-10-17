@@ -876,15 +876,14 @@ class HTW_User extends BaseModel
   public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true, $include_promo_credits = true)
   {
     $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_promo_credits;
-    $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
-    $CI->load->model('payment', $name, true);
+    $payment = $CI->load->model_temp('payment');
     foreach( $this->credits($start_date, $end_date, null, $funded, $include_promo_credits) as $credit )
     {
-      $CI->$name->load($credit);
-      if( $include_cc or !$CI->$name->is('payment method') )
-        $total += $CI->$name->amount($this);
+      $payment->load($credit);
+      if( $include_cc or !$payment->is('payment method') )
+        $total += $payment->amount($this);
     }
     return round($total, 2);
   }
@@ -901,14 +900,13 @@ class HTW_User extends BaseModel
   public function totalDebits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
     $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
-    $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
-    $CI->load->model('payment', $name, true);
+    $payment = $CI->load->model_temp('payment');
     foreach( $this->debits($start_date, $end_date, $funded, $include_withdrawal) as $debit )
     {
-      $CI->$name->load($debit);
-      $total += $CI->$name->amount($this);
+      $payment->load($debit);
+      $total += $payment->amount($this);
     }
     return round($total, 2);
   }
