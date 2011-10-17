@@ -47,7 +47,7 @@
           <a class="aTop" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest</a>
           <ul>
             <li><a href="<?= site_url('/designtourney/projects/new/') ?>">Design Contests</a></li>
-            <li><a href="<?= site_url('/idea-contests/projects/new/') ?>">Idea Contest</a></li>
+            <!--<li><a href="<?// = site_url('/idea-contests/projects/new/') ?>">Idea Contest</a></li>-->
           </ul>
         </li>
 
