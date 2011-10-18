@@ -256,9 +256,10 @@ class Assignments extends CI_Controller {
     $this->assignment->read($id);
     $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-    if( $this->candidate->is('hired') )
+    if ($this->candidate->is('hired') || $this->candidate->is('completed'))
     {
-      if( !$this->auth_user->rated($this->assignment) )
+
+      if(!$this->auth_user->rated($this->assignment))
       {
         $this->load->model('rating', 'rating', true);
 
@@ -270,15 +271,15 @@ class Assignments extends CI_Controller {
         $this->load->model('payment', 'payment', true);
         $this->payment->readBySource($this->assignment, payment::$_TYPES['freelance final payment']);
 
-        if ( $this->payment->exists() )
+        if ($this->payment->exists())
         {
           $this->payment->type = payment::$_TYPES['assignment'];
           $this->payment->save();
           $this->load->model('notification', 'notification', true);
           $this->notification->creditReceived($this->payment);
         }
-        
-        if ( trim($this->input->post('comments_for_client')) )
+
+        if (trim($this->input->post('comments_for_client')))
         {
           $this->comment->body = $this->input->post('comments_for_client');
           $this->comment->date = date('Y-m-d H:i:s');
@@ -286,7 +287,7 @@ class Assignments extends CI_Controller {
           $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
         }
 
-        if ( trim($this->input->post('site_comments')) )
+        if (trim($this->input->post('site_comments')))
         {
           $this->comment->clear();
           $this->comment->body = $this->input->post('site_comments');
@@ -302,10 +303,14 @@ class Assignments extends CI_Controller {
         $this->session->set_usermsg(4, 'You have already provided your feedback for this assignment.');
         redirect('freelance/assignments/view/'.$this->assignment->id);
       }
+
     }
     else
+    {
       $data['data'] = false;
-    redirect('freelance/assignments');
+    }
+
+    redirect('home/dashboard');
   }
 
   public function pay()
