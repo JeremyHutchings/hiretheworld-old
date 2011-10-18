@@ -93,6 +93,76 @@ class ProjectsPaymentMethod extends BaseModel
   }
 
   /**
+   * sets the confidence of a project payment method
+   *
+   * After setting the confidence of the payment method, also set the
+   * connected payment method's confidence to the same value if the
+   * payment method's confidence is lower.
+   *
+   * Return true if parent confidence has been set to a higher value.
+   *
+   * @param float
+   * @param bool
+   */
+  public function setConfidence($confidence = 1.0)
+  {
+    if (!$this->exists())
+    {
+      return;
+    }
+
+    // set own confidence
+    $this->confidence = $confidence;
+    if ($this->save())
+    {
+      // set parent confidence
+      $ci = & get_instance();
+      $paymentMethod = $ci->load->model_temp('PaymentMethod');
+
+      $paymentMethod->read($this->payment_method_id);
+      if ($confidence > $paymentMethod->confidence)
+      {
+        $paymentMethod->confidence = $confidence;
+        $status = $paymentMethod->save();
+
+        return ($status) ? true : false;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * set confidences for all payment methods that share the same
+   * system project id
+   *
+   * Takes in $project_id and $confidence, and returns true if all the
+   * confidences have been successfully set.
+   *
+   * @param integer
+   * @param float
+   * @return bool
+   */
+  public static function setConfidences($project_id, $confidence = 1.0)
+  {
+    $temp = new self;
+    $table = $temp->_table;
+
+    $ci = & get_instance();
+    $results = $ci->db->where('project_id', $project_id)->get($table)->result_array();
+
+    $status = true;
+    foreach ($results as $projectPaymentMethod)
+    {
+      $temp->load($projectPaymentMethod);
+      $status &= $temp->setConfidence($confidence);
+    }
+
+    return $status;
+  }
+
+  /**
    * project payment methods are always valid for now because they
    * should only take input from the system
    */

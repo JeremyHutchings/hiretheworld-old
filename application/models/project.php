@@ -164,7 +164,7 @@ class Project extends BaseProject
     }
     return false;
   }
-  
+
   /**
    * handles aliases for complex statuses by generating a list of associated IDs
    *
@@ -213,7 +213,7 @@ class Project extends BaseProject
   protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
-    
+
     if ( isset($conditions['campaign_id']) )
     {
       $this->db->join('users_campaigns', 'users_campaigns.user_id = dt_projects.owner_id', 'LEFT');
@@ -222,17 +222,17 @@ class Project extends BaseProject
     }
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
-      
+
     if ( isset($conditions['provider_id']) )
     {
       $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id');
       $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
-    }    
+    }
 
     return $conditions;
   }
-  
+
   /**
    * returns a list of all contests (including end date, sort and active fields)
    * filtered by given criteria
@@ -259,7 +259,7 @@ class Project extends BaseProject
       if ( !is_null($start) ) $this->db->limit( $limit, $start );
       else $this->db->limit( $limit );
     }
-    
+
     return parent::get( $conditions, $order_by );
   }
 
@@ -713,17 +713,28 @@ class Project extends BaseProject
       $this->db->update('dt_prizes', array('date'=>$date), array('project_id'=>$this->id));
     }
   }
-  
+
   /**
    * Approves this contest, setting it to open.
+   *
+   * After the contest is approved, approve all payment methods attached
+   * to this contest.
    */
   public function approve()
   {
     $this->start_date = date("Y-m-d H:i:s");
     $this->status = self::$_STATUS['Open'];
-    return $this->save();
+    if ($this->save())
+    {
+      $ci = & get_instance();
+      $ci->load->model_only('ProjectsPaymentMethod');
+
+      return ProjectsPaymentMethod::setConfidences($this->project_get_project_id());
+    }
+
+    return false;
   }
-  
+
   /**
    * Sets this contest as deleted.
    */
@@ -741,7 +752,7 @@ class Project extends BaseProject
     $this->deleted = 0;
     return $this->save();
   }
-  
+
   /**
    * Returns 'true' if the prize with prize rank $prize_rank for this project is confirmed.
    *
@@ -2300,9 +2311,9 @@ class Project extends BaseProject
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
-    
+
     $contestType = $this->getContestType();
-    
+
     if( $contestType == category::$_TYPES['dt_project'] )
       return 'icon-design-contest';
     elseif( $contestType == category::$_TYPES['idea_contest'] )
@@ -2499,7 +2510,7 @@ class Project extends BaseProject
           $ret = $date->days.' day';
         else
           $ret = $date->days.' days';
-      
+
       if( $date->hours > 0 )
         if( $format == 'short' )
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' h';
@@ -2507,7 +2518,7 @@ class Project extends BaseProject
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hour';
         else
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hours';
-          
+
       elseif( $date->minutes > 0 )
         if( $format == 'short' )
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' m';
@@ -2515,7 +2526,7 @@ class Project extends BaseProject
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minute';
         else
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minutes';
-      
+
       else
         return $ret;
     }
