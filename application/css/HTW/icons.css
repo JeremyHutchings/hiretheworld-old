@@ -136,6 +136,13 @@
 	display: inline-block;
 	color: #0987BE;
 }
+
+.icon-download {
+	background: url("/application/images/icon/download-arrow.png") no-repeat left;
+	padding-left: 20px;
+	display: inline-block;
+	color: #0987BE;
+}
 /*----------------------------------------
  *
  * Small icons for browse and list pages

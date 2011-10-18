@@ -18,14 +18,15 @@
           </div>
         <? endif ?>
         
+        <div class = "span-11">
         <? if( count( $application->files() ) ): ?>
-          <h3>Files</h3>
+          <div class="span-11 last header-lg prepend-top">Files:</div>
           <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
-            <p><a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a></p>
+            <a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a>
           <? endforeach ?>
-          <hr/>
         <? endif ?>
-        
+        </div>
+
         <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
       </div>
       <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
@@ -87,11 +88,19 @@
           <? endif ?>
           
           <? if( $message ): ?>
-          <div class = "span-12 prepend-top" >
-            <span class="span-4 prepend-small">Attachment</span>
-            <span class="input-box last" id = "upload-file-container">
-              <?= form_upload('attachment') ?>
-            </span>
+          <div class="span-12 last fileinputs">
+            <input name = "attachment" type="file" class="file" />
+            <div class="fakefile span-12 last">
+              <span class = "icon-attachment bold span-3 last">
+              Attachment
+              </span>
+              <span class = "span-1 last hidden" id = "delete-file-icon">
+              <img src = "/application/images/icon/list-item-delete.png">
+              </span>
+              <span class = "span-7 last" id = "upload-file-name">
+
+              </span>
+            </div>
           </div>
           <? endif ?>
         </div>

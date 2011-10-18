@@ -199,11 +199,15 @@
               </div>
               <div class="span-12 last fileinputs">
                 <input name = "attachment" type="file" class="file" />
-                <div class="fakefile">
+                <div class="fakefile span-12 last">
                   <span class = "icon-attachment bold">
                   Attachment
                   </span>
-                  <span> hahaha </span>
+                  <span class = "span-1 last hidden" id = "delete-file-icon">
+                  <img src = "/application/images/icon/list-item-delete.png">
+                  </span>
+                  <span class = "span-5 last" id = "upload-file-name">
+                  </span>
                 </div>
               </div>
               <div class = "span-12 prepend-top align-right hidden" id = "hire-action">

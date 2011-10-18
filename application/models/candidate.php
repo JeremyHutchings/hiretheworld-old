@@ -712,6 +712,13 @@ class Candidate extends BaseModel
     $this->save();
   }
 
+  public function restore()
+  {
+    if( $this->is('rejected') )
+      $this->status = self::$_STATUS['applied'];
+    $this->save();
+  }
+
   /**
    * updates the status of this aplication for a job to "rejected"
    */

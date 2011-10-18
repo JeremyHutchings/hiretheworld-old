@@ -47,7 +47,7 @@ $(function(){
     var currentHeight = 0;
     var fncExpand = function(ev){
       ev.preventDefault();
-      currentHeight = $(self).height()-20;
+      currentHeight = $(self).height();
       if(currentHeight > allowedHeight){
         currentHeight = allowedHeight;
         $(self).next('a#read-more').html('Read More');
@@ -148,6 +148,25 @@ $(function(){
   $('div.interview').change(function(ev){
     $(this).scrollTop($(this).find('div.interview-thread').height()+30);
   }).change();
+
+  $('input[name = "attachment"]').change(function(ev){
+    var fileinputs = $(this).parents('div.fileinputs');
+    var filename = $(this).val();
+    filename = filename.substring(filename.lastIndexOf('\\')+1)
+    var displayname = fileinputs.find('span#upload-file-name');
+    var icon = fileinputs.find('span#delete-file-icon');
+    displayname.html(filename);
+    displayname.show();
+    icon.show();
+  });
+
+  $('span#delete-file-icon').live('click',function(ev)
+    {
+      var fileinputs = $(this).parents('div.fileinputs');
+      fileinputs.find('input[name = "attachment"]').val('');
+      fileinputs.find('span#upload-file-name').html('');
+      $(this).hide();
+    })
 });
 
 // allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message 

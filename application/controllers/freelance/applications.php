@@ -67,6 +67,7 @@ class Applications extends CI_Controller {
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
+      $data['fileObj'] = $this->file;
     
       $data['comments'] = $this->comment->application( $this->application );
       $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
@@ -289,6 +290,25 @@ class Applications extends CI_Controller {
     }
   }
 
+  public function restore($id)
+  {
+    $this->application->read($id);
+    $this->job->read($this->application->job_id);
+    if( $this->auth_user->owns($this->job) )
+    {
+      $this->application->restore();
+
+      // @todo: send a notification to the applicants about the status change
+      $this->session->set_usermsg(2, 'You have successfully restored the contractor\'s application.');
+      redirect('freelance/jobs/lists/'.$this->job->id.'/archive');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before rejecting the contractor\'s application.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
   protected function saveComment()
   {
     if( trim($this->input->post('body')) == '' and trim($_FILES['attachment']['name']) == '' ) return array('success' => true);
@@ -337,14 +357,14 @@ class Applications extends CI_Controller {
           $this->file->save($data, true);
         }
 
-        // // Update last activity date of the application object and change application status to 'interviewing' if necessary
-        // $this->application->interview();
+        // Update last activity date of the application object and change application status to 'interviewing' if necessary
+        $this->application->interview();
 
-        // $this->load->model('notification', 'notification', true);
-        // if( $this->application->is('hired') ) // if the candidate is hired for this job
-        //   $this->notification->commentOnContract($this->comment, $this->application->assignment());
-        // else
-        //   $this->notification->interview($this->comment, $this->application);
+        $this->load->model('notification', 'notification', true);
+        if( $this->application->is('hired') ) // if the candidate is hired for this job
+          $this->notification->commentOnContract($this->comment, $this->application->assignment());
+        else
+          $this->notification->interview($this->comment, $this->application);
 
         return array('success' => true);
       }

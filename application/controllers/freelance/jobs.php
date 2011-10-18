@@ -141,7 +141,7 @@ class Jobs extends CI_Controller {
   }
 
 
-  public function invitations($id)
+  public function lists($id, $tab)
   {
     $this->job->read($id);
 
@@ -163,12 +163,12 @@ class Jobs extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $this->application;
 
-      $data['candidates'] = $this->job->candidates('invited');
+      $data['candidates'] = $this->job->candidates($tab);
       
       // View fileneme, assets and titles
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/invitations';
-      $data['page'] = 'invitations';
+      $data['page'] = $tab;
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
 

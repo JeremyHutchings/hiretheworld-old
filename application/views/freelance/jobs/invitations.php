@@ -35,20 +35,24 @@
             <?= $candidate->_html->title ?>
             
           </div>
+          <? if($page == 'archive'): ?>
+          <div class = "span-3 last prepend-8">
+            <a href="<?= site_url('freelance/applications/restore/'.$application->id) ?>" class="action-tab span-3 align-right first">Restore</a>
+          </div>
+          <? endif ?>
           <div class = "span-18">
             <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
             <div class="span-3 header-sm bold"><?= $job->owner()->address()->country()->_html->name ?></div>
+            <? if($page == 'invited'): ?>
             <div class = "span-6 last icon-mail">Your Invitation Has Been Sent</div>
+            <? endif ?>
           </div>
         </div>
-          
-          
-        </div>
-      </div>
 
-      
+      </div>
     </div>
-    <? endforeach ?>
+  </div>
+  <? endforeach ?>
 
   </div>
 </div>

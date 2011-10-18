@@ -116,11 +116,11 @@
       <li class="<?= ($page == 'applicants')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id) ?>">Applicants<? $cnt = $job->numberOfCandidates(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
-      <li class="<?= ($page == 'invitations')? 'current' :'' ?>">
-        <a href = "<?= site_url('freelance/jobs/invitations/'.$job->id) ?>">Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+      <li class="<?= ($page == 'invited')? 'current' :'' ?>">
+        <a href = "<?= site_url('freelance/jobs/lists/'.$job->id. '/invited') ?>">Invitations<? $cnt = $job->numberOfCandidates('invited'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
       <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
-        <a href = "<?= site_url('freelance/jobs/candidates/'.$job->id.'/archive') ?>">Archive<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+        <a href = "<?= site_url('freelance/jobs/lists/'.$job->id.'/archive') ?>">Archive<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>      
     <? endif ?>
   </ul>

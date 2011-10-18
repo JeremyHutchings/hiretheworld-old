@@ -29,7 +29,7 @@
 
       <? if( $comment->file()->exists() ): ?>
       <div class="span-11 last">
-        <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file"><?= $comment->file()->name ?></a>
+        <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
       </div>
       <? endif ?>
     </div>
