@@ -16,6 +16,8 @@ class ProjectsPaymentMethod extends BaseModel
   var $project_id;
   /** @var integer */
   var $payment_method_id;
+  /** @var datetime */
+  var $ip_date;
   /** @var integer (through ip2long) */
   var $ip_addr;
   /** @var float */
@@ -51,7 +53,7 @@ class ProjectsPaymentMethod extends BaseModel
   /**
    * calculate confidence from ip address and payment method
    *
-   * Sets ip address, ip_lat, ip_long, and confidence.
+   * Sets date, ip address, ip_lat, ip_long, and confidence.
    *
    * If $ip_addr is null, use the current client address.
    *
@@ -64,6 +66,7 @@ class ProjectsPaymentMethod extends BaseModel
     $ip_addr = (is_null($ip_addr)) ? $ci->input->ip_address() : $ip_addr;
 
     // ip validation
+    $this->ip_date = date('Y-m-d H:i:s');
     $this->ip_addr = ip2long($ip_addr);
 
     if ($paymentMethod->ip_addr == $ip_addr)
