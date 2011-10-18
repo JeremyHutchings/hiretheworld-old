@@ -110,5 +110,7 @@
 
 
   </div>
-  <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action-tab withdraw prepend-top first">Withdraw Application</a>
+  <? if(!$application->is('hired')): ?>
+    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action-tab withdraw prepend-top first">Withdraw Application</a>
+  <? endif ?>
 </div>

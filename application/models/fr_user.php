@@ -333,7 +333,7 @@ class FR_User extends HTW_User
         $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), $sort, $limit );
       elseif( $status == 'open' )
         $this->_custom_vars[$index] = array_merge(
-          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
+          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'accept_applications' => 0, 'application_status' => 'pending'), $sort ),
           $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => 'open'), $sort, $limit )
         );
       else

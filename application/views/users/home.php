@@ -434,13 +434,13 @@
               <? else: ?>
               <tr>
               <? endif ?>
-              <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+              <? $link = site_url('freelance/assignments/view/'. $candidate->assignment()->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+                <a class="bluelink" href="<?= $link ?>" title="View Application"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
@@ -504,18 +504,18 @@
               <? else: ?>
               <tr>
               <? endif ?>
-              <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+              <? $link = site_url('freelance/applications/view/'.$job->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+                <a class="bluelink" href="<?= $link ?>" title="View Your Application"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
               <? if($candidate->is('pending')): ?>
-                <a class="action yellow tiny" href="<?= $link ?>">accept offer!</a>
+                <a class="action yellow tiny" href="<?= site_url('freelance/applications/hireConfirm/'.$job->id)?>">accept offer!</a>
               <? endif ?>
               </td>
               <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status() ?></span></td>
