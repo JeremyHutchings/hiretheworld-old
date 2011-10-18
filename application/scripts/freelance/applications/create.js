@@ -42,19 +42,28 @@ $(function(){
     var htw_fee = bid *  fee_rate;
     $('div#htw-fee').html('$'+htw_fee.toFixed(2));
     $('div#paid-to-contractor').html('$'+paid.toFixed(2));
-    $('input[name="upfront_percent"]').keyup();
-  });
+    var prc = $('input[name="upfront_percent"]').val();
+    if( prc>0 ) 
+      $('input[name="upfront_percent"]').keyup();
+    else
+      $('input[name="upfront_payment"]').keyup();
+  }).keyup();
 
   $('input[name="upfront_percent"]').keyup(function(ev)
   {
     var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
-
-    $('div#upfront-amount').html('$'+amount.toFixed(2));
-    $('input[name="upfront_payment"]').val(amount);
+    $('input[name="upfront_payment"]').val(amount.toFixed(2));
   });
 
-  $('input[name="bid"]').keyup();
-  $('input[name="upfront_percent"]').keyup();
+  $('input[name="upfront_payment"]').keyup(function(ev)
+  {
+    var amount = $('input[name="bid"]').val().replace(/,/g, '');
+    if( amount>0 )
+    {
+      var prc = ( $(this).val() / amount ) * 100;
+      $('input[name="upfront_percent"]').val(prc.toFixed(0));
+    }
+  });
   
   $('input.help').tooltip({position:"center right", offset: [0,10]});
   $('textarea.help').tooltip({position:"center right", offset: [0,10]});

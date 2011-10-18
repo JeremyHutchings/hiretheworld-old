@@ -40,17 +40,17 @@
     <? if( $job->isFixed() ): ?>
       <div class="span-24 last prepend-top append-bottom">
         <div class="span-6 align-right header-xlg">
-          <?= form_label('Upfront Payment:', 'upfront_payment') ?><br/>
+          <?= form_label('Upfront Payment:', 'upfront_percent') ?><br/>
           <span class="header-lg">(optional)</span>
         </div>
-        <div class="span-6 last" >
-          <div class="dollar-sign">$</div>&nbsp;<?= form_input('upfront_payment', '', 'class="span-3 append-3 digits"') ?>
+        <div class="span-12 last" >
+          <?= form_input('upfront_percent', '', 'class="span-2 digits"') ?><div class="span-1 header-xlg">%</div>
+          <div class="dollar-sign">or $</div>&nbsp;<?= form_input('upfront_payment', '', 'class="span-3"') ?>
           <br />
           <span class="span-6 last hint">
             You can limit your risk by requiring an upfront payment. <a href="#" class="noDecor">What is an upfront payment?</a>
           </span>
         </div>
-        <div class="span-3" id="upfront-amount"><?= money(0) ?></div>
       </div>
     <? endif ?>
     <div class="span-24 last prepend-top append-bottom">

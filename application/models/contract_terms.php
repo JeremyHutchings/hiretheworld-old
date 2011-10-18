@@ -250,13 +250,6 @@ class contract_terms extends BaseModel
    */
   public function set($terms, $applicationId, $comment = 0, $date = null)
   {
-    // For some reason we store an actual dollar amount for upfront payments while changing a percent on the front-end...
-    if( isset($terms['upfront_percent']) )
-    {
-      $bid = ( isset($terms['bid']) ) ? $terms['bid'] : $this->bid;
-      $terms['upfront_payment'] = round($bid * $terms['upfront_percent'] / 100, 2);
-    }
-
     $changed = false;
     foreach( self::$_TERMS_FIELDS as $field )
     {
