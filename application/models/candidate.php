@@ -574,11 +574,12 @@ class Candidate extends BaseModel
    *
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job
-   * @param {object} $input : data to be populated (optional) We're going to use an array because testing w/o we don't know how to do.
+   * @param {string} $coverLetter : cover letter text
+   * @param {array} $coverLetter : proposed contract terms
    *
    * @return {object}
    */
-  public function createNew($jobId, $user, $input = null)
+  public function createNew($jobId, $user, $coverLetter, $terms)
   {
     if( is_object($user) ) $userId = $user->getPK();
     $userId = $user;
@@ -593,10 +594,7 @@ class Candidate extends BaseModel
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
     $this->provider_id = $userId;
-    if( !is_null($input) ) 
-    {
-      $this->cover_letter = ( $input->post('cover_letter') !== false ) ? $input->post('cover_letter') : '';
-    }
+    $this->cover_letter = $coverLetter;
 
     // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
     // so we don't check here if this applicant has been rejected before.
@@ -606,7 +604,7 @@ class Candidate extends BaseModel
     $this->save();
 
     // If any contract terms were proposed - save them. This will also save current record once again.
-    if( count($terms) > 0 ) $this->changeTerms($input);
+    if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;
   } // createNew

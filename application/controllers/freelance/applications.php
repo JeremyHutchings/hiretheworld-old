@@ -195,9 +195,9 @@ class Applications extends CI_Controller {
     $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
     if ($this->form_validation->run())
     {
-      $this->load->model('candidate', 'candidate', true);
       $this->load->model('file');
       $invited = $this->job->candidate($this->auth_user->id)->is('invited');
+
       //TODO: Make the file upload section correspond to P2P logic
       if( $_FILES['attachment']['name'] != '' )
       {
@@ -212,7 +212,15 @@ class Applications extends CI_Controller {
 
       if( !$errors )
       {
-        $this->application->createNew( $this->job->id, $this->auth_user->id, $this->input );
+        $terms = array();
+        if( $this->input->post('upfront_payment') ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
+        if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
+        if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
+        if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
+        $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+
+        $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
+        
         if( $_FILES['attachment']['name'] != '' )
           $this->application->saveFile( $this->upload->data() );
 
