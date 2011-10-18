@@ -628,8 +628,14 @@ class Jobs extends CI_Controller {
       $this->application->invite($job_id, $candidate_id);
 
       $this->load->model('notification', 'notification', true);
-      $this->notification->jobInvitation($this->job, $this->application);
+      $this->load->model('fr_user', 'fr_user', true);
 
+      $this->fr_user->read($candidate_id);
+      $this->fr_user->id = $candidate_id; // If they're not interested in freelance jobs, this adds them to the list
+
+      $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
+
+      $this->notification->jobInvitation($this->job, $this->application);
       $data['data'] = true;
     }
     else

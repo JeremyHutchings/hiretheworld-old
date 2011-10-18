@@ -116,7 +116,7 @@ function displayNotificationMessage() {
         if (dashboard_container.length === 1) {
           content_container = dashboard_container;
         } else if (content_container.length === 1) {
-          if (content_container.attr('class').split(/\s+/).indexOf('container') === -1) {
+          if ($.inArray('container', content_container.attr('class').split(/\s+/)) === -1) {
             content_container = $('.container', content_container).first();
           }
         } else {
@@ -183,8 +183,8 @@ function confirmDelete() {
 }
 
 /**
- * resendEmailConfirmation 
- * 
+ * resendEmailConfirmation
+ *
  */
 function resendEmailConfirmation() {
   emailValidator = $('#confirm-email-form').validate({

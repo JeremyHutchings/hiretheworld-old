@@ -709,17 +709,17 @@ class UserFilter extends BaseModel
       'subcategories' => $this->getContestStatesCategories($tempCategory->all(category::$_TYPES['dt_project']))
     );
 
-    $data[Category::$_TYPES['video_contest']] = (object)array(
+    /* $data[Category::$_TYPES['video_contest']] = (object)array(
       'label' => "Video Contests",
       'state' => false,
       'subcategories' => array()
     );
 
-    $data[Category::$_TYPES['idea_contest']] = (object)array(
+       $data[Category::$_TYPES['idea_contest']] = (object)array(
       'label' => "Idea Contests",
       'state' => false,
       'subcategories' => $this->getContestStatesCategories($tempCategory->all(category::$_TYPES['idea_contest']))
-    );
+    ); */
 
     // populate check state
     $contest_types = json_decode($this->subcategory_list_contest, true);
