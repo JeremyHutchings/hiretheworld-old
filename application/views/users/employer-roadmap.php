@@ -16,7 +16,7 @@
 
 <div class="span-19 contests align-center prepend-top last">
   <div class="span-8 frame align-center">
-    <a class="action-right medium center" href="<?= site_url('/start-a-contest/') ?>">Start a Contest Today</a>
+    <a class="action-right medium center" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
   </div>
   <div class="span-8 frame align-center">
     <a class="action-right medium center" href="<?= site_url('/freelance/jobs/create') ?>">Post a Job for Free</a>

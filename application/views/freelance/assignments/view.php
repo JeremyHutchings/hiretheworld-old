@@ -100,16 +100,16 @@
         <hr />
         <div class="span-15">
           <div class="span-6 header-lg"><strong>HiretheWorld fee (<?= $assignment->feeRate() * 100 ?>%):</strong></div>
-          <div class="span-4 header-lg"><?= money(-$application->bid * $assignment->feeRate()) ?></div>
+          <div class="span-4 header-lg"><?= money(-$application->terms()->bid * $assignment->feeRate()) ?></div>
           <? if($assignment->job()->isFixed()): ?>
-            <div class="span-4 header-lg"><?= money(-$application->upfront_payment * $assignment->feeRate()) ?></div>
+            <div class="span-4 header-lg"><?= money(-$application->terms()->upfront_payment * $assignment->feeRate()) ?></div>
           <? endif ?>
         </div>
         <div class="span-15">
           <div class="span-6 header-lg"><strong>Paid to you:</strong></div>
-          <div class="span-4 header-lg"><?= money($application->bid * ( 1 - $assignment->feeRate() )) ?></div>
+          <div class="span-4 header-lg"><?= money($application->terms()->bid * ( 1 - $assignment->feeRate() )) ?></div>
           <? if($assignment->job()->isFixed()): ?>
-            <div class="span-4 header-lg"><?= money($application->upfront_payment * ( 1 - $assignment->feeRate() )) ?></div>
+            <div class="span-4 header-lg"><?= money($application->terms()->upfront_payment * ( 1 - $assignment->feeRate() )) ?></div>
           <? endif ?>
         </div>
         <? endif ?>
@@ -175,9 +175,9 @@
               <? if($assignment->job()->isFixed()): ?> 
                 <td>
                 <? if( $application->provider_id == $this->auth_user->id ): ?>
-                  <?= money($application->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?>
+                  <?= money($application->terms()->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?>
                 <? else: ?>
-                  <?= money($application->bid - $assignment->paidToDate()) ?>
+                  <?= money($application->terms()->bid - $assignment->paidToDate()) ?>
                 <? endif ?>      
                 </td>
               <? endif ?>

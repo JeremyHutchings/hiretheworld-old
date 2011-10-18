@@ -90,7 +90,7 @@
 
           <div class = "header span-5 last"><?= $application->delivery() ?></div>
           <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
-          <div class = "header span-4 last"><?= ($application->upfront_payment == 0) ? '(0%)' : $application->upfrontPayment()?></div>
+          <div class = "header span-4 last"><?= $application->upfrontPayment() ?></div>
           <? if( false ): ?>
             <div class = "warning span-11">
               <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
@@ -139,8 +139,8 @@
           <div class = "span-11 last" id = "term">
 
           <?
-            $amount = $application->bid;
-            $tax = $amount * $application->assignment()->taxRate();
+            $amount = $application->terms()->bid;
+            $tax = $application->terms()->tax();
             $total = $amount + $tax;
           ?>
             <div class = "span-11 last">

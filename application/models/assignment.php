@@ -339,11 +339,11 @@ class Assignment extends BaseModel
   {
     if( $user->id == $this->client()->id )
     {
-      $amount = $this->provider()->bid / ( 1 - $this->feeRate() );
+      $amount = $this->application()->terms()->bid / ( 1 - $this->feeRate() );
     }
     elseif( $user->id == $this->provider_id )
     {
-      $amount = $this->provider()->bid;
+      $amount = $this->application()->terms()->bid;
     }
 
     if( $this->job()->isFixed() )
@@ -524,7 +524,7 @@ class Assignment extends BaseModel
     switch( $type )
     {
       case 'full':
-        return $this->application()->bidDescription();
+        return $this->application()->bid('full');
         break;
       case 'money':
         return $this->application()->bid('short');

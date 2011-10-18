@@ -282,7 +282,7 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
     $ret = $ci->load->model_temp($className, true);
-    if( $this->exists() ) $ret->read($this->getPk());
+    if( $this->exists() ) $ret->read($this->getPK());
     return $ret;
   }
 
