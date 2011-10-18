@@ -307,6 +307,43 @@ class ip_validation
   }
 
   /**
+   * check for a private ip address
+   *
+   * Return true if internal ip address is null or belongs to a private
+   * block.
+   *
+   * see: http://www.iana.org/assignments/ipv4-address-space/ipv4-address-space.xml
+   *
+   * @return bool
+   */
+  public function is_private_ip_addr()
+  {
+    $ip_addr = $this->ip_addr;
+
+    if (
+        is_null($ip_addr) ||
+        (($ip_addr >= ip2long('0.0.0.0')) && ($ip_addr <= ip2long('0.255.255.255'))) ||
+        (($ip_addr >= ip2long('10.0.0.0')) && ($ip_addr <= ip2long('10.255.255.255'))) ||
+        (($ip_addr >= ip2long('127.0.0.0')) && ($ip_addr <= ip2long('127.255.255.255'))) ||
+        (($ip_addr >= ip2long('169.254.0.0')) && ($ip_addr <= ip2long('169.254.255.255'))) ||
+        (($ip_addr >= ip2long('172.16.0.0')) && ($ip_addr <= ip2long('172.31.255.255'))) ||
+        (($ip_addr >= ip2long('192.0.0.0')) && ($ip_addr <= ip2long('192.0.0.255'))) ||
+        (($ip_addr >= ip2long('192.0.2.0')) && ($ip_addr <= ip2long('192.0.2.255'))) ||
+        (($ip_addr >= ip2long('192.88.99.0')) && ($ip_addr <= ip2long('192.88.99.255'))) ||
+        (($ip_addr >= ip2long('192.168.0.0')) && ($ip_addr <= ip2long('192.168.255.255'))) ||
+        (($ip_addr >= ip2long('198.18.0.0')) && ($ip_addr <= ip2long('198.19.255.255'))) ||
+        (($ip_addr >= ip2long('198.51.100.0')) && ($ip_addr <= ip2long('198.51.100.255'))) ||
+        (($ip_addr >= ip2long('203.0.113.0')) && ($ip_addr <= ip2long('203.0.113.255'))) ||
+        (($ip_addr >= ip2long('224.0.0.0')) && ($ip_addr <= ip2long('255.255.255.255')))
+       )
+    {
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
    * call ip geolocation provider
    *
    * This is a wrapper function that calls a specific ip geolocation
@@ -317,6 +354,9 @@ class ip_validation
    * address provided is the same as the ip address used in the last
    * call to this function.
    *
+   * Calling this function with a private ip address will set the
+   * ip_geo* member variables to null.
+   *
    * ip geolocation data is normalized to all uppercase.
    *
    * @param mixed
@@ -324,13 +364,27 @@ class ip_validation
    */
   public function ip_geolocate($ip_addr = null, $provider = "maxmind")
   {
+    // called the last ip address?
     $old_ip_addr = $this->ip_addr;
     $this->ip_addr($ip_addr);
     if ($old_ip_addr == $this->ip_addr)
     {
+      $this->ipgeo_city = null;
+      $this->ipgeo_region = null;
+      $this->ipgeo_country = null;
+      $this->ipgeo_lat = null;
+      $this->ipgeo_long = null;
+
       return true;
     }
 
+    // check for private ip addresses
+    if ($this->is_private_ip_addr())
+    {
+      return true;
+    }
+
+    // query ip geolocation provider
     $method = "ip_geolocate_$provider";
     switch ($provider)
     {
