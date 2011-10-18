@@ -722,7 +722,7 @@ class Project extends BaseProject
    */
   public function approve()
   {
-    $this->start_date = date("Y-m-d H:i:s");
+    $this->length += diff('now', $this->start_date)->days + 1;
     $this->status = self::$_STATUS['Open'];
     if ($this->save())
     {
@@ -749,6 +749,7 @@ class Project extends BaseProject
    */
   public function restore()
   {
+    $this->length += diff('now', $this->start_date)->days + 1;
     $this->deleted = 0;
     return $this->save();
   }

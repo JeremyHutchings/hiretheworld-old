@@ -651,14 +651,14 @@ class SystemProject extends BaseModel
 
       $projectsPaymentMethod->calculateConfidence($paymentMethod);
 
-      if ($projectsPaymentMethod->save())
+      if (!$projectsPaymentMethod->save())
       {
-        return $paymentMethod->confidence * $projectsPaymentMethod->confidence;
+        return 0;
       }
 
     }
 
-    return 0;
+    return $paymentMethod->confidence * $projectsPaymentMethod->confidence;
   }
 
   /**

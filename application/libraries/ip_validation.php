@@ -362,12 +362,18 @@ class ip_validation
    * @param mixed
    * @return bool
    */
-  public function ip_geolocate($ip_addr = null, $provider = "maxmind")
+  public function ip_geolocate($ip_addr = null, $provider = "geoio")
   {
-    // called the last ip address?
+    // called with the last ip address?
     $old_ip_addr = $this->ip_addr;
     $this->ip_addr($ip_addr);
     if ($old_ip_addr == $this->ip_addr)
+    {
+      return true;
+    }
+
+    // check for private ip addresses
+    if ($this->is_private_ip_addr())
     {
       $this->ipgeo_city = null;
       $this->ipgeo_region = null;
@@ -375,12 +381,6 @@ class ip_validation
       $this->ipgeo_lat = null;
       $this->ipgeo_long = null;
 
-      return true;
-    }
-
-    // check for private ip addresses
-    if ($this->is_private_ip_addr())
-    {
       return true;
     }
 
