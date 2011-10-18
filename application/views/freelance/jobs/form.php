@@ -36,6 +36,7 @@
       <? endif ?>
       <?= form_hidden('budget', $job->budget) ?>
       <?= form_hidden('estimated_start_date', $job->estimated_start_date) ?>
+      <?= form_hidden('expiry_date', $job->expiry_date) ?>
       <?= form_hidden('publish_date') ?>
       <?= form_hidden('id', $job->id) ?>
       <?= form_hidden('draft') ?>

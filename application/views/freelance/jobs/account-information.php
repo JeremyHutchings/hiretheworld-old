@@ -16,34 +16,34 @@
         <? if( $budgetType->amount() == 0 ): ?>
           <div class="span-12 prepend-top append-bottom">
             <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
-            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required') ) ?>
+            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required account-info nosave') ) ?>
           </div>
         <? endif ?>
         <div class="span-12 append-bottom">
           <?= form_label('Email', 'email') ?>
-          <?= form_input( array('name'=>'email', 'class'=>'required', 'id'=>'email') ) ?>
+          <?= form_input( array('name'=>'email', 'class'=>'required account-info email nosave', 'id'=>'email') ) ?>
         </div>
 
         <div class="span-12 append-bottom">
-          <?= form_label('Username', 'username') ?>
-          <?= form_input('username', '', 'class="required"') ?>
+          <?= form_label('Username', 'user_name') ?>
+          <?= form_input('user_name', '', 'class="required account-info nosave"') ?>
         </div>
 
         <div class="span-12 append-bottom">
           <?= form_label('Password', 'password') ?>
-          <?= form_input('password', '', 'class="required"') ?>
+          <?= form_password('password', '', 'class="required account-info nosave"') ?>
         </div>
 
         <div class="span-12 append-bottom">
           <?= form_label('Retype Password', 'confirm_password') ?>
-          <?= form_input('confirm_password', '', 'class="required"') ?>
+          <?= form_password('confirm_password', '', 'class="required nosave"') ?>
         </div>
         <? if( $budgetType->amount() == 0 ): ?>
           <div class="span-15 append-bottom">
             <?= form_label('Phone Number', 'country_code') ?></th>
-            <?= form_input('country_code', '', 'class="country-code digits"') ?>
-            <?= form_input('area_code', '', 'class="area-code digits"') ?>
-            <?= form_input('number', '', 'class="local-number digits"') ?>
+            <?= form_input('country_code', '', 'class="country-code digits nosave"') ?>
+            <?= form_input('area_code', '', 'class="area-code digits nosave"') ?>
+            <?= form_input('number', '', 'class="local-number digits nosave"') ?>
             <?= form_hidden('phone_number', '') ?>
             <div class="country-code hint">(Country Code)</div>
             <div class="area-code hint">(Area Code)</div>
@@ -75,7 +75,7 @@
         </div>
         <div class="span-12 append-bottom">
           <?= form_label('Full Name', 'cardOwner') ?>
-          <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required nosave') ) ?>
+          <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required nosave account-info') ) ?>
         </div>
         <div class="span-12 append-bottom">
           <?= form_label('Card Number', 'cardNumber') ?>
@@ -92,24 +92,24 @@
         </div>
         <div class="span-12 append-bottom">
           <?= form_label('Address', 'address1') ?>
-          <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'required nosave', 'maxlength'=>30) ) ?>
-          <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave"') ) ?>
+          <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'required nosave account-info', 'maxlength'=>30) ) ?>
+          <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info"') ) ?>
         </div>
         <div class="span-12 append-bottom">
           <?= form_label('City', 'city') ?>
-          <?= form_input( array('name'=>'city', 'id'=>'city', 'class="required nosave"') ) ?>
+          <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'required nosave account-info') ) ?>
         </div>
         <div class="span-12 append-bottom">
           <?= form_label('Country', 'countryCode') ?>
-          <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave"') ?>
+          <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info"') ?>
         </div>
-        <div class="span-12 append-bottom hidden">
+        <div class="span-12 append-bottom hidden" id="province">
           <?= form_label('State / Province', 'provinceCode') ?>
-          <select name="provinceCode" id="provinceCode" class="nosave"></select>
+          <select name="provinceCode" id="provinceCode" class="nosave account-info required"></select>
         </div>
         <div class="span-12 append-bottom">
           <?= form_label('Zip / Postal Code', 'postalCode') ?>
-          <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class="required nosave"') ) ?>
+          <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'required nosave account-info') ) ?>
         </div>
         <div class="span-15 append-bottom">
           <?= form_label('Phone Number', 'country_code') ?></th>

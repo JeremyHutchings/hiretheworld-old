@@ -118,9 +118,10 @@ class Ajax extends CI_Controller {
             $this->auth_user->last_name = $name[1];
           }
           $this->auth_user->email_address = $this->input->post('email');
-          $this->auth_user->company_name = $this->input->post('organization_name');
+          if( $this->input->post('organization_name') )
+            $this->auth_user->company_name = $this->input->post('organization_name');
 
-          $this->auth_user->createNew( $email, $this->input );
+          //$this->auth_user->createNew( $email, $this->input );
         }
         else
           $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
@@ -132,16 +133,15 @@ class Ajax extends CI_Controller {
     // If the user has not completed their contact information, 
     // but they've submitted a credit card, let's get that info
     // from their credit card and fill the database with it
-    if( $this->auth_user->loggedIn() )
+    if( true or $this->auth_user->loggedIn() )
     {
-      if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
+      if( true or !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
       {
         $this->load->model('address');
         $this->load->model('country');
         $this->country->readByCode( $this->input->post('countryCode') );
-        $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
-        $phone_number = substr_replace( $phone_number, '-', 7, 0 );
-        $this->address->phone_number = $phone_number;
+
+        $this->address->phone_number = $this->input->post('phone');
         $this->address->state = $this->input->post('provinceCode');
         $this->address->country_id = $this->country->id;
         $this->address->date = date('Y-m-d H:i:s');

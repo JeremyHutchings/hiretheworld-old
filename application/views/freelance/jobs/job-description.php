@@ -36,7 +36,7 @@
           <?= form_textarea( array(
             'id' => 'description',
             'name' => 'description',
-            'class' => 'help'
+            'class' => 'help required'
           ), $job->description ) ?>
 
           <div class="hidden help-content">
@@ -58,7 +58,8 @@
           <?= form_label('Describe what the end deliverables are for your job:','deliverables') ?>
           <?= form_textarea( array(
             'id' => 'deliverables',
-            'name' => 'deliverables'
+            'name' => 'deliverables',
+            'class' => 'required'
           ), $job->deliverables) ?>
         </div>
 
@@ -195,6 +196,7 @@
               <p class="hint">Only contractors you invite to this job will see the posting.</p>
             </div>
           </div>
+
         </div>
       </div>
       <hr class="hidden" />

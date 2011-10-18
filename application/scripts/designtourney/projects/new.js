@@ -572,6 +572,13 @@ $(function()
     saveBrief();
   });
 
+  // Building the phone number from the
+  // country code, area code and number
+  $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
+    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
+    $('input[name="phone"]').val( number );
+  });
+
   setup();
   if( $('input[name="step"]').val() >= 2 )
     saveBrief();

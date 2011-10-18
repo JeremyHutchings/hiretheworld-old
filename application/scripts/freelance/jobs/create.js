@@ -17,7 +17,6 @@ function saveJob( next_action ) {
     success: function( data ){
       if( data.response === true ) {
         updateView( data ); 
-        console.log( next_action );
         if( next_action != null )
           eval( next_action ); 
       }
@@ -29,6 +28,24 @@ function saveJob( next_action ) {
 }
 
 $(function() {
+  $('#job-form').validate({
+    rules: {
+      user_name: {
+        remote: $('#base_url').val() + 'validate/unique/user_name' 
+      },
+      email: {
+        remote: $('#base_url').val() + 'validate/unique/email_address' 
+      },
+      confirm_password: {
+        equalTo: $('input[name="password"]') 
+      }
+    },
+    messages: {
+      user_name: {
+        remote: 'This username already exists' 
+      }
+    }
+  });
   var skills = $('input[name="all_skills"]').val();
   skills = eval('(' + skills + ')');
 
@@ -127,9 +144,9 @@ $(function() {
   });
 
   // attach datepicker
-  $('input.dateISO#chosen_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
+  $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   // attach start date box to radio button, attach start date validator
-  $('input.dateISO#chosen_start_date').click(function() {
+  $('input.dateISO').click(function() {
     $('#choose').attr('checked', true);
   });
   
@@ -173,7 +190,7 @@ $(function() {
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
 
-  $('input.required, select.required').each(function() {
+  $('input.required, select.required, textarea.required').each(function() {
     $(this).prev('label').append('<span style="color: red;"> *</span>');
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
@@ -208,7 +225,8 @@ $(function() {
   $('#job-desc a.confirm').click(function(ev) {
     ev.preventDefault();
     var url = $('#step2').attr('href');
-    window.location.href = url;
+    if( $('#job-form').valid() )
+      window.location.href = url;
   });
 
 
@@ -262,9 +280,52 @@ $(function() {
   // or payment is successfully processed )
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
-    var registration_url = $('#base_url').val() + 'ajax/autoRegister';
-    var registration_form = $('<form id="registration-form" method="post" action="' + registration_url + '"');
-    var collection = $('input.account-info, select.account-info');
+    var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+    var registration_form = $('<form id="registration-form" method="post" action="' + registration_url + '" />');
+    var collection = $('input.account-info, select.account-info, input[name="phone_number"], input[name="phone"]');
+    var i;
+    if( $('#job-form').valid() ) {
+      for( i = 0; i < collection.length; i++ ) {
+        new_element = $( collection[i] ).clone(true);
+        registration_form.append( new_element );
+      }
+      $('body').append( registration_form.hide() );
+      registration_form.ajaxSubmit({
+        dataType: 'json',
+        success: function(data) {
+          if( data.response === true ) {
+            alert('created'); 
+          }
+        }
+      });
+    }
   });
+
+  // Event handler for getting province / state details
+  // if the country is canada or US
+  $('select[name="countryCode"]').live('change', function(ev) {
+    var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
+    $('#province').hide();
+    $('select[name="provinceCode"]').html('<option value="">Select One ...</option>');
+    $.getJSON(url,function(data) {
+      if( data.length > 0 ) {
+        for( i = 0; i < data.length; i++ ) {
+          $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+        }
+        $('#province').show();
+      }
+      else { // Give the defaule option a non numeric value so it passes the required check
+        $('select[name="provinceCode"]').html('<option value="--">Select One ...</option>');
+      }
+    });  
+  });
+
+  // Building the phone number from the
+  // country code, area code and number
+  $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
+    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
+    $('input[name="phone"]').val( number );
+  });
+
 
 });

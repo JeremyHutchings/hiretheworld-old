@@ -33,4 +33,6 @@ CREATE TABLE `job_budget_types_features` (
 
 insert  into `job_budget_types_features`(`id`,`budget_type_id`,`feature_id`,`feature_type_id`,`can_edit`,`default`) values (1,7,18,1,1,0),(2,7,16,2,0,0),(3,7,17,2,0,0),(4,8,18,1,1,0),(5,8,16,2,0,0),(6,8,17,2,0,0),(7,9,18,1,1,0),(8,9,16,1,0,0),(9,9,17,1,0,0);
 ALTER TABLE `budget_types`     ADD COLUMN `deposit` DECIMAL DEFAULT '0' NOT NULL AFTER `fee`;
+UPDATE `budget_types` SET `deposit`='10' WHERE `id`='8';
+UPDATE `budget_types` SET `deposit`='10' WHERE `id`='9';
 

@@ -1294,7 +1294,10 @@ class Job extends BaseProject
   public function initialize( $budget_type_id = null )
   {
     if( !is_numeric( $budget_type_id ) and !$this->exists() )
+    {
       $this->status = self::$_STATUS['draft'];
+      $this->expiry_date = date('Y-m-d H:i:s', strtotime( '+ 12 days' ) );
+    }
     // init them to empty arrays
     $this->_budget_types = array();
     $this->_feature_types = array();
