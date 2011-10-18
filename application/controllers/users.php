@@ -95,7 +95,7 @@ class Users extends CI_Controller {
 
     if ($this->input->get('register_action') == 'start-a-contest')
     {
-      $this->history->push('start-a-contest');
+      $this->history->push('designtourney/projects/new');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Client'];
       $data['hide_user_type'] = true;
     }
