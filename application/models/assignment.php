@@ -524,7 +524,7 @@ class Assignment extends BaseModel
     switch( $type )
     {
       case 'full':
-        return $this->application()->bidDescription();
+        return $this->application()->bid('full');
         break;
       case 'money':
         return $this->application()->bid('short');

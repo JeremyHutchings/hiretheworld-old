@@ -60,7 +60,7 @@
             </thead>
             <tbody>
               <tr>
-                <td><?= $application->bidDescription('short') ?></td>
+                <td><?= $application->bid('short') ?></td>
                 <td class = "last-child"><?= $application->lastActivity() ?></td>
               </tr>
               <tr>
