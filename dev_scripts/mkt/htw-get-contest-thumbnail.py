@@ -7,24 +7,27 @@ This is for auto-generating static content, not dynamic.
 
 """
 
-import sys, pymysql, boto, os
+import sys
+import pymysql
+import boto
+import os
 
 image_path    = sys.path[0] + '/../../mkt/images/how-it-works/contests/samples/'
 s3_image_path =                         '/images/how-it-works/contests/samples/'
 flash_path    = sys.path[0] + '/../../mkt/images/viewContest.png'
 
 # get calling paramters
-if len(sys.argv) != 2: 
+if len(sys.argv) != 2:
     print 'Usage: %s <contest_id,contest_id,contest_id,...>' % sys.argv[0]
     sys.exit(1)
 
 contest_ids = sys.argv[1]
 
-conn = pymysql.connect (host = "localhost", user = "root", passwd = "", db = "htw")
-cursor = conn.cursor ()
+conn = pymysql.connect(host="localhost", user="root", passwd="", db="htw")
+cursor = conn.cursor()
 
 # Get winners for contest id list passed in
-winners_sql = """select 
+winners_sql = """select
 w.project_id,
 w.entry_id,
 concat('dt-',lower(c.name)) as bucket
@@ -35,8 +38,8 @@ inner join categories as c on t.category_id = c.id
 where w.project_id in (%s)
 and prize_rank = 1;""" % contest_ids
 
-cursor.execute (winners_sql)
-r_winners = cursor.fetchall ()
+cursor.execute(winners_sql)
+r_winners = cursor.fetchall()
 
 #print r_winners
 
@@ -77,5 +80,5 @@ for r_winner in r_winners:
 #    print '%s%s.png' % (image_path, c_winner_id)
 #    print w_url
 
-cursor.close ()
-conn.close ()
+cursor.close()
+conn.close()
