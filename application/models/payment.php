@@ -94,19 +94,19 @@ class Payment extends BaseModel
 
       $CI = &get_instance();
       if( $this->type == self::$_TYPES['assignment'] or $this->type == self::$_TYPES['refund'] or $this->type == self::$_TYPES['freelance final payment'])
-        $obj = $CI->load->model_temp('assignment');
+        $obj = $CI->load->model_temp('assignment', true);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
-        $obj = $CI->load->model_temp('withdrawal');
+        $obj = $CI->load->model_temp('withdrawal', true);
       elseif( $this->type == self::$_TYPES['payment method'] )
-        $obj = $CI->load->model_temp('paymentmethod');
+        $obj = $CI->load->model_temp('paymentmethod', true);
       elseif( $this->type == self::$_TYPES['design contest'] or $this->type == self::$_TYPES['idea contest'])
-        $obj = $CI->load->model_temp('projectwinner');
+        $obj = $CI->load->model_temp('projectwinner', true);
       elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
-        $obj = $CI->load->model_temp('project');
+        $obj = $CI->load->model_temp('project', true);
       elseif( $this->type == self::$_TYPES['viral contest fee'] )
-        $obj = $CI->load->model_temp('vt_contest');
+        $obj = $CI->load->model_temp('vt_contest', true);
       elseif( $this->type == self::$_TYPES['promo code credit'] )
-        $obj = $CI->load->model_temp('promocode');
+        $obj = $CI->load->model_temp('promocode', true);
 
       $obj->read($this->source_id);
       $this->_custom_vars[$index] = $obj;
