@@ -5,7 +5,7 @@
  * Manages job applications. Use this controller's list function for contractor list pages
  *
  * @package Freelance
- * @subpackage applications
+ * @subpackage Contract
  */
 class Applications extends CI_Controller {
 

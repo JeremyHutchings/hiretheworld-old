@@ -139,8 +139,8 @@
           <div class = "span-11 last" id = "term">
 
           <?
-            $amount = $application->terms->bid;
-            $tax = $application->terms->tax();
+            $amount = $application->terms()->bid;
+            $tax = $application->terms()->tax();
             $total = $amount + $tax;
           ?>
             <div class = "span-11 last">

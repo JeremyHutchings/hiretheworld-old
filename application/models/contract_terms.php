@@ -5,7 +5,7 @@
  * This class manages the table of contract terms proposed for freelance jobs.
  *
  * @package Freelance
- * @subpackage Application
+ * @subpackage Contract
  */
 class contract_terms extends BaseModel
 {
@@ -173,7 +173,7 @@ class contract_terms extends BaseModel
     if ($this->upfront_payment)
       return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
     else
-      return '(0%)';
+      return '( 0% )';
   }
 
   /**
@@ -245,9 +245,18 @@ class contract_terms extends BaseModel
    * @param {integer} $applicationId : id of the parent application object
    * @param {mixed} $comment : a comment that wasposted along with this terms change
    * @param {date} $date : date and time of the change. Current time by default
+   *
+   * @return {integer} : an id of the saved record
    */
   public function set($terms, $applicationId, $comment = 0, $date = null)
   {
+    // For some reason we store an actual dollar amount for upfront payments while changing a percent on the front-end...
+    if( isset($terms['upfront_percent']) )
+    {
+      $bid = ( isset($terms['bid']) ) ? $terms['bid'] : $this->bid;
+      $terms['upfront_payment'] = round($bid * $terms['upfront_percent'] / 100, 2);
+    }
+
     $changed = false;
     foreach( self::$_TERMS_FIELDS as $field )
     {
@@ -261,12 +270,18 @@ class contract_terms extends BaseModel
     // Save only if the terms have been changed
     if( $changed )
     {
+      // Additional information and foreign keys
       $this->application_id = $applicationId;
       $this->date = ( is_null($date) ) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', strtotime($date));
       if( is_object($comment) ) $this->comment_id = $comment->getPK();
       else $this->comment_id = $comment;
+
+      // We need a new record
+      $this->id = null;
       $this->save();
     }
+
+    return $this->id;
   }
 
   public function validateChild()

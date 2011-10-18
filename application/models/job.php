@@ -5,7 +5,7 @@
  * This class manages the table for fr_jobs.
  *
  * @package Freelance
- * @subpackage Jobs
+ * @subpackage Posting
  */
 
 // job model depends on the BaseProject model
@@ -741,7 +741,6 @@ class Job extends BaseProject
   /*
    APPLICATIONS & ASSIGNMENTS
    */
-
   /**
    * Returns the candidates for the job, filtered by $status, if set.
    *
@@ -757,6 +756,23 @@ class Job extends BaseProject
       $ci = &get_instance();
       $ci->load->model('candidate', 'application', true);
       $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'status' => $status), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Returns all the invitations fot this job
+   *
+   * @return array : stdClass (fr_candidates JOIN fr_users JOIN users)
+   */
+  public function invitations()
+  {
+    $index = '_invitations_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'invited' => true), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
     }
     return $this->_custom_vars[$index];
   }

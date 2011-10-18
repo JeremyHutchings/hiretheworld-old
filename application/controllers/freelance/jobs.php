@@ -5,7 +5,7 @@
  * Manages freelance job postings. List functions in this controller are used for employer views
  *
  * @package Freelance
- * @subpackage jobs
+ * @subpackage Posting
  */
 class Jobs extends CI_Controller {
 
@@ -121,7 +121,7 @@ class Jobs extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['application'] = $this->application;
 
-      $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
+      $data['deliveries'] = $this->durations();
       $data['candidates'] = $this->job->candidates('active');
       
       // View fileneme, assets and titles
@@ -163,7 +163,7 @@ class Jobs extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $this->application;
 
-      $data['candidates'] = $this->job->candidates('invited');
+      $data['candidates'] = $this->job->invitations();
       
       // View fileneme, assets and titles
       $data['assets'] = get_assets('freelance/jobs/view');
@@ -201,7 +201,7 @@ class Jobs extends CI_Controller {
       $data['workload_types'] = job:: $_WORK_LOADS;
 
       $this->load->model_only('candidate');
-      $data['duration_types'] = candidate:: $_DELIVERY;
+      $data['duration_types'] = $this->durations();
       $data['view'] = 'jobs/form';
 
       $data['assets'] = get_assets('freelance/jobs/create');
@@ -446,23 +446,6 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function cancel($id)
-  {
-    $this->job->read($id);
-
-    if( $this->auth_user->owns($this->job) )
-    {
-      $this->job->cancel();
-      $this->session->set_usermsg(2, 'Your job has now been canceled.');
-      redirect();
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before canceling it.');
-      redirect('users/login');  // checked message and aware of problems
-    }
-  }
-
   public function repost($id)
   {
     $this->job->read($id);
@@ -582,10 +565,8 @@ class Jobs extends CI_Controller {
     $this->job->read($job_id);
     if( $this->job->allowInvitation($this->auth_user) )
     {
-      $msg = $this->input->get('msg');
       $this->load->model('candidate', 'application', true);
-      $this->application->invite_msg = $msg;
-      $this->application->invite($job_id, $candidate_id);
+      $this->application->invite($job_id, $candidate_id, $this->input->get('msg'));
 
       $this->load->model('notification', 'notification', true);
       $this->notification->jobInvitation($this->job, $this->application);
@@ -632,8 +613,8 @@ class Jobs extends CI_Controller {
 
   private function durations()
   {
-    $this->load->model_only('candidate');
-    return array(''=>'Select One') + candidate:: $_DELIVERY;
+    $this->load->model_only('contract_terms');
+    return array(''=>'Select One') + contract_terms::$_DELIVERY;
   }
 
   private function workloads()
@@ -646,8 +627,6 @@ class Jobs extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     return $this->skill->all();
   }
-
-
 
   /**
    * Notifies the active applicants for a job that the employer has changed the criteria for the job.

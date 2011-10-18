@@ -5,7 +5,7 @@
  * Manages freelance assignments (contracts)
  *
  * @package Freelance
- * @subpackage assignments
+ * @subpackage Contract
  */
 class Assignments extends CI_Controller {
 

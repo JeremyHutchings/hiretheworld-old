@@ -5,7 +5,7 @@
  * This class manages the table of freelancers' job applications.
  *
  * @package Freelance
- * @subpackage Application
+ * @subpackage Contract
  */
 class Candidate extends BaseModel
 {
@@ -22,6 +22,8 @@ class Candidate extends BaseModel
   var $cover_letter;
   /** @var {string} employer's invitation message */
   var $invite_msg;
+  /** @var {boolean} sets to true if the candidate was invited to apply for this job */
+  var $invited;
   /** @var {date} last activity date */
   var $activity_date;
   /** @var {integer} current application status */
@@ -576,22 +578,15 @@ class Candidate extends BaseModel
    *
    * @return {object}
    */
-  public function createNew($jobId, $user, $input = null, $startStatus = 'applied')
+  public function createNew($jobId, $user, $input = null)
   {
-    $ci = &get_instance();
-
-    // Create a model for the application's provider if an ID is all we have so far
-    if( !is_object($user) )
-    {
-      $ci->load->model('htw_user', 'user');
-      $ci->user->read($user);
-      $user = $ci->user;
-    }
+    if( is_object($user) ) $userId = $user->getPK();
+    $userId = $user;
 
     // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
     // we use that one and rewrite it's content.
-    $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
+    $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
       $this->read($currentApplication->row()->id);
 
@@ -600,26 +595,21 @@ class Candidate extends BaseModel
 
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
-    $this->provider_id = $user->id;
+    $this->provider_id = $userId;
     if( !is_null($input) ) 
     {
       $this->cover_letter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
-      $this->invite_msg = ( $this->input->post('invite_msg') !== false ) ? $this->input->post('invite_msg') : '';
 
       // Fill out contract terms
-      // For some reason we store an actual dollar amount for upfront payments while changing a persent on the front-end...
-      if( $this->input->post('upfront_payment') !== false ) 
-        $terms['upfront_payment'] = $this->input->post('upfront_payment');
-      elseif( $input->post('upfront_percent') !== false)
-        $terms['upfront_payment'] = round($this->input->post('bid') * $input->post('upfront_percent') / 100, 2);
-
+      if( $this->input->post('upfront_payment') !== false ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
+      if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
       if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
       if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
     }
 
-    // New status will be set to 'applied' or 'invited'. We assume that this function is not being called directly from UI, 
+    // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
     // so we don't check here if this applicant has been rejected before.
-    $this->status = self::$_STATUS[$startStatus];
+    $this->status = self::$_STATUS['applied'];
 
     // Save the record here to get an id if it is new
     $this->save();
@@ -635,11 +625,29 @@ class Candidate extends BaseModel
    *
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job
+   * @param {string} $msg : an optional invitation message from the employer
    */
-  public function invite($jobId, $user, $input = null)
+  public function invite($jobId, $user, $msg = '')
   {
-    // @todo invite a candidate if not already invited, but if already invited and rejected, reset the status to invited
-    $this->createNew($jobId, $user, $input, 'invited');
+    if( is_object($user) ) $userId = $user->getPK();
+    $userId = $user;
+
+    // We don't support multiple applications for the same contractor for now, so whenever a new application
+    // is created, if there is a previous application for the same user and the same job,
+    // we use that one and rewrite it's content.
+    $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
+    if( $currentApplication->num_rows() == 1 )
+      $this->read($currentApplication->row()->id);
+
+    // IDs should be set explicitly. No real reason, though... Just in case
+    $this->job_id = $jobId;
+    $this->provider_id = $userId;
+    $this->invite_msg = $msg;
+    $this->invited = 1;
+    $this->status = self::$_STATUS['invited'];
+
+    // Save the record here to get an id if it is new
+    $this->save();
   }
 
   /**
