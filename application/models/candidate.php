@@ -181,7 +181,7 @@ class Candidate extends BaseModel
    */
   public function terms()
   {
-    return $this->getRelatedModel('ContractTerms', 'ContractTerms');
+    return $this->getRelatedModel('ContractTerms', 'terms_id');
   }
 
   /**
