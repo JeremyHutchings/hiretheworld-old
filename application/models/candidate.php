@@ -590,21 +590,12 @@ class Candidate extends BaseModel
     if( $currentApplication->num_rows() == 1 )
       $this->read($currentApplication->row()->id);
 
-    // Proposed contract terms
-    $terms = array();
-
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
     $this->provider_id = $userId;
     if( !is_null($input) ) 
     {
-      $this->cover_letter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
-
-      // Fill out contract terms
-      if( $this->input->post('upfront_payment') !== false ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
-      if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
-      if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
-      if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
+      $this->cover_letter = ( $input->post('cover_letter') !== false ) ? $input->post('cover_letter') : '';
     }
 
     // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
@@ -615,7 +606,7 @@ class Candidate extends BaseModel
     $this->save();
 
     // If any contract terms were proposed - save them. This will also save current record once again.
-    if( count($terms) > 0 ) $this->changeTerms($terms);
+    if( count($terms) > 0 ) $this->changeTerms($input);
 
     return $this;
   } // createNew

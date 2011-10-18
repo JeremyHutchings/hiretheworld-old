@@ -318,12 +318,10 @@ class Applications extends CI_Controller {
         if( !$this->upload->do_upload('attachment') )
         {
           $errors = $this->upload->display_errors();
-
         }
         else
         {
-          $data = $this->upload->data();
-          
+          $data = $this->upload->data();          
         }
       }
       
@@ -340,14 +338,14 @@ class Applications extends CI_Controller {
           $this->file->save($data, true);
         }
 
-        // // Update last activity date of the application object and change application status to 'interviewing' if necessary
-        // $this->application->interview();
+        // Update last activity date of the application object and change application status to 'interviewing' if necessary
+        $this->application->interview();
 
-        // $this->load->model('notification', 'notification', true);
-        // if( $this->application->is('hired') ) // if the candidate is hired for this job
-        //   $this->notification->commentOnContract($this->comment, $this->application->assignment());
-        // else
-        //   $this->notification->interview($this->comment, $this->application);
+        $this->load->model('notification', 'notification', true);
+        if( $this->application->is('hired') ) // if the candidate is hired for this job
+          $this->notification->commentOnContract($this->comment, $this->application->assignment());
+        else
+          $this->notification->interview($this->comment, $this->application);
 
         return array('success' => true);
       }
@@ -405,7 +403,17 @@ class Applications extends CI_Controller {
   
         if ($this->form_validation->run())
         {
-          $this->application->createNew($jobId, $this->auth_user->id, $this->input);
+          if( isset($this->comment) ) $comment = $this->comment; 
+          else $comment = null;
+
+          $terms = array();
+          if( $this->input->post('upfront_payment') ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
+          if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
+          if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
+          if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
+
+          $this->application->changeTerms($terms, $comment);
+
           if( $this->application->is('interviewing') )
           { 
             $this->load->model('notification', 'notification', true);
