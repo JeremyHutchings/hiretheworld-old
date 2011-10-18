@@ -1,13 +1,13 @@
 <?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
- * the ContractTerms model
+ * the contract_terms model
  *
  * This class manages the table of contract terms proposed for freelance jobs.
  *
  * @package Freelance
  * @subpackage Application
  */
-class ContractTerms extends BaseModel
+class contract_terms extends BaseModel
 {
   // db attributes
   /** @var {integer} unique record id */
@@ -173,7 +173,7 @@ class ContractTerms extends BaseModel
     if ($this->upfront_payment)
       return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
     else
-      return ' ';
+      return '(0%)';
   }
 
   /**
@@ -240,22 +240,33 @@ class ContractTerms extends BaseModel
 
   /**
    * creates a record in the contract_terms table
+   *
+   * @param {array} $terms : new terms to be set
+   * @param {integer} $applicationId : id of the parent application object
+   * @param {mixed} $comment : a comment that wasposted along with this terms change
+   * @param {date} $date : date and time of the change. Current time by default
    */
   public function set($terms, $applicationId, $comment = 0, $date = null)
   {
     $changed = false;
     foreach( self::$_TERMS_FIELDS as $field )
     {
-      if( isset($terms[$field]) and $terms[$field] != $this->$field )
+      if( isset($terms[$field]) and $terms[$field] != $this->$field ) 
+      {
+        $this->$field = $terms[$field];
+        $changed = true;
+      }
     }
-    $this->bid = $terms['bid'];
-    $this->upfront_payment = $terms['upfront_payment'];
-    $this->delivery = $terms['delivery'];
 
-    $this->application_id = $applicationId;
-    $this->date = ( is_null($date) ) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', strtotime($date));
-    if( is_object($comment) ) $this->comment_id = $comment->getPK();
-    else $this->comment_id = $comment;
+    // Save only if the terms have been changed
+    if( $changed )
+    {
+      $this->application_id = $applicationId;
+      $this->date = ( is_null($date) ) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', strtotime($date));
+      if( is_object($comment) ) $this->comment_id = $comment->getPK();
+      else $this->comment_id = $comment;
+      $this->save();
+    }
   }
 
   public function validateChild()
@@ -264,6 +275,21 @@ class ContractTerms extends BaseModel
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
       $this->session->set_validationmsg('Invalid ID');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->bid) )
+    {
+      $this->session->set_validationmsg('Invalid bid');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_not_required( $this->upfront_payment) )
+    {
+      $this->session->set_validationmsg('Invalid upfront payment');
+      $valid = false;
+    }
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->delivery) )
+    {
+      $this->session->set_validationmsg('Invalid delivery status');
       $valid = false;
     }
     return $valid;

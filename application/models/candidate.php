@@ -181,7 +181,7 @@ class Candidate extends BaseModel
    */
   public function terms()
   {
-    return $this->getRelatedModel('ContractTerms', 'terms_id');
+    return $this->getRelatedModel('contract_terms', 'terms_id');
   }
 
   /**
@@ -263,23 +263,6 @@ class Candidate extends BaseModel
   public function upfrontPayment()
   {
     return $this->terms()->upfrontPayment();
-  }
-
-  /**
-   * returns latest contract terms fields
-   *
-   * @param {string} $name : a field name
-   *
-   * @return {mixed}
-   */
-  public function __get($name)
-  {
-    $name = strtolower($name);
-    if( $name == 'bid' or $name == 'upfront_payment' or $name == 'delivery' )
-      return $this->terms()->$name;
-    elseif( isset($this->name) )
-      return $this->$name;
-    else return null;
   }
 
   /**
@@ -516,7 +499,7 @@ class Candidate extends BaseModel
   public function paidToContractor()
   {
     $assignment = $this->assignment();
-    return round($this->bid * (1 - $assignment->feeRate()), 2);
+    return round($this->terms()->bid * (1 - $assignment->feeRate()), 2);
   }
 
   /**
@@ -527,7 +510,7 @@ class Candidate extends BaseModel
   public function totalCharged()
   {
     $assignment = $this->assignment();
-    return round($this->bid * (1 + $assignment->feeRate() * $assignment->taxRate()), 2);
+    return round($this->terms()->bid * (1 + $assignment->feeRate() * $assignment->taxRate()), 2);
   }
 
   /** 
@@ -628,7 +611,7 @@ class Candidate extends BaseModel
       if( $this->input->post('upfront_payment') !== false ) 
         $terms['upfront_payment'] = $this->input->post('upfront_payment');
       elseif( $input->post('upfront_percent') !== false)
-        $terms['upfront_payment'] = round($this->bid * $input->post('upfront_percent') / 100, 2);
+        $terms['upfront_payment'] = round($this->input->post('bid') * $input->post('upfront_percent') / 100, 2);
 
       if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
       if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
@@ -642,7 +625,7 @@ class Candidate extends BaseModel
     $this->save();
 
     // If any contract terms were proposed - save them. This will also save current record once again.
-    if( count($terms) > 0 ) changeTerms($terms);
+    if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;
   } // createNew
@@ -803,21 +786,6 @@ class Candidate extends BaseModel
     if( !$this->_ov->max_length( $this->invite_msg, 500) )
     {
       $this->session->set_validationmsg('Invitation message cannot exceed max length of 500');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->bid) )
-    {
-      $this->session->set_validationmsg('Invalid bid');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->upfront_payment) )
-    {
-      $this->session->set_validationmsg('Invalid upfront payment');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->delivery) )
-    {
-      $this->session->set_validationmsg('Invalid delivery status');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->file, 50) )

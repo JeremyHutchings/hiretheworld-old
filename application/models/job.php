@@ -1,11 +1,11 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the job model
  *
  * This class manages the table for fr_jobs.
  *
  * @package Freelance
- * @subpackage jobs
+ * @subpackage Jobs
  */
 
 // job model depends on the BaseProject model

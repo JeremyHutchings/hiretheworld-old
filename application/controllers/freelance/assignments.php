@@ -86,7 +86,7 @@ class Assignments extends CI_Controller {
 
         $data['assignment'] = $this->assignment;
         $data['application'] = $this->assignment->application();
-        $data['paid'] = round($data['application']->bid - $this->assignment->paidToDate(), 2);
+        $data['paid'] = round($data['application']->terms()->bid - $this->assignment->paidToDate(), 2);
         $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
         $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
 

@@ -61,6 +61,7 @@ class Applications extends CI_Controller {
     {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
+      $this->load->model('contract_terms');
       $this->load->model('file');
       
       $data['job'] = $this->job;
@@ -69,7 +70,7 @@ class Applications extends CI_Controller {
       $data['assignment'] = $this->assignment;
     
       $data['comments'] = $this->comment->application( $this->application );
-      $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
+      $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
 
       $data['assets'] = get_assets('freelance/applications/view');
       $data['view'] = 'applications/view';
@@ -122,8 +123,10 @@ class Applications extends CI_Controller {
 
         if ($this->auth_user->id != $this->job->owner_id)
         {
+          $this->load->model('contract_terms');
+
           $data['job'] = $this->job;
-          $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
+          $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
           $data['assignment'] = $this->assignment;
 
           $data['assets'] = get_assets('freelance/applications/form');
@@ -461,7 +464,7 @@ class Applications extends CI_Controller {
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
-      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->bid, 2)) )
+      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->terms()->bid, 2)) )
       {
         $title = $this->input->post('provider_title');
 
@@ -528,10 +531,10 @@ class Applications extends CI_Controller {
         $this->load->model('notification', 'notification', true);
         $this->notification->assignmentStarted($this->application->assignment());
         
-        if( $this->application->upfront_payment > 0 )
+        if( $this->application->terms()->upfront_payment > 0 )
         {
           $this->load->model('payment', 'payment', true);
-          $this->payment->amount = $this->application->upfront_payment;
+          $this->payment->amount = $this->application->terms()->upfront_payment;
           $this->payment->source_id = $this->application->assignment()->id;
           $this->payment->date = date('Y-m-d H:i:s');
           $this->payment->type = payment::$_TYPES['assignment'];
