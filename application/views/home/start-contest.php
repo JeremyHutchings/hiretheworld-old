@@ -21,7 +21,7 @@
         <a href="<?= site_url('graphic-design') ?>" title="see how it works">How Design Contests Work</a>
       </div>
     </div>
-    <div class="frame grey span-24 prepend-top">
+    <? /* <div class="frame grey span-24 prepend-top">
       <div class="span-10 prepend-top">
         <a href="<?= site_url('idea-contests/projects/new') ?>"><img src="<?= site_url('application/images/choose-contest-idea.png') ?>" alt="light bulb for idea contest" /></a>
       </div>
@@ -35,6 +35,6 @@
         <br />
         <a href="<?= site_url('how-it-works/idea-contests') ?>" title="see how it works">How Idea Contests Work</a>
       </div>
-    </div>
+    </div> */ ?>
   </div>
 </div>
