@@ -646,35 +646,10 @@ class SystemProject extends BaseModel
     $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentMethod->id);
     if (!$projectsPaymentMethod->exists())
     {
-      // ip validation
-      $ip_addr = $this->input->ip_address();
-      $projectsPaymentMethod->ip_addr = ip2long($ip_addr);
-
-      if ($paymentMethod->ip_addr == $ip_addr)
-      {
-        $projectsPaymentMethod->ip_lat = $paymentMethod->ip_lat;
-        $projectsPaymentMethod->ip_long = $paymentMethod->ip_long;
-        $projectsPaymentMethod->confidence = 1.0;
-      }
-      else
-      {
-        $ci->load->library('ip_validation');
-
-        // choose the highest confidence we have: either by ip or
-        // billing address
-        $ci->ip_validation->confidence_coordinates($ip_addr, $paymentMethod->ip_lat, $paymentMethod->ip_long);
-        $data_ip = $ci->ip_validation->data_confidence();
-        $ci->ip_validation->confidence_coordinates($ip_addr, $paymentMethod->geo_lat, $paymentMethod->geo_long);
-        $data_geo = $ci->ip_validation->data_confidence();
-
-        $projectsPaymentMethod->ip_lat = $data_ip->ip_lat;
-        $projectsPaymentMethod->ip_long = $data_ip->ip_long;
-        $projectsPaymentMethod->confidence = ($data_ip->confidence > $data_geo->confidence) ? $data_ip->confidence : $data_geo->confidence;
-      }
-
-      // payment fields
       $projectsPaymentMethod->project_id = $this->{$this->_pk};
       $projectsPaymentMethod->payment_method_id = $paymentMethod->id;
+
+      $projectsPaymentMethod->calculateConfidence($paymentMethod);
 
       if ($projectsPaymentMethod->save())
       {
