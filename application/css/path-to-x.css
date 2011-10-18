@@ -370,41 +370,52 @@
   margin: 0.5em 0;
 }
 
-#post-a-job div#account-info label {
+#post-a-job div#account-info label,
+#new-card label {
   float: left;
   width: 150px;
   text-align: right;
   padding-right: 10px;
 }
 
-#post-a-job div#account-info input {
+#post-a-job div#account-info input,
+#new-card input {
   width: 266px;
 }
 
-#post-a-job div#account-info .country-code {
+#post-a-job div#account-info .country-code,
+#new-card .country-code {
   width: 63px;
 }
-#post-a-job div#account-info .area-code {
+#post-a-job div#account-info .area-code,
+#new-card .area-code {
   width: 63px;
 }
-#post-a-job div#account-info .local-number{
+#post-a-job div#account-info .local-number,
+#new-card .local-number {
   width: 130px;
 }
 
 #post-a-job div#account-info div.country-code,
 #post-a-job div#account-info div.area-code,
-#post-a-job div#account-info div.local-number {
+#post-a-job div#account-info div.local-number,
+#new-card div.country-code,
+#new-card div.area-code, 
+#new-card div.local-number {
   font-size: 9px;
   margin: 1px 5px 1px 0;
   float: left;
 }
 
 #post-a-job div#account-info div.country-code,
-#post-a-job div#account-info p.hint {
+#post-a-job div#account-info p.hint,
+#new-card div.country-code,
+#new-card p.hint {
   margin: 0 5px 10px 160px;
 }
 
-#post-a-job div#account-info #address2 {
+#post-a-job div#account-info #address2,
+#new-card #address2 {
   margin-left: 160px;
 }
 /**

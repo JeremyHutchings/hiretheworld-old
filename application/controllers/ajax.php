@@ -121,7 +121,7 @@ class Ajax extends CI_Controller {
           if( $this->input->post('organization_name') )
             $this->auth_user->company_name = $this->input->post('organization_name');
 
-          //$this->auth_user->createNew( $email, $this->input );
+          $this->auth_user->createNew( $email, $this->input );
         }
         else
           $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
@@ -133,9 +133,9 @@ class Ajax extends CI_Controller {
     // If the user has not completed their contact information, 
     // but they've submitted a credit card, let's get that info
     // from their credit card and fill the database with it
-    if( true or $this->auth_user->loggedIn() )
+    if( $this->auth_user->loggedIn() )
     {
-      if( true or !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
+      if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
       {
         $this->load->model('address');
         $this->load->model('country');
