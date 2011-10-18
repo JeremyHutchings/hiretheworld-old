@@ -87,9 +87,9 @@
           <? endif ?>
           
           <? if( $message ): ?>
-          <div class = "span-12 prepend-top">
+          <div class = "span-12 prepend-top" >
             <span class="span-4 prepend-small">Attachment</span>
-            <span class="input-box last">
+            <span class="input-box last" id = "upload-file-container">
               <?= form_upload('attachment') ?>
             </span>
           </div>

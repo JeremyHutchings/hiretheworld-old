@@ -50,7 +50,7 @@
                 <? endfor ?>
               </span>
             
-                <? if( $acceptable ): ?>
+                <? if( $acceptable and !$pending): ?>
                   <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
                 <? endif ?>
             </div>
@@ -63,25 +63,22 @@
             <? elseif( $hired ): ?>
               <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
               <div class = "span-11 prepend-4">
-              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head" class = "collapse">Close Full Application
+              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head" class = "collapse">View Full Application
               <span class = "toggler span-2">
               </span>
               </a>
               </div>
             <? elseif( $pending ): ?>
               <div class = "span-3 last header-xlg prepend-quarter">Offer Sent</div>
-              <div class = "span-11 prepend-4">
-              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head" class = "collapse">Close Full Application
-              <span class = "toggler span-2">
-              </span>
-              </a>
+              <div class = "span-7 prepend-4 red">
+              Your job offer has been sent to <?= $candidate->_html->displayName(false) ?>
               </div>
             <? endif ?>
           </div>
         </div>
       </div>
 
-      <div class = "span-24 last" id = "collapse">
+      <div class = "span-24 last <?= $hired ? 'hidden':'' ?>" id = "collapse">
 
 
       <div id="left-col" class = "left-col last">
@@ -200,13 +197,14 @@
               </div>
               <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
               </div>
-              <div class = "span-12 last">
-                <span class="span-4 font-dark icon-attachment">
-                  <?= form_label('Attachment','attachment') ?>
-                </span>
-                <span class="input-box last">
-                  <?= form_upload('attachment') ?>
-                </span>
+              <div class="span-12 last fileinputs">
+                <input name = "attachment" type="file" class="file" />
+                <div class="fakefile">
+                  <span class = "icon-attachment bold">
+                  Attachment
+                  </span>
+                  <span> hahaha </span>
+                </div>
               </div>
               <div class = "span-12 prepend-top align-right hidden" id = "hire-action">
               <a class = "cancel-hire-button action medium" href = "#">Cancel</a>
@@ -219,6 +217,5 @@
     </div>
     </div>
     <? endforeach ?>
-
   </div>
 </div>

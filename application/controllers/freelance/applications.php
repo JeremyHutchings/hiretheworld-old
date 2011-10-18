@@ -298,6 +298,7 @@ class Applications extends CI_Controller {
 
     $this->job->read($jobId);
     $this->application->read($applicationId);
+
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
       $this->load->model('comment', 'comment', true);
@@ -314,10 +315,12 @@ class Applications extends CI_Controller {
         if( !$this->upload->do_upload('attachment') )
         {
           $errors = $this->upload->display_errors();
+
         }
         else
         {
           $data = $this->upload->data();
+          
         }
       }
       
@@ -334,14 +337,14 @@ class Applications extends CI_Controller {
           $this->file->save($data, true);
         }
 
-        // Update last activity date of the application object and change application status to 'interviewing' if necessary
-        $this->application->interview();
+        // // Update last activity date of the application object and change application status to 'interviewing' if necessary
+        // $this->application->interview();
 
-        $this->load->model('notification', 'notification', true);
-        if( $this->application->is('hired') ) // if the candidate is hired for this job
-          $this->notification->commentOnContract($this->comment, $this->application->assignment());
-        else
-          $this->notification->interview($this->comment, $this->application);
+        // $this->load->model('notification', 'notification', true);
+        // if( $this->application->is('hired') ) // if the candidate is hired for this job
+        //   $this->notification->commentOnContract($this->comment, $this->application->assignment());
+        // else
+        //   $this->notification->interview($this->comment, $this->application);
 
         return array('success' => true);
       }

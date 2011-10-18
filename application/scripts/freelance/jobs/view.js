@@ -1,4 +1,8 @@
 $(function(){  
+  var base_url = $('#base_url').val();  
+  
+
+
   $('a.reject').click(function(ev){
     if( !confirm('Are you sure you want to reject this invitation?') )
       ev.preventDefault();
@@ -23,15 +27,14 @@ $(function(){
     ev.preventDefault();
     var page = $(this).parents('div#candidate').find('div#collapse');
     if(page.is(":visible")){
-      $(this).html('Open Full Application<span class = "de-toggler"></span>');
+      $(this).html('View Full Application<span class = "toggler"></span>');
       page.hide('fast');
-      $(this).parent().find('span.toggler').attr('class', 'de-toggler');
     }
     else
     {
-      $(this).html('Close Full Application<span class = "toggler"></span>');
+      $(this).html('Close Full Application<span class = "de-toggler"></span>');
       page.show('fast');
-      $(this).parent().find('span.de-toggler').attr('class', 'toggler');
+      $(this).parents('div#candidate').find('div.interview').scrollTop($(this).parents('div#candidate').find('div.interview-thread').height());
     }
     
   });
@@ -69,15 +72,27 @@ $(function(){
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
+    var application_id = form.find('input[name = "application_id"]').val(); 
+    var job_id = form.find('input[name = "job_id"]').val();
     loader.show();
     msgs.change();
     form.ajaxSubmit({
+      dataType: 'json',
       success: function(data) {
-        alert(form.find('.body').length);
         loader.hide();
-        msgs.html(data).change();
-        form.find('.body').val('');
-      }
+        if(data.success == true) {
+          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
+            msgs.html(data).change();
+            form.find('.body').val('');
+          });
+        }
+        else {
+          if( data.action == 'login') window.location = base_url+'/users/login';
+          else if ( data.action == 'idk') alert('i would like to fuck ajax');
+          else errorBox.html(data.message).show();
+        }
+      },
+      error: function(){loader.hide();}
     });
   });
 

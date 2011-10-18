@@ -751,7 +751,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/datepicker.js', 'jquery/modal.js', 'jquery/autocomplete.js', 'jquery/tooltip.js', 'freelance/jobs/create.js');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/inputs.css', 'freelance/application-form.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/inputs.css', 'freelance/application.css'));
       $assets['scripts'] = array('jquery/form.js', 'freelance/jobs/view.js');
       break;
 
