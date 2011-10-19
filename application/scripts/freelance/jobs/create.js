@@ -194,7 +194,8 @@ $(function() {
 
   // selecting options under job types clicks on appropriate job type radio
   $('div#job_types').find('input.price, select').click(function() {
-    $(this).parents('li.job_type').children('input[type="radio"]').click();
+    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
+    $('.price').val('');
   });
 
   // checking search engine box autoselects public radio button
@@ -243,10 +244,16 @@ $(function() {
     saveJob(); 
   });
 
-  // When we put in a budget, make sure the other budget fields get wiped
+  // insert the budget into the hidden field 
   $('.price').change(function(ev) {
-    $('.price').not( $(this) ).val('');
     $('input[name="budget"]').val( $(this).val() );
+  });
+
+  // Adding validation for budget fields
+  // When the radio button is checked
+  $('input[type="radio"][name="type"]').change(function(ev) {
+    $('.price').removeClass('required');
+    $('.price', $(this).parent()).addClass('required');
   });
 
   // Removing a file from the job
