@@ -1,7 +1,7 @@
 $(function(){
   var base_url = $('#base_url').val();  
-  var job_id = $('#job_id').val();  
-  var application_id = $('#application_id').val();  
+  var job_id = $('input[name="job_id"]').val();  
+  var application_id = $('input[name="application_id"]').val();  
   
   $('a.withdraw').click(function(ev){
     if( !confirm('Are you sure you want to withdraw your application?') )
@@ -104,10 +104,9 @@ $(function(){
             $('div#view-delivery').html(data.delivery);
             $('select[name="delivery"]').val(0);
           }
-          if(job_id != null && application_id != null)
-            $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
+          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
             msgs.html(data).change();
-            form.find('.body').val('');
+          form.find('.body').val('');
             });
           $('input[name="attachment"]').val('');
           $('span#upload-file-name').html('');
