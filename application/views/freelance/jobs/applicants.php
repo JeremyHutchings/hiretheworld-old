@@ -107,7 +107,6 @@
           <form class = "span-11 last hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
           <?= form_hidden('job_id', $job->id) ?>
           <?= form_hidden('application_id', $application->id) ?>
-          <?= form_hidden('attachment') ?>
           <div class = "span-11 last append-bottom">
             <h3>Hire <?= $candidate->first_name. ' '.$candidate->last_name .' ('.$candidate->user_name.')?'?></h3>
           </div>

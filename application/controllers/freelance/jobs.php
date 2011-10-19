@@ -123,7 +123,7 @@ class Jobs extends CI_Controller {
       $data['application'] = $this->application;
       $data['deliveries'] = $this->durations();
       $data['candidates'] = $this->job->candidates('active');
-      
+
       // View fileneme, assets and titles
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/applicants';
