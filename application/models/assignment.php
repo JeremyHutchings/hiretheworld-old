@@ -1,4 +1,4 @@
-<?php
+<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the assignment model
  *
@@ -8,7 +8,7 @@
  * ($provider_id) and the job model ($job_id) classes.
  *
  * @package Freelance
- * @subpackage assignment
+ * @subpackage Contract
  * @todo verification of documentation
  */
 class Assignment extends BaseModel
@@ -32,24 +32,6 @@ class Assignment extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-  /** @var array */
-  static $_FEES = array( array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15) );
-  /** @var array */
-  static $_TAXES = array(
-    array('state'=>'AB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'BC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.12),
-    array('state'=>'MB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'NB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'NL', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'NS', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15),
-    array('state'=>'NT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'NU', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'ON', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
-  );
   
   /**
    * calls parent constructor to construct a table named fr_assignments
@@ -278,30 +260,7 @@ class Assignment extends BaseModel
    */
   public function taxRate()
   {
-    if( !is_null($this->start_date) )
-    {
-      $date = $this->start_date;
-    }
-    else
-    {
-      $date = date('Y-m-d H:i:s');
-    }
-
-    if( $this->job()->owner()->address($date)->country()->code == 'CA' )
-    {
-      foreach( self::$_TAXES as $tax )
-      {
-        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->job()->owner()->address($date)->state )
-        {
-          return $tax['rate'];
-          break;
-        }
-      }
-    }
-    else
-    {
-      return 0;
-    }
+    return $this->application()->terms()->taxRate();
   }
 
   /**
@@ -311,23 +270,7 @@ class Assignment extends BaseModel
    */
   public function feeRate()
   {
-    if( !is_null($this->start_date) )
-    {
-      $date = $this->start_date;
-    }
-    else
-    {
-      $date = date('Y-m-d');
-    }
-
-    foreach( self::$_FEES as $fee )
-    {
-      if( strtotime($fee['start_date']) <= strtotime($date) and ( is_null($fee['end_date']) or strtotime($fee['end_date']) >= strtotime($date) ) )
-      {
-        return $fee['rate'];
-        break;
-      }
-    }
+    return $this->application()->terms()->feeRate();
   }
 
   /**

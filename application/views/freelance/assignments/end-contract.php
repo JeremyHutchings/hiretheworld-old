@@ -88,8 +88,8 @@
           <div class="span-7">
             <?= form_password('password','','class="forget required"') ?>
           </div>
-          <?= form_hidden('tax-rate',$assignment->taxRate()) ?>
-          <?= form_hidden('fee-rate',$assignment->feeRate()) ?>
+          <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
+          <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
         </div>
       </div>
     </div>

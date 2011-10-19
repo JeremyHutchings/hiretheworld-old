@@ -4,3 +4,6 @@ create table fr_contract_terms(id int(11) not null primary key auto_increment, a
 
 /* Add a reference to the candidates table */
 alter table fr_candidates add terms_id int(11);
+insert into fr_contract_terms(application_id, date, bid, upfront_payment, delivery) 
+	 select id, activity_date, bid, upfront_payment, delivery from fr_candidates where bid is not null;
+update fr_candidates set terms_id=(select max(id) from fr_contract_terms where fr_contract_terms.application_id=fr_candidates.id);

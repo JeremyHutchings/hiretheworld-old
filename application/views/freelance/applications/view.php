@@ -58,7 +58,6 @@
       <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
         <input type="hidden" id="job_id" name="job_id" value="<?= $job->id ?>" />  
         <input type="hidden" id="application_id" name="application_id" value="<?= $application->id ?>" />  
-        <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?> 
         <div class="span-12 grey-background message-box <?= $message_box ?>">
           <div class = "span-12 red bold" id = "error-box"></div>
 

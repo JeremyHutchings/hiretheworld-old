@@ -74,6 +74,48 @@ class contract_terms extends BaseModel
   }
 
   /**
+   * returns the tax rate for the given user and date
+   *
+   * @return {float}
+   */
+  public function taxRate()
+  {
+    if( strtoupper($this->client()->address($this->date)->country()->code) == 'CA' )
+    {
+      foreach( self::$_TAXES as $tax )
+      {
+        if( strtotime($tax['start_date']) <= strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
+        {
+          return $tax['rate'];
+        }
+      }
+    }
+    else
+    {
+      return 0;
+    }
+  }
+
+  /**
+   * returns the fee rate
+   *
+   * @return float
+   */
+  public static function feeRate($date = null)
+  {
+    if( is_null($date) ) $date = strtotime(date());
+    else $date = strtotime($date);
+
+    foreach( self::$_FEES as $fee )
+    {
+      if( strtotime($fee['start_date']) <= $date and ( is_null($fee['end_date']) or strtotime($fee['end_date']) >= $date ) )
+      {
+        return $fee['rate'];
+      }
+    }
+  }
+
+  /**
    * returns an application that this contract (assignment) is based on
    *
    * @return object
@@ -174,45 +216,6 @@ class contract_terms extends BaseModel
       return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
     else
       return '( 0% )';
-  }
-
-  /**
-   * returns the tax rate
-   *
-   * @return {float}
-   */
-  public function taxRate()
-  {
-    if( strtoupper($this->client()->address($this->date)->country()->code) == 'CA' )
-    {
-      foreach( self::$_TAXES as $tax )
-      {
-        if( strtotime($tax['start_date']) <= strtotime($this->date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($this->date) ) and $tax['state'] == $this->client()->address($this->date)->state )
-        {
-          return $tax['rate'];
-        }
-      }
-    }
-    else
-    {
-      return 0;
-    }
-  }
-
-  /**
-   * returns the fee rate
-   *
-   * @return float
-   */
-  public function feeRate()
-  {
-    foreach( self::$_FEES as $fee )
-    {
-      if( strtotime($fee['start_date']) <= strtotime($this->date) and ( is_null($fee['end_date']) or strtotime($fee['end_date']) >= strtotime($this->date) ) )
-      {
-        return $fee['rate'];
-      }
-    }
   }
 
   /**

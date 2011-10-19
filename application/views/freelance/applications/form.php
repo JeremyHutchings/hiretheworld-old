@@ -3,7 +3,7 @@
   <? $this->load->view('freelance/jobs/header'); ?>
 
   <div class="span-22 append-bottom header-xlg">
-    Your Application to <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?echo $job->_html->title?></a>:
+    Your Application to <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title?></a>:
   </div>
   <div class="span-6 align-right header-xlg">Job Posting:</div>
   <div class="span-7 last">
@@ -14,9 +14,9 @@
   </div>
 
   <form id="application" name="application" action="<?= site_url('freelance/applications/add/'.$job->id) ?>" method="post" enctype="multipart/form-data">
-    <?= form_hidden('job_id',$job->id) ?>
+    <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
-    <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?>
+    <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
 
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
