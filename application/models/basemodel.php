@@ -376,12 +376,20 @@ class BaseModel extends CI_Model
   protected function getRelatedModel($modelClass, $propertyName)
   {
     $className = get_class($this);
-    $CI= & get_instance();
-    $index = '_'.$className.'_'.$modelClass.'_'.$this->$propertyName;
-    $index = $CI->load->model_temp($modelClass);
-    if( !$index->exists() )
-      $index->read( $this->$propertyName );
-    return $index;
+    $CI = & get_instance();
+
+    // Generate a unique name for this model so that it could coexist with other models of the same class within CI scope
+    $modelName = '_'.$className.'_'.$modelClass.'_'.$this->$propertyName;
+
+    // Check if this model has been already loaded
+    if ( ! property_exists($CI, $modelName) )
+      $CI->load->model($modelClass, $modelName);
+
+    // Read the mo,del object if it is not read or if it's id has been changed
+    if( !$CI->$modelName->exists() or $CI->$modelName->getPK() !== $this->$propertyName )
+      $CI->$modelName->read( $this->$propertyName );
+
+    return $CI->$modelName;
   }
 
   /**
