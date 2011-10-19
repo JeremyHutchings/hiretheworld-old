@@ -105,10 +105,13 @@ $(function(){
             $('select[name="delivery"]').val(0);
           }
           if(job_id != null && application_id != null)
-          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
+            $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
             msgs.html(data).change();
             form.find('.body').val('');
-          });
+            });
+          $('input[name="attachment"]').val('');
+          $('span#upload-file-name').html('');
+          $('span#delete-file-icon').hide();
         }
         else {          
           if( data.action == 'login' ) window.location = base_url+'/users/login';

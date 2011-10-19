@@ -100,7 +100,7 @@
               <span class = "span-1 last hidden" id = "delete-file-icon">
               <img src = "/application/images/icon/list-item-delete.png">
               </span>
-              <span class = "span-7 last" id = "upload-file-name">
+              <span class = "span-5 last" id = "upload-file-name">
 
               </span>
             </div>

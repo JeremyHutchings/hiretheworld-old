@@ -80,7 +80,7 @@ div.fakefile {
   top: 0px;
   left: 0px;
   z-index: 1;
-
+  white-space: nowrap;
 }
 
 input.file {
