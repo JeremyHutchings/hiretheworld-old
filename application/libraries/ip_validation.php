@@ -284,7 +284,7 @@ class ip_validation
    */
   protected function calculate_confidence()
   {
-    if (is_null($this->geocode_distance))
+    if ((!is_numeric($this->geocode_distance)) && empty($this->geocode_distance))
     {
       $this->confidence = 0;
       return $this->confidence;
