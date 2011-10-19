@@ -215,6 +215,16 @@ class Users extends CI_Controller {
         $this->project->save();
         $this->session->unset_userdata('project_id');
       }
+      // If there is a job floating in the session,
+      // Assign it to the new user
+      elseif( $this->session->userdata('job_id') )
+      {
+        $this->load->model('job');
+        $this->job->read( $this->session->userdata('job_id') );
+        $this->job->owner_id = $this->user->id;
+        $this->job->save();
+        $this->session->unset_userdata('job_id'); 
+      }
 
       register_user_to_campaign( $this->user );
       
@@ -447,6 +457,16 @@ class Users extends CI_Controller {
         $this->project->owner_id = $this->auth_user->id;
         $this->project->save();
         $this->session->unset_userdata('project_id');
+      }
+      // If there is a job floating in the session,
+      // Assign it to the new user
+      elseif( $this->session->userdata('job_id') )
+      {
+        $this->load->model('job');
+        $this->job->read( $this->session->userdata('job_id') );
+        $this->job->owner_id = $this->user->id;
+        $this->job->save();
+        $this->session->unset_userdata('job_id'); 
       }
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )

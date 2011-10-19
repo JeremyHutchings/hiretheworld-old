@@ -251,6 +251,8 @@ class Jobs extends CI_Controller {
       $this->job->read( $cookie_job->id );
 
     $this->job->populate( $this->input );
+    if( $this->auth_user->loggedIn() )
+      $this->job->owner_id = $this->auth_user->id;
 
     // Let's setup the features and budget types for this job 
 
@@ -309,12 +311,19 @@ class Jobs extends CI_Controller {
         }
       } 
 
+      // Set up the cookie that gets stored
+      // on the clients browser
       $job_cookie_name = 'htw_freelance_job';
       $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
       $cookie_object->id = $this->job->id;
       $cookie_object->step = 1;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/'); 
+      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+
+      // If the user is not logged in, then
+      // stick a job_id in the session
+      if( !$this->auth_user->loggedIn() ) 
+        $this->session->set_userdata('job_id', $this->job->id);
 
       $data['response'] = true;
     }

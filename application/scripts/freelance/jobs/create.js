@@ -371,6 +371,8 @@ $(function() {
   });
 
   makeQtip();
+  // This is only to set up validation on budget fields
+  $('input[type="radio"][name="type"]:checked').change();
 
 
 });
