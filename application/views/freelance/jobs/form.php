@@ -177,8 +177,8 @@
         <?= form_hidden('draft') ?>
         <div class="align-right append-1 last append-bottom">
           
-          <a class = "btn-cancel action" href="<?= site_url() ?>">Cancel</a>
-          <? if( $job->exists()) :?>
+          <a class = "btn-cancel action" href="<?= site_url('freelance/jobs/'.$job->id) ?>">Cancel</a>
+          <? if( $job->exists() and $job->is('draft') ) :?>
             <a class = "btn-delete action" href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="delete">Delete</a>
           <? endif ?>
           <? if( !$job->exists() or $job->is('draft') ): ?>
