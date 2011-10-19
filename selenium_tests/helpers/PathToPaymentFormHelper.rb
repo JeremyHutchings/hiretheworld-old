@@ -106,7 +106,9 @@ module PathToPaymentFormHelper
       
       sendKeys $driver[:name => 'postalCode'], 'V7H 9J9'
       
-      sendKeys $driver[:name => 'phone'], '123456789'
+      sendKeys $driver[:name => 'country_code'], '1'
+      sendKeys $driver[:name => 'area_code'], '778'
+      sendKeys $driver[:name => 'number'], '1234567'
       
       click $driver[:id => 'add-promo-code']
       sendKeys $driver[:name => 'promo_code'], 'cr001'
@@ -126,7 +128,9 @@ module PathToPaymentFormHelper
       
       sendKeys $driver[:name => 'CVDNumber'], 'abc'
       
-      sendKeys $driver[:name => 'phone'], 'abc'
+      sendKeys $driver[:name => 'country_code'], 'a'
+      sendKeys $driver[:name => 'area_code'], 'bcd'
+      sendKeys $driver[:name => 'number'], '12345'
       
       click $driver[:id => 'add-promo-code']
       sendKeys $driver[:name => 'promo_code'], 'abc'
