@@ -11,7 +11,7 @@
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
         <div class = "header span-2 last" id="view-bid"><?= money($application->bid(), true) ?></div>
         <div class = "header span-4 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
-        
+        <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
         <? if( false ): ?>
           <div class = "warning span-11">
             <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
@@ -56,8 +56,9 @@
 
       <? if( $message or $bidChange ): ?>
       <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
-        <input type="hidden" id="job_id" name="job_id" value="<?= $job->id ?>" />  
-        <input type="hidden" id="application_id" name="application_id" value="<?= $application->id ?>" />  
+        <?= form_hidden('job_id', $job->id) ?>
+        <?= form_hidden('application_id', $application->id) ?>
+        <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?>
         <div class="span-12 grey-background message-box <?= $message_box ?>">
           <div class = "span-12 red bold" id = "error-box"></div>
 
@@ -76,19 +77,22 @@
             </div>
 
             <div class = "span-11">
-              <?= form_label('Change upfront payment? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_input('upfront_percent', '', 'class="digits span-4"') ?><div class="signs">%
+              or $</div>
               <?= form_input('upfront_payment', '', 'class="digits span-4"') ?>
             </div>
 
-            <div class = "span-10 hidden">
-              <span class = "span-6 last prepend-small"> Change estimated end date? </span>
-              <span class = "span-4 last"> <?= form_input() ?></span>
+            <div class = "span-11">
+              <?= form_label('Change upfront payment? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_dropdown('delivery', $deliveries, '', 'class="span-4"') ?>
             </div>
           <? endif ?>
           
-          <? if( $message ): ?>
+          
           <div class="span-12 last fileinputs">
             <input name = "attachment" type="file" class="file" />
+            <? if( $message ): ?>
             <div class="fakefile span-12 last">
               <span class = "icon-attachment bold span-3 last">
               Attachment
@@ -100,8 +104,9 @@
 
               </span>
             </div>
+            <? endif ?>
           </div>
-          <? endif ?>
+          
         </div>
       </form>
       <? endif ?>
@@ -109,7 +114,7 @@
 
 
   </div>
-  <? if(!$application->is('hired')): ?>
-    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action-tab withdraw prepend-top first">Withdraw Application</a>
+  <? if($application->allowWithdraw()): ?>
+  <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action-tab withdraw prepend-top first">Withdraw Application</a>
   <? endif ?>
 </div>

@@ -22,6 +22,38 @@ $(function(){
     }
   });
   
+  $('input[name="bid"]').keyup(function(ev)
+  {
+    var bid = $(this).val().replace(/,/g, '');
+    if($('input[name="bid"]').val() != '')
+      $('input[name="upfront_percent"]').val($('input[name="view-upfront-percent"]').val());
+    var prc = $('input[name="upfront_percent"]').val();
+    if( prc>0 ) 
+      $('input[name="upfront_percent"]').keyup();
+    else
+      $('input[name="upfront_payment"]').keyup();
+  }).keyup();
+
+  $('input[name="upfront_percent"]').keyup(function(ev)
+  {
+    if($('input[name="bid"]').val() == '')
+      $('input[name="bid"]').val($('div#view-bid').html().substring(1));
+    var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
+    $('input[name="upfront_payment"]').val(amount.toFixed(2));
+  });
+
+  $('input[name="upfront_payment"]').keyup(function(ev)
+  {
+    if($('input[name="bid"]').val() == '')
+      $('input[name="bid"]').val($('div#view-bid').html().substring(1));
+    var amount = $('input[name="bid"]').val().replace(/,/g, '');
+    if( amount>0 )
+    {
+      var prc = ( $(this).val() / amount ) * 100;
+      $('input[name="upfront_percent"]').val(prc.toFixed(0));
+    }
+  });
+
   var originalHeight = $('div#coverletter-content').height()-20;
   var allowedHeight = $('div#left-col').parent().height() - $('div#application-header').height() - 60;
   var currentHeight = 0;
@@ -68,6 +100,11 @@ $(function(){
             $('div#view-upfront-payment').html(data.upfront_payment); 
             $('input[name="upfront_payment"]').val('');
           }
+          if( 'delivery' in data) {
+            $('div#view-delivery').html(data.delivery);
+            $('select[name="delivery"]').val(0);
+          }
+          if(job_id != null && application_id != null)
           $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
             msgs.html(data).change();
             form.find('.body').val('');
