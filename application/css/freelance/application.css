@@ -41,7 +41,7 @@ textarea {
   padding: 0;
 }
 
-input[type="text"] {
+.application input[type="text"] {
   width: 132px;
 }
 

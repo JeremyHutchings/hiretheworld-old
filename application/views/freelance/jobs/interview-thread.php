@@ -8,10 +8,10 @@
         </div>
       
   <? else: ?>   
-  <? foreach($comments as $comment): 
-    $file = $comment->file;
+  <? foreach($comments as $comment):
     $comment = $commentObject->load($comment);
-    $comment->file = $file; ?>
+    ?>
+
     <div class="comment span-11 append-bottom">
 		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
 

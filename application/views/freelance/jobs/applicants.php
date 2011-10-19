@@ -115,7 +115,7 @@
           What is the Position Title you would like to give for this job?
           </div>
           <div class = "span-11 last">
-          <?= form_input('provider_title','','class = "span-5 required"') ?>
+          <?= form_input('provider_title',$job->_html->title,'class = "span-7 required"') ?>
           </div>
           <div class = "span-11 last append-bottom">
           Ex. Art Director, Junior Writer, Data Entry Assistant
