@@ -17,6 +17,7 @@ class Projects extends CI_Controller
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UserFilter', 'UserFilter', true);
     $this->load->helper('form');
+    $this->load->helper('xml');
   }
 
   /**
@@ -246,7 +247,6 @@ class Projects extends CI_Controller
       $username = 'Design-Contests~(DESIGN)';
     }
     $this->UserFilter->readUserFilter($username, $filter);
-
     $data['system_project'] = $this->SystemProject;
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
     $data['feed_name'] = 'HiretheWorld.com Jobs';
@@ -254,9 +254,7 @@ class Projects extends CI_Controller
     $data['page_description'] = 'Active freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['creator_email'] = 'Support(at)hiretheworld.com';
-
     header("Content-Type: application/rss+xml");
     $this->load->view('projects/rssFeeds', $data);
   }
-
 }

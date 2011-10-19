@@ -18,8 +18,8 @@
   $tabs[] = (object)array('text' => 'All Jobs &amp; Contests', 'auto' => $defaultTab);
   $tabs[] = $auto_design[1];
   $tabs[] = $auto_freelance[0];
-  $tabs[] = $auto_video[1];
-  $tabs[] = $auto_idea[1];
+  //$tabs[] = $auto_video[1];
+  //$tabs[] = $auto_idea[1];
   $tabs[] = (object)array('text' => 'Custom Filter', 'auto' => '');
 ?>
 <div id="header-yellow">

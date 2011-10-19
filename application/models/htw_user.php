@@ -876,15 +876,14 @@ class HTW_User extends BaseModel
   public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true, $include_promo_credits = true)
   {
     $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_promo_credits;
-    $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
-    $CI->load->model('payment', $name, true);
+    $payment = $CI->load->model_temp('payment');
     foreach( $this->credits($start_date, $end_date, null, $funded, $include_promo_credits) as $credit )
     {
-      $CI->$name->load($credit);
-      if( $include_cc or !$CI->$name->is('payment method') )
-        $total += $CI->$name->amount($this);
+      $payment->load($credit);
+      if( $include_cc or !$payment->is('payment method') )
+        $total += $payment->amount($this);
     }
     return round($total, 2);
   }
@@ -901,14 +900,13 @@ class HTW_User extends BaseModel
   public function totalDebits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
     $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
-    $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
-    $CI->load->model('payment', $name, true);
+    $payment = $CI->load->model_temp('payment');
     foreach( $this->debits($start_date, $end_date, $funded, $include_withdrawal) as $debit )
     {
-      $CI->$name->load($debit);
-      $total += $CI->$name->amount($this);
+      $payment->load($debit);
+      $total += $payment->amount($this);
     }
     return round($total, 2);
   }
@@ -2723,8 +2721,8 @@ class HTW_User extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance();
-      $subscription = $ci->load->model_temp('subscription');
-      $systemLog = $ci->load->model_temp('systemlog');
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
       $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
@@ -2747,9 +2745,9 @@ class HTW_User extends BaseModel
   public function addDefaultSubscription( $filter_type, $filter_name )
   {
     $ci = &get_instance();
-    $filter = $ci->load->model_temp('userfilter');
-    $subscription = $ci->load->model_temp('subscription');
-    $category = $ci->load->model_temp('category');
+    $filter = $ci->load->model_temp('userfilter', true);
+    $subscription = $ci->load->model_temp('subscription', true);
+    $category = $ci->load->model_temp('category', true);
     $filter->clear();
     // Put the default values for a filter into it
     $filter->defaultFilter( $filter_type );
