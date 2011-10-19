@@ -102,6 +102,23 @@
     </table>
   </div>
 
+  <? if( $job->candidate($this->auth_user)->is('invited') ): ?>
+    <div id="notification-message-container span-23">
+      <div class="notification-message-container notification-class-general span-23">
+        <a class="notification-message-x" href="#">X</a>
+        <div class="notification-message-content span-22">
+          <? $invMsg = $job->candidate($this->auth_user)->inviteMsg() ?>
+          <strong>You are invited to apply for this job
+          <? if( !empty($invMsg) ): ?>
+           with the following message:</strong><br /><?= $invMsg ?>
+          <? else: ?>
+          </strong>
+          <? endif ?>
+        </div>
+      </div>
+    </div>
+  <? endif ?>
+
   <? // SUBNAVIGATION ?>
 <? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job) ): ?>
   <ul id="tabs" class="buttons dark-grey">

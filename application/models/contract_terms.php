@@ -103,7 +103,7 @@ class contract_terms extends BaseModel
    */
   public static function feeRate($date = null)
   {
-    if( is_null($date) ) $date = strtotime(date());
+    if( is_null($date) ) $date = strtotime('now');
     else $date = strtotime($date);
 
     foreach( self::$_FEES as $fee )
