@@ -139,6 +139,7 @@ RewriteRule designtourney/projects/[^/]+/print/advertising-material/? /browse/Pr
 # General rules
 RewriteRule freelance/jobs/browse/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
 RewriteRule freelance/jobs/browseCategories/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-category/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
 RewriteRule freelance/jobs/browse-by-skill/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
 RewriteRule freelance/jobs/browse-by-category/([^/]+)/(\d+)/(\d+) /browse/$1:(F$2)/?per_page=$3 [R=301,L]
 RewriteRule freelance/jobs/browse-by-skill/[^/]+/([^/]+)/(\d+) /browse/$1:(f$2)/ [R=301,L]

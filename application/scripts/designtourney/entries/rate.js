@@ -86,7 +86,7 @@ function processMove(id)
 		movedItem.find('.list-items').hide();
 	}
 	$.get(url, function(data) {
-			var comma_position = data.indexOf(' , ');
+      var comma_position = data.search(' , ');
 			var large_image = data.substr(0, comma_position);
 			var small_image = data.substr(comma_position+3);
 			if(data != 1 && data != 0)
