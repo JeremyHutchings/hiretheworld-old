@@ -433,15 +433,14 @@ class Applications extends CI_Controller {
         {
           if( isset($this->comment) ) $comment = $this->comment; 
           else $comment = null;
-
+          
           $terms = array();
           if( $this->input->post('upfront_payment') ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
-          if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
-          if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
-          if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
+          if( $this->input->post('upfront_percent') !== '' ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
+          if( $this->input->post('bid') !== '' ) $terms['bid'] = $this->input->post('bid');
+          if( $this->input->post('delivery') !== '' ) $terms['delivery'] = $this->input->post('delivery');
 
           $this->application->changeTerms($terms, $comment);
-
           if( $this->application->is('interviewing') )
           { 
             $this->load->model('notification', 'notification', true);
@@ -489,7 +488,7 @@ class Applications extends CI_Controller {
   public function interviewReply()
   {
     $ret = $this->saveComment();
-    if( $ret['success'] and ($this->input->post('bid') != null or $this->input->post('upfront_payment') != null) ) 
+    if( $ret['success'] and ($this->input->post('bid') != null or $this->input->post('upfront_payment') != null or $this->input->post('delivery') != '') ) 
       $ret = $this->changeBid();
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
