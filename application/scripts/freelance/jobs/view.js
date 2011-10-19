@@ -85,6 +85,9 @@ $(function(){
             msgs.html(data).change();
             form.find('.body').val('');
           });
+          form.find('input[name="attachment"]').val('');
+          form.find('span#upload-file-name').html('');
+          form.find('span#delete-file-icon').hide();
         }
         else {
           if( data.action == 'login') window.location = base_url+'/users/login';

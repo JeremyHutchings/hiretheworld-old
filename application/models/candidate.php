@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the candidate (fr_application) model
  *
@@ -437,7 +437,8 @@ class Candidate extends BaseModel
         and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['rejected']);
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['completed']);
   }
 
   /**

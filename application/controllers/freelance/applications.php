@@ -451,7 +451,8 @@ class Applications extends CI_Controller {
           return array(
             'success' => true, 
             'bid' => money($this->application->bid(), true),
-            'upfront_payment' => $this->application->upfrontPayment()
+            'upfront_payment' => $this->application->upfrontPayment(),
+            'delivery' => $this->application->delivery()
           );
         }
         else

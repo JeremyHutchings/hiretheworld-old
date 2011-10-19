@@ -41,8 +41,21 @@ textarea {
   padding: 0;
 }
 
-.application input[type="text"] {
-  width: 132px;
+input[name = "upfront_payment"],
+input[name = "upfront_percent"] {
+  width: 34px;
+  margin-right: 2px;
+}
+
+.signs {
+  width: 40px;
+  float: left;
+  padding-top: 5px;
+}
+
+select[name = "delivery"] {
+  width: 166px;
+  padding-right: 2px;
 }
 
 .owner {
@@ -67,7 +80,7 @@ div.fakefile {
   top: 0px;
   left: 0px;
   z-index: 1;
-
+  white-space: nowrap;
 }
 
 input.file {
