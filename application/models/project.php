@@ -90,7 +90,7 @@ class Project extends BaseProject
   /** @var static double */
   static $_TOURNEY_PERCENT = 0.1;
   /** @var static array */
-  static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5);
+  static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5, 'Moderation'=>6);
   /** @var static array */
   static $_FEATURES = array();
   /** @var static array */
@@ -164,7 +164,7 @@ class Project extends BaseProject
     }
     return false;
   }
-  
+
   /**
    * handles aliases for complex statuses by generating a list of associated IDs
    *
@@ -213,7 +213,7 @@ class Project extends BaseProject
   protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
-    
+
     if ( isset($conditions['campaign_id']) )
     {
       $this->db->join('users_campaigns', 'users_campaigns.user_id = dt_projects.owner_id', 'LEFT');
@@ -222,17 +222,17 @@ class Project extends BaseProject
     }
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
-      
+
     if ( isset($conditions['provider_id']) )
     {
       $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id');
       $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
-    }    
+    }
 
     return $conditions;
   }
-  
+
   /**
    * returns a list of all contests (including end date, sort and active fields)
    * filtered by given criteria
@@ -259,7 +259,7 @@ class Project extends BaseProject
       if ( !is_null($start) ) $this->db->limit( $limit, $start );
       else $this->db->limit( $limit );
     }
-    
+
     return parent::get( $conditions, $order_by );
   }
 
@@ -713,13 +713,44 @@ class Project extends BaseProject
       $this->db->update('dt_prizes', array('date'=>$date), array('project_id'=>$this->id));
     }
   }
-  
+
   /**
-   * Sets this contest as deleted 
+   * Approves this contest, setting it to open.
+   *
+   * After the contest is approved, approve all payment methods attached
+   * to this contest.
+   */
+  public function approve()
+  {
+    $this->length += diff('now', $this->start_date)->days + 1;
+    $this->status = self::$_STATUS['Open'];
+    if ($this->save())
+    {
+      $ci = & get_instance();
+      $ci->load->model_only('ProjectsPaymentMethod');
+
+      return ProjectsPaymentMethod::setConfidences($this->project_get_project_id());
+    }
+
+    return false;
+  }
+
+  /**
+   * Sets this contest as deleted.
    */
   public function delete()
   {
     $this->deleted = 1;
+    return $this->save();
+  }
+
+  /**
+   * Sets this contest as restored. Removes deletion and fraudulent contest flags.
+   */
+  public function restore()
+  {
+    $this->length += diff('now', $this->start_date)->days + 1;
+    $this->deleted = 0;
     return $this->save();
   }
 
@@ -1329,17 +1360,17 @@ class Project extends BaseProject
   {
     return strtotime( $this->end_date() ) < strtotime('now');
   }
-  
+
   /**
    * Returns 'true' if the project has been soft-deleted.
-   * 
+   *
    * @return boolean
    */
   public function isDeleted()
   {
     return $this->deleted;
   }
-   
+
   /**
    * Returns a boolean indicating whether $feature is in the project.
    *
@@ -1754,7 +1785,6 @@ class Project extends BaseProject
         $this->$index = $this->getRelatedModel( 'it_user', 'owner_id' );
       }
       $this->_custom_vars[$index] = true;
-
     }
     return $this->$index;
   }
@@ -2281,9 +2311,9 @@ class Project extends BaseProject
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
-    
+
     $contestType = $this->getContestType();
-    
+
     if( $contestType == category::$_TYPES['dt_project'] )
       return 'icon-design-contest';
     elseif( $contestType == category::$_TYPES['idea_contest'] )
@@ -2362,7 +2392,7 @@ class Project extends BaseProject
 
   /**
    * If $status is set, return 'true' if $status matches this project's status.
-   * If $status is null, return the status text.
+   * If $status is null, return the status text or null if not found.
    *
    * @param string $status : Default null
    *
@@ -2370,13 +2400,15 @@ class Project extends BaseProject
    */
   public function status( $status = null )
   {
-    if( is_null($status) )
+    if(is_null($status))
     {
-      foreach( self::$_STATUS as $status_text=>$status_value )
+      foreach (self::$_STATUS as $status_text=>$status_value)
       {
         if( $this->status == $status_value )
           return $status_text;
       }
+
+      return null;
     }
     else
       return self::$_STATUS[$status] == $this->status;
@@ -2434,8 +2466,8 @@ class Project extends BaseProject
     $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
     $this->db->select('dt_entries.*, users.user_name as designer');
-    $this->db->where('dt_entries.project_id = '.$this->id);
-    $this->db->where('dt_entries.deleted = 0');
+    $this->db->where('dt_entries.project_id', $this->id);
+    $this->db->where('dt_entries.deleted', 0);
 
     return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
@@ -2478,7 +2510,7 @@ class Project extends BaseProject
           $ret = $date->days.' day';
         else
           $ret = $date->days.' days';
-      
+
       if( $date->hours > 0 )
         if( $format == 'short' )
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' h';
@@ -2486,7 +2518,7 @@ class Project extends BaseProject
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hour';
         else
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hours';
-          
+
       elseif( $date->minutes > 0 )
         if( $format == 'short' )
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' m';
@@ -2494,7 +2526,7 @@ class Project extends BaseProject
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minute';
         else
           return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minutes';
-      
+
       else
         return $ret;
     }
@@ -2598,6 +2630,7 @@ class Project extends BaseProject
       case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
       case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
+      case self::$_STATUS['Moderation'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 

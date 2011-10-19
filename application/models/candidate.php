@@ -437,7 +437,8 @@ class Candidate extends BaseModel
         and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['rejected']);
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['completed']);
   }
 
   /**
