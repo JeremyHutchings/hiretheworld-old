@@ -259,8 +259,7 @@
           $file = $comment->file;
           $comment = $commentObject->load($comment);
           $comment->file = $file; ?>
-          <div class="comment">
-          
+          <div class="comment">          
             <div class="sender span-3 clickable append-bottom <?= $comment->author()->_html->user_name == $this->auth_user->_html->user_name ? 'black':'' ?> ">
               <?= $comment->author()->_html->displayName() ?>
             </div>
