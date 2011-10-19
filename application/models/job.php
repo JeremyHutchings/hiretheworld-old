@@ -1059,30 +1059,6 @@ class Job extends BaseProject
   }
 
   /**
-   * determines HTW fee rate (in %) for a new assignment
-   *
-   * @return float
-   */
-  public function feeRate()
-  {
-    $index = '_proposed_bid_'.$this->id;
-    $name = $index.'_model';
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    return $CI->$name->feeRate();
-  }
-
-  /**
-   * determines HTW fee of new assignment based on job's budget
-   *
-   * @return float
-   */
-  public function fee()
-  {
-    return $this->budget * $this->feeRate();
-  }
-
-  /**
    * See superclass documentation.
    *
    * @return int

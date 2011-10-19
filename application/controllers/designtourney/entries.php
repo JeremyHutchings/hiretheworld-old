@@ -294,6 +294,7 @@ class Entries extends CI_Controller {
     $this->entry->save();
     $this->entry->reposition();
 
+    /* We are not marking entries as not-interested any more 
     if($initial_rating != '-1' && $this->entry->rating == '-1')
     {
       $this->load->model('entry', 'entryObject', true);
@@ -321,7 +322,8 @@ class Entries extends CI_Controller {
     else
     {
       $data['data'] = true;
-    }
+    } */
+    $data['data'] = true;
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
     $this->load->view('ajax-response', $data);

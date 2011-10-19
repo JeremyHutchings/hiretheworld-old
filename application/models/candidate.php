@@ -493,28 +493,6 @@ class Candidate extends BaseModel
       return false;
   }
 
-  /**
-   * returns the amount of money to be paid to the contractor
-   *
-   * @return float
-   */
-  public function paidToContractor()
-  {
-    $assignment = $this->assignment();
-    return round($this->terms()->bid * (1 - $assignment->feeRate()), 2);
-  }
-
-  /**
-   * returns the total amount of money to be charged if the employer accepts this application
-   *
-   * @return float
-   */
-  public function totalCharged()
-  {
-    $assignment = $this->assignment();
-    return round($this->terms()->bid * (1 + $assignment->feeRate() * $assignment->taxRate()), 2);
-  }
-
   /** 
    * returns job posting brief files 
    */
