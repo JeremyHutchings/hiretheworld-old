@@ -280,6 +280,19 @@ class Projects extends CI_Controller {
       $this->checkType();
       $this->project->approve();
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
+
+      // send approved email to contest owner
+      if (ENVIRONMENT == 'production')
+      {
+        $this->load->helper('email');
+
+        $data['user'] = $this->project->owner();
+        $data['subject'] = 'HiretheWorld Contest has been Approved';
+        $data['view'] = 'emails/contest-approve';
+        $data['project'] = $this->project;
+        sendEmail($data);
+      }
+
     }
     else
     {
@@ -1004,6 +1017,27 @@ class Projects extends CI_Controller {
 
                 $contactUrl = site_url('users/contactInformation');
                 $this->session->set_usermsg(3, "Your contest won't go live immediately because we need to verify your payment first.  Please make sure that the <a href=\"$contactUrl\">phone number in your profile</a> is current; we will contact you at that number within one business day.");
+
+                // also send an email to the user and to admin about the
+                // contest being in moderation
+                if (ENVIRONMENT == 'production')
+                {
+                  $this->load->helper('email');
+
+                  $data['user'] = $this->auth_user;
+                  $data['subject'] = 'HiretheWorld Contest being held for Payment Verification';
+                  $data['view'] = 'emails/contest-moderation';
+                  $data['project'] = $this->project;
+                  sendEmail($data);
+
+                  $data['user']->clear();
+                  $data['user']->email_address = 'moderation@hiretheworld.com';
+                  $data['subject'] = 'Contest in moderation for Payment Verification';
+                  $data['view'] = 'emails/admin/contest-moderation';
+                  $data['project'] = $this->project;
+                  sendEmail($data, false);
+                }
+
               }
 
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
