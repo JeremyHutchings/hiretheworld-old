@@ -378,6 +378,13 @@
   padding-right: 10px;
 }
 
+#post-a-job div#account-info div.pmi label {
+  width: 300px;
+}
+#post-a-job div#account-info div.pmi input {
+  width: 20px;
+}
+
 #post-a-job div#account-info input,
 #new-card input {
   width: 266px;

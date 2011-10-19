@@ -167,8 +167,10 @@ class Jobs extends CI_Controller {
     
     $this->load->model('file');
     $this->load->model('budget_types');
+    $this->load->model('paymentmethod');
     
     $data['fileObj'] = $this->file;
+    $data['paymentMethodObj'] = $this->paymentmethod;
     $data['budgetTypeObj'] = $this->budget_types;
     $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );

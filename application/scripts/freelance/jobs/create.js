@@ -57,7 +57,7 @@ $(function() {
         remote: $('#base_url').val() + 'validate/unique/user_name' 
       },
       email: {
-        remote: $('#base_url').val() + 'validate/unique/email_address' 
+        remote: $('#base_url').val() + 'validate/unique/email_address/current_user' 
       },
       confirm_password: {
         equalTo: $('input[name="password"]') 
@@ -368,6 +368,14 @@ $(function() {
   $('select[name="provinceCode"]').change(function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveJob( "$.modal.close();" );
+  });
+
+  // event handler for displaying the new cc info
+  $('.pmi input[type="radio"]').click(function(ev) {
+    if( $(this).attr('id') === 'payment_method_id_new' )
+      $('#new-card').show();
+    else
+      $('#new-card').hide();
   });
 
   makeQtip();

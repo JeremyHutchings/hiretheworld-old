@@ -57,53 +57,70 @@
 
       <? if( $budgetType->amount() > 0 ): ?>
         <hr />
-        <div class="span-12 append-bottom">
-          <?= form_label('Full Name', 'cardOwner') ?>
-          <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required nosave account-info cc-info') ) ?>
-        </div>
-        <div class="span-12 append-bottom">
-          <?= form_label('Card Number', 'cardNumber') ?>
-          <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'required digits nosave cc-info') ) ?>
-        </div>
-        <div class="span-12 append-bottom">
-          <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
-          <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits nosave cc-info') ) ?>
-        </div>
-        <div class="span-12 append-bottom">
-          <?= form_label('Expiry', 'expMonth') ?>
-          <?= form_dropdown( 'expMonth', $months, '', 'class="required nosave cc-info" id="expMonth"' ) ?>
-          <?= form_dropdown( 'expYear', $years, '', 'class="required nosave cc-info" id="expYear"' ) ?>
-        </div>
-        <div class="span-12 append-bottom">
-          <?= form_label('Address', 'address1') ?>
-          <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'required nosave account-info cc-info', 'maxlength'=>30) ) ?>
-          <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
-        </div>
-        <div class="span-12 append-bottom">
-          <?= form_label('City', 'city') ?>
-          <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'required nosave account-info cc-info') ) ?>
-        </div>
-        <div class="span-12 append-bottom">
-          <?= form_label('Country', 'countryCode') ?>
-          <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info"') ?>
-        </div>
-        <div class="span-12 append-bottom hidden" id="province">
-          <?= form_label('State / Province', 'provinceCode') ?>
-          <select name="provinceCode" id="provinceCode" class="nosave account-info required cc-info"></select>
-        </div>
-        <div class="span-12 append-bottom">
-          <?= form_label('Zip / Postal Code', 'postalCode') ?>
-          <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'required nosave account-info cc-info') ) ?>
-        </div>
-        <div class="span-15 append-bottom">
-          <?= form_label('Phone Number', 'country_code') ?></th>
-          <?= form_input('country_code', '', 'class="required country-code digits"') ?>
-          <?= form_input('area_code', '', 'class="required area-code digits"') ?>
-          <?= form_input('number', '', 'class="required local-number digits"') ?>
-          <div class="country-code hint">(Country Code)</div>
-          <div class="area-code hint">(Area Code)</div>
-          <div class="local-number hint">(Dialing Number)</div>
-          <?= form_hidden('phone', '') ?>
+        <? if( $this->auth_user->loggedIn() and count( $this->auth_user->paymentMethods() ) > 0 ): ?>
+          <? $count = 1; $hidden = 'hidden'; ?>
+          <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObj->load( $paymentMethod ) ?>
+            <div class="span-15 append-bottom pmi">
+              <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
+              <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
+            </div>
+            <? $count++ ?>
+          <? endforeach ?>
+          <div class="span-15 append-bottom pmi">
+            <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
+            <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
+          </div> 
+        <? else: $hidden = '' ?>
+        <? endif ?>
+        <div id="new-card" class="<?= $hidden ?>">
+          <div class="span-12 append-bottom">
+            <?= form_label('Full Name', 'cardOwner') ?>
+            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required nosave account-info cc-info') ) ?>
+          </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('Card Number', 'cardNumber') ?>
+            <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'required digits nosave cc-info') ) ?>
+          </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
+            <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits nosave cc-info') ) ?>
+          </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('Expiry', 'expMonth') ?>
+            <?= form_dropdown( 'expMonth', $months, '', 'class="required nosave cc-info" id="expMonth"' ) ?>
+            <?= form_dropdown( 'expYear', $years, '', 'class="required nosave cc-info" id="expYear"' ) ?>
+          </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('Address', 'address1') ?>
+            <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'required nosave account-info cc-info', 'maxlength'=>30) ) ?>
+            <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
+          </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('City', 'city') ?>
+            <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'required nosave account-info cc-info') ) ?>
+          </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('Country', 'countryCode') ?>
+            <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info"') ?>
+          </div>
+          <div class="span-12 append-bottom hidden" id="province">
+            <?= form_label('State / Province', 'provinceCode') ?>
+            <select name="provinceCode" id="provinceCode" class="nosave account-info required cc-info"></select>
+          </div>
+          <div class="span-12 append-bottom">
+            <?= form_label('Zip / Postal Code', 'postalCode') ?>
+            <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'required nosave account-info cc-info') ) ?>
+          </div>
+          <div class="span-15 append-bottom">
+            <?= form_label('Phone Number', 'country_code') ?></th>
+            <?= form_input('country_code', '', 'class="required country-code digits"') ?>
+            <?= form_input('area_code', '', 'class="required area-code digits"') ?>
+            <?= form_input('number', '', 'class="required local-number digits"') ?>
+            <div class="country-code hint">(Country Code)</div>
+            <div class="area-code hint">(Area Code)</div>
+            <div class="local-number hint">(Dialing Number)</div>
+            <?= form_hidden('phone', '') ?>
+          </div>
         </div>
         <div class="span-12 append-bottom">
           <? if( $budgetType->amount() > 0 ): ?>
