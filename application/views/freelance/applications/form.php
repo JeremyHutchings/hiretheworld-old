@@ -48,7 +48,7 @@
           <div class="dollar-sign">or $</div>&nbsp;<?= form_input('upfront_payment', '', 'class="span-3"') ?>
           <br />
           <span class="span-6 last hint">
-            You can limit your risk by requiring an upfront payment. <a href="#" class="noDecor">What is an upfront payment?</a>
+            You can limit your risk by requiring an upfront payment. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an upfront payment?</a>
           </span>
         </div>
       </div>
