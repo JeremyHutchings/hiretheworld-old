@@ -377,7 +377,7 @@ class BaseModel extends CI_Model
   {
     $className = get_class($this);
     $CI= & get_instance();
-    $index = '_'.$className.'_'.$modelClass.'_'.$propertyName;
+    $index = '_'.$className.'_'.$modelClass.'_'.$this->$propertyName;
     $index = $CI->load->model_temp($modelClass);
     if( !$index->exists() )
       $index->read( $this->$propertyName );
