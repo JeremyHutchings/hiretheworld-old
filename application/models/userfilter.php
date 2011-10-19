@@ -1430,7 +1430,7 @@ class UserFilter extends BaseModel
     }
 
     $ci = &get_instance();
-    $user = $ci->load->model_temp('HTW_User');
+    $user = $ci->load->model_temp('HTW_User', true);
     $user->read($this->user_id);
 
     $username = rawurlencode($user->user_name);
@@ -1462,7 +1462,7 @@ class UserFilter extends BaseModel
     }
 
     $ci = &get_instance();
-    $systemProject = $ci->load->model_temp('SystemProject');
+    $systemProject = $ci->load->model_temp('SystemProject', true);
 
     $systemProject->createJobFilterQuery($this);
 

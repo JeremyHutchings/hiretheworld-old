@@ -134,25 +134,34 @@ class Address extends BaseModel
   }
 
   /**
+   * initialize object with user id
+   */
+  public function initialize($user_id)
+  {
+    $this->user_id = $user_id;
+    $this->date = date('Y-m-d H:i:s');
+  }
+
+  /**
    * saves current address to the database
    *
    * @return boolean true if record exists in database
    */
   public function save()
   {
-    if ( $this->validate() )
+    if ($this->validate())
     {
-      if( $this->exists() )
+      if($this->exists())
       {
         return $this->update();
       }
       else
       {
-        $active_address = $this->db->where( array('user_id'=>$this->user_id, 'date < '=>date('Y-m-d H:i:s')) )->order_by('date', 'desc')->limit(1)->get('addresses');
-        if( $active_address->num_rows() == 1 )
+        $active_address = $this->db->where(array('user_id' => $this->user_id, 'date <' => date('Y-m-d H:i:s')))->order_by('date', 'desc')->limit(1)->get('addresses');
+        if($active_address->num_rows() == 1)
         {
           $active_address = $active_address->row();
-          if( $this->country_id != $active_address->country_id or $this->state != $active_address->state )
+          if (($this->country_id != $active_address->country_id) || ($this->state != $active_address->state))
           {
             $this->create();
           }
@@ -168,6 +177,17 @@ class Address extends BaseModel
         }
       }
     }
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return boolean true
+   */
+  protected function create()
+  {
+    $this->date = (empty($this->date)) ? date('Y-m-d H:i:s') : $this->date;
+    return parent::create();
   }
 
   function validateChild()

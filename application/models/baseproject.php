@@ -226,6 +226,40 @@ abstract class BaseProject extends BaseModel
   }
 
   /**
+   * get project id
+   *
+   * Special getter for project id that queries for the current project
+   * type and job id only if the _project_id variable has not already
+   * been set.  Sets the _project_id and returns it.
+   *
+   * Returns null if system project doens't exist.
+   *
+   * This function should NOT be used in method synchronize()
+   *
+   * @return mixed null|integer
+   */
+  public function project_get_project_id()
+  {
+    if (isset($this->_project_id))
+    {
+      return $this->_project_id;
+    }
+
+    $ci = & get_instance();
+    $sytemProject = $ci->load->model_temp('SystemProject', true);
+
+    $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
+    if ($systemProject->exists())
+    {
+      $this->_project_id = $systemProject->project_id;
+    }
+
+    // return whatever _project_id is, even if we don't set it - should
+    // be null in that case
+    return $this->_project_id;
+  }
+
+  /**
    * Subclasses should return the category id.  This is used in
    * global filtering.
    *

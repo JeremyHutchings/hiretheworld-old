@@ -1,37 +1,41 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
-	function format($date = null, $format = 'M j, Y g:i:s A', $null_text = null)
-	{
+  function format($date = null, $format = 'M j, Y g:i:s A', $null_text = null)
+  {
     if( is_null($date) and is_null($null_text) )
       $date = strtotime('now');
     elseif( is_null($date) and isset($null_text) )
       return $null_text;
-		elseif($date == '')
-			return '';
+    elseif($date == '')
+      return '';
     else
-		  $date = strtotime($date);
-		return date($format,$date);
-	}
+      $date = strtotime($date);
+    return date($format,$date);
+  }
 
-	function dateShort($date = null)
-	{
-		return format($date, "M d, Y");
-	}
+  function dateShort($date = null)
+  {
+    return format($date, "M d, Y");
+  }
 
-	function dateTime($date = null)
-	{
-		return format($date, "M d, Y g:i a");
-	}
+  function dateTime($date = null)
+  {
+    return format($date, "M d, Y g:i a");
+  }
 
-	function format_GMT($date, $format='M j, Y g:i:s A')
-	{
-		if($date == '')
-			return '';
-		$date = strtotime($date);
-		$date = local_to_gmt($date);
-		return date($format,$date);
-	}
-	function diff( $end, $start='now' )
+  function format_GMT($date, $format='M j, Y g:i:s A')
+  {
+    if($date == '')
+      return '';
+    $date = strtotime($date);
+    $date = local_to_gmt($date);
+    return date($format,$date);
+  }
+
+  /**
+   * returns an object of days, hours, minutes
+   */
+  function diff( $end, $start='now' )
   {
     $date->days    = 0;
     $date->hours   = 0;
@@ -59,25 +63,25 @@
       }
     }
     return $date;
-	}
+  }
 
-	function firstDayOfMonth($month = null, $year = null)
-	{
-		if( is_null($month) )
-			$month = date('m');
-		if( is_null($year) )
-			$year = date('Y');
-		return date('Y-m-d', strtotime($month.'/01/'.$year.' 00:00:00'));
-	}
+  function firstDayOfMonth($month = null, $year = null)
+  {
+    if( is_null($month) )
+      $month = date('m');
+    if( is_null($year) )
+      $year = date('Y');
+    return date('Y-m-d', strtotime($month.'/01/'.$year.' 00:00:00'));
+  }
 
-	function lastDayOfMonth($month = null, $year = null)
-	{
-		if( is_null($month) )
-			$month = date('m');
-		if( is_null($year) )
-			$year = date('Y');
-		return date('Y-m-d', strtotime('-1 second',strtotime('+1 month',strtotime($month.'/01/'.$year.' 00:00:00'))));
-	}
+  function lastDayOfMonth($month = null, $year = null)
+  {
+    if( is_null($month) )
+      $month = date('m');
+    if( is_null($year) )
+      $year = date('Y');
+    return date('Y-m-d', strtotime('-1 second',strtotime('+1 month',strtotime($month.'/01/'.$year.' 00:00:00'))));
+  }
 
   function is_date( $str )
   {
@@ -145,7 +149,7 @@
       case 'Days':
         return strtotime('+ '.$count.' days', $timestamp);
       break;
-      
+
       case 'week':
       case 'Week':
       case 'weeks':
@@ -208,22 +212,22 @@
 
     return mktime( 0, 0, 0, $month + 1, 1, $year ) - 1;
   }
-  
+
   /**
-   * Given a unix timestamp, returns the difference between 
+   * Given a unix timestamp, returns the difference between
    * now and that timestamp in a relative format ('two days ago')
-   * 
+   *
    * @params int Unix Timestamp
-   * @return String 
+   * @return String
    */
-  
+
   function time_elapsed($ptime) {
     $etime = time() - $ptime;
-    
+
     if ($etime < 1) {
         return '0 seconds';
     }
-    
+
     $a = array( 12 * 30 * 24 * 60 * 60  =>  'year',
                 30 * 24 * 60 * 60       =>  'month',
                 24 * 60 * 60            =>  'day',
@@ -231,7 +235,7 @@
                 60                      =>  'minute',
                 1                       =>  'second'
                 );
-    
+
     foreach ($a as $secs => $str) {
         $d = $etime / $secs;
         if ($d >= 1) {
@@ -239,30 +243,30 @@
             return $r . ' ' . $str . ($r > 1 ? 's' : '');
         }
     }
-	}
-	
-	function time_compare($t1, $op, $t2)
-	{
-		if( is_int($t1) ) $t1 = date('Y-m-d', $t1);
-		if( is_int($t2) ) $t2 = date('Y-m-d', $t2);
-		$t1 = new Datetime($t1);
-		$t2 = new Datetime($t2);
-		switch($op)
-		{
-			case '>':
-				return($t1 > $t2);
-			exit;
-			case '>=':
-				return($t1 >= $t2);
-			exit;
-			case '<':
-				return($t1 < $t2);
-			exit;
-			case '<=':
-				return($t1 <= $t2);
-			exit;
-			case '==':
-				return($t1 == $t2);
-			exit;
-		}
-	}
+  }
+
+  function time_compare($t1, $op, $t2)
+  {
+    if( is_int($t1) ) $t1 = date('Y-m-d', $t1);
+    if( is_int($t2) ) $t2 = date('Y-m-d', $t2);
+    $t1 = new Datetime($t1);
+    $t2 = new Datetime($t2);
+    switch($op)
+    {
+      case '>':
+        return($t1 > $t2);
+      exit;
+      case '>=':
+        return($t1 >= $t2);
+      exit;
+      case '<':
+        return($t1 < $t2);
+      exit;
+      case '<=':
+        return($t1 <= $t2);
+      exit;
+      case '==':
+        return($t1 == $t2);
+      exit;
+    }
+  }
