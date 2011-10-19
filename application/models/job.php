@@ -1377,6 +1377,67 @@ class Job extends BaseProject
     return false;
   }
 
+  /**
+  * retuns true if the publish_date for this job is set
+  *
+  */
+  public function published()
+  {
+    return !empty( $this->publish_date);
+  }
+
+  /**
+   * Returns the total tax for this job.
+   *
+   */
+  public function tax($item=null, $state = null)
+  {
+    $feature_tax = 0;
+    $job_tax = 0;
+
+    if( $this->published() )
+      $date = $this->publish_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
+      $state = $this->owner()->address($date)->state;
+    if( !empty( $state ) )
+    {
+      if( is_null($item) )
+      {
+        $job_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state );
+        $feature_tax = $this->featuresFee() * $this->taxRate( $state );
+      }
+    }
+    return $job_tax + $feature_tax;
+  }
+
+  /**
+   * The total amount of budget on the job, including the administrator fees and feature fees.
+   *
+   * @param string $include_tax : If true, the total amount also includes tax fees. Default true.
+   *
+   * @return integer
+   */
+  public function amount( $include_tax = true, $include_adjustments = true )
+  {
+    $amount = $this->adminFee() + $this->featuresFee();
+    if( $include_tax )
+      $amount += $this->tax();
+    if( $include_adjustments )
+      $amount += $this->adjustment();
+    return $amount;
+  }
+
+  /**
+  * returns the adjustments for this job ( for now there are no adjustments, so return 0 )
+  *
+  */
+  public function adjustment()
+  {
+    return 0; 
+  }
+
 
   public function validateChild()
   {

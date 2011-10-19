@@ -160,7 +160,7 @@ class Jobs extends CI_Controller {
 
     // Initialize the budget types and the features
     $this->job->initialize( $this->job->budget_type_id );
-
+    
     $this->load->model('file');
     $this->load->model('budget_types');
     
@@ -315,11 +315,125 @@ class Jobs extends CI_Controller {
 
       $data['response'] = true;
     }
+    
+    // return the tax and the total for the job posting
+    $tax = 0;
+    $budgetType = $this->job->budgetType();
+    if( $this->input->post('provinceCode') )
+      $tax = $this->job->tax( null, $this->input->post('provinceCode') );
+    $data['job']['total'] = money( $this->job->amount() + $budgetType['deposit'] + $tax );
+    $data['job']['tax'] = money( $tax );
 
 
     // Return the data to the view
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * This function posts the job
+   * If there is a fee for posting the job
+   * it must go through CC validation and payment
+   * 
+  */
+  function pay( $id )
+  {
+    $this->job->read( $id );
+    // If an auth_user exists, then make sure to save the owner for that
+    // project. Then clear the proejct_id in the session and also the cookie.
+    if( $this->auth_user->loggedIn() )
+    {
+      if( !$this->job->owner()->exists() )
+      {
+        $this->job->owner_id = $this->auth_user->id;
+        $this->job->save();
+      }
+      $this->session->unset_userdata('job_id');
+      $contest_cookie_name = 'htw_freelance_job';
+      $contest_cookie_expire = 0;
+      $cookie_object->id = $this->job->id;
+      $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+    }
+
+
+    if( $this->auth_user->owns( $this->job ) )
+    {
+      $this->load->model( 'paymentmethod', 'paymentMethod', true );
+      $paymentReceived = false;
+      $balance_credit = $this->auth_user->balance(null, null, true);
+
+      if ( $balance_credit <= 0 )
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+
+      $amount = $this->job->amount() - $balance_credit;
+
+      // If it's a free job posting then we won't have to do anything for paymentmethods
+      if( $amount > 0 )
+      {
+        if( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
+        {
+          $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+          redirect('freelance/jobs/create/?step=3', true);
+          exit;
+        }
+        else
+        {
+          $paymentMethodAdded = true;
+          $paymentReceived = true;
+          $this->load->model('notification', 'notification', true);
+          // send out a notification about the new payment method that was added
+          $this->notification->newPaymentMethod($this->paymentMethod, 'hiretheworld');
+        }
+      }
+      else
+        $paymentReceived = true;
+    }
+    if( $paymentReceived )
+    {
+      $this->load->model('payment', 'payment', true);
+      $this->load->model('notification', 'notification', true);
+
+      // Charging the account for the job, if the adminFee is > 0
+      if( $this->job->adminFee() > 0 )
+      { 
+        $this->payment->source_id = $this->job->id;
+        $this->payment->site = config_item('sites')->freelance;
+        $this->payment->amount = $job->adminFee(); // when creating the fee, we don't subtract the credits; this is the cost of the job posting 
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->type = payment::$_TYPES['freelance posting fee'];
+        $this->payment->note = 'Credit transfer to HiretheWorld for job "'.$this->job->title.'"';
+        $this->funded = 1;
+        $this->payment->save();
+        $date = $this->payment->date;
+        $this->payment->clear();
+
+        // Payment for paying for the job 
+        $this->payment->source_id = $this->paymentMethod->id;
+        $this->payment->site = config_item('sites')->freelance;
+        $this->payment->amount = $admin_fee; // when paying it off, we pay what our existing credits can't pay off
+        $this->payment->date = $date;
+        $this->payment->type = payment::$_TYPES['payment method'];
+        $this->payment->funded = 1; 
+        $this->payment->note = 'Payment to post job "'.$this->project->name.'"';
+        $this->payment->save();
+      }
+      $this->job->publish_date = $date; 
+      $this->project->saveFeatures(null, null, $date);
+      $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
+
+      // Let moderation know there is a new job
+      if( ENVIRONMENT == 'production' )
+      {
+        $this->load->helper('email');
+        $data['user']->email_address = 'moderation@hiretheworld.com';
+        $data['job'] = $this->job;
+        $data['subject'] = 'New Job Posted';
+        $data['view'] = 'emails/admin/new-job-posted';
+        sendEmail($data, false);
+      }
+      redirect('freelance/jobs/view/'.$this->job->id);
+    }
   }
 
   /**

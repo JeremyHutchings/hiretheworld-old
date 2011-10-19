@@ -104,34 +104,6 @@ class Project extends BaseProject
     4 => 'New project_type_name Design for company_name',
     5 => 'project_type_name Design Needed for Exciting New Company company_name'
   );
-  static $_TAXES = array(
-    array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'BC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'MB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NL', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NS', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NU', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'ON', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'PE', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'QC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'SK', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'YT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'AB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'BC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.12),
-    array('state'=>'MB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'NB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'NL', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'NS', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15),
-    array('state'=>'NT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'NU', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'ON', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
-  );
 
   /** dt_projects constructor */
   function __construct()
@@ -1220,19 +1192,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns the admin fee for this project.
-   *
-   * @param string $referral_code
-   *
-   * @return integer
-   */
-  public function adminFee()
-  {
-    $budgetType = $this->budgetType();
-    return $budgetType['fee'];
-  }
-
-  /**
    * Returns the combined prize amounts (including prizes that are already won) for this project.
    *
    * @return integer
@@ -1242,18 +1201,6 @@ class Project extends BaseProject
     return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
-  /**
-   * Returns the combined features fees from 'paid' features for this project.
-   *
-   * @return integer
-   */
-  public function featuresFee()
-  {
-    $amount = 0;
-    foreach( $this->features('paid') as $feature )
-      $amount += $feature['price'];
-    return $amount;
-  }
 
   /**
    * Returns the extension fee of the project. Returns 0 if there is no extension on this project.
@@ -2109,33 +2056,6 @@ class Project extends BaseProject
     }
   }
 
-  /**
-   * Returns the tax rate for this project.
-   *
-   * @return float;
-   */
-  public function taxRate( $state = null )
-  {
-    if( $this->published() )
-      $date = $this->start_date;
-    else
-      $date = date('Y-m-d H:i:s');
-    if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
-      $state = $this->owner()->address($date)->state;
-    if( !empty( $state ) )
-    {
-      foreach( self::$_TAXES as $tax )
-      {
-        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $state )
-        {
-          return $tax['rate'];
-          break;
-        }
-      }
-    }
-    else
-      return 0;
-  }
 
   /**
    * If $status is set, return 'true' if $status matches this project's status.

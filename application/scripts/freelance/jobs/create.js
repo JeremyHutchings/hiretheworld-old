@@ -7,6 +7,11 @@ function updateView( data ) {
     $(this).wrap('<div id="file_input_container"></div>');
     $('#file_input_container').html( $('#file_input_container').html());
   });
+  if( data.job ) {
+    $('.total').html('Total : ' + data.job.total);
+    $('.tax').html('Tax : ' + data.job.tax + '<br />');
+    makeQtip();
+  }
 }
 
 function saveJob( next_action ) {
@@ -25,6 +30,24 @@ function saveJob( next_action ) {
       }
     }
   });
+}
+
+function makeQtip() {
+  // Show tooltip for input fields that need it
+  $('.help').each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      show: 'focus click',
+      hide: 'blur',
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+      }
+    });
+  }); 
 }
 
 $(function() {
@@ -195,22 +218,6 @@ $(function() {
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 
-  // Show tooltip for input fields that need it
-  $('.help').each(function(){
-    $(this).qtip({
-      content: $(this).next('.help-content').html(),
-      show: 'focus click',
-      hide: 'blur',
-      position: {
-        my: 'left center',
-        at: 'right center'
-      },
-      style: {
-        classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
-      }
-    });
-  });
-
   // event handler for the price breakdown link
   $('#price-breakdown-link').click(function(ev) {
     ev.preventDefault();
@@ -281,20 +288,35 @@ $(function() {
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
     var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+    var payment_url = $('#base_url').val() + 'job/pay/' + $('input[name="id"]').val();
     var registration_form = $('<form id="registration-form" method="post" action="' + registration_url + '" />');
-    var collection = $('input.account-info, select.account-info, input[name="phone_number"], input[name="phone"]');
+    var payment_form = $('<form id="payment-form" method="post" action="' + payment_url + '" />');
+    var reg_collection = $('input.account-info, select.account-info, input[name="phone_number"], input[name="phone"]');
+    var payment_collection = $('input.cc-info, select.cc-info, input[name="phone"]');
     var i;
+    var new_element;
+
     if( $('#job-form').valid() ) {
-      for( i = 0; i < collection.length; i++ ) {
-        new_element = $( collection[i] ).clone(true);
+      for( i = 0; i < reg_collection.length; i++ ) {
+        new_element = $( reg_collection[i] ).clone(true);
         registration_form.append( new_element );
       }
+      // Add the selected values to the country and province for the registration
+      $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', '#account-info').val() );
+      $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', '#account-info').val() );
+
       $('body').append( registration_form.hide() );
       registration_form.ajaxSubmit({
         dataType: 'json',
         success: function(data) {
           if( data.response === true ) {
-            alert('created'); 
+            for( i = 0; i < payment_collection; i++ ) {
+              new_element = $( payment_collection[i] ).clone( true );
+              payment_form.append( new_element ); 
+              // Add the selected values to the country and province for the payment 
+              $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', '#account-info').val() );
+              $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', '#account-info').val() );
+            }
           }
         }
       });
@@ -326,6 +348,13 @@ $(function() {
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
     $('input[name="phone"]').val( number );
   });
+
+  $('select[name="provinceCode"]').change(function(ev) {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveJob( "$.modal.close();" );
+  });
+
+  makeQtip();
 
 
 });

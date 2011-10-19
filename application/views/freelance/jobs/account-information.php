@@ -52,27 +52,11 @@
           </div>
         <? endif?>
       <? else: ?>
-        <? form_hidden('email', $this->auth_user->email) ?>
+        <? form_hidden('email', $this->auth_user->email_address) ?>
       <? endif ?>
 
       <? if( $budgetType->amount() > 0 ): ?>
         <hr />
-        <div class="span-12 append-bottom">
-          <? if( $budgetType->amount() > 0 ): ?>
-            <h2 class="span-5 last">Total: <?= money( $budgetType->amount() ) ?></h2>
-            <a href="#" id="price-breakdown-link" class="help">?</a>
-            <div class="hidden help-content span-3">
-              <? if( $budgetType->fee > 0 ): ?>
-                <strong>Posting fee: <?= money( $budgetType->fee ) ?></strong>
-                <br />
-              <? endif ?>
-              <? if( $budgetType->deposit > 0 ): ?>
-                <strong>Verification Deposit: <?= money( $budgetType->deposit ) ?></strong>
-                <br />
-              <? endif ?>
-            </div>
-          <? endif ?>
-        </div>
         <div class="span-12 append-bottom">
           <?= form_label('Full Name', 'cardOwner') ?>
           <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required nosave account-info') ) ?>
@@ -120,6 +104,28 @@
           <div class="area-code hint">(Area Code)</div>
           <div class="local-number hint">(Dialing Number)</div>
           <?= form_hidden('phone', '') ?>
+        </div>
+        <div class="span-12 append-bottom">
+          <? if( $budgetType->amount() > 0 ): ?>
+            <h2 class="span-5 last total">Total: <?= money( $budgetType->amount() ) ?></h2>
+            <a href="#" id="price-breakdown-link" class="help">?</a>
+            <div class="hidden help-content span-3">
+              <? if( $budgetType->fee > 0 ): ?>
+                <strong>Posting fee: <?= money( $budgetType->fee ) ?></strong>
+                <br />
+                <strong class="tax">
+                  <? if( $job->tax() > 0 ): ?>
+                    Total: <?= money( $job->tax() ) ?>
+                    <br />
+                  <? endif ?>  
+                </strong>
+              <? endif ?>
+              <? if( $budgetType->deposit > 0 ): ?>
+                <strong>Verification Deposit: <?= money( $budgetType->deposit ) ?></strong>
+                <br />
+              <? endif ?>
+            </div>
+          <? endif ?>
         </div>
       <? endif ?>
     </div>
