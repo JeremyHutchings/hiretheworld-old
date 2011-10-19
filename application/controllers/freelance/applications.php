@@ -57,6 +57,9 @@ class Applications extends CI_Controller {
   {
     $this->job->read($job_id);
     $this->application = $this->job->candidate($this->auth_user);
+    // Redirect invited contractors to the job view page
+    if( $this->application->is('invited') ) return redirect('freelance/jobs/'.$job_id);
+
     if( $this->application->exists() )
     {
       $this->load->model('assignment', 'assignment', true);
