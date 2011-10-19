@@ -69,7 +69,7 @@ class ProjectsPaymentMethod extends BaseModel
     $this->ip_date = date('Y-m-d H:i:s');
     $this->ip_addr = ip2long($ip_addr);
 
-    if ($paymentMethod->ip_addr == $ip_addr)
+    if ($paymentMethod->ip_addr == $this->ip_addr)
     {
       $this->ip_lat = $paymentMethod->ip_lat;
       $this->ip_long = $paymentMethod->ip_long;
@@ -120,7 +120,7 @@ class ProjectsPaymentMethod extends BaseModel
     {
       // set parent confidence
       $ci = & get_instance();
-      $paymentMethod = $ci->load->model_temp('PaymentMethod');
+      $paymentMethod = $ci->load->model_temp('PaymentMethod', true);
 
       $paymentMethod->read($this->payment_method_id);
       if ($confidence > $paymentMethod->confidence)

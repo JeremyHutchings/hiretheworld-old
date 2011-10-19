@@ -96,7 +96,7 @@ class Subscription extends BaseModel
   public function getGlobalDeliveryOptions()
   {
     $ci = & get_instance();
-    $user = $ci->load->model_temp('htw_user');
+    $user = $ci->load->model_temp('htw_user', true);
     $user->read($this->user_id);
 
     // start off by assuming the user doesn't want any notifications
@@ -348,7 +348,7 @@ class Subscription extends BaseModel
 
     // load object of class mapped to object_type
     $objClass = SystemLog::getObjectClass($this->object_type);
-    $obj = $ci->load->model_temp($objClass);
+    $obj = $ci->load->model_temp($objClass, true);
 
     // if object_key is not empty, then try to read() into the linked
     // object_type's object.
@@ -505,7 +505,7 @@ class Subscription extends BaseModel
       if ($objectType !== false)
       {
         // need an object of className to pass into $this->setFromObj
-        $obj = $ci->load->model_temp($className);
+        $obj = $ci->load->model_temp($className, true);
         if (!is_null($objectKey))
         {
           $obj->read($objectKey);
