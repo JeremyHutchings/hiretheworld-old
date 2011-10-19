@@ -77,7 +77,7 @@ function get_assets($path)
         $assets['style_sheets'] = array('designtourney/view.css', 'HTW/tooltip.css'); 
         $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/validate.js', 'jquery/form.js', 'designtourney/projects/view.js'); 
         $assets['category'] = 'projects';
-       break;
+       break;*/
     case 'projects/mine':
       $assets['style_sheets'] = array_merge($listCSS, array('HTW/checklist.css', 'HTW/contests-vs-freelance.css'));
       $assets['category'] = 'mine';
