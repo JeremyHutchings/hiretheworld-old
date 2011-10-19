@@ -16,6 +16,8 @@
         <label for="status[Complete]">Complete</label>
         <input type="checkbox" name="status[Refund]" <?= ( isset($filter['status']['Refund']) )?'checked=true':''; ?> >
         <label for="status[Refund]">Refund</label>
+        <input type="checkbox" name="status[Moderation]" <?= ( isset($filter['status']['Moderation']) )?'checked=true':''; ?> >
+        <label for="status[Moderation]">Moderation</label>
         &nbsp;|&nbsp;
         <input type="checkbox" name="deleted" <?= ( isset($filter['deleted']) )?'checked=true':''; ?> >
         <label for="deleted">Show Deleted</label>

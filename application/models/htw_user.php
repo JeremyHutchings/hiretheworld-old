@@ -2721,8 +2721,8 @@ class HTW_User extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance();
-      $subscription = $ci->load->model_temp('subscription');
-      $systemLog = $ci->load->model_temp('systemlog');
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
       $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
@@ -2745,9 +2745,9 @@ class HTW_User extends BaseModel
   public function addDefaultSubscription( $filter_type, $filter_name )
   {
     $ci = &get_instance();
-    $filter = $ci->load->model_temp('userfilter');
-    $subscription = $ci->load->model_temp('subscription');
-    $category = $ci->load->model_temp('category');
+    $filter = $ci->load->model_temp('userfilter', true);
+    $subscription = $ci->load->model_temp('subscription', true);
+    $category = $ci->load->model_temp('category', true);
     $filter->clear();
     // Put the default values for a filter into it
     $filter->defaultFilter( $filter_type );
