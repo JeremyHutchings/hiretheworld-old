@@ -192,6 +192,8 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      $this->load->model('file', 'file', true);
+      $data['fileObj'] = $this->file;
       $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
       $data['categories'] = $this->categories();
       $data['durations'] = $this->durations();
@@ -409,12 +411,14 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function deleteFile($id)
+  public function deleteFile($id, $file_id)
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
-    {
-      $this->job->deleteFile();
+    { 
+      $this->load->model('file', 'file', true);
+      $file = $this->file->read($file_id);
+      $file->delete();
       $data['data'] = true;
       $this->load->view('ajax-response', $data);
     }
