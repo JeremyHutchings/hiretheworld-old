@@ -295,14 +295,15 @@ $(function() {
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
     var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
-    var payment_url = $('#base_url').val() + 'job/pay/' + $('input[name="id"]').val();
+    var payment_url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
     var registration_form = $('<form id="registration-form" method="post" action="' + registration_url + '" />');
     var payment_form = $('<form id="payment-form" method="post" action="' + payment_url + '" />');
-    var reg_collection = $('input.account-info, select.account-info, input[name="phone_number"], input[name="phone"]');
-    var payment_collection = $('input.cc-info, select.cc-info, input[name="phone"]');
+    var reg_collection = $('input.account-info, select.account-info, input[name="phone"]');
+    var payment_collection = $('input.cc-info, select.cc-info, input[name="phone"], input[name="email"]');
     var i;
     var new_element;
 
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     if( $('#job-form').valid() ) {
       for( i = 0; i < reg_collection.length; i++ ) {
         new_element = $( reg_collection[i] ).clone(true);
@@ -317,16 +318,24 @@ $(function() {
         dataType: 'json',
         success: function(data) {
           if( data.response === true ) {
-            for( i = 0; i < payment_collection; i++ ) {
+            // Create the payment form and submit it
+            for( i = 0; i < payment_collection.length; i++ ) {
               new_element = $( payment_collection[i] ).clone( true );
               payment_form.append( new_element ); 
-              // Add the selected values to the country and province for the payment 
-              $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', '#account-info').val() );
-              $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', '#account-info').val() );
             }
+            // Add the selected values to the country and province for the payment 
+            $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', '#account-info').val() );
+            $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', '#account-info').val() );
+            $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', '#account-info').val() );
+            $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', '#account-info').val() );
+            $('body').append( payment_form.hide() );
+            payment_form.submit();
           }
         }
       });
+    }
+    else {
+      $.modal.close(); 
     }
   });
 

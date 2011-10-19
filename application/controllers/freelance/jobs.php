@@ -117,10 +117,14 @@ class Jobs extends CI_Controller {
    *
    * opens a new job posting form
    */
-  function create($error = null)
+  function create( $id = null)
   {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
+
+    // If the id is numeric, then we're ediding
+    if( is_numeric( $id ) )
+      $this->job->read( $id );
 
     // Retrieve cookie information, if you can find it
     $cookie = $this->input->cookie('htw_freelance_job');
@@ -173,7 +177,6 @@ class Jobs extends CI_Controller {
     $data['workloads'] = $this->workloads();
     $data['skills'] = $this->skills();
     $data['job'] = $this->job;
-    $data['error'] = $error;
     $data['job_types'] = job:: $_TYPES;
     $data['workload_types'] = job:: $_WORK_LOADS;
     $this->load->model_only('paymentmethod');
@@ -281,7 +284,7 @@ class Jobs extends CI_Controller {
 
       // Upload the file, if there is one, set the limit to 50MB
       $config['upload_path'] = './application/tmp/';
-      $config['max_size'] = '52428800';
+      $config['max_size'] = '51200';
       $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload', $config);
@@ -319,9 +322,11 @@ class Jobs extends CI_Controller {
     // return the tax and the total for the job posting
     $tax = 0;
     $budgetType = $this->job->budgetType();
-    if( $this->input->post('provinceCode') )
+    if( $this->auth_user->loggedIn() )
+      $tax = $this->job->tax();
+    elseif( $this->input->post('provinceCode') )
       $tax = $this->job->tax( null, $this->input->post('provinceCode') );
-    $data['job']['total'] = money( $this->job->amount() + $budgetType['deposit'] + $tax );
+    $data['job']['total'] = money( $this->job->adminFee() + $budgetType['deposit'] + $tax );
     $data['job']['tax'] = money( $tax );
 
 
@@ -374,7 +379,7 @@ class Jobs extends CI_Controller {
         if( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
         {
           $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-          redirect('freelance/jobs/create/?step=3', true);
+          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
           exit;
         }
         else
@@ -399,7 +404,7 @@ class Jobs extends CI_Controller {
       { 
         $this->payment->source_id = $this->job->id;
         $this->payment->site = config_item('sites')->freelance;
-        $this->payment->amount = $job->adminFee(); // when creating the fee, we don't subtract the credits; this is the cost of the job posting 
+        $this->payment->amount = $this->job->amount(); // when creating the fee, we don't subtract the credits; this is the cost of the job posting 
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['freelance posting fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for job "'.$this->job->title.'"';
@@ -411,15 +416,15 @@ class Jobs extends CI_Controller {
         // Payment for paying for the job 
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->freelance;
-        $this->payment->amount = $admin_fee; // when paying it off, we pay what our existing credits can't pay off
+        $this->payment->amount = $amount; // when paying it off, we pay what our existing credits can't pay off
         $this->payment->date = $date;
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1; 
-        $this->payment->note = 'Payment to post job "'.$this->project->name.'"';
+        $this->payment->note = 'Payment to post job "'.$this->job->title.'"';
         $this->payment->save();
       }
       $this->job->publish_date = $date; 
-      $this->project->saveFeatures(null, null, $date);
+      $this->job->saveFeatures(null, null, $date);
       $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
 
       // Let moderation know there is a new job
