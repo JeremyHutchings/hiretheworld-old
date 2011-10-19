@@ -69,7 +69,7 @@ class ProjectsPaymentMethod extends BaseModel
     $this->ip_date = date('Y-m-d H:i:s');
     $this->ip_addr = ip2long($ip_addr);
 
-    if ($paymentMethod->ip_addr == $ip_addr)
+    if ($paymentMethod->ip_addr == $this->ip_addr)
     {
       $this->ip_lat = $paymentMethod->ip_lat;
       $this->ip_long = $paymentMethod->ip_long;
