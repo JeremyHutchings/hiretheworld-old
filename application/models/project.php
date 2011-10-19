@@ -1726,11 +1726,10 @@ class Project extends BaseProject
   {
     if( !isset($this->_custom_vars['_fileUploaded']) )
     {
-      $result = $this->db->select('id')->from('dt_files')->where('dt_files.projects_winners_id in (SELECT id FROM dt_projects_winners WHERE project_id = '.$this->id.')')->get();
+      $result = $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id)->get()->row()->cnt;
       $this->_custom_vars['_fileUploaded'] = true;
-      $this->_fileUploaded = ($result->num_rows() >= 1);
+      $this->_fileUploaded = $result > 0;
     }
-
     return $this->_fileUploaded;
   }
 
