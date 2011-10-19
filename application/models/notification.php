@@ -1027,7 +1027,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $application->job()->owner();
     $data['job'] = $application->job();
-    $data['sender'] = $application;
+    $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
     $data['subject'] = 'Job Invitation Accepted';
