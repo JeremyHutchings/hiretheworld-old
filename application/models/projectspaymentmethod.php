@@ -120,7 +120,7 @@ class ProjectsPaymentMethod extends BaseModel
     {
       // set parent confidence
       $ci = & get_instance();
-      $paymentMethod = $ci->load->model_temp('PaymentMethod');
+      $paymentMethod = $ci->load->model_temp('PaymentMethod', true);
 
       $paymentMethod->read($this->payment_method_id);
       if ($confidence > $paymentMethod->confidence)

@@ -641,7 +641,7 @@ class SystemProject extends BaseModel
   public function savePaymentMethod($paymentMethod)
   {
     $ci = & get_instance();
-    $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod');
+    $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
 
     $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentMethod->id);
     if (!$projectsPaymentMethod->exists())
@@ -671,7 +671,7 @@ class SystemProject extends BaseModel
   public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
-    $temp_paymentmethod = $ci->load->model_temp('paymentmethod');
+    $temp_paymentmethod = $ci->load->model_temp('paymentmethod', true);
 
     switch( $type )
     {
