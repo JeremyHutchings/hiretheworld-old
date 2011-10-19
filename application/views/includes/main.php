@@ -25,9 +25,9 @@
 
     <meta property="og:image" content="<?= site_url('application/images/facebook-share.jpg') ?>" />
     <meta property="og:title" content="<?= $page_title ?>" />
-    <meta property="og:type" content="website"/>
-    <meta property="og:url" content="<?= base_url() ?>"/>
-    <meta property="og:site_name" content="HiretheWorld"/>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="<?= base_url() ?>" />
+    <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= $page_description ?>" />
 
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
