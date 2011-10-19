@@ -7,7 +7,7 @@
   <div class="span-24 prepend-top">
     <?= form_hidden('all_skills',json_encode($skills) ) ?>
     <div class="span-22 prepend-1 append-1 append-bottom last">
-      <form id="job" id="job-form" action="<?= HTW.'freelance/jobs/add' ?>" method="post" enctype="multipart/form-data">
+      <form id="job" id="job-form" action="<?= site_url('freelance/jobs/add') ?>" method="post" enctype="multipart/form-data">
         <div class="span-22 prepend-1 append-1 last append-bottom">
           <div class="span-4 align-right header-lg">
           <?= form_label('Job Title:','title') ?>
@@ -146,15 +146,15 @@
           <?= form_label('Attachment:','attachment') ?>
           </div>
           <div class="span-10 last">
-          <? if( isset($job->file) ): ?>
-            <div class="span-11 last" id="file-container">
-              <div class="span-9">
-                <a href="<?= get_link($this->config->item('container_bucket'),job::$_FILE_BUCKET.'/'.$job->file) ?>" title="file"><?= $job->file ?></a>
-              </div>
+          <? if( count($job->files()) ): ?>
+            <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
+            <div class = "span-10 last" id = "file-container">
+              <div class = "span-7 last"><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a></div>
               <div class="span-2 last">
-                <a href="<?= HTW.'freelance/jobs/deleteFile/'.$job->id ?>" title="delete file" id="delete-file">delete</a>
+                <a href="<?= site_url('freelance/jobs/deleteFile/'.$job->id.'/'.$file->id) ?>" title="delete file" id="delete-file">delete</a>
               </div>
             </div>
+            <? endforeach ?>
           <? endif ?>
           <?= form_upload('attachment') ?>
           <span class="hint">&nbsp;Must be less than 4MB</span>
