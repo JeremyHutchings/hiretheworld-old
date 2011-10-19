@@ -63,11 +63,11 @@
           <div class="span-7" id="original-posting"><a href="<?= site_url('freelance/jobs/'.$job->id) ?>">(view original job posting and application)</a></div>
           <? if( $assignment->isActive() and $this->auth_user->owns($job) ): ?>
           <div class="span-4 align-right last">
-            <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="action" title="End Contract">End Contract</a>
+            <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="action small" title="End Contract">End Contract</a>
           </div>
           <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$this->auth_user->rated($assignment, 'user')): ?>
           <div class="span-4 align-right last">
-            <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="action" title="Give Feedback">Give Feedback</a>
+            <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="action small" title="Give Feedback">Give Feedback</a>
           </div>
           <? endif ?>
         </div>
