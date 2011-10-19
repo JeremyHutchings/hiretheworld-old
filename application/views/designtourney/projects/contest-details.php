@@ -9,7 +9,7 @@
     <div class="boxContent">
       <div class="span-24 prepend-top append-bottom">
         <div class="span-9">
-          <h5>Continue on with our most popular setting:</h5>
+          <h5>Express pay with our most popular setting:</h5>
         </div>
         <div class="span-11 last button-container silver">
           <div class="span-5">
@@ -22,8 +22,8 @@
         </div>
       </div>
 
-      <div class="span-24">
-        <h5>OR Choose &amp; customize your settings:</h5>
+      <div class="span-24 express-pay-or-custom-feature-set">
+        <h5><span>OR</span> Choose &amp; customize your settings:</h5>
       </div>
 
       <div class="span-22 budget-level">
@@ -83,10 +83,10 @@
               <td class="inc feature-col">Best</td>
             </tr>
             <tr>
-              <td class="feature"><span>Number of Designs Expected</span></td>
-              <td class="opt feature-col first">40+ designs</td>
-              <td class="inc feature-col popular">60+ designs</td>
-              <td class="inc feature-col">90+ designs</td>
+              <td class="feature"><span>Average Number of Designs</span></td>
+              <td class="opt feature-col first">70+ designs</td>
+              <td class="inc feature-col popular">100+ designs</td>
+              <td class="inc feature-col">Lots</td>
             </tr>
             <tr>
               <? //todo: Tip text here ?>
@@ -97,20 +97,50 @@
             </tr>
             <tr>
               <td class="feature"><span>Promotion Priority</span></td>
-              <td class="opt feature-col first">Last</td>
+              <td class="opt feature-col first">Third</td>
               <td class="inc feature-col popular">Second</td>
               <td class="inc feature-col">First</td>
             </tr>
             <tr>
               <td class="feature"><span>Contest Length</span></td>
-              <td class="opt feature-col first">7 days</td>
-              <td class="inc feature-col popular">7 days</td>
-              <td class="inc feature-col">3 - 11 days</td>
+              <td class="opt feature-col first">
+                7 days
+              </td>
+              <td class="inc feature-col popular">
+                7 days
+              </td>
+              <td class="inc feature-col">
+                3 - 11 days
+              </td>
+            </tr>
+            <tr class="trailer">
+              <td class="feature"></td>
+              <td class="opt feature-col first">
+                <a class="action-tab standalone" id="continue-budget" href="#">Continue with Budget</a>
+              </td>
+              <td class="inc feature-col popular">
+                <a class="action-tab standalone current" id="continue-standard" href="#">Continue with <span class="larger">Standard</span></a>
+              </td>
+              <td class="inc feature-col">
+                <a class="action-tab standalone" id="continue-pro" href="#">Continue with Pro</a>
+              </td>
+            </tr>
+            <tr class="trailer">
+              <td class="feature"></td>
+              <td class="opt feature-col first">
+                <a class="add-feature" id="features-budget" href="#">Add Additional Features to this Package</a>
+              </td>
+              <td class="inc feature-col popular">
+                <a class="add-feature" id="features-standard" href="#">Add Additional Features to this Package</a>
+              </td>
+              <td class="inc feature-col">
+                <a class="add-feature" id="features-pro" href="#">Add Additional Features to this Package</a>
+              </td>
             </tr>
           </tbody>
         </table>
 
-        <div class="span-22 last append-bottom">
+        <div class="span-22 last append-bottom contest-feature-set">
           <div class="span-7"><h5>Choose Your Feature Set:</h5></div>
           <div class="span-5 center">
             <?php
@@ -134,15 +164,15 @@
             ?>
           </div>
         </div>
-        <hr />
+        <hr class="contest-additional-features" />
       </div>
 
-      <div class="span-23">
-        <h2>Contest Preferences. You have selected a <strong><?=_htmltransform($project_type->name)?> Contest</strong></h2>
+      <div class="span-23 contest-additional-features">
+        <h2>Contest Preferences. You have selected a <span id="contest-budget-type-label">Standard</span> <strong><?=_htmltransform($project_type->name)?> Contest</strong></h2>
         <p>Customize your settings below or choose a different feature set.</p>
 
         <h3>Privacy Options</h3>
-        <p>Is your company cyrrently in stealth mode? Customize your contest to meet
+        <p>Is your company currently in stealth mode? Customize your contest to meet
         the unique needs of your business.</p>
 
         <div class="span-1">
@@ -151,9 +181,7 @@
         </div>
         <div class="span-22 append-bottom last">
           <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'FREE' : money($nda->price, true) ).')', $nda->code); ?>
-          <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer
-                  to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also
-                  excluded from search engines such as Google and Bing.</span>', $nda->code); ?>
+          <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also excluded from search engines such as Google and Bing. Stealth Mode disables tweets for your contest.</span>', $nda->code); ?>
         </div>
 
         <div class="span-1">
@@ -162,7 +190,7 @@
         </div>
         <div class="span-22 last append-bottom">
           <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'FREE' : money($see->price, true) ).')', $see->code) ?>
-          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', $see->code); ?>
+          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing. Included in Stealth Mode or available separately for $29.</span>', $see->code); ?>
         </div>
 
         <hr class="space" />
@@ -175,7 +203,7 @@
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
           <?= form_label('Blind Mode ('.( $project->inBudgetType('ps')? 'FREE' : money($ps->price, true) ).')', $ps->code); ?>
-          <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry.  This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences.  You should only choose this option if you intend to be very active in the day to day running of your contest.  All entries will be made public at the end of the contest</span>', $ps->code); ?>
+          <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry. This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences. You should only choose this option if you intend to be very active in the day to day running of your contest. All entries will be made public at the end of the contest</span>', $ps->code); ?>
         </div>
 
         <h3>Promotion Options</h3>
@@ -198,6 +226,9 @@
             <div id="length" class="value-slider"></div>
             <div id="length-labels"></div>
           </div>
+          <div class="contest-timeline-label">
+            Your Contest Length is: <span class="contest-timeline-length"><span id="contest-timeline-length-days">7</span> Days (<span id="contest-timeline-length-value">Free</span>)</span>
+          </div>
 
         <div class="span-11 contest-length"></div>
         <?= form_hidden ('length', $project->length ) ?>
@@ -205,9 +236,9 @@
         <hr class="space" />
         <h3>Prize Options</h3>
         <p>Increase or add prizes to reward more designers for participating and doing a good job. Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
-        <? 
+        <?
           $budgetType = $project->budgetType();
-          $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() ); 
+          $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
         ?>
         <p id="prize-note">Note: You retain ownership of all designs that are awarded a prize of <?= money( $min_prize, true ) ?> or more. Thus, if you award a secondary prizes of over <?= money( $min_prize, true ) ?>, you would retain ownership of two designs.</p>
 
@@ -225,14 +256,14 @@
           <? endif ?>
           <a id="add-prizes" href="#">Add more prizes</a>
         </div>
-        <div class="span-5">    
-          <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>    
-        </div> 
+        <div class="span-5">
+          <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>
+        </div>
         <!-- <div class="span-10 last" id="guage">
           <img src="<?= site_url('application/images/gauge-low.png') ?>"/>
         </div> -->
       </div>
-      <div class="span-24 align-left prepend-top append-bottom">
+      <div class="span-24 align-left prepend-top append-bottom contest-additional-features">
         <a href="#" id="from-contest-details" class="action confirm last">Continue</a>
         <a href="#" class="action save silver cancel">Save for Later</a>
       </div>

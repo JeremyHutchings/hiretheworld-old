@@ -3,8 +3,6 @@ body #tiptip_content {
   font-size: 115%;
 }
 
-
-
 .budget-level table {
   border-collapse: collapse;
 }
@@ -28,7 +26,6 @@ body #tiptip_content {
   font-size: 200%;
   vertical-align: middle;
 }
-
 
 .budget-level th.popular,
 .budget-level td.popular {
@@ -117,6 +114,78 @@ body #tiptip_content {
   background: #91d4fe;
 }
 
+/* budget level trailer area */
+.budget-level tbody tr.trailer td {
+  background: #fff;
+}
+.budget-level tbody tr.trailer td.feature-col {
+  background: #c8e9ff;
+}
+.budget-level tbody tr.trailer td.feature-col.popular {
+  background: #91d4fe;
+}
+
 .budget-level .bottom-box p {
   font-size: 130%;
+}
+
+/* misc */
+.express-pay-or-custom-feature-set
+{
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.express-pay-or-custom-feature-set span
+{
+  font-size: 200%;
+}
+
+.budget-level .action-tab
+{
+  line-height: 125%;
+}
+.budget-level .larger
+{
+  font-size: 140%;
+  font-weight: bold;
+}
+
+.budget-level .add-feature
+{
+  display: inline-block;
+  padding: 0px 20px 0px 20px;
+  text-decoration: none;
+}
+
+.contest-feature-set
+{
+  display: none;
+}
+
+.contest-additional-features
+{
+  display: none;
+}
+
+#contest-budget-type-label
+{
+  text-transform: capitalize;
+}
+
+.contest-additional-features .value-slider-container
+{
+  float: left;
+}
+
+.contest-timeline-label
+{
+  float: left;
+  font-size: 150%;
+  margin-left: 60px
+}
+
+.contest-timeline-length
+{
+  font-weight: bold;
 }
