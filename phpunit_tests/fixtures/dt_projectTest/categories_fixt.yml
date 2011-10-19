@@ -9,7 +9,7 @@
 - id: 4
   name: Writing and Translation
   type: 1
-  fr_ready: 0
+  fr_ready: 1
 - id: 5
   name: Administrative Support
   type: 1
