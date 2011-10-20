@@ -639,11 +639,11 @@ $(function()
   // initialize qtip
   $('span.tip[title]').qtip({
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-blue ui-tooltip-budget-level',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level',
     },
     position: {
-      my: 'left center',
-      at: 'right center',
+      my: 'bottom left',
+      at: 'right top',
     },
     hide: {
       fixed: true,
@@ -654,7 +654,7 @@ $(function()
   $('.satisfaction-guaranteed-banner img').qtip({
     content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-blue ui-tooltip-satisfaction',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
     },
     position: {
       my: 'bottom left',
