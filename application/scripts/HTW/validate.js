@@ -1,7 +1,7 @@
 var i;
 
 /**
- * functions for the default validator callbacks.  See the style guide for 
+ * functions for the default validator callbacks.  See the style guide for
  * more detailed comments on how to use/when they're fired.
  */
 function makeZen(element) {
@@ -17,7 +17,27 @@ function suck(element) {
 function notsuck(element) {
   var elem = $(element);
   makeZen(element);
-  elem.qtip('destroy');
+
+  // only destroy if the htmlfor matches the field name
+  if (typeof(elem.data('qtip')) == 'object')
+  {
+    var qtip_contents = elem.qtip().elements.content;
+    if (qtip_contents)
+    {
+      var htmlfor = qtip_contents.attr('htmlfor');
+      var element_name = elem.attr('name');
+
+      if ((typeof(htmlfor) == 'undefined') ||
+          (typeof(element_name) == 'undefined') ||
+          (htmlfor == element_name))
+      {
+        elem.qtip('destroy');
+      }
+
+    }
+
+  }
+
   // only show checkmark if the field has stuff in it
   if( elem.is('input:text, input:password, select, textarea') && elem.val() != '' ) {
     elem.addClass('ok').prev('label').addClass('ok');
@@ -53,7 +73,17 @@ function feedbackPlacement(error, element) {
 
   } else {
     // if the error is empty, the field is ok so destroy the qTip
-    elem.qtip('destroy');
+    // - only destroy if the htmlfor matches the field name
+    var htmlfor = error.attr('htmlfor');
+    var element_name = element.attr('name');
+
+    if ((typeof(htmlfor) == 'undefined') ||
+        (typeof(element_name) == 'undefined') ||
+        (htmlfor == element_name))
+    {
+      elem.qtip('destroy');
+    }
+
   }
 }
 // End validator callback functions
@@ -109,7 +139,7 @@ jQuery.validator.addMethod("accept", function(value, element, param) {
 
 // Return true if the string contains a specific value
 jQuery.validator.addMethod("has", function(value, element, param) {
-  return value.toLowerCase().search( param.toLowerCase() ) > -1; 
+  return value.toLowerCase().search( param.toLowerCase() ) > -1;
 }, function(param) {
   return "Your input must contain "+param;
 });
