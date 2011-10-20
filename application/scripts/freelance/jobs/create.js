@@ -397,10 +397,14 @@ $(function() {
 
   // event handler for displaying the new cc info
   $('.pmi input[type="radio"]').click(function(ev) {
-    if( $(this).attr('id') === 'payment_method_id_new' )
+    if( $(this).attr('id') === 'payment_method_id_new' ) {
       $('#new-card').show();
-    else
+      $('.needed').addClass('required');
+    }
+    else {
       $('#new-card').hide();
+      $('.needed').removeClass('required');
+    }
   });
 
   // Event handler for clicking on the
