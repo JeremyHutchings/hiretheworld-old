@@ -81,7 +81,7 @@
               <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('upfront_percent', '', 'class="digits span-4"') ?><div class="signs">%
               or $</div>
-              <?= form_input('upfront_payment', '', 'class="span-4"') ?>
+              <?= form_input('upfront_payment', '', 'class="number span-4"') ?>
             </div>
 
             <div class = "span-11">
@@ -92,7 +92,7 @@
           
           
           <div class="span-12 last fileinputs">
-            <input name = "attachment" type="file" class="file" />
+            <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
             <? if( $message ): ?>
             <div class="fakefile span-12 last">
               <span class = "icon-attachment bold span-3 last">

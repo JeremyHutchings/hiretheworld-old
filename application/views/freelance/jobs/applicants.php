@@ -96,7 +96,12 @@
               <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
             </div>
           <? endif ?>
-            
+          <? if( count( $application->files() ) ): ?>
+            <div class="span-11 last header-lg prepend-top">Attachment:</div>
+            <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
+              <a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a>
+            <? endforeach ?>
+          <? endif ?>
             <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
           </div>
 

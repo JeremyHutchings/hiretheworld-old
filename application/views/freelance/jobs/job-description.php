@@ -203,7 +203,7 @@
       <? // advanced_options ?>
 
       <div class="span-24 align-left prepend-top append-bottom">
-        <a href="#" class="action save silver cancel">Preview</a>
+        <a href="#" class="action save silver">Save for later</a>
         <a href="#" id="from-job-description" class="action confirm">Continue</a>
         <span>Note: You can always edit all this stuff later.</span>
       </div>

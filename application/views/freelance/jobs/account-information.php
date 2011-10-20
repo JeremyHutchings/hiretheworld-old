@@ -171,7 +171,7 @@
     <p>By clicking Post My Job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
 
     <div class="span-24 align-left prepend-top append-bottom">
-      <a href="#" class="action save silver cancel">Back</a>
+      <a href="#" class="action save silver">Save for later</a>
       <a href="#" id="" class="action confirm">Post my Job!</a>
     </div>
 

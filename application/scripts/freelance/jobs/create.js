@@ -14,22 +14,47 @@ function updateView( data ) {
   }
 }
 
-function saveJob( next_action ) {
-  var url = $('#base_url').val() + 'freelance/jobs/save'
-  $('#job-form').ajaxSubmit({
-    url : url,
-    dataType: 'json',
-    success: function( data ){
-      if( data.response === true ) {
-        updateView( data ); 
-        if( next_action != null )
-          eval( next_action ); 
+// This function saves the job posting
+// if we are past the first step or
+// if there exists text for at least one required 
+// field
+function saveJob( next_action, force_next_action ) {
+  var url = $('#base_url').val() + 'freelance/jobs/save';
+  var save = false;
+
+  if( $('input[name="step"]').val() > 1 )
+    save = true;
+  else {
+    $('input.required, textarea.required').each( function() {
+      if( $.trim( $(this).val() ) !== '' ) {
+        save = true;
       }
-      else {
-        console.log('failure');
+    });
+  }
+  // If we're ready to save:
+  if( save ) {
+    $('#job-form').ajaxSubmit({
+      url : url,
+      dataType: 'json',
+      success: function( data ){
+        if( data.response === true ) {
+          updateView( data ); 
+          if( next_action != null )
+            eval( next_action ); 
+        }
+        else {
+          if( force_next_action )
+            eval( next_action );
+          $.fallr('show', {
+            content: '<p>Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry !'
+          });
+        }
       }
-    }
-  });
+    });
+  }
+  else if( force_next_action ) {
+    eval( next_action ); 
+  }
 }
 
 function makeQtip() {
@@ -252,8 +277,8 @@ $(function() {
   // Adding validation for budget fields
   // When the radio button is checked
   $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price').removeClass('required');
-    $('.price', $(this).parent()).addClass('required');
+    $('.price, select').removeClass('required');
+    $('.price, select', $(this).parent()).addClass('required');
   });
 
   // Removing a file from the job
@@ -274,7 +299,7 @@ $(function() {
   // show the modal and start uploading the file when the user chooses one
   $('input[name="file_1"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveJob( '$.modal.close();' );
+    saveJob( '$.modal.close();', true );
   });
 
   // event handler for picking a budget type for
@@ -367,7 +392,7 @@ $(function() {
 
   $('select[name="provinceCode"]').change(function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveJob( "$.modal.close();" );
+    saveJob( "$.modal.close();", true );
   });
 
   // event handler for displaying the new cc info
@@ -376,6 +401,15 @@ $(function() {
       $('#new-card').show();
     else
       $('#new-card').hide();
+  });
+
+  // Event handler for clicking on the
+  // save function
+  $('a.save').click(function(ev){
+    ev.preventDefault();
+    var content = $('#save-content').html();
+    saveJob();
+    $.fallr('show', { content: content } );
   });
 
   makeQtip();
