@@ -8,8 +8,8 @@ function updateView( data ) {
     $('#file_input_container').html( $('#file_input_container').html());
   });
   if( data.job ) {
-    $('.total').html('Total : ' + data.job.total);
-    $('.tax').html('Tax : ' + data.job.tax + '<br />');
+    $('.total').html('Total: ' + data.job.total);
+    $('.tax').html('Tax: ' + data.job.tax + '<br />');
     makeQtip();
   }
 }
@@ -245,7 +245,7 @@ $(function() {
   });
 
   // event handler for the price breakdown link
-  $('#price-breakdown-link').click(function(ev) {
+  $('#price-breakdown-link').click(function(ev) { 
     ev.preventDefault();
   });
 
@@ -257,7 +257,10 @@ $(function() {
   // Advancing out of the first page into the second page
   $('#job-desc a.confirm').click(function(ev) {
     ev.preventDefault();
-    var url = $('#step2').attr('href');
+    if( $('#step2').length === 1 )
+      var url = $('#step2').attr('href');
+    else
+      var url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val() + '/';
     if( $('#job-form').valid() )
       window.location.href = url;
   });
@@ -277,8 +280,8 @@ $(function() {
   // Adding validation for budget fields
   // When the radio button is checked
   $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, select').removeClass('required');
-    $('.price, select', $(this).parent()).addClass('required');
+    $('.price, .job_type select').removeClass('required');
+    $('.price, .job_type select', $(this).parent()).addClass('required');
   });
 
   // Removing a file from the job
