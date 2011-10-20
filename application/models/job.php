@@ -85,12 +85,11 @@ class Job extends BaseProject
   );
   /** @var static array */
   static $_STATUS = array(
-    'draft'        => 1,   // Visible for the owner only. Owner can edit/delete/publish
-    'canceled'     => 2,   // Visible for the owner only. Owner can repost (create another job with the same content)
-    'pending'      => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
-    'open'         => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-    'hired'        => 5,   // The job has started. Visible for the owner only. Owner can close/invite freelancers.
-    'ended'        => 6    // Has an assignment finished. Visible on the browse page. Owner can repost (create another job with the same content)
+    'draft'   => 1,   // Visible for the owner only. Owner can edit/delete/publish
+    'closed'  => 2,   // Visible for the owner only. Owner can repost (reopen)
+    'pending' => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
+    'open'    => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
+    'hired'   => 5
   );
 
   /** fr_job constructor */
@@ -146,12 +145,10 @@ class Job extends BaseProject
       }
       else
       {
-        if( $status == 'negotiation' )
-          return array(self::$_STATUS['pending'], self::$_STATUS['open']);
-        elseif( $status == 'active' )
+        if( $status == 'active' )
           return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['hired']);
         elseif( $status == 'archive' )
-          return array(self::$_STATUS['canceled'], self::$_STATUS['ended']);
+          return array(self::$_STATUS['closed']);
         elseif( isset(self::$_STATUS[$status]) )
           return array(self::$_STATUS[$status]);
         elseif (is_numeric($status))
@@ -316,9 +313,9 @@ class Job extends BaseProject
     
     if( $this->is('draft') )
       return 'Draft';
-    elseif( !$this->accept_applications or $this->is('canceled') )
+    elseif( !$this->accept_applications or $this->is('closed') )
       return 'Closed';
-    elseif( $this->isPrivate() or $this->is('pending') )
+    elseif( $this->isPrivate() )
       return 'Invite Only';
     else
       return 'Public';
@@ -369,7 +366,7 @@ class Job extends BaseProject
    */
   public function isPrivate()
   {
-    return $this->private == 1;
+    return ( $this->job->is('draft') or $this->job->is('pending') or ($this->private == 1) );
   }
 
   /**
@@ -445,11 +442,6 @@ class Job extends BaseProject
   {
     if( !$this->exists() or $this->deleted ) return false;
 
-    // Special status alias for jobs that are in negotiation process
-    if( $status == 'negotiation' )
-      return ($this->status == self::$_STATUS['pending']
-           or $this->status == self::$_STATUS['open']);
-
     if( $status == 'active' )
       return ($this->status == self::$_STATUS['pending']
            or $this->status == self::$_STATUS['open']
@@ -476,8 +468,7 @@ class Job extends BaseProject
       return 'Pending';
 
     elseif( $this->status == self::$_STATUS['open'] 
-         or $this->status == self::$_STATUS['hired'] 
-         or $this->status == self::$_STATUS['ended'] )
+         or $this->status == self::$_STATUS['hired'] )
       if( $this->accept_applications )
       {
         if( $this->isPrivate() ) return 'Invite Only';
@@ -485,7 +476,7 @@ class Job extends BaseProject
       }
       else return 'Closed';
 
-    elseif( $this->status == self::$_STATUS['canceled'] )
+    elseif( $this->status == self::$_STATUS['closed'] )
       return 'Closed';
 
     return 'Undefined';
@@ -541,15 +532,15 @@ class Job extends BaseProject
       $diff = diffToString(diff($now, $this->start_date));
       return 'In Progress';
     }
-    elseif( $this->status == self::$_STATUS['ended'] )
+    // elseif( $this->status == self::$_STATUS['ended'] )
+    // {
+    //   $diff = diffToString(diff($now, $this->close_date));
+    //   return 'Completed '.$diff;
+    // }
+    elseif( $this->status == self::$_STATUS['closed'] )
     {
       $diff = diffToString(diff($now, $this->close_date));
-      return 'Completed '.$diff;
-    }
-    elseif( $this->status == self::$_STATUS['canceled'] )
-    {
-      $diff = diffToString(diff($now, $this->close_date));
-      return 'Canceled '.$diff;
+      return 'Closed '.$diff;
     }
 
     return 'No activity';
@@ -563,7 +554,7 @@ class Job extends BaseProject
   public function acceptsApplications()
   {
     return( $this->exists() and !$this->deleted and $this->accept_applications
-        and !$this->is('draft') and !$this->is('canceled') );
+        and !$this->is('draft') and !$this->is('closed') );
   }
 
   /**
@@ -819,27 +810,47 @@ class Job extends BaseProject
   /**
    * returns a list of assignments created for this job
    *
+   * @param {string} $status : assignment status ('completed', or 'in progress', 'all' by default)
+   *
    * @return array
    */
-  public function assignments()
+  public function assignments($status = 'all')
   {
     if( !$this->exists() ) return false;
     $CI = &get_instance();
     $CI->load->model('assignment', 'assignment', true);
-    return $CI->assignment->get( array('job_id' => $this->id) );
+
+    $filter = array('job_id' => $this->id, 'start_date IS NOT null' => '');
+
+    if( $status == 'completed' )
+      $filter['end_date IS NOT null'] = '';
+    elseif( $status == 'in progress' )
+      $filter['end_date IS null'] = '';
+
+    return $CI->assignment->get( $filter );
   }
 
   /**
    * returns a number of assignments created for this job
    *
+   * @param {string} $status : assignment status ('completed', or 'in progress', 'all' by default)
+   *
    * @return {integer}
    */
-  public function numberOfAssignments()
+  public function numberOfAssignments($status = 'all')
   {
     if( !$this->exists() ) return false;
     $CI = &get_instance();
     $CI->load->model('assignment', 'assignment', true);
-    return $CI->assignment->count( array('job_id' => $this->id) );
+
+    $filter = array('job_id' => $this->id, 'start_date IS NOT null' => '');
+
+    if( $status == 'completed' )
+      $filter['end_date IS NOT null'] = '';
+    elseif( $status == 'in progress' )
+      $filter['end_date IS null'] = '';
+
+    return $CI->assignment->count( $filter );
   }
 
   /**
@@ -945,19 +956,6 @@ class Job extends BaseProject
   }
 
   /**
-   * Changes the job status to 'canceled' and sets the close date.
-   *
-   * @return {boolean}
-   */
-  public function cancel()
-  {
-    $this->status = self::$_STATUS['canceled'];
-    $this->accept_applications = 0;
-    $this->close_date = date('Y-m-d H:i:s');
-    return $this->save();
-  }
-
-  /**
    * Changes the job status to 'hired' and sets the start date.
    *
    * @return {boolean}
@@ -970,27 +968,14 @@ class Job extends BaseProject
   }
 
   /**
-   * Changes the job status to 'ended' and sets the close date.
-   *
-   * @return {boolean}
-   */
-  public function end()
-  {
-    $this->status = self::$_STATUS['ended'];
-    $this->accept_applications = 0;
-    $this->close_date = date('Y-m-d H:i:s');
-    return $this->save();
-  }
-
-  /**
    * Opens the job posting so that the job appears
-   * on the browse section and starts accepting applications
+   * on the browse page and starts accepting applications
    *
    * @return {boolean}
    */
   public function openPosting()
   {
-    if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('canceled') ) return false;
+    if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('pending') ) return false;
 
     $this->accept_applications = 1;
     $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
@@ -1007,6 +992,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted ) return false;
 
     $this->accept_applications = 0;
+    $this->close_date = date('Y-m-d H:i:s');
     return $this->save();
   }
 
@@ -1070,7 +1056,7 @@ class Job extends BaseProject
     {
       // Visibility returns false on private jobs, but we only have to
       // consider private jobs if the job is otherwise visible.
-      return( !$this->private and $this->status != self::$_STATUS['canceled'] ) ? 1 : 0;
+      return( !$this->private and $this->status != self::$_STATUS['closed'] ) ? 1 : 0;
     }
 
     return 0;
@@ -1094,8 +1080,7 @@ class Job extends BaseProject
       case self::$_STATUS['hired'] :
         if( $this->accept_applications ) return SystemProject::$_GLOBAL_STATUS['open'];
         else return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['canceled'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['ended'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
   }

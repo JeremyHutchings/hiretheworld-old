@@ -72,7 +72,7 @@
                 </tbody>
               </table>
             </div>
-            <? if( $job->is('hired') or $job->is('ended') ): ?>
+            <? if( $job->numberOfAssignments() > 0 ): ?>
               <? foreach( $job->assignments() as $assignment ): ?>
               <?
                 $assignment = $assignmentObject->load($assignment);
