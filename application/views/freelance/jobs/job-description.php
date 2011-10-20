@@ -99,7 +99,6 @@
             ) ); ?>
             <?= form_label('Hourly Pricing', 'hourly') ?>
             <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
-
             <?= form_label('How long will your job last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $duration_types, $job->duration) ?>
 
@@ -203,7 +202,9 @@
       <? // advanced_options ?>
 
       <div class="span-24 align-left prepend-top append-bottom">
-        <a href="#" class="action save silver">Save for later</a>
+        <? if( !$job->published() ): ?>
+          <a href="#" class="action save silver">Save for later</a>
+        <? endif ?>
         <a href="#" id="from-job-description" class="action confirm">Continue</a>
         <span>Note: You can always edit all this stuff later.</span>
       </div>
