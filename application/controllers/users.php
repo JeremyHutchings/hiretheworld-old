@@ -1345,6 +1345,14 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function inviteContractor($job_id){
+
+    $this->load->model('job', 'job', true);
+    $this->job->read($job_id);
+    $data['data'] = $this->job->status;
+    $this->load->view('ajax-response', $data);
+  }
+
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
     $this->load->helper('array');
@@ -1442,6 +1450,9 @@ class Users extends CI_Controller {
       $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
+
+    $this->load->model('job', 'job', true);
+    $data['jobObject'] = $this->job;
 
     $data['page_number'] = $page_number;
 

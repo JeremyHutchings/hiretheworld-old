@@ -22,9 +22,11 @@ $(function(){
     }
   });
   
+
   $('input[name="bid"]').keyup(function(ev)
   {
     var prc = $('input[name="upfront_percent"]').val();
+
     if( prc>0 ) 
       $('input[name="upfront_percent"]').keyup();
     else if (prc != '')
@@ -144,3 +146,7 @@ $(function(){
     $(this).scrollTop($(this).find('div.interview-thread').height()+30);
   }).change();
 });
+
+function checkHeight(){
+  $('div#coverletter-content').height($('div#coverletter-content').height() + $('div.message-box').height());
+};
