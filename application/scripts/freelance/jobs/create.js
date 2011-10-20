@@ -403,6 +403,15 @@ $(function() {
       $('#new-card').hide();
   });
 
+  // Event handler for clicking on the
+  // save function
+  $('a.save').click(function(ev){
+    ev.preventDefault();
+    var content = $('#save-content').html();
+    saveJob();
+    $.fallr('show', { content: content } );
+  });
+
   makeQtip();
   // This is only to set up validation on budget fields
   $('input[type="radio"][name="type"]:checked').change();
