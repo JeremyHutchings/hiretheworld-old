@@ -13,14 +13,11 @@
             <?= commaDelimit( $job->skills(),'name' ) ?> <br/>
           <? endif ?>
         </div>
-
-        <? if( $job->file()->exists() ): ?>
-          <div class="span-17">
-            <?= form_label('Attachment') ?><br/>
-            <a href="<?= $job->file()->link() ?>" title="file"><?= $job->file()->name ?></a>
-          </div>
-
-        <? endif?>
+        
+        <? foreach($job->files() as $file): $file = $fileObj->load($file) ?>
+          <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->_html->name ?></a>
+          <br />
+        <? endforeach  ?>
       </div>
 
       <div class="span-6 last">

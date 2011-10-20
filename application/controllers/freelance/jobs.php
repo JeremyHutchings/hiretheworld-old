@@ -208,7 +208,7 @@ class Jobs extends CI_Controller {
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
-      $this->create(null);
+      redirect('freelance/jobs/create/'.$this->job->id); 
     else
     {
       $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
@@ -333,7 +333,7 @@ class Jobs extends CI_Controller {
     // return the tax and the total for the job posting
     $tax = 0;
     $budgetType = $this->job->budgetType();
-    if( $this->auth_user->loggedIn() )
+    if( $this->auth_user->loggedIn() and $this->auth_user->address()->exists() )
       $tax = $this->job->tax();
     elseif( $this->input->post('provinceCode') )
       $tax = $this->job->tax( null, $this->input->post('provinceCode') );
@@ -444,6 +444,7 @@ class Jobs extends CI_Controller {
       $this->job->publish_date = $date; 
       $this->job->saveFeatures(null, null, $date);
       $this->job->status = job::$_STATUS['pending'];
+      $this->job->save();
       $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
 
       // Let moderation know there is a new job

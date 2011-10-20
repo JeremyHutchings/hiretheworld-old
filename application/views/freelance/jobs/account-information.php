@@ -47,6 +47,18 @@
           <?= form_label('Retype Password', 'confirm_password') ?>
           <?= form_password('confirm_password', '', 'class="required nosave"') ?>
         </div>
+
+        <? if( $budgetType->amount() == 0 ): ?>
+          <div class="span-12 append-bottom">
+            <?= form_label('Country', 'countryCode') ?>
+            <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info"') ?>
+          </div>
+          <div class="span-12 append-bottom hidden" id="province">
+            <?= form_label('State / Province', 'provinceCode') ?>
+            <select name="provinceCode" id="provinceCode" class="nosave account-info required cc-info"></select>
+          </div>
+        <? endif ?>
+
         <? if( $budgetType->amount() == 0 ): ?>
           <div class="span-15 append-bottom">
             <?= form_label('Phone Number', 'country_code') ?></th>
