@@ -77,3 +77,7 @@ div.features ul li {
   font-weight: bold;
   padding: 10px 0 0 35px;
 }
+#posting-type .space-left
+{
+  margin-left: 150px; 
+}

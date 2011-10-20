@@ -1,3 +1,4 @@
+<? $budgetType = $job->budgetType(); $budgetType = $budgetTypeObj->load( $budgetType ); ?>
 <div class="span-24 box container" id="account-info">
   <div class="boxContent">
 
@@ -5,12 +6,20 @@
       <div class="span-23">
         <h2>Last Step!</h2>
       </div>
+      
+      <? if( !$this->auth_user->loggedIn() ): ?>
+        <p>It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
+        <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
+        <p>Check out our <a href="#">Privacy Policy</a>.</p>
+      <? else: ?>
+        <p>Perfect! You are logged in as <strong><?= $this->auth_user->_html->user_name ?></strong>. If this is not your account, please <a href="<?= site_url('users/login') ?>"> login here</a>.</p>
+        <? if( $budgetType->amount() > 0 ): ?>
+          <p>Once you complete the payment below, your job will get posted.</p>
+        <? else: ?>
+          <p>One last thing: just click "Post My Job!" below, and your job will be posted.</p>
+        <? endif ?>
+      <? endif ?>
 
-      <p>It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
-      <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
-      <p>Check out our <a href="#">Privacy Policy</a>.</p>
-
-      <? $budgetType = $job->budgetType(); $budgetType = $budgetTypeObj->load( $budgetType ); ?>
 
       <? if ( !$this->auth_user->loggedIn() ): ?>
         <? if( $budgetType->amount() == 0 ): ?>
@@ -61,7 +70,7 @@
           <? $count = 1; $hidden = 'hidden'; ?>
           <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObj->load( $paymentMethod ) ?>
             <div class="span-15 append-bottom pmi">
-              <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
+              <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required cc-info')) ?>
               <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
             </div>
             <? $count++ ?>
@@ -124,7 +133,7 @@
         </div>
         <div class="span-12 append-bottom">
           <? if( $budgetType->amount() > 0 ): ?>
-            <h2 class="span-5 last total">Total: <?= money( $job->amount() + $budgetType->deposit ) ?></h2>
+            <h2 class="span-5 last total">Total: <?= money( $budgetType->amount() + $job->tax() ) ?></h2>
             <a href="#" id="price-breakdown-link" class="help">?</a>
             <div class="hidden help-content span-3">
               <? if( $budgetType->fee > 0 ): ?>
@@ -137,7 +146,7 @@
                   <? endif ?>  
                 </strong>
               <? endif ?>
-              <? if( $budgetType->deposit > 0 ): ?>
+              <? if( count( $this->auth_user->paymentMethods('active') ) == 0 and $budgetType->deposit > 0 ): ?>
                 <strong>Verification Deposit: <?= money( $budgetType->deposit ) ?></strong>
                 <br />
               <? endif ?>

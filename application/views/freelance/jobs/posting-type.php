@@ -7,26 +7,38 @@
       </div>
 
       <ul id="posting-levels">
-        <li id="basic" class="span-7">
-          <div class="posting-type">Basic</div>
-          <div class="posting-level-top">Free</div>
-          <div class="posting-level-bottom"></div>
+        <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+          <li id="basic" class="span-7">
+            <div class="posting-type">Basic</div>
+            <div class="posting-level-top">Free</div>
+            <div class="posting-level-bottom"></div>
 
-          <div class="features">
-            <p>Post a job and verify your payment method later.</p>
-            <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
-          </div>
-        </li>
+            <div class="features">
+              <p>Post a job and verify your payment method later.</p>
+              <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
+            </div>
+          </li>
+        <? endif ?>
 
-        <li id="verified" class="span-7">
+        <? if( count( $this->auth_user->paymentMethods('active') ) > 0 ) $class="space-left"; else $class=''; ?>
+        <li id="verified" class="span-7 <?= $class ?>">
           <div class="posting-type">Verified</div>
-          <div class="posting-level-top">$10 deposit
-            <p class="fine-print">$10 is credited towards your job</p>
+          <div class="posting-level-top">
+            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+              $10 deposit
+              <p class="fine-print">$10 is credited towards your job</p>
+            <? else: ?>
+              Free
+            <? endif ?>
           </div>
           <div class="posting-level-bottom"></div>
 
           <div class="features">
-            <p>All employers eventually need to verify their payment method. Have it done now to accelerate the hiring process and show applicants you are committed to your job.</p>
+            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+              <p>All employers eventually need to verify their payment method. Have it done now to accelerate the hiring process and show applicants you are committed to your job.</p>
+            <? else: ?>
+              <p>You already have a verified payment method with us. Take advantage of the verified posting type.</p>
+            <? endif ?>
             <ul>
               <li>Verified Payment</li>
               <li>Faster Process</li>
@@ -36,10 +48,15 @@
           </div>
         </li>
 
-        <li id="highlighted" class="span-7 last">
+        <li id="highlighted" class="span-7 last append-bottom">
           <div class="posting-type">Highlighted</div>
-          <div class="posting-level-top">$30
-            <p class="fine-print">$10 is credited towards your job</p>
+          <div class="posting-level-top">
+            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+              $30 
+              <p class="fine-print">$10 is credited towards your job</p>
+            <? else: ?>
+              $20 
+            <? endif ?>
           </div>
           <div class="posting-level-bottom"></div>
 

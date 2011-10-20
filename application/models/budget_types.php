@@ -50,7 +50,11 @@ class Budget_types extends BaseModel
   */
   public function amount()
   {
-    return $this->fee + $this->deposit; 
+    $ci = &get_instance();
+    if( count( $ci->auth_user->paymentMethods('active') ) == 0 )
+      return $this->fee + $this->deposit; 
+    else
+      return $this->fee;
   }
 
 

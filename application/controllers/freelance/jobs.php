@@ -69,7 +69,7 @@ class Jobs extends CI_Controller {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
       if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
       { 
-        $this->create(null); 
+        redirect('freelance/jobs/create/'.$this->job->id); 
         return; 
       }
 
@@ -359,23 +359,22 @@ class Jobs extends CI_Controller {
     // project. Then clear the proejct_id in the session and also the cookie.
     if( $this->auth_user->loggedIn() )
     {
-      if( !$this->job->owner()->exists() )
-      {
-        $this->job->owner_id = $this->auth_user->id;
-        $this->job->save();
-      }
+      $this->job->owner_id = $this->auth_user->id;
+      $this->job->save();
       $this->session->unset_userdata('job_id');
-      $contest_cookie_name = 'htw_freelance_job';
-      $contest_cookie_expire = 0;
-      $cookie_object->id = $this->job->id;
-      $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-      setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
+      $job_cookie_name = 'htw_freelance_job';
+      $job_cookie_expire = 0;
+      $cookie_object->id = 0;
+      $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/'); 
     }
 
 
     if( $this->auth_user->owns( $this->job ) )
     {
       $this->load->model( 'paymentmethod', 'paymentMethod', true );
+      $this->load->model('budget_types','budgetType', true);
+      $this->budgetType->read( $this->job->budget_type_id );
       $paymentReceived = false;
       $balance_credit = $this->auth_user->balance(null, null, true);
 
@@ -383,6 +382,11 @@ class Jobs extends CI_Controller {
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
       $amount = $this->job->amount() - $balance_credit;
+
+      // If we have to also charge for the deopsit, then add it
+      // to the amount
+      if( $this->budgetType->amount() > $this->job->adminFee() )
+        $amount += $this->budgetType->deposit;
 
       // If it's a free job posting then we won't have to do anything for paymentmethods
       if( $amount > 0 )
@@ -423,7 +427,10 @@ class Jobs extends CI_Controller {
         $this->payment->save();
         $date = $this->payment->date;
         $this->payment->clear();
-
+      }
+      // If we actually charged a CC
+      if( $amount > 0 )
+      {
         // Payment for paying for the job 
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->freelance;
@@ -436,6 +443,7 @@ class Jobs extends CI_Controller {
       }
       $this->job->publish_date = $date; 
       $this->job->saveFeatures(null, null, $date);
+      $this->job->status = job::$_STATUS['pending'];
       $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
 
       // Let moderation know there is a new job
