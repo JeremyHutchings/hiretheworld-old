@@ -651,4 +651,19 @@ $(function()
     },
   });
 
+  $('.satisfaction-guaranteed-banner img').qtip({
+    content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
+    style: {
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-blue ui-tooltip-satisfaction',
+    },
+    position: {
+      my: 'bottom left',
+      at: 'right top',
+    },
+    hide: {
+      fixed: true,
+      delay: 100,
+    },
+  });
+
 });

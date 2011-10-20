@@ -225,3 +225,15 @@ body #tiptip_content {
   line-height: 125%;
   max-height: 40px;
 }
+
+.ui-tooltip-satisfaction.ui-tooltip,
+.ui-tooltip-satisfaction.qtip
+{
+  max-width: 580px;
+}
+
+.ui-tooltip-satisfaction .ui-tooltip-content
+{
+  font-size: 16px;
+  line-height: 125%;
+}
