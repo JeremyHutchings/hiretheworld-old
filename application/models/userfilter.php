@@ -1111,12 +1111,14 @@ class UserFilter extends BaseModel
             $type_data = (object)array(
               'text' => 'Design Contests',
               'auto' => 'Design-Contests~(DESIGN)'
-            ); break;
+            ); 
+            break;
           case $sites->idea_contests :
             $type_data = (object)array(
               'text' => 'Idea Contests',
               'auto' => 'Idea-Contests~(IDEA)'
-            ); break;
+            ); 
+            break;
         }
         $data[] = $type_data;
 
@@ -1195,7 +1197,7 @@ class UserFilter extends BaseModel
    */
   public function updateDisplayOrder()
   {
-    $this->db->set('display_order', 'display_order + 1', FALSE);
+    $this->db->set('display_order', 'display_order + 1', false);
     $this->db->where('user_id', $this->user_id);
     $this->db->update($this->_table);
 

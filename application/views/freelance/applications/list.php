@@ -42,7 +42,7 @@
           <td class="span-8">
             <? // CURRENT APPLICATION TITLE: use a 'div' tag to keep the table CSS background colour ?>
             <div class="title <?= $job->getTypeIcon() ?>">
-              <a class="name" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+              <a class="name" href="<?= site_url('freelance/applications/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
               <span class="category">
                 <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
               </span> 
@@ -50,7 +50,7 @@
           </td>
           <td class="span-10">
             <? // CURRENT APPLICATION STATUS BAR ?>
-            <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
+            <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?></span>
             <table class="statusbar small">
             <thead>
               <tr>
@@ -60,7 +60,7 @@
             </thead>
             <tbody>
               <tr>
-                <td><?= $application->bidDescription('short') ?></td>
+                <td><?= $application->bid('short') ?></td>
                 <td class = "last-child"><?= $application->lastActivity() ?></td>
               </tr>
               <tr>

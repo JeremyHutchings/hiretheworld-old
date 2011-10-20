@@ -233,7 +233,7 @@ class FR_User extends HTW_User
     $index = '_number_of_contractors_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->_custom_vars[$index] = $this->db->select('count(distinct provider_id) cnt')->from('fr_assignments')->join('fr_jobs','fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->get()->row()->cnt;
+      $this->_custom_vars[$index] = $this->db->select('count(distinct provider_id) cnt')->from('fr_assignments')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->get()->row()->cnt;
     }
     return $this->_custom_vars[$index];
   }
@@ -333,7 +333,7 @@ class FR_User extends HTW_User
         $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), $sort, $limit );
       elseif( $status == 'open' )
         $this->_custom_vars[$index] = array_merge(
-          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
+          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'accept_applications' => 0, 'application_status' => 'pending'), $sort ),
           $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'active', 'accept_applications' => 1, 'deleted' => 0, 'application_status' => 'open'), $sort, $limit )
         );
       else

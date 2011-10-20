@@ -1,17 +1,15 @@
-$(function(){
+$(function(){  
+  var base_url = $('#base_url').val();  
   
-  $('a.withdraw').click(function(ev){
-    if( !confirm('Are you sure you want to withdraw your application?') )
-      ev.preventDefault();
-  });
+  $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
     if( !confirm('Are you sure you want to reject this invitation?') )
       ev.preventDefault();
   });
 
-  $('a.rejectApplication').click(function(ev){
-    if( !confirm('Are you sure you want to reject this application?') )
+  $('a#decline-link').click(function(ev){
+    if( !confirm('Are you sure you want to decline this application?') )
       ev.preventDefault();
   });
 
@@ -24,82 +22,154 @@ $(function(){
     if( !confirm('Are you sure you want to delete this job?') )
       ev.preventDefault();
   });
-
-  $('input[name="upfront_percent"]','form#apply-form').change(function(ev){
-    var dollar_amount = parseInt( $(this).val() ) * $('input[name="bid"]','form#apply-form').val() / 100;
-    dollar_amount = dollar_amount.toFixed(2);
-    if( $.trim( $(this).val() ) != '' )
-    {
-      $('div#upfront_amount').html('<strong>You will get $'+dollar_amount+'</strong>');
-      $('input[name="upfront_payment"]','form#apply-form').val(dollar_amount);
+  
+  $('a.collapse').click(function(ev){
+    ev.preventDefault();
+    var page = $(this).parents('div#candidate').find('div#collapse');
+    if(page.is(":visible")){
+      $(this).html('View Full Application<span class = "toggler"></span>');
+      page.hide('fast');
     }
     else
     {
-      $('div#upfront_amount').html('');
-      $('input[name="upfront_payment"]','form#apply-form').val('');
+      $(this).html('Close Full Application<span class = "de-toggler"></span>');
+      page.show('fast');
+      $(this).parents('div#candidate').find('div.interview').scrollTop($(this).parents('div#candidate').find('div.interview-thread').height());
+    }
+    
+  });
+
+  $('div#coverletter-content').each(function(index){
+    var self = this;
+
+    var allowedHeight = $(this).parents('div#left-col').height()-$(this).parents('div#left-col').find('div#application-header').height()-58;
+    var originalHeight = $(this).height()-20;
+    var currentHeight = 0;
+    var fncExpand = function(ev){
+      ev.preventDefault();
+      currentHeight = $(self).height();
+      if(currentHeight > allowedHeight){
+        currentHeight = allowedHeight;
+        $(self).next('a#read-more').html('Read More');
+      }
+      else {
+        currentHeight = originalHeight;
+        $(self).next('a#read-more').html('Close');
+      }
+      $(self).height(currentHeight);
+    }
+
+    if( originalHeight > allowedHeight ){
+      currentHeight = allowedHeight;
+      $(this).height(currentHeight);
+      $(this).next('a#read-more').show().click(fncExpand);
     }
   });
 
-  $('input[name="bid"]','form#apply-form').change(function(ev) {
-    $('input[name="upfront_percent"]','form#apply-form').change();
-  })
-
-  $('form#bid-change').validate(
-  {
-    rules:
-    {
-      bid:
-      {
-        min: 0
-      },
-      upfront_percent:
-      {
-        min: 0,
-        max: 100
-      }
-    },
-    messages:
-    {
-      bid:
-      {
-        min: 'Please enter a valid bid'
-      },
-      upfront_percent:
-      {
-        min: 'Please enter a valid percentage',
-        max: 'Please enter a valid percentage'
-      }
-    }
-  });
-
-  $('a.btn-submit').click(function(ev)
+  $('a.btn-send').click(function(ev)
   {
     ev.preventDefault();
-    $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
-    $('form#bid-change').submit();
+    var form = $(this).parents('form#message-box');
+    var loader = form.parent().find('#ajax-loader-local');
+    var msgs = form.parent().find('div.interview');
+    var application_id = form.find('input[name = "application_id"]').val(); 
+    var job_id = form.find('input[name = "job_id"]').val();
+    loader.show();
+    msgs.change();
+    form.ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        loader.hide();
+        if(data.success == true) {
+          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
+            msgs.html(data).change();
+            form.find('.body').val('');
+          });
+          form.find('input[name="attachment"]').val('');
+          form.find('span#upload-file-name').html('');
+          form.find('span#delete-file-icon').hide();
+        }
+        else {
+          if( data.action == 'login') window.location = base_url+'/users/login';
+          else if ( data.action == 'idk') alert('i would like to fuck ajax');
+          else errorBox.html(data.message).show();
+        }
+      },
+      error: function(){loader.hide();}
+    });
   });
 
-  $('input[name="bid"]').keyup(function(ev)
+
+  $('a.offer-contract-button').click(function(ev){
+    ev.preventDefault();
+    var form = $(this).parents('form#message-box');
+    var loader = form.parent().find('#ajax-loader-local');
+    var msgs = form.parent().find('div.interview');
+    var contract = $(this).parents('div#candidate').find('form#hire-page');
+    $(contract).submit();
+    
+  })
+
+  $('a#hire-button').click(function(ev)
   {
-    var bid = $(this).val().replace(/,/g, '');
-    var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
-    var paid = bid * ( 1 - fee_rate );
-    var htw_fee = bid *  fee_rate;
-    $('div#htw-fee').html('$'+htw_fee.toFixed(2));
-    $('div#paid-to-contractor').html('$'+paid.toFixed(2));
-    $('input[name="upfront_percent"]').keyup();
+    ev.preventDefault();
+    var leftCol = $(this).parents('div#candidate').find('div#left-col');
+    var rightCol = $(this).parents('div#candidate').find('div#right-col');
+    var coverletter = $(this).parents('div#candidate').find('div#left-col').find('div#coverletter');
+    var hire = $(this).parents('div#candidate').find('div#left-col').find('form#hire-page');
+
+    $(this).hide();
+    coverletter.hide();
+    hire.show();
+    leftCol.height(leftCol.find('form#hire-page').height()+32);
+    rightCol.find('div#message-iputbox').height(165);
+    rightCol.find('div#message-iputbox').find('div#hire-action').show();
+    rightCol.find('div.interview').height(leftCol.height() - 195);
+
   });
 
-  $('input[name="upfront_percent"]').keyup(function(ev)
+  $('a.cancel-hire-button').click(function(ev)
   {
-    var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
+    ev.preventDefault();
+    var leftCol = $(this).parents('div#candidate').find('div#left-col');
+    var rightCol = $(this).parents('div#candidate').find('div#right-col');
+    var coverletter = $(this).parents('div#candidate').find('div#left-col').find('div#coverletter');
+    var hire = $(this).parents('div#candidate').find('div#left-col').find('form#hire-page');
 
-    $('div#upfront-amount').html('$'+amount.toFixed(2));
-    $('input[name="upfront_payment"]').val(amount);
+    $(this).parent().hide();
+    coverletter.show();
+    hire.hide()
+    // change the left column height, show hire action button
+    // change interview
+    leftCol.height(340);
+    rightCol.find('div#message-iputbox').height(105);
+    rightCol.parents('div#candidate').find('a#hire-button').show();
+    rightCol.find('div.interview').height(205);
+    rightCol.find('div.interview').scrollTop(rightCol.find('div.interview-thread').height());
   });
 
-  $('input[name="bid"]').keyup();
-  $('input[name="upfront_percent"]').keyup();
+  $('div.interview').change(function(ev){
+    $(this).scrollTop($(this).find('div.interview-thread').height()+30);
+  }).change();
+
+  $('input[name = "attachment"]').change(function(ev){
+    var fileinputs = $(this).parents('div.fileinputs');
+    var filename = $(this).val();
+    filename = filename.substring(filename.lastIndexOf('\\')+1)
+    var displayname = fileinputs.find('span#upload-file-name');
+    var icon = fileinputs.find('span#delete-file-icon');
+    displayname.html(filename);
+    displayname.show();
+    icon.show();
+  });
+
+  $('span#delete-file-icon').live('click',function(ev)
+    {
+      var fileinputs = $(this).parents('div.fileinputs');
+      fileinputs.find('input[name = "attachment"]').val('');
+      fileinputs.find('span#upload-file-name').html('');
+      $(this).hide();
+    })
 });
 
 // allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message 

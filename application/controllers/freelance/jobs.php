@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the job controller
  *
@@ -6,6 +6,7 @@
  *
  * @package Freelance
  * @subpackage jobs
+ * @subpackage Posting
  */
 class Jobs extends CI_Controller {
 
@@ -17,6 +18,7 @@ class Jobs extends CI_Controller {
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
+    $this->load->model('UserFilter', 'UserFilter', true);
   }
 
   public function index()
@@ -54,9 +56,10 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function view($id, $filter = 'description', $tab = 'active')
+  public function view($id, $filter = 'description')
   {
     $this->job->read($id);
+
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
@@ -72,43 +75,111 @@ class Jobs extends CI_Controller {
         redirect('freelance/jobs/create/'.$this->job->id); 
         return; 
       }
-
-      if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
-      {
-        $data['candidates'] = $this->job->candidates($tab);
-        $data['page'] = 'candidates';
-        $data['tab'] = $tab;
-      }
-      elseif( $this->auth_user->hasApplied($this->job) ){
-      }
-      $data['filter'] = $filter;
-      $this->load->model('comment', 'comment', true);
-      $this->load->model('assignment', 'assignment', true);
+      
       $this->load->model('file');
-      $application = $this->job->candidate( $this->auth_user->id );
+      $this->load->model('comment', 'comment', true);
       $data['job'] = $this->job;
-      $data['application'] = $application;
-      $data['comments'] = $this->comment->application( $application );
-      $data['commentObject'] = $this->comment;
-      $data['assignment'] = $this->assignment;
-      $data['deliveries'] = prepare_for_dropdown(candidate::$_DELIVERY);
-      $data['invMsg'] = $application->_html->inviteMsg();
+      $data['fileObj'] = $this->file;
+
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/view';
+      $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
     }
-    elseif ($this->auth_user->loggedIn())
+    else
     {
       $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this job posting.');
       redirect();
     }
+  }
+
+  public function applicants($id)
+  {
+    $this->job->read($id);
+
+    if( $this->job->deleted and !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      redirect();
+    }
+    elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
+    {
+      // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
+      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
+      { 
+        $this->view($id);
+        return;
+      }
+      
+      $this->load->model('file');
+      $this->load->model('comment', 'comment', true);
+      $this->load->model('candidate', 'application', true);
+      $data['job'] = $this->job;
+      $data['fileObj'] = $this->file;
+      $data['commentObject'] = $this->comment;
+      $data['application'] = $this->application;
+      $data['deliveries'] = $this->durations();
+      $data['candidates'] = $this->job->candidates('active');
+
+      // View fileneme, assets and titles
+      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['view'] = 'jobs/applicants';
+      $data['page'] = 'applicants';
+      $data['page_title'] = $this->job->title;
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in first.');
-      redirect('users/login');
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before viewing it.');
+      $this->view($id);
+    }
+  }
+
+
+  public function lists($id, $tab)
+  {
+    $this->job->read($id);
+
+    if( $this->job->deleted and !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
+      redirect();
+    }
+    elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
+    {
+      // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
+      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
+      { 
+        $this->view($id);
+        return;
+      }
+      
+      $this->load->model('candidate', 'application', true);
+      $data['job'] = $this->job;
+      $data['application'] = $this->application;
+      if( $tab == 'invited')
+        $data['candidates'] = $this->job->invitations();
+      else 
+        $data['candidates'] = $this->job->candidates($tab);
+      
+      // View fileneme, assets and titles
+      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['view'] = 'jobs/invitations';
+      $data['page'] = $tab;
+      $data['page_title'] = $this->job->title;
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before viewing it.');
+      $this->view($id);
     }
   }
 
@@ -225,7 +296,7 @@ class Jobs extends CI_Controller {
    * @access public
    * @return void
    */
-  function repost($id)
+  function duplicate($id)
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
@@ -549,15 +620,9 @@ class Jobs extends CI_Controller {
 
           // Save the job
           $this->job->save();
-          if( $_FILES['attachment']['name'] != '' )
-          {
-            $this->load->model('file');
-            $this->file->clear();
-            $this->file->type = $this->file->type('fjpf')->id;
-            $this->file->source_id = $this->job->id;
-            $this->file->save( $this->upload->data());
-          }
           $this->job->saveSkills($this->input->post('skills'));
+          if( $_FILES['attachment']['name'] != '' )
+            $this->job->saveFile( $this->upload->data() );
 
           // if it's a draft, contractors should not be notified
           if( $this->job->is('draft') )
@@ -620,12 +685,14 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function deleteFile($id)
+  public function deleteFile($id, $file_id)
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
-    {
-      $this->job->deleteFile();
+    { 
+      $this->load->model('file', 'file', true);
+      $file = $this->file->read($file_id);
+      $file->delete();
       $data['data'] = true;
       $this->load->view('ajax-response', $data);
     }
@@ -659,19 +726,36 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function cancel($id)
+  public function repost($id)
   {
     $this->job->read($id);
 
     if( $this->auth_user->owns($this->job) )
     {
-      $this->job->cancel();
-      $this->session->set_usermsg(2, 'Your job has now been canceled.');
+      $this->job->openPosting();
+      $this->session->set_usermsg(2, 'Your have successfully reposted your job.');
       redirect();
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before canceling it.');
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before reposting it.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  public function close($id)
+  {
+    $this->job->read($id);
+
+    if( $this->auth_user->owns($this->job) )
+    {
+      $this->job->closePosting();
+      $this->session->set_usermsg(2, 'Job posting has been closed.');
+      redirect();
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before reposting it.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -761,10 +845,8 @@ class Jobs extends CI_Controller {
     $this->job->read($job_id);
     if( $this->job->allowInvitation($this->auth_user) )
     {
-      $msg = $this->input->get('msg');
       $this->load->model('candidate', 'application', true);
-      $this->application->invite_msg = $msg;
-      $this->application->invite($job_id, $candidate_id);
+      $this->application->invite($job_id, $candidate_id, $this->input->get('msg'));
 
       $this->load->model('notification', 'notification', true);
       $this->load->model('fr_user', 'fr_user', true);
@@ -817,8 +899,8 @@ class Jobs extends CI_Controller {
 
   private function durations()
   {
-    $this->load->model_only('candidate');
-    return array(''=>'Select One') + candidate:: $_DELIVERY;
+    $this->load->model_only('contract_terms');
+    return array(''=>'Select One') + contract_terms::$_DELIVERY;
   }
 
   private function workloads()
@@ -853,4 +935,5 @@ class Jobs extends CI_Controller {
       $this->notification->jobCriteriaChange($this->job, $this->candidate);
     }
   }
+
 }

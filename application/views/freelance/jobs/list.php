@@ -54,7 +54,7 @@
             </div>
             <div class="span-10 last">
               <? // CURRENT JOB STATUS BAR ?>
-              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status('posting') ?></span>
+              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?></span>
               <table class="statusbar small">
                 <thead>
                   <tr>

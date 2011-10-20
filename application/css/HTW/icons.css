@@ -62,8 +62,26 @@
 	display: inline-block;
 	min-height: 20px;
 }
-.icon-delete {
+.icon-delete, .icon-close {
 	background: url("/application/images/icon/toolbars-icons-close.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-edit {
+	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-lock {
+	background: url("/application/images/icon/toolbars-icons-locked.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-unlock {
+	background: url("/application/images/icon/toolbars-icons-unlocked.png") no-repeat left;
 	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;
@@ -105,6 +123,26 @@
 	display: inline-block;
 }
 
+.icon-mail {
+	background: url("/application/images/icon/mail.png") no-repeat left;
+	padding-left: 35px;
+	min-height: 20px;
+	display: inline-block;
+}
+
+.icon-attachment {
+	background: url("/application/images/icon/icon-add-blue.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+	color: #0987BE;
+}
+
+.icon-download {
+	background: url("/application/images/icon/download-arrow.png") no-repeat left;
+	padding-left: 20px;
+	display: inline-block;
+	color: #0987BE;
+}
 /*----------------------------------------
  *
  * Small icons for browse and list pages

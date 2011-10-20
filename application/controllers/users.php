@@ -790,7 +790,6 @@ class Users extends CI_Controller {
 
       $data['page_title'] = 'Complete Your HiretheWorld profile';
       $data['page_description'] = '';
-      $data['assets'] = get_assets('users/interests');
       $data['page'] = 'profile-provider-categories-edit';
       $data['view'] = 'users/profile-provider-categories-edit';
 

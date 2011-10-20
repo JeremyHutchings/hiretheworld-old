@@ -1,15 +1,146 @@
-$(function()
-{
-  var url = $('a#hire-link').attr('href');
-  var buttons = '';
-  var form = '';
-
-  $('a.interview').live('click',function(ev) {
-    $('div#interview-box').fadeIn();
-  });
-
-  $('a.reject').click(function(ev){
-    if( !confirm('Are you sure you want to reject this application?') )
+$(function(){
+  var base_url = $('#base_url').val();  
+  var job_id = $('input[name="job_id"]').val();  
+  var application_id = $('input[name="application_id"]').val();  
+  
+  $('a.withdraw').click(function(ev){
+    if( !confirm('Are you sure you want to withdraw your application?') )
       ev.preventDefault();
   });
+
+  $('form#message-box').validate({
+    rules: {
+      bid: {min: 0},
+      upfront_percent: {min: 0, max: 100}
+    },
+    messages: {
+      bid: {min: 'Please enter a valid bid'},
+      upfront_percent: {
+        min: 'Please enter a valid percentage',
+        max: 'Please enter a valid percentage'
+      }
+    }
+  });
+  
+  $('input[name="bid"]').keyup(function(ev)
+  {
+    var prc = $('input[name="upfront_percent"]').val();
+    if( prc>0 ) 
+      $('input[name="upfront_percent"]').keyup();
+    else if (prc != '')
+      $('input[name="upfront_payment"]').keyup();
+  }).keyup();
+
+  $('input[name="upfront_percent"]').keyup(function(ev)
+  {
+    if($('input[name="bid"]').val() != '')
+      var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
+    else 
+      var amount = ( $(this).val() / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
+    $('input[name="upfront_payment"]').val(amount.toFixed(2));
+  });
+
+  $('input[name="upfront_payment"]').keyup(function(ev)
+  {
+    if($('input[name="bid"]').val() != '')
+      var amount = $('input[name="bid"]').val().replace(/,/g, '');
+    else
+      var amount = $('input[name="view-bid"]').val().replace(/,/g, '');
+    if( amount>0 )
+    { 
+      var prc = ( $(this).val() / amount ) * 100;
+      $('input[name="upfront_percent"]').val(prc.toFixed(0));
+    }
+  });
+
+  var originalHeight = $('div#coverletter-content').height()-20;
+  var allowedHeight = $('div#left-col').parent().height() - $('div#application-header').height() - 60;
+  var currentHeight = 0;
+  if( $('div#coverletter-content').height() > allowedHeight ) 
+  {
+    $('div#coverletter-content').height(allowedHeight);
+    $('a#read-more').show();
+  }
+
+  $("a#read-more").live('click', function(ev){
+    ev.preventDefault();
+    if(currentHeight > allowedHeight){
+      currentHeight = allowedHeight;
+      $('a#read-more').html('Read More');
+    }
+    else {
+      currentHeight = originalHeight;
+      $('a#read-more').html('Close');
+    }
+    $('div#coverletter-content').height(currentHeight);
+  });
+
+  $('a.btn-submit').click(function(ev){
+    ev.preventDefault();
+    var form = $(this).parents('form#message-box');
+    var loader = form.parent().find('#ajax-loader-local');
+    var msgs = form.parent().find('div.interview');
+    var errorBox = form.parent().find('div#error-box');
+    if( $('input[name="bid"]').val() != null )
+      $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
+    errorBox.hide();
+    loader.show();
+    msgs.change();
+    form.ajaxSubmit({
+      dataType: 'json',
+      success: function(data) {
+        loader.hide();
+        if(data.success == true) {
+          if( 'bid' in data ) {
+            $('div#view-bid').html(data.bid); 
+            $('input[name="bid"]').val('');
+          }
+          if( 'upfront_payment' in data ) {
+            $('div#view-upfront-payment').html(data.upfront_payment); 
+            $('input[name="upfront_payment"]').val('');
+            $('input[name ="upfront_percent"]').val('');
+          }
+          if( 'delivery' in data) {
+            $('div#view-delivery').html(data.delivery);
+            $('select[name="delivery"]').val(0);
+          }
+          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
+            msgs.html(data).change();
+          form.find('.body').val('');
+            });
+          $('input[name="attachment"]').val('');
+          $('span#upload-file-name').html('');
+          $('span#delete-file-icon').hide();
+        }
+        else {          
+          if( data.action == 'login' ) window.location = base_url+'/users/login';
+          else errorBox.html(data.message).show();
+        }
+      },
+      error: function(){loader.hide();}
+    });
+  });
+
+  $('input[name = "attachment"]').change(function(ev){
+    var fileinputs = $(this).parents('div.fileinputs');
+    var filename = $(this).val();
+    filename = filename.substring(filename.lastIndexOf('\\')+1)
+    var displayname = fileinputs.find('span#upload-file-name');
+    var icon = fileinputs.find('span#delete-file-icon');
+    displayname.html(filename);
+    displayname.show();
+    icon.show();
+  });
+
+  $('span#delete-file-icon').live('click',function(ev)
+    {
+      var fileinputs = $(this).parents('div.fileinputs');
+      fileinputs.find('input[name = "attachment"]').val('');
+      fileinputs.find('span#upload-file-name').html('');
+      $(this).hide();
+    })
+
+  $('div.interview').change(function(ev){
+    $(this).scrollTop($(this).find('div.interview-thread').height()+30);
+  }).change();
 });

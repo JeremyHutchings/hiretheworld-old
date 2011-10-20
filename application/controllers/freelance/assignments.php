@@ -5,7 +5,7 @@
  * Manages freelance assignments (contracts)
  *
  * @package Freelance
- * @subpackage assignments
+ * @subpackage Contract
  */
 class Assignments extends CI_Controller {
 
@@ -37,7 +37,8 @@ class Assignments extends CI_Controller {
       {
         redirect('freelance/jobs/view/'.$this->job->id);
       }
-      else {
+      else 
+      {
         $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
         $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
         $data['client_ratings'] = $this->assignment->feedbackRatings('client');
@@ -86,7 +87,7 @@ class Assignments extends CI_Controller {
 
         $data['assignment'] = $this->assignment;
         $data['application'] = $this->assignment->application();
-        $data['paid'] = round($data['application']->bid - $this->assignment->paidToDate(), 2);
+        $data['paid'] = round($data['application']->terms()->bid - $this->assignment->paidToDate(), 2);
         $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
         $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
 
@@ -362,7 +363,7 @@ class Assignments extends CI_Controller {
     {
       $this->load->model('payment', 'payment', true);
       $this->payment->populate($this->input);
-      $this->payment->amount = $this->payment->amount / ( 1 - $this->assignment->feeRate() );
+      $this->payment->amount = $this->payment->amount;
       $this->payment->date = date('Y-m-d H:i:s');
       $this->payment->site = payment::$_SITES['freelance'];
       $this->payment->type = payment::$_TYPES['refund'];

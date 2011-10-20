@@ -1,11 +1,11 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the job model
  *
  * This class manages the table for fr_jobs.
  *
  * @package Freelance
- * @subpackage jobs
+ * @subpackage Posting
  */
 
 // job model depends on the BaseProject model
@@ -342,27 +342,40 @@ class Job extends BaseProject
 
   /**
    * Returns a string indicating the duration of the job.
-   * The model may have 1, 2, 3, 4, 5 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
    *
-   * @return string|error
+   * @return string
    */
   public function duration()
   {
     $this->load->model_only('candidate');
+    if( !$this->exists() or empty($this->duration) or !isset(candidate::$_DELIVERY[$this->duration]) ) return '';
     return candidate::$_DELIVERY[$this->duration];
   }
 
   /**
    * Returns a string indicating the workload for the job.
-   * The model may have 1, 2, 3 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
    *
-   * @return string|error
+   * @return string
    */
   public function workload()
   {
+    if( !$this->exists() or empty($this->workload) or !isset(self::$_WORK_LOADS[$this->workload]) ) return '';
     return self::$_WORK_LOADS[$this->workload];
+  }
+
+  /**
+   * Returns a string indicating the estimated start date for the job.
+   *
+   * @return string
+   */
+  public function startDate()
+  {
+    if( !$this->exists() ) return '';
+    elseif( empty($this->estimated_start_date) 
+        or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) ) 
+      return 'Immediately after hiring';
+    else
+      return date('Y-m-d', strtotime($this->estimated_start_date));
   }
 
   /**
@@ -452,7 +465,7 @@ class Job extends BaseProject
    *
    * @param {mixed} $status
    *
-   * @return boolean
+   * @return {boolean}
    */
   public function is($status)
   {
@@ -510,16 +523,11 @@ class Job extends BaseProject
   }
   
   /**
-   * describes the job status in a short phrase
-   * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
+   * describes the job POSTING status 
    *
-   * @param {bool} $format : status description format
-   *      'full'  - status + time description
-   *      'short' - status description only
-   *
-   * @return string
+   * @return {string}
    */
-  public function status($format = 'full')
+  public function status()
   {
     if( !$this->exists() ) return 'Undefined';
     if( $this->deleted ) return 'Deleted';
@@ -530,23 +538,18 @@ class Job extends BaseProject
     elseif( $this->status == self::$_STATUS['pending'] )
       return 'Pending';
 
-    elseif( $this->status == self::$_STATUS['open'] )
-      if( $this->accept_applications ) return 'Open';
-      else return 'Closed';
-
-    elseif( $this->status == self::$_STATUS['hired'] )
-      if( $format == 'short' ) return 'In Progress';
-      elseif( $this->accept_applications ) return 'Open';
-      else return 'Closed';
-
-    elseif( $this->status == self::$_STATUS['ended'] )
-      if( $this->accept_applications ) return 'Open';
-      elseif( $format == 'short' ) return 'Completed';
+    elseif( $this->status == self::$_STATUS['open'] 
+         or $this->status == self::$_STATUS['hired'] 
+         or $this->status == self::$_STATUS['ended'] )
+      if( $this->accept_applications )
+      {
+        if( $this->isPrivate() ) return 'Invite Only';
+        else return 'Open';
+      }
       else return 'Closed';
 
     elseif( $this->status == self::$_STATUS['canceled'] )
-      if( $format == 'short' ) return 'Canceled';
-      else return 'Closed';
+      return 'Closed';
 
     return 'Undefined';
   }
@@ -564,7 +567,7 @@ class Job extends BaseProject
       return 'icon-status-white';
     elseif( $this->status == self::$_STATUS['pending'] )
       return 'icon-status-yellow';
-    elseif( $this->status('posting') == 'Open' )
+    elseif( $this->status() == 'Open' )
       return 'icon-status-green';
     else
       return 'icon-status-red';
@@ -752,8 +755,9 @@ class Job extends BaseProject
     return $this->_skills;
   }
 
-  /*
-   ATTACHMENTS
+  /* ATTACHMENTS */
+  /** 
+   * returns job posting files 
    */
 
   /**
@@ -779,38 +783,18 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns the fileBucket directory of fr_job objects ('fr-jobs-files').
-   *
-   * @return string
-   */
-  public function fileBucket()
-  {
-    return self::$_FILE_BUCKET;
-  }
-
-  /**
-   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. @todo unsure
+   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. 
    *
    * @param array $file_data: file data to be saved
-   *
-   * @return bool
    */
   public function saveFile($file_data)
   {
     $CI = &get_instance();
-    $CI->load->library('s3');
-    $contents = file_get_contents($file_data['full_path']);
-
-    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
+    $CI->load->model('file');
+    $CI->file->clear();
+    $CI->file->type = $CI->file->type('fjpf')->id;
+    $CI->file->source_id = $this->id;
+    $CI->file->save( $file_data );
   }
 
   /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */
@@ -828,7 +812,6 @@ class Job extends BaseProject
   /*
    APPLICATIONS & ASSIGNMENTS
    */
-
   /**
    * Returns the candidates for the job, filtered by $status, if set.
    *
@@ -844,6 +827,23 @@ class Job extends BaseProject
       $ci = &get_instance();
       $ci->load->model('candidate', 'application', true);
       $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'status' => $status), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Returns all the invitations fot this job
+   *
+   * @return array : stdClass (fr_candidates JOIN fr_users JOIN users)
+   */
+  public function invitations()
+  {
+    $index = '_invitations_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'invited' => true), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
     }
     return $this->_custom_vars[$index];
   }
@@ -1136,30 +1136,6 @@ class Job extends BaseProject
   }
 
   /**
-   * determines HTW fee rate (in %) for a new assignment
-   *
-   * @return float
-   */
-  public function feeRate()
-  {
-    $index = '_proposed_bid_'.$this->id;
-    $name = $index.'_model';
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    return $CI->$name->feeRate();
-  }
-
-  /**
-   * determines HTW fee of new assignment based on job's budget
-   *
-   * @return float
-   */
-  public function fee()
-  {
-    return $this->budget * $this->feeRate();
-  }
-
-  /**
    * See superclass documentation.
    *
    * @return int
@@ -1191,7 +1167,7 @@ class Job extends BaseProject
     {
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['open'] : 
       case self::$_STATUS['hired'] :
         if( $this->accept_applications ) return SystemProject::$_GLOBAL_STATUS['open'];
         else return SystemProject::$_GLOBAL_STATUS['close'];
