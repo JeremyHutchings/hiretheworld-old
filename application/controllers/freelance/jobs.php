@@ -72,7 +72,7 @@ class Jobs extends CI_Controller {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
       if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
       { 
-        redirect('freelance/jobs/create/'.$this->job->id); 
+        redirect('freelance/jobs/create/'.$this->job->id.'?step=1', true); 
         return; 
       }
       
@@ -123,7 +123,7 @@ class Jobs extends CI_Controller {
       $data['application'] = $this->application;
       $data['deliveries'] = $this->durations();
       $data['candidates'] = $this->job->candidates('active');
-
+      
       // View fileneme, assets and titles
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['view'] = 'jobs/applicants';
@@ -195,7 +195,10 @@ class Jobs extends CI_Controller {
 
     // If the id is numeric, then we're ediding
     if( is_numeric( $id ) )
+    {
       $this->job->read( $id );
+      $data['editing'] = 1;
+    }
 
     // Retrieve cookie information, if you can find it
     $cookie = $this->input->cookie('htw_freelance_job');
@@ -251,7 +254,6 @@ class Jobs extends CI_Controller {
     $data['skills'] = $this->skills();
     $data['job'] = $this->job;
     $data['job_types'] = job:: $_TYPES;
-    $data['workload_types'] = job:: $_WORK_LOADS;
     $this->load->model_only('paymentmethod');
     $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
     $data['years'] = array();
@@ -267,6 +269,7 @@ class Jobs extends CI_Controller {
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
     
     $data['duration_types'] = $this->durations();
+    $data['workload_types'] = $this->workloads();
     $data['view'] = 'jobs/form';
 
     $data['assets'] = get_assets('freelance/jobs/create');
@@ -279,7 +282,7 @@ class Jobs extends CI_Controller {
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
-      redirect('freelance/jobs/create/'.$this->job->id); 
+      redirect('freelance/jobs/create/'.$this->job->id.'?step=1'); 
     else
     {
       $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
@@ -326,6 +329,14 @@ class Jobs extends CI_Controller {
     $this->job->populate( $this->input );
     if( $this->auth_user->loggedIn() )
       $this->job->owner_id = $this->auth_user->id;
+
+    // Make sure duration and workload are set to null
+    // if they dont' exists
+
+    if( !$this->input->post('duration') )
+      $this->job->duration = '(null)';
+    if( !$this->input->post('workload') )
+      $this->job->workload = '(null)';
 
     // Let's setup the features and budget types for this job 
 
@@ -385,13 +396,16 @@ class Jobs extends CI_Controller {
       } 
 
       // Set up the cookie that gets stored
-      // on the clients browser
-      $job_cookie_name = 'htw_freelance_job';
-      $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
-      $cookie_object->id = $this->job->id;
-      $cookie_object->step = 1;
-      $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+      // on the clients browser, if we're not editing the contest
+      if( !$this->input->post('editing') )
+      {
+        $job_cookie_name = 'htw_freelance_job';
+        $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
+        $cookie_object->id = $this->job->id;
+        $cookie_object->step = 1;
+        $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+        $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+      }
 
       // If the user is not logged in, then
       // stick a job_id in the session
@@ -399,18 +413,17 @@ class Jobs extends CI_Controller {
         $this->session->set_userdata('job_id', $this->job->id);
 
       $data['response'] = true;
+      // return the tax and the total for the job posting
+      $tax = 0;
+      $budgetType = $this->job->budgetType();
+      if( $this->auth_user->loggedIn() and $this->auth_user->address()->exists() )
+        $tax = $this->job->tax();
+      elseif( $this->input->post('provinceCode') )
+        $tax = $this->job->tax( null, $this->input->post('provinceCode') );
+      $data['job']['total'] = money( $this->job->adminFee() + $budgetType['deposit'] + $tax );
+      $data['job']['tax'] = money( $tax );
     }
     
-    // return the tax and the total for the job posting
-    $tax = 0;
-    $budgetType = $this->job->budgetType();
-    if( $this->auth_user->loggedIn() and $this->auth_user->address()->exists() )
-      $tax = $this->job->tax();
-    elseif( $this->input->post('provinceCode') )
-      $tax = $this->job->tax( null, $this->input->post('provinceCode') );
-    $data['job']['total'] = money( $this->job->adminFee() + $budgetType['deposit'] + $tax );
-    $data['job']['tax'] = money( $tax );
-
 
     // Return the data to the view
     $data['data'] = json_encode($data);
