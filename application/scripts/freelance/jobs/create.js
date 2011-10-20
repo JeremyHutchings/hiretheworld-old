@@ -252,8 +252,8 @@ $(function() {
   // Adding validation for budget fields
   // When the radio button is checked
   $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price').removeClass('required');
-    $('.price', $(this).parent()).addClass('required');
+    $('.price, select').removeClass('required');
+    $('.price, select', $(this).parent()).addClass('required');
   });
 
   // Removing a file from the job

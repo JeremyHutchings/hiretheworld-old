@@ -72,7 +72,7 @@ class Jobs extends CI_Controller {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
       if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
       { 
-        redirect('freelance/jobs/create/'.$this->job->id); 
+        redirect('freelance/jobs/create/'.$this->job->id.'?step=1'); 
         return; 
       }
       
@@ -251,7 +251,6 @@ class Jobs extends CI_Controller {
     $data['skills'] = $this->skills();
     $data['job'] = $this->job;
     $data['job_types'] = job:: $_TYPES;
-    $data['workload_types'] = job:: $_WORK_LOADS;
     $this->load->model_only('paymentmethod');
     $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
     $data['years'] = array();
@@ -267,6 +266,7 @@ class Jobs extends CI_Controller {
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
     
     $data['duration_types'] = $this->durations();
+    $data['workload_types'] = $this->workloads();
     $data['view'] = 'jobs/form';
 
     $data['assets'] = get_assets('freelance/jobs/create');
@@ -279,7 +279,7 @@ class Jobs extends CI_Controller {
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
-      redirect('freelance/jobs/create/'.$this->job->id); 
+      redirect('freelance/jobs/create/'.$this->job->id.'?step=1'); 
     else
     {
       $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
@@ -326,6 +326,14 @@ class Jobs extends CI_Controller {
     $this->job->populate( $this->input );
     if( $this->auth_user->loggedIn() )
       $this->job->owner_id = $this->auth_user->id;
+
+    // Make sure duration and workload are set to null
+    // if they dont' exists
+
+    if( !$this->input->post('duration') )
+      $this->job->duration = '(null)';
+    if( !$this->input->post('workload') )
+      $this->job->workload = '(null)';
 
     // Let's setup the features and budget types for this job 
 
