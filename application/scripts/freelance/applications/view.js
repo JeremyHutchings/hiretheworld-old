@@ -24,31 +24,30 @@ $(function(){
   
   $('input[name="bid"]').keyup(function(ev)
   {
-    var bid = $(this).val().replace(/,/g, '');
-    if($('input[name="bid"]').val() != '')
-      $('input[name="upfront_percent"]').val($('input[name="view-upfront-percent"]').val());
     var prc = $('input[name="upfront_percent"]').val();
     if( prc>0 ) 
       $('input[name="upfront_percent"]').keyup();
-    else
+    else if (prc != '')
       $('input[name="upfront_payment"]').keyup();
   }).keyup();
 
   $('input[name="upfront_percent"]').keyup(function(ev)
   {
-    if($('input[name="bid"]').val() == '')
-      $('input[name="bid"]').val($('div#view-bid').html().substring(1));
-    var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
+    if($('input[name="bid"]').val() != '')
+      var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
+    else 
+      var amount = ( $(this).val() / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
     $('input[name="upfront_payment"]').val(amount.toFixed(2));
   });
 
   $('input[name="upfront_payment"]').keyup(function(ev)
   {
-    if($('input[name="bid"]').val() == '')
-      $('input[name="bid"]').val($('div#view-bid').html().substring(1));
-    var amount = $('input[name="bid"]').val().replace(/,/g, '');
+    if($('input[name="bid"]').val() != '')
+      var amount = $('input[name="bid"]').val().replace(/,/g, '');
+    else
+      var amount = $('input[name="view-bid"]').val().replace(/,/g, '');
     if( amount>0 )
-    {
+    { 
       var prc = ( $(this).val() / amount ) * 100;
       $('input[name="upfront_percent"]').val(prc.toFixed(0));
     }
@@ -99,6 +98,7 @@ $(function(){
           if( 'upfront_payment' in data ) {
             $('div#view-upfront-payment').html(data.upfront_payment); 
             $('input[name="upfront_payment"]').val('');
+            $('input[name ="upfront_percent"]').val('');
           }
           if( 'delivery' in data) {
             $('div#view-delivery').html(data.delivery);

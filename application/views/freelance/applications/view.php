@@ -12,6 +12,7 @@
         <div class = "header span-2 last" id="view-bid"><?= money($application->bid(), true) ?></div>
         <div class = "header span-4 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
+        <?= form_hidden('view-bid', $application->terms()->bid) ?>
         <? if( false ): ?>
           <div class = "warning span-11">
             <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
@@ -80,11 +81,11 @@
               <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('upfront_percent', '', 'class="digits span-4"') ?><div class="signs">%
               or $</div>
-              <?= form_input('upfront_payment', '', 'class="digits span-4"') ?>
+              <?= form_input('upfront_payment', '', 'class="span-4"') ?>
             </div>
 
             <div class = "span-11">
-              <?= form_label('Change upfront payment? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_label('Change delivery date? (optional)', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_dropdown('delivery', $deliveries, '', 'class="span-4"') ?>
             </div>
           <? endif ?>
