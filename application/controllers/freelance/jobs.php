@@ -195,10 +195,7 @@ class Jobs extends CI_Controller {
 
     // If the id is numeric, then we're ediding
     if( is_numeric( $id ) )
-    {
       $this->job->read( $id );
-      $data['editing'] = 1;
-    }
 
     // Retrieve cookie information, if you can find it
     $cookie = $this->input->cookie('htw_freelance_job');
@@ -397,7 +394,7 @@ class Jobs extends CI_Controller {
 
       // Set up the cookie that gets stored
       // on the clients browser, if we're not editing the contest
-      if( !$this->input->post('editing') )
+      if( !$this->job->published() )
       {
         $job_cookie_name = 'htw_freelance_job';
         $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
@@ -420,7 +417,12 @@ class Jobs extends CI_Controller {
         $tax = $this->job->tax();
       elseif( $this->input->post('provinceCode') )
         $tax = $this->job->tax( null, $this->input->post('provinceCode') );
-      $data['job']['total'] = money( $this->job->adminFee() + $budgetType['deposit'] + $tax );
+      $data['job']['total'] = money( $this->job->adminFee() + $tax );
+      // Add teh deposit to the total, if we need to
+      $this->load->model('budget_types', 'budgetType', true);
+      $this->budgetType->read( $this->job->budget_type_id );
+      if( $this->budgetType->amount() > $this->job->adminFee() )
+        $data['job']['total']+= $this->budgetType->deposit;
       $data['job']['tax'] = money( $tax );
     }
     
@@ -472,10 +474,22 @@ class Jobs extends CI_Controller {
       if( $this->budgetType->amount() > $this->job->adminFee() )
         $amount += $this->budgetType->deposit;
 
+      // If there exists a payment_method_id in the post,
+      // let's try to read that payment method and use it
+      // to pay
+      
+      if( is_numeric( $this->input->post('payment_method_id') ) )
+      {
+        $this->paymentMethod->read( $this->input->post('payment_method_id') );
+      }
+
       // If it's a free job posting then we won't have to do anything for paymentmethods
       if( $amount > 0 )
       {
-        if( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
+        if( $this->paymentMethod->exists() and $this->paymentMethod->chargeProfile( $amount ) )
+          $paymentReceived = true; 
+        
+        elseif( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
         {
           $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
           redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
@@ -525,11 +539,22 @@ class Jobs extends CI_Controller {
         $this->payment->note = 'Payment to post job "'.$this->job->title.'"';
         $this->payment->save();
       }
-      $this->job->publish_date = $date; 
+      // If we're publishing a new job
+      if( !$this->job->published() )
+      {
+        $this->job->publish_date = $date; 
+        $this->job->status = job::$_STATUS['pending'];
+        $this->job->save();
+        $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
+      }
+      else
+      {
+        $this->jobChangeNotification($this->job->id);
+        $this->session->set_usermsg(2, 'Your changes have been applied to the job posting');
+      }
+      
+      // Save the date for the features
       $this->job->saveFeatures(null, null, $date);
-      $this->job->status = job::$_STATUS['pending'];
-      $this->job->save();
-      $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
 
       // Let moderation know there is a new job
       if( ENVIRONMENT == 'production' )

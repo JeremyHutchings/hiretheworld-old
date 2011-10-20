@@ -120,13 +120,19 @@ class Applications extends CI_Controller {
     {
       // check if user has already applied or been rejected
       $this->job->read($jobID);
-      $this->application = $this->job->candidate( $this->auth_user->id );
-      if( !$this->application->status or !$this->application->isApplied() ) // If withdrawn, can still re-apply
-      {
-        $this->load->model('assignment', 'assignment', true);
 
-        if ($this->auth_user->id != $this->job->owner_id)
+      if( $this->auth_user->owns($this->job) )
+      {
+        $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+        redirect('freelance/jobs/view/'.$jobID);
+      }
+      elseif( $job->acceptsApplications() )
+      {
+        $this->application = $this->job->candidate( $this->auth_user->id );
+        // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
+        if( !$this->application->status or $this->application->is('withdrawn') or $this->application->is('invited') ) 
         {
+          $this->load->model('assignment', 'assignment', true);
           $this->load->model('contract_terms');
 
           $data['job'] = $this->job;
@@ -142,13 +148,13 @@ class Applications extends CI_Controller {
         }
         else
         {
-          $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+          $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
           redirect('freelance/jobs/view/'.$jobID);
         }
       }
       else
       {
-        $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
+        $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
         redirect('freelance/jobs/view/'.$jobID);
       }
     }

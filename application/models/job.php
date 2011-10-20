@@ -124,6 +124,8 @@ class Job extends BaseProject
    * If the user doesn't exist - return 0
    *
    * @param {mixed} $user
+   *
+   * @return {integer}
    */
   protected static function checkUser( $user )
   {
@@ -1302,7 +1304,8 @@ class Job extends BaseProject
   /**
    * Overrides the read method from the basemodel and runs initialize() as well
    *
-   * @param $id integer
+   * @param {integer} $id
+   *
    * @return boolean true if object is created, otherwise false
    */
   public function read($id)
