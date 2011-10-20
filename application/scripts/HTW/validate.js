@@ -24,14 +24,21 @@ function notsuck(element) {
     var qtip_contents = elem.qtip().elements.content;
     if (qtip_contents)
     {
+      qtip_contents = $('[htmlfor]', qtip_contents);
+
       var htmlfor = qtip_contents.attr('htmlfor');
       var element_name = elem.attr('name');
 
+      // destroy qtip if the current element created it
       if ((typeof(htmlfor) == 'undefined') ||
           (typeof(element_name) == 'undefined') ||
           (htmlfor == element_name))
       {
         elem.qtip('destroy');
+      }
+      // validate source element
+      else if (htmlfor == element_name)
+      {
       }
 
     }
@@ -74,14 +81,25 @@ function feedbackPlacement(error, element) {
   } else {
     // if the error is empty, the field is ok so destroy the qTip
     // - only destroy if the htmlfor matches the field name
-    var htmlfor = error.attr('htmlfor');
-    var element_name = element.attr('name');
-
-    if ((typeof(htmlfor) == 'undefined') ||
-        (typeof(element_name) == 'undefined') ||
-        (htmlfor == element_name))
+    if (typeof(element.data('qtip')) == 'object')
     {
-      elem.qtip('destroy');
+      var qtip_contents = element.qtip().elements.content;
+      if (qtip_contents)
+      {
+        qtip_contents = $('[htmlfor]', qtip_contents);
+
+        var qtip_htmlfor = qtip_contents.attr('htmlfor');
+        var error_htmlfor = error.attr('htmlfor');
+
+        if ((typeof(qtip_htmlfor) == 'undefined') ||
+            (typeof(error_htmlfor) == 'undefined') ||
+            (qtip_htmlfor == error_htmlfor))
+        {
+          elem.qtip('destroy');
+        }
+
+      }
+
     }
 
   }
