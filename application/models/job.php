@@ -1,6 +1,6 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
- * the job model
+ * the job posting model
  *
  * This class manages the table for fr_jobs.
  *
@@ -86,12 +86,14 @@ class Job extends BaseProject
   static $_PER_UNIT_TYPE = 'p';
   /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
+  
   /** @var static array */
   static $_WORK_LOADS = array(
     1 => 'Less than 10 hours a week',
     2 => '10 to 30 hours a week',
     3 => 'More than 30 hours a week'
   );
+
   /** @var static array */
   static $_STATUS = array(
     'draft'   => 1,   // Visible for the owner only. Owner can edit/delete/publish
@@ -100,6 +102,7 @@ class Job extends BaseProject
     'open'    => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
     'hired'   => 5
   );
+
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
