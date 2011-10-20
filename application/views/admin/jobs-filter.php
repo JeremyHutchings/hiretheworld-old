@@ -14,10 +14,8 @@
         <label for="status[open]">Open</label>
         <input type="checkbox" name="status[hired]" <?= ( isset($filter['status']['hired']) )?'checked=true':''; ?> >
         <label for="status[hired]">In Progress</label>
-        <input type="checkbox" name="status[ended]" <?= ( isset($filter['status']['ended']) )?'checked=true':''; ?> >
-        <label for="status[ended]">Ended</label>
-        <input type="checkbox" name="status[canceled]" <?= ( isset($filter['status']['canceled']) )?'checked=true':''; ?> >
-        <label for="status[canceled]">Canceled</label>
+        <input type="checkbox" name="status[closed]" <?= ( isset($filter['status']['closed']) )?'checked=true':''; ?> >
+        <label for="status[closed]">Ended</label>
         &nbsp;|&nbsp;
         <input type="checkbox" name="deleted" <?= ( isset($filter['deleted']) )?'checked=true':''; ?> >
         <label for="deleted">Show Deleted</label>

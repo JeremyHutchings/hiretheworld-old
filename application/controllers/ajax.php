@@ -118,7 +118,8 @@ class Ajax extends CI_Controller {
             $this->auth_user->last_name = $name[1];
           }
           $this->auth_user->email_address = $this->input->post('email');
-          $this->auth_user->company_name = $this->input->post('organization_name');
+          if( $this->input->post('organization_name') )
+            $this->auth_user->company_name = $this->input->post('organization_name');
 
           $this->auth_user->createNew( $email, $this->input );
         }
@@ -138,11 +139,12 @@ class Ajax extends CI_Controller {
       {
         $this->load->model('address');
         $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
-        $phone_number = substr_replace( $phone_number, '-', 7, 0 );
-        $this->address->phone_number = $phone_number;
-        $this->address->state = $this->input->post('provinceCode');
+        if( $this->input->post('countryCode') )
+          $this->country->readByCode( $this->input->post('countryCode') );
+
+        $this->address->phone_number = $this->input->post('phone');
+        if( $this->input->post('provinceCode') )
+          $this->address->state = $this->input->post('provinceCode');
         $this->address->country_id = $this->country->id;
         $this->address->date = date('Y-m-d H:i:s');
         $this->address->user_id = $this->auth_user->id;
@@ -207,6 +209,21 @@ class Ajax extends CI_Controller {
   {
     $this->load->helper('form');
     $this->load->view('users/confirm-email');
+  }
+
+  // Remove the file from the files table
+  public function removeFile ( $file_id )
+  {
+    // only allow ajax removal of file
+    if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
+    {
+      $this->load->model('file');
+      $this->file->read( $file_id );
+      $this->file->delete();
+      $data['response'] = true;
+    }
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
 }	
 ?>

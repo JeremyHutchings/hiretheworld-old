@@ -207,13 +207,14 @@ class Projects extends CI_Controller {
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
         $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200;  // 50MB
+        // 50MB
+        $config['max_size'] = '52428800';
         $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
         $this->load->model('file');
 
-        foreach($_FILES as $key => $val)
+        foreach($_FILES as $key=>$val)
         {
           if( !$this->upload->do_upload($key) )
           {
@@ -379,7 +380,7 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+    if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
     {
       $data['view'] = 'projects/nda';
       $data['project']= $this->project;
@@ -500,7 +501,7 @@ class Projects extends CI_Controller {
         $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
         redirect('users/login');  // checked message and aware of problems
       }
-      elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+      elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
         redirect('designtourney/projects/nda/'.$this->project->id);
       else
       {
@@ -595,7 +596,7 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
       redirect('users/login');
     }
-    elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+    elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
     {
       $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before viewing this contest.');
       redirect('designtourney/projects/nda/'.$this->project->id);
@@ -1076,7 +1077,7 @@ class Projects extends CI_Controller {
           $this->payment->save();
           $this->notification->paymentReceived($this->payment);
         }
-        if( $this->project->is('tp') and !$this->project->is('nda') and ENVIRONMENT == 'production' )
+        if( $this->project->has('tp') and !$this->project->has('nda') and ENVIRONMENT == 'production' )
         {
           $this->load->library('tweet');
           $this->config->item('tweet_access_token');
@@ -1228,7 +1229,7 @@ class Projects extends CI_Controller {
     }
 
     if( $user_type == 'client' )
-      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
+      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'deleted' => 0), array('end_date' => 'desc') );
     else
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
 
@@ -1620,7 +1621,7 @@ class Projects extends CI_Controller {
         $this->project->payWinner($this->projectWinner->prize_rank);
         $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
 
-        if (!$this->project->is('see') and !$this->project->is('nda'))
+        if (!$this->project->has('see') and !$this->project->has('nda'))
         {
           foreach( $this->project->winners() as $winner )
           {

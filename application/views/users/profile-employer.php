@@ -164,9 +164,9 @@
           <div class="span-4 last">Spent</div>
           <div class="span-3 last"><?= money($dt_user->totalSpent()) ?></div>
           <div class="span-4 last">Current Contracts</div>
-          <div class="span-3 last"><?= $fr_user->numberOfJobs('hired', true) ?></div>
+          <div class="span-3 last"><?= $fr_user->numberOfContracts('in progress') ?></div>
           <div class="span-4 last">Total Contracts</div>
-          <div class="span-3 last"><?= $fr_user->numberOfJobs('hired', true) + $fr_user->numberOfJobs('ended', true) ?></div>
+          <div class="span-3 last"><?= $fr_user->numberOfContracts() ?></div>
           <div class="span-4 last">Total Contractors</div>
           <div class="span-3 last"><?= $fr_user->numberOfContractors() ?></div>
           <div class="span-4 last">Total Hours</div>

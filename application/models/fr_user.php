@@ -222,6 +222,26 @@ class FR_User extends HTW_User
   }
 
   /**
+   * returns the number of contracts done for this employer
+   *
+   * @return {integer}
+   */
+  public function numberOfContracts($filter = null)
+  {
+    $index = '_number_of_contracts_'.$this->id.'_'.$filter;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $filter == 'completed' )
+        $this->db->where('fr_assignments.end_date IS NOT null');
+      elseif( $filter == 'in progress' )
+        $this->db->where('fr_assignments.end_date IS null');
+
+      $this->_custom_vars[$index] = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->count_all_results('fr_assignments');
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * returns the number of people doing/did contract work for this employer
    *
    * @return {integer}

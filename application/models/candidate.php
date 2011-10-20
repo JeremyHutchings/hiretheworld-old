@@ -38,7 +38,7 @@ class Candidate extends BaseModel
     'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
-    'interviewing'   => 7,  // An interview process has started. @todo: do we need this status?
+    'interviewing'   => 7,  // An interview process has started. 
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // A job offer was accepted
     'completed'      => 10  // The job assignment is completed
@@ -690,8 +690,6 @@ class Candidate extends BaseModel
     $assignment->start_date = date('Y-m-d H:i:s');
     $assignment->end_date = null;
     $assignment->save();
-
-    $this->job()->start();
   }
 
   /**

@@ -102,12 +102,12 @@
           <?
             // handle NDA and SEE
             $lockText = '';
-            if ($proj->obj->is('nda'))
+            if ($proj->obj->has('nda'))
             {
               $lockText = 'NDA required';
             }
 
-            if ($proj->obj->is('see') && (!$this->auth_user->exists()))
+            if ($proj->obj->has('see') && (!$this->auth_user->exists()))
             {
               $lockText .= ($lockText == '') ? '' : '; ';
               $lockText .= 'Log in required';

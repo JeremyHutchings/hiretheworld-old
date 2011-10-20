@@ -22,7 +22,7 @@
       <? if( count( $job->files() ) ): ?>
         <h3>Files</h3>
         <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
-          <p><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a></p>
+          <p><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->_html->name ?></a></p>
         <? endforeach ?>
         <hr/>
       <? endif ?>
@@ -60,14 +60,10 @@
     <div class="span-17 last prepend-quarter">
       <h3>Job Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
+      <h3>Deliverables</h3>
+      <p><?= nl2br($job->_html->deliverables) ?></p>
       <h3>Skills Required</h3>
       <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
     </div>
   </div>
-
-  <? if( !$this->auth_user->owns($job) and !$this->auth_user->hasApplied($job)): ?>
-  <div class="span-23 align-right prepend-top append-bottom last">
-    <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="action small">Apply to this Job</a>
-  </div>
-  <? endif ?>
 </div>

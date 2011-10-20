@@ -177,7 +177,7 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Jobs I Am Managing 
         <span class="status">
-          ( <?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
+          ( <?= $fr_user->numberOfJobs(array('open', 'pending'), true); ?> Posted
           <span class="divide"></span>
           <?= $fr_user->numberOfJobs('hired', true); ?> In Progress )
         </span>
@@ -223,7 +223,7 @@
               <td><span><?= $job->lastActivity() ?></span></td>
               <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status() ?></span></td>
             </tr>
-            <? if( $job->is('hired') or $job->is('ended') ): ?>
+            <? if( $job->numberOfAssignments() > 0 ): ?>
             <tr>
               <td colspan="4">
               <? foreach( $job->assignments() as $assignment ): ?>

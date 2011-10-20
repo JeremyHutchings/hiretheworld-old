@@ -683,7 +683,6 @@ class Assignment extends BaseModel
 
     if( !empty($this->end_date) ) 
     {
-      $this->job()->end();
       $ret = $this->application()->end();
     }
     
