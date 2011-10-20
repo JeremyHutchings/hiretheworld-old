@@ -354,7 +354,11 @@ class Jobs extends CI_Controller {
     // If we successfully save, then set the cookie
     if( $this->job->save() )
     {
-      $this->job->saveSkills($this->input->post('skills'));
+
+      // If there are any skills in the post
+      // then save them
+      if( $this->input->post('skills') )
+        $this->job->saveSkills($this->input->post('skills'));
       
       // setup the paid and the free features
       $paid_features = array();
