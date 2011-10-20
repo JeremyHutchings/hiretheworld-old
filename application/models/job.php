@@ -47,8 +47,6 @@ class Job extends BaseProject
   var $status;
   /** @var integer */
   var $private;
-  /** @var integer */
-  var $accept_applications;
   /** @var @todo */
   var $hours_billed;
   /** @var string */
@@ -98,9 +96,8 @@ class Job extends BaseProject
   static $_STATUS = array(
     'draft'   => 1,   // Visible for the owner only. Owner can edit/delete/publish
     'closed'  => 2,   // Visible for the owner only. Owner can repost (reopen)
-    'pending' => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
-    'open'    => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
-    'hired'   => 5
+    'pending' => 3,   // Awaiting approval (moderation). Visible for the owner only. Owner can edit/close/invite freelancers
+    'open'    => 4    // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
   );
 
   // All log types for this model
@@ -165,7 +162,7 @@ class Job extends BaseProject
       else
       {
         if( $status == 'active' )
-          return array(self::$_STATUS['pending'], self::$_STATUS['open'], self::$_STATUS['hired']);
+          return array(self::$_STATUS['pending'], self::$_STATUS['open']);
         elseif( $status == 'archive' )
           return array(self::$_STATUS['closed']);
         elseif( isset(self::$_STATUS[$status]) )
@@ -332,7 +329,7 @@ class Job extends BaseProject
     
     if( $this->is('draft') )
       return 'Draft';
-    elseif( !$this->accept_applications or $this->is('closed') )
+    elseif( $this->is('closed') )
       return 'Closed';
     elseif( $this->isPrivate() )
       return 'Invite Only';
@@ -439,8 +436,7 @@ class Job extends BaseProject
 
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
-      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.accept_applications' => 1) )
-      ->where_in( 'fr_jobs.status', array(3, 4, 5) )
+      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
       ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
       ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
       ->get($this->_table)->result();
@@ -473,8 +469,7 @@ class Job extends BaseProject
 
     if( $status == 'active' )
       return ($this->status == self::$_STATUS['pending']
-           or $this->status == self::$_STATUS['open']
-           or $this->status == self::$_STATUS['hired']);
+           or $this->status == self::$_STATUS['open']);
 
     if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
     return ( $this->status == $status );
@@ -495,7 +490,7 @@ class Job extends BaseProject
     {
       $this->db->where_not_in('id', $pending_job_ids);
     }
-    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
   
   
@@ -514,7 +509,7 @@ class Job extends BaseProject
     {
       $this->db->where_not_in('id', $pending_job_ids);
     }
-    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
   
   /**
@@ -533,14 +528,9 @@ class Job extends BaseProject
     elseif( $this->status == self::$_STATUS['pending'] )
       return 'Pending';
 
-    elseif( $this->status == self::$_STATUS['open'] 
-         or $this->status == self::$_STATUS['hired'] )
-      if( $this->accept_applications )
-      {
-        if( $this->isPrivate() ) return 'Invite Only';
-        else return 'Open';
-      }
-      else return 'Closed';
+    elseif( $this->status == self::$_STATUS['open'] )
+      if( $this->isPrivate() ) return 'Invite Only';
+      else return 'Open';
 
     elseif( $this->status == self::$_STATUS['closed'] )
       return 'Closed';
@@ -588,25 +578,26 @@ class Job extends BaseProject
       $diff = diffToString(diff($now, $this->publish_date));
       return 'Posted '.$diff;
     }
-    elseif( $this->status == self::$_STATUS['open'] )
+    else
     {
-      $diff = diffToString(diff($now, $this->publish_date));
-      return 'Published '.$diff;
-    }
-    elseif( $this->status == self::$_STATUS['hired'] )
-    {
-      $diff = diffToString(diff($now, $this->start_date));
-      return 'In Progress';
-    }
-    // elseif( $this->status == self::$_STATUS['ended'] )
-    // {
-    //   $diff = diffToString(diff($now, $this->close_date));
-    //   return 'Completed '.$diff;
-    // }
-    elseif( $this->status == self::$_STATUS['closed'] )
-    {
-      $diff = diffToString(diff($now, $this->close_date));
-      return 'Closed '.$diff;
+      if( $this->numberOfAssignments('in progress') > 0 )
+      {
+        return 'In Progress';
+      }
+      elseif( $this->numberOfAssignments('completed') > 0 )
+      {
+        return 'Completed';
+      }
+      elseif( $this->status == self::$_STATUS['open'] )
+      {
+        $diff = diffToString(diff($now, $this->publish_date));
+        return 'Published '.$diff;
+      }
+      elseif( $this->status == self::$_STATUS['closed'] )
+      {
+        $diff = diffToString(diff($now, $this->close_date));
+        return 'Closed '.$diff;
+      }
     }
 
     return 'No activity';
@@ -619,8 +610,7 @@ class Job extends BaseProject
    */
   public function acceptsApplications()
   {
-    return( $this->exists() and !$this->deleted and $this->accept_applications
-        and !$this->is('draft') and !$this->is('closed') );
+    return( $this->exists() and !$this->deleted and $this->is('open') );
   }
 
   /**
@@ -1022,23 +1012,10 @@ class Job extends BaseProject
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
-      $this->accept_applications = 1;
       $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
       return $this->save();
     }
     else return false;
-  }
-
-  /**
-   * Changes the job status to 'hired' and sets the start date.
-   *
-   * @return {boolean}
-   */
-  public function start()
-  {
-    $this->status = self::$_STATUS['hired'];
-    $this->start_date = date('Y-m-d H:i:s');
-    return $this->save();
   }
 
   /**
@@ -1051,7 +1028,7 @@ class Job extends BaseProject
   {
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('pending') ) return false;
 
-    $this->accept_applications = 1;
+    $this->status = self::$_STATUS['open'];
     $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     //Set this expiry date changed message as the successor to any other expiry related messages
@@ -1071,7 +1048,7 @@ class Job extends BaseProject
   {
     if( !$this->exists() or $this->deleted ) return false;
 
-    $this->accept_applications = 0;
+    $this->status = self::$_STATUS['closed'];
     $this->close_date = date('Y-m-d H:i:s');
     return $this->save();
   }
@@ -1156,10 +1133,7 @@ class Job extends BaseProject
     {
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['open'] : 
-      case self::$_STATUS['hired'] :
-        if( $this->accept_applications ) return SystemProject::$_GLOBAL_STATUS['open'];
-        else return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }

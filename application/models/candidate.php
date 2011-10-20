@@ -690,8 +690,6 @@ class Candidate extends BaseModel
     $assignment->start_date = date('Y-m-d H:i:s');
     $assignment->end_date = null;
     $assignment->save();
-
-    $this->job()->start();
   }
 
   /**
