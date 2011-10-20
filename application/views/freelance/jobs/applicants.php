@@ -128,12 +128,12 @@
           Would you like to keep this job open to accet more applicants or close the job posting? (You can always repost it later)
           </div>
           <div class = "span-11 last bold">
-          <?= form_radio(array('name'=>'accept_applications','value'=>'1','checked'=>true)) ?>
+          <?= form_radio(array('name'=>'accept_applications', 'value'=>'1', 'checked'=>true)) ?>
           <label for="job-open">Keep job posting open</label>
           
           </div>
           <div class = "span-11 last bold">
-          <?= form_radio(array('name'=>'accept_applications','value'=>'0')) ?>
+          <?= form_radio(array('name'=>'accept_applications', 'value'=>'0')) ?>
           <label for="job-close">Close job posting</label>
         
           </div>
