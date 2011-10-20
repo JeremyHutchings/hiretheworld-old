@@ -65,7 +65,7 @@
     </div>
   </div>
 
-  <? if( !$this->auth_user->owns($job) and !$this->auth_user->hasApplied($job)): ?>
+  <? if( !$job->allowApplication($this->auth_user): ?>
   <div class="span-23 align-right prepend-top append-bottom last">
     <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="action small">Apply to this Job</a>
   </div>
