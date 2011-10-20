@@ -79,6 +79,7 @@ body #tiptip_content {
   background-repeat: no-repeat;
   background-position: 99% center;
 
+  cursor: help;
   padding-right: 24px;
   text-align: right;
 }
@@ -161,6 +162,7 @@ body #tiptip_content {
 
 .budget-level .satisfaction-guarantee-ribbon
 {
+  cursor: help;
   margin-top: 44px;
 }
 
@@ -224,7 +226,7 @@ body #tiptip_content {
 .ui-tooltip-budget-level.ui-tooltip,
 .ui-tooltip-budget-level.qtip
 {
-  max-width: 580px;
+  max-width: 590px;
 }
 
 .ui-tooltip-budget-level .ui-tooltip-content
@@ -237,7 +239,7 @@ body #tiptip_content {
 .ui-tooltip-satisfaction.ui-tooltip,
 .ui-tooltip-satisfaction.qtip
 {
-  max-width: 580px;
+  max-width: 590px;
 }
 
 .ui-tooltip-satisfaction .ui-tooltip-content

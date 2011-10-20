@@ -175,6 +175,8 @@
   font-weight: normal;
 }
 #start-a-contest .satisfaction-guaranteed-banner img {
+  cursor: help;
+
   position: relative;
   left: -13px;
 }
