@@ -636,4 +636,19 @@ $(function()
   if( $('input[name="step"]').val() >= 2 )
     saveBrief();
 
+  // initialize qtip
+  $('span.tip[title]').qtip({
+    style: {
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-blue ui-tooltip-budget-level',
+    },
+    position: {
+      my: 'left center',
+      at: 'right center',
+    },
+    hide: {
+      fixed: true,
+      delay: 100,
+    },
+  });
+
 });

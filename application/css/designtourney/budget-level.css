@@ -74,6 +74,11 @@ body #tiptip_content {
 .budget-level td {
   padding: 1em;
 }
+.budget-level tbody td.feature {
+  background-image: url("/application/images/icon/help.png");
+  background-repeat: no-repeat;
+  background-position: right top;
+}
 .budget-level td.feature span {
   font-size: 150%;
   font-weight: bold;
@@ -99,10 +104,10 @@ body #tiptip_content {
 
 /* Reset blueprint default stripes to odd: grey, even: white */
 .budget-level tbody tr:nth-child(even) td, tbody tr.even td {
-  background: #fff;
+  background-color: #fff;
 }
 .budget-level tbody tr:nth-child(odd) td, tbody tr.odd td {
-  background: #eae6e5;
+  background-color: #eae6e5;
 }
 /* Add blue stripes for feature columns */
 .budget-level tbody tr:nth-child(odd) td.feature-col, tbody tr.odd td.feature-col {
@@ -198,4 +203,25 @@ body #tiptip_content {
 .contest-timeline-length
 {
   font-weight: bold;
+}
+
+/* support for qtip */
+.budget-level td.feature span.tip
+{
+  display: block;
+  margin: -12px;
+  padding: 12px;
+}
+
+.ui-tooltip-budget-level.ui-tooltip,
+.ui-tooltip-budget-level.qtip
+{
+  max-width: 580px;
+}
+
+.ui-tooltip-budget-level .ui-tooltip-content
+{
+  font-size: 16px;
+  line-height: 125%;
+  max-height: 40px;
 }
