@@ -28,7 +28,11 @@
         ?>
         <li class="<?= $class[1] ?>"><a href="<?= site_url('freelance/jobs/create/?step=1', true) ?>" id="step1"><span>1</span>Job Description</a></li>
         <li class="<?= $class[2] ?>"><a href="<?= site_url('freelance/jobs/create/?step=2', true) ?>" id="step2"><span>2</span>Select Posting Type</a></li>
-        <li class="<?= $class[3] ?>"><a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" id="step3"><span>3</span>Account Information</a></li>
+        <? if( !$this->auth_user->loggedIn() ): ?>
+          <li class="<?= $class[3] ?>"><a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" id="step3"><span>3</span>Account Information</a></li>
+        <? else: ?>
+          <li class="<?= $class[3] ?> <?= ( $step < 3 )? 'hidden' : '' ?> "><a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" id="step3"><span>3</span>Post your Job!</a></li>
+        <? endif ?>
       </ul>
     </div>
 
@@ -50,9 +54,6 @@
       <?= form_hidden('step', $step) ?>
       <?= form_hidden('budget_type_id', $job->budget_type_id) ?>
       <?= form_hidden('amount', $job->amount()) ?>
-      <? if( !empty($editing) ): ?>
-        <?= form_hidden('editing', 1) ?>
-      <? endif ?>
     </form>
   </div>
 </div>

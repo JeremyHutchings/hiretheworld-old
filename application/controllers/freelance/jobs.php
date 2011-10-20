@@ -195,10 +195,7 @@ class Jobs extends CI_Controller {
 
     // If the id is numeric, then we're ediding
     if( is_numeric( $id ) )
-    {
       $this->job->read( $id );
-      $data['editing'] = 1;
-    }
 
     // Retrieve cookie information, if you can find it
     $cookie = $this->input->cookie('htw_freelance_job');
@@ -397,7 +394,7 @@ class Jobs extends CI_Controller {
 
       // Set up the cookie that gets stored
       // on the clients browser, if we're not editing the contest
-      if( !$this->input->post('editing') )
+      if( !$this->job->published() )
       {
         $job_cookie_name = 'htw_freelance_job';
         $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
@@ -542,11 +539,22 @@ class Jobs extends CI_Controller {
         $this->payment->note = 'Payment to post job "'.$this->job->title.'"';
         $this->payment->save();
       }
-      $this->job->publish_date = $date; 
+      // If we're publishing a new job
+      if( !$this->job->published() )
+      {
+        $this->job->publish_date = $date; 
+        $this->job->status = job::$_STATUS['pending'];
+        $this->job->save();
+        $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
+      }
+      else
+      {
+        $this->jobChangeNotification($this->job->id);
+        $this->session->set_usermsg(2, 'Your changes have been applied to the job posting');
+      }
+      
+      // Save the date for the features
       $this->job->saveFeatures(null, null, $date);
-      $this->job->status = job::$_STATUS['pending'];
-      $this->job->save();
-      $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
 
       // Let moderation know there is a new job
       if( ENVIRONMENT == 'production' )
