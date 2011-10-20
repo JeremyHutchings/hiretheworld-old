@@ -1090,7 +1090,7 @@ class Job extends BaseProject
     {
       case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['open'] : 
       case self::$_STATUS['hired'] :
         if( $this->accept_applications ) return SystemProject::$_GLOBAL_STATUS['open'];
         else return SystemProject::$_GLOBAL_STATUS['close'];
