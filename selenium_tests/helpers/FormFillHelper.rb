@@ -16,7 +16,6 @@ module FormFillHelper
   end
 
   def register_form_fill_lando
-    click $driver[:id => 'user_type_id_2']
     sendKeys $driver[:name => 'email_address'], 'htw+lando@mailinator.com'
     sendKeys $driver[:name => 'user_name'], 'lando'
     sendKeys $driver[:name => 'password'], '1234'
@@ -27,7 +26,6 @@ module FormFillHelper
   end
 
   def register_form_fill_hansolo
-    click $driver[:id => 'user_type_id_1']
     sendKeys $driver[:name => 'email_address'], 'htw+hansolo@mailinator.com'
     sendKeys $driver[:name => 'user_name'], 'hansolo'
     sendKeys $driver[:name => 'password'], '5678'

@@ -12,7 +12,7 @@
             </div>
             <div class="span-12 prepend-top">
               <? foreach( $project->features('existing') as $feature ): ?>
-                <? if( !$project->is($feature) ): ?>
+                <? if( !$project->has($feature) ): ?>
                   <div class="span-12">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']','id'=>'features['.$feature['id'].']','value'=>$feature['id'],'checked'=>false)) ?>
@@ -24,7 +24,7 @@
                 <? endif ?>
               <? endforeach ?>
               <? foreach( $project->features('not-existing') as $feature ): ?>
-                <? if( !$project->is($feature) ): ?>
+                <? if( !$project->has($feature) ): ?>
                   <div class="span-12">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']','id'=>'features['.$feature['id'].']','value'=>$feature['id'],'checked'=>false)) ?>

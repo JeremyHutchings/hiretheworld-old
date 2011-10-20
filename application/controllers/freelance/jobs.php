@@ -67,12 +67,12 @@ class Jobs extends CI_Controller {
     }
     elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job)
         or $this->auth_user->hasApplied($this->job) or $this->auth_user->isInvitedTo($this->job)
-        or (($this->job->is('open') or $this->job->is('hired') or $this->job->is('ended')) and !$this->job->isPrivate()) )
+        or !$this->job->isPrivate() )
     {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
       if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
       { 
-        $this->create(null); 
+        redirect('freelance/jobs/create/'.$this->job->id); 
         return; 
       }
       
@@ -188,44 +188,98 @@ class Jobs extends CI_Controller {
    *
    * opens a new job posting form
    */
-  function create($error = null)
+  function create( $id = null)
   {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('file', 'file', true);
-      $data['fileObj'] = $this->file;
-      $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
-      $data['categories'] = $this->categories();
-      $data['durations'] = $this->durations();
-      $data['workloads'] = $this->workloads();
-      $data['skills'] = $this->skills();
-      $data['job'] = $this->job;
-      $data['error'] = $error;
-      $data['job_types'] = job:: $_TYPES;
-      $data['workload_types'] = job:: $_WORK_LOADS;
+    $step = $this->input->get('step');
+    $clear_cookie = $this->input->get('clear_old_job');
 
-      $this->load->model_only('candidate');
-      $data['duration_types'] = $this->durations();
-      $data['view'] = 'jobs/form';
+    // If the id is numeric, then we're ediding
+    if( is_numeric( $id ) )
+      $this->job->read( $id );
 
-      $data['assets'] = get_assets('freelance/jobs/create');
-      $data['page_title'] ='Post a New Job' ;
-      $data['page_description'] = '';
-      $this->load->view('includes/main', $data);
-    }
-    else
+    // Retrieve cookie information, if you can find it
+    $cookie = $this->input->cookie('htw_freelance_job');
+    if( !$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
     {
-      $this->history->push('freelance/jobs/create/');
-      $this->session->set_usermsg(9, 'Please log in before posting a job.');
-      redirect('users/login');  // checked message and aware of problems
+      $this->job->read( $cookie_job->id );
+
+      if( $this->job->deleted )
+        $this->job->clear();
+
+      // If there actually is a job that corresponds to their cookies, then display a message ...
+      if( $this->job->exists() and !$step and !$clear_cookie )
+      {
+        $message = 'We have found a saved draft job for you. Would you like to continue editing it? <a href="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'" class="action" >Yes</a>';
+        $message .= '<a href="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'" class="action silver">No</a>';
+        $this->session->set_usermsg(5, $message);
+      }
     }
+
+    // If we're starting with no step get parameter, then assume it's the first step.
+    // Also make sure the job object is blank. Also clear the job, if we're clearing
+    // an old cookie, and set the expiry of the cookie to 0.
+    if( $step === false or $clear_cookie )
+    {
+      $this->job->clear();
+      $step = 1;
+      if( $clear_cookie )
+      {
+        $job_cookie_name = 'htw_freelance_job';
+        $job_cookie_expire = 0;
+        $cookie_object->id = 0;
+        $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+        $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/'); 
+        redirect('freelance/jobs/create');
+      }
+    }
+
+    // Initialize the budget types and the features
+    $this->job->initialize( $this->job->budget_type_id );
+    
+    $this->load->model('file');
+    $this->load->model('budget_types');
+    $this->load->model('paymentmethod');
+    
+    $data['fileObj'] = $this->file;
+    $data['paymentMethodObj'] = $this->paymentmethod;
+    $data['budgetTypeObj'] = $this->budget_types;
+    $data['step'] = $step;
+    $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
+    $data['categories'] = $this->categories();
+    $data['durations'] = $this->durations();
+    $data['workloads'] = $this->workloads();
+    $data['skills'] = $this->skills();
+    $data['job'] = $this->job;
+    $data['job_types'] = job:: $_TYPES;
+    $data['workload_types'] = job:: $_WORK_LOADS;
+    $this->load->model_only('paymentmethod');
+    $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
+    $data['years'] = array();
+    $data['years'][''] = 'Select One ...';
+    for( $i = 0; $i <= 10; $i++ )
+    {
+      $year = date('y') + $i;
+      $data['years'][$year] = date('Y') + $i;
+    }
+
+    $this->load->model_only('candidate');
+    $this->load->model('country');
+    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+    
+    $data['duration_types'] = $this->durations();
+    $data['view'] = 'jobs/form';
+
+    $data['assets'] = get_assets('freelance/jobs/create');
+    $data['page_title'] ='Post a New Job' ;
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
   }
 
   function edit($id)
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
-      $this->create(null);
+      redirect('freelance/jobs/create/'.$this->job->id); 
     else
     {
       $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
@@ -256,6 +310,225 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in as this job\'s employer before reposting it.');
       $this->view($id);
+    }
+  }
+
+  function save()
+  {
+    // Response is true by default
+    $data['response'] = true;
+
+    // Read from the cookie, if there is one
+    $cookie = $this->input->cookie('htw_freelance_job');
+    if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+      $this->job->read( $cookie_job->id );
+
+    $this->job->populate( $this->input );
+    if( $this->auth_user->loggedIn() )
+      $this->job->owner_id = $this->auth_user->id;
+
+    // Let's setup the features and budget types for this job 
+
+    $this->job->initialize();
+
+    // If the job doesn't exist yet, set the budget type
+    // to basic
+
+    if( !$this->job->exists() )
+      $this->job->budget_type_id = $this->job->budgetType('basic')->id;
+
+    // If we successfully save, then set the cookie
+    if( $this->job->save() )
+    {
+      $this->job->saveSkills($this->input->post('skills'));
+      
+      // setup the paid and the free features
+      $paid_features = array();
+      $free_features = array();
+      foreach( $this->job->features('existing') as $feature )
+      {
+        if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+          $free_features[] = $feature['id'];
+      }
+      foreach( $this->job->features('not-existing') as $feature )
+      {
+        if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+          $paid_features[] = $feature['id'];
+      }
+      $this->job->saveFeatures( $paid_features, $free_features );
+
+      // Upload the file, if there is one, set the limit to 50MB
+      $config['upload_path'] = './application/tmp/';
+      $config['max_size'] = '51200';
+      $config['encrypt_name'] = true;
+      $config['allowed_types'] = '*';
+      $this->load->library('upload', $config);
+      $this->load->model('file');
+
+      if( !empty( $_FILES ) and $_FILES['file_1']['name'] != '' )
+      {
+        if( !$this->upload->do_upload('file_1') )
+        {
+          $data['file_error'] = $this->upload->display_errors(); // this gets the standard display error
+        }
+        else
+        {
+          $this->load->model('file');
+          $this->file->clear();
+          $this->file->type = $this->file->type('fjpf')->id;
+          $this->file->source_id = $this->job->id;
+          $this->file->save( $this->upload->data() );
+          $data['file']['link'] = $this->file->link();
+          $data['file']['id'] = $this->file->id;
+          $data['file']['name'] = $this->file->name;
+        }
+      } 
+
+      // Set up the cookie that gets stored
+      // on the clients browser
+      $job_cookie_name = 'htw_freelance_job';
+      $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $cookie_object->id = $this->job->id;
+      $cookie_object->step = 1;
+      $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+
+      // If the user is not logged in, then
+      // stick a job_id in the session
+      if( !$this->auth_user->loggedIn() ) 
+        $this->session->set_userdata('job_id', $this->job->id);
+
+      $data['response'] = true;
+    }
+    
+    // return the tax and the total for the job posting
+    $tax = 0;
+    $budgetType = $this->job->budgetType();
+    if( $this->auth_user->loggedIn() and $this->auth_user->address()->exists() )
+      $tax = $this->job->tax();
+    elseif( $this->input->post('provinceCode') )
+      $tax = $this->job->tax( null, $this->input->post('provinceCode') );
+    $data['job']['total'] = money( $this->job->adminFee() + $budgetType['deposit'] + $tax );
+    $data['job']['tax'] = money( $tax );
+
+
+    // Return the data to the view
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * This function posts the job
+   * If there is a fee for posting the job
+   * it must go through CC validation and payment
+   * 
+  */
+  function pay( $id )
+  {
+    $this->job->read( $id );
+    // If an auth_user exists, then make sure to save the owner for that
+    // project. Then clear the proejct_id in the session and also the cookie.
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->job->owner_id = $this->auth_user->id;
+      $this->job->save();
+      $this->session->unset_userdata('job_id');
+      $job_cookie_name = 'htw_freelance_job';
+      $job_cookie_expire = 0;
+      $cookie_object->id = 0;
+      $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/'); 
+    }
+
+
+    if( $this->auth_user->owns( $this->job ) )
+    {
+      $this->load->model( 'paymentmethod', 'paymentMethod', true );
+      $this->load->model('budget_types','budgetType', true);
+      $this->budgetType->read( $this->job->budget_type_id );
+      $paymentReceived = false;
+      $balance_credit = $this->auth_user->balance(null, null, true);
+
+      if ( $balance_credit <= 0 )
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+
+      $amount = $this->job->amount() - $balance_credit;
+
+      // If we have to also charge for the deopsit, then add it
+      // to the amount
+      if( $this->budgetType->amount() > $this->job->adminFee() )
+        $amount += $this->budgetType->deposit;
+
+      // If it's a free job posting then we won't have to do anything for paymentmethods
+      if( $amount > 0 )
+      {
+        if( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
+        {
+          $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+          exit;
+        }
+        else
+        {
+          $paymentMethodAdded = true;
+          $paymentReceived = true;
+          $this->load->model('notification', 'notification', true);
+          // send out a notification about the new payment method that was added
+          $this->notification->newPaymentMethod($this->paymentMethod, 'hiretheworld');
+        }
+      }
+      else
+        $paymentReceived = true;
+    }
+    if( $paymentReceived )
+    {
+      $this->load->model('payment', 'payment', true);
+      $this->load->model('notification', 'notification', true);
+
+      // Charging the account for the job, if the adminFee is > 0
+      if( $this->job->adminFee() > 0 )
+      { 
+        $this->payment->source_id = $this->job->id;
+        $this->payment->site = config_item('sites')->freelance;
+        $this->payment->amount = $this->job->amount(); // when creating the fee, we don't subtract the credits; this is the cost of the job posting 
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->type = payment::$_TYPES['freelance posting fee'];
+        $this->payment->note = 'Credit transfer to HiretheWorld for job "'.$this->job->title.'"';
+        $this->funded = 1;
+        $this->payment->save();
+        $date = $this->payment->date;
+        $this->payment->clear();
+      }
+      // If we actually charged a CC
+      if( $amount > 0 )
+      {
+        // Payment for paying for the job 
+        $this->payment->source_id = $this->paymentMethod->id;
+        $this->payment->site = config_item('sites')->freelance;
+        $this->payment->amount = $amount; // when paying it off, we pay what our existing credits can't pay off
+        $this->payment->date = $date;
+        $this->payment->type = payment::$_TYPES['payment method'];
+        $this->payment->funded = 1; 
+        $this->payment->note = 'Payment to post job "'.$this->job->title.'"';
+        $this->payment->save();
+      }
+      $this->job->publish_date = $date; 
+      $this->job->saveFeatures(null, null, $date);
+      $this->job->status = job::$_STATUS['pending'];
+      $this->job->save();
+      $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
+
+      // Let moderation know there is a new job
+      if( ENVIRONMENT == 'production' )
+      {
+        $this->load->helper('email');
+        $data['user']->email_address = 'moderation@hiretheworld.com';
+        $data['job'] = $this->job;
+        $data['subject'] = 'New Job Posted';
+        $data['view'] = 'emails/admin/new-job-posted';
+        sendEmail($data, false);
+      }
+      redirect('freelance/jobs/view/'.$this->job->id);
     }
   }
 
@@ -388,6 +661,7 @@ class Jobs extends CI_Controller {
             elseif( $this->job->status == job::$_STATUS['open'] )
               $this->session->set_usermsg(2, 'Congratulations, your job has now been posted!');
           }
+          
           redirect();
         }
         else

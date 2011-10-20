@@ -3,13 +3,13 @@
   <table>
     <thead>
       <tr>
-        <th class="first span-1">Id</th>
-        <th class="span-5">Job</th>
-        <th class="span-2">Visibility</th>
-        <th class="span-2"><a href="#" class="sort" id="status">Job Status</a></th>
-        <th class="span-1">Appli cants</th>
-        <th class="span-1"><a href="#" class="sort" id="type">Payment Type</a></th>
+        <th class="first span-1"><a href="#" class="sort" id="id">Id</a></th>
+        <th class="span-5"><a href="#" class="sort" id="title">Job</a></th>
+        <th class="span-2"><a href="#" class="sort" id="status">Posting Status</a></th>
         <th class="span-1"><a href="#" class="sort" id="publish_date">Publish Date</a></th>
+        <th class="span-1">Appli cants</th>
+        <th class="span-1">Assign ments</th>
+        <th class="span-1"><a href="#" class="sort" id="type">Payment</a></th>
         <th class="span-4">Posted By</th>
         <th class="span-1">Last Active</th>
         <th class="span-2">Actions</th>
@@ -19,24 +19,25 @@
     <? foreach( $jobs as $job ): $job = $jobObject->load($job) ?>
       <tr>
         <td class="first">
-          <a href="<?= site_url('/freelance/jobs/view/'.$job->id) ?>" title="View Job"><?= $job->_html->id ?></a>
+          <a href="<?= site_url('/freelance/jobs/'.$job->id) ?>" title="View Job"><?= $job->_html->id ?></a>
         </td>
         <td>
-          <a href="<?= site_url('/freelance/jobs/view/'.$job->id) ?>" title="View Job"><?= $job->_html->title ?></a><br />
+          <a href="<?= site_url('/freelance/jobs/'.$job->id) ?>" title="View Job"><?= $job->_html->title ?></a><br />
           Category: <?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?><br />
         </td>
         <td>
-          <?= $job->visibility() ?>
-        </td>
-        <td>
-          <? if ($job->deleted): ?>
+          <? if( $job->deleted ): ?>
           <strong class="red">deleted</strong>
           <? else: ?>
           <?= $job->status() ?>
           <? endif ?>
         </td>      
+        <td><? if( $job->publish_date ) echo format($job->publish_date, 'm/d/y g:ia'); ?></td>
         <td>
-          <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
+          <a href="<?= site_url('freelance/jobs/applicants/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfCandidates() ?></a>
+        </td>
+        <td>
+          <a href="<?= site_url('freelance/jobs/applicants/'.$job->id) ?>" title="View Applicants"><?= $job->numberOfAssignments() ?></a>
         </td>
         <td>
           <?= $job->type() ?><br />
@@ -44,7 +45,6 @@
             <nobr>( <?=money($job->budget) ?> )</nobr>
           <? endif ?>
         </td>      
-        <td><? if ($job->publish_date) echo format($job->publish_date, 'm/d/y g:ia'); ?></td>
         <td>
           <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
             <?= $job->owner()->_html->user_name ?>

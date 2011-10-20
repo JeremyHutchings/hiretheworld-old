@@ -41,7 +41,7 @@
                 </tr>
               <? endforeach ?>
               <? foreach( $project->features('existing') as $feature ): ?>
-                <? if( $project->is($feature) ): ?>
+                <? if( $project->has($feature) ): ?>
                   <tr>
                     <th class="span-7"><?= $feature['name'] ?></th>
                     <td><em>Included</em></td>

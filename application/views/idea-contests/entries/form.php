@@ -34,7 +34,7 @@
       <?= form_hidden('disclaimer') ?>
       <?= form_hidden('project_id',$project->id) ?>
       <?= form_hidden('designer_id',$this->auth_user->id) ?>
-      <? if( $project->is('see') ): ?>
+      <? if( $project->has('see') ): ?>
         <?= form_hidden('private','1') ?>
       <? else: ?>
         <?= form_hidden('private','0') ?>
