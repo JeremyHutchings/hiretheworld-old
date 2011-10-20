@@ -17,10 +17,14 @@ class Job extends BaseProject
   // db attributes;
   /** @var integer fr_job id */
   var $id;
+  /** @var int */
+  var $budget_type_id;
   /** @var string */
   var $title;
   /** @var string */
   var $description;
+  /** @var string */
+  var $deliverables;
   /** @var integer */
   var $subcategory_id;
   /** @var string : hourly / fixed budget type */
@@ -65,6 +69,9 @@ class Job extends BaseProject
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  var $_budget_types;
+  var $_feature_types;
+  var $_features;
   static $_TYPES = array(
     'f' => 'Fixed Budget',
     'h' => 'Hourly'
@@ -75,6 +82,8 @@ class Job extends BaseProject
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
   static $_FIXED_BUDGET_TYPE = 'f';
+  /** @var static string */
+  static $_PER_UNIT_TYPE = 'p';
   /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
   /** @var static array */
@@ -90,6 +99,13 @@ class Job extends BaseProject
     'pending' => 3,   // Awaiting approval (moderation). Owner can edit/close/invite freelancers
     'open'    => 4,   // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
     'hired'   => 5
+  );
+  // All log types for this model
+  /** @var static array **/
+  static $_LOG_TYPES = array(
+    'expiry_date_changed' => 10,     //Type for when the expiry date has changed
+    'pending_expiry_message' => 11,  //Type for when the expiry date message is needing to be sent out
+    'job_has_expired' => 12          //Type for when job has expired
   );
 
   /** fr_job constructor */
@@ -328,9 +344,9 @@ class Job extends BaseProject
    */
   public function duration()
   {
-    $this->load->model_only('candidate');
-    if( !$this->exists() or empty($this->duration) or !isset(candidate::$_DELIVERY[$this->duration]) ) return '';
-    return candidate::$_DELIVERY[$this->duration];
+    $this->load->model_only('contract_terms');
+    if( !$this->exists() or empty($this->duration) or !isset(contract_terms::$_DELIVERY[$this->duration]) ) return '';
+    return contract_terms::$_DELIVERY[$this->duration];
   }
 
   /**
@@ -387,6 +403,16 @@ class Job extends BaseProject
   public function isFixed()
   {
     return ($this->type == self:: $_FIXED_BUDGET_TYPE)||(!$this->type);
+  }
+
+  /**
+   * Returns 'true' if the job is paid per unit.
+   *
+   * @return boolean
+   */
+  public function isPerUnit()
+  {
+    return ($this->type == self:: $_PER_UNIT_TYPE);
   }
 
   /**
@@ -451,6 +477,43 @@ class Job extends BaseProject
     return ( $this->status == $status );
   }
 
+  /**
+   * Returns the list of jobs which will expire in three days or less
+   * 
+   * @return array
+   */
+  public function soonExpiring(){
+    $this->load->model_only('systemlog');
+    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    $this->load->helper('array');
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    if ( !empty($pending_job_ids) )
+    {
+      $this->db->where_not_in('id', $pending_job_ids);
+    }
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
+  }
+  
+  
+  /**
+   * Returns the list of jobs which have expired
+   * 
+   * @return array
+   */
+  public function hasExpired(){
+    $this->load->model_only('systemlog');
+    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    $this->load->helper('array');
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    if ( !empty($pending_job_ids) )
+    {
+      $this->db->where_not_in('id', $pending_job_ids);
+    }
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('accept_applications', 1)->get($this->_table)->result();
+  }
+  
   /**
    * describes the job POSTING status 
    *
@@ -687,17 +750,25 @@ class Job extends BaseProject
   /** 
    * returns job posting files 
    */
+
+  /**
+   * Returns the file corresponding to the job. @todo unverified
+   *
+   * @return $this->_custom_vars[$index] @todo unverified
+   */
   public function files()
   {
-    $index = '_project_files_'.$this->id;
-    if( !isset( $this->_custom_vars[$index] ) )
+    // if this job is not a populated object
+    // return an empty array
+    if( !$this->exists() )
+      return array();
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
     {
       $ci = & get_instance();
-      $ci->load->model('file');
-      if( $this->exists() )
-        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('fjpf')->id, 'deleted'=>0) );
-      else
-        $this->_custom_vars[$index] = array();
+      $file = $ci->load->model_temp('file');
+      $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id, 'deleted' => 0) );
+      $this->_custom_vars[$index] = $files;
     }
     return $this->_custom_vars[$index];
   }
@@ -896,7 +967,7 @@ class Job extends BaseProject
       $this->workload = null;
     }
 
-    if( $this->estimated_start_date )
+    if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
       $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
     if( $this->estimated_end_date )
       $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
@@ -914,6 +985,7 @@ class Job extends BaseProject
    */
   public function saveSkills($skills)
   {
+    $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
     if( trim($skills) != '' )
     {
       $CI = & get_instance();
@@ -931,7 +1003,6 @@ class Job extends BaseProject
             $CI->skill->name = $skill;
             $CI->skill->save();
           }
-          $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
           $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
         }
       }
@@ -949,7 +1020,7 @@ class Job extends BaseProject
     {
       $this->status = self::$_STATUS['open'];
       $this->accept_applications = 1;
-      $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+      $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
       return $this->save();
     }
     else return false;
@@ -978,7 +1049,13 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('pending') ) return false;
 
     $this->accept_applications = 1;
-    $this->expiry_date = date( 'Y-m-d', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
+    //Set this expiry date changed message as the successor to any other expiry related messages
+    $job_class = get_class($this);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
+    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
     return $this->save();
   }
 
@@ -1153,6 +1230,175 @@ class Job extends BaseProject
   {
     return $this->numberOfCandidates();
   }
+
+
+  /**
+   * Returns true if the job will have to start immediately after hiring
+   *
+   *
+   */
+  Public function startsImmediately()
+  {
+    return empty( $this->estimated_start_date ); 
+  }
+
+  public function has( $code )
+  {
+    return parent::has( $code, config_item('sites')->freelance ); 
+  }
+
+  /**
+  * Initializes the budget type and the features
+  * types for a job
+  *
+  */
+  public function initialize( $budget_type_id = null )
+  {
+    if( !is_numeric( $budget_type_id ) and !$this->exists() )
+    {
+      $this->status = self::$_STATUS['draft'];
+      $this->expiry_date = date('Y-m-d H:i:s', strtotime( '+ 12 days' ) );
+    }
+    // init them to empty arrays
+    $this->_budget_types = array();
+    $this->_feature_types = array();
+    $this->_features = array();
+
+    $this->_feature_types = $this->db->query('select id, name from feature_types;')->result_array();
+
+    // If the start date for this job object
+    // is not set, then set it to today
+    if( isset($this->start_date) )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d');
+
+    $this->_features = $this->db
+      ->select('features_available.*')
+      ->from('features_available')
+      ->join('job_budget_types_features', 'job_budget_types_features.feature_id = features_available.id')
+      ->join('budget_types', 'budget_types.id = job_budget_types_features.budget_type_id')
+      ->where('budget_types.site', config_item('sites')->freelance)
+      ->where('features_available.start_date <=', $date)
+      ->where(' ( `features_available`.`end_date` > \''.$date.'\' OR `features_available`.`end_date` IS NULL )', null, false)
+      ->get()
+      ->result_array();
+    
+    $budget_types = $this->db
+      ->select('budget_types.*')
+      ->from('budget_types')
+      ->where('site', config_item('sites')->freelance)
+      ->where('start_date <=', $date)
+      ->where(' ( `budget_types`.`end_date` > \''.$date.'\' OR `budget_types`.`end_date` IS NULL )', null, false )
+      ->get()
+      ->result_array();
+
+    // Add the free features to the budget types
+    foreach ($budget_types as $type)
+    {
+      $cur_budget_type_features = array();
+      $features = $this->db
+        ->select('feature_id')
+        ->from('job_budget_types_features')
+        ->where('budget_type_id', $type['id'])
+        ->where('feature_type_id', 1)
+        ->get()
+        ->result_array();
+      foreach ( $features as $feature )
+      {
+        $cur_budget_type_features[] = $feature['feature_id'];
+      }
+      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'deposit'=>$type['deposit'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
+    }
+  }
+
+  public function features($type, $date = null)
+  {
+    return parent::features($type, config_item('sites')->freelance, $date);
+  }
+
+  public function saveFeatures($paid_features = null, $free_features = null, $date = null )
+  {
+    parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date); 
+  }
+
+  /**
+   * Overrides the read method from the basemodel and runs initialize() as well
+   *
+   * @param $id integer
+   * @return boolean true if object is created, otherwise false
+   */
+  public function read($id)
+  {
+    if(parent::read($id))
+    {
+      $this->initialize($this->budget_type_id);
+      return $this;
+    }
+    return false;
+  }
+
+  /**
+  * retuns true if the publish_date for this job is set
+  *
+  */
+  public function published()
+  {
+    return !empty( $this->publish_date);
+  }
+
+  /**
+   * Returns the total tax for this job.
+   *
+   */
+  public function tax($item=null, $state = null)
+  {
+    $feature_tax = 0;
+    $job_tax = 0;
+
+    if( $this->published() )
+      $date = $this->publish_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
+      $state = $this->owner()->address($date)->state;
+    if( !empty( $state ) )
+    {
+      if( is_null($item) )
+      {
+        $job_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state );
+        $feature_tax = $this->featuresFee() * $this->taxRate( $state );
+      }
+    }
+    return $job_tax + $feature_tax;
+  }
+
+  /**
+   * The total amount of budget on the job, including the administrator fees and feature fees.
+   *
+   * @param string $include_tax : If true, the total amount also includes tax fees. Default true.
+   *
+   * @return integer
+   */
+  public function amount( $include_tax = true, $include_adjustments = true )
+  {
+    $amount = $this->adminFee() + $this->featuresFee();
+    if( $include_tax )
+      $amount += $this->tax();
+    if( $include_adjustments )
+      $amount += $this->adjustment();
+    return $amount;
+  }
+
+  /**
+  * returns the adjustments for this job ( for now there are no adjustments, so return 0 )
+  *
+  */
+  public function adjustment()
+  {
+    return 0; 
+  }
+
 
   public function validateChild()
   {

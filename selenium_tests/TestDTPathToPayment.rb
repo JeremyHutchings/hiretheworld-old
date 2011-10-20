@@ -171,7 +171,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'public_description'].attribute('class').include? "error"
     assert_true $driver[:name => 'cardNumber'].attribute('class').include? "error"
     assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "error"
-    assert_true $driver[:name => 'phone'].attribute('class').include? "error"
+    assert_true $driver[:name => 'country_code'].attribute('class').include? "error"
     assert_true $driver[:name => 'promo_code'].attribute('class').include? "error"
     assert_true $driver[:name => 'email'].attribute('class').include? "error"
   end
@@ -323,6 +323,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     
     $driver[:name => 'email_address'].clear
     sendKeys $driver[:name => 'email_address'], 'han_solo@mailinator.com'
+    click $driver[:id => 'copyright']
+    sleep 1
     assert_false $driver[:name => 'email_address'].attribute('class').include? "error"
 
   end
@@ -391,7 +393,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_register
     register_form_fill_hansolo
     wait_for_page_load
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[1]/div[3]/div[2]/p[1]/a[1]"].text.include? "Logo Design"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo Design"
 
     browse_to_new_project
     click $driver[:link_text => 'Yes']
@@ -404,7 +406,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_register
     register_form_fill_hansolo
-    assert_equal 'hansolo', $driver[:xpath => "//ul[@id='navRight']/li[4]/a"].text
+    assert_equal 'hansolo', $driver[:xpath => "//li[@id='profileMenu']/a"].text
     browse_to_logout
      
     browse_to_new_project
@@ -415,7 +417,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_login 
     login_form_fill_hansolo
 
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[1]/div[3]/div[2]/p[1]/a[1]"].text.include? "Logo Design"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo Design"
     browse_to_new_project
     click $driver[:link_text => 'Yes']
 

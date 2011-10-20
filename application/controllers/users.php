@@ -215,8 +215,30 @@ class Users extends CI_Controller {
         $this->project->save();
         $this->session->unset_userdata('project_id');
       }
+      // If there is a job floating in the session,
+      // Assign it to the new user
+      elseif( $this->session->userdata('job_id') )
+      {
+        $this->load->model('job');
+        $this->job->read( $this->session->userdata('job_id') );
+        $this->job->owner_id = $this->user->id;
+        $this->job->save();
+        $this->session->unset_userdata('job_id'); 
+      }
 
       register_user_to_campaign( $this->user );
+      
+      //When the user is registered, add a subscription for "job will expire" emails
+      $this->load->model('subscription', 'subscription', true);
+      $this->load->model_only('systemlog');
+      $this->load->model('job', 'job', true);
+      $job_class = get_class($this->job);
+      $this->subscription->add($this->user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
+      
+      //After talking to Evan it seems people won't need "has expired" emails, as "will expire" emails are sent immediately. If "will expire" emails stop
+      //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this line may need uncommenting
+      // $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']), 0);
+      
       redirect();
     }
   }
@@ -435,6 +457,16 @@ class Users extends CI_Controller {
         $this->project->owner_id = $this->auth_user->id;
         $this->project->save();
         $this->session->unset_userdata('project_id');
+      }
+      // If there is a job floating in the session,
+      // Assign it to the new user
+      elseif( $this->session->userdata('job_id') )
+      {
+        $this->load->model('job');
+        $this->job->read( $this->session->userdata('job_id') );
+        $this->job->owner_id = $this->user->id;
+        $this->job->save();
+        $this->session->unset_userdata('job_id'); 
       }
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )

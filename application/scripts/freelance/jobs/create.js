@@ -1,68 +1,90 @@
-$(function()
-{
-  var skills = $('input[name="all_skills"]').val();
-  skills = eval('(' + skills + ')');
-  $('form#job').validate(
+function updateView( data ) {
+  if( data.file ) {
+    $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
+  }
+  $('input[type="file"]').each( function()
   {
-    onkeyup: false,
-    rules:
-    {
-      type: "required",
-      duration:
-      {
-        required: function(element)
-        {
-          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
-        }
-      },
-      workload:
-      {
-        required: function(element)
-        {
-          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
-        },
-        number: true
-      },
-      budget:
-      {
-        required: true,
-        parseFloatMin: function(element)
-        {
-          if ( $('#job_type_dropdown option:selected').val() == 'h' ) // if hourly job
-          {
-            return 1; // minimum budget is 1 dollar
-          }
-          else // if fixed job
-          {
-            return 5; // minimum budget is 5 dollars
-          }
-        },
-        parseFloatMax: 1000000
-      },
-      estimated_end_date:
-      {
-        required: function(element)
-        {
-          return $(element).closest('.dependancy').find('input[type="radio"]').is(':checked');
-        }
+    $(this).wrap('<div id="file_input_container"></div>');
+    $('#file_input_container').html( $('#file_input_container').html());
+  });
+  if( data.job ) {
+    $('.total').html('Total : ' + data.job.total);
+    $('.tax').html('Tax : ' + data.job.tax + '<br />');
+    makeQtip();
+  }
+}
+
+function saveJob( next_action ) {
+  var url = $('#base_url').val() + 'freelance/jobs/save'
+  $('#job-form').ajaxSubmit({
+    url : url,
+    dataType: 'json',
+    success: function( data ){
+      if( data.response === true ) {
+        updateView( data ); 
+        if( next_action != null )
+          eval( next_action ); 
       }
-    },
-    submitHandler: function(form)
-    {
-      form.submit();
+      else {
+        console.log('failure');
+      }
     }
   });
-  $('select[name="category_id"]').change(function(ev)
-  {
+}
+
+function makeQtip() {
+  // Show tooltip for input fields that need it
+  $('.help').each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      show: 'focus click',
+      hide: 'blur',
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+      }
+    });
+  }); 
+}
+
+$(function() {
+  $('#job-form').validate({
+    rules: {
+      user_name: {
+        remote: $('#base_url').val() + 'validate/unique/user_name' 
+      },
+      email: {
+        remote: $('#base_url').val() + 'validate/unique/email_address/current_user' 
+      },
+      confirm_password: {
+        equalTo: $('input[name="password"]') 
+      }
+    },
+    messages: {
+      user_name: {
+        remote: 'This username already exists' 
+      }
+    }
+  });
+  var skills = $('input[name="all_skills"]').val();
+  skills = eval('(' + skills + ')');
+
+  // set up validation on the job form
+  $('#job-form').validate();
+
+  // setting up the smart dropdowns and skills autocomplete
+  $('select[name="category_id"]').change(function(ev) {
     var category_id = $(this).val();
-    var sub_select = $('select[name="subcategory_id"]');
-    sub_select.html('');
-    if (category_id){
+    var sub_select  = $('select[name="subcategory_id"]');
+    sub_select.html('<option value="">Select a category first!</option>');
+    if (category_id) {
       var url = $('#base_url').val()+'freelance/jobs/subCategories/'+category_id+'/';
-      $.getJSON(url,function(data)
-      {
-        for(var i=0; i< data.length; i++)
-        {
+      $.getJSON(url,function(data) {
+        sub_select.html('');
+        for(var i=0; i< data.length; i++) {
           var selected = '';
           var selected_subcategory_id = $('input[name="selected_subcategory_id"]').val();
           if(data[i].id == selected_subcategory_id)
@@ -71,56 +93,55 @@ $(function()
           sub_select.append(option);
         }
       });
-      
+
       $('input[name="skills"]').unautocomplete();
       url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
-      $.getJSON(url,function(data)
-      { 
-          $('input[name="skills"]').autocomplete(data,
-          {
+      $.getJSON(url,function(data) {
+          $('input[name="skills"]').autocomplete(data, {
             multiple:true,
             minChars: 0,
             matchContains:true,
             selectFirst: false,
             multipleSeparator: ', ',
-            formatItem: function(row)
-            {
+            formatItem: function(row) {
               return row.name;
             },
-            formatResult: function(row)
-            {
+            formatResult: function(row) {
               return row.name;
             }
           });
       });
-    }
-    else
-    {
-      $('input[name="skills"]').autocomplete(skills,
-      {
+    } else {
+      $('input[name="skills"]').autocomplete(skills, {
         multiple:true,
         minChars: 0,
         matchContains:true,
         selectFirst: false,
         multipleSeparator: ', ',
-        formatItem: function(row)
-        {
+        formatItem: function(row) {
           return row.name;
         },
-        formatResult: function(row)
-        {
+        formatResult: function(row) {
           return row.name;
         }
       });
     }
+    // Every time a result is matched, save the brief
+    $('input[name="skills"]').result( function() {
+      saveJob();
+    });
   });
-  $('input[type="radio"]').click(function(ev)
-  {
-    $('div.hidden').hide();
-    $(this).nextAll('div.hidden').show();
+
+  // hiding advanced options and making it toggle on click
+  $('#advanced_options_toggle').click(function(ev) {
+    ev.preventDefault();
+    $('#advanced_options').toggle();
+    $('#advanced_options').parent().next('hr').toggle();
+    // TODO add triangle, animate
   });
-  $('a.btn-submit').click(function(ev)
-  {
+
+  // set the publish_date when the submit button is clicked
+  $('a.btn-submit').click(function(ev) {
     ev.preventDefault();
     var now = new Date();
     var year = now.getFullYear();
@@ -144,115 +165,222 @@ $(function()
     $('input[name="draft"]').val('0');
     $('form#job').submit();
   });
-  $('a.btn-save').click(function(ev)
-  {
-    ev.preventDefault();
-    $('input[name="publish_date"]').val('(null)');
-    $('input[name="draft"]').val('1');
-    $('form#job').validate().cancelSubmit = true;
-    if ($('input[name="budget"]').val() == "")
-      $('input[name="budget"]').val("0");
 
-    if( $.trim( $('input[name="title"]').val() ) == '' )
-    {
-      alert('Please enter a title for your job posting first');
-      $('input[name="title"]').focus().focus();
-    }
-    else
-    {
-      $('form#job').submit();
-    }
+  // attach datepicker
+  $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
+  // attach start date box to radio button, attach start date validator
+  $('input.dateISO').click(function() {
+    $('#choose').attr('checked', true);
   });
   
-  $('input.dateISO.estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
-  $.ajax({
-    url: $('#base_url').val()+'users/getDate',
-    context: document.body,
-    dataType: 'json',
-    success: function(data){
-     $('input.dateISO.estimated_end_date').datepicker('option', 'minDate', new Date(data.date));
-    }
+  // When the datepicker changes, set the date to the proper
+  // hidden field
+  $('input.dateISO#chosen_start_date').change(function(ev) {
+    $('input[name="estimated_start_date"]').val( $(this).val() ); 
   });
-  
-  $('input.dateISO.estimated_end_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date($('input.dateISO.estimated_start_date').val()) });
-  
-  $('input.dateISO.estimated_start_date').change(function(ev){
-    var now = new Date(), v = $(this).val().split('-');
-    var d = new Date(v[0], v[1]-1, v[2]);
-    now.setFullYear(now.getFullYear(),now.getMonth(),now.getDate()-1,0,0,0);
-    if (now>d) {
-      alert('The job dates must not be before today');
-      $(this).val('');
-    }
-    $('input.dateISO.estimated_end_date').datepicker('option', 'minDate', new Date($('input.dateISO.estimated_start_date').val()));
+
+  // When we choose immediate for start date, then put (NULL)
+  // into the hidden field, so that the db field gets reset
+  $('#immediate').change(function(ev) {
+    if( $(this).is(':checked') )
+      $('input[name="estimated_start_date"]').val('(null)');
   });
-  $('input.dateISO.estimated_end_date').change(function(ev){
-    var now = new Date(), v = $(this).val().split('-');
-    var d = new Date(v[0], v[1]-1, v[2]);
-    now.setFullYear(now.getFullYear(),now.getMonth(),now.getDate()-1,0,0,0);
-    
-    var start_date = $('input.dateISO.estimated_start_date').val().split('-');
-    var end_date = $(this).val().split('-');
-    
-    if (now>d) {
-      alert('The job dates must not be before today');
-      $(this).val('');
-    }
-    else if (start_date>end_date) {
-      alert('The end date must not be before the start date');
-      $(this).val( $('input.dateISO.estimated_start_date').val() );
+
+  $('#choose').change(function(ev) {
+    if( $(this).is(':checked') )
+      $('input[name="estimated_start_date"]').val( $('#chosen_start_date').val() );
+      $('input.dateISO#chosen_start_date').focus();
+  });
+
+  // selecting options under job types clicks on appropriate job type radio
+  $('div#job_types').find('input.price, select').click(function() {
+    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
+    $('.price').val('');
+  });
+
+  // checking search engine box autoselects public radio button
+  $('#no_search').click(function(ev) {
+    if( $(this).is(':checked') ) {
+      $('#public').click();
     }
   });
 
+  // selecting private unchecks search engine box
+  $('#private').click(function(ev) {
+    $('#no_search').removeAttr('checked');
+  });
+
+  // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
 
-  $('a#delete-file').click(function(ev)
-  {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    var container_div = $(this).closest('div#file-container');
+  $('input.required, select.required, textarea.required').each(function() {
+    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  });
+
+  // event handler for the price breakdown link
+  $('#price-breakdown-link').click(function(ev) {
     ev.preventDefault();
-    $.get($(this).attr('href'),function(data)
-    {
-      if( data == true )
-      {
-        container_div.remove();
-        $.modal.close();
+  });
+
+  // Don't allow clicking on tabs in the future
+  $('li.future, li.future a').click(function(ev) {
+    ev.preventDefault();
+  });
+
+  // Advancing out of the first page into the second page
+  $('#job-desc a.confirm').click(function(ev) {
+    ev.preventDefault();
+    var url = $('#step2').attr('href');
+    if( $('#job-form').valid() )
+      window.location.href = url;
+  });
+
+
+  // Every time something inside the job form changes, save the changes
+  // unless there is a nosave class on the field 
+  $('input:not(.nosave), textarea:not(.nosave), select:not(.nosave)', '#job-form').change(function(ev) {
+    saveJob(); 
+  });
+
+  // insert the budget into the hidden field 
+  $('.price').change(function(ev) {
+    $('input[name="budget"]').val( $(this).val() );
+  });
+
+  // Adding validation for budget fields
+  // When the radio button is checked
+  $('input[type="radio"][name="type"]').change(function(ev) {
+    $('.price').removeClass('required');
+    $('.price', $(this).parent()).addClass('required');
+  });
+
+  // Removing a file from the job
+  $(".file-remover").live('click', function(ev) {
+    ev.preventDefault();
+    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("name") + "/";
+    $.getJSON(url, function(data) {
+      if (data.response === true) {
+        link.next("br").remove();
+        $('a[name="' + link.attr("name") + '"]', ".files").remove();
       }
-    })
-  });
-  
-  var switch_job_type = function(validate) // the function used to determine whether to show the hourly or fixed budget forms
-  {
-    if ( $('#job_type_dropdown option:selected').val() == 'h' )
-    {
-      $('.hourly_form').removeClass('hidden');
-      $('.fixed_form').addClass('hidden');
-      $('#budget_label').html('Estimated Rate:');
-    }
-    else if ( $('#job_type_dropdown option:selected').val() == 'f' )
-    {
-      $('.hourly_form').addClass('hidden');
-      $('.fixed_form').removeClass('hidden');
-      $('#budget_label').html('Estimated Budget:');
-    }
-    if (validate !== false) // when true, will validate the budget input. should only be set to false on page load
-    {
-      $('form#job').validate().element('#budget_input');
-    }
-  };
-
-  $('select[name="heard-about-us"]').change( function(ev){
-    if ( $('option:last',this).val() == $(this).val() ){
-     $('div.heard-about-us').after('<input type="text" name="heard-elsewhere" id="other-input" class="span-5 last">'); 
-    } else {
-      $('#other-input').remove();
-    }
+      else {
+        alert( 'unable to remove file' );
+      }
+    });
   });
 
-  switch_job_type(false); // this is used to show the correct form when editing an existing job
-  $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
-  
-  $('input.help').tooltip({position:"center right", offset: [0,10]});
-  $('textarea.help').tooltip({position:"center right", offset: [0,10]});
+  // show the modal and start uploading the file when the user chooses one
+  $('input[name="file_1"]').live('change', function(ev) {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveJob( '$.modal.close();' );
+  });
+
+  // event handler for picking a budget type for
+  // a job posting
+  $('#posting-type .budget_type').click(function(ev) {
+    ev.preventDefault();
+    var next_url = $(this).attr('href');
+    $('input[name="budget_type_id"]').val( $(this).attr('id') );
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveJob( 'window.location.href = "'+next_url+'";' ); 
+  });
+
+
+  //event handler for post My Job button
+  // This function will register the user
+  // and then post the job ( if payment is zero 
+  // or payment is successfully processed )
+  $('#account-info .confirm').click( function(ev) {
+    ev.preventDefault();
+    var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+    var payment_url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
+    var registration_form = $('<form id="registration-form" method="post" action="' + registration_url + '" />');
+    var payment_form = $('<form id="payment-form" method="post" action="' + payment_url + '" />');
+    var reg_collection = $('input.account-info, select.account-info, input[name="phone"]');
+    var payment_collection = $('input.cc-info, select.cc-info, input[name="phone"], input[name="email"]');
+    var i;
+    var new_element;
+
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    if( $('#job-form').valid() ) {
+      for( i = 0; i < reg_collection.length; i++ ) {
+        new_element = $( reg_collection[i] ).clone(true);
+        registration_form.append( new_element );
+      }
+      // Add the selected values to the country and province for the registration
+      $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', '#account-info').val() );
+      $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', '#account-info').val() );
+
+      $('body').append( registration_form.hide() );
+      registration_form.ajaxSubmit({
+        dataType: 'json',
+        success: function(data) {
+          if( data.response === true ) {
+            // Create the payment form and submit it
+            for( i = 0; i < payment_collection.length; i++ ) {
+              new_element = $( payment_collection[i] ).clone( true );
+              payment_form.append( new_element ); 
+            }
+            // Add the selected values to the country and province for the payment 
+            $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', '#account-info').val() );
+            $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', '#account-info').val() );
+            $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', '#account-info').val() );
+            $('select[name="expYear"]', payment_form).val ( $('select[name="expYear"]', '#account-info').val() );
+            $('body').append( payment_form.hide() );
+            payment_form.submit();
+          }
+        }
+      });
+    }
+    else {
+      $.modal.close(); 
+    }
+  });
+
+  // Event handler for getting province / state details
+  // if the country is canada or US
+  $('select[name="countryCode"]').live('change', function(ev) {
+    var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
+    $('#province').hide();
+    $('select[name="provinceCode"]').html('<option value="">Select One ...</option>');
+    $.getJSON(url,function(data) {
+      if( data.length > 0 ) {
+        for( i = 0; i < data.length; i++ ) {
+          $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+        }
+        $('#province').show();
+      }
+      else { // Give the defaule option a non numeric value so it passes the required check
+        $('select[name="provinceCode"]').html('<option value="--">Select One ...</option>');
+      }
+    });  
+  });
+
+  // Building the phone number from the
+  // country code, area code and number
+  $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
+    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
+    $('input[name="phone"]').val( number );
+  });
+
+  $('select[name="provinceCode"]').change(function(ev) {
+    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    saveJob( "$.modal.close();" );
+  });
+
+  // event handler for displaying the new cc info
+  $('.pmi input[type="radio"]').click(function(ev) {
+    if( $(this).attr('id') === 'payment_method_id_new' )
+      $('#new-card').show();
+    else
+      $('#new-card').hide();
+  });
+
+  makeQtip();
+  // This is only to set up validation on budget fields
+  $('input[type="radio"][name="type"]:checked').change();
+
+
 });

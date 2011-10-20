@@ -67,7 +67,7 @@ function saveBrief( onsuccess ) {
     dataType: 'json',
     success: function(data) {
       updateViews( data );
-      if( onsuccess !== null ) {
+      if( onsuccess != null ) {
         eval( onsuccess ); 
       }
     }
@@ -319,7 +319,7 @@ $(function()
   
   $(".file-remover").live("click", function(ev) {
     ev.preventDefault();
-    var link = $(this), url = $("#base_url").val() + "designtourney/ajax/removeFile/" + $(this).attr("name") + "/";
+    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("name") + "/";
     $.getJSON(url, function(data) {
       if (data.response === true) {
         link.next("br").remove();
@@ -383,6 +383,8 @@ $(function()
           new_element = $(collection[i]).clone(true, true);
           registration_form.append(new_element);
         }
+        // Make sure the phone number for passing to payment is all digits only
+        $('input[name="phone"]', payment_form).val( $('input[name="phone"]', payment_form ).val().replace('-','') );
         $('select[name="countryCode"]', payment_form).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
         $('select[name="provinceCode"]', payment_form).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
         $('select[name="expMonth"]', payment_form).val ( $('select[name="expMonth"]', 'div.payment-details').val() );
@@ -570,6 +572,13 @@ $(function()
 
   $('#contest-details input, #create-brief input[type="text"], #create-brief textarea').live('change', function(ev) {
     saveBrief();
+  });
+
+  // Building the phone number from the
+  // country code, area code and number
+  $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
+    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
+    $('input[name="phone"]').val( number );
   });
 
   setup();

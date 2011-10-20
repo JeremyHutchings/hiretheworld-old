@@ -62,7 +62,7 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * process subscriptions (and email them out)
+   * process subscriptions for new jobs and contests (and email them out)
    *
    * Optionally pass in $user_id to process subscriptions just for that
    * user.
@@ -81,7 +81,7 @@ class Tasks extends CI_Controller {
     $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
     foreach ($user_ids as $user_id)
     {
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id);
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
       if (count($logEntries))
       {
         // load each user individually

@@ -22,7 +22,7 @@
       <? if( count( $job->files() ) ): ?>
         <h3>Files</h3>
         <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
-          <p><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a></p>
+          <p><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->_html->name ?></a></p>
         <? endforeach ?>
         <hr/>
       <? endif ?>

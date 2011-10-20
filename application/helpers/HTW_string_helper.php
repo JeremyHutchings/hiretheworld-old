@@ -95,6 +95,8 @@
         return 'Creative Contest fee for <a href="' . site_url(contest_uri( $financial->source() ) . 'project/'.url_title($financial->source()->name).'/brief/'.$financial->source()->id.'/') .'" title="view design contest">'. $financial->source()->name .'</a>';
       elseif( $financial->is('viral contest fee') )
         return 'Viral Contest fee for <a href="' . site_url('viral-contests/brief/'.url_title($financial->source()->name).'/'.$financial->source()->id.'/') .'" title="view viral contest">'. $financial->source()->name .'</a>';
+      elseif( $financial->is('freelance posting fee') )
+        return 'Job posting fee for <a href="' . site_url('freelance/jobs/view/'.$financial->source()->id) .'" title="view job">'. $financial->source()->_html->title .'</a>';
       elseif( $financial->is('withdrawal') )
         return $financial->source()->method()->name() .' withdrawal to '. $financial->source()->method()->credentials();
       elseif( $financial->is('payment method') )

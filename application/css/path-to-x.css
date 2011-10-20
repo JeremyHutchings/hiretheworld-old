@@ -3,33 +3,41 @@
  * Tabs
  *
  */
+#post-a-job ul#tabs,
 #start-a-contest ul#tabs {
   font-size: 100%;
   padding: 0;
   margin: 0;
 }
+#post-a-job #tabs.steps,
 #start-a-contest #tabs.steps {
   list-style-type: none;
 }
+#post-a-job ul#tabs.steps,
 #start-a-contest ul#tabs.steps {
   padding-left: 0;
   margin: 0 1.5em 1.5em 0;
 }
+#post-a-job #tabs.steps li,
 #start-a-contest #tabs.steps li {
   display: inline-block;
   margin-right: 2em;
   font-weight: bold;
   font-size: 1.4em;
 }
+
 #start-a-contest #tabs.steps li.hidden {
   display:none;
 }
+
+#post-a-job #tabs.steps li a,
 #start-a-contest #tabs.steps li a {
   color: #8c8f94;
   background: white;
   text-decoration: underline;
   padding: 0;
 }
+#post-a-job #tabs.steps li span,
 #start-a-contest #tabs.steps li span {
   position: relative;
   display: inline-block;
@@ -49,6 +57,7 @@
   border-top-left-radius: 3px;
   border-top-right-radius: 3px;
 }
+#post-a-job #tabs.steps li span:after,
 #start-a-contest #tabs.steps li span:after {
   content: " ";
   position: absolute;
@@ -59,9 +68,15 @@
   left: 0;
   background: transparent url('/application/images/process-tab-point-inactive.png') no-repeat 50% 100%;
 }
-
-
-/*#start-a-contest #tabs.steps a.action {
+/* not a real tab, but is in the same area */
+#post-a-job a#post_my_job {
+  margin-right: 2em;
+  font-weight: bold;
+  font-size: 1.4em;
+  color: #0978BE;
+}
+/*#post-a-job #tabs.steps a.action,
+#start-a-contest #tabs.steps a.action {
   background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
   text-decoration: none;
   color: #fff;
@@ -80,11 +95,13 @@
   -moz-border-radius: 5px;
   border-radius: 5px;
 }
+#post-a-job #tabs.steps li.future a.action,
 #start-a-contest #tabs.steps li.future a.action {
   background: #7f7f7f;
   color: #bfbfbf;
   border: none;
 }
+#post-a-job #tabs.steps a.right,
 #start-a-contest #tabs.steps a.right {
   position: relative;
   left: 7em;
@@ -95,39 +112,36 @@
  * Tabs Variant States
  *
  */
-
+#post-a-job #tabs.steps li.current a,
 #start-a-contest #tabs.steps li.current a {
   color: #0978be;
 }
+#post-a-job #tabs.steps li.current span,
 #start-a-contest #tabs.steps li.current span {
   background: #0978be;
 }
+#post-a-job #tabs.steps li.current span:after,
 #start-a-contest #tabs.steps li.current span:after {
   background: transparent url('/application/images/process-tab-point-active.png') no-repeat 50% 100%;
 }
 
+#post-a-job #tabs.steps li.future a,
 #start-a-contest #tabs.steps li.future a {
   text-decoration: none;
   cursor: default;
-}  
-  
+}
+
 
 /**
  *
  * Content
  *
  */
-/*
-/* Stykes for colouring hovered options on step one */
+/* Styles for colouring hovered options on step one */
 #start-a-contest #design-categories div.design-item:hover,
 #start-a-contest #design-categories div.design-item:hover p {
   color: #0987BE;
   text-decoration: underline;
-}
-
-
-#start-a-contest div.tabContent {
-  padding: 0;
 }
 #start-a-contest #design-categories div a {
   text-decoration: none;
@@ -139,27 +153,36 @@
 #start-a-contest #design-categories p {
   color: #222;
 }
-
+#post-a-job div.tabContent,
+#start-a-contest div.tabContent {
+  padding: 0;
+}
+#post-a-job h2,
 #start-a-contest h2 {
   text-align: left;
   margin: 0;
 }
+#post-a-job div.tabContent,
 #start-a-contest div.tabContent {
   background: white;
   border: none;
 }
+#post-a-job div.box,
 #start-a-contest div.box {
   border: 1px solid black;
   border-radius: 5px;
   padding: 20px 0 0 0;
 }
+#post-a-job .grey-box,
 #start-a-contest .grey-box {
   border: 1px solid #d3d3d3;
   padding: 5px;
 }
+#post-a-job .box div.boxContent,
 #start-a-contest .box div.boxContent {
   padding: 15px 30px;
 }
+#post-a-job .logo-style-box,
 #start-a-contest .logo-style-box {
   height: 200px;
   margin-right: 40px;
@@ -168,19 +191,31 @@
   width: 302px;
   height: auto;
 }
+#post-a-job .grey,
 #start-a-contest .grey {
   color: #808080;
 }
+#post-a-job label span,
 #start-a-contest label span {
   font-weight: normal;
 }
+#post-a-job .satisfaction-guaranteed-banner img,
 #start-a-contest .satisfaction-guaranteed-banner img {
   position: relative;
   left: -13px;
 }
+
+#post-a-job a#advanced_options_toggle,
+#start-a-contest a#show-more {
+  background: url('/mkt/images/budget-level/advanced-options-point.png') no-repeat center right;
+  padding-right: 18px;
+}
+
+#post-a-job .contact-us .center,
 #start-a-contest .contact-us .center {
   margin-right: 10px;
 }
+#post-a-job .contact-us a,
 #start-a-contest .contact-us a {
   color: black;
   text-decoration: none;
@@ -189,6 +224,7 @@
 #start-a-contest .budget-level th.first {
   font-size: 180%;
 }
+#post-a-job .silver,
 #start-a-contest .silver {
   background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
   border: 1px solid #ccc;
@@ -198,6 +234,7 @@
   -moz-border-radius: 5px;
   border-radius: 5px;
 }
+#post-a-job .button-container,
 #start-a-contest .button-container {
   padding: 15px 15px;
 }
@@ -235,11 +272,162 @@
 #start-a-contest .price-summary hr {
   margin: 0;
 }
-  
-  
+
+/**
+ * tiptip p override
+ */
+#tiptip_content p {
+  line-height: 1em;
+}
+
 /**
  *
- * Design Project Type Page
+ * Freelance Job Posting Page (path-to-hired only)
+ *
+ */
+#post-a-job h3,
+#post-a-job label {
+  display: block;
+}
+
+#post-a-job input.description_field {
+  width: 320px;
+}
+
+#post-a-job select {
+  width: 185px;
+}
+
+#post-a-job select.description_field {
+  width: 222px;
+}
+
+#post-a-job select#expMonth,
+#post-a-job select#expYear {
+  width: 120px;  
+}
+#post-a-job textarea {
+  width: 310px;
+  padding: 5px;
+  height: 120px;
+}
+
+#post-a-job div#job_types li {
+  list-style-type: none;
+}
+
+#post-a-job div#job_types input,
+#post-a-job div#advanced_options input {
+  width: auto;
+  float: left;
+}
+
+#post-a-job div#job_types label,
+#post-a-job div#advanced_options label {
+  margin-left: 30px;
+}
+
+#post-a-job div#job_types .hint,
+#post-a-job div#advanced_options .hint {
+  margin: 4px 0 4px 30px;
+  font-size: 12px;
+  line-height: 12px;
+}
+
+#post-a-job div#job_types label.lite {
+  margin: 12px 0 0 30px;
+  font-weight: normal;
+}
+
+#post-a-job div#job_types select,
+#post-a-job div#advanced_options input#estimated_start_date {
+  margin-left: 30px;
+}
+
+#post-a-job div#job_types span.dollar,
+#post-a-job label#no_search {
+  margin-left: 30px;
+  float: left;
+}
+
+#post-a-job div#job_types input.price {
+  width: 50px;
+  margin-left: 5px;
+}
+
+#post-a-job a#advanced_options_toggle h2 {
+  font-size: 12px;
+  color: inherit;
+  display: inline;
+}
+
+/**
+ *
+ * Freelance Account Information (path-to-hired only)
+ *
+ */
+#post-a-job div#account-info p {
+  margin: 0.5em 0;
+}
+
+#post-a-job div#account-info label,
+#new-card label {
+  float: left;
+  width: 150px;
+  text-align: right;
+  padding-right: 10px;
+}
+
+#post-a-job div#account-info div.pmi label {
+  width: 300px;
+}
+#post-a-job div#account-info div.pmi input {
+  width: 20px;
+}
+
+#post-a-job div#account-info input,
+#new-card input {
+  width: 266px;
+}
+
+#post-a-job div#account-info .country-code,
+#new-card .country-code {
+  width: 63px;
+}
+#post-a-job div#account-info .area-code,
+#new-card .area-code {
+  width: 63px;
+}
+#post-a-job div#account-info .local-number,
+#new-card .local-number {
+  width: 130px;
+}
+
+#post-a-job div#account-info div.country-code,
+#post-a-job div#account-info div.area-code,
+#post-a-job div#account-info div.local-number,
+#new-card div.country-code,
+#new-card div.area-code, 
+#new-card div.local-number {
+  font-size: 9px;
+  margin: 1px 5px 1px 0;
+  float: left;
+}
+
+#post-a-job div#account-info div.country-code,
+#post-a-job div#account-info p.hint,
+#new-card div.country-code,
+#new-card p.hint {
+  margin: 0 5px 10px 160px;
+}
+
+#post-a-job div#account-info #address2,
+#new-card #address2 {
+  margin-left: 160px;
+}
+/**
+ *
+ * Design Project Type Page (path-to-payment only)
  *
  */
 #start-a-contest div.design-item.center h2 {
@@ -250,13 +438,13 @@
   font-size: 130%;
 }
 
-#start-a-contest input.project_field{
+#start-a-contest input.project_field {
   width: 400px;
 }
 
 /**
  *
- * Blue ribbon header
+ * Blue ribbon header (path-to-payment only)
  *
  */
 #start-a-contest .ribbon-img {
@@ -278,7 +466,7 @@
   color: #fff;
 }
 #start-a-contest .ribbon-img.blue h1,
-#start-a-contest .ribbon-img.blue a, 
+#start-a-contest .ribbon-img.blue a,
 #start-a-contest .ribbon-img.blue p {
   color: #fff;
 }
@@ -290,7 +478,7 @@
 
 /**
  *
- * Images at either end of the blue ribbon-img
+ * Images at either end of the blue ribbon-img (path-to-payment only)
  *
  */
 #start-a-contest .ribbon-img.blue span.ribbon-img-left {
@@ -311,41 +499,44 @@
   right: -20px;
   top: 0;
 }
-#start-a-contest #create-brief a.file
-{
+#start-a-contest #create-brief a.file,
+#post-a-job #job-desc a.file {
   width: 300px;
   float: left;
   margin-right: 10px;
   display: block;
 
 }
-#start-a-contest #create-brief .files hr
-{
-  height: 0; 
+#start-a-contest #create-brief .files hr,
+#post-a-job #job-desc .files hr {
+  height: 0;
   margin: 5px 0 0 0;
 }
 
-#start-a-contest #start-contest a.help
-{
+#start-a-contest #start-contest a.help {
   padding-top:5px;
   display:block;
 }
 
-#start-a-contest #num-pages label
-{
+#start-a-contest #num-pages label {
   display: block;
-  padding: 10px 0 0 0; 
+  padding: 10px 0 0 0;
   font-weight: normal;
 }
 
-#start-a-contest #num-pages input 
-{
-  vertical-align: top; 
+#start-a-contest #num-pages input {
+  vertical-align: top;
   margin-top: 2px;
   margin-right: 10px;
+  line-height: 30px;
 }
 
-#start-a-contest textarea
-{
-  height: 100px; 
+#start-a-contest textarea {
+  height: 100px;
+}
+
+#post-a-job #price-breakdown-link {
+  font-size: 18px;
+  margin-left: 20px;
+  
 }
