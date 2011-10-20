@@ -60,6 +60,8 @@
     <div class="span-17 last prepend-quarter">
       <h3>Job Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
+      <h3>Deliverables</h3>
+      <p><?= nl2br($job->_html->deliverables) ?></p>
       <h3>Skills Required</h3>
       <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
     </div>
