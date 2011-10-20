@@ -266,7 +266,7 @@ class Jobs extends CI_Controller {
     $this->load->model('country');
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
     
-    $data['duration_types'] = candidate:: $_DELIVERY;
+    $data['duration_types'] = $this->durations();
     $data['view'] = 'jobs/form';
 
     $data['assets'] = get_assets('freelance/jobs/create');

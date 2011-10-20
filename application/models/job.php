@@ -347,9 +347,9 @@ class Job extends BaseProject
    */
   public function duration()
   {
-    $this->load->model_only('candidate');
-    if( !$this->exists() or empty($this->duration) or !isset(candidate::$_DELIVERY[$this->duration]) ) return '';
-    return candidate::$_DELIVERY[$this->duration];
+    $this->load->model_only('contract_terms');
+    if( !$this->exists() or empty($this->duration) or !isset(contract_terms::$_DELIVERY[$this->duration]) ) return '';
+    return contract_terms::$_DELIVERY[$this->duration];
   }
 
   /**
