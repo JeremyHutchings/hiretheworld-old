@@ -126,7 +126,7 @@ class Applications extends CI_Controller {
         $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
         redirect('freelance/jobs/view/'.$jobID);
       }
-      elseif( $job->acceptsApplications() )
+      elseif( $this->job->acceptsApplications() )
       {
         $this->application = $this->job->candidate( $this->auth_user->id );
         // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
