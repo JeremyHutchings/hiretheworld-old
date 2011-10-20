@@ -43,6 +43,9 @@
       <?= form_hidden('step', $step) ?>
       <?= form_hidden('budget_type_id', $job->budget_type_id) ?>
       <?= form_hidden('amount', $job->amount()) ?>
+      <? if( !empty($editing) ): ?>
+        <?= form_hidden('editing', 1) ?>
+      <? endif ?>
     </form>
   </div>
 </div>
