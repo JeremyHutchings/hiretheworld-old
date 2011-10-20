@@ -159,6 +159,11 @@ body #tiptip_content {
   font-size: 200%;
 }
 
+.budget-level .satisfaction-guarantee-ribbon
+{
+  margin-top: 24px;
+}
+
 .budget-level .action-tab
 {
   line-height: 125%;

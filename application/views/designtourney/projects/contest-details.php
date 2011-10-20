@@ -30,7 +30,10 @@
         <table>
           <thead>
             <tr>
-              <th class="first">Choose your feature set:</th>
+              <th class="first">
+                Choose your feature set:
+                <img class="satisfaction-guarantee-ribbon" src="/application/images/100percent-satisfaction-guarantee-ribbon.png" />
+              </th>
               <th>
                 <div class="budget-type">Budget</div class="budget-type">
                 <div class="budget-level-top">
@@ -267,7 +270,7 @@
         <a href="#" class="action save silver cancel">Save for Later</a>
       </div>
     </div>
-    <div class="satisfaction-guaranteed-banner append-bottom span-24">
+    <div class="contest-additional-features satisfaction-guaranteed-banner append-bottom span-24">
       <img src="<?=HTW."application/images/banner-satisfaction-guarantee.png"?>"/>
     </div>
   </div>
