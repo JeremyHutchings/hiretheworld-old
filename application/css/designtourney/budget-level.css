@@ -3,6 +3,11 @@ body #tiptip_content {
   font-size: 115%;
 }
 
+.budget-level
+{
+  margin-top: 36px;
+}
+
 .budget-level table {
   border-collapse: collapse;
 }
@@ -131,6 +136,11 @@ body #tiptip_content {
 
 /* misc */
 .express-pay-or-custom-feature-set
+{
+  display: none;
+}
+
+.express-pay-or-custom-feature-set h5
 {
   margin-top: 20px;
   margin-bottom: 20px;

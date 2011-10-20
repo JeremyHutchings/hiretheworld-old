@@ -7,7 +7,7 @@
       <span class="ribbon-img-right"></span>
     </div>
     <div class="boxContent">
-      <div class="span-24 prepend-top append-bottom">
+      <div class="span-24 prepend-top append-bottom express-pay-or-custom-feature-set">
         <div class="span-9">
           <h5>Express pay with our most popular setting:</h5>
         </div>
@@ -119,7 +119,7 @@
                 <a class="action-tab standalone" id="continue-budget" href="#">Continue with Budget</a>
               </td>
               <td class="inc feature-col popular">
-                <a class="action-tab standalone current" id="continue-standard" href="#">Continue with <span class="larger">Standard</span></a>
+                <a class="action-tab standalone" id="continue-standard" href="#">Continue with <span class="larger">Standard</span></a>
               </td>
               <td class="inc feature-col">
                 <a class="action-tab standalone" id="continue-pro" href="#">Continue with Pro</a>
