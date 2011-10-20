@@ -420,7 +420,12 @@ class Jobs extends CI_Controller {
         $tax = $this->job->tax();
       elseif( $this->input->post('provinceCode') )
         $tax = $this->job->tax( null, $this->input->post('provinceCode') );
-      $data['job']['total'] = money( $this->job->adminFee() + $budgetType['deposit'] + $tax );
+      $data['job']['total'] = money( $this->job->adminFee() + $tax );
+      // Add teh deposit to the total, if we need to
+      $this->load->model('budget_types', 'budgetType', true);
+      $this->budgetType->read( $this->job->budget_type_id );
+      if( $this->budgetType->amount() > $this->job->adminFee() )
+        $data['job']['total']+= $this->budgetType->deposit;
       $data['job']['tax'] = money( $tax );
     }
     
@@ -472,10 +477,22 @@ class Jobs extends CI_Controller {
       if( $this->budgetType->amount() > $this->job->adminFee() )
         $amount += $this->budgetType->deposit;
 
+      // If there exists a payment_method_id in the post,
+      // let's try to read that payment method and use it
+      // to pay
+      
+      if( is_numeric( $this->input->post('payment_method_id') ) )
+      {
+        $this->paymentMethod->read( $this->input->post('payment_method_id') );
+      }
+
       // If it's a free job posting then we won't have to do anything for paymentmethods
       if( $amount > 0 )
       {
-        if( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
+        if( $this->paymentMethod->exists() and $this->paymentMethod->chargeProfile( $amount ) )
+          $paymentReceived = true; 
+        
+        elseif( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
         {
           $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
           redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
