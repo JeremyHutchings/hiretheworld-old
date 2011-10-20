@@ -279,7 +279,7 @@ class Jobs extends CI_Controller {
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
-      redirect('freelance/jobs/create/'.$this->job->id.'?step=1'); 
+      redirect('freelance/jobs/create/'.$this->job->id.'?step=1', true); 
     else
     {
       $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
@@ -417,12 +417,13 @@ class Jobs extends CI_Controller {
         $tax = $this->job->tax();
       elseif( $this->input->post('provinceCode') )
         $tax = $this->job->tax( null, $this->input->post('provinceCode') );
-      $data['job']['total'] = money( $this->job->adminFee() + $tax );
+      $data['job']['total'] = $this->job->adminFee() + $tax;
       // Add teh deposit to the total, if we need to
       $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       if( $this->budgetType->amount() > $this->job->adminFee() )
         $data['job']['total']+= $this->budgetType->deposit;
+      $data['job']['total'] = money( $data['job']['total'] );
       $data['job']['tax'] = money( $tax );
     }
     
@@ -463,17 +464,24 @@ class Jobs extends CI_Controller {
       $this->budgetType->read( $this->job->budget_type_id );
       $paymentReceived = false;
       $balance_credit = $this->auth_user->balance(null, null, true);
+      
 
-      if ( $balance_credit <= 0 )
-        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+      // Only calculate the job amount 
+      // if the job has not been published yet
+      if( !$this->job->published() )
+      {
+        if ( $balance_credit <= 0 )
+          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
-      $amount = $this->job->amount() - $balance_credit;
+        $amount = $this->job->amount() - $balance_credit;
 
-      // If we have to also charge for the deopsit, then add it
-      // to the amount
-      if( $this->budgetType->amount() > $this->job->adminFee() )
-        $amount += $this->budgetType->deposit;
-
+        // If we have to also charge for the deopsit, then add it
+        // to the amount
+        if( $this->budgetType->amount() > $this->job->adminFee() )
+          $amount += $this->budgetType->deposit;
+      }
+      else
+        $amount = 0;
       // If there exists a payment_method_id in the post,
       // let's try to read that payment method and use it
       // to pay
@@ -511,14 +519,15 @@ class Jobs extends CI_Controller {
     {
       $this->load->model('payment', 'payment', true);
       $this->load->model('notification', 'notification', true);
-
+      
+      $date = date('Y-m-d H:i:s');
       // Charging the account for the job, if the adminFee is > 0
       if( $this->job->adminFee() > 0 )
       { 
         $this->payment->source_id = $this->job->id;
         $this->payment->site = config_item('sites')->freelance;
         $this->payment->amount = $this->job->amount(); // when creating the fee, we don't subtract the credits; this is the cost of the job posting 
-        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->date = $date;
         $this->payment->type = payment::$_TYPES['freelance posting fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for job "'.$this->job->title.'"';
         $this->funded = 1;
