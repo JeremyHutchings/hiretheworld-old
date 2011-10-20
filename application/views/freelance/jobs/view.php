@@ -64,10 +64,4 @@
       <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
     </div>
   </div>
-
-  <? if( $job->allowApplication($this->auth_user) ): ?>
-  <div class="span-23 align-right prepend-top append-bottom last">
-    <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="action small">Apply to this Job</a>
-  </div>
-  <? endif ?>
 </div>
