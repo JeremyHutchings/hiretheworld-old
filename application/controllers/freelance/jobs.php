@@ -69,6 +69,12 @@ class Jobs extends CI_Controller {
         or $this->auth_user->hasApplied($this->job) or $this->auth_user->isInvitedTo($this->job)
         or !$this->job->isPrivate() )
     {
+      if( $this->job->has('sej') and !$this->auth_user->loggedIn() )
+      { 
+        $this->session->set_usermsg(3, 'Please login to view this job posting.');
+        redirect('users/login');
+        exit;
+      }
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
       if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
       { 
@@ -363,7 +369,11 @@ class Jobs extends CI_Controller {
         if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
           $paid_features[] = $feature['id'];
       }
-      $this->job->saveFeatures( $paid_features, $free_features );
+      // If we're editing a job, let's just confirm the feature as it's being saved
+      if( $this->job->published() )
+        $this->job->saveFeatures( $paid_features, $free_features, date('Y-m-d H:i:s') );
+      else
+        $this->job->saveFeatures( $paid_features, $free_features );
 
       // Upload the file, if there is one, set the limit to 50MB
       $config['upload_path'] = './application/tmp/';

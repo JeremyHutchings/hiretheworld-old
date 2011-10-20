@@ -586,7 +586,14 @@ abstract class BaseProject extends BaseModel
     if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
       $this->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>$site));
     else
+    {
+      $combined_features = $free_features + $paid_features;
+      // Delete all the features that are not confirmed yet
       $this->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>$site));
+      // Delete all the features that are not going to be saved
+      $this->db->where( array('source_id'=>$this->id, 'site'=>$site) )->where_in('feature_id',$combined_features);
+      $this->db->delete('projects_features');
+    }
     if( is_array($paid_features) )
     {
       foreach( $paid_features as $feature_id )

@@ -245,7 +245,7 @@ $(function() {
   });
 
   // event handler for the price breakdown link
-  $('#price-breakdown-link').click(function(ev) {
+  $('#price-breakdown-link').click(function(ev) { 
     ev.preventDefault();
   });
 
@@ -280,8 +280,8 @@ $(function() {
   // Adding validation for budget fields
   // When the radio button is checked
   $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, select').removeClass('required');
-    $('.price, select', $(this).parent()).addClass('required');
+    $('.price, .job_type select').removeClass('required');
+    $('.price, .job_type select', $(this).parent()).addClass('required');
   });
 
   // Removing a file from the job
