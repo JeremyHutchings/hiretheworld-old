@@ -114,30 +114,6 @@
     <script type="text/javascript">
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
     </script>
-    <? // Generates the 'request a consultation widget' when not logged in ?>
-    <? if (!$this->auth_user->loggedIn()): ?>
-        <script type="text/javascript" src="//asset0.zendesk.com/external/zenbox/v2.1/zenbox.js"></script>
-        <style type="text/css" media="screen, projection">
-          @import url(//asset0.zendesk.com/external/zenbox/v2.1/zenbox.css);
-          #zenbox_tab { /* Zendesk consultation widget tab size change */
-            width: 45px !important;
-            height: 108px !important;
-            border: none;
-          }
-        </style>
-        <script type="text/javascript">
-          if (typeof(Zenbox) !== "undefined") {
-            Zenbox.init({
-              dropboxID:   "20005233",
-              url:         "https://hiretheworld.zendesk.com",
-              tabID:       "ask_us",
-              tabImageURL: "<?= site_url('application/images/request-a-consultation-tab.png') ?>",
-              tabColor:    "black",
-              tabPosition: "Right"
-            });
-          }
-        </script>
-    <? endif ?>
     <? if($assets['code'] !='') echo $assets['code']; ?>
   </body>
 </html>
