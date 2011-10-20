@@ -43,8 +43,9 @@ textarea {
 
 input[name = "upfront_payment"],
 input[name = "upfront_percent"] {
-  width: 34px;
+  width: 52px;
   margin-right: 2px;
+  padding-right: 2px;
 }
 
 .signs {
