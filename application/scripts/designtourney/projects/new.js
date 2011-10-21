@@ -646,6 +646,25 @@ $(function()
   if( $('input[name="step"]').val() >= 2 )
     saveBrief();
 
+  // show feature options if any are not in the default state
+  // - checkboxes should not be checked
+  // - length == 7
+  // - prize_1 is the minimum amount
+  // - prize_2 does not exist
+  var budget_type = $('input[name=budget_type_id]:checked').attr('id');
+  var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
+  if ((budget_type != 'standard') ||
+      $('#nda:checked').length ||
+      $('#see:checked').length ||
+      $('#ps:checked').length ||
+      ($('input[name=length]').val() != 7) ||
+      ($('#prize_1').val() != min_prize) ||
+      $('#prize_2').length)
+  {
+    $('.contest-additional-features').show();
+    $('html,body').animate({scrollTop:$('.contest-additional-features:first').offset().top}, 'fast');
+  }
+
   // initialize qtip
   $('span.tip[title]').qtip({
     style: {
