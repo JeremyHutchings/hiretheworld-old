@@ -1,5 +1,4 @@
 var project_type_id;
-var timer;
 var validator;
 var active_element;
 
@@ -59,10 +58,10 @@ function saveBrief( onsuccess ) {
       break;
     }
   }
+
   if( save_brief === false && $('input[name="save-brief"]').length === 1 )
     $('input[name="save-brief"]').remove();
-  if( timer !== null )
-    clearInterval( timer );
+
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
     success: function(data) {
@@ -96,7 +95,7 @@ function updateViews( data ) {
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
   }
-  timer = setInterval( saveBrief, 10000 );
+
 }
 
 function setup()
@@ -651,18 +650,22 @@ $(function()
   // - length == 7
   // - prize_1 is the minimum amount
   // - prize_2 does not exist
-  var budget_type = $('input[name=budget_type_id]:checked').attr('id');
-  var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
-  if ((budget_type != 'standard') ||
-      $('#nda:checked').length ||
-      $('#see:checked').length ||
-      $('#ps:checked').length ||
-      ($('input[name=length]').val() != 7) ||
-      ($('#prize_1').val() != min_prize) ||
-      $('#prize_2').length)
+  if ($('.contest-additional-features').length)
   {
-    $('.contest-additional-features').show();
-    $('html,body').animate({scrollTop:$('.contest-additional-features:first').offset().top}, 'fast');
+    var budget_type = $('input[name=budget_type_id]:checked').attr('id');
+    var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
+    if ((budget_type != 'standard') ||
+        $('#nda:checked').length ||
+        $('#see:checked').length ||
+        $('#ps:checked').length ||
+        ($('input[name=length]').val() != 7) ||
+        ($('#prize_1').val() != min_prize) ||
+        $('#prize_2').length)
+    {
+      $('.contest-additional-features').show();
+      $('html,body').animate({scrollTop:$('.contest-additional-features:first').offset().top}, 'fast');
+    }
+
   }
 
   // initialize qtip
