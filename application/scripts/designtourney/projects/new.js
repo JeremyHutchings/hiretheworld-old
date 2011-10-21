@@ -253,16 +253,6 @@ function changeBudgetType(type)
   $('#continue-' + type).addClass('current');
 
   $('#contest-budget-type-label').html(type);
-
-  // also uncheck relevant options
-  $('#nda, #see, #ps').attr('checked', false).change();
-
-  // reset length back to 7
-  var length = 7;
-  $('#length').slider('value', length);
-  $('input[name="length"]').val(length);
-  $('#contest-timeline-length-days').html(length);
-  $('#contest-timeline-length-value').html((length == 7) ? 'Free' : '$19');
 }
 
 $(function()
@@ -508,6 +498,16 @@ $(function()
     });
 
     setTimeout(function() {
+      // also uncheck relevant options
+      $('#nda, #see, #ps').attr('checked', false).change();
+
+      // reset length back to 7
+      var length = 7;
+      $('#length').slider('value', length);
+      $('input[name="length"]').val(length);
+      $('#contest-timeline-length-days').html(length);
+      $('#contest-timeline-length-value').html((length == 7) ? 'Free' : '$19');
+
       $('#from-contest-details').click();
     }, 1000);
 
