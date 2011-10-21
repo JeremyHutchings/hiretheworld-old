@@ -36,8 +36,8 @@
             
             <?= $candidate->_html->title ?>
             <div class = "span-18">
-              <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
-              <div class="span-3 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
+              <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
+              <div class="span-3 header-sm"><?= $candidate->address()->country()->_html->name ?></div>
             </div>
           </div>
           
