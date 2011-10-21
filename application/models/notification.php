@@ -964,7 +964,7 @@ class Notification extends BaseModel
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
-    $data['body'] = 'You remove a '.$withdrawalMethod->name().' withdrawal method from your account';
+    $data['body'] = 'You have removed a '.$withdrawalMethod->name().' withdrawal method from your account';
     $data['subject'] = 'Withdrawal Method Deleted';
     $this->event('11', 'hiretheworld', $data);
   }
@@ -1065,17 +1065,16 @@ class Notification extends BaseModel
     $data['sender'] = $author;
     $data['source_id'] = $comment->id;
     $data['subject'] = 'New Message in "'.$job->title.'"';
+    $data['body'] = $author->displayName().' has commented on the job application for '.$job->title;
 
     if( $author->owns($job) )
     {
       $data['user'] = $application->provider();
-      $data['body'] = $author->displayName().' has asked you an interview question for '.$job->title;
       $data['redirect_link'] = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
     }
     else
     {
       $data['user'] = $job->owner();
-      $data['body'] = $author->displayName().' has responded to your interview question for '.$job->title;
       $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
 

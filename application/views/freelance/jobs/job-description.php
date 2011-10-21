@@ -176,7 +176,7 @@
           <div class="prepend-top span-12 append-10">
             <h3>Job Visibility:</h3>
             <div class="span-12 append-bottom">
-              <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->isPrivate()) ); ?>
+              <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->private) ); ?>
               <?= form_label('Public', 'public') ?>
               <p class="hint">Everyone and search engines can see the posting.</p>
               <? $sej = $job->feature('sej', true); ?>
@@ -190,7 +190,7 @@
             </div>
 
             <div class="clear">
-              <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->isPrivate()) ); ?>
+              <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
               <p class="hint">Only contractors you invite to this job will see the posting.</p>
             </div>

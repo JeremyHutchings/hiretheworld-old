@@ -475,7 +475,8 @@ class Candidate extends BaseModel
     if( $this->job()->owner_id ==  $userId )
       return ($this->status != self::$_STATUS['draft']);
     elseif( $this->provider_id ==  $userId )
-      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['applied']);
+      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['withdrawn'] 
+          and $this->status != self::$_STATUS['applied'] and $this->status != self::$_STATUS['rejected']);
     else
       return false;
   }

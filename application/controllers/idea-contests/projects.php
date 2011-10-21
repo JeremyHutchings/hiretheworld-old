@@ -504,7 +504,7 @@ class Projects extends CI_Controller
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
 
-      $balance_credit = $this->auth_user->balance(null, null, true);
+      $balance_credit = $this->auth_user->balance(null, true, true);
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
       if( $addons )
@@ -703,7 +703,7 @@ class Projects extends CI_Controller
         case 'credit card':
           // recalculate amount from data (and don't trust the browser)
           $amount = $this->input->post('amount');
-          $balance_credit = $this->auth_user->balance(null, null, true);
+          $balance_credit = $this->auth_user->balance(null, true, true);
           if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
           if ( $amount <= $balance_credit )
           {
