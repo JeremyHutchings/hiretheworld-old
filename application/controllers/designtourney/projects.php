@@ -149,7 +149,7 @@ class Projects extends CI_Controller {
 
         if( $this->auth_user->loggedIn() )
         {
-          $balance_credit = $this->auth_user->balance(null, null, true);
+          $balance_credit = $this->auth_user->balance(null, true, true);
           if ( $balance_credit <= 0 )
             $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
         }
@@ -1845,7 +1845,7 @@ class Projects extends CI_Controller {
       }
       if( $this->auth_user->loggedIn() )
       {
-        $balance_credit = $this->auth_user->balance(null, null, true);
+        $balance_credit = $this->auth_user->balance(null, true, true);
         if ( $balance_credit <= 0 )
           $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
       }
