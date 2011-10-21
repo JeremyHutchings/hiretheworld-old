@@ -15,8 +15,8 @@ function suck(element) {
   }
 }
 function notsuck(element) {
-  var elem = $(element);
   makeZen(element);
+  var elem = $(element);
 
   // only destroy if the htmlfor matches the field name
   if (typeof(elem.data('qtip')) == 'object')
@@ -24,21 +24,15 @@ function notsuck(element) {
     var qtip_contents = elem.qtip().elements.content;
     if (qtip_contents)
     {
-      qtip_contents = $('[htmlfor]', qtip_contents);
-
-      var htmlfor = qtip_contents.attr('htmlfor');
+      var qtip_htmlfor = $('[htmlfor]', qtip_contents).attr('htmlfor');
       var element_name = elem.attr('name');
 
       // destroy qtip if the current element created it
-      if ((typeof(htmlfor) == 'undefined') ||
+      if ((typeof(qtip_htmlfor) == 'undefined') ||
           (typeof(element_name) == 'undefined') ||
-          (htmlfor == element_name))
+          (qtip_htmlfor == element_name))
       {
-        elem.qtip('destroy');
-      }
-      // validate source element
-      else if (htmlfor == element_name)
-      {
+        error_delete_qtip(qtip_htmlfor, element);
       }
 
     }
@@ -50,52 +44,103 @@ function notsuck(element) {
     elem.addClass('ok').prev('label').addClass('ok');
   }
 }
+
+/**
+ * create a feedback error in element, or delete the error if the error
+ * is empty
+ *
+ * An element may hold errors from more than one 'htmlfor' source.  In
+ * that case, look for an error entry for that source.  The error object
+ * that is passed in must have an 'htmlfor' property.
+ */
 function feedbackPlacement(error, element) {
-  var elem = $(element),
+  // if invalid or blank error message, delete it, else populate a qtip
+  // with the error
+  var error_htmlfor = error.attr('htmlfor');
+
+  if (error.is(':empty'))
+  {
+    error_delete_qtip(error_htmlfor, element);
+    return;
+  }
+
+  var elem = $(element);
+  var error_buffer = (typeof(elem.data('error_buffer')) == 'undefined') ? {} : elem.data('error_buffer');
+
+  // buffer this error, and remove it in the 'else' part of this 'if'
+  error_buffer[error_htmlfor] = error;
+
   corners = ['right center', 'left center'],
   flipIt = elem.is('.flipIt');
 
-  // check for valid error message
-  if(!error.is(':empty')) {
-    elem.qtip({
-      overwrite: false,
-      content: error,
-      position: {
-        my: corners[ flipIt ? 0 : 1 ],
-        at: corners[ flipIt ? 1 : 0 ],
-        viewport: $(window)
-      },
-      show: {
-        event: false,
-        ready: true
-      },
-      hide: false,
-      style: {
-        classes: 'ui-tooltip-red' // Make it red... the classic error colour!
-      }
-    }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
+  elem.qtip({
+    overwrite: false,
+    content: error,
+    position: {
+      my: corners[ flipIt ? 0 : 1 ],
+      at: corners[ flipIt ? 1 : 0 ],
+      viewport: $(window)
+    },
+    show: {
+      event: false,
+      ready: true
+    },
+    hide: false,
+    style: {
+      classes: 'ui-tooltip-red' // Make it red... the classic error colour!
+    }
+  }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
 
-    // If we have a tooltip on this element already, just update its content
-    .qtip('option', 'content.text', error);
+  // If we have a tooltip on this element already, just update its content
+  .qtip('option', 'content.text', error);
 
-  } else {
-    // if the error is empty, the field is ok so destroy the qTip
-    // - only destroy if the htmlfor matches the field name
-    if (typeof(element.data('qtip')) == 'object')
+  // writeback
+  elem.data('error_buffer', error_buffer);
+}
+
+/**
+ * delete feedback error in element
+ *
+ * error_htmlfor is a string
+ */
+function error_delete_qtip(error_htmlfor, element)
+{
+  var elem = $(element);
+
+  var error_buffer = (typeof(elem.data('error_buffer')) == 'undefined') ? {} : elem.data('error_buffer');
+  if (error_buffer[error_htmlfor])
+  {
+    // If the error is empty, the field is ok so remove the 'htmlfor'
+    // entry for that error from the buffer and destroy the qTip only
+    // if there are no more errors left.
+    delete error_buffer[error_htmlfor];
+
+    // only need to change the qtip if there is a pre-existing qtip of
+    // the same error_htmlfor
+    if (typeof(elem.data('qtip')) == 'object')
     {
-      var qtip_contents = element.qtip().elements.content;
+      var qtip_contents = elem.qtip().elements.content;
       if (qtip_contents)
       {
-        qtip_contents = $('[htmlfor]', qtip_contents);
-
-        var qtip_htmlfor = qtip_contents.attr('htmlfor');
-        var error_htmlfor = error.attr('htmlfor');
-
-        if ((typeof(qtip_htmlfor) == 'undefined') ||
-            (typeof(error_htmlfor) == 'undefined') ||
-            (qtip_htmlfor == error_htmlfor))
+        var qtip_htmlfor = $('[htmlfor]', qtip_contents).attr('htmlfor');
+        if (qtip_htmlfor == error_htmlfor)
         {
-          elem.qtip('destroy');
+          // qtip exists, and should be deleted so try to populate with
+          // another error in the error buffer
+          var found = false;
+          for (error_key in error_buffer)
+          {
+            // use the first error for now
+            elem.qtip('option', 'content.text', error_buffer[error_key]);
+            found = true;
+            break;
+          }
+
+          if (!found)
+          {
+            elem.qtip('destroy');
+          }
+
         }
 
       }
@@ -103,7 +148,11 @@ function feedbackPlacement(error, element) {
     }
 
   }
+
+  // writeback
+  elem.data('error_buffer', error_buffer);
 }
+
 // End validator callback functions
 
 jQuery.validator.addMethod("parseFloatMin", function(value, element, params) {
