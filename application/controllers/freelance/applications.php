@@ -37,6 +37,7 @@ class Applications extends CI_Controller {
       $data['page_title'] = 'My Work';
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
+      $data['assets']['category'] = 'browse';
       $data['sidebar'] = '';
 
       $this->load->view('includes/main', $data);

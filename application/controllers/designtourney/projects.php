@@ -1242,6 +1242,10 @@ class Projects extends CI_Controller {
     $data['page_description'] = '';
     $data['sidebar'] = '';
     $data['assets'] = get_assets('projects/mine');
+    if( $user_type == 'client' )
+      $data['assets']['category'] = 'start-a-contest';
+    else
+      $data['assets']['category'] = 'browse';
     $this->load->view('includes/main', $data);
   }
 

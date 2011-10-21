@@ -88,8 +88,7 @@
               <?= form_label('Change delivery date? (optional)', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_dropdown('delivery', $deliveries, '', 'class="span-4"') ?>
             </div>
-          <? endif ?>
-          
+          <? endif ?>          
           
           <div class="span-12 last fileinputs">
             <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
@@ -101,9 +100,7 @@
               <span class = "span-1 last hidden" id = "delete-file-icon">
               <img src = "/application/images/icon/list-item-delete.png">
               </span>
-              <span class = "span-5 last" id = "upload-file-name">
-
-              </span>
+              <span class = "span-5 last" id = "upload-file-name"></span>
             </div>
             <? endif ?>
           </div>
@@ -112,8 +109,6 @@
       </form>
       <? endif ?>
     </div>
-
-
   </div>
   <? if($application->allowWithdraw()): ?>
   <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action-tab withdraw prepend-top first">Withdraw Application</a>
