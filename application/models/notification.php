@@ -887,7 +887,7 @@ class Notification extends BaseModel
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
-    if( $site == 'hiretheworld' )
+    if( $site == 'hiretheworld' and !$paymentMethod->is('active') )
       $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' requires verification';
     else
       $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been added to your account';

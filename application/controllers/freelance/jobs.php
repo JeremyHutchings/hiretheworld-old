@@ -559,9 +559,28 @@ class Jobs extends CI_Controller {
         $this->payment->date = $date;
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1; 
-        $this->payment->note = 'Payment to post job "'.$this->job->title.'"';
+        $this->payment->note = 'Credit card payment';
         $this->payment->save();
       }
+
+      // If there is a paymentMethod that the user paid with
+      // - log paymentmethod before the payment object is updated
+      //   because we get the payment confidence from here
+      if ($this->paymentMethod->exists())
+      {
+        $paymentConfidence = 0;
+        // Read the systemProject based on the child id and the project type
+        // In order to understand this bit, you need to know how the project
+        // hierarchy works ( or talk to Samson, because he's awesome ).
+        $this->load->model('systemproject', 'systemProject');
+        $paymentConfidence = $this->systemProject->read_job(config_item('sites')->freelance, $this->job->id)->savePaymentMethod($this->paymentMethod);
+
+        // confident in the payment if greater than threshold
+        $paymentConfident = ($paymentConfidence > 0.80);
+      }
+      else
+        $paymentConfident = 1;
+
       // If we're publishing a new job
       if( !$this->job->published() )
       {
@@ -580,12 +599,19 @@ class Jobs extends CI_Controller {
       $this->job->saveFeatures(null, null, $date);
 
       // Let moderation know there is a new job
-      if( ENVIRONMENT == 'production' )
+      if( ENVIRONMENT == 'local' )
       {
         $this->load->helper('email');
-        $data['user']->email_address = 'moderation@hiretheworld.com';
+        $data['user']->email_address = 'arash@hiretheworld.com';
         $data['job'] = $this->job;
-        $data['subject'] = 'New Job Posted';
+        // If a payment method with a confidence level lower than 1 is used
+        // then include that in the email
+        if( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 or !$paymentConfident)
+          $data['subject'] = 'URGENT: New Job Posted + Unverified payment method'; 
+        else
+          $data['subject'] = 'New Job Posted';
+        $data['paymentMethod'] = $this->paymentMethod;
+        $data['paymentConfident'] = $paymentConfident;
         $data['view'] = 'emails/admin/new-job-posted';
         sendEmail($data, false);
       }
