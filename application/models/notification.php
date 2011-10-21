@@ -964,7 +964,7 @@ class Notification extends BaseModel
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
-    $data['body'] = 'You remove a '.$withdrawalMethod->name().' withdrawal method from your account';
+    $data['body'] = 'You have removed a '.$withdrawalMethod->name().' withdrawal method from your account';
     $data['subject'] = 'Withdrawal Method Deleted';
     $this->event('11', 'hiretheworld', $data);
   }
