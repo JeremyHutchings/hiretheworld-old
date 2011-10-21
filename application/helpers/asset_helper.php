@@ -732,7 +732,7 @@ function get_assets($path)
     case 'freelance/list':
       $assets['style_sheets'] = array_merge($listCSS, array('HTW/checklist.css', 'freelance/list.css', 'freelance/contests-vs-freelance.css', 'HTW/fallr.css'));
       $assets['scripts'] = array('users/freelance-roadmap.js', 'jquery/fallr.js', 'jquery/validate.js');
-      $assets['category'] = 'my jobs';
+      $assets['category'] = 'browse';
       break;
 
       /* assets for applications controller */
