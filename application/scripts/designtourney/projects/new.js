@@ -265,8 +265,9 @@ function changeBudgetType(type)
   $('#contest-timeline-length-value').html((length == 7) ? 'Free' : '$19');
 
   // reset prize amounts
-//  var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
-//  $('#prize_1').val(min_prize);
+  //var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
+  //$('#prize_1').val(min_prize);
+  $('label[for^=prize_]').not('label[for=prize_1]').remove();
 }
 
 $(function()
@@ -495,7 +496,7 @@ $(function()
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
-    $('input[type="text"]:last', '.prizes').nextAll('br:first').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
+    $('label[for^=prize_]:last', '.prizes').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
   });
 
   $('a[id^=continue-]').click(function() {
