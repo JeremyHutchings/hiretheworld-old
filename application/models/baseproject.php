@@ -704,7 +704,7 @@ abstract class BaseProject extends BaseModel
    *
    * @param string $code: feature code
    */
-  Public function has( $code, $site )
+  public function has( $code, $site )
   {
     $budgetType = $this->budgetType();
     if( is_array($code) )
