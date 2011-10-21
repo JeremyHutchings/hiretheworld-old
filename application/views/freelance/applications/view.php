@@ -104,9 +104,14 @@
             </div>
             <? endif ?>
           </div>
-          
         </div>
       </form>
+
+      <? elseif( $application->is('withdrawn') ): ?>
+      <div class="span-12 grey-background message-box short">
+        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Reapply</a>
+        <h3>Application <?= $application->lastActivity() ?></h3>
+      </div>
       <? endif ?>
     </div>
   </div>

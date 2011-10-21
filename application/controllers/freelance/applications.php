@@ -133,12 +133,11 @@ class Applications extends CI_Controller {
         // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
         if( !$this->application->status or $this->application->is('withdrawn') or $this->application->is('invited') ) 
         {
-          $this->load->model('assignment', 'assignment', true);
           $this->load->model('contract_terms');
 
           $data['job'] = $this->job;
           $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
-          $data['assignment'] = $this->assignment;
+          $data['application'] = $this->application;
 
           $data['assets'] = get_assets('freelance/applications/form');
           $data['page_title'] ='Apply for '.$this->job->title;
