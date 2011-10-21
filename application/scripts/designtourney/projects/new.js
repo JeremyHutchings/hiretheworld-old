@@ -637,7 +637,7 @@ $(function()
     $(this).closest('form').submit();
   });
 
-  $('#contest-details input, #create-brief input[type="text"], #create-brief textarea').live('change', function(ev) {
+  $('#contest-details input:not(.nosave), #create-brief input[type="text"]:not(.nosave), #create-brief textarea:not(.nosave), #create-brief input[type="checkbox"]:not(.nosave)').live('change', function(ev) {
     saveBrief();
   });
 
