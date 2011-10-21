@@ -566,9 +566,8 @@ class Jobs extends CI_Controller {
       // If there is a paymentMethod that the user paid with
       // - log paymentmethod before the payment object is updated
       //   because we get the payment confidence from here
-      if ($this->paymentMethod->exists())
+      if($this->paymentMethod->exists())
       {
-        $paymentConfidence = 0;
         // Read the systemProject based on the child id and the project type
         // In order to understand this bit, you need to know how the project
         // hierarchy works ( or talk to Samson, because he's awesome ).
@@ -579,7 +578,7 @@ class Jobs extends CI_Controller {
         $paymentConfident = ($paymentConfidence > 0.80);
       }
       else
-        $paymentConfident = 1;
+        $paymentConfident = true;
 
       // If we're publishing a new job
       if( !$this->job->published() )
@@ -606,7 +605,7 @@ class Jobs extends CI_Controller {
         $data['job'] = $this->job;
         // If a payment method with a confidence level lower than 1 is used
         // then include that in the email
-        if( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 or !$paymentConfident)
+        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) or !$paymentConfident)
           $data['subject'] = 'URGENT: New Job Posted + Unverified payment method'; 
         else
           $data['subject'] = 'New Job Posted';

@@ -971,21 +971,23 @@ class Projects extends CI_Controller {
         $this->payment->save();
         $date = $this->payment->date;
 
-        // If there is a paymentMethod that the user paid with
+        // If there is a paymentMethod that the user paid with( not paypal or existing credits )
         // - log paymentmethod before the payment object is updated
         //   because we get the payment confidence from here
-        $paymentConfidence = 0;
-        if ($this->paymentMethod->exists())
+        if ($this->paymentMethod->exists() and $this->paymentMethod->type()->code != 'PP')
         {
           // Read the systemProject based on the child id and the project type
           // In order to understand this bit, you need to know how the project
           // hierarchy works ( or talk to Samson, because he's awesome ).
           $this->load->model('systemproject', 'systemProject');
           $paymentConfidence = $this->systemProject->read_job(config_item('sites')->designtourney, $this->project->id)->savePaymentMethod($this->paymentMethod);
+          // confident in the payment if greater than threshold
+          $paymentConfident = ($paymentConfidence > 0.80);
         }
-
-        // confident in the payment if greater than threshold
-        $paymentConfident = ($paymentConfidence > 0.80);
+        // If we used exising credits, or paypal
+        // then the payment is confident
+        else
+          $paymentConfident = true;
 
         // Payment for paying for the contest
         $this->payment->clear();
