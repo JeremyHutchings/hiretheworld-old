@@ -599,10 +599,10 @@ class Jobs extends CI_Controller {
       $this->job->saveFeatures(null, null, $date);
 
       // Let moderation know there is a new job
-      if( ENVIRONMENT == 'local' )
+      if( ENVIRONMENT == 'production' )
       {
         $this->load->helper('email');
-        $data['user']->email_address = 'arash@hiretheworld.com';
+        $data['user']->email_address = 'moderation@hiretheworld.com';
         $data['job'] = $this->job;
         // If a payment method with a confidence level lower than 1 is used
         // then include that in the email
