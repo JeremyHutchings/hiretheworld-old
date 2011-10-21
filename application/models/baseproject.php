@@ -587,6 +587,10 @@ abstract class BaseProject extends BaseModel
       $this->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>$site));
     else
     {
+      if( is_null($paid_features) )
+        $paid_features = array();
+      if( is_null($free_features) )
+        $free_features = array();
       $combined_features = $free_features + $paid_features;
       // Delete all the features that are not confirmed yet
       $this->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>$site));
@@ -703,7 +707,10 @@ abstract class BaseProject extends BaseModel
   Public function has( $code, $site )
   {
     $budgetType = $this->budgetType();
-    $feature = $this->feature( $code );
+    if( is_array($code) )
+      $feature = $code;
+    else
+      $feature = $this->feature( $code );
     $index = '_has_'.$this->id.'_'.$feature['id'];
 
     if( !isset($this->_custom_vars[$index]) )
