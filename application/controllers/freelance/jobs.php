@@ -478,7 +478,7 @@ class Jobs extends CI_Controller {
       $this->load->model('budget_types','budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       $paymentReceived = false;
-      $balance_credit = $this->auth_user->balance(null, null, true);
+      $balance_credit = $this->auth_user->balance(null, true, true);
       
 
       // Only calculate the job amount 
