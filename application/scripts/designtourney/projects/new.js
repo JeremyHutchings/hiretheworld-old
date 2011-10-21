@@ -656,10 +656,8 @@ $(function()
   // - prize_2 does not exist
   if ($('.contest-additional-features').length)
   {
-    var budget_type = $('input[name=budget_type_id]:checked').attr('id');
     var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
-    if ((budget_type != 'standard') ||
-        $('#nda:checked').length ||
+    if ($('#nda:checked').length ||
         $('#see:checked').length ||
         $('#ps:checked').length ||
         ($('input[name=length]').val() != 7) ||
