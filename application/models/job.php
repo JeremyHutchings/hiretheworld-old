@@ -572,8 +572,12 @@ class Job extends BaseProject
 
     if( $this->status == self::$_STATUS['draft'] )
     {
-      $diff = diffToString(diff($now, $this->last_change_date));
-      return 'Created '.$diff;
+      if( !is_null($this->last_change_date) )
+      {
+        $diff = diffToString(diff($now, $this->last_change_date));
+        return 'Created '.$diff;
+      }
+      else return '';
     }
     elseif( $this->status == self::$_STATUS['pending'] )
     {
@@ -1023,8 +1027,6 @@ class Job extends BaseProject
   /**
    * Opens the job posting so that the job appears
    * on the browse page and starts accepting applications
-   *
-   * @return {boolean}
    */
   public function openPosting()
   {
@@ -1033,12 +1035,14 @@ class Job extends BaseProject
     $this->status = self::$_STATUS['open'];
     $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
+    $this->save();
+
     //Set this expiry date changed message as the successor to any other expiry related messages
-    $job_class = get_class($this);
-    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
-    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
-    $this->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
-    return $this->save();
+    $ci = &get_instance();
+    $ci->load->model('SystemLog', 'log');
+    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
+    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
+    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
   }
 
   /**

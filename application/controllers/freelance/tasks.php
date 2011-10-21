@@ -129,7 +129,7 @@ class Tasks extends CI_Controller {
       //Set all related "pending expiry" messages with this "has expired" message as their successor
       SystemLog::setSuccessor($expired_log->id, $job_class, $this->job->id, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 
-      $this->job->accept_applications = 0;
+      $this->job->status = 2;
       $this->job->save();
     }
   }
