@@ -253,6 +253,20 @@ function changeBudgetType(type)
   $('#continue-' + type).addClass('current');
 
   $('#contest-budget-type-label').html(type);
+
+  // also uncheck relevant options
+  $('#nda, #see, #ps').attr('checked', false).change();
+
+  // reset length back to 7
+  var length = 7;
+  $('#length').slider('value', length);
+  $('input[name="length"]').val(length);
+  $('#contest-timeline-length-days').html(length);
+  $('#contest-timeline-length-value').html((length == 7) ? 'Free' : '$19');
+
+  // reset prize amounts
+//  var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
+//  $('#prize_1').val(min_prize);
 }
 
 $(function()
@@ -498,16 +512,6 @@ $(function()
     });
 
     setTimeout(function() {
-      // also uncheck relevant options
-      $('#nda, #see, #ps').attr('checked', false).change();
-
-      // reset length back to 7
-      var length = 7;
-      $('#length').slider('value', length);
-      $('input[name="length"]').val(length);
-      $('#contest-timeline-length-days').html(length);
-      $('#contest-timeline-length-value').html((length == 7) ? 'Free' : '$19');
-
       $('#from-contest-details').click();
     }, 1000);
 
@@ -537,7 +541,7 @@ $(function()
       $('#ptd').attr('checked', 'checked');
     }
 
-    $('#prize_1').val( prize_amount );
+    $('#prize_1').val(prize_amount);
     $('#prize-note').html('Note: You retain ownership of all designs that are awarded a prize of $' + prize_amount + ' or more. Thus, if you award a secondary prizes of over $' + prize_amount + ', you would retain ownership of two designs.')
     setup();
   });
