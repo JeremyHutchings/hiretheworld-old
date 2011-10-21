@@ -512,7 +512,7 @@ class Applications extends CI_Controller {
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
-      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->terms()->bid, 2)) )
+      if( true )
       {
         $title = $this->input->post('provider_title');
 
