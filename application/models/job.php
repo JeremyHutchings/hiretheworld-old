@@ -572,8 +572,12 @@ class Job extends BaseProject
 
     if( $this->status == self::$_STATUS['draft'] )
     {
-      $diff = diffToString(diff($now, $this->last_change_date));
-      return 'Created '.$diff;
+      if( !is_null($this->last_change_date) )
+      {
+        $diff = diffToString(diff($now, $this->last_change_date));
+        return 'Created '.$diff;
+      }
+      else return '';
     }
     elseif( $this->status == self::$_STATUS['pending'] )
     {
