@@ -242,11 +242,38 @@ class Jobs extends CI_Controller {
 
     // Initialize the budget types and the features
     $this->job->initialize( $this->job->budget_type_id );
+
+
+    // Calculate the user's existing credits, if user is logged in
+    if( $this->auth_user->loggedIn() )
+    {
+      $balance_credit = $this->auth_user->balance(null, true, true);
+      if ( $balance_credit <= 0 )
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+    }
+    else
+      $balance_credit = 0;
+
+    $total = $this->job->amount() - $balance_credit;
+
+    // If we have to also charge for the deopsit, then add it
+    // to the amount
+    $this->load->model('budget_types', 'budgetType', true);
+    $this->budgetType->read( $this->job->budget_type_id );
+    if( $this->budgetType->amount() > $this->job->adminFee() )
+      $total += $this->budgetType->deposit;
+
+    // If the total falls below zero, because we have too
+    // many HTW credits, then just set the total to zero
+    if( $total < 0 )
+      $total = 0;
     
     $this->load->model('file');
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
     
+    $data['balance_credits'] = $balance_credit;
+    $data['total'] = $total;
     $data['fileObj'] = $this->file;
     $data['paymentMethodObj'] = $this->paymentmethod;
     $data['budgetTypeObj'] = $this->budget_types;
@@ -425,21 +452,38 @@ class Jobs extends CI_Controller {
         $this->session->set_userdata('job_id', $this->job->id);
 
       $data['response'] = true;
+
       // return the tax and the total for the job posting
       $tax = 0;
       $budgetType = $this->job->budgetType();
+
       if( $this->auth_user->loggedIn() and $this->auth_user->address()->exists() )
         $tax = $this->job->tax();
       elseif( $this->input->post('provinceCode') )
         $tax = $this->job->tax( null, $this->input->post('provinceCode') );
-      $data['job']['total'] = $this->job->adminFee() + $tax;
+
+      if( $this->auth_user->loggedIn() )
+      {
+        $balance_credit = $this->auth_user->balance(null, true, true);
+        if ( $balance_credit <= 0 )
+          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+      }
+      else
+        $balance_credit = 0;
+
+      $total = $this->job->adminFee() + $tax - $balance_credit;
       // Add teh deposit to the total, if we need to
       $this->load->model('budget_types', 'budgetType', true);
       $this->budgetType->read( $this->job->budget_type_id );
       if( $this->budgetType->amount() > $this->job->adminFee() )
-        $data['job']['total']+= $this->budgetType->deposit;
-      $data['job']['total'] = money( $data['job']['total'] );
+        $total += $this->budgetType->deposit;
+
+      // If total is less than zero, then just set it to zero
+      if( $total < 0 )
+        $total = 0;
+      $data['job']['total'] = money( $total );
       $data['job']['tax'] = money( $tax );
+      $data['user']['existing_credits'] = money( - $balance_credit );
     }
     
 

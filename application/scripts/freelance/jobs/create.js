@@ -12,6 +12,9 @@ function updateView( data ) {
     $('.tax').html('Tax: ' + data.job.tax + '<br />');
     makeQtip();
   }
+  if( data.user ) {
+    $('.existing-credits').html('- Existing Credits' + data.user.existing_credits ); 
+  }
 }
 
 // This function saves the job posting

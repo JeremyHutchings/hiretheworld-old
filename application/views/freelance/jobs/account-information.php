@@ -13,16 +13,18 @@
         <p>Check out our <a href="#">Privacy Policy</a>.</p>
       <? else: ?>
         <p>Perfect! You are logged in as <strong><?= $this->auth_user->_html->user_name ?></strong>. If this is not your account, please <a href="<?= site_url('users/login') ?>"> login here</a>.</p>
-        <? if( $budgetType->amount() > 0 ): ?>
+        <? if( $total > 0 ): ?>
           <p>Once you complete the payment below, your job will get posted.</p>
-        <? else: ?>
-          <p>One last thing: just click "Post My Job!" below, and your job will be posted.</p>
+        <? elseif( $total == 0 and $budgetType->amount() > 0): ?>
+          <p>You have enough HiretheWorld credits to fund your job posting. Go ahead. Click "Post My Job!" below to complete the process.</p>
+        <? elseif( $budgetType->amount() == 0 ): ?>
+          <p>Go ahead. Click "Post My Job!" below to complete the process.
         <? endif ?>
       <? endif ?>
 
 
       <? if ( !$this->auth_user->loggedIn() ): ?>
-        <? if( $budgetType->amount() == 0 ): ?>
+        <? if( $total == 0 ): ?>
           <div class="span-12 prepend-top append-bottom">
             <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
             <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required account-info nosave') ) ?>
@@ -48,7 +50,7 @@
           <?= form_password('confirm_password', '', 'class="required nosave"') ?>
         </div>
 
-        <? if( $budgetType->amount() == 0 ): ?>
+        <? if( $total == 0 ): ?>
           <div class="span-12 append-bottom">
             <?= form_label('Country', 'countryCode') ?>
             <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info"') ?>
@@ -59,7 +61,7 @@
           </div>
         <? endif ?>
 
-        <? if( $budgetType->amount() == 0 ): ?>
+        <? if( $total == 0 ): ?>
           <div class="span-15 append-bottom">
             <?= form_label('Phone Number', 'country_code') ?></th>
             <?= form_input('country_code', '', 'class="country-code digits nosave"') ?>
@@ -76,7 +78,7 @@
         <?= form_hidden('email', $this->auth_user->email_address) ?>
       <? endif ?>
 
-      <? if( $budgetType->amount() > 0 ): ?>
+      <? if( $total > 0 ): ?>
         <hr />
         <? if( $this->auth_user->loggedIn() and count( $this->auth_user->paymentMethods() ) > 0 ): ?>
           <? $count = 1; $hidden = 'hidden'; ?>
@@ -144,8 +146,8 @@
           </div>
         </div>
         <div class="span-12 append-bottom">
-          <? if( $budgetType->amount() > 0 ): ?>
-            <h2 class="span-5 last total">Total: <?= money( $budgetType->amount() + $job->tax() ) ?></h2>
+          <? if( $total  > 0 ): ?>
+            <h2 class="span-5 last total">Total: <?= money( $total ) ?></h2>
             <a href="#" id="price-breakdown-link" class="help">?</a>
             <div class="hidden help-content span-3">
               <? if( $budgetType->fee > 0 ): ?>
@@ -161,6 +163,11 @@
               <? if( count( $this->auth_user->paymentMethods('active') ) == 0 and $budgetType->deposit > 0 ): ?>
                 <strong>Verification Deposit: <?= money( $budgetType->deposit ) ?></strong>
                 <br />
+              <? endif ?>
+              <? if( $balance_credits > 0 ): ?>
+                <strong class="existing-credits">
+                  Existing Credits: <?= money( - $balance_credits ) ?>
+                </strong>
               <? endif ?>
             </div>
           <? endif ?>
