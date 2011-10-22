@@ -202,6 +202,11 @@ a.action-tab.disabled {
   border: none;
 }
 
+a.action-tab.standalone
+{
+  margin-left: 0px;
+}
+
 a.action-tab.disabled:hover {
   cursor: default;
   text-decoration: none;

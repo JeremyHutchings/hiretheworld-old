@@ -7,7 +7,7 @@ module DTP2PButtonHelper
   end
 
   def click_print_design
-    $driver[:xpath => "//div[@id='17']/h2"].click
+    $driver[:id =>"17"].click
     $driver[:name => 'organization_name'].displayed?
   end
 

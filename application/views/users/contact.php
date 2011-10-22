@@ -45,7 +45,7 @@
             <? if ( $this->auth_user->hasRole('Client') ): ?>
               <tr>
                 <th>Company Name: <span class="optional">(Optional)</span></th>
-                
+
                 <td>
                   <?= form_input('company_name', $this->auth_user->company_name, 'class=" help span-7"'); ?>
                   <div class="tooltip">If you do not have a company, please use your name.</div>
@@ -73,7 +73,7 @@
                   <?= form_input('state', $this->auth_user->address()->state, 'class="span-7"') ?>
                 <? endif ?>
               </td>
-            </tr>               
+            </tr>
             <tr>
               <th>Phone Number:</th>
               <td id="phone-tooltip">
@@ -82,10 +82,10 @@
                 <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
                 <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
               </td>
-            </tr>         
+            </tr>
             <tr id="phone-desc">
               <th></th>
-              <td class="country-code">(Country Code)</td> 
+              <td class="country-code">(Country Code)</td>
               <td class="area-code">(Area Code)</td>
               <td class="local-number">(Dialing Number)</td>
             </tr>

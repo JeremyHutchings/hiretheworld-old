@@ -17,18 +17,18 @@
       <?= form_hidden('project_generated_name', $project->name); ?>
       <div class="organization_name append-bottom span-10 append-13">
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
-        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field', 'maxlength'=>50), $project->organization_name ); ?>
+        <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field jesusbig', 'maxlength'=>50), $project->organization_name ); ?>
       </div>
       <div class="append-bottom span-13 append-10">
         <? $org_desc = $project->question( 'organization_description' ); ?>
         <?= form_label( $org_desc->question_text, $org_desc->id ); ?>
-        <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $org_desc->id ), 'maxlength'=>$org_desc->max_length) ); ?>
+        <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question jesusbig','value'=>$project->getAnswer( $org_desc->id ), 'maxlength'=>$org_desc->max_length) ); ?>
       </div>
       <? if( strtolower( $project_type->name ) == 'web page'): ?>
         <div class="append-bottom span-13 append-10">
           <? $ex_web = $project->question( 'existing_website' ); ?>
           <?= form_label( $ex_web->question_text, $ex_web->id ); ?>
-          <?= form_input( array('name'=>'question_'.$ex_web->id,'id'=>$ex_web->id, 'class'=>'project_field contest_question','value'=>$project->getAnswer( $ex_web->id ), 'maxlength'=>$ex_web->max_length) ) ?>
+          <?= form_input( array('name'=>'question_'.$ex_web->id,'id'=>$ex_web->id, 'class'=>'project_field contest_question jesusbig','value'=>$project->getAnswer( $ex_web->id ), 'maxlength'=>$ex_web->max_length) ) ?>
         </div>
         <hr />
       <? endif ?>
@@ -91,7 +91,7 @@
           ?>
           <strong><?= $num_pages->question_text ?></strong> 
           <? foreach( $options as $option ): ?>
-            <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?> 
+            <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required flipIt', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?> 
             <?= form_label( $radio.$option->text, 'option_'.$option->value) ?>
           <? endforeach ?> 
         </div>
@@ -100,20 +100,20 @@
             $pages_designed = $project->question( 'which_pages' );
           ?>
           <?= form_label( $pages_designed->question_text, $pages_designed->id ) ?> 
-          <?= form_textarea( array('name'=>'question_'.$pages_designed->id,'id'=>$pages_designed->id, 'class'=>'contest_question', 'value'=>$project->getAnswer( $pages_designed->id), 'max_length'=>$pages_designed->max_length) ); ?>
+          <?= form_textarea( array('name'=>'question_'.$pages_designed->id,'id'=>$pages_designed->id, 'class'=>'contest_question jesusbig', 'value'=>$project->getAnswer( $pages_designed->id), 'max_length'=>$pages_designed->max_length) ); ?>
         </div>
       <? endif ?>
       <div class="append-bottom span-13 append-10">
         <? $targ_aud = $project->question( 'audience_description' ); ?>
         <?= form_label( $targ_aud->question_text, $targ_aud->id ); ?>
-        <?= form_textarea( array('name'=>'question_'.$targ_aud->id,'id'=>$targ_aud->id, 'class'=>'required contest_question','value'=>$project->getAnswer( $targ_aud->id), 'maxlength'=>$targ_aud->max_length) ); ?>
+        <?= form_textarea( array('name'=>'question_'.$targ_aud->id,'id'=>$targ_aud->id, 'class'=>'required contest_question jesusbig','value'=>$project->getAnswer( $targ_aud->id), 'maxlength'=>$targ_aud->max_length) ); ?>
       </div>
       <div class="show-more span-23 last"><a href="#" id ="show-more">Want to be more descriptive?</a></div>
       <div id="optional-questions" class="hidden span-23 last">
       <? foreach ( $optionalQuestions as $oquestion ): ?>
           <div class="<?= $oquestion->id ?> span-10 append-13 last  append-bottom">
             <?= form_label( $oquestion->question_text, $oquestion->id ); ?>
-            <?= form_textarea( array('name'=>'question_'.$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question', 'value'=>$project->getAnswer( $oquestion->id), 'max_length'=>$oquestion->max_length) ); ?>
+            <?= form_textarea( array('name'=>'question_'.$oquestion->id,'id'=>$oquestion->id, 'class'=>'contest_question jesusbig', 'value'=>$project->getAnswer( $oquestion->id), 'max_length'=>$oquestion->max_length) ); ?>
           </div>
         <? endforeach ?>
       </div>

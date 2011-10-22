@@ -6,9 +6,12 @@
 
 .login {
 	width: 90px;
-	}
-	
-.tabs li a { 
+}
+
+.tabs li a {
 	color: #fff;
-	}
-	
+}
+
+#start-a-contest textarea {
+  background: none;
+}

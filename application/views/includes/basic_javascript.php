@@ -1,6 +1,17 @@
 <script type="text/javascript">var switchTo5x=false;</script>
 <?
-  $base_scripts = array('jquery/jquery.js','jquery/ui.js','jquery/dialog.js','jquery/validate.js','HTW/main.js','HTW/validate.js','jquery/dropdown.js', 'jquery/fallr.js', 'jquery/form.js');
+  $base_scripts = array(
+    'jquery/jquery.js',
+    'jquery/ui.js',
+    'jquery/dialog.js',
+    'jquery/validate.js',
+    'jquery/qtip.js',
+    'jquery/dropdown.js',
+    'jquery/fallr.js',
+    'jquery/form.js',
+    'HTW/main.js',
+    'HTW/validate.js'
+  );
   $scripts = array_merge($base_scripts,$assets['scripts']);
   if( ENVIRONMENT == 'production' )
   {

@@ -1,5 +1,4 @@
 var project_type_id;
-var timer;
 var validator;
 var active_element;
 
@@ -45,7 +44,7 @@ function registerUser( new_location ) {
     });
   }
   else {
-    window.location.href = new_location; 
+    window.location.href = new_location;
   }
 }
 
@@ -56,13 +55,13 @@ function saveBrief( onsuccess ) {
     if( $.trim( $(collection[i]).val() ) !== '' ) {
       $('#brief-form').append('<input type="hidden" name="save-brief" value="1" />');
       save_brief = true;
-      break; 
+      break;
     }
   }
+
   if( save_brief === false && $('input[name="save-brief"]').length === 1 )
     $('input[name="save-brief"]').remove();
-  if( timer !== null )
-    clearInterval( timer );
+
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
     success: function(data) {
@@ -92,27 +91,27 @@ function updateViews( data ) {
     $('.promo-amount').text( data.project.adjustment );
     $('.contest-name').html( data.project.name );
     $('.contest-summary').text( data.project.public_description );
-  } 
+  }
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
   }
-  timer = setInterval( saveBrief, 10000 );
+
 }
 
 function setup()
-{ 
+{
   jQuery.fn.sliderLabels = function() {
     var min = $(this).slider('option', 'min');
     var max = $(this).slider('option', 'max');
     var label_container = $(this).slider('option', 'label_container');
-    
+
     var width = $(this).width();
-    
+
     var label_step = $(this).slider('option', 'label_step');
 
     var num_labels = ( max - min ) / label_step;
     var i, html = '', num = min;
-    
+
     var margin = ( 100 / num_labels / 2 / 100 ) * width;
     for ( i = 0; i < num_labels; i++ ) {
       html += '<div style="margin-left: -' + margin + 'px; text-align: center; float: left; width: ' +  100 / num_labels + '%">' + num + '</div>';
@@ -125,20 +124,21 @@ function setup()
 
   if( $('a.help').length >=1 )
   {
-    $('a.help').tooltip();
+    $('a.help').qtip( { position: { my: 'bottom center', at: 'top center' } } );
     $('a.help').live('click',function(ev)
     {
-      ev.preventDefault(); 
-    }); 
+      ev.preventDefault();
+    });
   }
 
   validator = $('#brief-form').validate({
     invalidHandler: function(form)
     {
+      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
       setTimeout(function()
       {
-        var top = $(':input.error:first').offset().top;
-        $(document).scrollTop(top - 20);
+        var top = $(':input.notok:first').offset().top;
+        $('html,body').animate({scrollTop:top-20}, 'fast');
       }, 0);
     }
   });
@@ -165,21 +165,21 @@ function setup()
       $('#no-pref').click();
     $('textarea', '#optional-questions').each( function(index, element) {
       if( $(element).val() !== '' ) {
-        $('#optional-questions').show(); 
+        $('#optional-questions').show();
       }
     });
-    if( $('input[name="email_address"]').length ) { 
+    if( $('input[name="email_address"]').length ) {
       $('input[name="email_address"]').rules('add', {
         email: true,
         remote: $('#base_url').val()+'validate/unique/email_address',
-      }); 
+      });
     }
   }
-   
+
   else if( $('input[name="step"]').val() == 4 ) {
     $('#tab4').closest('li').removeClass('hidden');
     if( $('select[name="countryCode"]').length ) {
-      $('select[name="countryCode"]').change(); 
+      $('select[name="countryCode"]').change();
     }
     var i, collection = $('input, select, radio', '.payment-details');
     if( collection.length > 0 ) {
@@ -187,18 +187,18 @@ function setup()
         if( $(collection[i]).attr('name') != 'address2' ) {
           $(collection[i]).rules('add', {
             required : function(element) {
-              return $(element).is(':visible'); 
+              return $(element).is(':visible');
             }
           });
         }
-      } 
+      }
       if( $('input[type="text"][name="email"]').length > 0) {
         $('input[type="text"][name="email"]').rules('add', {
-          required : true, 
+          required : true,
           email: true,
           remote: $('#base_url').val()+'validate/unique/email_address',
           messages : {
-            remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue' 
+            remote: 'This email address is in use. If you own this address, please <a href="'+$('#base_url').val()+'users/login/"><strong>log in</strong></a> to continue'
           }
         });
       }
@@ -220,9 +220,12 @@ function setup()
         value: $('input[name="length"]').val(),
         slide: function(event, ui) {
           $('input[name="length"]').val(ui.value);
+
+          $('#contest-timeline-length-days').html(ui.value);
+          $('#contest-timeline-length-value').html((ui.value == 7) ? 'Free' : '$19');
         },
         stop: function(event, ui) {
-          saveBrief(); 
+          saveBrief();
         }
       }).sliderLabels();
     }, 0 );
@@ -231,7 +234,7 @@ function setup()
       $('#see').attr('checked', true).attr('disabled', true);
     }
 
-    $('#prize_1').rules('add', { 
+    $('#prize_1').rules('add', {
       required: true,
       min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val()
     });
@@ -241,34 +244,74 @@ function setup()
   }
 }
 
+function changeBudgetType(type)
+{
+  var element = $('#' + type);
+  element.attr('checked', true).change();
+
+  $('a[id^=continue-]').removeClass('current');
+  $('#continue-' + type).addClass('current');
+
+  $('#contest-budget-type-label').html(type);
+
+  // also uncheck relevant options
+  $('#nda, #see, #ps').attr('checked', false).change();
+
+  // reset length back to 7
+  var length = 7;
+  $('#length').slider('value', length);
+  $('input[name="length"]').val(length);
+  $('#contest-timeline-length-days').html(length);
+  $('#contest-timeline-length-value').html((length == 7) ? 'Free' : '$19');
+
+  // reset prize amounts
+  //var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
+  //$('#prize_1').val(min_prize);
+  $('label[for^=prize_]').not('label[for=prize_1]').remove();
+}
+
 $(function()
 {
+  $('form').find('input, select, textarea').blur(function() {
+    $(this).prev('label').removeClass('focused');
+    // force 'eager' validation by calling validate element programmatically when:
+    validator.element(this);
+  });
+
+  $('form').find('input, select, textarea').focus(function() {
+    $(this).prev('label').addClass('focused');
+  });
+
+  // optionally, LE AUTOMAGICALLY AUTORESIZING TEXTAREA for everyone except IE
+  if( !$.browser.msie )
+    $('textarea').autoResize();
+
   $('input, textarea, select').live('focus', function(ev) {
     active_element = $(this);
   });
 
-  $('#tab1').click(function(ev) { 
+  $('#tab1').click(function(ev) {
     if( $(this).parent().hasClass('future') ) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
     }
     else {
-      $('input[name="step"]').val(1); 
+      $('input[name="step"]').val(1);
       setup();
     }
   });
 
-  $('#tab2').click(function(ev) { 
+  $('#tab2').click(function(ev) {
     if( $(this).parent().hasClass('future') ) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
     }
     else {
-      $('input[name="step"]').val(2); 
+      $('input[name="step"]').val(2);
       setup();
     }
   });
-  $('#tab3').click(function(ev) { 
+  $('#tab3').click(function(ev) {
     if( $(this).parent().hasClass('future') ) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
@@ -278,7 +321,7 @@ $(function()
       setup();
     }
   });
-  $('#tab4').click(function(ev) { 
+  $('#tab4').click(function(ev) {
     if( $(this).parent().hasClass('future') ) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
@@ -303,7 +346,7 @@ $(function()
     ev.preventDefault();
     $('#optional-questions').toggle();
   });
-  
+
  $('a.save').live('click', function(ev){
     ev.preventDefault();
     var content = $('#save-content').html();
@@ -313,10 +356,10 @@ $(function()
 
  $('input[name="file_1"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveBrief( "$.modal.close();" ); 
-   
+    saveBrief( "$.modal.close();" );
+
  });
-  
+
   $(".file-remover").live("click", function(ev) {
     ev.preventDefault();
     var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("name") + "/";
@@ -340,7 +383,7 @@ $(function()
     ev.preventDefault();
     $(this).nextAll('textarea').show();
   });
-  
+
   $('#nda').live('click', function(ev){
     $('#see').attr("checked", $(this).attr("checked"));
     $('#see').attr("disabled", $(this).attr("checked"));
@@ -374,7 +417,7 @@ $(function()
 
       registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>')
       payment_form = $('<form id="payment-form" method="post" action="'+pay_url+'"></form>');
-      
+
       if( $('input[name="payment_method_id"]:checked').val() == '' ) {
         collection = $('input, select','div.payment-details');
         for( i = 0; i < collection.length; i++ ) {
@@ -404,7 +447,7 @@ $(function()
       else {
         payment_method_id = $('input[name="payment_method_id"]:checked').val();
         new_element = $('<input type="hidden" name="payment_method_id" value="'+payment_method_id+'" />');
-        payment_form.append( new_element ); 
+        payment_form.append( new_element );
       }
       if( type == 'credit-card' ) {
         $('body').append($(registration_form).hide());
@@ -414,7 +457,7 @@ $(function()
             registration_form.remove();
             if( data.response === true ) {
               $('body').append($(payment_form).hide());
-              payment_form.submit(); 
+              payment_form.submit();
             }
             else {
               $.modal.close();
@@ -455,7 +498,38 @@ $(function()
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
-    $('input[type="text"]:last', '.prizes').nextAll('br:first').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />'); 
+    $('label[for^=prize_]:last', '.prizes').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
+  });
+
+  $('a[id^=continue-]').click(function() {
+    var id = $(this).attr('id');
+    var type = id.replace(/^continue-/, '');
+    changeBudgetType(type);
+
+    // wait for changeBudgetType to complete, then click the 'continue'
+    // button
+    $('#ajax-loader').modal({
+      close: false,
+      maxHeight: 70,
+      maxWidth: 120
+    });
+
+    setTimeout(function() {
+      $('#from-contest-details').click();
+    }, 1000);
+
+    return false;
+  });
+
+  $('a[id^=features-]').click(function() {
+    var id = $(this).attr('id');
+    var type = id.replace(/^features-/, '');
+    changeBudgetType(type);
+
+    $('.contest-additional-features').show();
+    $('html,body').animate({scrollTop:$('.contest-additional-features:first').offset().top}, 'fast');
+
+    return false;
   });
 
   $('input[name="budget_type_id"]').live('change', function(ev){
@@ -466,15 +540,15 @@ $(function()
       $('#ptd').removeAttr('checked');
     }
     else {
-      $('label[for="ptd"]:first').html('Email notification to our top designers (FREE)');
+      $('label[for="ptd"]:first').html('Email notification to our top designers (Included)');
       $('#ptd').attr('checked', 'checked');
     }
 
-    $('#prize_1').val( prize_amount );
+    $('#prize_1').val(prize_amount);
     $('#prize-note').html('Note: You retain ownership of all designs that are awarded a prize of $' + prize_amount + ' or more. Thus, if you award a secondary prizes of over $' + prize_amount + ', you would retain ownership of two designs.')
     setup();
   });
-  
+
   $('#create-brief a.confirm').live('click', function(ev){
     ev.preventDefault();
     if( $('#brief-form').valid() ) {
@@ -482,7 +556,7 @@ $(function()
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
       saveBrief( "registerUser( $('#tab3').attr('href') )" );
     }
-  }); 
+  });
 
   $('select[name="countryCode"], select[name="paypal-country"]').live('change', function(ev) {
     $('select[name="countryCode"], select[name="paypal-country"]').val( $(this).val() );
@@ -499,22 +573,22 @@ $(function()
       else {
         $('select[name="provinceCode"], select[name="paypal-province"]').html('<option value="--">Select One ...</option>');
       }
-    });  
+    });
   });
 
   $('select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveBrief( "$.modal.close();" );
-    $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() ); 
+    $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
   });
-	$('#pay-with-paypal').live('click',function(ev)
-	{
-		$('#cc-section').hide();
-		$('#paypal-section').show();
-	});
+  $('#pay-with-paypal').live('click',function(ev)
+  {
+    $('#cc-section').hide().find('input, select').qtip('destroy');
+    $('#paypal-section').show();
+  });
   $('#pay-with-cc').live('click', function(ev) {
     $('#cc-section').show();
-    $('#paypal-section').hide(); 
+    $('#paypal-section').hide().find('input, select').qtip('destroy');
   });
   $('input[type="radio"][name="payment_method_id"]').live('change',function(ev)
   {
@@ -528,12 +602,12 @@ $(function()
   $('a#publish-contest').live('click',function(ev)
   {
     ev.preventDefault();
-    $('form#publish-form').submit(); 
+    $('form#publish-form').submit();
   });
   $('a#submit-payment').live('change',function(ev)
   {
     ev.preventDefault();
-    $('form#payment-form').submit(); 
+    $('form#payment-form').submit();
   });
 
   $('#add-promo-code').live('click',function(ev)
@@ -545,7 +619,7 @@ $(function()
     var input_field = '<input type="text" name="promo_code" class="span-2" />';
 
     var promo_field = $('<span id="promo-field">'+input_field+ok_link+cancel_link+'</span>');
-    
+
     $(this).after( promo_field );
     $(this).hide();
     $('input[name="promo_code"]').focus();
@@ -553,7 +627,7 @@ $(function()
     $('input[name="promo_code"]').rules('add',{
       remote : $('#base_url').val()+'designtourney/validate/promoCode',
       messages : {
-        remote: 'Invalid promo code' 
+        remote: 'Invalid promo code'
       }
     });
   });
@@ -570,7 +644,7 @@ $(function()
     $(this).closest('form').submit();
   });
 
-  $('#contest-details input, #create-brief input[type="text"], #create-brief textarea').live('change', function(ev) {
+  $('#contest-details input:not(.nosave), #create-brief input[type="text"]:not(.nosave), #create-brief textarea:not(.nosave), #create-brief input[type="checkbox"]:not(.nosave)').live('change', function(ev) {
     saveBrief();
   });
 
@@ -584,5 +658,83 @@ $(function()
   setup();
   if( $('input[name="step"]').val() >= 2 )
     saveBrief();
- 
+
+  // show feature options if any are not in the default state
+  // - checkboxes should not be checked
+  // - length == 7
+  // - prize_1 is the minimum amount
+  // - prize_2 does not exist
+  if ($('.contest-additional-features').length)
+  {
+    var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
+    if ($('#nda:checked').length ||
+        $('#see:checked').length ||
+        $('#ps:checked').length ||
+        ($('input[name=length]').val() != 7) ||
+        ($('#prize_1').val() != min_prize) ||
+        $('#prize_2').length)
+    {
+      $('.contest-additional-features').show();
+      $('html,body').animate({scrollTop:$('.contest-additional-features:first').offset().top}, 'fast');
+    }
+
+  }
+
+  // initialize qtip
+  $('span.tip[title]').qtip({
+    style: {
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level',
+    },
+    position: {
+      my: 'bottom left',
+      at: 'right top',
+      adjust: {
+        x: 12,
+        y: 18,
+      },
+    },
+    hide: {
+      fixed: true,
+      delay: 100,
+    },
+  });
+
+  $('.satisfaction-guarantee-ribbon').qtip({
+    content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
+    style: {
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+    },
+    position: {
+      my: 'bottom left',
+      at: 'top right',
+      adjust: {
+        x: -14,
+        y: -1,
+      },
+    },
+    hide: {
+      fixed: true,
+      delay: 100,
+    },
+  });
+
+  $('.satisfaction-guaranteed-banner img').qtip({
+    content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
+    style: {
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+    },
+    position: {
+      my: 'bottom left',
+      at: 'top right',
+      adjust: {
+        x: 0,
+        y: -1,
+      },
+    },
+    hide: {
+      fixed: true,
+      delay: 100,
+    },
+  });
+
 });
