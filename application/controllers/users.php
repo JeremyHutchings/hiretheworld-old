@@ -640,6 +640,7 @@ class Users extends CI_Controller {
 
   function processContact()
   {
+
     if( $this->auth_user->loggedIn() )
     {
       if ( $this->auth_user->prefers('55') )
@@ -1385,6 +1386,53 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  public function processBasicContact(){
+    if( $this->auth_user->loggedIn() )
+    {
+      if ( $this->auth_user->prefers('55') )
+      {
+        //MailChimp
+        $this->load->library('MCAPI');
+        //Test List ID
+        $listID = htw_user::$_MAILING_LIST_ID['htw'];
+        $emailAddr = $this->input->post('email_addr');
+        $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
+        $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
+      }
+      if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
+      {
+        $this->auth_user->set_usermsg(4, "Unexpected input parameter");
+        redirect();
+      }
+      $this->load->model('address', 'address', true);
+      $this->input->set_post('date', date('Y-m-d H:i:s'));
+      $this->address->populate($this->input);
+      
+
+      if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
+      {
+        $this->auth_user->set_usermsg(4, "Unexpected input parameter");
+        redirect();
+      }
+
+      $this->address->save();
+
+      $this->auth_user->populate($this->input);
+      $this->auth_user->save();
+      $this->auth_user->searchAcceptance();
+
+      
+      $data['email'] = (int)$this->auth_user->hasCompleted('email');
+      $data['contact'] = (int)$this->auth_user->hasCompleted('contact');
+      $data['data'] = json_encode( $data );
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in to save your personal information.');
+      redirect('users/login');
+    }
+  }
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
     $this->load->helper('array');
@@ -1951,9 +1999,6 @@ class Users extends CI_Controller {
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
-
-      $this->session->set_usermsg(2, 'A confirmation email was sent to '.$this->auth_user->email_address.'.');
-      redirect('home');
     }
     else
     {

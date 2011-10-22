@@ -8,34 +8,40 @@
         </div>
       
   <? else: ?>   
-  <? foreach($comments as $comment):
-    $comment = $commentObject->load($comment);
-    ?>
+    
+    <? foreach($comments as $comment):
+      $comment = $commentObject->load($comment);
+      ?>
 
-    <div class="comment span-11 append-bottom">
-		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
+      <div class="comment span-11 append-bottom">
+  		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
 
-    <? if($own_message): ?>
-      <div class="sender span-11 owner ">
-        You said (<?= format($comment->date) ?>):
-      </div>
-    <? else: ?>
-      <div class="sender span-11 respondent ">
-        <?= ($job->owner()->user_name == $this->auth_user->user_name)?' Contractor said ' : 'Employer said ' ?>
-        (<?= format($comment->date) ?>):
-      </div>
-    <? endif ?>
-      <div class="span-11 last">
-        <?= nl2br($comment->_html->body) ?>
-      </div>
-
-      <? if( $comment->file()->exists() ): ?>
-      <div class="span-11 last">
-        <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
-      </div>
+      <? if($own_message): ?>
+        <div class="sender span-11 owner ">
+          You said (<?= format($comment->date) ?>):
+        </div>
+      <? else: ?>
+        <div class="sender span-11 respondent ">
+          <?= ($job->owner()->user_name == $this->auth_user->user_name)?' Contractor said ' : 'Employer said ' ?>
+          (<?= format($comment->date) ?>):
+        </div>
       <? endif ?>
-    </div>
-  <? endforeach ?>
+        <div class="span-11 last">
+          <?= nl2br($comment->_html->body) ?>
+        </div>
+
+        <? if( $comment->file()->exists() ): ?>
+        <div class="span-11 last">
+          <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
+        </div>
+        <? endif ?>
+      </div>
+    <? endforeach ?>
+    <? if(!$job->allowMessage($this->auth_user)): ?>
+      <div class="span-12 prepend-small2 append-small">
+        <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
+        </div>
+    <? endif ?>
   <? endif ?>
 </div>
 <div id="ajax-loader-local" class="noprint hidden">

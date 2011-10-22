@@ -51,6 +51,20 @@ function getTopMessages(ev) {
   }
 }
 
+function confirmEmail() {
+  $.get('/ajax/confirmEmail', function(data) {
+    $.fallr('show', {
+      icon    : 'info',
+      position: 'center',
+      width   : '470px',
+      content : data,
+      buttons : {
+        'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
+        'email-cancel' : { text : 'Cancel' }
+      }
+    });
+  });
+}
 
 /*
  * Hide the top nav header notifications dropdown
@@ -188,11 +202,11 @@ function confirmDelete() {
  */
 function resendEmailConfirmation() {
   emailValidator = $('#confirm-email-form').validate({
-    rules: {
-      email_address: {
-        remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
-      }
-    },
+    // rules: {
+    //   email_address: {
+    //     remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
+    //   }
+    // },
     messages: {
       email_address: {
         remote: 'That email address already exists.'
@@ -200,7 +214,18 @@ function resendEmailConfirmation() {
     }
   });
   if( emailValidator.form() ) {
-    $('form#confirm-email-form').submit();
+    var url = $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val();
+    $.get(url, function(data){
+      alert(data); return;
+      var url = $('#base_url').val() + 'users/updateEmail';
+      $('form#confirm-email-form').ajaxSubmit({
+        url: url,
+        dataType : 'text',
+        success: function(data) {
+          $.fallr('hide');
+        }
+      });
+    });
   }
 }
 
@@ -212,21 +237,9 @@ $(function() {
   displaySystemMessage();
 
   $('a#confirm-email').live('click', function(ev) {
-    ev.preventDefault();
-    $.get('/ajax/confirmEmail', function(data) {
-      $.fallr('show', {
-        icon    : 'info',
-        position: 'center',
-        width   : '470px',
-        content : data,
-        buttons : {
-          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
-          'email-cancel' : { text : 'Cancel' }
-        }
-      });
-    });
+    confirmEmail();
   });
-
+  
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
   $("ul.dropdown > li").hover(function() {

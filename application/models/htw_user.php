@@ -1887,7 +1887,7 @@ class HTW_User extends BaseModel
         }
       }
       elseif( $this->isInterestedIn('design') )
-    {
+      {
         $ci->load->model('DT_User', 'dt_user', true);
         $ci->dt_user->read($this->id);
         if( $ci->dt_user->tourneysStarted() > 0 )
@@ -1897,6 +1897,10 @@ class HTW_User extends BaseModel
         }
       }
     }
+
+    if ( !$this->minProfileCompleteness() )
+      if( $this->isInterestedIn('freelance') )
+        $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
 
     return $system_msgs;
   }
@@ -2179,7 +2183,7 @@ class HTW_User extends BaseModel
       // uncommented if statement below since non-freelancers can fill out their preferences too
       //if ($this->isInterestedIn('freelance'))
       return ($this->address()->exists()
-        and $this->db->where('id = '.$this->id)->where('first_name is not null')->get('users')->num_rows() > 0);
+        and $this->db->where('user_id = '.$this->id)->where('phone_number is not null and country_id != 0')->get('addresses')->num_rows() > 0);
       break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
