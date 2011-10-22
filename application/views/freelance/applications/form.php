@@ -17,6 +17,8 @@
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
+    <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
+    <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
 
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">

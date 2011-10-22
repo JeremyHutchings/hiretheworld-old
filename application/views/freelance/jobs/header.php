@@ -148,7 +148,7 @@
    ?>
     <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
     <? if(!$job_approved): ?>
-    <div class = "prepend-small span-6 red">You can only invite contractors once your job has been approved.</div>
+    <div class = "prepend-small span-6 red">You can only invite contractors once the job has been approved.</div>
     <? endif ?>
   <? endif ?>
 

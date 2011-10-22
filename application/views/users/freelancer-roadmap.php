@@ -49,10 +49,10 @@
           <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
         </div>
         <div class="small">
-          Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%. A minimum of 75% is required to earn money on an hourly or contract basis.
+          Your current profile completeness is <?= $this->auth_user->profileCompleteness() * 100 ?>%. Increase your chance of getting an interview by completing your profile.
         </div>
       </div>
-      <a href="<?= $finished_part_2 ? site_url('browse/Freelance-Jobs~(FREELANCE)/') : '#' ?>" class="right action <?= $finished_part_2 ? '' : 'disabled' ?>">Find Work</a>
+      <a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)/')?>" class="right action">Find Work</a>
     </div>
   </div>
 </div>

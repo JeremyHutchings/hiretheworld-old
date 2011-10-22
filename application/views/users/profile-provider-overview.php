@@ -122,6 +122,7 @@
                 <a href="#" class="action cancel-invitation">Cancel</a>
               </div>
             </div>
+            <div class = "span-6 last hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
           </div>
         </div>
       </div>
