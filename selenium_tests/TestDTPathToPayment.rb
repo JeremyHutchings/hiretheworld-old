@@ -267,7 +267,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     # Go to the next page
     click $driver[:id => 'from-create-brief']
     wait_for_page_load
-    click $driver[:id => 'features-standard']
     assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
 
   end
