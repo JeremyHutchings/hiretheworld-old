@@ -47,15 +47,15 @@ body #tiptip_content {
 }
 
 .budget-level th .budget-level-bottom {
-  background: #c8e9ff url('/mkt/images/budget-level/new-pointy-bit.png') no-repeat 50% -4px;
-  padding: 40px 0 1em 0;
+  background: #91d4fe url('/mkt/images/budget-level/new-pointy-bit.png') no-repeat 50% -4px;
+  padding: 40px 0 2px 0;
 }
 .budget-level th.popular .budget-level-bottom {
-  background: #c8e9ff url('/mkt/images/budget-level/new-pointy-bit-popular.png') no-repeat 50% -5px;
+  background: #91d4fe url('/mkt/images/budget-level/new-pointy-bit-popular.png') no-repeat 50% -5px;
 }
 
 .budget-level th .budget-level-bottom.popular {
-  background-color: #91d4fe;
+  background-color: #c8e9ff;
 }
 .budget-level th .price {
   font-size: 310%;
@@ -100,7 +100,7 @@ body #tiptip_content {
 .budget-level tfoot td.feature-col.popular {
   height: 10px;
   padding: 0;
-  background: #91d4fe;
+  background: #c8e9ff;
   border-bottom: 1px solid #79706f;
 }
 
@@ -108,24 +108,24 @@ body #tiptip_content {
 
 /* Reset blueprint default stripes to odd: grey, even: white */
 .budget-level tbody tr:nth-child(even) td, tbody tr.even td {
-  background-color: #fff;
+  background-color: #eae6e5;
 }
 .budget-level tbody tr:nth-child(odd) td, tbody tr.odd td {
-  background-color: #eae6e5;
+  background-color: #fff;
 }
 /* Add blue stripes for feature columns */
 .budget-level tbody tr:nth-child(odd) td.feature-col, tbody tr.odd td.feature-col {
-  background: #b7e1fb;
+  background: #91d4fe;
 }
 .budget-level tbody tr:nth-child(even) td.feature-col, tbody tr.even td.feature-col {
-  background: #c8e9ff;
+  background: #87c4eb;
 }
 /* Add blue stripes for popular column */
 .budget-level tbody tr:nth-child(odd) td.feature-col.popular, tbody tr.odd td.feature-col.popular {
-  background: #87c4eb;
+  background: #c8e9ff;
 }
 .budget-level tbody tr:nth-child(even) td.feature-col.popular, tbody tr.even td.feature-col.popular {
-  background: #91d4fe;
+  background: #b7e1fb;
 }
 
 /* budget level trailer area */
@@ -133,10 +133,14 @@ body #tiptip_content {
   background: #fff;
 }
 .budget-level tbody tr.trailer td.feature-col {
-  background: #c8e9ff;
+  background: #91d4fe;
 }
 .budget-level tbody tr.trailer td.feature-col.popular {
-  background: #91d4fe;
+  background: #c8e9ff;
+}
+
+.budget-level tbody tr.trailer td.feature {
+  cursor: auto;
 }
 
 .budget-level .bottom-box p {
