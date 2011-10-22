@@ -192,7 +192,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-create-brief']
     wait_for_page_load
 
-    click $driver[:id => 'continue-standard']
+    click_standard
     wait_for_page_load
 
     form_fill_third_page
@@ -214,7 +214,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-create-brief']
     wait_for_page_load
 
-    click $driver[:id => 'continue-standard']
+    click_standard
     wait_for_page_load
 
     form_fill_third_page
@@ -281,7 +281,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     wait_for_page_load
 
-    click $driver[:id => 'continue-standard']
+    click_standard
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
     assert_false $driver[:name => 'email'].displayed?
@@ -299,7 +299,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-create-brief']
     wait_for_page_load
 
-    click $driver[:id => 'continue-standard']
+    click_standard
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
     form_fill_third_page
@@ -341,7 +341,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-create-brief']
     wait_for_page_load
 
-    click $driver[:id => 'continue-standard']
+    click_standard
     wait_for_page_load
 
     form_fill_third_page
@@ -375,7 +375,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'from-create-brief']
     wait_for_page_load
 
-    click $driver[:id => 'continue-budget']
+    click_budget
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
     
     click $driver[:id => 'pay-with-paypal']
