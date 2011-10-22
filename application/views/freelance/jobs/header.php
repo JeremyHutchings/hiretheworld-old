@@ -93,7 +93,7 @@
       <tbody>
         <tr>
           <td><?= $job->terms() ?></td>
-          <td><?= $job->numberOfAssignments() ?></td>
+          <td><?= $job->numberOfCandidates() ?></td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->expiry_date)) ?>
           </td>

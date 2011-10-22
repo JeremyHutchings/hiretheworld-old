@@ -586,7 +586,21 @@ abstract class BaseProject extends BaseModel
     if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
       $this->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>$site));
     else
+    {
+      if( is_null($paid_features) )
+        $paid_features = array();
+      if( is_null($free_features) )
+        $free_features = array();
+      $combined_features = $free_features + $paid_features;
+      // Delete all the features that are not confirmed yet
       $this->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>$site));
+      // Delete all the features that are not going to be saved
+      if( is_array( $combined_features ) and count( $combined_features ) > 0)
+      {
+        $this->db->where( array('source_id'=>$this->id, 'site'=>$site) )->where_in('feature_id',$combined_features);
+        $this->db->delete('projects_features');
+      }
+    }
     if( is_array($paid_features) )
     {
       foreach( $paid_features as $feature_id )
@@ -690,10 +704,13 @@ abstract class BaseProject extends BaseModel
    *
    * @param string $code: feature code
    */
-  Public function has( $code, $site )
+  public function has( $code, $site )
   {
     $budgetType = $this->budgetType();
-    $feature = $this->feature( $code );
+    if( is_array($code) )
+      $feature = $code;
+    else
+      $feature = $this->feature( $code );
     $index = '_has_'.$this->id.'_'.$feature['id'];
 
     if( !isset($this->_custom_vars[$index]) )

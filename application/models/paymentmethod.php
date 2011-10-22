@@ -420,7 +420,6 @@ class PaymentMethod extends BaseModel
       $this->primary = ($this->db->where(array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0))->get($this->_table)->num_rows() == 0);
       $this->primary = ($this->primary) ? 1 : 0;
 
-      $this->status = 1;
       $this->verification_amount = -1;
       $this->deleted = 0;
       $this->external = 0;
@@ -442,6 +441,12 @@ class PaymentMethod extends BaseModel
       $this->geo_lat = $data->geo_lat;
       $this->geo_long = $data->geo_long;
 
+      // If the confidence score is 1, mark the payment_method
+      // as verified, otherwise make it as in Progress
+      if( $this->confidence == 1 )
+        $this->status = self::$_STATUSES['active'];
+      else
+        $this->status = self::$_STATUSES['inProgress'];
       $this->save();
       return true;
     }

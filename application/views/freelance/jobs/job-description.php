@@ -99,7 +99,6 @@
             ) ); ?>
             <?= form_label('Hourly Pricing', 'hourly') ?>
             <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
-
             <?= form_label('How long will your job last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $duration_types, $job->duration) ?>
 
@@ -177,7 +176,7 @@
           <div class="prepend-top span-12 append-10">
             <h3>Job Visibility:</h3>
             <div class="span-12 append-bottom">
-              <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->isPrivate()) ); ?>
+              <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->private) ); ?>
               <?= form_label('Public', 'public') ?>
               <p class="hint">Everyone and search engines can see the posting.</p>
               <? $sej = $job->feature('sej', true); ?>
@@ -191,7 +190,7 @@
             </div>
 
             <div class="clear">
-              <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->isPrivate()) ); ?>
+              <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
               <p class="hint">Only contractors you invite to this job will see the posting.</p>
             </div>
@@ -203,7 +202,9 @@
       <? // advanced_options ?>
 
       <div class="span-24 align-left prepend-top append-bottom">
-        <a href="#" class="action save silver">Save for later</a>
+        <? if( !$job->published() ): ?>
+          <a href="#" class="action save silver">Save for later</a>
+        <? endif ?>
         <a href="#" id="from-job-description" class="action confirm">Continue</a>
         <span>Note: You can always edit all this stuff later.</span>
       </div>

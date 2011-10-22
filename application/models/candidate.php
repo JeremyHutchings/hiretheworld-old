@@ -399,20 +399,6 @@ class Candidate extends BaseModel
   }
 
   /**
-   * Returns true if this candidate applied for this job
-   * (candidate's status is not "rejected", "invited" or "withdrawn")
-   *
-   * @return boolean
-   */
-  public function isApplied()
-  {
-    return ($this->exists()
-        and $this->status != self::$_STATUS['rejected']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['invited']);
-  }
-
-  /**
    * Returns true if this candidate has "archived" status
    * (rejected or withdrawn, represented as 3 or 6)
    *
@@ -489,7 +475,8 @@ class Candidate extends BaseModel
     if( $this->job()->owner_id ==  $userId )
       return ($this->status != self::$_STATUS['draft']);
     elseif( $this->provider_id ==  $userId )
-      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['applied']);
+      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['withdrawn'] 
+          and $this->status != self::$_STATUS['applied'] and $this->status != self::$_STATUS['rejected']);
     else
       return false;
   }

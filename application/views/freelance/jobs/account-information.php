@@ -96,47 +96,47 @@
         <div id="new-card" class="<?= $hidden ?>">
           <div class="span-12 append-bottom">
             <?= form_label('Full Name', 'cardOwner') ?>
-            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required nosave account-info cc-info') ) ?>
+            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'needed nosave account-info cc-info') ) ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Card Number', 'cardNumber') ?>
-            <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'required digits nosave cc-info') ) ?>
+            <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'needed digits nosave cc-info') ) ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
-            <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits nosave cc-info') ) ?>
+            <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'needed digits nosave cc-info') ) ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Expiry', 'expMonth') ?>
-            <?= form_dropdown( 'expMonth', $months, '', 'class="required nosave cc-info" id="expMonth"' ) ?>
-            <?= form_dropdown( 'expYear', $years, '', 'class="required nosave cc-info" id="expYear"' ) ?>
+            <?= form_dropdown( 'expMonth', $months, '', 'class="needed nosave cc-info" id="expMonth"' ) ?>
+            <?= form_dropdown( 'expYear', $years, '', 'class="needed nosave cc-info" id="expYear"' ) ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Address', 'address1') ?>
-            <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'required nosave account-info cc-info', 'maxlength'=>30) ) ?>
+            <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
             <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('City', 'city') ?>
-            <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'required nosave account-info cc-info') ) ?>
+            <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'needed nosave account-info cc-info') ) ?>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Country', 'countryCode') ?>
-            <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info"') ?>
+            <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info"') ?>
           </div>
           <div class="span-12 append-bottom hidden" id="province">
             <?= form_label('State / Province', 'provinceCode') ?>
-            <select name="provinceCode" id="provinceCode" class="nosave account-info required cc-info"></select>
+            <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Zip / Postal Code', 'postalCode') ?>
-            <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'required nosave account-info cc-info') ) ?>
+            <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'needed nosave account-info cc-info') ) ?>
           </div>
           <div class="span-15 append-bottom">
             <?= form_label('Phone Number', 'country_code') ?></th>
-            <?= form_input('country_code', '', 'class="required country-code digits"') ?>
-            <?= form_input('area_code', '', 'class="required area-code digits"') ?>
-            <?= form_input('number', '', 'class="required local-number digits"') ?>
+            <?= form_input('country_code', '', 'class="needed country-code digits"') ?>
+            <?= form_input('area_code', '', 'class="needed area-code digits"') ?>
+            <?= form_input('number', '', 'class="needed local-number digits"') ?>
             <div class="country-code hint">(Country Code)</div>
             <div class="area-code hint">(Area Code)</div>
             <div class="local-number hint">(Dialing Number)</div>
