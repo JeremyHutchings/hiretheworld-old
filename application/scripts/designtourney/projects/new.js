@@ -249,8 +249,8 @@ function changeBudgetType(type)
   var element = $('#' + type);
   element.attr('checked', true).change();
 
-  $('a[id^=continue-]').removeClass('current');
-  $('#continue-' + type).addClass('current');
+  $('a[class^="continue-"]').removeClass('current');
+  $('.continue-' + type).addClass('current');
 
   $('#contest-budget-type-label').html(type);
 
@@ -499,9 +499,9 @@ $(function()
     $('label[for^=prize_]:last', '.prizes').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
   });
 
-  $('a[id^=continue-]').click(function() {
-    var id = $(this).attr('id');
-    var type = id.replace(/^continue-/, '');
+  $('a[class^="continue-"]').click(function() {
+    var id = $(this).attr('class');
+    var type = id.replace(/^continue-/, '').replace(/\s+.*$/, '');
     changeBudgetType(type);
 
     // wait for changeBudgetType to complete, then click the 'continue'

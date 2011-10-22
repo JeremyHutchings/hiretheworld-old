@@ -73,6 +73,18 @@
             </tr>
           </tfoot>
           <tbody>
+            <tr class="trailer">
+              <td class="feature"></td>
+              <td class="opt feature-col first">
+                <a class="continue-budget action-tab standalone" href="#">Continue with Budget</a>
+              </td>
+              <td class="inc feature-col popular">
+                <a class="continue-standard action-tab standalone" href="#">Continue with <span class="larger">Standard</span></a>
+              </td>
+              <td class="inc feature-col">
+                <a class="continue-pro action-tab standalone" href="#">Continue with Pro</a>
+              </td>
+            </tr>
             <tr>
               <td class="feature"><span class="tip" title="Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you.">Legal Contract</span></td>
               <td class="inc feature-col first"><img src="/application/images/checkmark.png" alt="Included" /></td>
@@ -104,27 +116,27 @@
               <td class="inc feature-col">First</td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="A longer contest will generally yield more designs, but a shorter contest can be useful if you are facing a looming deadline.">Contest Length</span></td>
-              <td class="opt feature-col first">
-                7 days
-              </td>
-              <td class="inc feature-col popular">
-                7 days
-              </td>
-              <td class="inc feature-col">
-                3 - 11 days
-              </td>
+              <td class="feature"><span class="tip" title="A longer contest will generally yield more designs, but a shorter contest can be useful if you are facing a looming deadline.">Flexible Timeline</span></td>
+              <td class="opt feature-col first">Optional</td>
+              <td class="inc feature-col popular">Optional</td>
+              <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
+            </tr>
+            <tr>
+              <td class="feature"><span class="tip" title="A dedicated account manager will monitor your contest for the best result possible.">Support</span></td>
+              <td class="opt feature-col first"></td>
+              <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
+              <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr class="trailer">
               <td class="feature"></td>
               <td class="opt feature-col first">
-                <a class="action-tab standalone" id="continue-budget" href="#">Continue with Budget</a>
+                <a class="continue-budget action-tab standalone" href="#">Continue with Budget</a>
               </td>
               <td class="inc feature-col popular">
-                <a class="action-tab standalone" id="continue-standard" href="#">Continue with <span class="larger">Standard</span></a>
+                <a class="continue-standard action-tab standalone" href="#">Continue with <span class="larger">Standard</span></a>
               </td>
               <td class="inc feature-col">
-                <a class="action-tab standalone" id="continue-pro" href="#">Continue with Pro</a>
+                <a class="continue-pro action-tab standalone" href="#">Continue with Pro</a>
               </td>
             </tr>
             <tr class="trailer">
