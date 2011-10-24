@@ -22,15 +22,6 @@ label{
   padding: 0 10px;
 }
 
-.application-form .header {
-  font-size: 18px;
-}
-
-.application-form .title {
-  font-size: 11px;
-  font-weight: bold;
-}
-
 .warning {
   color: red;
   font-size: 11px;
@@ -61,13 +52,13 @@ select[name = "delivery"] {
 }
 
 .owner {
-  color: #01DF74;
+  color: #3cb878;
   font-size: 13px;
   font-weight: bold;
 }
 
 .respondent {
-  color: #F781F3;
+  color: #f06eaa;
   font-size: 13px;
   font-weight: bold;
 }
@@ -118,6 +109,10 @@ div.approval_badge_container{
   left: 35px;
   top: -25px;
   height: 0px;
+}
+
+h3#red {
+  color: #FD2E09;
 }
 /*----------------------------------------
  *
@@ -182,6 +177,15 @@ div.approval_badge_container{
   margin-top: -15px;
   font-weight: bold;
   height:50px;
+}
+
+.application-form .header {
+  font-size: 18px;
+}
+
+.application-form .title {
+  font-size: 11px;
+  font-weight: bold;
 }
 /*----------------------------------------
  *
@@ -283,6 +287,15 @@ div.approval_badge_container{
   background: url("/application/images/collapse.png") no-repeat left;
   width: 25px;
   height: 25px;
+}
+
+.candidate .header {
+  font-size: 18px;
+}
+
+.candidate .title {
+  font-size: 11px;
+  font-weight: bold;
 }
 
 

@@ -202,11 +202,11 @@ function confirmDelete() {
  */
 function resendEmailConfirmation() {
   emailValidator = $('#confirm-email-form').validate({
-    // rules: {
-    //   email_address: {
-    //     remote: $('#base_url').val() + 'validate/unique/email_address/' + $('input[name="user_id"]').val()
-    //   }
-    // },
+    rules: {
+      email_address: {
+        remote: $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val()
+      }
+    },
     messages: {
       email_address: {
         remote: 'That email address already exists.'
@@ -216,15 +216,16 @@ function resendEmailConfirmation() {
   if( emailValidator.form() ) {
     var url = $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_address"]').val();
     $.get(url, function(data){
-      alert(data); return;
-      var url = $('#base_url').val() + 'users/updateEmail';
-      $('form#confirm-email-form').ajaxSubmit({
-        url: url,
-        dataType : 'text',
-        success: function(data) {
-          $.fallr('hide');
-        }
-      });
+      if(data == 'true'){
+        var url = $('#base_url').val() + 'users/updateEmail';
+        $('form#confirm-email-form').ajaxSubmit({
+          url: url,
+          dataType : 'text',
+          success: function(data) {
+            $.fallr('hide');
+          }
+        });
+      } 
     });
   }
 }

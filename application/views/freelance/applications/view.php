@@ -41,7 +41,9 @@
         $bidChange = $application->allowBidChange();
         $interview_height = '';
         $message_box = '';
-        if( !$message and !$bidChange )
+        $withdrawn = $application->is('withdrawn');
+        $rejected = $application->is('rejected');
+        if( !$message and !$bidChange and !$withdrawn and !$rejected)
         {
           $interview_height = 'full';
         }
@@ -107,10 +109,14 @@
         </div>
       </form>
 
-      <? elseif( $application->is('withdrawn') ): ?>
-      <div class="span-12 grey-background message-box short">
-        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Reapply</a>
-        <h3>Application <?= $application->lastActivity() ?></h3>
+      <? elseif( $withdrawn ): ?>
+      <div class="span-12 grey-background message-box short align-center ">
+        <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
+        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Re-apply</a>
+      </div>
+      <? elseif ($rejected): ?>
+        <div class="span-12 grey-background message-box short align-center ">
+        <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
       </div>
       <? endif ?>
     </div>
