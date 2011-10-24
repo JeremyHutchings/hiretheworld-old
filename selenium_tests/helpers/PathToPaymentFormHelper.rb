@@ -55,6 +55,7 @@ module PathToPaymentFormHelper
       sendKeys $driver[:id => 'prize_1'], 'abc'
       
       click $driver[:id => 'add-prizes']
+      $driver[:id => 'prize_2'].clear
       sendKeys $driver[:id => 'prize_2'], 'cde'
       
     elsif type == 'below_minimum'
@@ -62,6 +63,7 @@ module PathToPaymentFormHelper
       sendKeys $driver[:id => 'prize_1'], '100'
       
       click $driver[:id => 'add-prizes']
+      $driver[:id => 'prize_2'].clear
       sendKeys $driver[:id => 'prize_2'], '100'
       
     end
