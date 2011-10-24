@@ -783,7 +783,7 @@ class Notification extends BaseModel
       break;
       case '50': // Job Criteria Changed
       case '40': // Job Offer
-        return site_url('freelance/jobs/view/'.$this->source_id);
+        return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '41': // Job Offer Declined
         return site_url('freelance/jobs/view/'.$this->source_id.'/archive');

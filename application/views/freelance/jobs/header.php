@@ -1,6 +1,5 @@
 <? // USER WAS HIRED FOR THIS JOB BUT NOT CONFIRMED ?>
-<? if( !$this->auth_user->owns($job) and isset($application) and $application->is('pending') ): ?>
-
+<? if( !$this->auth_user->owns($job) and $job->candidate($this->auth_user)->is('pending') ): ?>
   <div id="span-24 notification-message-container">
     <div class="notification-message-container notification-class-general">
       <div class="notification-message-content">
