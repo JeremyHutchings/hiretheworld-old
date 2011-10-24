@@ -475,7 +475,13 @@ class Notification extends BaseModel
       'email' => 'emails/job-bid-changed',
       'user' => 'c',
       'default' => true
-    )
+    ),
+    '59' => array(
+      'label' => 'Application Restored',
+      'code' => 'j',
+      'email' => 'emails/application-restored',
+      'user' => 'p',
+      'default' => true
 
   );
   /** @var static array */
@@ -783,7 +789,7 @@ class Notification extends BaseModel
       break;
       case '50': // Job Criteria Changed
       case '40': // Job Offer
-        return site_url('freelance/applications/view/'.$this->source_id);
+        return site_url('freelance/jobs/view/'.$this->source_id);
       break;
       case '41': // Job Offer Declined
         return site_url('freelance/jobs/view/'.$this->source_id.'/archive');
@@ -1484,6 +1490,17 @@ class Notification extends BaseModel
     $data['body'] = $application->provider()->displayName() . '\'s bid for job '.$job->title.' has been changed';
     $data['subject'] = 'Job Bid Change';
     $this->event('58', 'freelance', $data);
+  }
+
+  public function applicationRestore($job, $application)
+  {
+    $data['user'] = $application->provider();
+    $data['job'] = $job;
+    $data['sender'] = $job->owner();
+    $data['source_id'] = $job->id;
+    $data['body'] = $job->owner() . ' has restored your application for job ' . $job->title . '.';
+    $data['subject'] = 'Application Restored';
+    $this->event('59', 'freelance', $data);
   }
 
   public function validateChild()
