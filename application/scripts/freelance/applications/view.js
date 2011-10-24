@@ -100,10 +100,12 @@ $(function(){
               $('div#view-delivery').html(data.delivery);
               $('select[name="delivery"]').val(0);
             }
-            $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
+
+            var ts = new Date().getTime();
+            $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
               msgs.html(data).change();
-            form.find('.body').val('');
-              });
+              form.find('.body').val('');
+            });
             $('input[name="attachment"]').val('');
             $('span#upload-file-name').html('');
             $('span#delete-file-icon').hide();
