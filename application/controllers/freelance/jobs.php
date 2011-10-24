@@ -38,7 +38,6 @@ class Jobs extends CI_Controller {
         array('owner_id' => $this->auth_user, 'status' => $tab, 'deleted' => 0),
         array('start_date' => 'DESC', 'publish_date' => 'DESC')
       );
-
       $data['view'] = 'jobs/list';
       $data['filter_tab'] = $tab;
 

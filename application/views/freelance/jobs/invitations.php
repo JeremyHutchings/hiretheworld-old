@@ -20,8 +20,7 @@
           <? $badge = $candidate->htwApproved(); ?>
           <? if ($badge): ?>
             <div class="approval_badge_container">
-              <img src="<?= $badge->url(); ?>" class="approval_badge">
-              
+              <img src="<?= $badge->url(); ?>" class="approval_badge">              
             </div>
           <? endif ?>
         </div>
@@ -32,8 +31,7 @@
             <? else: ?>
               <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
             <? endif ?>
-            <?= $candidate->_html->title ?>
-            
+            <?= $candidate->_html->title ?>            
           </div>
           <? if($page == 'archive'): ?>
           <div class = "span-3 last prepend-8">
@@ -48,10 +46,8 @@
             <? endif ?>
           </div>
         </div>
-
       </div>
     </div>
-  </div>
   <? endforeach ?>
 
   </div>
