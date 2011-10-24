@@ -162,3 +162,10 @@ img.flag
 {
   width: 916px !important;
 }
+textarea {
+  height: 100px; 
+}
+#content hr
+{
+  margin:0;
+}
