@@ -6,7 +6,7 @@ $(function()
   $('div.filler:last').show();
   $('div.short-comment:last').hide();
 
-  $('div.clickable').click(function(ev)
+  $('div.sender').click(function(ev)
   {
     ev.preventDefault();
     if( $(this).hasClass('excerpt') || $(this).hasClass('filler') )

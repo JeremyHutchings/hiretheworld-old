@@ -496,6 +496,12 @@ class Applications extends CI_Controller {
     return;
   }
 
+  public function contractCommentSubmit($id)
+  {
+    $ret = $this->saveComment();
+    redirect(site_url('freelance/assignments/view/'.$id).'#message-form');
+  }
+
   public function interviewReply()
   {
     $ret = $this->saveComment();
