@@ -7,7 +7,8 @@
         'HTW/ui.css',
         'HTW/buttons.css',
         'HTW/fallr.css',
-        'HTW/qtip.css'
+        'HTW/qtip.css',
+        'HTW/inputs.css'
       );
       if( ENVIRONMENT == 'production' )
       {
