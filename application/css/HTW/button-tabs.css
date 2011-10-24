@@ -200,6 +200,7 @@ a.action-tab.disabled {
   background: #7f7f7f;
   color: #bfbfbf;
   border: none;
+  filter:;
 }
 
 a.action-tab.standalone

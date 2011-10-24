@@ -81,7 +81,8 @@ $(function(){
       success: function(data) {
         loader.hide();
         if(data.success == true) {
-          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
+          var ts = new Date().getTime();
+          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
             msgs.html(data).change();
             form.find('.body').val('');
           });
