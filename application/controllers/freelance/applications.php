@@ -319,7 +319,7 @@ class Applications extends CI_Controller {
       $this->application->restore();
 
       $this->load->model('notification', 'notification', true);
-      $this->notification->ApplicationRestore($this->job, $this->application);
+      $this->notification->ApplicationRestore($this->application, $this->auth_user);
 
       $this->session->set_usermsg(2, 'You have successfully restored the contractor\'s application.');
       redirect('freelance/jobs/lists/'.$this->job->id.'/archive');
