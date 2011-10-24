@@ -953,7 +953,6 @@ class Projects extends CI_Controller {
           }
         break;
       }
-      
       if( $paymentReceived )
       {
         $this->load->model('payment', 'payment', true);
@@ -1103,7 +1102,7 @@ class Projects extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        
+
         //Setting failure redirect destinations
         switch ($purpose)
         {
@@ -1111,7 +1110,7 @@ class Projects extends CI_Controller {
             redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
             break;
           case 'features':
-            redirect('designtourney/projects/add-ons/'.$this->project->id.'/', true);
+            redirect('designtourney/projects/add-ons/'.$this->project->id);
             break;
         }
         exit;
