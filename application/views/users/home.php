@@ -177,9 +177,9 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Jobs I Am Managing 
         <span class="status">
-          ( <?= $fr_user->numberOfJobs(array('open', 'pending'), true); ?> Posted
+          ( <?= $fr_user->numberOfJobs('draft', true); ?> Draft
           <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress )
+          <?= $fr_user->numberOfJobs('active', true); ?> Active )
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
