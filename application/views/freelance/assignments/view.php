@@ -287,31 +287,25 @@
         <? endforeach ?>
       </div>
 
-      <? if ( isset($page) and $page == 'hire' ): ?>
-        <div class="span-24 last">
-          <? $this->load->view('freelance/applications/form-hire'); ?>
-        </div>
-      <? elseif( $job->allowMessage($this->auth_user) ): ?>
-        <div class="span-24 last">
-          <form id="message-form" action="<?= HTW.'freelance/applications/interview' ?>" method="post" enctype="multipart/form-data">
-            <div class="span-24 last">
-              <?= form_textarea('body',set_value('body'),'class="span-24 grey-background required"') ?>
-            </div>
-            <div class="span-4 font-dark">
-              <?= form_label('Attachment','attachment') ?>
-            </div>
-            <div class="span-17 last">
-              <?= form_upload('attachment') ?>
-            <br /><br />&nbsp;Files may not be over the size of 4 MB
-            </div>
-            <?= form_hidden('job_id',$job->id) ?>
-            <?= form_hidden('provider_id',$application->provider_id) ?>
-            <div class="span-24 align-right last">
-              <a class="btn-send action" href="#" >Send</a>
-            </div>
-          </form>
-        </div>
-      <? endif ?>
+      <div class="span-24 last">
+        <form id="message-form" action="<?= site_url('freelance/applications/contractCommentSubmit/'.$assignment->id) ?>" method="post" enctype="multipart/form-data">
+          <div class="span-24 last">
+            <?= form_textarea('body', set_value('body'), 'class="span-24 grey-background required"') ?>
+          </div>
+          <div class="span-4 font-dark">
+            <?= form_label('Attachment', 'attachment') ?>
+          </div>
+          <div class="span-17 last">
+            <?= form_upload('attachment') ?>
+          <br /><br />&nbsp;Files may not be over the size of 4 MB
+          </div>
+          <?= form_hidden('job_id', $job->id) ?>
+          <?= form_hidden('application_id', $application->id) ?>
+          <div class="span-24 align-right last">
+            <a class="btn-send action" href="#" >Send</a>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>

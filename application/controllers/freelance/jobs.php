@@ -973,7 +973,7 @@ class Jobs extends CI_Controller {
   public function invite($candidate_id, $job_id)
   {
     $this->job->read($job_id);
-    if( $this->job->allowInvitation($this->auth_user) )
+    if( $this->job->is('open') )
     {
       $this->load->model('candidate', 'application', true);
       $this->application->invite($job_id, $candidate_id, $this->input->get('msg'));

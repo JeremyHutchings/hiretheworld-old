@@ -40,6 +40,7 @@ a.reject-offer:hover {
 }
 .sender {
   font-weight: bold;
+  color: #0987BE;
 }
 .filler {
   display:none;
@@ -161,4 +162,11 @@ img.flag
 #feedback-notice
 {
   width: 916px !important;
+}
+textarea {
+  height: 100px; 
+}
+#content hr
+{
+  margin:0;
 }
