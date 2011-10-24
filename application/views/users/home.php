@@ -351,7 +351,7 @@
               <td class=" status-icon"><span class="icon-status-green icon-left status">Open</span></td>
             <? elseif ($contest->status('Wrap Up')): ?> 
               <td> <?= $timeRemaining ?> 
-              <? if ($dt_user->wins($contest) ):  ?>
+              <? if ($dt_user->wins($contest) and $contest->winnersSelected() ):  ?>
               
                 <? if(!$contest->fileUploaded()) :?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
