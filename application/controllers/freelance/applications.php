@@ -496,6 +496,11 @@ class Applications extends CI_Controller {
     return;
   }
 
+  public function userConfirmed(){
+    $data['data'] = $this->auth_user->confirmed;
+    $this->load->view('ajax-response', $data);
+  }
+
   public function contractCommentSubmit($id)
   {
     $ret = $this->saveComment();
