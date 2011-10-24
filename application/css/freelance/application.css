@@ -114,6 +114,10 @@ div.approval_badge_container{
 h3#red {
   color: #FD2E09;
 }
+
+div#jobs-posted {
+ width: 80px; 
+}
 /*----------------------------------------
  *
  * Freelance Job Application
