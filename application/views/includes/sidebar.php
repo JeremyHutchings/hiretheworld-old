@@ -28,7 +28,7 @@
   <? // EMPLOYER SECTION ?>
   <? if( $this->auth_user->hasRole('client') ): ?>
     <? $myContests = $auth_dt_user->numberOfContests('client', array('Open', 'Wrap Up', 'Draft')); ?>
-    <? $myJobs =$auth_fr_user->numberOfJobs(array('active', 'draft'), true); ?>
+    <? $myJobs = $auth_fr_user->numberOfJobs('active', true) + $auth_fr_user->numberOfJobs('draft', true); ?>
     <div class="section">
       <div class="header">
         <h4>Employer Account</h4>
