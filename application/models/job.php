@@ -163,11 +163,7 @@ class Job extends BaseProject
       }
       else
       {
-        if( $status == 'active' )
-          return array(self::$_STATUS['pending'], self::$_STATUS['open']);
-        elseif( $status == 'archive' )
-          return array(self::$_STATUS['closed']);
-        elseif( isset(self::$_STATUS[$status]) )
+        if( isset(self::$_STATUS[$status]) )
           return array(self::$_STATUS[$status]);
         elseif (is_numeric($status))
           return array($status);
@@ -212,7 +208,13 @@ class Job extends BaseProject
     }
     if ( isset($conditions['status']) )
     {
-      $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
+      if( $conditions['status'] == 'active' )
+        $conditions['active_jobs'] = array('sql' => '((exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null)) or fr_jobs.status in ('.self::$_STATUS['open'].','.self::$_STATUS['pending'].'))');
+      elseif( $conditions['status'] == 'archive' )
+        $conditions['(not exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null)) and fr_jobs.status = '] = self::$_STATUS['closed'];
+      else
+        $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
+      
       unset($conditions['status']);
     }
     if ( isset($conditions['date_from']) )

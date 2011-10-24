@@ -230,6 +230,11 @@ class BaseModel extends CI_Model
               $where[$field.' like '] = '%'.$val.'%';
               $key .= ':like'.$val;
             }
+            elseif( $filterKey === 'sql' )
+            {
+              $where[$val] = null;
+              $key .= ':sql'.$filterKey;
+            }
             else
             {
               $where[$field][] = $val;
