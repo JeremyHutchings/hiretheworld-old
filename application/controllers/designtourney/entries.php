@@ -198,7 +198,7 @@ class Entries extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, $this->upload->display_errors());
-        redirect('designtourney/entries/add/'.$this->input->post('project_id'));
+        $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
       }
       redirect();
     }
