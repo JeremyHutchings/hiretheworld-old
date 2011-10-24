@@ -12,6 +12,7 @@
  *     - HTW/buttons.css
  *     - HTW/qtip.css
  *     - HTW/fallr.css
+ *     - HTW/inputs.css
  *   - javascript
  *     - jquery/jquery.js
  *     - jquery/ui.js
@@ -106,7 +107,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/newProject':
-      $assets['style_sheets'] = array('HTW/inputs.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'path-to-x.css');
+      $assets['style_sheets'] = array('HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'path-to-x.css');
       $assets['scripts'] = array('jquery/slider.js', 'jquery/modal.js', 'jquery/autoresize.js', 'designtourney/projects/new.js');
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
@@ -737,11 +738,11 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array('HTW/inputs.css', 'HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css');
       $assets['scripts'] = array('jquery/tooltip.js', 'freelance/applications/create.js', 'jquery/modal.js');
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/inputs.css', 'freelance/application.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));
       $assets['scripts'] = array('freelance/applications/view.js');
       break;
 
@@ -749,7 +750,6 @@ function get_assets($path)
     case 'freelance/jobs/create':
       $assets['style_sheets'] = 
         array(
-          'HTW/inputs.css',
           'HTW/autocomplete.css',
           'HTW/modal.css',
           'path-to-x.css',
@@ -767,7 +767,7 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/inputs.css', 'freelance/application.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));
       $assets['scripts'] = array('freelance/jobs/view.js');
       break;
 
