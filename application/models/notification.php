@@ -482,7 +482,7 @@ class Notification extends BaseModel
       'email' => 'emails/application-restored',
       'user' => 'p',
       'default' => true
-
+    )
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
