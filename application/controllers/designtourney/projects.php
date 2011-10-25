@@ -990,7 +990,7 @@ class Projects extends CI_Controller {
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->designtourney;
         // when paying it off, we pay what our existing credits can't pay off. If credits cover costs, amount is 0
-        $this->payment->amount = ($amount - $balance_credit > 0 ? $amount - $balance_credit : 0); 
+        $this->payment->amount = ($amount - $balance_credit > 0) ? $amount - $balance_credit : 0; 
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
