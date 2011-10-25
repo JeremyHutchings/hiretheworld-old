@@ -222,7 +222,9 @@ function setup()
           $('input[name="length"]').val(ui.value);
 
           $('#contest-timeline-length-days').html(ui.value);
-          $('#contest-timeline-length-value').html((ui.value == 7) ? 'Included' : '$19');
+
+          var price = $('#pro').attr('checked') ? 'Included' : '$19';
+          $('#contest-timeline-length-value').html((ui.value == 7) ? 'Included' : price);
         },
         stop: function(event, ui) {
           saveBrief();
