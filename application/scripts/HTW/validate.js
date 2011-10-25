@@ -99,6 +99,7 @@ function feedbackPlacement(error, element) {
 }
 
 /**
+/**
  * delete feedback error in element
  *
  * error_htmlfor is a string
@@ -210,6 +211,11 @@ jQuery.validator.addMethod("has", function(value, element, param) {
 }, function(param) {
   return "Your input must contain "+param;
 });
+
+jQuery.validator.addMethod("currency", function(value, element) {
+  return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{2})?$/.test(value);
+}, "Enter valid US currency format"
+);
 
 // setting defaults for le validator
 jQuery.validator.setDefaults({
