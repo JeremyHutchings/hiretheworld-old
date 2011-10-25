@@ -21,7 +21,7 @@ class Assignments extends CI_Controller {
 
   public function view($id)
   {
-    if( $this->auth_user->inContract($id) )
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->load->model('payment', 'payment', true);
       $this->load->model('candidate', 'candidate', true);
@@ -33,7 +33,7 @@ class Assignments extends CI_Controller {
       $this->job->read($this->assignment->job_id);
       $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-      if ($this->candidate->is('pending'))
+      if( $this->candidate->is('pending') )
       {
         redirect('freelance/jobs/view/'.$this->job->id);
       }

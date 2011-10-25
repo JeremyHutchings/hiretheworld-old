@@ -211,6 +211,17 @@ class Job extends BaseProject
       $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null))');
       unset($conditions['active']);
     }
+    if ( isset($conditions['hired']) )
+    {
+      $conditions['hired_jobs'] = array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null))');
+      unset($conditions['hired']);
+      unset($conditions['done']);
+    }
+    elseif ( isset($conditions['done']) )
+    {
+      $conditions['done_jobs'] = array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS not null))');
+      unset($conditions['done']);
+    }
     if ( isset($conditions['status']) )
     {
       if( $conditions['status'] == 'active' )
@@ -920,12 +931,12 @@ class Job extends BaseProject
     $CI = &get_instance();
     $CI->load->model('assignment', 'assignment', true);
 
-    $filter = array('job_id' => $this->id, 'start_date IS NOT null' => '');
+    $filter = array('job_id' => $this->id, 'start_date' => array('sql' => 'start_date IS NOT null'));
 
     if( $status == 'completed' )
-      $filter['end_date IS NOT null'] = '';
+      $filter['end_date_not_null'] = array('sql' => 'end_date IS NOT null');
     elseif( $status == 'in progress' )
-      $filter['end_date IS null'] = '';
+      $filter['end_date_null'] = array('sql' => 'end_date IS null');
 
     return $CI->assignment->count( $filter );
   }
