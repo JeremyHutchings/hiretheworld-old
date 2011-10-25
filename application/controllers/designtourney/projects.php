@@ -1475,10 +1475,10 @@ class Projects extends CI_Controller {
         $this->session->set_usermsg(4, 'Please confirm your email address before continuing to the wrap up.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
       }
-      elseif (!$this->project->winnersSelected())
+/*      elseif (!$this->project->winnersSelected())
       {
         redirect('designtourney/entries/rate/'.$this->project->id);
-      }
+      }*/
       else
       {
         $this->load->model('comment', 'comment', true);

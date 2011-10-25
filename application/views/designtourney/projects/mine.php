@@ -130,7 +130,7 @@
                   }
                   else
                   {
-                    if($this->auth_user->wins($project) and $project->winnersSelected() and $project->status('Wrap Up'))
+                    if($this->auth_user->wins($project) and $project->status('Wrap Up'))
                       if(!$project->fileUploaded())
                       {
                         $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';

@@ -166,7 +166,7 @@
 
     <? else: ?>
       <? // CONTEST WINNER ?>
-      <? if( $project->ended() and $this->auth_user->wins($project) and $this->project->winnersSelected() ): ?>
+      <? if( $project->ended() and $this->auth_user->wins($project) ): ?>
         <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
 
       <? // OTHER USERS ?>
