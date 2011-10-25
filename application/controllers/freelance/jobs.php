@@ -537,9 +537,15 @@ class Jobs extends CI_Controller {
         // to the amount
         if( $this->budgetType->amount() > $this->job->adminFee() )
           $amount += $this->budgetType->deposit;
+        
+        // We're not editing a job posting
+        $editing = false;
       }
       else
+      {
         $amount = 0;
+        $editing = true;
+      }
       // If there exists a payment_method_id in the post,
       // let's try to read that payment method and use it
       // to pay
@@ -549,7 +555,8 @@ class Jobs extends CI_Controller {
         $this->paymentMethod->read( $this->input->post('payment_method_id') );
       }
 
-      // If it's a free job posting then we won't have to do anything for paymentmethods
+      // If it's a free job posting, or there is enough credits to cover it
+      // then we won't have to do anything for paymentmethods
       if( $amount > 0 )
       {
         if( $this->paymentMethod->exists() and $this->paymentMethod->chargeProfile( $amount ) )
@@ -580,7 +587,8 @@ class Jobs extends CI_Controller {
       
       $date = date('Y-m-d H:i:s');
       // Charging the account for the job, if the adminFee is > 0
-      if( $this->job->adminFee() > 0 )
+      // and we're not editing an existing job
+      if( $this->job->adminFee() > 0 and !$editing )
       { 
         $this->payment->source_id = $this->job->id;
         $this->payment->site = config_item('sites')->freelance;

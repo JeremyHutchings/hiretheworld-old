@@ -732,6 +732,10 @@ class Job extends BaseProject
     {
       return 'Hourly - '.money($this->budget);
     }
+    elseif( $this->isPerUnit() )
+    {
+      return 'Per unit - '.money( $this->budget ); 
+    }
   }
 
   /**

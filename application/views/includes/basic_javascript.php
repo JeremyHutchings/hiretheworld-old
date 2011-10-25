@@ -8,8 +8,8 @@
     'jquery/qtip.js',
     'jquery/dropdown.js',
     'jquery/fallr.js',
+    'jquery/form.js',
     'jquery/autoresize.js',
-	  'jquery/form.js',
     'HTW/main.js',
     'HTW/validate.js'
   );
