@@ -194,7 +194,7 @@
           <?= form_checkbox( array( 'name' => 'feature['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->is('nda') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
-          <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'FREE' : money($nda->price, true) ).')', $nda->code); ?>
+          <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'Included' : money($nda->price, true) ).')', $nda->code); ?>
           <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also excluded from search engines such as Google and Bing. Stealth Mode disables tweets for your contest.</span>', $nda->code); ?>
         </div>
 
@@ -203,8 +203,8 @@
           <?= form_checkbox( array( 'name' => 'feature['.$see->id.']', 'id' => $see->code, 'value' => $see->id, 'checked' => $project->is('see') ) ); ?>
         </div>
         <div class="span-22 last append-bottom">
-          <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'FREE' : money($see->price, true) ).')', $see->code) ?>
-          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing. Included in Stealth Mode or available separately for $29.</span>', $see->code); ?>
+          <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'Included' : 'Included in Stealth Mode or available separately for ' . money($see->price, true) ).')', $see->code) ?>
+          <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', $see->code); ?>
         </div>
 
         <hr class="space" />
@@ -216,7 +216,7 @@
         </div>
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
-          <?= form_label('Blind Mode ('.( $project->inBudgetType('ps')? 'FREE' : money($ps->price, true) ).')', $ps->code); ?>
+          <?= form_label('Blind Mode ('.( $project->inBudgetType('ps')? 'Included' : money($ps->price, true) ).')', $ps->code); ?>
           <?= form_label('<span><br/>During the course of the contest, individual entries are only viewable by either yourself or the designer who submitted the entry. This ensures that each of your designs are completely unique, but also makes it harder for the design community to understand your overall preferences. You should only choose this option if you intend to be very active in the day to day running of your contest. All entries will be made public at the end of the contest</span>', $ps->code); ?>
         </div>
 
@@ -228,20 +228,20 @@
           <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->is('ptd') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
-            <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'FREE' : money($ptd->price, true) ).')', $ptd->code); ?>
+            <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'Included' : money($ptd->price, true) ).')', $ptd->code); ?>
             <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', $ptd->code); ?>
         </div>
 
 
         <h3>Contest Timeline</h3>
         <? $tl = $project->feature('tl', true); ?>
-        <p>In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (<?= ( $project->inBudgetType('tl')? 'FREE' : money($tl->price, true) ) ?>)</p>
+        <p>In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (<?= ( $project->inBudgetType('tl')? 'Included' : money($tl->price, true) ) ?>)</p>
           <div class="span-11 value-slider-container last">
             <div id="length" class="value-slider"></div>
             <div id="length-labels"></div>
           </div>
           <div class="contest-timeline-label">
-            Your Contest Length is: <span class="contest-timeline-length"><span id="contest-timeline-length-days">7</span> Days (<span id="contest-timeline-length-value">Free</span>)</span>
+            Your Contest Length is: <span class="contest-timeline-length"><span id="contest-timeline-length-days">7</span> Days (<span id="contest-timeline-length-value">Included</span>)</span>
           </div>
 
         <div class="span-11 contest-length"></div>

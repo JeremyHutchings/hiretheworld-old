@@ -222,7 +222,9 @@ function setup()
           $('input[name="length"]').val(ui.value);
 
           $('#contest-timeline-length-days').html(ui.value);
-          $('#contest-timeline-length-value').html((ui.value == 7) ? 'Free' : '$19');
+
+          var price = $('#pro').attr('checked') ? 'Included' : '$19';
+          $('#contest-timeline-length-value').html((ui.value == 7) ? 'Included' : price);
         },
         stop: function(event, ui) {
           saveBrief();
@@ -262,7 +264,7 @@ function changeBudgetType(type)
   $('#length').slider('value', length);
   $('input[name="length"]').val(length);
   $('#contest-timeline-length-days').html(length);
-  $('#contest-timeline-length-value').html((length == 7) ? 'Free' : '$19');
+  $('#contest-timeline-length-value').html((length == 7) ? 'Included' : '$19');
 
   // reset prize amounts
   //var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
