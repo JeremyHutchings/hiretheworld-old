@@ -25,7 +25,8 @@ $(function(){
     else
     {
       var prc = $('input[name="view-upfront-percent"]').val();
-      $(this).val(prc);
+      if( $(this).is(':blur'))
+        $(this).val(prc);
     }
     if($('input[name="bid"]').val() != '')
       var amount = ( prc / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
