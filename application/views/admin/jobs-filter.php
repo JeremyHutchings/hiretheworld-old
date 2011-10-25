@@ -1,21 +1,23 @@
 <div id="report" class="span-24 prepend-top last">
   <div id="filter" class="span-24">
     <div id="checkbox">
-      <form id="filter-form" method="get" action="<?= HTW.'admin/jobs/' ?>">
+      <form id="filter-form" method="get" action="<?= site_url('admin/jobs/') ?>">
         <input type="hidden" name="sort_by" id="sort_by" value="<?= $sort_by ?>"/>
         <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
         <input type="hidden" name="page_number" id="page_number" value="1"/>
       
+        <strong>Posting Status: </strong>
         <input type="checkbox" name="status[draft]" <?= ( isset($filter['status']['draft']) )?'checked=true':''; ?> >
         <label for="status[draft]">Draft</label>
         <input type="checkbox" name="status[pending]" <?= ( isset($filter['status']['pending']) )?'checked=true':''; ?> >
         <label for="status[pending]">Awaiting Approval</label>
         <input type="checkbox" name="status[open]" <?= ( isset($filter['status']['open']) )?'checked=true':''; ?> >
         <label for="status[open]">Open</label>
-        <input type="checkbox" name="status[hired]" <?= ( isset($filter['status']['hired']) )?'checked=true':''; ?> >
-        <label for="status[hired]">In Progress</label>
         <input type="checkbox" name="status[closed]" <?= ( isset($filter['status']['closed']) )?'checked=true':''; ?> >
-        <label for="status[closed]">Ended</label>
+        <label for="status[closed]">Closed</label>
+        &nbsp;|&nbsp;
+        <input type="checkbox" name="active" <?= ( isset($filter['active']) )?'checked=true':''; ?> >
+        <label for="active">In Progress</label>
         &nbsp;|&nbsp;
         <input type="checkbox" name="deleted" <?= ( isset($filter['deleted']) )?'checked=true':''; ?> >
         <label for="deleted">Show Deleted</label>

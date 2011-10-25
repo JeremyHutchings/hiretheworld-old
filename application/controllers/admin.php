@@ -4,7 +4,7 @@
  *
  * Manages administrative functionality and reports
  *
- * @package HTW-Admin
+ * @package HTW
  * @subpackage admin_portal
  * @todo clean up
  */
