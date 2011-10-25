@@ -2232,20 +2232,6 @@ class HTW_User extends BaseModel
     }
   }
 
-  /**
-   * @todo
-   *
-   * @param boolean $allow_nulls
-   *
-   * @return array $values
-   */
-  public function values($allow_nulls = false)
-  {
-    $values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
-    unset($values['notifications']);
-    return $values;
-  }
-
   public function isActive()
   {
     $index = '_is_active_'.$this->id;
