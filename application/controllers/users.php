@@ -1695,7 +1695,10 @@ class Users extends CI_Controller {
       {
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
-        $this->session->set_usermsg(2, 'Your payment method was saved. Please verify your payment by following these simple <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">steps</a>.');
+        if( $paymentMethod->is('active') )
+          $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
+        elseif( $paymentMethod->is('inProgress') )
+          $this->session->set_usermsg(3, 'Your payment method was saved but requires verification. Credit Card verification is done through HireTheWorld. Once we determine that your credit card is valid and it belongs to you, we will verify it. In order for us to validate your credit card, we may need to <a href="'. site_url('users/contactInformation'). '">contact you</a>. It is important that your phone number and email address in your <a href="'. site_url('users/contactInformation'). '">profile</a> are correct.');
         redirect('financials/payments');
       }
       else
