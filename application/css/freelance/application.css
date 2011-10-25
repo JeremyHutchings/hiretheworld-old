@@ -221,24 +221,23 @@ div#jobs-posted {
 }
 
 .candidate #candidate-header {
-  min-height: 73px;
-  padding: 10px 0 5px 0;
+  min-height: 65px;
+  padding: 5px 0 0 0;
   vertical-align: middle;
 }
 
-.candidate #title-container {
-  padding-top: 10px;
-}
-
 .candidate #decline-link {
-  margin-left: 185px;
+  margin-left: 170px;
   font-size: 14px;
   text-decoration: none;
 }
 
-.candidate a#head{
+.candidate #head{
   font-size: 14px;
   text-decoration: none;
+  display: inline;
+  float: left;
+  white-space: nowrap;
 }
 .candidate #hire-page {
   background-color: #FFF5A5;
@@ -271,23 +270,18 @@ div#jobs-posted {
   padding: 10px;
 }
 
-
 .message-box.short {
   padding: 15px 10px;
   height: 105px;
 }
 
 .candidate .toggler {
-  float: right;
-  margin-right: 165px;
   background: url("/application/images/expand.png") no-repeat left;
   width: 25px;
   height: 25px;
 }
 
 .candidate .de-toggler {
-  float: right;
-  margin-right: 165px;
   background: url("/application/images/collapse.png") no-repeat left;
   width: 25px;
   height: 25px;
@@ -302,5 +296,47 @@ div#jobs-posted {
   font-weight: bold;
 }
 
+.candidate div#avatar-container {
+  width: 90px;
+}
+
+.candidate div#title-container {
+  width: 850px;
+}
+
+.candidate div#user-title {
+  width: 420px;
+}
+
+.candidate div#offer-container {
+  margin-top: -10px;
+  font-size: 25px;
+}
+
+.candidate div#ratings {
+  width: 120px;
+}
+
+.candidate #width-180 {
+  width: 180px;
+}
+
+.candidate span#divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 4px 8px -4px 8px;
+  padding: 0;
+  display: inline-block;
+  height: 14px;
+  float: left;
+}
+
+.candidate div#hired-actions {
+  padding-left: 140px;
+}
 
 
+.candidate div#pending-text {
+  position: relative;
+  left: -93px;
+  padding-top: 3px;
+}

@@ -2239,20 +2239,6 @@ class HTW_User extends BaseModel
     }
   }
 
-  /**
-   * @todo
-   *
-   * @param boolean $allow_nulls
-   *
-   * @return array $values
-   */
-  public function values($allow_nulls = false)
-  {
-    $values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
-    unset($values['notifications']);
-    return $values;
-  }
-
   public function isActive()
   {
     $index = '_is_active_'.$this->id;
@@ -2899,7 +2885,7 @@ class HTW_User extends BaseModel
       $this->session->set_validationmsg('Invalid show name status');
       $valid = false;
     }
-    if( !$this->_ov->max_length( $this->notifications, 250 ) )
+    if( !$this->_ov->max_length( $this->notifications, 350 ) )
     {
       $this->session->set_validationmsg('Notifications cannot exceed max length of 250');
       $valid = false;
