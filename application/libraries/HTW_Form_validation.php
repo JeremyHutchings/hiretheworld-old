@@ -185,7 +185,7 @@ class HTW_Form_validation extends CI_Form_validation {
     $str = str_replace(',', '', $str);
     $str = str_replace('$', '', $str);
     
-    return TRUE;
+    return true;
   }
 
   // --------------------------------------------------------------------

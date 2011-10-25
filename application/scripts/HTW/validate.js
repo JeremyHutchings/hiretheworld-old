@@ -99,7 +99,6 @@ function feedbackPlacement(error, element) {
 }
 
 /**
-/**
  * delete feedback error in element
  *
  * error_htmlfor is a string
