@@ -9,10 +9,10 @@
           <?= form_input( array(
             'id' => 'title',
             'name' => 'title',
-            'class' => 'required description_field help',
+            'class' => 'required help description_field jesusbig',
             'maxlength' => 60
           ), $job->title ) ?>
-
+          
           <div class="hidden help-content">
             <p>The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.</p>
           </div>
@@ -36,7 +36,7 @@
           <?= form_textarea( array(
             'id' => 'description',
             'name' => 'description',
-            'class' => 'help required'
+            'class' => 'required jesusbig help'
           ), $job->description ) ?>
 
           <div class="hidden help-content">
@@ -59,7 +59,7 @@
           <?= form_textarea( array(
             'id' => 'deliverables',
             'name' => 'deliverables',
-            'class' => 'required'
+            'class' => 'required jesusbig'
           ), $job->deliverables) ?>
         </div>
 

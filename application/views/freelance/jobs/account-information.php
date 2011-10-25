@@ -57,16 +57,16 @@
           </div>
           <div class="span-12 append-bottom hidden" id="province">
             <?= form_label('State / Province', 'provinceCode') ?>
-            <select name="provinceCode" id="provinceCode" class="nosave account-info required cc-info"></select>
+            <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
           </div>
         <? endif ?>
 
         <? if( $total == 0 ): ?>
           <div class="span-15 append-bottom">
             <?= form_label('Phone Number', 'country_code') ?></th>
-            <?= form_input('country_code', '', 'class="country-code digits nosave"') ?>
-            <?= form_input('area_code', '', 'class="area-code digits nosave"') ?>
-            <?= form_input('number', '', 'class="local-number digits nosave"') ?>
+            <?= form_input('country_code', '', 'class="country-code digits nosave required"') ?>
+            <?= form_input('area_code', '', 'class="area-code digits nosave required"') ?>
+            <?= form_input('number', '', 'class="local-number digits nosave required"') ?>
             <?= form_hidden('phone', '') ?>
             <div class="country-code hint">(Country Code)</div>
             <div class="area-code hint">(Area Code)</div>

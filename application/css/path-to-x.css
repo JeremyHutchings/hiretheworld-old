@@ -308,8 +308,6 @@
   width: 120px;  
 }
 #post-a-job textarea {
-  width: 310px;
-  padding: 5px;
   height: 120px;
 }
 
@@ -411,7 +409,7 @@
 #new-card div.area-code, 
 #new-card div.local-number {
   font-size: 9px;
-  margin: 1px 5px 1px 0;
+  margin: 1px 5px 1px 30px;
   float: left;
 }
 

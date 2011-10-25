@@ -10,7 +10,6 @@ function updateView( data ) {
   if( data.job ) {
     $('.total').html('Total: ' + data.job.total);
     $('.tax').html('Tax: ' + data.job.tax + '<br />');
-    makeQtip();
   }
   if( data.user ) {
     $('.existing-credits').html('- Existing Credits' + data.user.existing_credits ); 
@@ -60,22 +59,24 @@ function saveJob( next_action, force_next_action ) {
   }
 }
 
-function makeQtip() {
+function makeQtip( element ) {
   // Show tooltip for input fields that need it
-  $('.help').each(function(){
-    $(this).qtip({
-      content: $(this).next('.help-content').html(),
-      show: 'focus click',
-      hide: 'blur',
-      position: {
-        my: 'left center',
-        at: 'right center'
-      },
-      style: {
-        classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
-      }
-    });
-  }); 
+  element.qtip({
+    content: element.next('.help-content').html(),
+    show: {
+      event: 'focusin'
+    },
+    hide: {
+      event: 'blur' 
+    },
+    position: {
+      my: 'left center',
+      at: 'right center'
+    },
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+    }
+  });
 }
 
 $(function() {
@@ -95,6 +96,15 @@ $(function() {
       user_name: {
         remote: 'This username already exists' 
       }
+    },
+    invalidHandler: function(form)
+    {
+      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
+      setTimeout(function()
+      {
+        var top = $(':input.notok:first').offset().top;
+        $('html,body').animate({scrollTop:top-20}, 'fast');
+      }, 0);
     }
   });
   var skills = $('input[name="all_skills"]').val();
@@ -283,7 +293,7 @@ $(function() {
   // Adding validation for budget fields
   // When the radio button is checked
   $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, .job_type select').removeClass('required');
+    $('.price, .job_type select').removeClass('required notok').qtip('destroy').prev('label').removeClass('notok');
     $('.price, .job_type select', $(this).parent()).addClass('required');
   });
 
@@ -372,16 +382,16 @@ $(function() {
 
   // Event handler for getting province / state details
   // if the country is canada or US
-  $('select[name="countryCode"]').live('change', function(ev) {
+  $('select[name="countryCode"]').change(function(ev) {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('#province').hide();
+    $('#province').hide().removeClass('required');
     $('select[name="provinceCode"]').html('<option value="">Select One ...</option>');
     $.getJSON(url,function(data) {
       if( data.length > 0 ) {
         for( i = 0; i < data.length; i++ ) {
           $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
         }
-        $('#province').show();
+        $('#province').show().addClass('required');
       }
       else { // Give the defaule option a non numeric value so it passes the required check
         $('select[name="provinceCode"]').html('<option value="--">Select One ...</option>');
@@ -421,10 +431,17 @@ $(function() {
     saveJob();
     $.fallr('show', { content: content } );
   });
-
-  makeQtip();
+  
+  $('.help').bind('focus',function(ev) {
+    makeQtip( $(this) );
+    $(this).trigger('focusin');
+  });
   // This is only to set up validation on budget fields
   $('input[type="radio"][name="type"]:checked').change();
+
+  // make sure all CC fields that have class needed
+  // get the class required, if they are visible
+  $('.needed:visible').addClass('required');
 
 
 });
