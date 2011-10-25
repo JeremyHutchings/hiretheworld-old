@@ -111,7 +111,7 @@ class ProjectsPaymentMethod extends BaseModel
   {
     if (!$this->exists())
     {
-      return;
+      return false;
     }
 
     // set own confidence
