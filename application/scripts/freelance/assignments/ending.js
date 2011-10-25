@@ -1,5 +1,12 @@
 $(function(){
-  $('input.rating').rating({required:true});
+  $('input.rating').rating({
+    required: true,
+    callback: function(value, link) {
+      var lastStarRating = $('.star-rating', $(this).siblings('.star-rating-control')).last();
+      notsuck(lastStarRating);
+    }
+  });
+
   var validator;
   validator = $('form#form').validate({
       rules:
@@ -29,6 +36,18 @@ $(function(){
           max: 'Amount paid must not exceed $1,000,000'
         }
       },
+      errorPlacement: function(error, element) {
+        // custom error placement for star rating fields
+        if (element.hasClass('star-rating-applied'))
+        {
+          var lastStarRating = $('.star-rating', element.siblings('.star-rating-control')).last();
+          feedbackPlacement(error, lastStarRating);
+        }
+        else
+        {
+          feedbackPlacement(error, element);
+        }
+      },
       invalidHandler: function(form) {
         setTimeout(function() {
           var top = $('input.error:first').offset.top;
@@ -36,19 +55,19 @@ $(function(){
           }, 0);
         }
       });
-  
+
   $('a.btn-submit').live('click',function(ev)
   {
     ev.preventDefault();
     $('form#form').submit();
   });
-  
+
   $('input[name="amount_number"]').keyup(function(ev)
   {
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
     var amount = $(this).val().replace(/[,$]/g, '');
-    validator.element($('input[name="amount"]').val(amount)); 
+    validator.element($('input[name="amount"]').val(amount));
     var tax    = amount * fee_rate * tax_rate;
     var total_charge = amount * 1 + tax;
     $('div#tax').html('$' + tax.toFixed(2));

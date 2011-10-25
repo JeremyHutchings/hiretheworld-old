@@ -47,11 +47,11 @@ body #tiptip_content {
 }
 
 .budget-level th .budget-level-bottom {
-  background: #91d4fe url('/mkt/images/budget-level/new-pointy-bit.png') no-repeat 50% -4px;
+  background: #91d4fe url('/application/images/projects/pointy-bit.png') no-repeat 50% -14px;
   padding: 40px 0 2px 0;
 }
 .budget-level th.popular .budget-level-bottom {
-  background: #91d4fe url('/mkt/images/budget-level/new-pointy-bit-popular.png') no-repeat 50% -5px;
+  background: #91d4fe url('/application/images/projects/pointy-bit.png') no-repeat 50% -4px;
 }
 
 .budget-level th .budget-level-bottom.popular {

@@ -57,20 +57,20 @@
             <?= form_label('Final Payment:') ?>
           </div>
           <div class="span-5 last">
-          	<span class="dollar-sign">$</span>
+            <span class="dollar-sign">$</span>
             <? if($assignment->job()->isHourly()) $paid = 0; ?>
             <?= form_input('amount_number',($paid>0) ? str_replace('$','',money($paid)) : 0)?>
             <?= form_hidden('amount', ($paid>0) ? $paid : 0) ?>
           </div>
 <!--          <div class="span-4 last hint">
             (could be $0...)
-          </div>--> 
+          </div>-->
         </div>
         <div class="span-22 prepend-1 prepend-top last">
           <div class="span-7 align-right">
             <?= form_label('+ Tax') ?>
           </div>
-          <div class="span-3" id="tax"> 
+          <div class="span-3" id="tax">
           </div>
         </div>
         <div class="span-22 last"><div class="span-10 prepend-4"><hr /></div></div>
