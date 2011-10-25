@@ -108,7 +108,8 @@ $(function(){
           loader.hide();
           if(data.success == true) {
             if( 'bid' in data ) {
-              $('div#view-bid').html(data.bid); 
+              var temp = parseFloat(data.bid);
+              $('div#view-bid').html('$'+temp.toFixed(0)); 
               $('input[name="bid"]').val('');
               $('input[name="view-bid"]').val(data.bid);
             }
