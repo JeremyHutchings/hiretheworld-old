@@ -306,7 +306,7 @@ class PaymentMethodTest extends CIUnit_TestCase
     $paymentMethod->id = 1;
     $paymentMethod->user_id = 1;
 
-    $paymentMethod->setIpValidationIfNull();
+    $status = $paymentMethod->setIpValidationIfNull();
 
     $this->assertEquals(0, $paymentMethod->ip_addr, "no ip address should be available");
     $this->assertEquals(0, $paymentMethod->confidence, "confidence should be 0 because no ip address is available");
@@ -320,12 +320,18 @@ class PaymentMethodTest extends CIUnit_TestCase
     $this->assertGreaterThanOrEqual($long - 0.5, $paymentMethod->geo_long, "longitude within 0.5 degrees");
     $this->assertLessThanOrEqual($long + 0.5, $paymentMethod->geo_long, "longitude within 0.5 degrees for");
 
+    // try calculating confidence with an ip address
+    $status = $paymentMethod->setIpValidationIfNull('24.84.201.210');
+
+    $this->assertEquals(1, $paymentMethod->confidence, "confidence should be 1 because ip and geo coordinates match");
+
     // set payment method to verified; confidence should be 1.0
     $paymentMethod->clear();
     $paymentMethod->id = 1;
     $paymentMethod->user_id = 1;
     $paymentMethod->status = PaymentMethod::$_STATUSES['active'];
-    $paymentMethod->setIpValidationIfNull();
+
+    $status = $paymentMethod->setIpValidationIfNull();
 
     $this->assertEquals(1, $paymentMethod->confidence, "confidence should be 1 because no payment method is verified");
   }
