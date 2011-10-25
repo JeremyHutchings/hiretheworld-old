@@ -22,7 +22,7 @@ class Address extends BaseModel
   var $state;
   /** @var string */
   var $zip_code;
-  /** @var string */
+  /** @var integer */
   var $country_id;
   /** @var string */
   var $phone_number;
