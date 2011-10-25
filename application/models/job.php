@@ -1021,6 +1021,8 @@ class Job extends BaseProject
 
   /**
    * Changes the job status 'pending' to 'open'
+   * It also approves the payment method that
+   * was attached to pay for the job, if there was one
    *
    * @return {boolean}
    */
@@ -1029,10 +1031,24 @@ class Job extends BaseProject
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
-      $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
-      return $this->save();
+      // Add the difference of time lost when job was in moderation
+      $time_passed = diff('now', $this->publish_date);
+      $publish_date = strtotime( '+ '. $time_passed->days.' days', strtotime( $this->publish_date ) );
+      $publish_date = strtotime( '+ '. $time_passed->hours.' hours', strtotime( $this->publish_date ) );
+      $expiry_date = strtotime( '+ '. $time_passed->days.' days', strtotime( $this->expiry_date ) );
+      $expiry_date = strtotime( '+ '. $time_passed->hours.' hours', strtotime( $this->expiry_date ) );
+      $this->publish_date = date('Y-m-d H:i:s', $publish_date);
+      $this->expiry_date = date('Y-m-d H:i:s', $expiry_date);
+
+      if( $this->save() )
+      {
+        $ci = & get_instance();
+        $ci->load->model_only('ProjectsPaymentMethod');
+
+        return ProjectsPaymentMethod::setConfidences($this->project_get_project_id());
+      }
     }
-    else return false;
+    return false;
   }
 
   /**

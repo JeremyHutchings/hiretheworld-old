@@ -186,7 +186,6 @@ class Users extends CI_Controller {
     $this->user->notifications = $this->user->defaultNotifications();
     if( $this->user->save() )
     {
-      $this->user->saveNotifications( $this->user->defaultNotifications() );
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
@@ -1696,7 +1695,26 @@ class Users extends CI_Controller {
       {
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
-        $this->session->set_usermsg(2, 'Your payment method was saved. Please verify your payment by following these simple <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">steps</a>.');
+        if( $paymentMethod->is('active') )
+          $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
+        elseif( $paymentMethod->is('inProgress') )
+          $this->session->set_usermsg(3, 'Your payment method was saved but requires verification. Credit Card verification is done through HireTheWorld. Once we determine that your credit card is valid and it belongs to you, we will verify it. In order for us to validate your credit card, we may need to <a href="'. site_url('users/contactInformation'). '">contact you</a>. It is important that your phone number and email address in your <a href="'. site_url('users/contactInformation'). '">profile</a> are correct.');
+
+        // Let moderation know there is a new paymentmethod 
+        if( ENVIRONMENT == 'production' )
+        {
+          $this->load->helper('email');
+          $data['user']->email_address = 'moderation@hiretheworld.com';
+          // If a payment method with a confidence level lower than 1 is used
+          // then include that in the email
+          if( $paymentMethod->is('inProgress') )
+            $data['subject'] = 'New Payment method needs verification'; 
+          elseif( $paymentMethod->is('active'))
+            $data['subject'] = 'New Payment method was added';
+          $data['paymentMethod'] = $paymentMethod;
+          $data['view'] = 'emails/admin/new-payment-method';
+          sendEmail($data, false);
+        }
         redirect('financials/payments');
       }
       else

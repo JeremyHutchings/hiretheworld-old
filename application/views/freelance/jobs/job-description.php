@@ -24,8 +24,8 @@
         </div>
 
         <div class="append-bottom span-13 append-10">
-          <?= form_label('Subcategory:', 'subcategory_id') ?>
           <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
+          <?= form_label('Subcategory:', 'subcategory_id') ?>
           <select name="subcategory_id" class="required description_field">
             <option>Select One</option>
           </select>

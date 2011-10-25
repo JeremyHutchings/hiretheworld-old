@@ -233,7 +233,7 @@ $(function() {
   // selecting options under job types clicks on appropriate job type radio
   $('div#job_types').find('input.price, select').click(function() {
     $(this).parents('li.job_type').children('input[type="radio"]').click().change();
-    $('.price').val('');
+    $('.price').not($(this)).val('');
   });
 
   // checking search engine box autoselects public radio button
@@ -293,8 +293,14 @@ $(function() {
   // Adding validation for budget fields
   // When the radio button is checked
   $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, .job_type select').removeClass('required notok').qtip('destroy').prev('label').removeClass('notok');
-    $('.price, .job_type select', $(this).parent()).addClass('required');
+    $('.price, .job_type select').removeClass('required notok number').qtip('destroy').prev('label').removeClass('notok');
+    $('.price, .job_type select', $(this).parent()).addClass('required number');
+  });
+  $('input[type="radio"][name="now_or_later"]').change(function(ev) {
+    if ($(this).val() == 1)
+      $('input#chosen_start_date').removeClass('required notok').qtip('destroy').prev('label').removeClass('notok');
+    else
+      $('input#chosen_start_date').addClass('required');
   });
 
   // Removing a file from the job
