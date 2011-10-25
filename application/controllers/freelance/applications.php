@@ -444,9 +444,9 @@ class Applications extends CI_Controller {
         {
           if( isset($this->comment) ) $comment = $this->comment; 
           else $comment = null;
-          
+
           $terms = array();
-          if( $this->input->post('upfront_payment') ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
+          if( $this->input->post('upfront_payment') !== '') $terms['upfront_payment'] = $this->input->post('upfront_payment');
           if( $this->input->post('upfront_percent') !== '' ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
           if( $this->input->post('bid') !== '' ) $terms['bid'] = $this->input->post('bid');
           if( $this->input->post('delivery') !== '' ) $terms['delivery'] = $this->input->post('delivery');

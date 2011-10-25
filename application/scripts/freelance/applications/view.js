@@ -9,42 +9,58 @@ $(function(){
 
   messageBoxValidation();
 
-  $('input[name="bid"]').keyup(function(ev)
-  {
-    var prc = $('input[name="view-upfront-percent"]').val();
-    if( prc>0 ) 
-      $('input[name="upfront_percent"]').keyup();
-    else
-      $('input[name="upfront_payment"]').keyup();
-  }).keyup();
 
-  $('input[name="upfront_percent"]').keyup(function(ev)
+  var percent = $('input[name="upfront_percent"]');
+  var payment = $('input[name="upfront_payment"]');
+  var bid = $('input[name="bid"]');
+  bid.keyup(function(ev)
   {
-    if($(this).val() != '')
+    var prc = '';
+    if($(this).val().replace(/ /g, '') != '')
+    {
+      if(payment.val() != '')
+        prc = payment.val() / $(this).val() * 100;
+      else
+        prc = $('input[name="view-upfront-payment"]').val() / $(this).val() * 100;
+    }
+    if(prc != '')
+      percent.val(Math.ceil(prc).toFixed(0));
+    else
+      percent.val('');
+  });
+
+  percent.keyup(function(ev)
+  {
+    if($(this).val().replace(/ /g, '') != '')
       var prc = $(this).val();
     else
     {
       var prc = $('input[name="view-upfront-percent"]').val();
+      payment.val('');
       if( $(this).is(':blur'))
         $(this).val(prc);
     }
-    if($('input[name="bid"]').val() != '')
-      var amount = ( prc / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
+    if(bid.val().replace(/ /g, '') != '')
+      var amount = ( prc / 100 ) * bid.val().replace(/,/g, '');
     else 
       var amount = ( prc / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
-    $('input[name="upfront_payment"]').val(amount.toFixed(2));
+    payment.val(amount.toFixed(2));
   });
 
-  $('input[name="upfront_payment"]').keyup(function(ev)
+  payment.keyup(function(ev)
   {
-    if($('input[name="bid"]').val() != '')
-      var amount = $('input[name="bid"]').val().replace(/,/g, '');
+    if(bid.val().replace(/ /g, '') != '')
+      var amount = bid.val().replace(/,/g, '');
     else
       var amount = $('input[name="view-bid"]').val().replace(/,/g, '');
     if( amount>0 )
     { 
-      var prc = ( $(this).val() / amount ) * 100;
-      $('input[name="upfront_percent"]').val(Math.ceil(prc).toFixed(0));
+      if($(this).val().replace(/ /g, '') != ''){
+        var prc = ( $(this).val() / amount ) * 100;
+        percent.val(Math.ceil(prc).toFixed(0));
+      }
+      else 
+        percent.val('');
     }
   });
 
@@ -77,9 +93,9 @@ $(function(){
     var msgs = form.parent().find('div.interview');
     var errorBox = form.parent().find('div#error-box');
     if( $('input[name="bid"]').val() != null )
-      $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
+      $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,| /g, ''));
     if( $('input[name="upfront_percent"]').val() == '')
-      if( $('input[name="bid"]').val() != '' )
+      if( $('input[name="bid"]').val().replace(/ /g, '') != '' )
         $('input[name="upfront_percent"]').val( Math.ceil(100 * Number($('input[name="view-upfront-payment"]').val()) / Number($('input[name="bid"]').val())).toFixed(0) );
     errorBox.hide();
     var messageBoxValidator = messageBoxValidation();
@@ -94,6 +110,7 @@ $(function(){
             if( 'bid' in data ) {
               $('div#view-bid').html(data.bid); 
               $('input[name="bid"]').val('');
+              $('input[name="view-bid"]').val(data.bid);
             }
             if( 'upfront_payment' in data ) {
               $('div#view-upfront-payment').html(data.upfront_payment); 
