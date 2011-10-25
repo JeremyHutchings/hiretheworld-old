@@ -296,6 +296,12 @@ $(function() {
     $('.price, .job_type select').removeClass('required notok number').qtip('destroy').prev('label').removeClass('notok');
     $('.price, .job_type select', $(this).parent()).addClass('required number');
   });
+  $('input[type="radio"][name="now_or_later"]').change(function(ev) {
+    if ($(this).val() == 1)
+      $('input#chosen_start_date').removeClass('required notok').qtip('destroy').prev('label').removeClass('notok');
+    else
+      $('input#chosen_start_date').addClass('required');
+  });
 
   // Removing a file from the job
   $(".file-remover").live('click', function(ev) {
