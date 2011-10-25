@@ -114,6 +114,9 @@
                       <? if ( $entry->isWinner() ): ?>
                         <div class="font-dark last">
                           Winner <?= $entry->isWinner() ?>
+                          <? if ($this->auth_user->owns($project)): ?>
+                            <p><a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id) ?>"><? if (!$entry->winner()->confirmed): ?>Download Files<? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>Give Feedback<? endif ?></a>
+                          <? endif ?>
                         </div>
                       <? elseif ( $entry->rating >= -1 and !$entry->deleted ): ?>
                         <? for( $k = 1; $k <= 5; $k++ ): ?>
