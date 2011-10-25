@@ -1712,8 +1712,9 @@ class Project extends BaseProject
     {
       $winners_result = $this->db->select('id')->from('dt_projects_winners')->where( array('project_id'=>$this->id) )->get();
       $prizes_result = $this->db->select('id')->from('dt_prizes')->where( array('project_id'=>$this->id) )->group_by('prize_rank')->get();
+      $num_entries = $this->numberOfEntries();
       $this->_custom_vars[$index] = true;
-      $this->$index = ($prizes_result->num_rows == $winners_result->num_rows);
+      $this->$index = ($prizes_result->num_rows == $winners_result->num_rows or ($num_entries - $winners_result->num_rows == 0 and $num_entries > 0));
     }
     return $this->$index;
   }
