@@ -736,6 +736,7 @@ class Notification extends BaseModel
         return site_url('freelance/assignments/feedback/'.$this->source_id);
       break;
       case '18':  // Application Declined
+      case '59':  // Application Restored
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19':  // Comments on Contract
@@ -842,7 +843,6 @@ class Notification extends BaseModel
         break;
       case '58':
         return site_url('freelance/applications/view/'. $this->source_id. '#profileRight', true);
-        
       break;
       
     }
@@ -1056,7 +1056,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $application->provider();
     $data['job'] = $application->job();
-    $data['source_id'] = $application->id;
+    $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
     $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
     $this->event('18', 'freelance', $data, true);
@@ -1492,13 +1492,13 @@ class Notification extends BaseModel
     $this->event('58', 'freelance', $data);
   }
 
-  public function applicationRestore($job, $application)
+  public function applicationRestore($application, $author)
   {
     $data['user'] = $application->provider();
-    $data['job'] = $job;
-    $data['sender'] = $job->owner();
-    $data['source_id'] = $job->id;
-    $data['body'] = $job->owner() . ' has restored your application for job ' . $job->title . '.';
+    $data['job'] = $application->job();
+    $data['sender'] = $author;
+    $data['source_id'] = $application->job()->id;
+    $data['body'] = $author->displayName() . ' has restored your application for job ' . $application->job->title;
     $data['subject'] = 'Application Restored';
     $this->event('59', 'freelance', $data);
   }
