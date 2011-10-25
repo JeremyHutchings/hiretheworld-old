@@ -9,6 +9,7 @@
     'jquery/dropdown.js',
     'jquery/fallr.js',
     'jquery/form.js',
+    'jquery/autoresize.js',
     'HTW/main.js',
     'HTW/validate.js'
   );
