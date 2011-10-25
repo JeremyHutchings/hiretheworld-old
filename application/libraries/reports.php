@@ -340,7 +340,7 @@ class reports {
              sum(jobs.cnt_deleted) cnt_jobs_deleted,
              sum(jobs.cnt_open) cnt_jobs_open,
              sum(jobs.cnt_closed) cnt_jobs_closed,
-             sum(jobs.cnt_in_progress) cnt_jobs_in_progress,
+             sum(jobs.cnt_hired) cnt_jobs_hired,
              sum(jobs.cnt_finished) cnt_jobs_finished,
              sum(jobs.budget) jobs_budget,
              sum(jobs.paid) jobs_paid,
@@ -352,7 +352,7 @@ class reports {
       left outer join dt_combined_projects contests on uc.user_id=contests.owner_id $contestDate
       left outer join fr_combined_jobs jobs on uc.user_id=jobs.owner_id $jobDate
       left outer join (select cd.provider_id from fr_candidates cd 
-                        where cd.status in (1, 2, 3, 5, 7) group by cd.provider_id) applications 
+                        where cd.status > 1 group by cd.provider_id) applications 
                    on uc.user_id=applications.provider_id
       left outer join (select e.designer_id from dt_entries e 
                         where e.deleted = 0 group by e.designer_id) entries 
