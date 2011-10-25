@@ -78,6 +78,9 @@ $(function(){
     var errorBox = form.parent().find('div#error-box');
     if( $('input[name="bid"]').val() != null )
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
+    if( $('input[name="upfront_percent"]').val() == '')
+      if( $('input[name="bid"]').val() != '' )
+        $('input[name="upfront_percent"]').val( Math.ceil(100 * Number($('input[name="view-upfront-payment"]').val()) / Number($('input[name="bid"]').val())).toFixed(0) );
     errorBox.hide();
     var messageBoxValidator = messageBoxValidation();
     if(messageBoxValidator.form()){
