@@ -117,7 +117,7 @@
             </tr>
             <tr>
               <td class="feature"><span class="tip" title="A dedicated account manager will monitor your contest for the best result possible.">Dedicated Support</span></td>
-              <td class="opt feature-col first">Budget support</td>
+              <td class="opt feature-col first">Basic support</td>
               <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
