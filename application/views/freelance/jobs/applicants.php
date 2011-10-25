@@ -19,8 +19,8 @@
 
     <div class="span-24 candidate append-bottom" id = "candidate">
       <div id = "candidate-header" class = "span-24 last grey-background">
-        <div class="span-3 last container align-center">
-          <img src="<?= $candidate->avatar() ?>" />&nbsp;
+        <div class="span-3 last container align-center"  id = "avatar-container">
+          <img src="<?= $candidate->avatar() ?>" width = '60px'/>&nbsp;
           <? $badge = $candidate->htwApproved(); ?>
           <? if ($badge): ?>
             <div class="approval_badge_container">
@@ -29,7 +29,7 @@
             </div>
           <? endif ?>
         </div>
-        <div class="span-21 last container" id = "title-container">
+        <div class="span-22 last container prepend-top1" id = "title-container">
           <div class="span-10 header-lg last" id = "user-title">
             
             <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
@@ -42,13 +42,15 @@
           </div>
           
           <div class="span-11 last"> 
-            <div class = "span-8 last align-right">
+            <div class = "span-8 last align-right" id = "rating-container">
             &nbsp;
-              <span class = "bold hidden">Rate this applicant(optional): 
+              <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional): 
+              </div>
+              <div id = "ratings" class = "span-5 last hidden">
                 <? for ( $k = 1; $k <= 5; $k++ ): ?>
                   <?= form_radio('', $k, '', 'class="star"') ?>
                 <? endfor ?>
-              </span>
+              </div>
             
                 <? if( $acceptable and !$pending): ?>
                   <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
@@ -62,16 +64,19 @@
               
             <? elseif( $hired ): ?>
               <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
-              <div class = "span-11 prepend-4">
-              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>| <a href = "#"id = "head" class = "collapse">View Full Application
-              <span class = "toggler span-2">
-              </span>
-              </a>
+              <div class = "span-11" id = "hired-actions">
+                <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>
+                <span id = "divider"></span>
+                <div class = "span-6" id = "expand-collapse">
+                  <div class = "span-4"><a href = "#" id = "head">Expand Full Application</a></div>
+                  <div class = "toggler span-2">
+                  </div>
+                </div>
               </div>
             <? elseif( $pending ): ?>
-              <div class = "span-3 last header-xlg prepend-quarter">Offer Sent</div>
-              <div class = "span-7 prepend-4 red">
-              Your job offer has been sent to <?= $candidate->_html->displayName(false) ?>
+              <div class = "span-3 last header-xlg prepend-quarter" id = "offer-container">Pending</div>
+              <div class = "span-13 align-right" id = "pending-text">
+              Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
               </div>
             <? endif ?>
           </div>
