@@ -39,7 +39,7 @@
     </div>
 
     <?= form_hidden('all_skills',json_encode($skills) ) ?>
-    <form id="job-form" action="<?= HTW.'freelance/jobs/add' ?>" method="post" enctype="multipart/form-data">
+    <form id="job-form" action="<?= site_url('freelance/jobs/add') ?>" method="post" enctype="multipart/form-data">
       <? if( $step == 1 ): ?>
         <? $this->load->view('freelance/jobs/job-description'); ?>
       <? elseif( $step == 2 ): ?>
