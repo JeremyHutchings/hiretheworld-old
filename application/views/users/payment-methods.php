@@ -126,7 +126,7 @@
     </div>
   </div>
   <div id="verify-content" class="hidden">
-    <h1>How Do I verify My Credit Card?</h1> 
+    <p><strong>How Do I verify My Credit Card?</strong> </p>
     <p>Credit Card verification is done through HireTheWorld. Once we determine that your credit card is valid and it belongs to you, we will verify it. In order for us to validate your credit card, we may need to <a href="<?= site_url('users/contactInformation') ?>">contact you</a>. It is important that your phone number and email address in your <a href="<?= site_url('users/contactInformation') ?>">profile</a> are correct.</p>
   </div>
   <table class="records-list">

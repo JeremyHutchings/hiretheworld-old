@@ -1,44 +1,37 @@
 $(function(){
   var base_url = $('#base_url').val();  
   var job_id = $('input[name="job_id"]').val();  
-  var application_id = $('input[name="application_id"]').val();  
-  
+  var application_id = $('input[name="application_id"]').val();    
   $('a.withdraw').click(function(ev){
     if( !confirm('Are you sure you want to withdraw your application?') )
       ev.preventDefault();
   });
 
-  $('form#message-box').validate({
-    rules: {
-      bid: {min: 0},
-      upfront_percent: {min: 0, max: 100}
-    },
-    messages: {
-      bid: {min: 'Please enter a valid bid'},
-      upfront_percent: {
-        min: 'Please enter a valid percentage',
-        max: 'Please enter a valid percentage'
-      }
-    }
-  });
-  
+  messageBoxValidation();
 
   $('input[name="bid"]').keyup(function(ev)
   {
-    var prc = $('input[name="upfront_percent"]').val();
-
+    var prc = $('input[name="view-upfront-percent"]').val();
     if( prc>0 ) 
       $('input[name="upfront_percent"]').keyup();
-    else if (prc != '')
+    else
       $('input[name="upfront_payment"]').keyup();
   }).keyup();
 
   $('input[name="upfront_percent"]').keyup(function(ev)
   {
+    if($(this).val() != '')
+      var prc = $(this).val();
+    else
+    {
+      var prc = $('input[name="view-upfront-percent"]').val();
+      if( $(this).is(':blur'))
+        $(this).val(prc);
+    }
     if($('input[name="bid"]').val() != '')
-      var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
+      var amount = ( prc / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
     else 
-      var amount = ( $(this).val() / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
+      var amount = ( prc / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
     $('input[name="upfront_payment"]').val(amount.toFixed(2));
   });
 
@@ -51,7 +44,7 @@ $(function(){
     if( amount>0 )
     { 
       var prc = ( $(this).val() / amount ) * 100;
-      $('input[name="upfront_percent"]').val(prc.toFixed(0));
+      $('input[name="upfront_percent"]').val(Math.ceil(prc).toFixed(0));
     }
   });
 
@@ -86,41 +79,47 @@ $(function(){
     if( $('input[name="bid"]').val() != null )
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
     errorBox.hide();
-    loader.show();
-    msgs.change();
-    form.ajaxSubmit({
-      dataType: 'json',
-      success: function(data) {
-        loader.hide();
-        if(data.success == true) {
-          if( 'bid' in data ) {
-            $('div#view-bid').html(data.bid); 
-            $('input[name="bid"]').val('');
-          }
-          if( 'upfront_payment' in data ) {
-            $('div#view-upfront-payment').html(data.upfront_payment); 
-            $('input[name="upfront_payment"]').val('');
-            $('input[name ="upfront_percent"]').val('');
-          }
-          if( 'delivery' in data) {
-            $('div#view-delivery').html(data.delivery);
-            $('select[name="delivery"]').val(0);
-          }
-          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, function(data){
-            msgs.html(data).change();
-          form.find('.body').val('');
+    var messageBoxValidator = messageBoxValidation();
+    if(messageBoxValidator.form()){
+      loader.show();
+      msgs.change();
+      form.ajaxSubmit({
+        dataType: 'json',
+        success: function(data) {
+          loader.hide();
+          if(data.success == true) {
+            if( 'bid' in data ) {
+              $('div#view-bid').html(data.bid); 
+              $('input[name="bid"]').val('');
+            }
+            if( 'upfront_payment' in data ) {
+              $('div#view-upfront-payment').html(data.upfront_payment); 
+              $('input[name="upfront_payment"]').val('');
+              $('input[name ="upfront_percent"]').val('');
+            }
+            if( 'delivery' in data) {
+              $('div#view-delivery').html(data.delivery);
+              $('select[name="delivery"]').val(0);
+            }
+
+            var ts = new Date().getTime();
+            $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
+              msgs.html(data).change();
+              form.find('.body').val('');
             });
-          $('input[name="attachment"]').val('');
-          $('span#upload-file-name').html('');
-          $('span#delete-file-icon').hide();
-        }
-        else {          
-          if( data.action == 'login' ) window.location = base_url+'/users/login';
-          else errorBox.html(data.message).show();
-        }
-      },
-      error: function(){loader.hide();}
-    });
+            $('input[name="attachment"]').val('');
+            $('span#upload-file-name').html('');
+            $('span#delete-file-icon').hide();
+            form.find('.ok').removeClass('ok');
+          }
+          else {          
+            if( data.action == 'login' ) window.location = base_url+'/users/login';
+            else errorBox.html(data.message).show();
+          }
+        },
+        error: function(){loader.hide();}
+      });
+    }
   });
 
   $('input[name = "attachment"]').change(function(ev){
@@ -150,3 +149,21 @@ $(function(){
 function checkHeight(){
   $('div#coverletter-content').height($('div#coverletter-content').height() + $('div.message-box').height());
 };
+
+function messageBoxValidation(){
+  return $('form#message-box').validate({
+    rules: {
+      bid: {min: 0},
+      upfront_percent: {min: 0, max: 100}
+    },
+    messages: {
+      bid: {
+        min: 'Please enter a valid bid'
+      },
+      upfront_percent: {
+        min: 'Please enter a valid percentage',
+        max: 'Please enter a valid percentage'
+      }
+    }
+  });
+}

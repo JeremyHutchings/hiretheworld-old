@@ -206,6 +206,11 @@ class Job extends BaseProject
         unset($conditions['application_status']);
       }
     }
+    if ( isset($conditions['active']) )
+    {
+      $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null))');
+      unset($conditions['active']);
+    }
     if ( isset($conditions['status']) )
     {
       if( $conditions['status'] == 'active' )

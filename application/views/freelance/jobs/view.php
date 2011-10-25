@@ -33,9 +33,11 @@
         <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
         <div class="span-2">Feedback:</div>
         <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
+        <div class = "span-6">
         <div class="span-2">Spent:</div>
         <div class="span-4 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
-        <div class="span-2">Jobs Posted:</div>
+        </div>
+        <div class="span-3 last" id = "jobs-posted">Jobs Posted:</div>
         <div class="span-4 last"><strong>&nbsp;<?= 0 ?></strong></div>
         <div class="span-2">Jobs Filled:</div>
         <div class="span-4 last"><strong>&nbsp;<?= 0 ?></strong></div>

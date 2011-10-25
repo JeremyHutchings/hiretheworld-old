@@ -475,8 +475,14 @@ class Notification extends BaseModel
       'email' => 'emails/job-bid-changed',
       'user' => 'c',
       'default' => true
+    ),
+    '59' => array(
+      'label' => 'Application Restored',
+      'code' => 'j',
+      'email' => 'emails/application-restored',
+      'user' => 'p',
+      'default' => true
     )
-
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
@@ -730,6 +736,7 @@ class Notification extends BaseModel
         return site_url('freelance/assignments/feedback/'.$this->source_id);
       break;
       case '18':  // Application Declined
+      case '59':  // Application Restored
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19':  // Comments on Contract
@@ -836,7 +843,6 @@ class Notification extends BaseModel
         break;
       case '58':
         return site_url('freelance/applications/view/'. $this->source_id. '#profileRight', true);
-        
       break;
       
     }
@@ -1050,7 +1056,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $application->provider();
     $data['job'] = $application->job();
-    $data['source_id'] = $application->id;
+    $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
     $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
     $this->event('18', 'freelance', $data, true);
@@ -1484,6 +1490,17 @@ class Notification extends BaseModel
     $data['body'] = $application->provider()->displayName() . '\'s bid for job '.$job->title.' has been changed';
     $data['subject'] = 'Job Bid Change';
     $this->event('58', 'freelance', $data);
+  }
+
+  public function applicationRestore($application, $author)
+  {
+    $data['user'] = $application->provider();
+    $data['job'] = $application->job();
+    $data['sender'] = $author;
+    $data['source_id'] = $application->job()->id;
+    $data['body'] = $author->displayName() . ' has restored your application for job ' . $application->job->title;
+    $data['subject'] = 'Application Restored';
+    $this->event('59', 'freelance', $data);
   }
 
   public function validateChild()

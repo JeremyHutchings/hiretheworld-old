@@ -4,18 +4,26 @@ var ApplicationSubmit = function(ev)
   var contact;
 
   ev.preventDefault();
-  if(ApplicationSubmit.email == '1' && ApplicationSubmit.contact == '1'){
-    $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
-    $('form#application').submit();
-  }
-  else if(ApplicationSubmit.contact != 1)
-  {
-    contactForm();
-  }
-  else if(ApplicationSubmit.email != 1)
-  {
-    confirmEmail();
-  }
+
+  // check if user has already confirmed
+  // somewhere else or during the application process
+  var url = $('#base_url').val() + 'freelance/applications/userConfirmed';
+  $.get(url, function(data) {
+    ApplicationSubmit.email = data;
+    if(ApplicationSubmit.email == '1' && ApplicationSubmit.contact == '1'){
+      $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
+      $('form#application').submit();
+    }
+    else if(ApplicationSubmit.contact != 1)
+    {
+      contactForm();
+    }
+    else if(ApplicationSubmit.email != 1)
+    {
+      confirmEmail();
+    }
+  })
+  
 }
 
 $(function(){
