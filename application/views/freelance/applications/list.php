@@ -42,7 +42,11 @@
           <td class="span-8">
             <? // CURRENT APPLICATION TITLE: use a 'div' tag to keep the table CSS background colour ?>
             <div class="title <?= $job->getTypeIcon() ?>">
-              <a class="name" href="<?= site_url('freelance/applications/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+              <? if( $application->is('hired') or $application->is('completed') ): ?>
+                <a class="name" href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>"><?= $job->_html->title ?></a>
+              <? else: ?>
+                <a class="name" href="<?= site_url('freelance/applications/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
+              <? endif ?>
               <span class="category">
                 <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
               </span> 
@@ -52,7 +56,7 @@
             <? // CURRENT APPLICATION STATUS BAR ?>
             <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?></span>
             <table class="statusbar small">
-            <thead>
+            <thead> 
               <tr>
                 <th class="span-4"><span class="icon-bid-small">your bid</span></th>
                 <th class="span-9 last-child"><span class="icon-time-small">status</span></th>
@@ -66,8 +70,10 @@
               <tr>
                 <td class = "action last-child"> </td>
                 <td class = "action last-child">
-                  <? if($application->is('pending')): ?>
+                  <? if( $application->is('pending') ): ?>
                     <a class="action yellow tiny" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">accept offer!</a>
+                  <? elseif($application->is('completed') ): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$application->assignment()->id) ?>">provide feedback!</a>
                   <? endif ?>
                 </td>
               </tr>

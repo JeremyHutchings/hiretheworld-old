@@ -4,7 +4,15 @@
   <? endif ?>
   <? if( count($comments) == 0 ): ?>
         <div class="span-12 prepend-small2 append-small">
-        <?= $this->auth_user->owns($job) ?'<b>There has been no messages sent yet. Ask any questions you have by clicking on the box below.</b>': '<b>If the Employer decides to initiate contact, their message will show here.</b>' ?>
+        <?
+          if($this->auth_user->owns($job))
+            if($application->is('hired'))
+              echo '<b>There has been no messages sent yet. Ask any questions you have by going to the contract page.</b>';
+            else
+              echo '<b>There has been no messages sent yet. Ask any questions you have by clicking on the box below.</b>';
+          else
+            echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
+          ?>
         </div>
       
   <? else: ?>   

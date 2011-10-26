@@ -444,6 +444,9 @@
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
+              <? if( $candidate->is('completed') ): ?>
+                <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$candidate->assignment()->id) ?>">provide feedback!</a>
+              <? endif ?>
               </td>
               <td></td>
             </tr>

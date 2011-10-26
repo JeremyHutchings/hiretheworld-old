@@ -15,8 +15,8 @@
 
     <div class="span-24 candidate append-bottom" id = "candidate">
       <div id = "candidate-header" class = "span-24 last grey-background">
-        <div class="span-3 last container align-center">
-          <img src="<?= $candidate->avatar() ?>" />&nbsp;
+        <div class="span-3 last container align-center" id = "avatar-container">
+          <img width = "60px" src="<?= $candidate->avatar() ?>" />&nbsp;
           <? $badge = $candidate->htwApproved(); ?>
           <? if ($badge): ?>
             <div class="approval_badge_container">
@@ -24,7 +24,7 @@
             </div>
           <? endif ?>
         </div>
-        <div class="span-21 last container" id = "title-container">
+        <div class="span-21 last container prepend-top1" id = "title-container">
           <div class="span-10 header-lg last" id = "user-title">
             <? if( !$application->is('hired') ):  ?>
               <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
