@@ -254,7 +254,7 @@
 #entries .entries-block .ft .not-interested a
 {
   text-decoration:none;
-  color: #555555;
+  color: #0978be;
 }
 #entries .entries-block .ft .not-interested a:hover
 {
@@ -291,7 +291,18 @@
 #entries .entries-block .ft ul.list-items li a
 {
   text-decoration:none;
-  color:#555;
+  color:#0978be;
+}
+
+/*ul is removed here for IE compatibility, but it also works fine in Chrome, FF, etc. like this*/
+#entries .entries-block .ft .list-items li a:hover
+{
+  text-decoration:underline;
+}
+
+#entries .entries-block .ft .list-items li a.owner:hover
+{
+  text-decoration:none;
 }
 #entries .entries-block .ft ul.list-items li a.owner
 {
