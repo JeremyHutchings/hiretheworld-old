@@ -300,8 +300,8 @@ $(function() {
   // Adding validation for budget fields
   // When the radio button is checked
   $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, .job_type select').removeClass('required notok number').qtip('destroy').prev('label').removeClass('notok');
-    $('.price, .job_type select', $(this).parent()).addClass('required number');
+    $('.price, .job_type select').removeClass('required notok ').qtip('destroy').prev('label').removeClass('notok');
+    $('.price, .job_type select', $(this).parent()).addClass('required ');
   });
   $('input[type="radio"][name="now_or_later"]').change(function(ev) {
     if ($(this).val() == 1)
