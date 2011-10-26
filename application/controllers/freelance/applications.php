@@ -462,7 +462,8 @@ class Applications extends CI_Controller {
             'success' => true, 
             'bid' => $this->application->bid(), true,
             'upfront_payment' => $this->application->upfrontPayment(),
-            'delivery' => $this->application->delivery()
+            'delivery' => $this->application->delivery(),
+            'payment' => $this->application->terms()->upfront_payment
           );
         }
         else
