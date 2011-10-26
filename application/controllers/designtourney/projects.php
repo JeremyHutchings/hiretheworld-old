@@ -1017,7 +1017,7 @@ class Projects extends CI_Controller {
                 $this->project->save();
 
                 $contactUrl = site_url('users/contactInformation');
-                $this->session->set_usermsg(3, "Your contest won't go live immediately because we need to verify your payment first.  Please make sure that the <a href=\"$contactUrl\">phone number in your profile</a> is current; we will contact you at that number within one business day.");
+                $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
