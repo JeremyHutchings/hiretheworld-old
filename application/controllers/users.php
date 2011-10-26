@@ -184,10 +184,9 @@ class Users extends CI_Controller {
     $this->user->password = md5( $this->input->post('password') );
     $this->user->last_active = date('Y-m-d H:i:s');
     $this->user->notifications = $this->user->defaultNotifications();
-
     if( $this->user->save() )
     {
-      $this->auth_user->searchAcceptance();
+      $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
       $this->session->set_userdata('auth_user_id', $this->user->id);

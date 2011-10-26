@@ -23,7 +23,7 @@
         <?= form_label('Amount Paid:') ?>
       </div>
       <div class="span-8 ast">
-        <?= form_input('amount','','class="required number"') ?>
+        <?= form_input('amount','','class="required number" autocomplete=off') ?>
       </div>
     </div>
     <div class="span-14 prepend-1 prepend-top last">

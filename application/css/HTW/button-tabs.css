@@ -195,6 +195,11 @@ a.action-tab:hover {
   color: #fff;
 }
 
+a.action-tab.standalone
+{
+  margin-left: 0px;
+}
+
 a.action-tab.current {
   background: #0A78BE url('/elements/buttons/call-to-action-1/images/cta-blue-button-bg-flipped.png') repeat-x 50% 0; /* Old browsers */
   background: -moz-linear-gradient(top, #0a78be 0%, #0080c4 14%, #00adee 100%); /* FF3.6+ */

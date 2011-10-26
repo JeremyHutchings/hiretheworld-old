@@ -149,7 +149,7 @@ class Projects extends CI_Controller {
 
         if( $this->auth_user->loggedIn() )
         {
-          $balance_credit = $this->auth_user->balance(null, null, true);
+          $balance_credit = $this->auth_user->balance(null, true, true);
           if ( $balance_credit <= 0 )
             $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
         }
@@ -263,7 +263,7 @@ class Projects extends CI_Controller {
     else
       $this->session->set_usermsg(4, 'Only the employer of this contest can delete this posting.');
 
-    redirect('my-contests');
+    redirect('designtourney/projects/mine/client/all');
   }
 
   /**
@@ -989,7 +989,8 @@ class Projects extends CI_Controller {
         $this->payment->clear();
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->designtourney;
-        $this->payment->amount = $amount - $balance_credit; // when paying it off, we pay what our existing credits can't pay off
+        // when paying it off, we pay what our existing credits can't pay off. If credits cover costs, amount is 0
+        $this->payment->amount = ($amount - $balance_credit > 0) ? $amount - $balance_credit : 0; 
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
@@ -1102,7 +1103,17 @@ class Projects extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
+
+        //Setting failure redirect destinations
+        switch ($purpose)
+        {
+          case 'publish':
+            redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
+            break;
+          case 'features':
+            redirect('designtourney/projects/add-ons/'.$this->project->id);
+            break;
+        }
         exit;
       }
     }
@@ -1845,7 +1856,7 @@ class Projects extends CI_Controller {
       }
       if( $this->auth_user->loggedIn() )
       {
-        $balance_credit = $this->auth_user->balance(null, null, true);
+        $balance_credit = $this->auth_user->balance(null, true, true);
         if ( $balance_credit <= 0 )
           $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
       }
