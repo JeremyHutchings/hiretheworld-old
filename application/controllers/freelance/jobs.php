@@ -348,6 +348,10 @@ class Jobs extends CI_Controller {
 
   function save()
   {
+    // Running validation in order to strip ,'s and $'s from budget input
+    $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 1000000]|');
+    $this->form_validation->run();
+  
     // Response is true by default
     $data['response'] = true;
 

@@ -41,7 +41,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('expMonth',$months,'','class="required span-3"') ?>
+            <?= form_dropdown('expMonth',$months,'','class="required span-4"') ?>
             <?= form_dropdown('expYear',$years,'','class="required span-2"') ?>
           </div>
         </div>

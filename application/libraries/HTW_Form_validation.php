@@ -179,6 +179,14 @@ class HTW_Form_validation extends CI_Form_validation {
 
     return TRUE;
   }
+  
+  function parseMoney(&$str) 
+  {
+    $str = str_replace(',', '', $str);
+    $str = str_replace('$', '', $str);
+    
+    return true;
+  }
 
   // --------------------------------------------------------------------
   // application-specific functions
