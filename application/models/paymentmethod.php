@@ -127,18 +127,25 @@ class PaymentMethod extends BaseModel
   {
     if( isset( $status ) and ($status != 'all') )
     {
-      if ( is_array($status) )
+      if (is_array($status))
       {
-        foreach ( $status as $n => $cur ) $status[$n] = self::statusFilter($cur);
-        return $status;
+        $filter = array();
+        foreach ($status as $cur)
+        {
+          $ret = self::statusFilter($cur);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
+        }
+        return $filter;
       }
-      elseif ( !is_numeric($status) ) $status = self::$_STATUSES[$status];
-
-      // IMPORTANT: following 'if' statement is NOT a mistake and NOT an 'elseif'
-      // It is supposed to check again if the status finally becomes a number
-      if ( is_numeric($status) ) return $status;
+      else
+      {
+        if( isset(self::$_STATUSES[$status]) )
+          return array(self::$_STATUSES[$status]);
+        elseif (is_numeric($status))
+          return array($status);
+      }
     }
-    return null;
+    return array();
   }
 
   /**********************************************
@@ -149,25 +156,41 @@ class PaymentMethod extends BaseModel
    *
    * Returns a list of all payment methods matching giving criteria
    *
-   * @param {mixed} $owner : payment methods owner object (user) or id
-   * @param {mixed} $status : payment method status (could be a numeric ID or a string status alias)
-   * @param {string} $include : 'live'|'deleted'|'all' - filter the list by a soft-delete flag
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of the primary flag field values by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
    *
    * @return {array}
    */
-  public function get($owner = null, $status = null, $include = 'live', $includeExternal = false)
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
-    $conditions = array();
-    if ( !is_null($owner) ) $conditions['user_id'] = $owner;
-    if ( !is_null($status) ) $conditions['status'] = self::statusFilter($status);
+    if( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
 
-    if ( $include == 'deleted' ) $conditions['deleted'] = 1;
-    elseif ( $include == 'live' ) $conditions['deleted'] = 0;
-
-    if ( !$includeExternal ) $conditions['external'] = 0;
-
-    return parent::get($conditions, array('primary'=>'desc', 'id'=>'asc'));
+    if( is_null($order_by) ) $order_by = array( 'primary'=>'desc', 'id'=>'asc' );
+    if( !is_null($limit) )
+    {
+      if ( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+    return parent::get( $conditions, $order_by );
   } // get
+
+  /**
+   * returns the number of payment methods filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {integer}
+   */
+  public function count( $conditions = null )
+  {
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+
+    return parent::count( $conditions );
+  }
 
   /**
    * readPrimary
@@ -287,7 +310,8 @@ class PaymentMethod extends BaseModel
    */
   public function is( $status )
   {
-    $status = self::statusFilter($status);
+    if( isset(self::$_STATUSES[$status]) )
+      $status = self::$_STATUSES[$status];
     return ($status === (int)$this->status);
   } // is
 
