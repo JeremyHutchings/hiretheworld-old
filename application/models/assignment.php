@@ -659,7 +659,7 @@ class Assignment extends BaseModel
     $user_id = self::checkUser($user);
     if( !$user_id ) return $ret;
     
-    if ( $user_id == $this->provider_id )
+    if( $user_id == $this->provider_id )
     {
       $ret = $this->feedbackComments('provider_comments');
     }
@@ -669,24 +669,6 @@ class Assignment extends BaseModel
     }
     return $ret;
  
-  }
-
-  /**
-   * Passes the save call up to parent::save().
-   * @todo: still needed to be tested. The conditional is still questionable
-   * @return boolean 
-   */
-  public function save()
-  {
-    // Save the record
-    $ret = parent::save();
-
-    if( !empty($this->end_date) ) 
-    {
-      $ret = $this->application()->end();
-    }
-    
-    return $ret;
   }
 
   public function validateChild()

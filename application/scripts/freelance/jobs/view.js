@@ -23,16 +23,16 @@ $(function(){
       ev.preventDefault();
   });
   
-  $('a.collapse').click(function(ev){
+  $('div#expand-collapse').click(function(ev){
     ev.preventDefault();
     var page = $(this).parents('div#candidate').find('div#collapse');
     if(page.is(":visible")){
-      $(this).html('View Full Application<span class = "toggler"></span>');
+      $(this).html('<div class = "span-4"><a href = "#" id = "head">Expand Full Application</a></div><div class = "toggler span-2"></div>');
       page.hide('fast');
     }
     else
     {
-      $(this).html('Close Full Application<span class = "de-toggler"></span>');
+      $(this).html('<div class = "span-4"><a href = "#" id = "head">Collapse Full Application</a></div><div class = "toggler span-2"></div>');
       page.show('fast');
       $(this).parents('div#candidate').find('div.interview').scrollTop($(this).parents('div#candidate').find('div.interview-thread').height());
     }

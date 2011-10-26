@@ -12,7 +12,8 @@
         <div class = "header span-2 last" id="view-bid"><?= money($application->bid(), true) ?></div>
         <div class = "header span-4 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
-        <?= form_hidden('view-bid', $application->terms()->bid) ?>
+        <?= form_hidden('view-bid', $application->terms()->bid()) ?>
+        <?= form_hidden('view-upfront-payment', $application->terms()->upfront_payment) ?>
         <? if( false ): ?>
           <div class = "warning span-11">
             <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>

@@ -41,7 +41,8 @@ class Candidate extends BaseModel
     'interviewing'   => 7,  // An interview process has started. 
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // A job offer was accepted
-    'completed'      => 10  // The job assignment is completed
+    'completed'      => 10, // The job assignment is completed. A contractor needs to provide feedback
+    'finalized'      => 11  // Feedback is provided by both sides
   );
 
   /**
@@ -63,7 +64,7 @@ class Candidate extends BaseModel
   public static function statusFilter( $status )
   {
     if( $status == 'archive' )
-      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['completed']);
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['finalized']);
     elseif( $status == 'active' )
       return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending'], self::$_STATUS['hired']);
     elseif( $status == 'open' )
@@ -276,7 +277,7 @@ class Candidate extends BaseModel
   {
     if( !$this->exists() ) return 'Undefined';
 
-    if( $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
+    if( $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] or $this->status == self::$_STATUS['finalized'] )
       return 'Hired';
     elseif( $this->status == self::$_STATUS['rejected'] )
       return 'Declined';
@@ -310,10 +311,10 @@ class Candidate extends BaseModel
   {
     if( !$this->exists()) return 'icon-status-red';
 
-    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['completed'] )
+    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['finalized'] )
       return 'icon-status-red';
 
-    elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] )
+    elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
       return 'icon-status-green';
 
     elseif( !$this->job()->acceptsApplications() )
@@ -341,7 +342,7 @@ class Candidate extends BaseModel
       $diff = diffToString(diff($now, $this->assignment()->start_date));
       return 'Work started '.$diff;
     }
-    elseif( $this->status == self::$_STATUS['completed'] )
+    elseif( $this->status == self::$_STATUS['completed'] or $this->status == self::$_STATUS['finalized'] )
     {
       $diff = diffToString(diff($now, $this->assignment()->end_date));
       return 'Work completed '.$diff;
@@ -424,7 +425,8 @@ class Candidate extends BaseModel
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']
-        and $this->status != self::$_STATUS['completed']);
+        and $this->status != self::$_STATUS['completed']
+        and $this->status != self::$_STATUS['finalized']);
   }
 
   /**
@@ -440,7 +442,9 @@ class Candidate extends BaseModel
         and $this->status != self::$_STATUS['rejected']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['pending']
-        and $this->status != self::$_STATUS['hired']);
+        and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['completed']
+        and $this->status != self::$_STATUS['finalized']);
   }
 
   /**
@@ -454,6 +458,8 @@ class Candidate extends BaseModel
     return ($this->exists() and $this->job()->acceptsApplications()
         and $this->status != self::$_STATUS['pending']
         and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['completed']
+        and $this->status != self::$_STATUS['finalized']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']);
   }
@@ -610,7 +616,7 @@ class Candidate extends BaseModel
    */
   public function interview()
   {
-    if( !$this->is('hired') and !$this->is('pending') and !$this->is('completed') )
+    if( !$this->is('hired') and !$this->is('pending') and !$this->is('completed') and !$this->is('finalized') )
       $this->status = self::$_STATUS['interviewing'];
     $this->save();
   }
@@ -681,11 +687,21 @@ class Candidate extends BaseModel
 
   /**
    * changes the application status from 'hired' to 'completed'.
-   * It happens when a the related assignment gets done
+   * It happens when a related assignment gets done
    */
   public function end()
   {
     $this->status = self::$_STATUS['completed'];
+    $this->save();
+  }
+
+  /**
+   * changes the application status from 'completed' to 'finalized'.
+   * It happens when the contractor provides feedback on a completed assignment
+   */
+  public function finalize()
+  {
+    $this->status = self::$_STATUS['finalized'];
     $this->save();
   }
 

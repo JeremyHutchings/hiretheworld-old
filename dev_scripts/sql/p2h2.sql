@@ -24,3 +24,7 @@ update fr_jobs set status = 2 where status=6;
 update fr_jobs set status = 4 where status=5 and accept_applications=1;
 /* Close all hired postings that don't accept applications */
 update fr_jobs set status = 2 where status=5 and accept_applications=0;
+
+/* Anthony, 10/25 */
+/* Finalyze all the completed assignments that have feedback provided on both sides */
+update fr_candidates set status=11 where id in (select application_id from fr_assignments where id in (select source_id from payments where type=1)) and status=10;
