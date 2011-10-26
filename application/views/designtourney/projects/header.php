@@ -114,7 +114,26 @@
       </thead>    
       <tbody>
         <tr>
-          <td><?= money( $project->combinedPrizeAmounts(),true) ?></td>
+          <td>
+            <?= money( $project->combinedPrizeAmounts(),true) ?>
+            <? if( $project->numberOfPrizes() > 1 ): ?>
+              <br />
+              <a href="#" id="more-prizes">more prizes</a>
+              <div class="hidden large" id="more-prizes-content">
+                <? $num = 1; ?>
+                <? foreach( $project->prizes() as $prize ): ?>
+                  <p><strong><?= ordinal($num) ?> prize: </strong><?= money( $prize->amount ) ?></p>
+                <? $num++; ?>
+                <? endforeach ?>
+              </div>
+            <? elseif( $this->auth_user->owns( $project ) ): ?>
+              <br />
+              <a href="#" id="add-prize">no secondary prize</a>
+              <div class="hidden" id="add-prize-content">
+                <p><a href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrad your contest</a> and add more prizes to receive more and higher quality entries</a></p>
+              </div>
+            <? endif ?>
+          </td>
           <td><?= $project->numberOfEntries() ?></td>
           <td><?= $time_remaining ?></td>
           <td class = "last-child">
@@ -154,14 +173,15 @@
   <? if( $this->project->published() ): ?>
     <? // CONTEST OWNER ?>
     <? if( $this->auth_user->owns($project) ): ?>
-      <? if( !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
-        <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
-      <? elseif( $project->ended()): ?>
+      <? if( $project->ended()): ?>
         <? if( $this->project->winnersSelected() ): ?>
           <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
         <? else: ?>
           <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
         <? endif ?>
+      <? endif ?>
+      <? if( !$project->winnersSelected() ): ?>
+        <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
       <? endif ?>
 
     <? else: ?>
