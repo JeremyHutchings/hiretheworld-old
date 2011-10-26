@@ -23,6 +23,26 @@
           <?= form_dropdown('category_id', $categories, $job->subcategory()->category()->id, 'class="required description_field"') ?>
         </div>
 
+        <div class="notification-message-container notification-class-general span-21" id="consider-contest">
+          <div class="notification-message-content">
+            <img src="<?= site_url('mkt/images/satisfaction-guarantee.png') ?>" alt="Satisfaction Guaranteed" title="" />
+            <h2>Consider creating a Design Contest!</h2>
+            <p>Have thousands of designers compete to create your perfect design</p>
+            <ul class="ticks">
+              <li>See your design concepts within hours</li>
+              <li>The average contest receives 100+ unique designs</li>
+              <li>Only pay for your favourite design</li>
+              <li>Starting from only $265</li>
+            </ul>
+            <div class="right">
+              <strong>
+                <a href="#" id="close">No, thanks! I wish to continue posting my design job.</a>
+              </strong>
+              <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a> 
+            </div>
+          </div>
+        </div>
+
         <div class="append-bottom span-13 append-10">
           <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
           <?= form_label('Subcategory:', 'subcategory_id') ?>
@@ -108,7 +128,7 @@
             <div class="align-left">
               <?= form_label('What is the rate per hour?', 'budget_input', array('class'=>'lite')) ?>
               <? ( $job->isHourly() )? $budget = $job->budget : $budget = null; ?>
-              <span class="dollar">$</span>&nbsp;<?= form_input('budget_hourly', format_number($budget, 2), 'id="hourly_budget" class="currency price"') ?> <span>USD</span>
+              <span class="dollar">$</span>&nbsp;<?= form_input('budget_hourly', format_number($budget, 2), 'id="hourly_budget" class="price"') ?> <span>USD</span>
               <? // TODO rating bar ?>
             </div>
           </li>
@@ -125,7 +145,7 @@
 
             <?= form_label('What is your total budget?', 'budget_input', array('class'=>'lite')) ?>
             <? ( $job->isFixed() )? $budget = $job->budget : $budget = null; ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="fixed_budget" class="currency price"') ?> <span>USD</span>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="fixed_budget" class="price"') ?> <span>USD</span>
           </li>
 
           <li class="job_type span-7 last">
@@ -140,7 +160,7 @@
 
             <?= form_label('What is your per-unit price?', 'budget_input', array('class'=>'lite')) ?>
             <? ( $job->isPerUnit() )? $budget = $job->budget : $budget = null; ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_per_unit', format_number($budget, 2), 'id="per_unit_budget" class="currency price"') ?> <span>USD</span>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_per_unit', format_number($budget, 2), 'id="per_unit_budget" class="price"') ?> <span>USD</span>
           </li>
         </ul>
       </div>
