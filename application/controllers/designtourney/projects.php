@@ -990,7 +990,7 @@ class Projects extends CI_Controller {
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->designtourney;
         // when paying it off, we pay what our existing credits can't pay off. If credits cover costs, amount is 0
-        $this->payment->amount = ($amount - $balance_credit > 0) ? $amount - $balance_credit : 0; 
+        $this->payment->amount = ($amount - $balance_credit > 0) ? $amount - $balance_credit : 0;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
@@ -1017,7 +1017,7 @@ class Projects extends CI_Controller {
                 $this->project->save();
 
                 $contactUrl = site_url('users/contactInformation');
-                $this->session->set_usermsg(3, "Your contest won't go live immediately because we need to verify your payment first.  Please make sure that the <a href=\"$contactUrl\">phone number in your profile</a> is current; we will contact you at that number within one business day.");
+                $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
@@ -1031,9 +1031,15 @@ class Projects extends CI_Controller {
                   $data['project'] = $this->project;
                   sendEmail($data);
 
+                  $usernameLink = url_title($this->auth_user->user_name);
+                  $usernameHtml = $this->auth_user->_html->user_name;
+
                   $data['user']->clear();
                   $data['user']->email_address = 'moderation@hiretheworld.com';
                   $data['subject'] = 'Contest in moderation for Payment Verification';
+                  $data['usernameLink'] = $usernameLink;
+                  $data['usernameHtml'] = $usernameHtml;
+
                   $data['view'] = 'emails/admin/contest-moderation';
                   $data['project'] = $this->project;
                   sendEmail($data, false);
@@ -1475,10 +1481,10 @@ class Projects extends CI_Controller {
         $this->session->set_usermsg(4, 'Please confirm your email address before continuing to the wrap up.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
       }
-      elseif (!$this->project->winnersSelected())
+/*      elseif (!$this->project->winnersSelected())
       {
         redirect('designtourney/entries/rate/'.$this->project->id);
-      }
+      }*/
       else
       {
         $this->load->model('comment', 'comment', true);
@@ -1644,7 +1650,7 @@ class Projects extends CI_Controller {
       foreach( $this->project->winners() as $winner )
       {
         $this->projectWinner->load($winner);
-        if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner) or !$this->projectWinner->requiresRating() ) )
+        if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner) or !$this->projectWinner->requiresRating()) or ( count($this->project->prizes(true)) > 0 ) )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];
           break;
