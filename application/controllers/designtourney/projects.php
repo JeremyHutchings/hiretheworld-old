@@ -1481,10 +1481,10 @@ class Projects extends CI_Controller {
         $this->session->set_usermsg(4, 'Please confirm your email address before continuing to the wrap up.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
       }
-      elseif (!$this->project->winnersSelected())
+/*      elseif (!$this->project->winnersSelected())
       {
         redirect('designtourney/entries/rate/'.$this->project->id);
-      }
+      }*/
       else
       {
         $this->load->model('comment', 'comment', true);
@@ -1650,7 +1650,7 @@ class Projects extends CI_Controller {
       foreach( $this->project->winners() as $winner )
       {
         $this->projectWinner->load($winner);
-        if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner) or !$this->projectWinner->requiresRating() ) )
+        if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner) or !$this->projectWinner->requiresRating()) or ( count($this->project->prizes(true)) > 0 ) )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];
           break;

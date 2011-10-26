@@ -177,7 +177,7 @@
                             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>
                           </div>
                         </div>
-                        <? if( $project->requiresRating() and !$this->auth_user->rated($projectWinner,'site') ): ?>
+                        <? if( $project->requiresRating() and !$this->auth_user->rated($projectWinner,'site') and count($project->prizes(true)) == 0 ): ?>
                           <div class="span-22 last">
                             <div class="span-22 last">
                               <?= form_label('How would you rate Hiretheworld.com?') ?>

@@ -28,7 +28,7 @@ $(function()
         required: true,
         parseFloatMin: function(element)
         {
-          if ( $('#job_type_dropdown option:selected').val() == 'h' ) // if hourly job
+          if ( $('#job_type_dropdown option:selected').val() === 'h' ) // if hourly job
           {
             return 1; // minimum budget is 1 dollar
           }
@@ -59,23 +59,25 @@ $(function()
     sub_select.html('');
     if (category_id){
       var url = $('#base_url').val()+'freelance/jobs/subCategories/'+category_id+'/';
+
       $.getJSON(url,function(data)
       {
         for(var i=0; i< data.length; i++)
         {
           var selected = '';
           var selected_subcategory_id = $('input[name="selected_subcategory_id"]').val();
-          if(data[i].id == selected_subcategory_id)
+          if(data[i].id === selected_subcategory_id) {
             selected = 'selected="selected"';
+          }
           var option = $('<option value="'+data[i].id+'" '+selected+'>'+data[i].name+'</option>');
           sub_select.append(option);
         }
       });
-      
+
       $('input[name="skills"]').unautocomplete();
       url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
       $.getJSON(url,function(data)
-      { 
+      {
           $('input[name="skills"]').autocomplete(data,
           {
             multiple:true,
@@ -125,11 +127,13 @@ $(function()
     var now = new Date();
     var year = now.getFullYear();
     var month = now.getMonth() + 1;
-    if( month < 10 )
+    if( month < 10 ) {
       month ='0'+month;
+    }
     var day = now.getDate();
-    if( day < 10 )
+    if( day < 10 ) {
       day ='0'+day;
+    }
     var hour = now.getHours();
     if(hour < 10 )
       hour ='0'+hour;
@@ -163,7 +167,7 @@ $(function()
       $('form#job').submit();
     }
   });
-  
+
   $('input.dateISO.estimated_start_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   $.ajax({
     url: $('#base_url').val()+'users/getDate',
@@ -173,9 +177,9 @@ $(function()
      $('input.dateISO.estimated_end_date').datepicker('option', 'minDate', new Date(data.date));
     }
   });
-  
+
   $('input.dateISO.estimated_end_date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date($('input.dateISO.estimated_start_date').val()) });
-  
+
   $('input.dateISO.estimated_start_date').change(function(ev){
     var now = new Date(), v = $(this).val().split('-');
     var d = new Date(v[0], v[1]-1, v[2]);
@@ -190,10 +194,10 @@ $(function()
     var now = new Date(), v = $(this).val().split('-');
     var d = new Date(v[0], v[1]-1, v[2]);
     now.setFullYear(now.getFullYear(),now.getMonth(),now.getDate()-1,0,0,0);
-    
+
     var start_date = $('input.dateISO.estimated_start_date').val().split('-');
     var end_date = $(this).val().split('-');
-    
+
     if (now>d) {
       alert('The job dates must not be before today');
       $(this).val('');
@@ -221,7 +225,7 @@ $(function()
       }
     })
   });
-  
+
   var switch_job_type = function(validate) // the function used to determine whether to show the hourly or fixed budget forms
   {
     if ( $('#job_type_dropdown option:selected').val() == 'h' )
@@ -244,7 +248,7 @@ $(function()
 
   $('select[name="heard-about-us"]').change( function(ev){
     if ( $('option:last',this).val() == $(this).val() ){
-     $('div.heard-about-us').after('<input type="text" name="heard-elsewhere" id="other-input" class="span-5 last">'); 
+     $('div.heard-about-us').after('<input type="text" name="heard-elsewhere" id="other-input" class="span-5 last">');
     } else {
       $('#other-input').remove();
     }
@@ -252,7 +256,7 @@ $(function()
 
   switch_job_type(false); // this is used to show the correct form when editing an existing job
   $('#job_type_dropdown').change(switch_job_type); // this is used when changing the dropdown for payment type
-  
+
   $('input.help').tooltip({position:"center right", offset: [0,10]});
   $('textarea.help').tooltip({position:"center right", offset: [0,10]});
 });
