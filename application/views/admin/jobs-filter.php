@@ -16,6 +16,7 @@
         <input type="checkbox" name="status[closed]" <?= ( isset($filter['status']['closed']) )?'checked=true':''; ?> >
         <label for="status[closed]">Closed</label>
         &nbsp;|&nbsp;
+        <strong>Work Status: </strong>
         <input type="checkbox" name="hired" <?= ( isset($filter['hired']) )?'checked=true':''; ?> >
         <label for="hired">Hired</label>
         <input type="checkbox" name="done" <?= ( isset($filter['done']) )?'checked=true':''; ?> >

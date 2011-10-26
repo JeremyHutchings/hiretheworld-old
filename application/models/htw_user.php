@@ -392,7 +392,7 @@ class HTW_User extends BaseModel
       return array();
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( $this->id, $status );
+    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status) );
   }
 
   /**
