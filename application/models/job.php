@@ -880,6 +880,23 @@ class Job extends BaseProject
   }
 
   /**
+   * Returns the number of invited contractors
+   *
+   * @return integer
+   */
+  public function numberOfInvitations()
+  {
+    $index = '_number_of_invitations_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->count( array('job_id' => $this->id, 'invited' => true) );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * Returns a model object for the user's application for this job
    *
    * $param {integer|object} $user
