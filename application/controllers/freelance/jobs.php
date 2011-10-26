@@ -218,7 +218,7 @@ class Jobs extends CI_Controller {
         $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
       if ($this->input->post('type') == job:: $_HOURLY_TYPE)
         $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[1, 1000000]|abs|round[2]');
-      $this->form_validation->run();
+
       if( $this->form_validation->run() or ($this->input->post('draft') == '1') )
       {
         $this->job->populate($this->input);
