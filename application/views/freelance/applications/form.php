@@ -43,6 +43,7 @@
       <div class="span-24 last prepend-top append-bottom">
         <div class="span-6 align-right header-xlg">
           <?= form_label('Upfront Payment:', 'upfront_percent') ?><br/>
+          <span class="header-lg">(optional)</span>
         </div>
         <div class="span-12 last" >
           <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?><div class="span-1 header-xlg">%</div>
