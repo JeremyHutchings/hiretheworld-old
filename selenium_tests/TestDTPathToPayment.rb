@@ -161,7 +161,9 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'cardOwner'].attribute('class').include? 'notok'
     assert_true $driver[:name => 'cardNumber'].attribute('class').include? "notok"
     assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "notok"
-    assert_true $driver[:name => 'phone'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'area_code'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'country_code'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'number'].attribute('class').include? "notok"
     assert_true $driver[:name => 'email'].attribute('class').include? "notok"
 
     form_fill_third_page 'bad_name'
@@ -171,7 +173,9 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'public_description'].attribute('class').include? "notok"
     assert_true $driver[:name => 'cardNumber'].attribute('class').include? "notok"
     assert_true $driver[:name => 'CVDNumber'].attribute('class').include? "notok"
-    assert_true $driver[:name => 'phone'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'area_code'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'country_code'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'number'].attribute('class').include? "notok"
     assert_true $driver[:name => 'promo_code'].attribute('class').include? "notok"
     assert_true $driver[:name => 'email'].attribute('class').include? "notok"
   end
