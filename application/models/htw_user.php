@@ -582,14 +582,18 @@ class HTW_User extends BaseModel
   /**
    * Returns default notifications settings for a new user
    */
-  function defaultNotifications()
+  function defaultNotifications($role = null)
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( $this->hasRole('provider') )
-      return $CI->notification->defaultFor('m', 'p').$CI->notification->defaultFor('f', 'p').$CI->notification->defaultFor('s', 'p').$CI->notification->defaultFor('t', 'p');
-    else
-      return $CI->notification->defaultFor(null, 'c');
+    if( is_null($role) )
+    {
+      if( $this->hasRole('provider') )
+        $role = 'p';
+      else
+        $role = 'c';
+    }
+    return $CI->notification->defaultFor(null, $role);
   }
 
   /**

@@ -59,7 +59,6 @@ class Tasks extends CI_Controller {
       $this->user->db->limit($count, $start);
     $users = $this->user->db
       ->select('users.*')
-      ->join('users_types', 'users_types.user_id = users.id')
       ->where( array('users_types.type'=>htw_user::$_USER_TYPES['Provider']) )
       ->where('users.notifications LIKE \'%37_'.$day.'%\'')
       ->order_by('users.id', 'asc')
@@ -70,15 +69,18 @@ class Tasks extends CI_Controller {
 		{
       $this->user->clear();
       $this->user->load($user);
-      $data['user'] = $this->user;
-      $data['projects'] = $this->user->newProjects();
-      $data['projectObject'] = $this->project;
-      $data['view'] = 'emails/new-projects';
-      $data['subject'] = 'HiretheWorld Has New Design Contests';
-      if( count($data['projects']) > 0 )
+      if( $this->user->isProvider() )
       {
-        sendEmail($data, false);
-        $processed_objects++;
+        $data['user'] = $this->user;
+        $data['projects'] = $this->user->newProjects();
+        $data['projectObject'] = $this->project;
+        $data['view'] = 'emails/new-projects';
+        $data['subject'] = 'HiretheWorld Has New Design Contests';
+        if( count($data['projects']) > 0 )
+        {
+          sendEmail($data, false);
+          $processed_objects++;
+        }
       }
 		}
     $data['processed_objects'] = $processed_objects;

@@ -115,4 +115,15 @@ class Scripts extends CI_Controller {
     sendMassEmail('emails/tips', $data);
   }*/
 
+  function fixNotifications()
+  {
+    $this->load->model('htw_user', 'user', true);
+    $users = $this->user->all();
+    foreach( $users as $user )
+    {
+      $this->user->load( $user );
+      if( !$this->user->isClient() and !$this->user->isProvider() ) 
+        echo 'one<br />';
+    }
+  }
 }

@@ -183,7 +183,8 @@ class Users extends CI_Controller {
     $this->user->registration_date = date('Y-m-j');
     $this->user->password = md5( $this->input->post('password') );
     $this->user->last_active = date('Y-m-d H:i:s');
-    $this->user->notifications = $this->user->defaultNotifications();
+
+    $this->user->notifications = $this->user->defaultNotifications('all');
     if( $this->user->save() )
     {
       $this->user->searchAcceptance();
