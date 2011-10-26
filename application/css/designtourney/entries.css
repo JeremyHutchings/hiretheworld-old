@@ -254,7 +254,7 @@
 #entries .entries-block .ft .not-interested a
 {
   text-decoration:none;
-  color: #ffffff;
+  color: #555555;
 }
 #entries .entries-block .ft .not-interested a:hover
 {
@@ -291,6 +291,10 @@
 #entries .entries-block .ft ul.list-items li a
 {
   text-decoration:none;
+  color:#555;
+}
+#entries .entries-block .ft ul.list-items li a.owner
+{
   color:#FFF;
 }
 
