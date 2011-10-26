@@ -61,24 +61,6 @@ class FR_User extends HTW_User
   }
 
   /**
-   * reads row based on user id, and creates a fr users object from it
-   *
-   * @param integer $id
-   */
-  function read($id)
-  {
-    $ret = parent::read($id);
-    if( $this->exists() )
-    {
-      $htw_notifications = $this->notifications;
-      $this->notifications = null;
-      $this->populate( $this->db->where('user_id', $this->id)->get('fr_users')->row_array() );
-      $this->notifications = $htw_notifications.'|'.$this->notifications;
-    }
-    return $ret;
-  }
-
-  /**
    * reads row based on username, and creates a fr users object from it
    *
    * @param string $username
