@@ -49,22 +49,6 @@ class DT_User extends HTW_User {
   }
 
   /**
-   * reads row based on user id, and creates a dt users object from it
-   *
-   * @param integer $id
-   */
-  function read($id)
-  {
-    parent::read($id);
-    if( $this->exists() )
-    {
-      $htw_notifications = $this->notifications;
-      $this->populate( $this->db->where('user_id = '.$id)->get('dt_users')->row_array() );
-      $this->notifications = $htw_notifications;
-    }
-  }
-
-  /**
    * reads row based on username, and creates a dt users object from it
    *
    * @param string $username

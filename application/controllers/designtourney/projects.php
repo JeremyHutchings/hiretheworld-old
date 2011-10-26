@@ -263,7 +263,7 @@ class Projects extends CI_Controller {
     else
       $this->session->set_usermsg(4, 'Only the employer of this contest can delete this posting.');
 
-    redirect('my-contests');
+    redirect('designtourney/projects/mine/client/all');
   }
 
   /**
