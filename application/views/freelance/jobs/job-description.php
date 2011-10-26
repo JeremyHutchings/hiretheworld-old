@@ -128,7 +128,7 @@
             <div class="align-left">
               <?= form_label('What is the rate per hour?', 'budget_input', array('class'=>'lite')) ?>
               <? ( $job->isHourly() )? $budget = $job->budget : $budget = null; ?>
-              <span class="dollar">$</span>&nbsp;<?= form_input('budget_hourly', format_number($budget, 2), 'id="hourly_budget" class="price"') ?> <span>USD</span>
+              <span class="dollar">$</span>&nbsp;<?= form_input('budget_hourly', format_number($budget, 2), 'id="hourly_budget" class="currency price"') ?> <span>USD</span>
               <? // TODO rating bar ?>
             </div>
           </li>
@@ -145,7 +145,7 @@
 
             <?= form_label('What is your total budget?', 'budget_input', array('class'=>'lite')) ?>
             <? ( $job->isFixed() )? $budget = $job->budget : $budget = null; ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="fixed_budget" class="price"') ?> <span>USD</span>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="fixed_budget" class="currency price"') ?> <span>USD</span>
           </li>
 
           <li class="job_type span-7 last">
@@ -160,7 +160,7 @@
 
             <?= form_label('What is your per-unit price?', 'budget_input', array('class'=>'lite')) ?>
             <? ( $job->isPerUnit() )? $budget = $job->budget : $budget = null; ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_per_unit', format_number($budget, 2), 'id="per_unit_budget" class="price"') ?> <span>USD</span>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_per_unit', format_number($budget, 2), 'id="per_unit_budget" class="currency price"') ?> <span>USD</span>
           </li>
         </ul>
       </div>
