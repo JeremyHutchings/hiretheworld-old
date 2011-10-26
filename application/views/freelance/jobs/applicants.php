@@ -13,8 +13,7 @@
       $candidate = $application->provider();
       $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() );
       $hired = $application->is('hired');
-      $pending = $application->is('pending');
-      
+      $pending = $application->is('pending');      
     ?>
 
     <div class="span-24 candidate append-bottom" id = "candidate">

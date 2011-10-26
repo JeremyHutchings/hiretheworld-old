@@ -163,11 +163,12 @@ class Assignments extends CI_Controller {
           $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
         }
 
-
         if ($this->input->post('amount') > 0)
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
         else
           $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
+      
+        $this->assignment->application()->end();
       }
       else
       {
@@ -257,9 +258,8 @@ class Assignments extends CI_Controller {
     $this->assignment->read($id);
     $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-    if ($this->candidate->is('hired') || $this->candidate->is('completed'))
+    if( $this->candidate->is('hired') || $this->candidate->is('completed') )
     {
-
       if(!$this->auth_user->rated($this->assignment))
       {
         $this->load->model('rating', 'rating', true);
@@ -296,6 +296,8 @@ class Assignments extends CI_Controller {
           $this->comment->user_id = $this->assignment->provider_id;
           $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
         }
+
+        $this->assignment->application()->finalize();
 
         $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }
