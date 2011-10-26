@@ -61,24 +61,6 @@ class FR_User extends HTW_User
   }
 
   /**
-   * reads row based on user id, and creates a fr users object from it
-   *
-   * @param integer $id
-   */
-  function read($id)
-  {
-    $ret = parent::read($id);
-    if( $this->exists() )
-    {
-      $htw_notifications = $this->notifications;
-      $this->notifications = null;
-      $this->populate( $this->db->where('user_id', $this->id)->get('fr_users')->row_array() );
-      $this->notifications = $htw_notifications.'|'.$this->notifications;
-    }
-    return $ret;
-  }
-
-  /**
    * reads row based on username, and creates a fr users object from it
    *
    * @param string $username
@@ -347,7 +329,7 @@ class FR_User extends HTW_User
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive'), $sort )
         );
       elseif( $status == 'hired' )
-        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'hired'), $sort, $limit );
+        $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => array('hired', 'completed')), $sort, $limit );
       elseif( $status == 'all' )
         $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user), $sort, $limit );
       elseif( $status == 'open' )
@@ -400,7 +382,7 @@ class FR_User extends HTW_User
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' => 'open') ) +
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive') );
       elseif( $status == 'hired' )
-        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => $status) );
+        $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => array('hired', 'completed')) );
       elseif( $status == 'all' )
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user) );
       elseif( $status == 'open' )

@@ -43,6 +43,10 @@ $(function(){
           var lastStarRating = $('.star-rating', element.siblings('.star-rating-control')).last();
           feedbackPlacement(error, lastStarRating);
         }
+        else if (element.attr('name') == 'amount')
+        {
+          feedbackPlacement(error, $('input[name=amount_number]'));
+        }
         else
         {
           feedbackPlacement(error, element);

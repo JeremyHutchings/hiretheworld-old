@@ -1510,6 +1510,29 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   }
+
+  /**
+  * Approve a paymentmethod
+  *
+  */
+  function approvePaymentMethod($id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('paymentmethod', 'paymentMethod');
+      $this->paymentMethod->read( $id );
+      $this->paymentMethod->confidence = 1;
+      $this->paymentMethod->status = paymentmethod::$_STATUSES['active'];
+      $this->paymentMethod->save();
+      $this->session->set_usermsg(2, 'The payment method has been verified');
+      redirect('admin/paymentmethods');
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
     
   function affiliates()
   {

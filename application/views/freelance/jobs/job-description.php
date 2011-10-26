@@ -23,6 +23,26 @@
           <?= form_dropdown('category_id', $categories, $job->subcategory()->category()->id, 'class="required description_field"') ?>
         </div>
 
+        <div class="notification-message-container notification-class-general span-21" id="consider-contest">
+          <div class="notification-message-content">
+            <img src="<?= site_url('mkt/images/satisfaction-guarantee.png') ?>" alt="Satisfaction Guaranteed" title="" />
+            <h2>Consider creating a Design Contest!</h2>
+            <p>Have thousands of designers compete to create your perfect design</p>
+            <ul class="ticks">
+              <li>See your design concepts within hours</li>
+              <li>The average contest receives 100+ unique designs</li>
+              <li>Only pay for your favourite design</li>
+              <li>Starting from only $265</li>
+            </ul>
+            <div class="right">
+              <strong>
+                <a href="#" id="close">No, thanks! I wish to continue posting my design job.</a>
+              </strong>
+              <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a> 
+            </div>
+          </div>
+        </div>
+
         <div class="append-bottom span-13 append-10">
           <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
           <?= form_label('Subcategory:', 'subcategory_id') ?>

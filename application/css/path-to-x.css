@@ -239,6 +239,33 @@
 #start-a-contest .button-container {
   padding: 15px 15px;
 }
+#post-a-job #job-desc #consider-contest p {
+  font-size: 20px;
+  margin-top: 10px;
+}
+#post-a-job #job-desc #consider-contest ul.ticks {
+  list-style-type: none;
+  list-style-position: inside;
+  font-size: 20px;
+  margin: 0;
+  padding: 0;
+  list-style-image: url('/mkt/images/check-box.png');
+}
+#post-a-job #job-desc #consider-contest {
+  position: relative;
+  display:none;
+  margin-left: 10px;
+}
+#post-a-job #job-desc #consider-contest img {
+  position: absolute;
+  right: -12px;
+}
+#post-a-job #job-desc #close {
+  margin-right: 20px;
+}
+#post-a-job #consider-contest ul.ticks li {
+  margin-bottom: 0.5em;
+}
 #start-a-contest .button-container h5 {
   margin: 0;
 }

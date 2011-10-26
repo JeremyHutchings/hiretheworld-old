@@ -116,6 +116,13 @@ $(function() {
   // setting up the smart dropdowns and skills autocomplete
   $('select[name="category_id"]').change(function(ev) {
     var category_id = $(this).val();
+    
+    // If they pick Design ( category_id 25 ), then display the consider contest banner
+    if( category_id == 25 )
+    {
+      $('#consider-contest').show('fast'); 
+    }
+
     var sub_select  = $('select[name="subcategory_id"]');
     sub_select.html('<option value="">Select a category first!</option>');
     if (category_id) {
@@ -293,8 +300,8 @@ $(function() {
   // Adding validation for budget fields
   // When the radio button is checked
   $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, .job_type select').removeClass('required notok number').qtip('destroy').prev('label').removeClass('notok');
-    $('.price, .job_type select', $(this).parent()).addClass('required number');
+    $('.price, .job_type select').removeClass('required notok ').qtip('destroy').prev('label').removeClass('notok');
+    $('.price, .job_type select', $(this).parent()).addClass('required ');
   });
   $('input[type="radio"][name="now_or_later"]').change(function(ev) {
     if ($(this).val() == 1)
@@ -449,5 +456,27 @@ $(function() {
   // get the class required, if they are visible
   $('.needed:visible').addClass('required');
 
+  // Display the qtip for the satisfaction guarantee image
+  $('#consider-contest img').qtip({
+    content: "<p>If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.</p>",
+    style: {
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+    },
+    position: {
+      my: 'top right',
+      at: 'bottom left',
+    },
+    hide: {
+      fixed: true,
+      delay: 100,
+    }
+  });
+  
+
+  // Click handler for closing the consider design contest box
+  $('#consider-contest #close').click(function(ev) {
+    ev.preventDefault();
+    $('#consider-contest').hide('fast');
+  });
 
 });
