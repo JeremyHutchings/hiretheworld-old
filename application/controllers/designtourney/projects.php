@@ -990,7 +990,7 @@ class Projects extends CI_Controller {
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->designtourney;
         // when paying it off, we pay what our existing credits can't pay off. If credits cover costs, amount is 0
-        $this->payment->amount = ($amount - $balance_credit > 0) ? $amount - $balance_credit : 0; 
+        $this->payment->amount = ($amount - $balance_credit > 0) ? $amount - $balance_credit : 0;
         $this->payment->date = date('Y-m-d H:i:s');
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
@@ -1031,9 +1031,15 @@ class Projects extends CI_Controller {
                   $data['project'] = $this->project;
                   sendEmail($data);
 
+                  $usernameLink = url_title($this->auth_user->user_name);
+                  $usernameHtml = $this->auth_user->_html->user_name;
+
                   $data['user']->clear();
                   $data['user']->email_address = 'moderation@hiretheworld.com';
                   $data['subject'] = 'Contest in moderation for Payment Verification';
+                  $data['usernameLink'] = $usernameLink;
+                  $data['usernameHtml'] = $usernameHtml;
+
                   $data['view'] = 'emails/admin/contest-moderation';
                   $data['project'] = $this->project;
                   sendEmail($data, false);
