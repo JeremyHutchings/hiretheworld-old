@@ -18,7 +18,6 @@ class Jobs extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
 
-    $this->output->enable_profiler(TRUE);
   }
 
   public function index()
@@ -219,7 +218,7 @@ class Jobs extends CI_Controller {
         $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
       if ($this->input->post('type') == job:: $_HOURLY_TYPE)
         $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[1, 1000000]|abs|round[2]');
-      var_dump( $this->form_validation->run());
+      $this->form_validation->run();
       if( $this->form_validation->run() or ($this->input->post('draft') == '1') )
       {
         $this->job->populate($this->input);
