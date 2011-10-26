@@ -290,19 +290,19 @@
 }
 #entries .entries-block .ft ul.list-items li a
 {
-  text-decoration:none;
+  text-decoration: none;
   color:#0978be;
 }
 
 /*ul is removed here for IE compatibility, but it also works fine in Chrome, FF, etc. like this*/
 #entries .entries-block .ft .list-items li a:hover
 {
-  text-decoration:underline;
+  text-decoration: underline;
 }
 
 #entries .entries-block .ft .list-items li a.owner:hover
 {
-  text-decoration:none;
+  text-decoration: none;
 }
 #entries .entries-block .ft ul.list-items li a.owner
 {

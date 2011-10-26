@@ -54,7 +54,15 @@
                         <div class="font-dark last">
                           Winner <?= $entry->isWinner() ?>
                           <? if ($this->auth_user->owns($project)): ?>
-                            <p><a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id.'/#prize-'.$entry->isWinner(), true) ?>"><? if (!$entry->winner()->confirmed): ?>Download Files<? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>Give Feedback<? endif ?></a>
+                          <p>
+                            <a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id.'/#prize-'.$entry->isWinner(), true) ?>">
+                            <? if (!$entry->winner()->confirmed): ?>
+                              Download Files
+                            <? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>
+                              Give Feedback
+                            <? endif ?>
+                            </a>
+                          </p>
                           <? endif ?>
                         </div>
                       <? elseif ( $entry->rating >= -1 and !$entry->deleted ): ?>
@@ -118,7 +126,15 @@
                         <div class="font-dark last">
                           Winner <?= $entry->isWinner() ?>
                           <? if ($this->auth_user->owns($project)): ?>
-                            <p><a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id.'/#prize-'.$entry->isWinner(), true) ?>"><? if (!$entry->winner()->confirmed): ?>Download Files<? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>Give Feedback<? endif ?></a></p>
+                          <p>
+                            <a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id.'/#prize-'.$entry->isWinner(), true) ?>">
+                            <? if (!$entry->winner()->confirmed): ?>
+                              Download Files
+                            <? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>
+                              Give Feedback
+                            <? endif ?>
+                            </a>
+                          </p>
                           <? endif ?>
                         </div>
                       <? elseif ( $entry->rating >= -1 and !$entry->deleted ): ?>
@@ -251,7 +267,14 @@
                     <? if ( $entry->isWinner() ): ?>
                       <div class="font-dark last">Winner <?= $entry->isWinner() ?>
                         <? if ($this->auth_user->owns($project)): ?>
-                          <br \><a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id.'/#prize-'.$entry->isWinner(), true) ?>"><? if (!$entry->winner()->confirmed): ?>Download Files<? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>Give Feedback<? endif ?></a>
+                          <br \>
+                          <a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id.'/#prize-'.$entry->isWinner(), true) ?>">
+                          <? if (!$entry->winner()->confirmed): ?>
+                            Download Files
+                          <? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>
+                            Give Feedback
+                          <? endif ?>
+                          </a>
                         <? endif ?>
                       </div>
                     <? elseif ( $entry->rating > -1 and !$entry->deleted ): ?>

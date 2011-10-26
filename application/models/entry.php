@@ -166,7 +166,7 @@ class Entry extends BaseModel
       $type = 'design contest';
 
     $budgetType = $this->project()->budgetType();
-    if ($this->isWinner == 0){ //In case of a double-click or similar double-entry problem
+    if ($this->isWinner() == 0){ //In case of a double-click or similar double-entry problem
       if( $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
       {
         $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>date('Y-m-d H:i:s')));
