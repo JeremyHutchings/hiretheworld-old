@@ -118,23 +118,19 @@ class Scripts extends CI_Controller {
   function fixNotifications()
   {
     $this->load->model('htw_user', 'user', true);
-  $users = $this->user->db->limit(1000)->order_by('id', 'desc')->get('users')->result();
+    $filters = $this->db->where('name', 'Open Jobs & Contests')->get('users_filters')->result();
     $counter = 0;
-    $counter2 = 0;
-    foreach( $users as $user )
+    foreach( $filters as $filter )
     {
-      $counter2++;
-      $this->user->load( $user );
-      if( !$this->user->isClient() ) 
+      $this->user->read( $filter->user_id );
+      if( $this->user->exists() and !$this->user->prefers(37) and !$this->user->isClient() )
       {
-        if( $this->db->where('user_id', $this->user->id)->get('users_filters')->num_rows == 0 )
-        {
-          $this->user->addDefaultSubscription('ALL JOBS AND CONTESTS', 'Open Jobs & Contests'); 
-          $counter++;
-        }
+        $this->user->notifications .= '37|';
+        $this->user->save();
+        $counter++; 
       }
     }
-    echo 'Added Filters for '. $counter.' users out of '.$counter2;
+    echo $counter;
   }
 
   function fixFilters()
