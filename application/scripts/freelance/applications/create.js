@@ -87,7 +87,14 @@ $(function(){
     if( amount>0 )
     {
       var prc = ( $(this).val() / amount ) * 100;
-      $('input[name="upfront_percent"]').val(prc.toFixed(0));
+      if(!isNaN(prc))
+        $('input[name="upfront_percent"]').val(Math.ceil(prc).toFixed(0));
+    }
+    else
+    {
+      // infinity -> we should always set the upfront payment to 0
+      $('input[name="upfront_percent"]').val(0);
+      $('input[name="upfront_percent"]').keyup();
     }
   });
   

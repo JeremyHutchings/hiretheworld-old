@@ -24,8 +24,8 @@
       <div class="span-6 align-right header-xlg">
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
-      <div class="span-7 last align-left">
-        <div class="dollar-sign">$</div>&nbsp;<?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?>
+      <div class="span-7 last">
+        <div class="dollar-sign">$</div><div class = "span-5"><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?></div>
       </div>
     </div>
     <div class="span-24 last">
@@ -47,7 +47,7 @@
         </div>
         <div class="span-12 last" >
           <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?><div class="span-1 header-xlg">%</div>
-          <div class="dollar-sign">or $</div>&nbsp;<?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3"') ?>
+          <span class="dollar-sign">or $</span><?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 number"') ?>
           <br />
           <span class="span-6 last hint">
             You can limit your risk by requiring an upfront payment. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an upfront payment?</a>
