@@ -298,6 +298,9 @@ class Projects extends CI_Controller {
         $data['view'] = 'emails/contest-approve';
         $data['project'] = $this->project;
         sendEmail($data);
+
+        // also tweet contest because we didn't do it before
+        $this->tweet($this->project);
       }
 
     }
@@ -866,7 +869,7 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     // If an auth_user exists, then make sure to save the owner for that
-    // project. Then clear the proejct_id in the session and also the cookie.
+    // project. Then clear the project_id in the session and also the cookie.
     if( $this->auth_user->loggedIn() )
     {
       if( !$this->project->owner()->exists() )
@@ -1058,6 +1061,8 @@ class Projects extends CI_Controller {
                   sendEmail($data, false);
                 }
 
+                // do not tweet this contest: check for !isset
+                $noTweet = true;
               }
 
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
@@ -1090,23 +1095,18 @@ class Projects extends CI_Controller {
           break;
         }
 
-        if ( ($amount - $balance_credit) > 0)
+        if (($amount - $balance_credit) > 0)
         {
           $this->payment->save();
           $this->notification->paymentReceived($this->payment);
         }
-        if( $this->project->has('tp') and !$this->project->has('nda') and ENVIRONMENT == 'production' )
+
+        if ($this->project->is('tp') && (!$this->project->is('nda')) && (!isset($noTweet)))
         {
-          $this->load->library('tweet');
-          $this->config->item('tweet_access_token');
-          $this->tweet->set_tokens( array('oauth_token'=>$this->config->item('tweet_access_token'), 'oauth_token_secret'=>$this->config->item('tweet_token_secret')) );
-          $this->load->library('bitly');
-          $message = money($this->project->combinedPrizeAmounts(), true).' up for grabs! New '.$this->project->projectType()->name.' contest for "'.$this->project->name.'" : '.$this->bitly->shorten(site_url('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id));
-          $this->tweet->call('post', 'statuses/update', array('status' => $message));
-          $this->tweet->logout();
+          $this->tweet($this->project);
         }
 
-        if( ENVIRONMENT == 'production' )
+        if (ENVIRONMENT == 'production')
         {
           $users[$this->auth_user->user_name] = array('amount' => $amount, 'method' => $this->payment->source()->cardType(), 'note' => $this->payment->note, 'balance_credit' => $balance_credit);
           $this->load->helper('email');
@@ -1116,6 +1116,7 @@ class Projects extends CI_Controller {
           $data['paying_users'] = $users;
           sendEmail($data);
         }
+
         redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
         exit;
       }
@@ -1993,5 +1994,29 @@ class Projects extends CI_Controller {
         }
         return '';
   }
+
+  /**
+   * send project out to twitter
+   *
+   * @param object (contest object)
+   */
+  private function tweet($project)
+  {
+    if (ENVIRONMENT == 'production')
+    {
+      $this->load->library('tweet');
+      $this->load->library('bitly');
+
+      $this->config->item('tweet_access_token');
+      $this->tweet->set_tokens(array('oauth_token' => $this->config->item('tweet_access_token'), 'oauth_token_secret' => $this->config->item('tweet_token_secret')));
+
+      $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! New ' . $project->projectType()->name . ' contest for "' . $project->name . '" : ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id));
+
+      $this->tweet->call('post', 'statuses/update', array('status' => $message));
+      $this->tweet->logout();
+    }
+
+  }
+
 }
 ?>
