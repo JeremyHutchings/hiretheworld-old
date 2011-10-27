@@ -48,14 +48,24 @@ $(function()
   $('a#withdraw-link').click(function(ev)
   {
     ev.preventDefault();
-    $('div#withdrawal-box').show('fast');
-    $('a#withdraw-link').hide();
+    if( $('select[name="type"] option').length > 1 ){
+      $('div#withdrawal-box').show('fast');
+      $('a#withdraw-link').hide();
+    }
+    else
+    {
+      $.fallr('show', {
+        content: 'Please add a withdraw method before withdrawal',
+        position: 'center',
+        icon: 'warning'
+      });
+    }
   });
   $('a.cancel-withdrawal').click(function(ev)
   {
     ev.preventDefault();
     $('div#withdrawal-box').hide('fast'); 
-    $('a#withdraw-link').show('slow');
+    $('a#withdraw-link').show('fast');
   })
   $('a.confirm-withdrawal').click(function(ev)
   {
