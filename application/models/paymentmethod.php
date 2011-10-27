@@ -451,6 +451,11 @@ class PaymentMethod extends BaseModel
 
       $this->ipValidationHelper($params);
 
+      if( $this->confidenc == 1 )
+        $this->status = self::$_STATUSES['active'];
+      else
+        $this->status = self::$_STATUSES['inProgress'];
+
       $this->save();
       return true;
     }
@@ -584,7 +589,7 @@ class PaymentMethod extends BaseModel
       if ( $this->primary )
       {
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
-        $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status'=>self::$_STATUSES['active']));
+        $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
 
       return true;
