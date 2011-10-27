@@ -200,8 +200,10 @@ class Applications extends CI_Controller {
       $this->history->push('users/contactInformation');
     }
 
-    $this->form_validation->set_rules('bid', 'Your Bid', 'required|abs|round[2]');
+    $this->form_validation->set_rules('bid', 'Your Bid', 'required|abs|round[2]|clamp_range[0, 1000000]');
     $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
+    if($this->input->post('upfront_payment') != '')
+      $this->form_validation->set_rules('upfront_payment', 'Your Upfront Payment', 'required|abs|round[2]|clamp_range[0, 1000000]');
     if ($this->form_validation->run())
     {
       $this->load->model('file');
@@ -222,7 +224,7 @@ class Applications extends CI_Controller {
       if( !$errors )
       {
         $terms = array();
-        if( $this->input->post('upfront_payment') ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
+        if( $this->input->post('upfront_payment') !== false ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
         if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
         if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
         if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
@@ -437,8 +439,8 @@ class Applications extends CI_Controller {
       if( $this->application->allowBidChange() )
       {
         // sanitize bid amount
-        $this->form_validation->set_rules('bid', 'Bid', 'abs');
-        $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs');
+        $this->form_validation->set_rules('bid', 'Bid', 'abs|clamp_range[0, 1000000|round[2]');
+        $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs|clamp_range[0, 1000000|round[2]|parseNumber');
   
         if ($this->form_validation->run())
         {
@@ -446,10 +448,14 @@ class Applications extends CI_Controller {
           else $comment = null;
 
           $terms = array();
-          if( $this->input->post('upfront_payment') !== '') $terms['upfront_payment'] = $this->input->post('upfront_payment');
-          if( $this->input->post('upfront_percent') !== '' ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
-          if( $this->input->post('bid') !== '' ) $terms['bid'] = $this->input->post('bid');
-          if( $this->input->post('delivery') !== '' ) $terms['delivery'] = $this->input->post('delivery');
+          if( $this->input->post('upfront_payment') !== '')
+             $terms['upfront_payment'] = $this->input->post('upfront_payment');
+          if( $this->input->post('upfront_percent') !== '' )
+             $terms['upfront_percent'] = $this->input->post('upfront_percent');
+          if( $this->input->post('bid') !== '' )
+             $terms['bid'] = $this->input->post('bid');
+          if( $this->input->post('delivery') !== '' )
+             $terms['delivery'] = $this->input->post('delivery');
 
           $this->application->changeTerms($terms, $comment);
           if( $this->application->is('interviewing') )

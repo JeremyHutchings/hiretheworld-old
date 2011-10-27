@@ -3,7 +3,7 @@ $(function(){
   var job_id = $('input[name="job_id"]').val();  
   var application_id = $('input[name="application_id"]').val();    
   $('a.withdraw').click(function(ev){
-    if( !confirm('Are you sure you want to withdraw your application?') )
+    if( !confirm('Are you sure you want to decline the offer?') )
       ev.preventDefault();
   });
 
