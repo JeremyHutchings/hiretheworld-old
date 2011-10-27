@@ -1,5 +1,5 @@
 <? if( $this->auth_user->withdrawable() > 0 ): ?>
-  <div class="span-3 prepend-19 last">
+  <div class="span-3 prepend-15 last">
     <a href="#" class="action" id="withdraw-link">Withdraw</a>
   </div>
   <?= form_hidden('total_balance',$this->auth_user->withdrawable()) ?>
