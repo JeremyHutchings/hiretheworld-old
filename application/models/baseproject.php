@@ -747,12 +747,8 @@ abstract class BaseProject extends BaseModel
    *
    * @return float;
    */
-  public function taxRate( $state = null )
+  public function taxRate( $date, $state = null )
   {
-    if( $this->published() )
-      $date = $this->start_date;
-    else
-      $date = date('Y-m-d H:i:s');
     if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
       $state = $this->owner()->address($date)->state;
     if( !empty( $state ) )
