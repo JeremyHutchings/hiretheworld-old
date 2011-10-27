@@ -1413,6 +1413,20 @@ class Job extends BaseProject
   }
 
   /**
+  * Call the parent taxRate with the proper date
+  *
+  */
+  public function taxRate( $state = null )
+  {
+    if( $this->published() )
+      $date = $this->publish_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    
+    return parent::taxRate( $date, $state );
+  }
+
+  /**
    * The total amount of budget on the job, including the administrator fees and feature fees.
    *
    * @param string $include_tax : If true, the total amount also includes tax fees. Default true.

@@ -148,7 +148,8 @@ class Ajax extends CI_Controller {
         $this->address->country_id = $this->country->id;
         $this->address->date = date('Y-m-d H:i:s');
         $this->address->user_id = $this->auth_user->id;
-        $this->address->save();
+        if( $this->country->exists() )
+          $this->address->save();
       } 
       elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
       {

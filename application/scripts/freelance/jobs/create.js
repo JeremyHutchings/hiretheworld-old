@@ -354,7 +354,7 @@ $(function() {
   // or payment is successfully processed )
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
-    var registration_url = $('#base_url').val() + 'ajax/autoRegister/none';
+    var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
     var payment_url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
     var registration_form = $('<form id="registration-form" method="post" action="' + registration_url + '" />');
     var payment_form = $('<form id="payment-form" method="post" action="' + payment_url + '" />');
