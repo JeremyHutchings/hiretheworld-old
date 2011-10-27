@@ -509,8 +509,12 @@ class Notification extends BaseModel
           $ci->load->model('htw_user', 'htw_user');
           foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
           {
-             if( ($default === true and $cur['default'] === true) or is_null($default) )
-              $ret .= $id.'_'.$day_value.'|';
+            if( ($default === true and $cur['default'] === true) or is_null($default) )
+            {
+              // Only Add Tuesday, Thursday and Saturday by default
+              if( $day_value == 2 or $day_value == 4 or $day_value == 6 )
+                $ret .= $id.'_'.$day_value.'|';
+            }
           }
         }
         elseif( ($default === true and $cur['default'] === true) or is_null($default) )
