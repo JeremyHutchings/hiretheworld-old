@@ -417,9 +417,9 @@ class Projects extends CI_Controller {
     $this->project->read($this->input->post('id'));
 
     $this->checkDeleted();
-
-    $this->project->signNDA($this->auth_user);
-    redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    if( !$this->auth_user->signedNDA($this->project) )
+      $this->project->signNDA($this->auth_user);
+    redirect('designtourney/entries/add/'.$this->project->id);
   }
 
   function entries_ajax($project_id, $filter = 'all', $page_number = 1, $designer_id = null)
