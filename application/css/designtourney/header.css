@@ -79,6 +79,15 @@
 	word-wrap: break-word;
 }
 
+#status-bar #more-prizes,
+#status-bar #add-prize {
+  font-size: 11px; 
+}
+
+.more-prize p {
+  line-height: 15px; 
+  margin: 10px 0;
+}
 
 /*-----------------------------
  * 

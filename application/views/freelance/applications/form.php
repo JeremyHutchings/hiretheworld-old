@@ -24,6 +24,7 @@
       <div class="span-6 align-right header-xlg">
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
+      <div class="span-7 last align-left">
       <div class="span-7 last">
         <div class="dollar-sign">$</div><div class = "span-5"><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?></div>
       </div>
@@ -67,9 +68,6 @@
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
         <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
-        <? if( $this->application->is('invited') ): ?>
-        <br /><span class="hint">(optional)</span>
-        <? endif ?>
       </div>
       <div class="span-8 last">
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>

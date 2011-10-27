@@ -242,14 +242,16 @@ class ip_validation
    * lookup.
    *
    * Sets geocode_lat and geocode_long to $lat and $long.  This allows
-   * data_confidence to return a populated data set.
+   * data_confidence to return a populated data set.  If $lat or $long
+   * is null, don't set geocode_lat or geocode_long and use the existing
+   * values in the object instead.
    *
    * @param mixed
    * @param float
    * @param float
    * @return float
    */
-  public function confidence_coordinates($ip_addr, $lat, $long)
+  public function confidence_coordinates($ip_addr, $lat = null, $long = null)
   {
     $old_ip_addr = $this->ip_addr;
     $this->ip_addr($ip_addr);
@@ -259,8 +261,8 @@ class ip_validation
       $this->ip_geolocate($ip_addr);
     }
 
-    $this->geocode_lat = $lat;
-    $this->geocode_long = $long;
+    $this->geocode_lat = (is_null($lat)) ? $this->geocode_lat : $lat;
+    $this->geocode_long = (is_null($long)) ? $this->geocode_long : $long;
 
     $this->geocode_distance = $this->distance($this->ipgeo_lat, $this->ipgeo_long, $this->geocode_lat, $this->geocode_long);
 

@@ -117,7 +117,7 @@
   text-align: center;
   float: left;
   width: 176px;
-  height: 240px;
+  min-height: 240px;
   display:block;
   margin:15px 15px 0;
   border-bottom-right-radius:10px;
@@ -254,7 +254,7 @@
 #entries .entries-block .ft .not-interested a
 {
   text-decoration:none;
-  color: #ffffff;
+  color: #0978be;
 }
 #entries .entries-block .ft .not-interested a:hover
 {
@@ -290,7 +290,22 @@
 }
 #entries .entries-block .ft ul.list-items li a
 {
-  text-decoration:none;
+  text-decoration: none;
+  color:#0978be;
+}
+
+/*ul is removed here for IE compatibility, but it also works fine in Chrome, FF, etc. like this*/
+#entries .entries-block .ft .list-items li a:hover
+{
+  text-decoration: underline;
+}
+
+#entries .entries-block .ft .list-items li a.owner:hover
+{
+  text-decoration: none;
+}
+#entries .entries-block .ft ul.list-items li a.owner
+{
   color:#FFF;
 }
 

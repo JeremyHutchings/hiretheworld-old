@@ -132,7 +132,7 @@ module PathToPaymentFormHelper
       
       sendKeys $driver[:name => 'country_code'], 'a'
       sendKeys $driver[:name => 'area_code'], 'bcd'
-      sendKeys $driver[:name => 'number'], '12345'
+      sendKeys $driver[:name => 'number'], 'efgh'
       
       click $driver[:id => 'add-promo-code']
       sendKeys $driver[:name => 'promo_code'], 'abc'

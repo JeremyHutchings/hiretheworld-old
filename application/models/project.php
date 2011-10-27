@@ -1567,7 +1567,7 @@ class Project extends BaseProject
     {
       $ci = & get_instance();
       $pw = $ci->load->model_temp('projectwinner');
-      $pw->read( array('project_id'=>$this->id, 'prize_rank'=>1) );
+      $pw->read( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) );
       $file = $ci->load->model_temp('file');
       $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('dcwu')->id, 'deleted'=>0) );
     }

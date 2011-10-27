@@ -322,7 +322,8 @@
   width: 320px;
 }
 
-#post-a-job select {
+#post-a-job select,
+#start-contest #new-card select {
   width: 185px;
 }
 
@@ -331,7 +332,9 @@
 }
 
 #post-a-job select#expMonth,
-#post-a-job select#expYear {
+#post-a-job select#expYear,
+#start-contest select#expMonth,
+#start-contest select#expYear {
   width: 120px;  
 }
 #post-a-job textarea {
@@ -402,6 +405,7 @@
   width: 150px;
   text-align: right;
   padding-right: 10px;
+  margin-top: 5px;
 }
 
 #post-a-job div#account-info div.pmi label {
