@@ -238,9 +238,15 @@ $(function() {
   });
 
   // selecting options under job types clicks on appropriate job type radio
-  $('div#job_types').find('input.price, select').click(function() {
+  $('div#job_types').find('input.price').click(function() {
     $(this).parents('li.job_type').children('input[type="radio"]').click().change();
     $('.price').not($(this)).val('');
+  });
+
+  // selecting options under job types clicks on appropriate job type radio
+  $('div#job_types').find('select').click(function() {
+    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
+    $('.price').not('#hourly_budget').val('');
   });
 
   // checking search engine box autoselects public radio button
