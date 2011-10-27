@@ -21,11 +21,11 @@
       <? endif ?>
       <? if( count( $job->files() ) ): ?>
         <h3>Files</h3>
-        <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
-          <ul>
-            <li><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->_html->name ?></a></li>
-          </ul>
-        <? endforeach ?>
+        <ol>
+          <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
+              <li><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->_html->name ?></a></li>
+          <? endforeach ?>
+        </ol>
         <hr/>
       <? endif ?>
       <h3 id="facts">Employer Facts</h3>
