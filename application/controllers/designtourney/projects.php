@@ -281,6 +281,11 @@ class Projects extends CI_Controller {
       $this->project->approve();
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
 
+      // succeed the 'moderation' message on approve
+      $this->load->model_only('SystemLog');
+      $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
+      $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
+
       // send approved email to contest owner
       if (ENVIRONMENT == 'production')
       {
@@ -1018,6 +1023,10 @@ class Projects extends CI_Controller {
 
                 $contactUrl = site_url('users/contactInformation');
                 $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
+
+                // succeed the 'open' message on moderation
+                $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
+                SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation

@@ -476,6 +476,69 @@ class SystemLogTest extends CIUnit_TestCase
   }
 
   /**
+   * getLastMessage on a few log entries
+   */
+  public function testGetLastMessage()
+  {
+    // load fixtures
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
+
+    global $systemLog;
+
+    // get last message
+    $obj = $systemLog->getLastMessage('Project', 3, 1);
+    $this->assertEquals(2, $obj->id, "matches preset id");
+  }
+
+  /**
+   * test logLastMessage with the systemLog object
+   *
+   * This test should be ok because logLastMessage is defined in the
+   * BaseModel and SystemLog is a descendent of BaseModel.
+   */
+  public function testLogLastMessage()
+  {
+    // load fixtures
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
+
+    global $systemLog;
+
+    // get last message
+    $obj = $systemLog->logLastMessage(1);
+    $this->assertEquals(2, $obj->id, "matches preset id");
+
+    $obj = $systemLog->logLastMessage(2);
+    $this->assertEquals(3, $obj->id, "matches preset id");
+
+    $obj = $systemLog->logLastMessage(3);
+    $this->assertFalse($obj, "message should not exist");
+  }
+
+  /**
+   * test logLastClassMessage with the systemLog object
+   *
+   * This test is exactly the same as testLogSetSuccessor except that it
+   * calls logSetClassSuccessor instead of logSetSuccessor.
+   */
+  public function testLogLastClassMessage()
+  {
+    // load fixtures
+    $this->dbfixt(array('system_log' => __CLASS__ . '/system_log_' . __FUNCTION__));
+
+    global $systemLog;
+
+    // get last message
+    $obj = $systemLog->logLastClassMessage(1);
+    $this->assertEquals(2, $obj->id, "matches preset id");
+
+    $obj = $systemLog->logLastClassMessage(2);
+    $this->assertEquals(3, $obj->id, "matches preset id");
+
+    $obj = $systemLog->logLastClassMessage(3);
+    $this->assertFalse($obj, "message should not exist");
+  }
+
+  /**
    * test setProcessed
    *
    * Load test-specific fixture and run getMatchingObjectMessages on it.
