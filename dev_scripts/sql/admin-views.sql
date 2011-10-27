@@ -1,3 +1,5 @@
+drop view if exists client_summary;
+
 CREATE OR REPLACE VIEW fr_combined_assignments AS
 select fr_assignments.job_id AS job_id,
 			 sum(if((fr_assignments.end_date is null),1,0)) AS cnt_in_progress,
