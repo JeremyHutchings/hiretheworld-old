@@ -130,7 +130,7 @@ class Ajax extends CI_Controller {
         $data['message'] = 'Invalid email address. Make sure the spelling is correct'; 
     }
 
-    // If the user has not completed their contact information, 
+    // If the user has not completed his contact information, 
     // but they've submitted a credit card, let's get that info
     // from their credit card and fill the database with it
     if( $this->auth_user->loggedIn() )

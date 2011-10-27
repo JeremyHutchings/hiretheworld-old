@@ -189,4 +189,33 @@ $(function()
     $(this).select();
   });
 
+
+  // Event handler for showing additional prizes
+  if( $('#more-prizes').length ) {
+    $('#more-prizes').qtip({
+      content: $('#more-prizes-content').html(),
+      style : {
+        classes : 'more-prize' 
+      },
+      hide: {
+        delay: 500,
+        fixed: true 
+      }
+    });
+  }
+
+  // Event handler for showing upgrad prizes
+  if( $('#add-prize').length ) {
+    $('#add-prize').qtip({
+      content: $('#add-prize-content').html(),
+      style : {
+        classes : 'more-prize' 
+      },
+      hide : {
+        delay: 500,
+        fixed: true
+      }
+    });
+  }
+  
 });

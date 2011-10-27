@@ -170,8 +170,9 @@ textarea:focus {
 .dollar-sign{
   padding-top: 2px;
   margin-right: 5px;
-  display: block;
+  display: inline;
   float: left;
   font-size: 15px;
   font-weight: bold;
 }
+

@@ -3,7 +3,7 @@ $(function(){
   var job_id = $('input[name="job_id"]').val();  
   var application_id = $('input[name="application_id"]').val();    
   $('a.withdraw').click(function(ev){
-    if( !confirm('Are you sure you want to withdraw your application?') )
+    if( !confirm('Are you sure you want to decline the offer?') )
       ev.preventDefault();
   });
 
@@ -23,10 +23,13 @@ $(function(){
       else
         prc = $('input[name="view-upfront-payment"]').val() / $(this).val() * 100;
     }
-    if(prc != '')
+    if(prc != '' && !isNaN(prc) && isFinite(prc)){
       percent.val(Math.ceil(prc).toFixed(0));
+      percent.keyup();
+    }
     else
       percent.val('');
+    
   });
 
   percent.keyup(function(ev)
@@ -109,12 +112,17 @@ $(function(){
           if(data.success == true) {
             if( 'bid' in data ) {
               var temp = parseFloat(data.bid);
-              $('div#view-bid').html('$'+temp.toFixed(0)); 
+              if(temp > 1)
+                var bid = temp.toFixed(0);
+              else
+                var bid = temp.toFixed(2);
+              $('div#view-bid').html('$'+ bid); 
               $('input[name="bid"]').val('');
               $('input[name="view-bid"]').val(data.bid);
             }
             if( 'upfront_payment' in data ) {
-              $('div#view-upfront-payment').html(data.upfront_payment); 
+              $('div#view-upfront-payment').html(data.upfront_payment);
+               $('input[name="view-upfront-payment"]').val(data.payment);
               $('input[name="upfront_payment"]').val('');
               $('input[name ="upfront_percent"]').val('');
             }
@@ -174,7 +182,7 @@ function checkHeight(){
 function messageBoxValidation(){
   return $('form#message-box').validate({
     rules: {
-      bid: {min: 0},
+      bid: {min: 0.01},
       upfront_percent: {min: 0, max: 100}
     },
     messages: {

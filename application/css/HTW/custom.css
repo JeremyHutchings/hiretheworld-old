@@ -221,12 +221,6 @@ a.mdd-top:hover {
   color: #21a8cf;
   text-decoration: none;
 }
-.mdd-message {
-  border-top: 1px solid #888;
-  padding-top: 2px;
-  padding-bottom: 2px;
-  height: 60px;
-}
 .mdd-message-avatar {
   float: left;
   margin: 2px;
@@ -235,8 +229,10 @@ a.mdd-top:hover {
   width: 50px;
   height: 50px;
 }
-.mdd-message-body {
-  padding-left: 2px;
+.mdd-message td.mdd-message-body{
+  border-top: 1px solid #888;;
+  padding: 5px 4px 5px 4px;
+  background: white;
 }
 .mdd-message-body a {
   text-decoration: none;
@@ -260,6 +256,11 @@ a.mdd-top:hover {
   overflow: hidden;
   height: 36px;
 }
+
+.mdd table {
+  margin: 0;
+}
+
 
 /*----------------------------------------
  *
