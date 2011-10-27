@@ -448,35 +448,117 @@ class PaymentMethod extends BaseModel
       $this->deleted = 0;
       $this->external = 0;
 
-      // ip validation
-      $ip_addr = $this->input->ip_address();
-      $city = (isset($params['city'])) ? $params['city'] : null;
-      $postalCode = (isset($params['postalCode'])) ? $params['postalCode'] : null;
-      $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
+      $this->ipValidationHelper($params);
 
-      $CI->load->library('ip_validation');
-      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $countryCode);
-      $data = $CI->ip_validation->data_confidence();
-
-      $this->ip_addr = ip2long($ip_addr);
-      $this->ip_lat = $data->ip_lat;
-      $this->ip_long = $data->ip_long;
-      $this->confidence = $data->confidence;
-      $this->geo_lat = $data->geo_lat;
-      $this->geo_long = $data->geo_long;
-
-      // If the confidence score is 1, mark the payment_method
-      // as verified, otherwise make it as in Progress
-      if( $this->confidence == 1 )
-        $this->status = self::$_STATUSES['active'];
-      else
-        $this->status = self::$_STATUSES['inProgress'];
       $this->save();
       return true;
     }
 
     return false;
   } // add
+
+  /**
+   * populate ip validation fields
+   *
+   * Protected method does NOT call save.  This is meant to be used
+   * internally to set the ip validation fields only.
+   *
+   * $params is an array with optional fields city, postalCode,
+   * countryCode.  If $params is null, call confidence_coordinates()
+   * instead of confidence().
+   *
+   * If ip_addr is not null, use the given ip address instead.  $ip_addr
+   * is expected to be a string.
+   *
+   * @param mixed array|null
+   * @param string
+   */
+  protected function ipValidationHelper($params = null, $ip_addr = null)
+  {
+    $CI = &get_instance();
+    $CI->load->library('ip_validation');
+
+    $ip_addr = (is_null($ip_addr)) ? $this->input->ip_address() : $ip_addr;
+
+    if (is_null($params))
+    {
+      $CI->ip_validation->confidence_coordinates($ip_addr, $this->geo_lat, $this->geo_long);
+    }
+    else
+    {
+      $city = (isset($params['city'])) ? $params['city'] : null;
+      $postalCode = (isset($params['postalCode'])) ? $params['postalCode'] : null;
+      $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
+
+      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $countryCode);
+    }
+
+    $data = $CI->ip_validation->data_confidence();
+    $this->ip_addr = ip2long($ip_addr);
+    $this->ip_lat = $data->ip_lat;
+    $this->ip_long = $data->ip_long;
+    $this->confidence = $data->confidence;
+    $this->geo_lat = $data->geo_lat;
+    $this->geo_long = $data->geo_long;
+  } // ipValidationHelper
+
+  /**
+   * set the ip_addr and related fields if ip_addr (et al.) is not set
+   *
+   * Try to set geo lat and long if not already set, but only try to set
+   * geo lat and long if ip_addr and lat and long are not already set.
+   *
+   * If the payment method is already verified, set the confidence of
+   * the payment method to 1.0.
+   *
+   * If $ip_addr is not null, pass it through to ipValidationHelper
+   * which uses it to override the detected client ip address.
+   *
+   * Return false if not exist, true if ip_addr has already been set, or
+   * the result of save().
+   *
+   * @param string
+   * @return mixed
+   */
+  public function setIpValidationIfNull($ip_addr =  null)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    if (is_null($this->ip_addr) || is_null($this->ip_lat) || is_null($this->ip_long))
+    {
+      // only look up geo lat and long if not set
+      if (is_null($this->geo_lat) || is_null($this->geo_long))
+      {
+        // use the current user address (may not be available)
+        $CI = &get_instance();
+        $user = $CI->load->model_temp('htw_user', true);
+        $user->read($this->user_id);
+
+        $address = $user->address();
+        $params['city'] = $address->city;
+        $params['postalCode'] = $address->zip_code;
+        $params['countryCode'] = $address->country()->code;
+      }
+      else
+      {
+        $params = null;
+      }
+
+      $this->ipValidationHelper($params, $ip_addr);
+
+      if ($this->status == self::$_STATUSES['active'])
+      {
+        $this->confidence = 1.0;
+      }
+
+      return $this->save();
+    }
+
+    return true;
+  } // setIpValidationIfNull
 
   /**
    * close

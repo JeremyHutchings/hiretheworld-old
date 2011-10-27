@@ -143,6 +143,27 @@
 	display: inline-block;
 	color: #0987BE;
 }
+
+.icon-invitation {
+	background: url("/application/images/icon/invitation_icon.png") no-repeat left;
+	padding-left: 32px;
+	display: inline-block;
+}
+
+.icon-invitation-applied {
+	background: url("/application/images/icon/invitation-icons-applied.png") no-repeat left;
+	padding-left: 32px;
+	display: inline-block;
+	
+}
+
+.icon-invitation-declined {
+	background: url("/application/images/icon/invitation-icons-declined.png") no-repeat left;
+	padding-left: 32px;
+	display: inline-block;
+	
+}
+
 /*----------------------------------------
  *
  * Small icons for browse and list pages

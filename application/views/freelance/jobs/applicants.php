@@ -15,11 +15,10 @@
       $hired = $application->is('hired');
       $pending = $application->is('pending');      
     ?>
-
     <div class="span-24 candidate append-bottom" id = "candidate">
       <div id = "candidate-header" class = "span-24 last grey-background">
         <div class="span-3 last container align-center"  id = "avatar-container">
-          <img src="<?= $candidate->avatar() ?>" width = '60px'/>&nbsp;
+          <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>&nbsp;
           <? $badge = $candidate->htwApproved(); ?>
           <? if ($badge): ?>
             <div class="approval_badge_container">
@@ -28,19 +27,23 @@
             </div>
           <? endif ?>
         </div>
-        <div class="span-22 last container prepend-top1" id = "title-container">
-          <div class="span-10 header-lg last" id = "user-title">
-            
+        <div class="span-22 last container" id = "title-container">
+          <div class="span-10 last" id = "user-title">
+            <div class = "span-10 header-lg last"
             <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
             
             <?= $candidate->_html->title ?>
+            </div>
             <div class = "span-18">
               <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
               <div class="span-3 header-sm"><?= $candidate->address()->country()->_html->name ?></div>
+              <? if($application->invited): ?>
+              <div class = "span-6 last <?= $application->is('applied')?'icon-invitation-applied':'icon-invitation' ?>"><?= $application->is('applied')? $candidate->_html->displayName(false) . ' has applied' : 'Your Invitation Has Been Sent' ?></div>
+              <? endif ?>
             </div>
           </div>
           
-          <div class="span-11 last"> 
+          <div class="span-11 last prepend-top1"> 
             <div class = "span-8 last align-right" id = "rating-container">
             &nbsp;
               <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional): 
@@ -123,7 +126,7 @@
           What is the Position Title you would like to give for this job?
           </div>
           <div class = "span-11 last">
-          <?= form_input('provider_title',$job->_html->title,'class = "span-7 required"') ?>
+          <?= form_input('provider_title',$job->_html->title,'class = "span-7" maxlength = "100"') ?>
           </div>
           <div class = "span-11 last append-bottom">
           Ex. Art Director, Junior Writer, Data Entry Assistant

@@ -634,12 +634,21 @@ class SystemProject extends BaseModel
   * Return the confidence of the payment.  This is the confidence of the
   * payment method multiplied by the confidence of this transaction.
   *
+  * ********************************************************************
+  * If paymentMethod does not have an ip_addr, populate the ip_addr
+  * field for the paymentMethod and save the payment method.  This will
+  * happen for old payment methods that were created before the ip
+  * validation code was introduced.
+  * ********************************************************************
+  *
   * @access public
   * @param object paymentMethod model
   * @return float
   */
   public function savePaymentMethod($paymentMethod)
   {
+    $paymentMethod->setIpValidationIfNull();
+
     $ci = & get_instance();
     $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
 

@@ -15,11 +15,17 @@ class Address extends BaseModel
   /** @var integer */
   var $user_id;
   /** @var string */
+  var $street;
+  /** @var string */
+  var $city;
+  /** @var string */
+  var $state;
+  /** @var string */
+  var $zip_code;
+  /** @var integer */
   var $country_id;
   /** @var string */
   var $phone_number;
-  /** @var string */
-  var $state;
   /** @var string */
   var $date;
 
