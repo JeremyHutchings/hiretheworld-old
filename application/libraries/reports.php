@@ -157,18 +157,25 @@ class reports {
    *
    * @return {object} : ->total_users, ->new_users
    */
-  function countUsers($start_date = NULL, $end_date = NULL)
+  function countUsers($start_date = null, $end_date = null)
   {    
     $this->prepareDates($start_date, $end_date);
-    
-    $query =
-      "SELECT COUNT(*) as total_users, 
-              sum(if(date(users.registration_date) >= '$start_date', 1, 0)) as new_users
-        FROM users 
-       WHERE date(users.registration_date) <= '$end_date'";
-    
     $ci = &get_instance();
+    
+    $query = "
+       select count(distinct u.id) total_users, 
+              count(distinct a.user_id) as total_active_users,
+              count(distinct if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', u.id, null)) as active_users,
+              count(distinct if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', u.id, null)) new_users, 
+              count(distinct 
+                if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', u.id, null),
+                if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', u.id, null)
+              ) new_active_users
+         from users u
+         left join user_activity_history a on a.user_id=u.id";
+
     $res = $ci->db->query($query)->result();
+
     return $res[0];
   } // countUsers
   
@@ -188,9 +195,15 @@ class reports {
   function countUsersHistory($start_date = null, $end_date = null)
   {
     $this->prepareDates($start_date, $end_date);
+    $ci = &get_instance();    
     
     // Calculate number of users as of the start date
-    $startUsers = $this->countUsers(null, date('Y-m-d', strtotime($start_date.' -1 day')))->total_users;
+    $query = "
+      select count(distinct users.id) cnt
+        from users
+       where date(registration_date) < '$start_date'";
+    $result = $ci->db->query($query)->result();
+    $startUsers = $result[0]->cnt;
 
     // Generate a proper retort period object.
     $period = new reportPeriod( $start_date, $end_date );
@@ -199,14 +212,12 @@ class reports {
     $aRes = array();
     
     // Execute query
-    $ci = &get_instance();    
     $query = "
-      select date_format(registration_date, '".$period->SQLkeyFormat."') array_key,
-             count(users.id) cnt, count(a.user_id) active_users
+      select date_format(registration_date, '{$period->SQLkeyFormat}') array_key,
+             count(distinct users.id) cnt
         from users
-        left outer join user_activity a on a.user_id=users.id
        where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date'
-       group by date_format(registration_date, '".$period->SQLkeyFormat."') asc";
+       group by date_format(registration_date, '{$period->SQLkeyFormat}') asc";
     $result = $ci->db->query($query)->result();
     
     // Process query results
@@ -221,7 +232,7 @@ class reports {
           $key = $period->key();
           $aRes[$key] = (object)array(
             'period_name' => $period->name(),
-            'new_users'   => round($cur->cnt/$period->countDays(),1),
+            'new_users'   => round($cur->cnt/$period->countDays(), 1),
             'total_users' => $prevUsers + $cur->cnt
           );
           $period->next();
@@ -256,25 +267,27 @@ class reports {
    *
    * @return {array:object} : ->category, ->total_users, ->new_users
    */
-  function countUsersCategories($start_date = NULL, $end_date = NULL)
+  function countUsersCategories($start_date = null, $end_date = null)
   {    
     $this->prepareDates($start_date, $end_date);
     
     $query = "
-       select c.name category, c.id category_id, count(u.id) total_users,
-              sum(if(date(u.registration_date) >= '$start_date', 1, 0)) as new_users,
-              count(a.user_id) active_users,
-              sum(if((date(u.registration_date) >= '$start_date' and a.user_id is not null), 1, 0)) as new_active_users
-         from users u
-         join 
-         (select us.user_id, s.category_id
-            from users_subcategories us, subcategories s
-           where s.id = us.subcategory_id 
-           group by us.user_id, s.category_id) z on u.id=z.user_id
-         join categories c on z.category_id=c.id and c.type=1
-         left outer join user_activity a on a.user_id=u.id and (a.entries>0 or a.applications>0)
-       where date(u.registration_date) <= '$end_date'
-       group by c.name asc with rollup";
+       select c.name category, c.id category_id, 
+              count(distinct us.user_id) total_users, 
+              count(distinct a.user_id) as total_active_users,
+              count(distinct u.id) new_users, 
+              count(distinct if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', us.user_id, null)) as active_users,
+              count(distinct 
+                if(date(a.date) >= '$start_date' and date(a.date) <= '$end_date', us.user_id, null),
+                if(date(u.registration_date) >= '$start_date' and date(u.registration_date) <= '$end_date', us.user_id, null)
+              ) new_active_users
+         from categories c
+         join subcategories s on s.category_id=c.id
+         join users_subcategories us on s.id = us.subcategory_id
+         left join (select * from users where date(registration_date) >= '$start_date' and date(registration_date) <= '$end_date') u on u.id=us.user_id
+         left join user_activity_history a on a.user_id=us.user_id
+        where c.type=1 
+        group by c.name asc";
      
     $ci = &get_instance();    
     $res = $ci->db->query($query)->result();

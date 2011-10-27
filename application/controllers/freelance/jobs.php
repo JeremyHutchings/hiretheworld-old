@@ -714,7 +714,7 @@ class Jobs extends CI_Controller {
         if( $_FILES['attachment']['name'] != '' )
         {
           $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = '4096';
+          $config['max_size'] = 51200;
           $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);
@@ -972,7 +972,7 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->isAdministrator())
     {
       $this->job->restore();
-      $this->session->set_usermsg(2, "You have successfully restored ".$this->job->title.".");
+      $this->session->set_usermsg(2, "You havesuccessfully restored ".$this->job->title.".");
       redirect('admin/jobs');
     }
     else

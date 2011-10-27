@@ -11,7 +11,7 @@
     <form id="entry-form" action="<?= HTW.'designtourney/entries/process' ?>" method="post" enctype="multipart/form-data">
       <div class="span-22 last append-bottom">
         <div class="span-9">
-          <?= form_label('Upload your entry ( Maximum 4MB and 1:1 pixel ratio)') ?>
+          <?= form_label('Upload your entry ( Maximum 50MB and 1:1 pixel ratio)') ?>
         </div>
         <div class="span-13 last">
           <?= form_upload('upload','','class="required"') ?>
@@ -48,9 +48,9 @@
             <?= form_label('My Entry does not use stock photos','no_stock_photos') ?>
           </div>
         </div>
-        
+
       <!-- Non logo contests use the normal setup -->
-      <? else: ?>      
+      <? else: ?>
         <div class="span-22 last append-bottom">
           <strong>Any stock images or clipart must be declared to the project leader</strong>
         </div>
@@ -78,7 +78,7 @@
             <a href="#" id="add_more">Add another URL</a>
           </div>
         </div>
-        
+
         <!-- Contests that involve materials which get printed have a checkbox to indicate the file is designed for 300 DPI printing and fits a CMYK gamut -->
         <? if ($project->projectType()->isPrintedType()): ?>
           <div class="span-22 last">
@@ -109,7 +109,7 @@
         <div class="span-21 prepend-1 append-bottom last">
           <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a>
         </div>
-      </div> 
+      </div>
       <?= form_hidden('disclaimer') ?>
       <?= form_hidden('project_id',$project->id) ?>
       <?= form_hidden('designer_id',$this->auth_user->id) ?>
@@ -138,7 +138,7 @@
     </div>
     <div class="span-5 text-left hidden price">
       $<?= form_input('price[]','','class="digits"') ?>
-    </div> 
+    </div>
     <div class="span-2 last">
       <a href="#" class="remove">remove</a>
     </div>
