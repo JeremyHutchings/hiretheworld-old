@@ -2600,8 +2600,6 @@ class HTW_User extends BaseModel
     // Save the user
     if( $this->save() )
     {
-      // Subscribe them to everything
-      $this->addDefaultSubscription('ALL JOBS AND CONTESTS', 'Open Jobs & Contests');
       $ci->session->set_userdata('auth_user_id', $this->id);
 
       // The user is a client by default
