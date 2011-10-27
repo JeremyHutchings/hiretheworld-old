@@ -1875,23 +1875,15 @@ class HTW_User extends BaseModel
 
     if( !$this->hasVerifiedPaymentMethod() )
     {
-      if( $this->isInterestedIn('freelance') )
+      if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
       {
-        if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
-        {
-          // add payment method sticky
-          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-        }
+        // add payment method sticky
+        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
-      elseif( $this->isInterestedIn('design') )
-    {
-        $ci->load->model('DT_User', 'dt_user', true);
-        $ci->dt_user->read($this->id);
-        if( $ci->dt_user->tourneysStarted() > 0 )
-        {
-          // add need payment method sticky
-          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-        }
+      if( $this->childModel('dt_user')->numberOfTourneysStarted() > 0 )
+      {
+        // add need payment method sticky
+        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
     }
 
