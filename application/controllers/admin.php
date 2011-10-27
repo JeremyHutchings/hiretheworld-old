@@ -63,6 +63,7 @@ class Admin extends CI_Controller {
         $end_date = date('Y-m-d', strtotime($end_date));
 
       $res = $this->reports->countUsers($start_date, $end_date);
+      $data['total'] = $res;
       $total_new_users = $res->new_users;
       $total_users = $res->total_users;
 

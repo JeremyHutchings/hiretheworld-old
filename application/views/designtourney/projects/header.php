@@ -39,12 +39,12 @@
   <meta itemprop="startDate" content="<?= $project->start_date ?>"/>
   <meta itemprop="endDate"   content="<?= date_format(date_add(date_create($project->start_date), date_interval_create_from_date_string($project->length.' days')), 'Y-m-d H:i:s') ?>"/>
   <meta itemprop="duration"  content="<?= $project->length?>"/>
-  
+
   <? // TITLE ?>
   <div id="page-title" class="container span-24">
     <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
-    <h1 itemprop="name"><?= $project->_html->name ?></h1>  
-    <div class = "span-16">Held by: 
+    <h1 itemprop="name"><?= $project->_html->name ?></h1>
+    <div class = "span-16">Held by:
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
       <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
@@ -54,14 +54,14 @@
     <a href="#" class="icon-twitter">Share On Twitter</a> -->
   </div>
 
-  <? // CONTEST SUMMARY 
+  <? // CONTEST SUMMARY
   $date = diff($project->end_date());
   if( $date )
     $time_remaining = $project->remainingTime('short');
   else
     $time_remaining = 'Ended';
   ?>
-  
+
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
   <? // For other users on closed projects show marketing banner ?>
   <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
@@ -86,7 +86,7 @@
           <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>'>
           </form>
           <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>">
-            
+
           </a>
         </div>
         <? if( !$project->ended() ): ?>
@@ -102,7 +102,7 @@
       <? endif ?>
     <? endif ?>
     </ul>
-    
+
     <table class="statusbar span-19 last">
       <thead>
         <tr>
@@ -111,10 +111,12 @@
           <th><span class="icon-time">time remaining</span></th>
           <th class="last-child"><span class="icon-rated">last rated</span></th>
         </tr>
-      </thead>    
+      </thead>
       <tbody>
         <tr>
-          <td><?= money( $project->combinedPrizeAmounts(),true) ?></td>
+          <td>
+            <?= money( $project->combinedPrizeAmounts(),true) ?>
+          </td>
           <td><?= $project->numberOfEntries() ?></td>
           <td><?= $time_remaining ?></td>
           <td class = "last-child">
@@ -125,11 +127,33 @@
           <? endif?>
           </td>
         </tr>
+        <tr>
+          <td>
+            <? if ($project->numberOfPrizes() > 1): ?>
+              <a href="#" id="more-prizes">more prizes</a>
+              <div class="hidden large" id="more-prizes-content">
+                <? $num = 1; ?>
+                <? foreach ($project->prizes() as $prize): ?>
+                  <p><strong><?= ordinal($num) ?> prize: </strong><?= money($prize->amount) ?></p>
+                <? $num++; ?>
+                <? endforeach ?>
+              </div>
+            <? elseif ($this->auth_user->owns($project)): ?>
+              <a href="#" id="add-prize">no secondary prize</a>
+              <div class="hidden" id="add-prize-content">
+                <p><a href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade your contest</a> and add more prizes to receive more and higher quality entries</a></p>
+              </div>
+            <? endif ?>
+          </td>
+          <td></td>
+          <td></td>
+          <td class = "last-child"></td>
+        </tr>
       </tbody>
     </table>
   </div>
   <? endif ?>
-  
+
   <? // SUBNAVIGATION ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page== 'brief')? 'current' : '' ?>">
@@ -141,7 +165,7 @@
       <li class="<?= (!$show_rate_entries) ? 'last' : '' ?> <?= ($page== 'entries') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">View Entries</a>
       </li>
-      
+
       <? if( $show_rate_entries ): ?>
       <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
         <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
@@ -154,14 +178,15 @@
   <? if( $this->project->published() ): ?>
     <? // CONTEST OWNER ?>
     <? if( $this->auth_user->owns($project) ): ?>
-      <? if( !$project->status('Wrap Up') and !$project->status('Complete') ): ?>
-        <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
-      <? elseif( $project->ended()): ?>
+      <? if( $project->ended()): ?>
         <? if( $this->project->winnersSelected() ): ?>
           <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
         <? else: ?>
           <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
         <? endif ?>
+      <? endif ?>
+      <? if( !$project->winnersSelected() ): ?>
+        <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
       <? endif ?>
 
     <? else: ?>
