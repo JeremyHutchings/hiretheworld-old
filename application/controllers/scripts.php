@@ -119,11 +119,16 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('htw_user', 'user', true);
     $users = $this->user->all();
+    $counter = 0;
     foreach( $users as $user )
     {
       $this->user->load( $user );
       if( !$this->user->isClient() and !$this->user->isProvider() ) 
-        echo 'one<br />';
+      {
+        echo $this->user->id.'<br />';
+        $counter++;
+      }
     }
+    echo 'Total of '. $counter.' users with no activities';
   }
 }

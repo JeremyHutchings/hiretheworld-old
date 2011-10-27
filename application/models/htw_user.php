@@ -593,7 +593,10 @@ class HTW_User extends BaseModel
       else
         $role = 'c';
     }
-    return $CI->notification->defaultFor(null, $role);
+    if( $role === 'all' )
+      return $CI->notification->defaultFor(null, 'c').$CI->notification->defaultFor(null, 'p');
+    else
+      return $CI->notification->defaultFor(null, $role);
   }
 
   /**
@@ -2547,7 +2550,7 @@ class HTW_User extends BaseModel
     $this->last_active = date('Y-m-d H:i:s');
 
     // Default notification settings
-    $this->notifications = $this->defaultNotifications();
+    $this->notifications = $this->defaultNotifications('all');
 
     // Newsletter subscription
     if( $newsletter === true ) $this->newsletterSubscription(true);
@@ -2597,6 +2600,8 @@ class HTW_User extends BaseModel
     // Save the user
     if( $this->save() )
     {
+      // Subscribe them to everything
+      $this->addDefaultSubscription('ALL JOBS AND CONTESTS', 'Open Jobs & Contests');
       $ci->session->set_userdata('auth_user_id', $this->id);
 
       // The user is a client by default
@@ -2742,15 +2747,8 @@ class HTW_User extends BaseModel
     // Put the default values for a filter into it
     $filter->defaultFilter( $filter_type );
 
-    // Get a list of all categories this user is interested in
-    $categories = $this->categories();
     $fr_categories = array();
     $contest_categories = array();
-
-    // This flag tells us wether the filter should be saved or not
-    // We don't need to save a filter for freelance if there are
-    // no categories available for the user
-    $save_filter = false;
 
     // Remind users of all contests
     switch( $filter_type )
@@ -2759,45 +2757,42 @@ class HTW_User extends BaseModel
         // creates a filter for all design contests
         $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
         $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        $save_filter = true;
       break ;
       case 'IDEA':
         // creates a filter for all idea contests
         $contest_categories[ $category :: $_TYPES['idea_contest'] ] = $category :: $_TYPES['idea_contest'];
         $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        $save_filter = true;
       break;
       case 'VIDEO':
         // creates a filter for all video contests
         $contest_categories[ $category :: $_TYPES['video_contest'] ] = $category :: $_TYPES['video_contest'];
         $contest_categories[ $category :: $_TYPES['viral_contest'] ] = $category :: $_TYPES['viral_contest'];
         $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        $save_filter = true;
       break;
       case 'FREELANCE':
-        // creates a filter for freelance jobs that the user is an expert in
-        // That is defined by the categories where the user says they are
-        // an expert in.
-        foreach( $categories as $category )
-        {
-          if( $category->fr_ready )
-          {
-            $fr_categories[ $category->id ] = $category->id;
-          }
-        }
-        if( count( $fr_categories ) > 0 )
-        {
-          $filter->subcategory_list_freelance = json_encode( (object)$fr_categories );
-          $save_filter = true;
-        }
+        // creates a filter for all freelance jobs
+        $fr_categories['0'] = 0;
+        $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
+      break;
+      case 'ALL CONTESTS':
+        // creates a filter for all contests
+        $contest_categories['0'] = 0;
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
+      break;
+      case 'ALL JOBS AND CONTESTS':
+        // create s a filter for all jobs and contests
+        $contest_categories['0'] = 0;
+        $fr_categories['0'] = 0;
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
+        $filter->subcategory_list_freelance = json_encode( (object)$fr_categories );
       break;
     }
-    if( $save_filter )
-    {
-      $filter->user_id = $this->id;
-      $filter->name = $filter_name;
-      $filter->save();
-    }
+
+    $filter->user_id = $this->id;
+    $filter->name = $filter_name;
+    // Set status to open
+    $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
+    $filter->save();
 
     $objectClass = get_class( $filter );
     $messageType = 50004; // This is for a new open system project

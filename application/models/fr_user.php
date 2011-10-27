@@ -391,27 +391,12 @@ class FR_User extends HTW_User
   }
 
   /**
-   * Returns default notifications settings for a new user interested in freelance
-   */
-  function defaultNotifications()
-  {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->defaultFor('j').$CI->notification->defaultFor('c');
-  }
-
-  /**
    * makes the user interested in freelance jobs
    */
   public function addInterest()
   {
     if( !$this->db->where('fr_users.user_id = '.$this->id)->get('fr_users')->num_rows() )
-    {
       $this->db->insert('fr_users', array('user_id'=>$this->id));
-      $this->notifications = $this->notifications.$this->defaultNotifications();
-      $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
-      $this->addDefaultSubscription('FREELANCE', 'Open Freelance Jobs');
-    }
   }
 
   /**

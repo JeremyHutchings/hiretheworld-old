@@ -187,6 +187,8 @@ class Users extends CI_Controller {
     $this->user->notifications = $this->user->defaultNotifications('all');
     if( $this->user->save() )
     {
+      // Subscribe the user to the jobs and contests
+      $this->user->addDefaultSubscription('ALL JOBS AND CONTESTS', 'Open Jobs & Contests');
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
