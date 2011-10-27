@@ -65,27 +65,12 @@ class DT_User extends HTW_User {
   }
 
   /**
-   * Returns default notifications settings for a new user interested in design contests
-   */
-  function defaultNotifications()
-  {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->defaultFor('d');
-  }
-
-  /**
    * makes the user interested in design contests
    */
   public function addInterest()
   {
     if( !$this->db->where('dt_users.user_id = '.$this->id)->get('dt_users')->num_rows() )
-    {
       $this->db->insert('dt_users', array('user_id'=>$this->id));
-      $this->notifications = $this->notifications.$this->defaultNotifications();
-      $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
-      $this->addDefaultSubscription('DESIGN', 'Open Design Contests');
-    }
   }
 
   /**
