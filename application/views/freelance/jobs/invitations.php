@@ -33,7 +33,7 @@
             <? endif ?>
             <?= $candidate->_html->title ?>            
           </div>
-          <? if($page == 'archive'): ?>
+          <? if( $application->is('rejected') ): ?>
           <div class = "span-3 last prepend-8 prepend-top1">
             <a href="<?= site_url('freelance/applications/restore/'.$application->id) ?>" class="action-tab span-3 align-right first">Restore</a>
           </div>

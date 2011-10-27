@@ -255,7 +255,7 @@ class Applications extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(2, 'There was an error submitting your application.'); //@todo
+        $this->session->set_usermsg(4, 'There was an error submitting your application.'); //@todo
         redirect('freelance/applications/create/'.$this->job->id);
       }
     }

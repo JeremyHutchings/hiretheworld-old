@@ -392,7 +392,7 @@ class HTW_User extends BaseModel
       return array();
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status) );
+    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'deleted'=>0) );
   }
 
   /**
@@ -2141,6 +2141,8 @@ class HTW_User extends BaseModel
         return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
       elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
         return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+      elseif( $object->is('freelance posting fee') )
+        return( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
       else
         return false;
       break;
@@ -2175,13 +2177,12 @@ class HTW_User extends BaseModel
       return $this->confirmed;
       break;
     case 'company':
-      return $this->address()->exists();
+      return $this->address()->exists() and $this->address()->country()->exists();
       break;
     case 'contact':
       // uncommented if statement below since non-freelancers can fill out their preferences too
       //if ($this->isInterestedIn('freelance'))
-      return ($this->address()->exists()
-        and $this->db->where('user_id = '.$this->id)->where('phone_number is not null and country_id != 0')->get('addresses')->num_rows() > 0);
+      return ( $this->address()->exists() and $this->address()->country()->exists() and !empty($this->address()->phone_number) );
       break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;

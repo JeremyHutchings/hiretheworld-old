@@ -1599,6 +1599,8 @@ class Users extends CI_Controller {
       }
       elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )
         $html = $this->load->view('users/freelance-invoice', $data, true);
+      elseif( $this->payment->is( 'freelance posting fee') )
+        $html = $this->load->view('users/job-invoice', $data, true);
       pdf_create($html, 'invoice-'.$this->payment->id, true);
     }
     else
