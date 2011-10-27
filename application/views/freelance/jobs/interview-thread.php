@@ -49,6 +49,10 @@
       <div class="span-12 prepend-small2 append-small">
         <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
         </div>
+    <? elseif ( ($this->auth_user->owns($job) and $application->is('hired')) ): ?>
+      <div class="span-12 align-center append-bottom">
+        <b>You can continue to chat in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">contract page</a></b>
+        </div>
     <? endif ?>
   <? endif ?>
 </div>
