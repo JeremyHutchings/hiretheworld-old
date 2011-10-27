@@ -187,7 +187,7 @@ function messageBoxValidation(){
     },
     messages: {
       bid: {
-        min: 'Please enter a valid bid'
+        min: 'Bids must be at least $0.01'
       },
       upfront_percent: {
         min: 'Please enter a valid percentage',
