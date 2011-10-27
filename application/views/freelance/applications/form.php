@@ -47,7 +47,7 @@
         </div>
         <div class="span-12 last" >
           <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?><div class="span-1 header-xlg">%</div>
-          <div class="dollar-sign">or $</div>&nbsp;<?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3"') ?>
+          <div class="dollar-sign">or $</div>&nbsp;<?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="digits span-3"') ?>
           <br />
           <span class="span-6 last hint">
             You can limit your risk by requiring an upfront payment. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an upfront payment?</a>
@@ -67,9 +67,6 @@
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
         <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
-        <? if( $this->application->is('invited') ): ?>
-        <br /><span class="hint">(optional)</span>
-        <? endif ?>
       </div>
       <div class="span-8 last">
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
