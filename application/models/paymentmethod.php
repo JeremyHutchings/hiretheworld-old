@@ -76,6 +76,7 @@ class PaymentMethod extends BaseModel
   function __construct()
   {
     parent::__construct();
+    $this->status = self::$_STATUSES['unverified'];
     $this->_table = 'payment_methods';
   }
 
