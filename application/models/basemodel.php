@@ -280,7 +280,7 @@ class BaseModel extends CI_Model
         ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
         ->get( $this->_table )->row()->cnt;
     }
-    // Descendant classes could've set some extra joins and/or where conditions 
+    // Descendant classes could've set some extra joins and/or where conditions
     // before caling this function, so we need to remove them if we don't perform
     // the actual database request
     else $this->db->_reset_select();
@@ -325,7 +325,7 @@ class BaseModel extends CI_Model
       else
         $this->_custom_vars[$index] = $query->result();
     }
-    // Descendant classes could've set some extra joins and/or where conditions 
+    // Descendant classes could've set some extra joins and/or where conditions
     // before caling this function, so we need to remove them if we don't perform
     // the actual database request
     else $this->db->_reset_select();
@@ -746,6 +746,47 @@ class BaseModel extends CI_Model
     $CI->load->model_only('SystemLog');
 
     return SystemLog::setSuccessor($successor, $objClass, $this->{$this->_pk}, $type, $exclude, $customType);
+  }
+
+  /**
+   * get last log entry for a custom message type
+   *
+   * This is the same as logLastClassMessage except that it calls
+   * SystemLog::getMessageOffset on $type.
+   *
+   * See documentation for function logGetMessage
+   */
+  public function logLastClassMessage($type)
+  {
+    return $this->logLastMessage($type, true);
+  }
+
+  /**
+   * get last log entry for a message type
+   *
+   * $type and $customType are the same as in logMessageEx
+   *
+   * @param int
+   * @param bool
+   * @return mixed - result of SystemLog::getLastMessage
+   */
+  public function logLastMessage($type, $customType = false)
+  {
+    // can't handle empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $objClass = get_class($this);
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return SystemLog::getLastMessage($objClass, $this->{$this->_pk}, $type, $customType);
   }
 
   /**

@@ -330,6 +330,41 @@ class SystemLog extends BaseModel
   }
 
   /**
+   * get last matching objectClass, objectType, messageType where
+   * successor is not null
+   *
+   * See method log for definitions of objectClass, objectKey, and type.
+   * Ignore objectKey if it is null.
+   *
+   * @param string
+   * @param int
+   * @param int
+   * @param bool
+   * @return mixed object|false
+   */
+  public static function getLastMessage($objectClass, $objectKey, $type, $customType = false)
+  {
+    $obj = new self();
+    $table = $obj->_table;
+
+    $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
+    $objectType = self::getObjectType($objectClass);
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objectType;
+    $conditions['message_type'] = $type;
+
+    if ((!empty($objectKey)) && ($objectKey !== 0))
+    {
+      $conditions['object_key'] = $objectKey;
+    }
+
+    $ci = &get_instance();
+    $result = $ci->db->where($conditions)->order_by('modified', 'desc')->get($table, 1);
+    return ($result->num_rows() > 0) ? $result->row() : false;
+  }
+
+  /**
    * set the processed field
    *
    * Set the processed field to now() if it is null.
