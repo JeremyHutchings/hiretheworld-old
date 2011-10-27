@@ -115,7 +115,7 @@ class Scripts extends CI_Controller {
     sendMassEmail('emails/tips', $data);
   }*/
 
-  function fixNotifications()
+  /*function fixNotifications()
   {
     $this->load->model('htw_user', 'user', true);
     $filters = $this->db->where('name', 'Open Jobs & Contests')->get('users_filters')->result();
@@ -148,5 +148,5 @@ class Scripts extends CI_Controller {
     echo 'deleted '.$counter;
 
     $this->db->query("UPDATE users_filters SET `name` = 'Open Jobs & Contests', subcategory_list_freelance = '{\"0\":0}', subcategory_list_contest = '{\"0\":0}' WHERE `name` = 'Open Design Contests' AND display_order = 0 AND sort_order = 'time|amount|total|entries|type' AND global_status_mask = 6 AND modified_low = '-1.00' AND modified_high = '-1.00' AND subcategory_list_contest = '{\"3\":3}' AND subcategory_list_freelance = '' AND time_low = '-1.00' AND time_high = '-1.00' AND amount_low = '-1.00' AND amount_high = '-1.00' AND total_low = '-1.00' AND total_high = '-1.00' AND entries_low = '-1.00' AND entries_high = '-1.00'");
-  }
+  }*/
 }
