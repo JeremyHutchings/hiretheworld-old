@@ -251,7 +251,7 @@ class Applications extends CI_Controller {
         else
           $this->session->set_usermsg(2, $msg);
 
-        redirect('freelance/applications/view/'.$this->job->id);
+        $this->history->push('freelance/applications/view/'.$this->job->id.'/');
       }
       else
       {

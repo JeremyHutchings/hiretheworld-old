@@ -80,12 +80,14 @@
               <?= form_input('bid', '', 'class="number span-4"') ?>
             </div>
 
+            <? if($job->isFixed()): ?>
             <div class = "span-11">
               <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('upfront_percent', '', 'class="digits span-4"') ?><div class="signs">%
               or $</div>
               <?= form_input('upfront_payment', '', 'class="number span-4"') ?>
             </div>
+            <? endif ?>
 
             <div class = "span-11">
               <?= form_label('Change delivery date? (optional)', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
