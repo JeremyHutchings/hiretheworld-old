@@ -3,6 +3,10 @@ $(function(){
   var job_id = $('input[name="job_id"]').val();  
   var application_id = $('input[name="application_id"]').val();    
   $('a.withdraw').click(function(ev){
+    if( !confirm('Are you sure you want to withdraw your application?') )
+      ev.preventDefault();
+  });
+  $('a.reject').click(function(ev){
     if( !confirm('Are you sure you want to decline the offer?') )
       ev.preventDefault();
   });
@@ -187,7 +191,7 @@ function messageBoxValidation(){
     },
     messages: {
       bid: {
-        min: 'Please enter a valid bid'
+        min: 'Bids must be at least $0.01'
       },
       upfront_percent: {
         min: 'Please enter a valid percentage',

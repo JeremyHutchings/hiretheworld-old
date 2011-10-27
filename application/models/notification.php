@@ -513,10 +513,15 @@ class Notification extends BaseModel
         {
           $ci = &get_instance();
           $ci->load->model('htw_user', 'htw_user');
-          foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
+          if( ($default === true and $cur['default'] === true) or is_null($default) )
           {
-             if( ($default === true and $cur['default'] === true) or is_null($default) )
-              $ret .= $id.'_'.$day_value.'|';
+            $ret .= $id.'|';
+            foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
+            {
+              // Only Add Tuesday, Thursday and Saturday by default
+              if( $day_value == 2 or $day_value == 4 or $day_value == 6 )
+                $ret .= $id.'_'.$day_value.'|';
+            }
           }
         }
         elseif( ($default === true and $cur['default'] === true) or is_null($default) )
@@ -728,7 +733,7 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('candidate', $name, true);
         $ci->$name->read( $this->source_id );
-        return site_url('freelance/applications/view/'.$ci->$name->job_id.'/'.$ci->$name->provider_id.'/');
+        return site_url('freelance/jobs/applicants/'.$ci->$name->job_id);
       break;
       case '13':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);

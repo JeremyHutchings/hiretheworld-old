@@ -169,7 +169,7 @@
 
             <div class = "span-11 last prepend-top">
               <span class = "span-4 align-right prepend-top1 last">Upfront Payment:</span>
-              <span class = "span-2 align-right" id = "money"><?= money($amount * $application->upfrontpaymentPercent() /100) ?></span>
+              <span class = "span-2 align-right" id = "money"><?= money($application->terms()->upfront_payment) ?></span>
             </div>
             <div class = "span-11 last">
               <span class = "span-4 align-right prepend-top1 last">+ Tax:</span>

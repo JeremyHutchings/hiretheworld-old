@@ -183,9 +183,12 @@ class Users extends CI_Controller {
     $this->user->registration_date = date('Y-m-j');
     $this->user->password = md5( $this->input->post('password') );
     $this->user->last_active = date('Y-m-d H:i:s');
-    $this->user->notifications = $this->user->defaultNotifications();
+
+    $this->user->notifications = $this->user->defaultNotifications('all');
     if( $this->user->save() )
     {
+      // Subscribe the user to the jobs and contests
+      $this->user->addDefaultSubscription('ALL JOBS AND CONTESTS', 'Open Jobs & Contests');
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
