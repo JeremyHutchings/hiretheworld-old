@@ -5,23 +5,29 @@
     {
       case 'Book Cover' :
       case 'Button & Icon' :
-      case 'Custom' :
       case 'Logo' :
       case 'Package Graphics' :
       case 'Print' :
       case 'Stationery' :
         $mkt_designs = $this->project->mktProjects($projectTypeName);
+        $button_label = $project->projectType()->_html->name;
+        break;
+      case 'Custom' :
+        $mkt_designs = $this->project->mktProjects($projectTypeName);
+        $button_label = 'Custom Design';
         break;
       case 'Web Page' :
         $mkt_designs = $this->project->mktProjects('website');
+        $button_label = $project->projectType()->_html->name;
         break;
       default :
         $mkt_designs = array();
+        $button_label = 'Design';
     }
   ?>
   <? if (count($mkt_designs)): ?>
     <div class="button-container align-center clear">
-      <a class="action medium" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
+      <a class="action medium" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now</a>
     </div>
   <? endif ?>
   <hr />
@@ -135,7 +141,7 @@
   <? endif ?>
 
   <div class="align-center">
-    <a class="action large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+    <a class="action large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now!</a>
   </div>
   <div class="span-23 prepend-top button-container silver more append-bottom">
     <em>Did you know?</em>  You can also use design contests for your:
