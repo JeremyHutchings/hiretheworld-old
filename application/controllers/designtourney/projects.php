@@ -1101,7 +1101,7 @@ class Projects extends CI_Controller {
           $this->notification->paymentReceived($this->payment);
         }
 
-        if ($this->project->is('tp') && (!$this->project->is('nda')) && (!isset($noTweet)))
+        if ($this->project->has('tp') && (!$this->project->has('nda')) && (!isset($noTweet)))
         {
           $this->tweet($this->project);
         }
