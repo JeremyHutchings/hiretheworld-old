@@ -4,21 +4,34 @@
   </div>
   <hr />
 
-  <? if( $project->projectType()->_html->name == 'Logo' ): ?>
-    <? $mkt_designs = $this->project->mktProjects('logo') ?>
-  <? elseif( $project->projectType()->_html->name == 'Stationery' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'stationery' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Print' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'print' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Book Cover' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'book cover' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Icons and Buttons' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'icons and buttons' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Web Page' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'website' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Package Graphics' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'package graphics' ) ?>
-  <? endif ?>
+  <?
+    switch ($project->projectType()->name)
+    {
+      case 'Logo' :
+        $mkt_designs = $this->project->mktProjects('logo');
+        break;
+      case 'Stationery' :
+        $mkt_designs = $this->project->mktProjects('stationery');
+        break;
+      case 'Print' :
+        $mkt_designs = $this->project->mktProjects('print');
+        break;
+      case 'Book Cover' :
+        $mkt_designs = $this->project->mktProjects('book cover');
+        break;
+      case 'Icons and Buttons' :
+        $mkt_designs = $this->project->mktProjects('icons and buttons');
+        break;
+      case 'Web Page' :
+        $mkt_designs = $this->project->mktProjects('website');
+        break;
+      case 'Package Graphics' :
+        $mkt_designs = $this->project->mktProjects('package graphics');
+        break;
+      default :
+        $mkt_designs = array();
+    }
+  ?>
   <? if( $page == 'entries' ): ?>
     <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs from Our Awesome <?= $project->projectType()->_html->name ?> Designers</h3>
   <? elseif( $page == 'brief' ): ?>
