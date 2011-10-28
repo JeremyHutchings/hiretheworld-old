@@ -59,10 +59,10 @@
                 <div class="span-2">
                   <?= form_label('Prize '.$prize->prize_rank) ?>
                 </div>
-                <div class="span-3">
+                <div class="span-4 last">
                   <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required span-3 number" min="'.$prize->amount.'"') ?>
                 </div>
-                <div class="span-6 last hidden">
+                <div class="span-5 last hidden">
                   <a href="#" class="remove-prize">remove</a>
                 </div>
               </div>
