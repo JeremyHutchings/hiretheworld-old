@@ -4,13 +4,18 @@
   <div class = "span-24 application-form" >
     <div id="left-col" class = "left-col last">
       <div class = "span-12 last" id = "application-header">
+        <div class = "span-12 last">
         <div class = "title span-5 last">Estimated End Date:</div>
         <div class = "title span-2 last">Bid:</div>
+        <? if($job->isFixed()): ?>
         <div class = "title span-4 last">Upfront Payment:</div>
-
+        <? endif ?>
+        </div>
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
         <div class = "header span-2 last" id="view-bid"><?= money($application->bid(), true) ?></div>
+        <? if($job->isFixed()): ?>
         <div class = "header span-4 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
+        <? endif ?>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
         <?= form_hidden('view-bid', $application->terms()->bid()) ?>
         <?= form_hidden('view-upfront-payment', $application->terms()->upfront_payment) ?>

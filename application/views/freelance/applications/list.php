@@ -42,7 +42,7 @@
           <td class="span-8">
             <? // CURRENT APPLICATION TITLE: use a 'div' tag to keep the table CSS background colour ?>
             <div class="title <?= $job->getTypeIcon() ?>">
-              <? if( $application->is('hired') or $application->is('completed') ): ?>
+              <? if( $application->is('hired') or $application->is('finalized') ): ?>
                 <a class="name" href="<?= site_url('freelance/assignments/view/'.$application->assignment()->id) ?>"><?= $job->_html->title ?></a>
               <? else: ?>
                 <a class="name" href="<?= site_url('freelance/applications/view/'.$job->id) ?>"><?= $job->_html->title ?></a>

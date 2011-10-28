@@ -222,9 +222,12 @@ class Applications extends CI_Controller {
       }
 
       if( !$errors )
-      {
+      { 
+        
         $terms = array();
-        if( $this->input->post('upfront_payment') !== false ) $terms['upfront_payment'] = $this->input->post('upfront_payment');
+        if( $this->input->post('upfront_payment') != '') $terms['upfront_payment'] = $this->input->post('upfront_payment');
+        else 
+          $terms['upfront_payment'] = 0;
         if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
         if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
         if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
@@ -255,8 +258,8 @@ class Applications extends CI_Controller {
       }
       else
       {
-        $this->session->set_usermsg(4, 'There was an error submitting your application.'); //@todo
-        redirect('freelance/applications/create/'.$this->job->id);
+        $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors))); //@todo
+        $this->history->push('freelance/applications/create/'.$this->job->id);
       }
     }
     else
@@ -297,13 +300,20 @@ class Applications extends CI_Controller {
     $this->job->read($this->application->job_id);
     if( $this->auth_user->owns($this->job) )
     {
-      $this->application->reject();
-      
-      $this->load->model('notification', 'notification', true);
-      $this->notification->rejectApplication($this->application, $this->auth_user);
-      
-      $this->session->set_usermsg(2, 'You have successfully rejected the contractor\'s application.');
-      redirect('freelance/jobs/view/'.$this->job->id);
+      if( !$this->application->is('hired') ){
+        $this->application->reject();
+        
+        $this->load->model('notification', 'notification', true);
+        $this->notification->rejectApplication($this->application, $this->auth_user);
+        
+        $this->session->set_usermsg(2, 'You have successfully rejected the contractor\'s application.');
+        redirect('freelance/jobs/view/'.$this->job->id);
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'You can not reject a hired contractor.');
+        redirect('freelance/jobs/view/'.$this->job->id);
+      }
     }
     else
     {

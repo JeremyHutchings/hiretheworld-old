@@ -29,7 +29,7 @@
         </div>
         <div class="span-22 last container" id = "title-container">
           <div class="span-10 last" id = "user-title">
-            <div class = "span-10 header-lg last"
+            <div class = "span-10 header-lg last">
             <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
             
             <?= $candidate->_html->title ?>
@@ -38,7 +38,13 @@
               <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
               <div class="span-3 header-sm"><?= $candidate->address()->country()->_html->name ?></div>
               <? if($application->invited): ?>
-              <div class = "span-6 last <?= $application->is('applied')?'icon-invitation-applied':'icon-invitation' ?>"><?= $application->is('applied')? $candidate->_html->displayName(false) . ' has applied' : 'Your Invitation Has Been Sent' ?></div>
+              <div class = "span-6 last">
+                <? if($application->is('hired')): ?>
+                <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
+                <? else: ?>
+                <?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
+                <? endif ?>
+              </div>
               <? endif ?>
             </div>
           </div>
