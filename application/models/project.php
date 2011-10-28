@@ -1318,6 +1318,20 @@ class Project extends BaseProject
     return $tourney_tax + $feature_tax + $extension_tax;
   }
 
+    /**
+  * Call the parent taxRate with the proper date
+  *
+  */
+  public function taxRate( $state = null )
+  {
+    if( $this->published() )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    
+    return parent::taxRate( $date, $state );
+  }
+
   /**
    * Returns the total fees (administrative fees and features fees) related to this project.
    *
