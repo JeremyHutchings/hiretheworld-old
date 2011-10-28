@@ -1889,11 +1889,11 @@ class HTW_User extends BaseModel
         // add payment method sticky
         $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
-      elseif( $this->childModel('dt_user')->numberOfTourneysStarted() > 0 )
+      /*if( $this->childModel('dt_user')->numberOfTourneysStarted() > 0 )
       {
         // add need payment method sticky
         $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-      }
+      }*/
     }
 
     if ( !$this->minProfileCompleteness() )
