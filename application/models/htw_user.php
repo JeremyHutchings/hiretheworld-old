@@ -2790,6 +2790,7 @@ class HTW_User extends BaseModel
     if( $filter->exists() )
       $subscription->add($this->id, $objectClass, $messageType, $filter->id);
   }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
