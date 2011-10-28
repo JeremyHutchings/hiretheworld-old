@@ -1214,21 +1214,32 @@ class Project extends BaseProject
    * Returns the number of entries for this project.
    *
    * @param string $filter
+   * @param array $condition
    *
    * @return integer
    */
-  public function numberOfEntries($filter=null)
+  public function numberOfEntries($filter = null, $condition = null)
   {
     $index = '_numberOfEntries_' . $this->id;
+    if (isset($condition))
+    {
+      $index .= implode('_', $condition);
+      $index .= implode('_', array_keys($condition));
+    }
+
     $filter_index = '_numberOfEntries_' . $this->id . '_filter';
     if( !isset($this->_custom_vars[$index]) or ($this->_custom_vars[$filter_index] != $filter) )
     {
+      if ( isset($condition) )
+        $this->db->where( $condition );
+
       if( $filter == 'unrated' )
         $this->db->where( array('dt_entries.rating'=>'0') );
       elseif( $filter == 'rated' )
         $this->db->where( 'dt_entries.rating !=', '0' );
       elseif( $filter == '1' || $filter == '2' || $filter == '3' || $filter == '4' || $filter == '5' || $filter == '-1' )
         $this->db->where( array('dt_entries.rating'=>$filter) );
+
       $result = $this->db->select('Count(id) as number')->from('dt_entries')->where( array('project_id'=>$this->id) )->get();
       $this->_custom_vars[$index] = true;
       $this->_custom_vars[$filter_index] = $filter;
