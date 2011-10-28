@@ -1101,7 +1101,7 @@ class Projects extends CI_Controller {
           $this->notification->paymentReceived($this->payment);
         }
 
-        if ($this->project->is('tp') && (!$this->project->is('nda')) && (!isset($noTweet)))
+        if ($this->project->has('tp') && (!$this->project->has('nda')) && (!isset($noTweet)))
         {
           $this->tweet($this->project);
         }
@@ -1491,12 +1491,14 @@ class Projects extends CI_Controller {
     {
       if( !$this->auth_user->hasCompleted('contact') )
       {
-        $this->session->set_usermsg(4, 'Please complete the required contact information before continuing to the wrap up.');
-        redirect('users/contactInformation');
+        $this->session->set_usermsg(3, 'Please complete the required contact information before continuing to the wrap up.');
+        $data['redirect'] = 'designtourney/projects/wrapUp'.$id;
+        $this->history->push( 'designtourney/projects/wrapUp/'.$id);
+        redirect('users/contactInformation/');
       }
       elseif( !$this->auth_user->hasCompleted('email') )
       {
-        $this->session->set_usermsg(4, 'Please confirm your email address before continuing to the wrap up.');
+        $this->session->set_usermsg(3, 'Please confirm your email address before continuing to the wrap up.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
       }
       else
