@@ -364,16 +364,7 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->loggedIn() )
       $this->job->owner_id = $this->auth_user->id;
 
-    // Make sure duration and workload are set to null
-    // if they dont' exists
-
-    if( !$this->input->post('duration') )
-      $this->job->duration = '(null)';
-    if( !$this->input->post('workload') )
-      $this->job->workload = '(null)';
-
     // Let's setup the features and budget types for this job 
-
     $this->job->initialize();
 
     // If the job doesn't exist yet, set the budget type
