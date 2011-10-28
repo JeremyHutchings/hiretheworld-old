@@ -384,8 +384,10 @@ class Project extends BaseProject
       else
         $date = date('Y-m-d');
       foreach( self::$_BUDGET_TYPES as $type )
+      {
         if( strtolower( $type['name'] ) == strtolower( $name ) and ( is_null( $type['end_date'] ) or $type['end_date'] > $date ) )
           return (object)$type;
+      }
     }
     return false;
   }

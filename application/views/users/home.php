@@ -318,6 +318,7 @@
           <? $counter = 0 ?>
           <? foreach($pr_contests as $contest): $contest = $contestObject->load($contest) ?>
             <? 
+              $contest->initializeProject( $contest->project_type_id, $contest->budget_type_id );
               $timeRemaining = $contest->remainingTime();
               if( $contest->status('Draft') )
                 if( $contest->isType('dt_project') )
@@ -325,7 +326,7 @@
                 else
                   $link = site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
             
-              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected() and $this->dt_user->wins($contest)) )
+              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected() and $this->dt_user->mustCompleteWrapUp($contest)) )
                 $link = site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id );
               else
                 $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
@@ -351,8 +352,7 @@
               <td class=" status-icon"><span class="icon-status-green icon-left status">Open</span></td>
             <? elseif ($contest->status('Wrap Up')): ?> 
               <td> <?= $timeRemaining ?> 
-              <? if ($dt_user->wins($contest) ):  ?>
-              
+              <? if ($dt_user->mustCompleteWrapUp($contest) ):  ?>
                 <? if(!$contest->fileUploaded()) :?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
@@ -363,22 +363,22 @@
                   </a>
                 <? elseif(!$this->auth_user->rated($contest)): ?>
                   <? if($contest->getContestType() == category::$_TYPES['dt_project']) :?>
-                    <? //show something ?>
-                      </a>
-                    <? else: ?>
-                      <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
-                        click here!
-                      </a>
-                    <? endif ?>
+                  <? //show something ?>
+                    </a>
+                  <? else: ?>
+                    <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
+                      click here!
+                    </a>
                   <? endif ?>
                 <? endif ?>
-                </td>
-                <td class="status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
-              <? elseif ($contest->status('Complete')): ?>
-                <td> <?= dateShort($contest->end_date()) ?></td>
-                <td class="status-icon"><span class="icon-status-red icon-left status">Closed</span></td>
               <? endif ?>
-              </tr>
+              </td>
+              <td class="status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
+            <? elseif ($contest->status('Complete')): ?>
+              <td> <?= dateShort($contest->end_date()) ?></td>
+              <td class="status-icon"><span class="icon-status-red icon-left status">Closed</span></td>
+            <? endif ?>
+            </tr>
             <? endforeach ?>
           </tbody>
         </table>
