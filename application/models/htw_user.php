@@ -1233,7 +1233,6 @@ class HTW_User extends BaseModel
     {
       if( is_numeric($page) )
         $this->db->limit( 20, ($page - 1) * 20);
-      $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
       $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
@@ -1250,7 +1249,6 @@ class HTW_User extends BaseModel
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('skills', 'skills.id=users_skills.skill_id', 'left')
         ->join('users_badges', 'users_badges.user_id=users.id', 'left')
-        ->join('users_types', 'users_types.user_id=users.id')
         ->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
         ->group_by('users.id');
       $this->$index = $this->db
@@ -1261,6 +1259,7 @@ class HTW_User extends BaseModel
       // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
     }
+
     return $this->$index;
   }
 
@@ -1882,24 +1881,16 @@ class HTW_User extends BaseModel
 
     if( !$this->hasVerifiedPaymentMethod() )
     {
-      if( $this->isInterestedIn('freelance') )
+      if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
       {
-        if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
-        {
-          // add payment method sticky
-          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-        }
+        // add payment method sticky
+        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
-      elseif( $this->isInterestedIn('design') )
-    {
-        $ci->load->model('DT_User', 'dt_user', true);
-        $ci->dt_user->read($this->id);
-        if( $ci->dt_user->tourneysStarted() > 0 )
-        {
-          // add need payment method sticky
-          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-        }
-      }
+      /*if( $this->childModel('dt_user')->numberOfTourneysStarted() > 0 )
+      {
+        // add need payment method sticky
+        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
+      }*/
     }
 
     return $system_msgs;
