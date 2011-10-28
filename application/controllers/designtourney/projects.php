@@ -1479,7 +1479,7 @@ class Projects extends CI_Controller {
 
     $this->checkType();
     $this->load->model('projectWinner', 'projectWinner', true);
-    if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project))
+    if( $this->auth_user->mustCompleteWrapUp($this->project) )
     {
       if( !$this->auth_user->hasCompleted('contact') )
       {
@@ -1517,6 +1517,11 @@ class Projects extends CI_Controller {
         $data['page_description'] = '';
         $this->load->view('includes/main', $data);
       }
+    }
+    elseif( $this->auth_user->wins( $this->project ) )
+    {
+      $this->session->set_usermsg(4, 'You do not require to participate in the wrap up phase. Your prize has already been credited to your account');
+      redirect('home');
     }
     else
     {
