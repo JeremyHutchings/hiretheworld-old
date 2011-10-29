@@ -73,6 +73,11 @@
           $icon_src = site_url('application/images/job-type-fixed.png');
           $icon_alt = 'Fixed Freelance Job';
         }
+        elseif ($proj->obj->isPerUnit())
+        {
+          $icon_src = site_url('application/images/job-type-fixed.png');
+          $icon_alt = 'Per Unit Freelance Job';
+        }
 
       }
 

@@ -330,6 +330,161 @@ class Project extends BaseProject
   }
 
   /**
+   * Returns the budget type of the project, or the budget type associated with
+   * the name parameter ( if one exists ).
+   * On failure (no budget types match the project) the function returns 'false'.
+   *
+   * @param string $name : if set to null, return the budget type of the current project object
+   *
+   * @return array|boolean : Array will be one of the entries from $_BUDGET_TYPES
+   */
+  public function budgetType( $name = null )
+  {
+    if( is_null( $name ) )
+    {
+      foreach( self::$_BUDGET_TYPES as $type )
+      {
+        if( $this->budget_type_id == $type['id'] )
+          return $type;
+      }
+    }
+    else
+    {
+      if( isset($this->start_date) )
+        $date = $this->start_date;
+      else
+        $date = date('Y-m-d');
+      foreach( self::$_BUDGET_TYPES as $type )
+      {
+        if( strtolower( $type['name'] ) == strtolower( $name ) and ( is_null( $type['end_date'] ) or $type['end_date'] > $date ) )
+          return (object)$type;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns true if a budget type exists (else false).
+   *
+   * @return boolean
+   */
+  public function budgetTypeExists($typeId)
+  {
+    foreach( self::$_BUDGET_TYPES as $type )
+    {
+      if( $typeId == $type['id'] )
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns the feature array of the project.
+   * On failure (no feature match the project) the function returns 'false'.
+   *
+   * @param {mixed} $feature_param : String (match against feature code) | integer (match against feature id)
+   *
+   * @return array|boolean : Array will be one of the entries from $_FEATURES
+   */
+  public function feature($feature_param, $return_object = false)
+  {
+    $return = false;
+    foreach( self::$_FEATURES as $feature )
+    {
+      if( is_numeric($feature_param) and $feature_param == $feature['id'] )
+        $return = $feature;
+      elseif( $feature_param == $feature['code'] )
+        $return = $feature;
+    }
+    if( $return and $return_object )
+      return (object)$return;
+    else
+      return $return;
+  }
+
+  /**
+   * Returns the feature type of $type.
+   *
+   * @param string $type : Name of the feature type
+   *
+   * @return object : Object has attributes 'name' and 'id'
+   */
+  public function featureType($type)
+  {
+    foreach( self::$_FEATURE_TYPES as $feature_type )
+    {
+      if( $feature_type['name'] == $type )
+      {
+        return (object)$feature_type;
+      }
+    }
+
+    // NEEDS RETURN
+  }
+
+  /**
+   * Returns the features that match $type. Date can be specified for 'paid' type features if $date is set.
+   *
+   * @param string $type : Name of the feature type
+   * @param $date @todo type (string or datetime object) unsure
+   *
+   * @return array : Returning a array of $_FEATURES entries @todo verify
+   */
+  public function features($type, $date = null)
+  {
+    $index = '_features_'.$type.'_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $budgetType = $this->budgetType();
+      $feature_array = array();
+      if( $type == 'paid' )
+      { // adding the 'paid' dt_project_features entries to $feature_array
+        if( isset($date) )
+          $this->db->where( array('date'=>$date) );
+        $features = $this->db->where( array('project_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id) )->get('dt_projects_features')->result();
+        foreach( $features as $feature )
+        {
+          $feature = $this->feature($feature->feature_id);
+          $feature_array[] = $feature;
+        }
+      }
+      elseif( $type == 'free' )
+      { // else adding the 'free' dt_project_features entries to $feature_array
+        $features = $this->db->where( array('project_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id) )->get('dt_projects_features')->result();
+        foreach( $features as $feature )
+        {
+          if( is_numeric( $feature_id ) )
+          {
+            $feature = $this->feature($feature_id);
+            $feature_array[] = $feature;
+          }
+        }
+      }
+      elseif( $type == 'existing' )
+      { // else adding the features from the budget type of this project
+        foreach( $budgetType['features'] as $feature_id )
+        {
+          $feature = $this->feature($feature_id);
+          $feature_array[] = $feature;
+        }
+      }
+      elseif( $type == 'not-existing' )
+      { // else adding the features that are not in the budget type of this project
+        foreach ( self::$_FEATURES as $feature )
+        {
+          if( $feature['budget_type_id'] == $budgetType['id'] and $feature['project_type_id'] == $this->project_type_id and !in_array($feature['id'], $budgetType['features']) )
+            $feature_array[] = $feature;
+        }
+      }
+      $this->$index = $feature_array;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  /**
    * Returns the file formats for this project.
    *
    * @return array : stdClass (dt_file_formats)
