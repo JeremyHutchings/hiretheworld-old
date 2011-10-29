@@ -25,8 +25,6 @@
         $breadcrumbStr .= ($breadcrumbStr != '') ? ' &#187; ' : '';
         $breadcrumbStr .= "<a href=\"$url\">{$breadcrumb->text}</a>";
       }
-
-      //$breadcrumbStr = html_entity_decode($breadcrumbStr, ENT_QUOTES, 'UTF-8');
     ?>
     <entry>
     <? if ($proj->project_type == $this->config->item('sites')->freelance): ?>
