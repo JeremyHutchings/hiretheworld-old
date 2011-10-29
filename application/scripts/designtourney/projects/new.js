@@ -49,7 +49,7 @@ function registerUser( new_location ) {
 }
 
 function saveBrief( onsuccess ) {
-  var collection = $('input.required, textarea.required, input[type = "file"]', '#brief-form');
+  var collection = $('input.required, textarea.required', '#brief-form');
   var save_brief = false;
   for( var i = 0; i < collection.length; i++ ) {
     if( $.trim( $(collection[i]).val() ) !== '' ) {
