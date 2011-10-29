@@ -554,6 +554,34 @@ class DT_User extends HTW_User {
       ->result();
   }
 
+  /**
+  * Returns true if this user has won a contest
+  * and is required to complete wrap up
+  *
+  */
+  public function mustCompleteWrapUp( $project )
+  {
+    if( $this->owns( $project ) )
+      return true;
+    elseif( !$this->wins( $project ) )
+      return false;
+    else
+    {
+      $budgetType = $project->budgetType();
+      $number_of_winners = count( $project->winners() );
+      // Return true if the user owns any of the winning entries, and the prize
+      // for the winner is bigger than the minimum
+      for( $i = 1; $i <= $number_of_winners; $i++ )
+      {
+        if( $this->owns( $project->winners($i)->entry() ) and $project->prize( $project->winners($i)->prize_rank )->amount >= $project->minimumPrize() * $budgetType['prize_multiplier'] )
+        {
+          return true; 
+        }
+      }
+      return false;
+    }
+  }
+
   public function validateChild()
   {
     $valid = true;
