@@ -26,7 +26,7 @@
       {
         $url = site_url('browse/' . $breadcrumb->auto);
 
-        $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
+        $breadcrumbStr .= ($breadcrumbStr != '') ? ' &#187; ' : '';
         $breadcrumbStr .= "<a href=\"$url\">{$breadcrumb->text}</a>";
       }
     ?>
