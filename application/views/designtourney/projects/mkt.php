@@ -1,47 +1,61 @@
 <? if( $project->winnersSelected() ): ?>
-  <div class="button-container align-center clear">
-    <a class="action medium" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
-  </div>
+  <?
+    $projectTypeName = $project->projectType()->name;
+    switch ($projectTypeName)
+    {
+      case 'Book Cover' :
+      case 'Button & Icon' :
+      case 'Logo' :
+      case 'Package Graphics' :
+      case 'Print' :
+      case 'Stationery' :
+        $mkt_designs = $this->project->mktProjects($projectTypeName);
+        $button_label = $project->projectType()->_html->name;
+        break;
+      case 'Custom' :
+        $mkt_designs = $this->project->mktProjects($projectTypeName);
+        $button_label = 'Custom Design';
+        break;
+      case 'Web Page' :
+        $mkt_designs = $this->project->mktProjects('website');
+        $button_label = $project->projectType()->_html->name;
+        break;
+      default :
+        $mkt_designs = array();
+        $button_label = 'Design';
+    }
+  ?>
+  <? if (count($mkt_designs)): ?>
+    <div class="button-container align-center clear">
+      <a class="action medium" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now</a>
+    </div>
+  <? endif ?>
   <hr />
-
-  <? if( $project->projectType()->_html->name == 'Logo' ): ?>
-    <? $mkt_designs = $this->project->mktProjects('logo') ?>
-  <? elseif( $project->projectType()->_html->name == 'Stationery' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'stationery' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Print' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'print' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Book Cover' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'book cover' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Icons and Buttons' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'icons and buttons' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Web Page' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'website' ) ?>
-  <? elseif( $project->projectType()->_html->name == 'Package Graphics' ): ?>
-    <? $mkt_designs = $this->project->mktProjects( 'package graphics' ) ?>
-  <? endif ?>
-  <? if( $page == 'entries' ): ?>
-    <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs from Our Awesome <?= $project->projectType()->_html->name ?> Designers</h3>
-  <? elseif( $page == 'brief' ): ?>
-    <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs Purchased Through Our <?= $project->projectType()->_html->name ?> Contest Process</h3>
-  <? endif ?>
-  <div class="span-24 prepend-top append-bottom examples">
-    <? $count = 1 ?>
-    <? foreach( $mkt_designs as $mkt_design ): $mkt_design = $projectObject->load($mkt_design) ?>
-      <? if( $count < 5 ):  // show only 4 out of the max. 5 marketing-ready designs, in case 1/5 is the same contest as the page's contest  ?>
-        <? if( $mkt_design->id != $project->id ): ?>
-          <div class="example-design <?= ($count != count($mkt_designs)) ? ('span-12 '.(($count%2) ? 'last' : '')) : '' ?>">
-            <a href="<?= site_url('designtourney/project/'.url_title( $mkt_design->_html->name ).'/entries/'.$mkt_design->id) ?>">
-              <img src="<?= get_link($this->config->item('container_bucket'), $mkt_design->bucket().'/'.$mkt_design->winners(1)->entry()->name()) ?>" alt="<?= $mkt_design->owner()->_html->user_name ?>'s new logo" width="350px" />
-            </a>
-          </div>
+  <? if (count($mkt_designs)): ?>
+    <? if( $page == 'entries' ): ?>
+      <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs from Our Awesome <?= $project->projectType()->_html->name ?> Designers</h3>
+    <? elseif( $page == 'brief' ): ?>
+      <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs Purchased Through Our <?= $project->projectType()->_html->name ?> Contest Process</h3>
+    <? endif ?>
+    <div class="span-24 prepend-top append-bottom examples">
+      <? $count = 1 ?>
+      <? foreach( $mkt_designs as $mkt_design ): $mkt_design = $projectObject->load($mkt_design) ?>
+        <? if( $count < 5 ):  // show only 4 out of the max. 5 marketing-ready designs, in case 1/5 is the same contest as the page's contest  ?>
+          <? if( $mkt_design->id != $project->id ): ?>
+            <div class="example-design <?= ($count != count($mkt_designs)) ? ('span-12 '.(($count%2) ? 'last' : '')) : '' ?>">
+              <a href="<?= site_url('designtourney/project/'.url_title( $mkt_design->_html->name ).'/entries/'.$mkt_design->id) ?>">
+                <img src="<?= get_link($this->config->item('container_bucket'), $mkt_design->bucket().'/'.$mkt_design->winners(1)->entry()->name()) ?>" alt="<?= $mkt_design->owner()->_html->user_name ?>'s new logo" width="350px" />
+              </a>
+            </div>
+          <? endif ?>
         <? endif ?>
-      <? endif ?>
-      <? $count++ ?>
-    <? endforeach ?>
-  </div>
+        <? $count++ ?>
+      <? endforeach ?>
+    </div>
+  <? endif ?>
 
   <? // LOGO CONTESTS ?>
-  <? if( $project->projectType()->_html->name == 'Logo' ): ?>
+  <? if( $project->projectType()->name == 'Logo' ): ?>
     <div class="prepend-top append-bottom"><h3>Featured Logo Design Contests</h3></div>
     <table class="design-contests span-24">
       <thead>
@@ -96,7 +110,7 @@
     </div>
 
   <? // WEBSITE CONTESTS ?>
-  <? elseif( $project->projectType()->_html->name == 'Small Website' or $project->projectType()->_html->name == 'Large Website' ): ?>
+  <? elseif( $project->projectType()->name == 'Small Website' or $project->projectType()->name == 'Large Website' ): ?>
     <div class="prepend-top append-bottom"><h3>Featured Website Design Contests</h3></div>
     <table class="design-contests span-24">
       <thead>
@@ -127,18 +141,18 @@
   <? endif ?>
 
   <div class="align-center">
-    <a class="action large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+    <a class="action large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now!</a>
   </div>
   <div class="span-23 prepend-top button-container silver more append-bottom">
     <em>Did you know?</em>  You can also use design contests for your:
     <ul class="links">
-      <? if( $project->projectType()->_html->name != 'Logo' ): ?><li><a href="/logo-design">Logos</a></li><? endif ?>
-      <? if( $project->projectType()->_html->name != 'Stationery' ): ?><li><a href="/stationery-design">Stationery</a></li><? endif ?>
-      <? if( $project->projectType()->_html->name != 'Print' ): ?><li><a href="/print-design">Print</a></li><? endif ?>
-      <? if( $project->projectType()->_html->name != 'Book Cover' ): ?><li><a href="/book-cover-design">Book Covers</a></li><? endif ?>
-      <? if( $project->projectType()->_html->name != 'Icons and Buttons' ): ?><li><a href="/icons-buttons-design">Icons &amp; Buttons</a></li><? endif ?>
-      <? if( $project->projectType()->_html->name != 'Small Website' and $project->projectType()->_html->name != 'Large Website' ): ?><li><a href="/website-design">Websites</a></li><? endif ?>
-      <? if( $project->projectType()->_html->name != 'Package Graphics' ): ?><li><a href="/packaging-design">Package Graphics</a></li><? endif ?>
+      <? if( $project->projectType()->name != 'Logo' ): ?><li><a href="/logo-design">Logos</a></li><? endif ?>
+      <? if( $project->projectType()->name != 'Stationery' ): ?><li><a href="/stationery-design">Stationery</a></li><? endif ?>
+      <? if( $project->projectType()->name != 'Print' ): ?><li><a href="/print-design">Print</a></li><? endif ?>
+      <? if( $project->projectType()->name != 'Book Cover' ): ?><li><a href="/book-cover-design">Book Covers</a></li><? endif ?>
+      <? if( $project->projectType()->name != 'Icons and Buttons' ): ?><li><a href="/icons-buttons-design">Icons &amp; Buttons</a></li><? endif ?>
+      <? if( $project->projectType()->name != 'Small Website' and $project->projectType()->_html->name != 'Large Website' ): ?><li><a href="/website-design">Websites</a></li><? endif ?>
+      <? if( $project->projectType()->name != 'Package Graphics' ): ?><li><a href="/packaging-design">Package Graphics</a></li><? endif ?>
     </ul>
   </div>
 <? endif ?>

@@ -1,15 +1,15 @@
 <div id="content" class="container">
-	<? $this->load->view('projects/header') ?>
-	
-	<? $this->load->view($content_file) ?>
+  <? $this->load->view('projects/header') ?>
 
-	<? if( $page == 'entries' ): ?>
-		<div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links() ?></div>
-	<? endif ?>
+  <? $this->load->view($content_file) ?>
 
-	<? if( $page != 'download' ): ?>
-		<?= $this->load->view('projects/discussion') ?>
-	<? endif ?>		
+  <? if( $page == 'entries' ): ?>
+    <div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links() ?></div>
+  <? endif ?>
 
-	<?= $this->load->view('projects/mkt') ?>
+  <? if( $page != 'download' ): ?>
+    <?= $this->load->view('projects/discussion') ?>
+  <? endif ?>
+
+  <?= $this->load->view('projects/mkt') ?>
 </div>
