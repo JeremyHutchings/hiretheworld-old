@@ -25,7 +25,7 @@
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
-        <div class="dollar-sign">$</div><div class = "span-5"><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?></div>
+        <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?><span style = "color: red;"> *</span>
       </div>
     </div>
     <div class="span-24 last">
@@ -60,7 +60,7 @@
         <?= form_label('Estimated Delivery:', 'delivery') ?>
       </div>
       <div class="span-10 last htw-delivery">
-        <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-7 last required"') ?>
+        <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-7 required"') ?><span style = "color: red;"> *</span>
       </div>
     </div>
 
@@ -68,9 +68,11 @@
       <div class="span-6 align-right header-xlg ">
         <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
       </div>
-      <div class="span-8 last">
+      <div class="span-11 last">
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
+        
       </div>
+
       <div class="tooltip">
         <ul>
           <li>Answer any specific questions given by the employer</li>
@@ -79,6 +81,7 @@
           <li>Do not include your contact information (email address, chat ID etc.) This violates HiretheWorld's user policy and you can transfer contact info during the interview phase</li>
         </ul>
       </div>
+      <span style = "color: red;"> *</span>
     </div>
 
     <div class="span-24 last prepend-top">
