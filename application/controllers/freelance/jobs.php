@@ -385,6 +385,16 @@ class Jobs extends CI_Controller {
       // setup the paid and the free features
       $paid_features = array();
       $free_features = array();
+
+      // If the budget type is Highlighted, add the featured
+      // and highlighted features by default to the free_features array
+      $budgetType = $this->job->budgetType();
+      if( $budgetType['name'] == 'Highlighted' )
+      { 
+        foreach( $this->job->features('existing') as $feature )
+          $free_features[] = $feature['id'];
+      }
+
       foreach( $this->job->features('existing') as $feature )
       {
         if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
@@ -449,7 +459,6 @@ class Jobs extends CI_Controller {
 
       // return the tax and the total for the job posting
       $tax = 0;
-      $budgetType = $this->job->budgetType();
 
       if( $this->auth_user->loggedIn() and $this->auth_user->address()->exists() )
         $tax = $this->job->tax();
