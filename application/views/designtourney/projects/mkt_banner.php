@@ -31,7 +31,7 @@
     <div class="span-15 prepend-1 last">
       <div class="append-bottom" id="stats">
         <?= $project->owner()->_html->user_name ?> ran a successful contest for only <span>$<?= $project->combinedPrizeAmounts() ?></span>
-        and received <span><?= $project->numberOfEntries() ?> custom <?= $name ?> designs</span> from <span><?= $project->designersCount() ?> designers</span>
+        and received <span><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?= $name ?> designs</span> from <span><?= $project->designersCount() ?> designers</span>
         in <span><?= $project->length ?> days</span>!
       </div>
       <div class="append-bottom" id="blurp">

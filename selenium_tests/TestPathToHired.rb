@@ -72,6 +72,26 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'notification-messages'].displayed?
 
   end
+  
+  def test_deposit_job
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a free job
+    click $driver[:id => '8']
+
+    form_fill_third_page 'paid'
+    third_page_asserts 'paid'
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed?
+  end
+
+
   def wait_for_error
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
   end
@@ -99,7 +119,7 @@ class TestPathToHired < Test::Unit::TestCase
     assert_equal 'true', $driver[:id => 'ptd'][:checked]
   end
 
-  def third_page_asserts
+  def third_page_asserts type = 'free'
     assert_equal 'han_solo@mailinator.com', $driver[:id => 'email'].attribute('value') 
     assert_equal 'han_solo', $driver[:id => 'user_name'].attribute('value') 
     assert_equal '1234', $driver[:id => 'password'].attribute('value') 
@@ -107,7 +127,14 @@ class TestPathToHired < Test::Unit::TestCase
     assert_equal '1', $driver[:id => 'country_code'].attribute('value')
     assert_equal '778', $driver[:id => 'area_code'].attribute('value')
     assert_equal '1234567', $driver[:id => 'number'].attribute('value')
-     
+
+    if type == 'paid'
+      assert_equal '4030000010001234', $driver[:id => 'cardNumber'].attribute('value') 
+      assert_equal '123', $driver[:id => 'CVDNumber'].attribute('value') 
+      assert_equal '123 Fake St.', $driver[:id => 'address1'].attribute('value') 
+      assert_equal 'Vancouver', $driver[:id => 'city'].attribute('value') 
+      assert_equal 'V1V 2V2', $driver[:id => 'postalCode'].attribute('value') 
+    end 
   end
 
 end

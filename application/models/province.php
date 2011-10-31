@@ -38,7 +38,7 @@ class Province extends BaseModel
    */
   function getByCountryCode($country_code)
   {
-    $this->db->where('provinces.country_id = (SELECT id FROM countries WHERE code = \''.$country_code.'\')');
+    $this->db->where('provinces.country_id = (SELECT id FROM countries WHERE code = \''.$country_code.'\' LIMIT 1)');
     return $this->db->get('provinces')->result();
   }
 
