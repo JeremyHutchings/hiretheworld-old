@@ -406,15 +406,26 @@ $(function() {
     $('#province').hide().removeClass('required');
     $('select[name="provinceCode"]').html('<option value="">Select One ...</option>');
     $.getJSON(url,function(data) {
-      if( data.length > 0 ) {
-        for( i = 0; i < data.length; i++ ) {
-          $('select[name="provinceCode"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+      var options = '<option value="">Select One ...</option>';
+      var label = '<label for="state">Province/State</label>';
+        for ( i = 0; i < data.length; i++ ) {
+          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
         }
-        $('#province').show().addClass('required');
-      }
-      else { // Give the defaule option a non numeric value so it passes the required check
-        $('select[name="provinceCode"]').html('<option value="--">Select One ...</option>');
-      }
+        if ( data.length > 0 ) {
+          var select = $('<select name="state" class="required span-7"></select>');
+          select.append(options);
+          $('#province').html('');
+          $('#province').append(label);
+          $('#province').find('label').append('<span style="color: red;"> *</span>');
+          $('#province').append(select);
+          $('#province').show().addClass('required');
+        } else {
+          var input = $('<input type="text" name="state" class="span-7" />');
+          $('#province').html('');
+          $('#province').append(label);
+          $('#province').append(input);
+          $('#province').show();
+        }
     });  
   });
 

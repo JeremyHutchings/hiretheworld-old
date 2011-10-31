@@ -18,7 +18,7 @@
       <div class="span-24 text-center prepend-top append-bottom">
         <a href="<?= site_url('designtourney/projects/new') ?>" title="Start a design contest" class="action large">Start a Design Contest</a>
         <br />
-        <a href="<?= site_url('graphic-design') ?>" title="see how it works">How Design Contests Work</a>
+        <a href="<?= site_url('how-it-works/contests') ?>" title="see how it works">How Design Contests Work</a>
       </div>
     </div>
     <? /* <div class="frame grey span-24 prepend-top">
