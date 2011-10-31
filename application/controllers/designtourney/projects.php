@@ -480,17 +480,27 @@ class Projects extends CI_Controller {
 
     $this->checkType();
     $conditions = null;
+
     if( $page_number == 'null' )
     {
       unset($page_number);
       $conditions = array('dt_entries.deleted'=>0);
     }
-    $data['page'] ='entries';
+
+    $data['page'] = 'entries';
     if( !is_null($designer_id) )
     {
       $conditions = array('dt_entries.designer_id'=>$designer_id);
       $data['page'] = 'designer_entries';
     }
+
+    // ended contests should not show deleted
+    if ($this->project->ended())
+    {
+      $conditions = is_null($conditions) ? array() : $conditions;
+      $conditions['dt_entries.deleted'] = 0;
+    }
+
     if ( $this->input->get('rating')=='yes' )
       $data['rating'] = 'yes';
     else
@@ -504,6 +514,7 @@ class Projects extends CI_Controller {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
       $data['rating'] = 'no';
     }
+
     $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
     $data['entryObject'] = $this->entry;
     $data['project'] = $this->project;
@@ -561,17 +572,21 @@ class Projects extends CI_Controller {
           $this->project->status = project::$_STATUS['Wrap Up'];
           $this->project->save();
         }
+
+        // ended contests should not show deleted
+        $conditions = ($this->project->ended()) ? array('dt_entries.deleted' => 0) : null;
+
         $this->load->model('paymentmethod', 'paymentMethod', true);
         $this->load->library('pagination');
         $config['per_page'] = 1;
         $config['uri_segment'] = 7;
         if( $this->project->winnersSelected() )
         {
-          $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 12 + 1);
+          $config['total_rows'] = floor( $this->project->numberOfEntries($filter, $conditions) / 12 + 1);
         }
         else
         {
-          $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1);
+          $config['total_rows'] = floor( $this->project->numberOfEntries($filter, $conditions) / 40 + 1);
         }
         $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
