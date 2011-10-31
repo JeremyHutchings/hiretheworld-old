@@ -115,7 +115,8 @@ class Ajax extends CI_Controller {
           {
             $name = explode( ' ', $this->input->post('cardOwner'), 2 );
             $this->auth_user->first_name = $name[0];
-            $this->auth_user->last_name = $name[1];
+            if( count( $name ) > 1 )
+              $this->auth_user->last_name = $name[1];
           }
           $this->auth_user->email_address = $this->input->post('email');
           if( $this->input->post('organization_name') )
