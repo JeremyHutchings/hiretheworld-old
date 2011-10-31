@@ -448,25 +448,24 @@ $(function() {
     $('#province').html('');
     $.getJSON(url,function(data) {
       var options = '<option value="">Select One ...</option>';
-      var label = '<label for="state">Province/State</label>';
-        if ( data.length > 0 ) {
-          for ( i = 0; i < data.length; i++ ) {
-          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
-          }
-          var select = $('<select name="state" class="required span-7"></select>');
-          select.append(options);
-          $('#province').html('');
-          $('#province').append(label);
-          $('#province').find('label').append('<span style="color: red;"> *</span>');
-          $('#province').append(select);
-          $('#province').show().addClass('required');
-        } else {
-          var input = $('<input type="text" name="state" class="span-7" />');
-          $('#province').html('');
-          $('#province').append(label);
-          $('#province').append(input);
-          $('#province').show();
+      if ( data.length > 0 ) {
+        for ( i = 0; i < data.length; i++ ) {
+        options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
         }
+        var label = '<label for="provinceCode">State / Province</label>';
+        var select = $('<select name="state" class="required cc-info account-info"></select>');
+        select.append(options);
+        $('#province').append(label);
+        $('#province').find('label').append('<span style="color: red;"> *</span>');
+        $('#province').append(select);
+        $('#province').show();
+      } else {
+        var label = '<label for="state">Province/State</label>';
+        var input = $('<input type="text" name="state"  />');
+        $('#province').append(label);
+        $('#province').append(input);
+      }
+      $('#province').show();
     });  
   });
 
