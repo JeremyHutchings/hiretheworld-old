@@ -334,6 +334,49 @@ class Projects extends CI_Controller {
   }
 
   /**
+   * Changes a status of a wrap-up contest to 'Complete'
+   *
+   * @param {integer} : contest id
+   */
+  function adminComplete($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->read($id);
+      $this->project->complete();
+      $this->session->set_usermsg(2, 'The contest status was changed to "Complete"');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+    redirect('admin/designContests');
+  }
+
+  /**
+   * Changes a status of a completed contest to 'Wrap Up'
+   *
+   * @param {integer} : contest id
+   */
+  function adminWrapUp($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->read($id);
+      $this->project->status = project::$_STATUS['Wrap Up'];
+      $this->project->save();
+      $this->session->set_usermsg(2, 'The contest status was changed to "Wrap Up"');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+    redirect('admin/designContests');
+  }
+
+  /**
    * Restores a deleted a contest. Intended for administrators
    *
    * @param int
