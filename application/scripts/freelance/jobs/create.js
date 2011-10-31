@@ -79,6 +79,13 @@ function makeQtip( element ) {
   });
 }
 
+function setRequired() {
+  $('input.required, select.required, textarea.required').each(function() {
+    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  });
+}
+
 $(function() {
   $('#job-form').validate({
     rules: {
@@ -304,12 +311,7 @@ $(function() {
   // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
-
-  $('input.required, select.required, textarea.required').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-
+  
   // event handler for the price breakdown link
   $('#price-breakdown-link').click(function(ev) { 
     ev.preventDefault();
@@ -443,8 +445,7 @@ $(function() {
   // if the country is canada or US
   $('select[name="countryCode"]').change(function(ev) {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('#province').hide().removeClass('required');
-    $('select[name="provinceCode"]').html('<option value="">Select One ...</option>');
+    $('#province').html('');
     $.getJSON(url,function(data) {
       var options = '<option value="">Select One ...</option>';
       var label = '<label for="state">Province/State</label>';
@@ -476,7 +477,7 @@ $(function() {
     $('input[name="phone"]').val( number );
   });
 
-  $('select[name="provinceCode"]').change(function(ev) {
+  $('select[name="provinceCode"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveJob( "$.modal.close();", true );
   });
@@ -486,6 +487,7 @@ $(function() {
     if( $(this).attr('id') === 'payment_method_id_new' ) {
       $('#new-card').show();
       $('.needed').addClass('required');
+      setRequired();
     }
     else {
       $('#new-card').hide();
@@ -535,5 +537,9 @@ $(function() {
     ev.preventDefault();
     $('#consider-contest').hide('fast');
   });
+
+  setRequired();
+
+  $('textarea').autoResize();
 
 });

@@ -127,8 +127,6 @@
             <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info"') ?>
           </div>
           <div class="span-12 append-bottom hidden" id="province">
-            <?= form_label('State / Province', 'provinceCode') ?>
-            <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Zip / Postal Code', 'postalCode') ?>
@@ -136,9 +134,9 @@
           </div>
           <div class="span-15 append-bottom">
             <?= form_label('Phone Number', 'country_code') ?></th>
-            <?= form_input('country_code', '', 'class="needed country-code digits"') ?>
-            <?= form_input('area_code', '', 'class="needed area-code digits"') ?>
-            <?= form_input('number', '', 'class="needed local-number digits"') ?>
+            <?= form_input('country_code', '', 'class="needed country-code digits" id="country_code"') ?>
+            <?= form_input('area_code', '', 'class="needed area-code digits" id="area_code"') ?>
+            <?= form_input('number', '', 'class="needed local-number digits" id="number"') ?>
             <div class="country-code hint">(Country Code)</div>
             <div class="area-code hint">(Area Code)</div>
             <div class="local-number hint">(Dialing Number)</div>
