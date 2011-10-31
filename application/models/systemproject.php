@@ -620,18 +620,54 @@ class SystemProject extends BaseModel
 
   /**
   * Saves a new record into the projects_payment_methods table.
+  *
   * The table is used to keep track of the payment method that's used
-  * to pay for a project ( contest or freelance job )
+  * to pay for a project ( contest or freelance job ).
+  *
+  * Log the ip address of the client.  If the ip address is the same as
+  * the ip address stored in the payment method table (with the same
+  * payment method id), we have probably just created the payment method
+  * so we don't need to do another ip geolocation.  If the ip addresses
+  * are different, do an ip geolocation and log the results into the
+  * projects_payment_methods table.
+  *
+  * Return the confidence of the payment.  This is the confidence of the
+  * payment method multiplied by the confidence of this transaction.
+  *
+  * ********************************************************************
+  * If paymentMethod does not have an ip_addr, populate the ip_addr
+  * field for the paymentMethod and save the payment method.  This will
+  * happen for old payment methods that were created before the ip
+  * validation code was introduced.
+  * ********************************************************************
   *
   * @access public
-  * @param paymentMethod $paymentMethod
-  * @return void
+  * @param object paymentMethod model
+  * @return float
   */
-
-  public function savePaymentMethod( $paymentMethod )
+  public function savePaymentMethod($paymentMethod)
   {
-    if( $this->db->where('project_id', $this->{$this->_pk})->where('payment_method_id', $paymentMethod->id)->get('projects_payment_methods')->num_rows() == 0 )
-      $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->{$this->_pk}, 'payment_method_id'=>$paymentMethod->id ) );
+    $paymentMethod->setIpValidationIfNull();
+
+    $ci = & get_instance();
+    $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
+
+    $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentMethod->id);
+    if (!$projectsPaymentMethod->exists())
+    {
+      $projectsPaymentMethod->project_id = $this->{$this->_pk};
+      $projectsPaymentMethod->payment_method_id = $paymentMethod->id;
+
+      $projectsPaymentMethod->calculateConfidence($paymentMethod);
+
+      if (!$projectsPaymentMethod->save())
+      {
+        return 0;
+      }
+
+    }
+
+    return $paymentMethod->confidence * $projectsPaymentMethod->confidence;
   }
 
   /**
@@ -641,11 +677,10 @@ class SystemProject extends BaseModel
   * @param string $type
   * @return paymentmethod $paymentMethod
   */
-
   public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
-    $temp_paymentmethod = $ci->load->model_temp('paymentmethod');
+    $temp_paymentmethod = $ci->load->model_temp('paymentmethod', true);
 
     switch( $type )
     {
@@ -668,6 +703,7 @@ class SystemProject extends BaseModel
         $temp_paymentmethod->load( $result );
       break;
     }
+
     return $temp_paymentmethod;
   }
 

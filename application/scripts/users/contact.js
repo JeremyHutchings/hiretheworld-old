@@ -4,26 +4,26 @@ $(function() {
     rules: {
       email_address: {
         required: true,
-        remote: $('#base_url').val()+'validate/unique/email_address/' 
+        remote: $('#base_url').val()+'validate/unique/email_address/'
       },
       password: {
         required: true,
-        remote: $('#base_url').val()+'validate/password' 
+        remote: $('#base_url').val()+'validate/password'
       }
     },
-    messages: {    
+    messages: {
       email_address: {
-        remote: 'This email address is already in use' 
+        remote: 'This email address is already in use'
       },
       password: {
-        remote: 'Invalid password' 
+        remote: 'Invalid password'
       }
     }
   })
 
   $('#email .action').click( function(ev) {
     ev.preventDefault();
-    $('#email').submit(); 
+    $('#email').submit();
   })
   $('#contact-form').validate({
     rules: {
@@ -51,17 +51,12 @@ $(function() {
           }
         }
       },
-      phone_number: {
-        required: true,
-        minlength: 8,
+      number: {
+        minlength: 4,
         maxlength: 15
       }
     },
     messages: {
-      phone_number: {
-        minlength: 'This is not a valid phone number',
-        maxlength: 'This phone number is too long'
-      },
       country_code: {
         required: 'Please enter a country code'
       },
@@ -69,7 +64,9 @@ $(function() {
         required: 'Please enter an area code'
       },
       number: {
-        required: 'Please enter a local number'
+        required: 'Please enter a local number',
+        minlength: 'This is not a valid phone number',
+        maxlength: 'This phone number is too long'
       },
       first_name: {
         minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
@@ -81,28 +78,24 @@ $(function() {
       }
     },
     errorPlacement: function(error, element) {
-      if (element.attr("name") === 'country_code') {
-        error.attr('id', 'country_code');
-        error.insertAfter("#phone-tooltip");
-      } else if (element.attr("name") === 'area_code') {
-        error.attr('id', 'area_code');
-        if ( $('#country_code.error').length > 0 ) {
-          error.insertAfter("#country_code.error");
-        } else {
-          error.insertAfter("#phone-tooltip");
+      // custom error placement only for phone number fields
+      switch (element.attr('name'))
+      {
+        case 'country_code' :
+        case 'area_code' :
+        case 'number' :
+        {
+          feedbackPlacement(error, $('input[name=number]'));
         }
-      } else if (element.attr("name") === 'number') {
-        if ( $('#area_code.error').length > 0  ) {
-          error.insertAfter("#area_code.error");
-        } else if ( $('#country_code.error').length > 0  ) {
-          error.insertAfter("#country_code.error");
-        } else {
-          error.insertAfter("#phone-tooltip");
+        break;
+        default :
+        {
+          feedbackPlacement(error, element);
         }
-      } else {
-        error.insertAfter(element);
       }
+
     }
+
   });
   $('input[name="country_code"],input[name="area_code"],input[name="number"]').change(function(ev) {
     var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
@@ -111,7 +104,7 @@ $(function() {
   $('a.btn-submit').click(function(ev) {
     ev.preventDefault();
     $('#contact-form').submit();
-  }); 
+  });
   $('select[name="country_id"]', '#contact-form').change(function(ev) {
     var state_div = $('#state-div'),
         url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';

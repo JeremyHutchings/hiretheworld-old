@@ -1,4 +1,4 @@
-<?
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 class Notification extends BaseModel
 {
   // db attributes;
@@ -34,7 +34,7 @@ class Notification extends BaseModel
     'c' => 'Freelance Contracts',
     'd' => 'Design Contests',
     't' => 'Tips and Tricks',
-    'v' => 'Video Contests',
+    //'v' => 'Video Contests',
     'p' => 'New Jobs and Contests',
     'n' => 'Newsletters'
   );
@@ -353,7 +353,7 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => true
     ),
-    '42' => array(
+    /*'42' => array(
       'label' => 'Pitch Submitted',
       'code'  => 'v',
       'email' => 'emails/vt-pitch-new',
@@ -408,7 +408,7 @@ class Notification extends BaseModel
       'email' => 'emails/vt-weekly-bonus',
       'user'  => 'p',
       'default' => true
-    ),
+    ),*/
     '50' => array(
       'label' => 'Job Criteria Change',
       'code'  => 'j',
@@ -462,13 +462,14 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => true
     ),
+    /*
     '57' => array(
       'label' => 'Entry Upload Failed',
       'code'  => 'v',
       'email' => 'emails/vt-entry-upload-failed',
       'user'  => 'p',
       'default' => true
-    ),
+    ),*/
     '58' => array(
       'label' => 'Job Bid Changed',
       'code' => 'j',
@@ -506,10 +507,15 @@ class Notification extends BaseModel
         {
           $ci = &get_instance();
           $ci->load->model('htw_user', 'htw_user');
-          foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
+          if( ($default === true and $cur['default'] === true) or is_null($default) )
           {
-             if( ($default === true and $cur['default'] === true) or is_null($default) )
-              $ret .= $id.'_'.$day_value.'|';
+            $ret .= $id.'|';
+            foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
+            {
+              // Only Add Tuesday, Thursday and Saturday by default
+              if( $day_value == 2 or $day_value == 4 or $day_value == 6 )
+                $ret .= $id.'_'.$day_value.'|';
+            }
           }
         }
         elseif( ($default === true and $cur['default'] === true) or is_null($default) )
@@ -1027,7 +1033,7 @@ class Notification extends BaseModel
   {
     $data['user'] = $application->job()->owner();
     $data['job'] = $application->job();
-    $data['sender'] = $application;
+    $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
     $data['subject'] = 'Job Invitation Accepted';

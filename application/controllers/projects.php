@@ -17,6 +17,7 @@ class Projects extends CI_Controller
     $this->load->model('SystemProject', 'SystemProject', true);
     $this->load->model('UserFilter', 'UserFilter', true);
     $this->load->helper('form');
+    $this->load->helper('xml');
   }
 
   /**
@@ -231,32 +232,56 @@ class Projects extends CI_Controller
     $this->session->set_userdata('current_filter_reload', 1);
   }
 
-  public function rssFeeds($username = null, $filter = null)
+  /**
+   * rss or atom feed
+   *
+   * Output rss/atom feeds for a filter
+   *
+   * @param string
+   * @param string
+   * @param string
+   */
+  public function feed($type = 'rss', $username = null, $filter = null)
   {
-    if(is_null($username) and is_null($filter))
+    // validate type and default to rss 2
+    // - rss is currenly an alias to rss 2
+    switch ($type)
+    {
+      case 'atom' :
+      case 'rss2' :
+        break;
+      case 'rss' :
+      default :
+        $type = 'rss2';
+        break;
+    }
+
+    if(is_null($username) && is_null($filter))
     {
       $username = 'OPEN';
     }
-    elseif($username == 'jobs' and is_null($filter))
+    elseif(($username == 'jobs') && is_null($filter))
     {
       $username = 'Freelance-Jobs~(FREELANCE)';
     }
-    elseif($username == 'design-contests' and is_null($filter))
+    elseif(($username == 'design-contests') && is_null($filter))
     {
       $username = 'Design-Contests~(DESIGN)';
     }
+
     $this->UserFilter->readUserFilter($username, $filter);
 
     $data['system_project'] = $this->SystemProject;
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
-    $data['feed_name'] = 'HiretheWorld.com Jobs';
-    $data['feed_url'] = site_url('projects/rssFeeds');
-    $data['page_description'] = 'Active freelance jobs on HiretheWorld.com';
+
+    $data['feed_name'] = "HiretheWorld.com feed for $username/$filter";
+    $data['feed_url'] = site_url("projects/browse/$username/$filter");
+    $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
+    $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';
     $data['creator_email'] = 'Support(at)hiretheworld.com';
 
-    header("Content-Type: application/rss+xml");
-    $this->load->view('projects/rssFeeds', $data);
+    $this->load->view("projects/$type", $data);
   }
 
 }

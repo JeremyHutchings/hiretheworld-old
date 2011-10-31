@@ -140,9 +140,9 @@ class Entries extends CI_Controller {
 
       $config['upload_path'] = './application/tmp/';
       $config['allowed_types'] = 'gif|jpg|png';
-      $config['max_size'] = '4096';
-      $config['max_width'] = '1280';
-      $config['max_height'] = '1280';
+      $config['max_size'] = '51200';
+      $config['max_width'] = '20000';
+      $config['max_height'] = '20000';
       $config['encrypt_name'] = true;
 
       // Activate the freelancer and design contest account views
@@ -186,6 +186,16 @@ class Entries extends CI_Controller {
         $this->entry->createThumb($original);
         $this->load->library('image_lib');
         $this->load->library('s3');
+        $file_size = filesize($original);
+        $memory_limit = ini_get('memory_limit');
+        if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+        {
+          $memory_limit = $matches[1] * 1024 * 1024;
+        }
+
+        $old_memory_limit = $memory_limit;
+        $memory_limit += ($file_size * 3);
+        ini_set('memory_limit', $memory_limit);
         $contents = file_get_contents($original);
 
         if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
@@ -194,11 +204,13 @@ class Entries extends CI_Controller {
           $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
           $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
         }
+        // restore old memory limit to make sure we don't leak
+        ini_set('memory_limit', $old_memory_limit);
       }
       else
       {
         $this->session->set_usermsg(4, $this->upload->display_errors());
-        redirect('designtourney/entries/add/'.$this->input->post('project_id'));
+        $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
       }
       redirect();
     }
@@ -294,6 +306,7 @@ class Entries extends CI_Controller {
     $this->entry->save();
     $this->entry->reposition();
 
+    /* We are not marking entries as not-interested any more
     if($initial_rating != '-1' && $this->entry->rating == '-1')
     {
       $this->load->model('entry', 'entryObject', true);
@@ -321,7 +334,8 @@ class Entries extends CI_Controller {
     else
     {
       $data['data'] = true;
-    }
+    } */
+    $data['data'] = true;
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
     $this->load->view('ajax-response', $data);

@@ -29,7 +29,7 @@
       {
         $url = site_url('browse/' . $breadcrumb->auto);
 
-        $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
+        $breadcrumbStr .= ($breadcrumbStr != '') ? ' &#187; ' : '';
         $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
       }
 
@@ -287,7 +287,7 @@
 <? else: ?>
   <div class="span-4 last" id="user-filters">
     <div class="logged-out-spacer"></div>
-    <a class="action span-3" href="<?= site_url("start-a-contest") ?>">Start Your<br>Contest Now</a>
+    <a class="action span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
     <a class="action span-3" href="<?= site_url("/users/register/?register_action=post-a-job") ?>">Post Your<br>Job Now</a>
   </div>
 <? endif ?>

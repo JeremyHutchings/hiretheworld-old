@@ -51,8 +51,10 @@ $route['start-a-contest'] = "home/startContest";
 $route['browse'] = "projects/browse";
 $route['browse/(:any)'] = "projects/browse/$1";
 
-$route['rss'] = "projects/rssFeeds/OPEN/";
-$route['rss/(:any)'] = "projects/rssFeeds/$1";
+$route['rss'] = "projects/feed/rss2";
+$route['rss/(:any)'] = "projects/feed/rss2/$1";
+$route['atom'] = "projects/feed/atom";
+$route['atom/(:any)'] = "projects/feed/atom/$1";
 
 $route['financials'] = 'users/financials';
 $route['financials/payments'] = 'users/paymentMethods';

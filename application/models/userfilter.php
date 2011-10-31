@@ -709,17 +709,17 @@ class UserFilter extends BaseModel
       'subcategories' => $this->getContestStatesCategories($tempCategory->all(category::$_TYPES['dt_project']))
     );
 
-    $data[Category::$_TYPES['video_contest']] = (object)array(
+    /* $data[Category::$_TYPES['video_contest']] = (object)array(
       'label' => "Video Contests",
       'state' => false,
       'subcategories' => array()
     );
 
-    $data[Category::$_TYPES['idea_contest']] = (object)array(
+       $data[Category::$_TYPES['idea_contest']] = (object)array(
       'label' => "Idea Contests",
       'state' => false,
       'subcategories' => $this->getContestStatesCategories($tempCategory->all(category::$_TYPES['idea_contest']))
-    );
+    ); */
 
     // populate check state
     $contest_types = json_decode($this->subcategory_list_contest, true);
@@ -1430,7 +1430,7 @@ class UserFilter extends BaseModel
     }
 
     $ci = &get_instance();
-    $user = $ci->load->model_temp('HTW_User');
+    $user = $ci->load->model_temp('HTW_User', true);
     $user->read($this->user_id);
 
     $username = rawurlencode($user->user_name);
@@ -1463,7 +1463,7 @@ class UserFilter extends BaseModel
     }
 
     $ci = &get_instance();
-    $systemProject = $ci->load->model_temp('SystemProject');
+    $systemProject = $ci->load->model_temp('SystemProject', true);
 
     $systemProject->createJobFilterQuery($this);
 

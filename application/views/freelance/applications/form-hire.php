@@ -9,7 +9,7 @@
           <?= form_label('Contractor\'s Title') ?>:
         </div>
         <div class="span-16 last">
-          <?= form_input('provider_title','','class="required span-13"') ?>
+          <?= form_input('provider_title','','class="required span-13"  maxlength = "100"') ?>
         </div>
       </div>
       <div class="span-20 last">

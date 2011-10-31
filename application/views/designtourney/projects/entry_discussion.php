@@ -41,7 +41,7 @@
               <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
             </div>
             <? if( $this->auth_user->owns($comment) ): ?>
-              <div class="span-1 last">
+              <div class="span-2 last">
                 <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" title="delete">delete</a>
               </div>
             <? endif ?>

@@ -17,6 +17,7 @@ class Jobs extends CI_Controller {
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
+
   }
 
   public function index()
@@ -67,10 +68,10 @@ class Jobs extends CI_Controller {
         or (($this->job->is('open') or $this->job->is('hired') or $this->job->is('ended')) and !$this->job->isPrivate()) )
     {
       // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
-      if( $this->auth_user->owns($this->job) and $this->job->is('draft') ) 
-      { 
-        $this->create(null); 
-        return; 
+      if( $this->auth_user->owns($this->job) and $this->job->is('draft') )
+      {
+        $this->create(null);
+        return;
       }
 
       if( $this->auth_user->isAdministrator() or $this->job->allowInterview($this->auth_user) )
@@ -230,7 +231,7 @@ class Jobs extends CI_Controller {
         if( $_FILES['attachment']['name'] != '' )
         {
           $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = '4096';
+          $config['max_size'] = 51200;
           $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);
@@ -417,7 +418,7 @@ class Jobs extends CI_Controller {
       }
       else
         $this->session->set_usermsg(9, 'Posted job can not be deleted!');
-      redirect();
+      redirect('freelance/jobs/mine/all');
     }
     else
     {
@@ -474,7 +475,7 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->isAdministrator())
     {
       $this->job->restore();
-      $this->session->set_usermsg(2, "You have successfully restored ".$this->job->title.".");
+      $this->session->set_usermsg(2, "You havesuccessfully restored ".$this->job->title.".");
       redirect('admin/jobs');
     }
     else
@@ -495,8 +496,14 @@ class Jobs extends CI_Controller {
       $this->application->invite($job_id, $candidate_id);
 
       $this->load->model('notification', 'notification', true);
-      $this->notification->jobInvitation($this->job, $this->application);
+      $this->load->model('fr_user', 'fr_user', true);
 
+      $this->fr_user->read($candidate_id);
+      $this->fr_user->id = $candidate_id; // If they're not interested in freelance jobs, this adds them to the list
+
+      $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
+
+      $this->notification->jobInvitation($this->job, $this->application);
       $data['data'] = true;
     }
     else

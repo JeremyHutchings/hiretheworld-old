@@ -113,7 +113,7 @@ class HTW_User extends BaseModel
    * prepares an array of filters for get/count functions
    *
    * @param {array} $conditions : filters
-   * @param {boolean} $withStats :  if set to true - the stats tabble (user_activity) will be joined to the get query
+   * @param {boolean} $withStats :  if set to true - the stats table (user_activity) will be joined to the get query
    *
    * @return {array}
    */
@@ -162,7 +162,7 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
-      $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left');
+      $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
 
     //if ( isset($conditions['search']) )
     //{
@@ -219,7 +219,7 @@ class HTW_User extends BaseModel
    * @param {array} $order_by ascending order of names by default
    * @param {integer} $limit :  limiting the result set (optional)
    * @param {integer} $start :  starting row for the result set (optional)
-   * @param {boolean} $withStats :  if set to true - the stats table (user_activity) will be joined to the get query
+   * @param {boolean} $withStats :  if set to true - the stats tables (user_activity, user_financial_activity) will be joined to the get query
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
@@ -582,14 +582,21 @@ class HTW_User extends BaseModel
   /**
    * Returns default notifications settings for a new user
    */
-  function defaultNotifications()
+  function defaultNotifications($role = null)
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( $this->hasRole('provider') )
-      return $CI->notification->defaultFor('m', 'p').$CI->notification->defaultFor('f', 'p').$CI->notification->defaultFor('s', 'p').$CI->notification->defaultFor('t', 'p');
+    if( is_null($role) )
+    {
+      if( $this->hasRole('provider') )
+        $role = 'p';
+      else
+        $role = 'c';
+    }
+    if( $role === 'all' )
+      return $CI->notification->defaultFor(null, 'c').$CI->notification->defaultFor(null, 'p');
     else
-      return $CI->notification->defaultFor(null, 'c');
+      return $CI->notification->defaultFor(null, $role);
   }
 
   /**
@@ -876,15 +883,14 @@ class HTW_User extends BaseModel
   public function totalCredits($start_date, $end_date, $funded = null, $include_cc = true, $include_promo_credits = true)
   {
     $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_promo_credits;
-    $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
-    $CI->load->model('payment', $name, true);
+    $payment = $CI->load->model_temp('payment');
     foreach( $this->credits($start_date, $end_date, null, $funded, $include_promo_credits) as $credit )
     {
-      $CI->$name->load($credit);
-      if( $include_cc or !$CI->$name->is('payment method') )
-        $total += $CI->$name->amount($this);
+      $payment->load($credit);
+      if( $include_cc or !$payment->is('payment method') )
+        $total += $payment->amount($this);
     }
     return round($total, 2);
   }
@@ -901,14 +907,13 @@ class HTW_User extends BaseModel
   public function totalDebits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
     $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
-    $name = $index.'_model';
     $total = 0;
     $CI = & get_instance();
-    $CI->load->model('payment', $name, true);
+    $payment = $CI->load->model_temp('payment');
     foreach( $this->debits($start_date, $end_date, $funded, $include_withdrawal) as $debit )
     {
-      $CI->$name->load($debit);
-      $total += $CI->$name->amount($this);
+      $payment->load($debit);
+      $total += $payment->amount($this);
     }
     return round($total, 2);
   }
@@ -1228,7 +1233,6 @@ class HTW_User extends BaseModel
     {
       if( is_numeric($page) )
         $this->db->limit( 20, ($page - 1) * 20);
-      $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
       $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
@@ -1245,7 +1249,6 @@ class HTW_User extends BaseModel
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('skills', 'skills.id=users_skills.skill_id', 'left')
         ->join('users_badges', 'users_badges.user_id=users.id', 'left')
-        ->join('users_types', 'users_types.user_id=users.id')
         ->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
         ->group_by('users.id');
       $this->$index = $this->db
@@ -1256,6 +1259,7 @@ class HTW_User extends BaseModel
       // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
     }
+
     return $this->$index;
   }
 
@@ -1869,34 +1873,24 @@ class HTW_User extends BaseModel
     // Hardcoded to return just email and payment method verfs for now
     // Check the database for all system/admin messages in the future
 
-    /*
     if( !$this->hasCompleted('email') )
     {
       // add email verification sticky to queue
       $system_msgs[] = SystemMessage::$_TYPES['email'];
     }
-    */
 
     if( !$this->hasVerifiedPaymentMethod() )
     {
-      if( $this->isInterestedIn('freelance') )
+      if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
       {
-        if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
-        {
-          // add payment method sticky
-          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-        }
+        // add payment method sticky
+        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
-      elseif( $this->isInterestedIn('design') )
-    {
-        $ci->load->model('DT_User', 'dt_user', true);
-        $ci->dt_user->read($this->id);
-        if( $ci->dt_user->tourneysStarted() > 0 )
-        {
-          // add need payment method sticky
-          $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-        }
-      }
+      /*if( $this->childModel('dt_user')->numberOfTourneysStarted() > 0 )
+      {
+        // add need payment method sticky
+        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
+      }*/
     }
 
     return $system_msgs;
@@ -2083,9 +2077,9 @@ class HTW_User extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       if( $type == self::$_USER_TYPES['Client'] )
-        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id, '(contests+jobs)>' => 0) )->get('user_activity')->row()->cnt > 0);
+        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('employers')->row()->cnt > 0);
       elseif( $type == self::$_USER_TYPES['Provider'] )
-        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id, '(applications+entries)>' => 0) )->get('user_activity')->row()->cnt > 0);
+        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0);
       elseif( $type == self::$_USER_TYPES['Administrator'] )
         $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Administrator']);
       elseif( $type == self::$_USER_TYPES['Moderator'] )
@@ -2234,20 +2228,6 @@ class HTW_User extends BaseModel
     {
       unlink($avatar);
     }
-  }
-
-  /**
-   * @todo
-   *
-   * @param boolean $allow_nulls
-   *
-   * @return array $values
-   */
-  public function values($allow_nulls = false)
-  {
-    $values = parent::values($allow_nulls, array_keys(get_class_vars( 'HTW_User' )));
-    unset($values['notifications']);
-    return $values;
   }
 
   public function isActive()
@@ -2561,7 +2541,7 @@ class HTW_User extends BaseModel
     $this->last_active = date('Y-m-d H:i:s');
 
     // Default notification settings
-    $this->notifications = $this->defaultNotifications();
+    $this->notifications = $this->defaultNotifications('all');
 
     // Newsletter subscription
     if( $newsletter === true ) $this->newsletterSubscription(true);
@@ -2725,8 +2705,8 @@ class HTW_User extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance();
-      $subscription = $ci->load->model_temp('subscription');
-      $systemLog = $ci->load->model_temp('systemlog');
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
       $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
@@ -2749,22 +2729,15 @@ class HTW_User extends BaseModel
   public function addDefaultSubscription( $filter_type, $filter_name )
   {
     $ci = &get_instance();
-    $filter = $ci->load->model_temp('userfilter');
-    $subscription = $ci->load->model_temp('subscription');
-    $category = $ci->load->model_temp('category');
+    $filter = $ci->load->model_temp('userfilter', true);
+    $subscription = $ci->load->model_temp('subscription', true);
+    $category = $ci->load->model_temp('category', true);
     $filter->clear();
     // Put the default values for a filter into it
     $filter->defaultFilter( $filter_type );
 
-    // Get a list of all categories this user is interested in
-    $categories = $this->categories();
     $fr_categories = array();
     $contest_categories = array();
-
-    // This flag tells us wether the filter should be saved or not
-    // We don't need to save a filter for freelance if there are
-    // no categories available for the user
-    $save_filter = false;
 
     // Remind users of all contests
     switch( $filter_type )
@@ -2773,45 +2746,42 @@ class HTW_User extends BaseModel
         // creates a filter for all design contests
         $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
         $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        $save_filter = true;
       break ;
       case 'IDEA':
         // creates a filter for all idea contests
         $contest_categories[ $category :: $_TYPES['idea_contest'] ] = $category :: $_TYPES['idea_contest'];
         $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        $save_filter = true;
       break;
       case 'VIDEO':
         // creates a filter for all video contests
         $contest_categories[ $category :: $_TYPES['video_contest'] ] = $category :: $_TYPES['video_contest'];
         $contest_categories[ $category :: $_TYPES['viral_contest'] ] = $category :: $_TYPES['viral_contest'];
         $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        $save_filter = true;
       break;
       case 'FREELANCE':
-        // creates a filter for freelance jobs that the user is an expert in
-        // That is defined by the categories where the user says they are
-        // an expert in.
-        foreach( $categories as $category )
-        {
-          if( $category->fr_ready )
-          {
-            $fr_categories[ $category->id ] = $category->id;
-          }
-        }
-        if( count( $fr_categories ) > 0 )
-        {
-          $filter->subcategory_list_freelance = json_encode( (object)$fr_categories );
-          $save_filter = true;
-        }
+        // creates a filter for all freelance jobs
+        $fr_categories['0'] = 0;
+        $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
+      break;
+      case 'ALL CONTESTS':
+        // creates a filter for all contests
+        $contest_categories['0'] = 0;
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
+      break;
+      case 'ALL JOBS AND CONTESTS':
+        // create s a filter for all jobs and contests
+        $contest_categories['0'] = 0;
+        $fr_categories['0'] = 0;
+        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
+        $filter->subcategory_list_freelance = json_encode( (object)$fr_categories );
       break;
     }
-    if( $save_filter )
-    {
-      $filter->user_id = $this->id;
-      $filter->name = $filter_name;
-      $filter->save();
-    }
+
+    $filter->user_id = $this->id;
+    $filter->name = $filter_name;
+    // Set status to open
+    $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
+    $filter->save();
 
     $objectClass = get_class( $filter );
     $messageType = 50004; // This is for a new open system project
@@ -2820,6 +2790,7 @@ class HTW_User extends BaseModel
     if( $filter->exists() )
       $subscription->add($this->id, $objectClass, $messageType, $filter->id);
   }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/

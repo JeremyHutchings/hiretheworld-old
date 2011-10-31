@@ -95,7 +95,7 @@ class Users extends CI_Controller {
 
     if ($this->input->get('register_action') == 'start-a-contest')
     {
-      $this->history->push('start-a-contest');
+      $this->history->push('designtourney/projects/new');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Client'];
       $data['hide_user_type'] = true;
     }
@@ -107,7 +107,7 @@ class Users extends CI_Controller {
     }
     elseif ($this->input->get('register_action') == 'find-work')
     {
-      $this->history->push('freelance/jobs/browse-by-category');
+      $this->history->push('browse');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }
@@ -183,11 +183,13 @@ class Users extends CI_Controller {
     $this->user->registration_date = date('Y-m-j');
     $this->user->password = md5( $this->input->post('password') );
     $this->user->last_active = date('Y-m-d H:i:s');
-    $this->user->notifications = $this->user->defaultNotifications();
 
+    $this->user->notifications = $this->user->defaultNotifications('all');
     if( $this->user->save() )
     {
-      $this->auth_user->searchAcceptance();
+      // Subscribe the user to the jobs and contests
+      $this->user->addDefaultSubscription('ALL JOBS AND CONTESTS', 'Open Jobs & Contests');
+      $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
@@ -1526,7 +1528,6 @@ class Users extends CI_Controller {
       }
       elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )
         $html = $this->load->view('users/freelance-invoice', $data, true);
-        echo $html;
       pdf_create($html, 'invoice-'.$this->payment->id, true);
     }
     else

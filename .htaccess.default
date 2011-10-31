@@ -139,6 +139,7 @@ RewriteRule designtourney/projects/[^/]+/print/advertising-material/? /browse/Pr
 # General rules
 RewriteRule freelance/jobs/browse/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
 RewriteRule freelance/jobs/browseCategories/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
+RewriteRule freelance/jobs/browse-by-category/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
 RewriteRule freelance/jobs/browse-by-skill/?$ /browse/Freelance-Jobs:(FREELANCE)/ [R=301,L]
 RewriteRule freelance/jobs/browse-by-category/([^/]+)/(\d+)/(\d+) /browse/$1:(F$2)/?per_page=$3 [R=301,L]
 RewriteRule freelance/jobs/browse-by-skill/[^/]+/([^/]+)/(\d+) /browse/$1:(f$2)/ [R=301,L]
@@ -181,6 +182,13 @@ RewriteRule how-it-works/design/print-contests /print-design [R=301,L]
 RewriteRule how-it-works/design/stationery-contests /stationery-design [R=301,L]
 RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L]
 
+RewriteRule nanaimo-logo-contest /nanaimo-logo-design-contest [R=301,L]
 
-# TEMPORARY fix for one of our jobs (see dunc), remove after 5th Oct
-RewriteRule freelance/jobs/view/240/(.*) /freelance/jobs/view/247/$1 [R=301,L]
+# Fixes for *tourney.com redirects
+# viraltourney handled by 15, above
+# 1. designtourney.com, crowdtourney.com
+RewriteRule designtourney/? / [R=301,L]
+# 2. ideatourney.com
+RewriteRule ideatourney/? / [R=301,L]
+# soundtourney
+RewriteRule soundtourney/? / [R=301,L]

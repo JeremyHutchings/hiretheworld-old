@@ -1,4 +1,15 @@
 <? if( $mktBanner ): ?>
+  <?
+    $projectTypeName = $project->projectType()->name;
+    switch ($projectTypeName)
+    {
+      case 'Custom' :
+        $button_label = 'Custom Design';
+        break;
+      default :
+        $button_label = $project->projectType()->_html->name;
+    }
+  ?>
   <? $winning_entry = $project->winners(1)->entry() ?>
   <div class="span-24 append-bottom">
     <? $name = strtolower($project->projectType()->_html->name) ?>
@@ -20,7 +31,7 @@
     <div class="span-15 prepend-1 last">
       <div class="append-bottom" id="stats">
         <?= $project->owner()->_html->user_name ?> ran a successful contest for only <span>$<?= $project->combinedPrizeAmounts() ?></span>
-        and received <span><?= $project->numberOfEntries() ?> custom <?= $name ?> designs</span> from <span><?= $project->designersCount() ?> designers</span>
+        and received <span><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?= $name ?> designs</span> from <span><?= $project->designersCount() ?> designers</span>
         in <span><?= $project->length ?> days</span>!
       </div>
       <div class="append-bottom" id="blurp">
@@ -33,7 +44,7 @@
         Entries arrive within hours, and our <b>money-back guarantee</b> ensures there is no risk.
       </div>
       <div class="align-center">
-        <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect <?= $project->projectType()->_html->name ?> Now</a>
+        <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect <?= $button_label ?> Now</a>
         <br/>
         <? if( ($name == 'stationery') or (substr($name,-1,1) == 's') ): ?>
           <? $name_plural = $name; ?>
