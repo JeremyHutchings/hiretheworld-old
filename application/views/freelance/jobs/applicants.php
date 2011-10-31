@@ -173,17 +173,22 @@
               <span class = "span-2 align-right" id = "money"><?= money($total) ?></span>
             </div>
 
+            <?
+              $up_amount = $application->terms()->upfront_payment;
+              $up_tax = $tax * $application->upfrontpaymentPercent() /100;
+              $up_total = $up_amount + $up_tax;
+            ?>
             <div class = "span-11 last prepend-top">
               <span class = "span-4 align-right prepend-top1 last">Upfront Payment:</span>
-              <span class = "span-2 align-right" id = "money"><?= money($application->terms()->upfront_payment) ?></span>
+              <span class = "span-2 align-right" id = "money"><?= money($up_amount) ?></span>
             </div>
             <div class = "span-11 last">
               <span class = "span-4 align-right prepend-top1 last">+ Tax:</span>
-              <span class = "span-2 align-right" id = "money"><?= money($tax * $application->upfrontpaymentPercent() /100) ?></span>
+              <span class = "span-2 align-right" id = "money"><?= money($up_tax)?></span>
             </div>
             <div class = "span-6 last bold" id = "sub-total">
               <span class = "span-4 header-sm align-right prepend-top1 last">Upfront Total:</span> 
-              <span class = "span-2 align-right" id = "money"><?= money($total * $application->upfrontpaymentPercent() /100) ?></span>
+              <span class = "span-2 align-right" id = "money"><?= money($up_total) ?></span>
             </div>
           </div>
           <div class = "span-11 last header-sm bold prepend-top">

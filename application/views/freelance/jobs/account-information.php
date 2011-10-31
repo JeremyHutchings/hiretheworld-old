@@ -26,8 +26,8 @@
       <? if ( !$this->auth_user->loggedIn() ): ?>
         <? if( $total == 0 ): ?>
           <div class="span-12 prepend-top append-bottom">
-            <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
-            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required account-info nosave') ) ?>
+            <?//= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
+            <?//= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required account-info nosave') ) ?>
           </div>
         <? endif ?>
         <div class="span-12 append-bottom">

@@ -7,8 +7,9 @@ var ApplicationSubmit = function(ev)
 
   // check if user has already confirmed
   // somewhere else or during the application process
+   var ts = new Date().getTime();   // again, putting a timestamp for IE
   var url = $('#base_url').val() + 'freelance/applications/userConfirmed';
-  $.get(url, function(data) {
+  $.get(url, {NoCache: ts}, function(data) {
     ApplicationSubmit.email = data;
     if(ApplicationSubmit.email == '1' && ApplicationSubmit.contact == '1'){
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
