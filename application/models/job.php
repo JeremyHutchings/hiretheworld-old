@@ -1452,6 +1452,32 @@ class Job extends BaseProject
     return 0; 
   }
 
+  /**
+  * Returns 1 if the current job is featured
+  * See superclass definition
+  *
+  */
+  public function project_get_featured()
+  {
+    if( $this->has('f') )
+      return 1;
+    else
+      return 0; 
+  }
+
+  /**
+  * Returns 1 if the current job is highlighted
+  * See superclass definition
+  *
+  */
+  public function project_get_display()
+  {
+    if( $this->has('hl') )
+      return systemproject::$_DISPLAY_OPTIONS['highlight'];
+    else
+      return 0;
+  }
+
 
   public function validateChild()
   {
