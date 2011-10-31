@@ -38,9 +38,11 @@
               <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
               <div class="span-3 header-sm"><?= $candidate->address()->country()->_html->name ?></div>
               <? if($application->invited): ?>
-              <div class = "span-6 last">
+              <div class = "span-6 last icon-invitation-applied">
                 <? if($application->is('hired')): ?>
                 <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
+                <? elseif($application->is('pending')): ?>
+                <?= 'Job offer sent.'?>
                 <? else: ?>
                 <?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
                 <? endif ?>

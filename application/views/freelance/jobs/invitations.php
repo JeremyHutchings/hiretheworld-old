@@ -39,14 +39,23 @@
               <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
                 <div class="span-3 header-sm"><?= $candidate->address()->country()->_html->name ?></div>
               <? if($page == 'invited'): ?>
-                <? if( $application->is('applied') ): ?>
-                <div class = "span-6 last icon-invitation-applied"><?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
-                <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id).'#'.$job->title.$application->id ?>" >View Application</a>
-                </div>
-                <? else: ?>
+                <? if( $application->is('invited') or $application->is('withdrawn') ): ?>
                 <div class = "span-6 last icon-invitation">Your Invitation Has Been Sent
-                <? // @todo: invitation is declined ?>
                 </div>
+                <? // @todo: invitation is declined ?>
+                
+                <? else: ?>
+                <div class = "span-6 last icon-invitation-applied">
+                  <? if ($application->is('hired')): ?>
+                    <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
+                  <? elseif ($application->is('pending')): ?>
+                     Job Offer Sent.
+                  <? elseif ($application->is('applied')): ?>
+                    <?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
+                    <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id).'#'.$job->title.$application->id ?>" >View Application</a>
+                  <? endif ?>
+                </div>
+                
                 <? endif ?>
               <? endif ?>
               </div>       

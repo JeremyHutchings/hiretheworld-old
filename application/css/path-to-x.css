@@ -322,7 +322,10 @@
   width: 320px;
 }
 
-#post-a-job select,
+#post-a-job select{
+  width: 210px;
+}
+
 #start-contest #new-card select {
   width: 185px;
 }
