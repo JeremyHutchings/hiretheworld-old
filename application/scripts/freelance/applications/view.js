@@ -197,6 +197,21 @@ function messageBoxValidation(){
         min: 'Please enter a valid percentage',
         max: 'Please enter a valid percentage'
       }
+    },
+    errorPlacement: function(error, element) {
+      switch (element.attr('name'))
+      {
+        case 'upfront_percent' :
+        case 'upfront_payment' :
+        {
+          feedbackPlacement(error, $('input[name=upfront_payment]'));
+        }
+        break;
+        default :
+        {
+          feedbackPlacement(error, element);
+        }
+      }
     }
   });
 }
