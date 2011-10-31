@@ -408,10 +408,10 @@ $(function() {
     $.getJSON(url,function(data) {
       var options = '<option value="">Select One ...</option>';
       var label = '<label for="state">Province/State</label>';
-        for ( i = 0; i < data.length; i++ ) {
-          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
-        }
         if ( data.length > 0 ) {
+          for ( i = 0; i < data.length; i++ ) {
+          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
+          }
           var select = $('<select name="state" class="required span-7"></select>');
           select.append(options);
           $('#province').html('');

@@ -120,48 +120,79 @@ $(function(){
 function submitContactForm() {
   var contactValidator = $('#complete-contact-form').validate({
     rules: {
-      phone_number: {
+      first_name: {
         required: true,
-        minlength: 8,
+        minlength: 2,
+        remote: {
+          url: $('#base_url').val() + 'validate/characters/letter/',
+          data: {
+            value: function() {
+              return $('input[name="first_name"]').val();
+            }
+          }
+        }
+      },
+      last_name: {
+        required: true,
+        minlength: 2,
+        remote: {
+          url: $('#base_url').val() + 'validate/characters/letter/',
+          data: {
+            value: function() {
+              return $('input[name="last_name"]').val();
+            }
+          }
+        }
+      },
+      number: {
+        minlength: 4,
         maxlength: 15
+      },
+      country_code: {
+        maxlength: 6
+      },
+      area_code: {
+        maxlength: 6
       }
     },
     messages: {
-      phone_number: {
+      country_code: {
+        required: 'Please enter a country code',
+        maxlength: 'Please enter a valid country code'
+      },
+      area_code: {
+        required: 'Please enter an area code',
+        maxlength: 'Please enter a valid area code'
+      },
+      number: {
+        required: 'Please enter a local number',
         minlength: 'This is not a valid phone number',
         maxlength: 'This phone number is too long'
       },
-      country_code: {
-        required: 'Please enter a country code'
+      first_name: {
+        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
+        remote: 'Please use only letters'
       },
-      area_code: {
-        required: 'Please enter an area code'
-      },
-      number: {
-        required: 'Please enter a local number'
+      last_name: {
+        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
+        remote: 'Please use only letters'
       }
     },
     errorPlacement: function(error, element) {
-      if (element.attr("name") === 'country_code') {
-        error.attr('id', 'country_code');
-        error.insertAfter("#phone-tooltip");
-      } else if (element.attr("name") === 'area_code') {
-        error.attr('id', 'area_code');
-        if ( $('#country_code.error').length > 0 ) {
-          error.insertAfter("#country_code.error");
-        } else {
-          error.insertAfter("#phone-tooltip");
+      // custom error placement only for phone number fields
+      switch (element.attr('name'))
+      {
+        case 'country_code' :
+        case 'area_code' :
+        case 'number' :
+        {
+          feedbackPlacement(error, $('input[name=number]'));
         }
-      } else if (element.attr("name") === 'number') {
-        if ( $('#area_code.error').length > 0  ) {
-          error.insertAfter("#area_code.error");
-        } else if ( $('#country_code.error').length > 0  ) {
-          error.insertAfter("#country_code.error");
-        } else {
-          error.insertAfter("#phone-tooltip");
+        break;
+        default :
+        {
+          feedbackPlacement(error, element);
         }
-      } else {
-        error.insertAfter(element);
       }
     }
   });
@@ -199,10 +230,10 @@ function contactForm(){
       url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
       $.getJSON(url, function(data) {
         var options = '<option value="">Select One ...</option>';
-        for ( i = 0; i < data.length; i++ ) {
-          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
-        }
         if ( data.length > 0 ) {
+          for ( i = 0; i < data.length; i++ ) {
+          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
+          }
           var select = $('<select name="state" class="required span-7"></select>');
           select.append(options);
           state_div.html('');
@@ -216,7 +247,6 @@ function contactForm(){
         }
       });
     });
-    
     $('input[name="country_code"],input[name="area_code"],input[name="number"]').change(function(ev) {
       var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
       $('input[name="phone_number"]').val(phone);
