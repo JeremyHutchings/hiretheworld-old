@@ -86,7 +86,7 @@
         <div class="append-bottom span-13 append-10">
           <?= form_label('Skills Required:', 'skills') ?>
           <div>Separate with commas. E.g. Programming, Photoshop, HTML</div>
-          <?= form_input('skills', commaDelimit($job->skills(), 'name'), 'class="description_field"') ?>
+          <?= form_input('skills', commaDelimit($job->skills(), 'name'), 'class="description_field" id="skills"') ?>
         </div>
 
         <div class="files span-13 append-10 last prepend-top append-bottom">

@@ -26,8 +26,8 @@
       <? if ( !$this->auth_user->loggedIn() ): ?>
         <? if( $total == 0 ): ?>
           <div class="span-12 prepend-top append-bottom">
-            <?//= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
-            <?//= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required account-info nosave') ) ?>
+            <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
+            <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required account-info nosave') ) ?>
           </div>
         <? endif ?>
         <div class="span-12 append-bottom">
@@ -37,23 +37,23 @@
 
         <div class="span-12 append-bottom">
           <?= form_label('Username', 'user_name') ?>
-          <?= form_input('user_name', '', 'class="required account-info nosave"') ?>
+          <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name"') ?>
         </div>
 
         <div class="span-12 append-bottom">
           <?= form_label('Password', 'password') ?>
-          <?= form_password('password', '', 'class="required account-info nosave"') ?>
+          <?= form_password('password', '', 'class="required account-info nosave" id="password"') ?>
         </div>
 
         <div class="span-12 append-bottom">
           <?= form_label('Retype Password', 'confirm_password') ?>
-          <?= form_password('confirm_password', '', 'class="required nosave"') ?>
+          <?= form_password('confirm_password', '', 'class="required nosave" id="confirm_password"') ?>
         </div>
 
         <? if( $total == 0 ): ?>
           <div class="span-12 append-bottom">
             <?= form_label('Country', 'countryCode') ?>
-            <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info"') ?>
+            <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
           </div>
           <div class="span-12 append-bottom hidden" id="province">
             <?= form_label('State / Province', 'provinceCode') ?>
@@ -64,9 +64,9 @@
         <? if( $total == 0 ): ?>
           <div class="span-15 append-bottom">
             <?= form_label('Phone Number', 'country_code') ?></th>
-            <?= form_input('country_code', '', 'class="country-code digits nosave required"') ?>
-            <?= form_input('area_code', '', 'class="area-code digits nosave required"') ?>
-            <?= form_input('number', '', 'class="local-number digits nosave required"') ?>
+            <?= form_input('country_code', '', 'class="country-code digits nosave required" id="country_code"') ?>
+            <?= form_input('area_code', '', 'class="area-code digits nosave required" id="area_code"') ?>
+            <?= form_input('number', '', 'class="local-number digits nosave required" id="number"') ?>
             <?= form_hidden('phone', '') ?>
             <div class="country-code hint">(Country Code)</div>
             <div class="area-code hint">(Area Code)</div>
@@ -179,7 +179,7 @@
 
     <div class="span-24 align-left prepend-top append-bottom">
       <a href="#" class="action save silver">Save for later</a>
-      <a href="#" id="" class="action confirm">Post my Job!</a>
+      <a href="#" id="post-job" class="action confirm">Post my Job!</a>
     </div>
 
 
