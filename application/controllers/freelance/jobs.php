@@ -201,7 +201,15 @@ class Jobs extends CI_Controller {
 
     // If the id is numeric, then we're ediding
     if( is_numeric( $id ) )
+    {
       $this->job->read( $id );
+      if( !$this->auth_user->owns($this->job) )
+      {
+        $this->session->set_usermsg(4, 'Please log in as this job\'s employer before editing it.');
+        redirect('freelance/jobs/'.$this->job->id, true); 
+        return;
+      }
+    }
 
     // Retrieve cookie information, if you can find it
     $cookie = $this->input->cookie('htw_freelance_job');
@@ -241,7 +249,6 @@ class Jobs extends CI_Controller {
 
     // Initialize the budget types and the features
     $this->job->initialize( $this->job->budget_type_id );
-
 
     // Calculate the user's existing credits, if user is logged in
     if( $this->auth_user->loggedIn() )
