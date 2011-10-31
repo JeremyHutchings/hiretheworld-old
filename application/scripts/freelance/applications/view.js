@@ -104,6 +104,8 @@ $(function(){
     if( $('input[name="upfront_percent"]').val() == '')
       if( $('input[name="bid"]').val().replace(/ /g, '') != '' )
         $('input[name="upfront_percent"]').val( Math.ceil(100 * Number($('input[name="view-upfront-payment"]').val()) / Number($('input[name="bid"]').val())).toFixed(0) );
+      else
+        $('input[name="upfront_percent"]').val( Math.ceil(100 * $('input[name="upfront_payment"]').val()/$('input[name="view-bid"]').val()) );
     errorBox.hide();
     var messageBoxValidator = messageBoxValidation();
     if(messageBoxValidator.form()){
@@ -126,15 +128,14 @@ $(function(){
             }
             if( 'upfront_payment' in data ) {
               $('div#view-upfront-payment').html(data.upfront_payment);
-               $('input[name="view-upfront-payment"]').val(data.payment);
+              $('input[name="view-upfront-payment"]').val(data.payment);
               $('input[name="upfront_payment"]').val('');
-              $('input[name ="upfront_percent"]').val('');
             }
             if( 'delivery' in data) {
               $('div#view-delivery').html(data.delivery);
               $('select[name="delivery"]').val(0);
             }
-
+            $('input[name ="upfront_percent"]').val('');
             var ts = new Date().getTime();
             $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
               msgs.html(data).change();
