@@ -88,7 +88,9 @@
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                     <img src="<?= $person->avatar() ?>" class="avatar" />
                     <? if( $badge ): ?>
-                      <img src="<?= $badge->small_url(); ?>" class="approval_badge" />
+                      <div class = "approval_badge">
+                        <img src="<?= $badge->small_url(); ?>" alt="" />
+                      </div>
                     <? endif ?>
                   </a>
                 </div>
