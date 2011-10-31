@@ -79,6 +79,13 @@ function makeQtip( element ) {
   });
 }
 
+function setRequired() {
+  $('input.required, select.required, textarea.required').each(function() {
+    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  });
+}
+
 $(function() {
   $('#job-form').validate({
     rules: {
@@ -264,12 +271,7 @@ $(function() {
   // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
   $('select[name="category_id"]').change();
   $('input[type="radio"]:checked').click();
-
-  $('input.required, select.required, textarea.required').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-
+  
   // event handler for the price breakdown link
   $('#price-breakdown-link').click(function(ev) { 
     ev.preventDefault();
@@ -403,29 +405,27 @@ $(function() {
   // if the country is canada or US
   $('select[name="countryCode"]').change(function(ev) {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('#province').hide().removeClass('required');
-    $('select[name="provinceCode"]').html('<option value="">Select One ...</option>');
+    $('#province').html('');
     $.getJSON(url,function(data) {
-      var options = '<option value="">Select One ...</option>';
-      var label = '<label for="state">Province/State</label>';
+      if ( data.length > 0 ) {
+        var options = '<option value="">Select One ...</option>';
+        var label = '<label for="provinceCode">State / Province</label>';
+        var select = $('<select name="provinceCode" id="provinceCode" class="required account-info cc-info"></select>');
         for ( i = 0; i < data.length; i++ ) {
           options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
         }
-        if ( data.length > 0 ) {
-          var select = $('<select name="state" class="required span-7"></select>');
-          select.append(options);
-          $('#province').html('');
-          $('#province').append(label);
-          $('#province').find('label').append('<span style="color: red;"> *</span>');
-          $('#province').append(select);
-          $('#province').show().addClass('required');
-        } else {
-          var input = $('<input type="text" name="state" class="span-7" />');
-          $('#province').html('');
-          $('#province').append(label);
-          $('#province').append(input);
-          $('#province').show();
-        }
+        select.append(options);
+        $('#province').append(label);
+        $('#province').find('label').append('<span style="color: red;"> *</span>');
+        $('#province').append(select);
+      } else {
+        var label = '<label for="state">State / Province</label>';
+        var input = $('<input type="text" name="state" class="nosave account-info" />');
+        $('#province').html('');
+        $('#province').append(label);
+        $('#province').append(input);
+      }
+      $('#province').show();
     });  
   });
 
@@ -436,7 +436,7 @@ $(function() {
     $('input[name="phone"]').val( number );
   });
 
-  $('select[name="provinceCode"]').change(function(ev) {
+  $('select[name="provinceCode"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveJob( "$.modal.close();", true );
   });
@@ -446,6 +446,7 @@ $(function() {
     if( $(this).attr('id') === 'payment_method_id_new' ) {
       $('#new-card').show();
       $('.needed').addClass('required');
+      setRequired();
     }
     else {
       $('#new-card').hide();
@@ -495,5 +496,9 @@ $(function() {
     ev.preventDefault();
     $('#consider-contest').hide('fast');
   });
+
+  setRequired();
+
+  $('textarea').autoResize();
 
 });

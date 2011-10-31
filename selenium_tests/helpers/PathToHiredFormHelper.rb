@@ -42,7 +42,7 @@ module PathToHiredFormHelper
     end.click 
     sleep 1
     
-    province = $driver[:name => 'state']
+    province = $driver[:name => 'provinceCode']
     click province 
     province.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'British Columbia'
@@ -52,5 +52,29 @@ module PathToHiredFormHelper
     sendKeys $driver[:id => 'country_code'], '1'
     sendKeys $driver[:id => 'area_code'], '778'
     sendKeys $driver[:id => 'number'], '1234567'
+
+    if type == 'paid'
+      sendKeys $driver[:id => 'cardNumber'], '4030000010001234'
+
+      sendKeys $driver[:id => 'CVDNumber'], '123'
+
+      expMonth = $driver[:name => 'expMonth']
+      click expMonth
+      expMonth.find_elements( :tag_name => 'option' ).find do |option|
+        option.text == '07'
+      end.click
+      
+      expYear = $driver[:name => 'expYear']
+      click expYear
+      expYear.find_elements( :tag_name => 'option' ).find do |option|
+        option.text == '2015'
+      end.click
+
+      sendKeys $driver[:id => 'address1'], '123 Fake St.'
+
+      sendKeys $driver[:id => 'city'], 'Vancouver'
+      
+      sendKeys $driver[:id => 'postalCode'], 'V1V 2V2'
+    end
   end
 end
