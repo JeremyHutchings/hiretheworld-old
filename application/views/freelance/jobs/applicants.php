@@ -37,91 +37,88 @@
             <div class = "span-18">
               <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
               <div class="span-3 header-sm"><?= $candidate->address()->country()->_html->name ?></div>
-              <? if($application->invited): ?>
-              <div class = "span-6 last icon-invitation-applied">
-                <? if($application->is('hired')): ?>
-                <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
-                <? elseif($application->is('pending')): ?>
-                <?= 'Job offer sent.'?>
-                <? else: ?>
-                <?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
+                <? if($application->invited): ?>
+                  <div class = "span-6 last icon-invitation-applied">
+                    <? if($application->is('hired')): ?>
+                    <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
+                    <? elseif($application->is('pending')): ?>
+                    <?= 'Job Offer Sent.'?>
+                    <? else: ?>
+                    <?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
+                    <? endif ?>
+                  </div>
                 <? endif ?>
               </div>
+            </div>
+          
+            <div class="span-11 last prepend-top1"> 
+              <div class = "span-8 last align-right" id = "rating-container">
+              &nbsp;
+                <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional): 
+                </div>
+                <div id = "ratings" class = "span-5 last hidden">
+                  <? for ( $k = 1; $k <= 5; $k++ ): ?>
+                    <?= form_radio('', $k, '', 'class="star"') ?>
+                  <? endfor ?>
+                </div>
+              
+                  <? if( $acceptable and !$pending): ?>
+                    <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
+                  <? endif ?>
+              </div>
+            
+              <? if( $acceptable and !$pending ) : ?>
+                <div class = "span-3 last">
+                <a href="#" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
+                </div>
+                
+              <? elseif( $hired ): ?>
+                <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
+                <div class = "span-11" id = "hired-actions">
+                  <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>
+                  <span id = "divider"></span>
+                  <div class = "span-6" id = "expand-collapse">
+                    <div class = "span-4"><a href = "#" id = "head">Expand Full Application</a></div>
+                    <div class = "toggler span-2">
+                    </div>
+                  </div>
+                </div>
+              <? elseif( $pending ): ?>
+                <div class = "span-3 last header-xlg prepend-quarter" id = "offer-container">Pending</div>
+                <div class = "span-13 align-right" id = "pending-text">
+                Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
+                </div>
               <? endif ?>
             </div>
           </div>
-          
-          <div class="span-11 last prepend-top1"> 
-            <div class = "span-8 last align-right" id = "rating-container">
-            &nbsp;
-              <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional): 
-              </div>
-              <div id = "ratings" class = "span-5 last hidden">
-                <? for ( $k = 1; $k <= 5; $k++ ): ?>
-                  <?= form_radio('', $k, '', 'class="star"') ?>
-                <? endfor ?>
-              </div>
-            
-                <? if( $acceptable and !$pending): ?>
-                  <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
-                <? endif ?>
-            </div>
-          
-            <? if( $acceptable and !$pending ) : ?>
-              <div class = "span-3 last">
-              <a href="#" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
-              </div>
-              
-            <? elseif( $hired ): ?>
-              <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
-              <div class = "span-11" id = "hired-actions">
-                <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>
-                <span id = "divider"></span>
-                <div class = "span-6" id = "expand-collapse">
-                  <div class = "span-4"><a href = "#" id = "head">Expand Full Application</a></div>
-                  <div class = "toggler span-2">
-                  </div>
-                </div>
-              </div>
-            <? elseif( $pending ): ?>
-              <div class = "span-3 last header-xlg prepend-quarter" id = "offer-container">Pending</div>
-              <div class = "span-13 align-right" id = "pending-text">
-              Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
-              </div>
-            <? endif ?>
-          </div>
         </div>
-      </div>
 
       <div class = "span-24 last <?= $hired ? 'hidden':'' ?>" id = "collapse">
+        <div id="left-col" class = "left-col last">
+          <div class = "span-11 last" id = "coverletter">
+            <div class = "span-11 last" id="application-header">
+              <div class = "title span-5 last">Estimated End Date:</div>
+              <div class = "title span-2 last">Bid:</div>
+              <div class = "title span-4 last">Upfront Payment:</div>
 
-
-      <div id="left-col" class = "left-col last">
-        <div class = "span-11 last" id = "coverletter">
-          <div class = "span-11 last" id="application-header">
-            <div class = "title span-5 last">Estimated End Date:</div>
-            <div class = "title span-2 last">Bid:</div>
-            <div class = "title span-4 last">Upfront Payment:</div>
-
-          <div class = "header span-5 last"><?= $application->delivery() ?></div>
-          <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
-          <div class = "header span-4 last"><?= $application->upfrontPayment() ?></div>
-          <? if( false ): ?>
-            <div class = "warning span-11">
-              <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
+              <div class = "header span-5 last"><?= $application->delivery() ?></div>
+              <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
+              <div class = "header span-4 last"><?= $application->upfrontPayment() ?></div>
+              <? if( false ): ?>
+                <div class = "warning span-11">
+                  <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
+                </div>
+              <? endif ?>
+              <? if( count( $application->files() ) ): ?>
+                <div class="span-11 last header-lg prepend-top">Attachment:</div>
+                <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
+                  <a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a>
+                <? endforeach ?>
+              <? endif ?>
+              <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
             </div>
-          <? endif ?>
-          <? if( count( $application->files() ) ): ?>
-            <div class="span-11 last header-lg prepend-top">Attachment:</div>
-            <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
-              <a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a>
-            <? endforeach ?>
-          <? endif ?>
-            <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
-          </div>
-
-          <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
-          <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
+            <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
+            <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
           </div>
 
           <form class = "span-11 last hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
@@ -143,25 +140,22 @@
           Would you like to keep this job open to accet more applicants or close the job posting? (You can always repost it later)
           </div>
           <div class = "span-11 last bold">
-          <?= form_radio(array('name'=>'accept_applications', 'value'=>'1', 'checked'=>true)) ?>
-          <label for="job-open">Keep job posting open</label>
-          
+            <?= form_radio(array('name'=>'accept_applications', 'id'=>'job-open'.$candidate->id, 'value'=>'1')) ?>
+            <?= form_label('Keep job posting open', 'job-open'.$candidate->id) ?>
           </div>
           <div class = "span-11 last bold">
-          <?= form_radio(array('name'=>'accept_applications', 'value'=>'0')) ?>
-          <label for="job-close">Close job posting</label>
-        
+            <?= form_radio( array('id'=>'job-close'.$candidate->id,'name'=>'accept_applications'), '0', true); ?>
+            <?= form_label('Close job posting', 'job-close'.$candidate->id) ?>
           </div>
           <div class = "span-11 last prepend-top bold">
           Review the following terms and if they are correct, click Start Contract to notify First name Last Name you wish to begin this job.
           </div>
           <div class = "span-11 last" id = "term">
-
-          <?
-            $amount = $application->terms()->bid;
-            $tax = $application->terms()->tax();
-            $total = $amount + $tax;
-          ?>
+            <?
+              $amount = $application->terms()->bid;
+              $tax = $application->terms()->tax();
+              $total = $amount + $tax;
+            ?>
             <div class = "span-11 last">
               <span class = "span-4 align-right prepend-top1 last">Total Amount:</span>
               <span class = "span-2 align-right" id = "money"><?= money($amount) ?></span>
@@ -192,57 +186,48 @@
               <span class = "span-4 header-sm align-right prepend-top1 last">Upfront Total:</span> 
               <span class = "span-2 align-right" id = "money"><?= money($up_total) ?></span>
             </div>
+            <div class = "span-11 last header-sm bold prepend-top">
+              Estimated End Date:
+            </div>
+            <div class = "span-11 last header-xlg">
+              <?= $application->delivery() ?>
+            </div>
           </div>
-          <div class = "span-11 last header-sm bold prepend-top">
-          Estimated End Date:
-          </div>
-          <div class = "span-11 last header-xlg">
-          <?= $application->delivery() ?>
-          </div>
-
-
-          
-        </form>
-      </div>
-
-      
-
-
-      <div class = "right-col span-12 last" id = "right-col">
-        <div class = "span-12 last interview <?= $acceptable ? '':'tall'?>">
-          <? $this->load->view('jobs/interview-thread'); ?>
+          </form>
         </div>
-        <? if($acceptable): ?>
-          <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">  
-            <?= form_hidden('job_id', $job->id) ?>
-            <?= form_hidden('application_id', $application->id) ?>
-            <div class="span-12 grey-background message-box short" id = "message-iputbox">
-              <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
-              </div>
-              <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
-              </div>
-              <div class="span-12 last fileinputs">
-                <input name = "attachment" type="file" class="file" />
-                <div class="fakefile span-12 last">
-                  <span class = "icon-attachment bold">
-                  Attachment
-                  </span>
-                  <span class = "span-1 last hidden" id = "delete-file-icon">
-                  <img src = "/application/images/icon/list-item-delete.png">
-                  </span>
-                  <span class = "span-5 last" id = "upload-file-name">
-                  </span>
+
+        <div class = "right-col span-12 last" id = "right-col">
+          <div class = "span-12 last interview <?= $acceptable ? '':'tall'?>">
+            <? $this->load->view('jobs/interview-thread'); ?>
+          </div>
+          <? if($acceptable): ?>
+            <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">  
+              <?= form_hidden('job_id', $job->id) ?>
+              <?= form_hidden('application_id', $application->id) ?>
+              <div class="span-12 grey-background message-box short" id = "message-iputbox">
+                <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
+                </div>
+                <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
+                </div>
+                <div class="span-12 last fileinputs">
+                  <input name = "attachment" type="file" class="file" />
+                  <div class="fakefile span-12 last">
+                    <span class = "icon-attachment bold">Attachment</span>
+                    <span class = "span-1 last hidden" id = "delete-file-icon">
+                      <img src = "/application/images/icon/list-item-delete.png">
+                    </span>
+                    <span class = "span-5 last" id = "upload-file-name"></span>
+                  </div>
+                </div>
+                <div class = "span-12 prepend-top align-right hidden" id = "hire-action">
+                  <a class = "cancel-hire-button action medium" href = "#">Cancel</a>
+                  <a class = "offer-contract-button action medium" href = "#">Offer Contract</a>
                 </div>
               </div>
-              <div class = "span-12 prepend-top align-right hidden" id = "hire-action">
-              <a class = "cancel-hire-button action medium" href = "#">Cancel</a>
-              <a class = "offer-contract-button action medium" href = "#">Offer Contract</a>
-              </div>
-            </div>
-          </form>
-        <? endif ?>
+            </form>
+          <? endif ?>
+        </div>
       </div>
-    </div>
     </div>
     <? endforeach ?>
   </div>
