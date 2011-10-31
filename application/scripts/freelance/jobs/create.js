@@ -453,7 +453,7 @@ $(function() {
         options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
         }
         var label = '<label for="provinceCode">State / Province</label>';
-        var select = $('<select name="state" class="required cc-info account-info"></select>');
+        var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
         select.append(options);
         $('#province').append(label);
         $('#province').find('label').append('<span style="color: red;"> *</span>');
