@@ -5,7 +5,7 @@
 use \Mockery as m;
 
 /**
- * Notificationtest_
+ * PaymentMethodTest
  *
  * @uses CIUnit_test_Case
  * @package Modelstest_s
