@@ -203,7 +203,15 @@
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
           <div class="span-2 last">
-            <a href="<?= site_url('freelance/' . ($isOpen ? 'applications/create' : 'jobs/view') . '/'.$proj->obj->id) ?>" class="small action-right span-2"><?= $isOpen ? 'Apply' : 'View Job' ?></a>
+          <? if( $isOpen ): ?>
+            <? if( $this->auth_user->childModel('fr_user')->hasApplied($proj->obj) ): ?>
+              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2 disabled">Applied</a>
+            <? else: ?>
+              <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action-right span-2">Apply</a>
+            <? endif ?>
+          <? else: ?>
+            <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Job</a>
+          <? endif ?>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
             <?= nl2br($proj->obj->_html->description) ?>
