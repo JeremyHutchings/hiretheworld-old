@@ -194,7 +194,7 @@ class Project extends BaseProject
 
     if ( isset($conditions['provider_id']) )
     {
-      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id');
+      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('dt_projects_winners.id project_winner_id');
       $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
     }
@@ -1465,15 +1465,21 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are files uploaded by the contest winners of this project. @todo unsure
+   * Returns 'true' if there are any files uploaded by any of the contest winners of this project. 
    *
    * @return boolean
    */
-  public function fileUploaded()
+  public function fileUploaded($user_id = null)
   {
-    if( !isset($this->_custom_vars['_fileUploaded']) )
+    $index = '_fileUploaded'.$user_id;
+    if( !isset($this->_custom_vars[$index]) )
     {
-      $result = $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id)->get()->row()->cnt;
+      $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
+      
+      if( !is_null($user_id) ) 
+        $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
+
+      $result = $this->db->get()->row()->cnt;
       $this->_custom_vars['_fileUploaded'] = true;
       $this->_fileUploaded = $result > 0;
     }
@@ -1506,6 +1512,23 @@ class Project extends BaseProject
         $result = $result->where( array('dt_projects_winners.project_id'=>$this->id) )->order_by('dt_projects_winners.prize_rank', 'ASC')->get();
         $this->$index = $result->result();
       }
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+
+  public function numberOfWinners($prize_rank = null)
+  {
+    $index = '_number_of_winners_'.$prize_rank.'_'.$this->id;
+    if( !isset($_custom_vars[$index] ) )
+    {
+      $this->db->select('COUNT(dt_projects_winners.id) cnt')->from('dt_projects_winners');
+      if( !is_null($prize_rank) )
+      {
+        $this->db->where(array('dt_projects_winners.prize_rank' => $prize_rank));
+      }
+      $this->$index = $this->db->where( array('dt_projects_winners.project_id'=>$this->id) )->get()->row()->cnt;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

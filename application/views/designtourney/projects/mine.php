@@ -48,6 +48,7 @@
       <tbody>
         <? foreach($projects as $project): ?>
         <?
+          $winner = $project->project_winner_id;
           $project = $projectObject->load($project);
           $project->initializeProject( $project->project_type_id, $project->budget_type_id);
           $remaining = $project->remainingTime();
@@ -132,7 +133,9 @@
                   else
                   {
                     if($project->status('Wrap Up') and $this->auth_user->mustCompleteWrapUp($project))
-                      if(!$project->fileUploaded())
+                    {
+                      $winnerObject->read( $winner );
+                      if( !$winnerObject->fileUploaded() )
                       {
                         $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
                       }
@@ -140,6 +143,7 @@
                       {
                         $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
                       }
+                    }
                   }
                 ?>
                 <? if (!empty($ret)) : ?>

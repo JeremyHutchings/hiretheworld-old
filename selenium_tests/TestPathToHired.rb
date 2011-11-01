@@ -230,7 +230,7 @@ class TestPathToHired < Test::Unit::TestCase
     
     assert_true $driver[:id => 'notification-messages'].displayed? 
     
-     browse_to_logout
+    browse_to_logout
     browse_to_register
     register_form_fill_hansolo
 
@@ -348,11 +348,56 @@ class TestPathToHired < Test::Unit::TestCase
   end
 
   def test_private
+    browse_to_new_job
 
+    form_fill_first_page 'private'
+    first_page_asserts 'private'
+    click $driver[:id => 'from-job-description']
+
+    # Post a free job
+    click $driver[:id => '7']
+
+    form_fill_third_page 'free'
+    third_page_asserts
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed?
   end
 
   def test_no_search_engine
+    browse_to_new_job
 
+    form_fill_first_page 'no_search_engine'
+    first_page_asserts 'no_search_engine'
+    click $driver[:id => 'from-job-description']
+
+    # Post a free job
+    click $driver[:id => '7']
+
+    form_fill_third_page 'free'
+    third_page_asserts
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed? 
+
+    browse_to_logout
+    browse_to_register
+    register_form_fill_hansolo
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+
+    browse_to_admin_jobs
+    click $driver[:link_text => '[Approve]']
+    wait_for_page_load
+    
+    browse_to_logout
+
+    browse_to_jobs
+    click $driver[:xpath => "//div[@id='results']/div[3]/div[1]/a"]
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Login"
   end
 
   def test_diff_start_date
@@ -363,13 +408,19 @@ class TestPathToHired < Test::Unit::TestCase
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
   end
 
-  def first_page_asserts
+  def first_page_asserts type = 'regular'
     assert_equal 'Magic/More Magic Job', $driver[:id => 'title'].attribute('value') 
     assert_true $driver[:id => 'consider-contest'].displayed?
     assert_equal 'Lorizzle ipsum dolizzle shizznit amet', $driver[:id => 'description'].attribute('value')
     assert_equal 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle', $driver[:id => 'deliverables'].attribute('value')
     assert_true $driver[:id => 'skills'].attribute('value').include? "Photoshop"
     assert_true $driver[:id => 'skills'].attribute('value').include? "Adobe Illustrator"
+    if type.include? 'private'
+      assert_equal 'true', $driver[:id => 'private'][:checked]
+    end
+    if type.include? 'no_search_engine'
+      assert_equal 'true', $driver[:id => 'feature[sej]'][:checked]
+    end
   end
 
   def third_page_asserts type = 'free', logged_in = false

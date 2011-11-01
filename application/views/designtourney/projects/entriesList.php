@@ -24,7 +24,7 @@
     <div class="important prepend-top append-bottom span-24">
       <h1>Pick a Winner</h1>
       <p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning contractor(s) asking them to upload the files you requested in your brief.</p>
-      <? if ($this->project->fileUploaded() and !$this->project->winnersSelected()): ?>
+      <? if ($project->fileUploaded()): ?>
         <p>A winner has uploaded files. You can check them out on the <a href= <?= site_url('designtourney/projects/wrapup/'.$this->project->id) ?>>wrap-up</a> page</p>
       <? endif ?>
       <? if ( $date ): ?>
