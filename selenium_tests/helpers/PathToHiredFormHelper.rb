@@ -22,6 +22,18 @@ module PathToHiredFormHelper
     sendKeys $driver[:id => 'skills'], 'Photoshop, Adobe Illustrator'
 
     sendKeys $driver[:id => 'fixed_budget'], '300'
+    if type.include? 'private'
+      if !$driver[:id => 'private'].displayed?
+        click $driver[:id => 'advanced_options_toggle']
+      end
+      click $driver[:id => 'private']
+    end
+    if type.include? 'no_search_engine'
+      if !$driver[:id => 'feature[sej]'].displayed?
+        click $driver[:id => 'advanced_options_toggle']
+      end
+      click $driver[:id => 'feature[sej]']
+    end
   end
 
   def form_fill_third_page type = 'free', logged_in = false
