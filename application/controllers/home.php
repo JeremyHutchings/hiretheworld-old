@@ -53,6 +53,7 @@ class Home extends CI_Controller {
       $this->load->model('job', 'job', true);
       $this->load->model('project', 'project', true);
       $this->load->model('assignment', 'assignment', true);
+      $this->load->model('projectWinner', 'projectWinner', true);
 
       $data['jobs'] = array();
       $data['applications'] = array();
@@ -68,6 +69,7 @@ class Home extends CI_Controller {
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
       $data['contestObject'] = $this->project;
+      $data['winnerObject'] = $this->projectWinner;
       $data['notifications'] = $this->notification->forUser( $this->auth_user, 5, true );
       $data['notificationObject'] = $this->notification;
       $data['jobObject'] = $this->job;
