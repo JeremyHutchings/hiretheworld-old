@@ -1702,10 +1702,16 @@ class Projects extends CI_Controller {
       }
       elseif( $client_rating )
       {
-        $this->project->payWinner($this->projectWinner->prize_rank);
-        $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
+        // Only pay the winner, if the project has not been refuned
+        if( !$this->project->refunded )
+        {
+          $this->project->payWinner($this->projectWinner->prize_rank);
+          $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
+        }
+        else
+          $this->session->set_usermsg(2, 'Thanks for taking the time to rate the employer.');
 
-        if (!$this->project->is('see') and !$this->project->is('nda'))
+        if (!$this->project->is('see') and !$this->project->is('nda') and !$this->project->refunded)
         {
           foreach( $this->project->winners() as $winner )
           {
