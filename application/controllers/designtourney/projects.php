@@ -207,14 +207,13 @@ class Projects extends CI_Controller {
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
         $config['upload_path'] = './application/tmp/';
-        // 50MB
-        $config['max_size'] = '52428800';
+        $config['max_size'] = 51200;  // 50MB
         $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
         $this->load->model('file');
 
-        foreach($_FILES as $key=>$val)
+        foreach($_FILES as $key => $val)
         {
           if( !$this->upload->do_upload($key) )
           {
@@ -1712,10 +1711,16 @@ class Projects extends CI_Controller {
       }
       elseif( $client_rating )
       {
-        $this->project->payWinner($this->projectWinner->prize_rank);
-        $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
+        // Only pay the winner, if the project has not been refuned
+        if( !$this->project->refunded )
+        {
+          $this->project->payWinner($this->projectWinner->prize_rank);
+          $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
+        }
+        else
+          $this->session->set_usermsg(2, 'Thanks for taking the time to rate the employer.');
 
-        if (!$this->project->has('see') and !$this->project->has('nda'))
+        if (!$this->project->has('see') and !$this->project->has('nda') and !$this->project->refunded)
         {
           foreach( $this->project->winners() as $winner )
           {
