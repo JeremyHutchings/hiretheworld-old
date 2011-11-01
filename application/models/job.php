@@ -1038,7 +1038,7 @@ class Job extends BaseProject
           $CI->skill->readByName( $skill );
           if( !$CI->skill->exists() )
           {
-            $CI->skill->name = $skill;
+            $CI->skill->name = ucfirst( $skill );
             $CI->skill->save();
           }
           $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));

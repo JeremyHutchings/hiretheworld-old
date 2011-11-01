@@ -44,6 +44,21 @@ class TestPathToHired < Test::Unit::TestCase
     wait_for_page_load
   end
 
+  def browse_to_admin_jobs
+    $driver.navigate.to $site + "/admin/jobs"
+    wait_for_page_load
+  end
+
+  def browse_to_jobs
+    $driver.navigate.to $site + "/browse/OPEN"
+    wait_for_page_load
+  end
+
+  def browse_home
+    $driver.navigate.to $site + "/home/dashboard"
+    wait_for_page_load
+  end
+
   # teardown is run after every test
   def teardown
     time = Time.new
@@ -80,7 +95,7 @@ class TestPathToHired < Test::Unit::TestCase
     first_page_asserts
     click $driver[:id => 'from-job-description']
 
-    # Post a free job
+    # Post a deposit job
     click $driver[:id => '8']
 
     form_fill_third_page 'paid'
@@ -91,15 +106,215 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'notification-messages'].displayed?
   end
 
+  def test_highlighted_job
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a highlighted job
+    click $driver[:id => '9']
+
+    form_fill_third_page 'paid'
+    third_page_asserts 'paid'
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed?
+
+    browse_to_logout
+    browse_to_register
+    register_form_fill_hansolo
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+
+    browse_to_admin_jobs
+    click $driver[:link_text => '[Approve]']
+    wait_for_page_load
+
+    browse_to_jobs
+    assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight'
+  end
+
+  def test_free_logged_in
+    browse_to_register
+    register_form_fill_lando
+    
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a free job
+    click $driver[:id => '7']
+
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed? 
+  end
+
+  def test_deposit_logged_in
+    browse_to_register
+    register_form_fill_lando
+    
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit
+    click $driver[:id => '8']
+    
+    form_fill_third_page 'paid', true
+    third_page_asserts 'paid', true
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed? 
+  end
+
+  def test_highlighted_logged_in
+    browse_to_register
+    register_form_fill_lando
+
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a highlighted job
+    click $driver[:id => '9']
+
+    form_fill_third_page 'paid', true
+    third_page_asserts 'paid', true
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed?
+
+    browse_to_logout
+    browse_to_register
+    register_form_fill_hansolo
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+
+    browse_to_admin_jobs
+    click $driver[:link_text => '[Approve]']
+    wait_for_page_load
+
+    browse_to_jobs
+    assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight' 
+  end
+
+  def test_register_mid_way
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    browse_to_register
+    register_form_fill_lando
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?
+  end
+
+  def test_save_for_later
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'save-for-later']
+
+    assert_true $driver[:id => 'fallr-wrapper'].displayed?
+
+    browse_to_new_job
+    click $driver[:link_text => 'Yes']
+    first_page_asserts
+
+    click $driver[:id => 'from-job-description']
+
+    # Post a free job
+    click $driver[:id => '7']
+
+    click $driver[:id => 'save-for-later']
+    assert_true $driver[:id => 'fallr-wrapper'].displayed?
+
+    browse_to_new_job
+    click $driver[:link_text => 'Yes']
+    first_page_asserts
+
+    click $driver[:id => 'from-job-description']
+
+    # Post a free job
+    click $driver[:id => '7']
+    
+    form_fill_third_page
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed? 
+  end
+
+  def test_cookie
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+
+    browse_to_new_job
+    assert_true $driver[:link_text => 'Yes'].displayed?
+
+    click $driver[:link_text => 'Yes']
+    wait_for_page_load
+
+    first_page_asserts
+  end
+
+  def test_cookie_logged_in
+    browse_to_register
+    register_form_fill_lando
+
+    browse_to_new_job
+    form_fill_first_page
+    first_page_asserts
+
+    browse_to_new_job
+    wait_for_page_load
+
+    assert_true $driver[:link_text => 'Yes'].displayed?
+
+    browse_home
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?
+    click $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"]
+    first_page_asserts
+  end
+
+  def test_extended_expiry
+
+  end
+
+  def test_private
+
+  end
+
+  def test_no_search_engine
+
+  end
+
+  def test_diff_start_date
+
+  end
+
 
   def wait_for_error
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
-  end
-
-  def assert_no_error
-    assert_raise(Selenium::WebDriver::Error::NoSuchElementError) {
-      $driver[:class => 'error'].displayed?
-    }
   end
 
   def first_page_asserts
@@ -107,23 +322,23 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'consider-contest'].displayed?
     assert_equal 'Lorizzle ipsum dolizzle shizznit amet', $driver[:id => 'description'].attribute('value')
     assert_equal 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle', $driver[:id => 'deliverables'].attribute('value')
-    assert_equal 'Photoshop, Adobe Illustrator', $driver[:id => 'skills'].attribute('value')
+    assert_true $driver[:id => 'skills'].attribute('value').include? "Photoshop"
+    assert_true $driver[:id => 'skills'].attribute('value').include? "Adobe Illustrator"
   end
 
-  def second_page_asserts
-    assert_equal '500', $driver[:id => 'prize_1'].attribute('value') 
-    assert_equal '350', $driver[:id => 'prize_2'].attribute('value') 
-    assert_equal 'true', $driver[:id => 'nda'][:checked]
-    assert_equal 'true', $driver[:id => 'see'][:checked]
-    assert_equal 'true', $driver[:id => 'ps'][:checked]
-    assert_equal 'true', $driver[:id => 'ptd'][:checked]
-  end
-
-  def third_page_asserts type = 'free'
-    assert_equal 'han_solo@mailinator.com', $driver[:id => 'email'].attribute('value') 
-    assert_equal 'han_solo', $driver[:id => 'user_name'].attribute('value') 
-    assert_equal '1234', $driver[:id => 'password'].attribute('value') 
-    assert_equal '1234', $driver[:id => 'confirm_password'].attribute('value')
+  def third_page_asserts type = 'free', logged_in = false
+    if( !logged_in )
+      assert_equal 'han_solo1@mailinator.com', $driver[:id => 'email'].attribute('value') 
+    end
+    if( !logged_in )
+      assert_equal 'han_solo1', $driver[:id => 'user_name'].attribute('value') 
+    end
+    if( !logged_in )
+      assert_equal '1234', $driver[:id => 'password'].attribute('value') 
+    end
+    if( !logged_in )
+      assert_equal '1234', $driver[:id => 'confirm_password'].attribute('value')
+    end
     assert_equal '1', $driver[:id => 'country_code'].attribute('value')
     assert_equal '778', $driver[:id => 'area_code'].attribute('value')
     assert_equal '1234567', $driver[:id => 'number'].attribute('value')

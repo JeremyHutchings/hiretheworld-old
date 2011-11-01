@@ -24,16 +24,24 @@ module PathToHiredFormHelper
     sendKeys $driver[:id => 'fixed_budget'], '300'
   end
 
-  def form_fill_third_page type = 'free'
+  def form_fill_third_page type = 'free', logged_in = false
     sendKeys $driver[:id => 'cardOwner'], 'Han Solo'
 
-    sendKeys $driver[:id => 'email'], 'han_solo@mailinator.com'
+    if( !logged_in )
+      sendKeys $driver[:id => 'email'], 'han_solo1@mailinator.com'
+    end
 
-    sendKeys $driver[:id => 'user_name'], 'han_solo'
+    if( !logged_in )
+      sendKeys $driver[:id => 'user_name'], 'han_solo1'
+    end
     
-    sendKeys $driver[:id => 'password'], '1234'
+    if( !logged_in )
+      sendKeys $driver[:id => 'password'], '1234'
+    end
     
-    sendKeys $driver[:id => 'confirm_password'], '1234'
+    if( !logged_in )
+      sendKeys $driver[:id => 'confirm_password'], '1234'
+    end
     
     country = $driver[:name => 'countryCode']
     click country 

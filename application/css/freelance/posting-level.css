@@ -51,6 +51,12 @@ div.posting-level-bottom {
   background: #c8e9ff url('/mkt/images/budget-level/new-freelance-pointy-bit.png') no-repeat 50% 0;
   padding: 40px 0 1em 0;
 }
+li#verified div.posting-level-bottom {
+  padding-top: 35px;
+}
+li#highlighted div.posting-level-bottom {
+  padding-top: 22px;
+}
 
 div.features {
   background: #c8e9ff;

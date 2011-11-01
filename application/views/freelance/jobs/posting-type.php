@@ -59,7 +59,6 @@
             <? endif ?>
           </div>
           <div class="posting-level-bottom"></div>
-
           <div class="features">
             <p>Have your job featured at the top of all HiretheWorld job searches so that contractors can't miss it. This is in addition to all the benefits that come with verifying your payment method.</p>
             <ul>
