@@ -86,6 +86,12 @@
 	display: inline-block;
 	min-height: 20px;
 }
+.icon-repost {
+	background: url("/application/images/icon/toolbars-icons-repost.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
 .icon-statistics {
 	background: url("/application/images/icon/toolbars-icons-statistics.png") no-repeat left;
 	padding-left: 28px;

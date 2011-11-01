@@ -9,17 +9,15 @@
             if($application->is('hired'))
               echo '<b>There has been no messages sent yet. Ask any questions you have by going to the <a href = "'.site_url('freelance/assignments/view/'.$application->assignment()->id.'/').'">contract page</a></b>';
             else
-              echo '<b>There has been no messages sent yet. Ask any questions you have by clicking on the box below.</b>';
+              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
           else
-            echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
+            echo '<b>If the Employer decides to initiate contact, messages will show here.</b>';
           ?>
         </div>
       
   <? else: ?>   
     
-    <? foreach($comments as $comment):
-      $comment = $commentObject->load($comment);
-      ?>
+    <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
       <div class="comment span-11 append-bottom">
   		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
