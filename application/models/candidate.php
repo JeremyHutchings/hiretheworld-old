@@ -455,7 +455,7 @@ class Candidate extends BaseModel
    */
   public function allowBidChange()
   {
-    return ($this->exists() and $this->job()->acceptsApplications()
+    return ($this->exists() 
         and $this->status != self::$_STATUS['pending']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['completed']

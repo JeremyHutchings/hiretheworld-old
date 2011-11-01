@@ -1,8 +1,3 @@
-label{
-  vertical-align: middle;
-  font-weight: normal;
-}
-
 .grey-background {
   background-color: #E6E6E6;
 }
@@ -15,7 +10,7 @@ label{
   background-color: #FAFAFA;
 }
 
-.interview{
+.interview {
   vertical-align: top;
   overflow-y: auto;
   overflow-x: hidden;
@@ -27,14 +22,19 @@ label{
   font-size: 11px;
 }
 
-textarea {
+.message-box label{
+  vertical-align: middle;
+  font-weight: normal;
+}
+
+.message-box textarea{
   width: 390px;
   height: 80px;
   padding: 0;
 }
 
-input[name = "upfront_payment"],
-input[name = "upfront_percent"] {
+.message-box input[name = "upfront_payment"],
+.message-box input[name = "upfront_percent"] {
   width: 52px;
   margin-right: 2px;
   padding-right: 2px;
@@ -46,7 +46,7 @@ input[name = "upfront_percent"] {
   padding-top: 5px;
 }
 
-select[name = "delivery"] {
+.message-box select[name = "delivery"] {
   width: 166px;
   padding-right: 2px;
 }
@@ -76,7 +76,7 @@ div.fakefile {
   white-space: nowrap;
 }
 
-input.file {
+.message-box input.file {
   position: relative;
   text-align: right;
   -moz-opacity:0 ;
@@ -118,6 +118,7 @@ h3#red {
 div#jobs-posted {
  width: 80px; 
 }
+
 /*----------------------------------------
  *
  * Freelance Job Application
@@ -332,7 +333,6 @@ div#jobs-posted {
 .candidate div#hired-actions {
   padding-left: 140px;
 }
-
 
 .candidate div#pending-text {
   position: relative;

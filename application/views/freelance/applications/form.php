@@ -6,7 +6,7 @@
     Your Application to <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>"><?= $job->_html->title?></a>:
   </div>
   <div class="span-6 align-right header-xlg">Job Posting:</div>
-  <div class="span-7 last">
+  <div class="span-11 last">
     <?= nl2br(excerpt($job->_html->description, 300)) ?>
     <? if(strlen($job->_html->description) > 300): ?>
       ...<a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">more</a>
@@ -90,13 +90,13 @@
       </div>
       <div class="span-10 last">
         <?= form_upload('attachment') ?>
-        <span class="hint span-7">
+        <span class="hint span-11">
           File size should be less than 4MB. Include any documents of samples that will support your application. Do not attach your resume as your profile is automatically forwarded to your potential employer.
         </span>
       </div>
     </div>
-    <div class="span-19 align-left last append-bottom append-5">
-      <a class="btn-submit action" href="#">Apply to this Job</a>
+    <div class="span-17 align-left last prepend-top append-5">
+      <a class="btn-submit action right" href="#">Apply to this Job</a>
     </div>
   </form>
 </div>
