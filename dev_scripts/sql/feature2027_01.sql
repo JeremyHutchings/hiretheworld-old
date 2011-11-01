@@ -10,6 +10,8 @@ CREATE TABLE `ledger` (
   `currency` char(2) NOT NULL DEFAULT 'us' COMMENT 'two letter country code of currency in use',
   `debit` decimal(8,2) NOT NULL DEFAULT '0.00' COMMENT 'debit amount',
   `credit` decimal(8,2) NOT NULL DEFAULT '0.00' COMMENT 'credit amount',
+  `payment_method_id` int(11) DEFAULT NULL COMMENT 'payment method used to fund a user\'s default account',
+  `withdrawal_method_id` int(11) DEFAULT NULL COMMENT 'withdrawal method used to withdraw from a user\'s default account',
   `note` text COMMENT 'transaction comment',
   PRIMARY KEY (`id`),
   KEY `transaction_id` (`transaction_id`),

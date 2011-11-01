@@ -157,10 +157,9 @@ class Ledger extends BaseModel
    * @param string
    * @return double
    */
-  public function addCredits($amount, $user_id, $currency = null)
+  public function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null)
   {
-    $currency = self::currency($currency);
-
+    return self::transfer($amount, null, null, self::$_TYPE['credits'], $user_id, $project_id, self::$_TYPE['credits'], $currency, $note);
   }
 
   /**
