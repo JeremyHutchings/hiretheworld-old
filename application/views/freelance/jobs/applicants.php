@@ -124,74 +124,85 @@
           <form class = "span-11 last hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
           <?= form_hidden('job_id', $job->id) ?>
           <?= form_hidden('application_id', $application->id) ?>
-          <div class = "span-11 last append-bottom">
-            <h3>Hire <?= $candidate->first_name. ' '.$candidate->last_name .' ('.$candidate->user_name.')?'?></h3>
+          <div class = "span-11 last">
+            <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
           </div>
-          <div class = "span-11 last bold">
+          <div class = "span-11 last bold prepend-top2">
           What is the Position Title you would like to give for this job?
           </div>
           <div class = "span-11 last">
           <?= form_input('provider_title',$job->_html->title,'class = "span-7" maxlength = "100"') ?>
           </div>
-          <div class = "span-11 last append-bottom">
-          Ex. Art Director, Junior Writer, Data Entry Assistant
+          <div class = "span-11 last">
+          
           </div>
-          <div class = "span-11 last prepend-top bold append-bottom1">
-          Would you like to keep this job open to accet more applicants or close the job posting? (You can always repost it later)
+          <div class = "span-11 last bold prepend-top2">
+          Review the following terms and if they are correct, click Offer Contract to notify <?= $candidate->_html->displayName(true) ?> you wish to begin this job.
           </div>
-          <div class = "span-11 last bold">
+          <div class = "span-11 last prepend-top1">
+            <div class = "span-5" id = "term">
+              <?
+                $amount = $application->terms()->bid;
+                $tax = $application->terms()->tax();
+                $total = $amount + $tax;
+              ?>
+              <div class = "span-5 last">
+                <span class = "span-3 align-right last">Total Amount:</span>
+                <span class = "span-2 align-right last" id = "money"><?= money($amount) ?></span>
+              </div>
+              <div class = "span-5 last">
+                <span class = "span-3 align-right last">+ Tax:</span>
+                <span class = "span-2 align-right last" id = "money"><?= money($tax) ?></span>
+              </div>
+              <div class = "span-5 last bold" id = "sub-total">
+                <span class = "span-3 header-sm align-right last">Charged to You:</span> 
+                <span class = "span-2 align-right last" id = "money"><?= money($total) ?></span>
+              </div>
+            </div>
+            <div class = "span-5 last" id = "term">
+              <?
+                $up_amount = $application->terms()->upfront_payment ;
+                $up_amount = $up_amount == '' ? 0 : $up_amount;
+                $up_tax = $tax * $application->upfrontpaymentPercent() /100;
+                $up_total = $up_amount + $up_tax;
+              ?>
+              <div class = "span-5 last">
+                <span class = "span-3 align-right last">Upfront Payment:</span>
+                <span class = "span-2 align-right" id = "money"><?= money($up_amount) ?></span>
+              </div>
+              <div class = "span-5 last">
+                <span class = "span-3 align-right last">+ Tax:</span>
+                <span class = "span-2 align-right" id = "money"><?= money($up_tax)?></span>
+              </div>
+              <div class = "span-5 last bold" id = "sub-total">
+                <span class = "span-3 header-sm align-right last">Upfront Total:</span> 
+                <span class = "span-2 align-right" id = "money"><?= money($up_total) ?></span>
+              </div>
+            </div>
+          </div>
+          <div class = "span-11 prepend-top2">
+            <div class = "span-4 last header-sm">
+              Estimated End Date:
+            </div>
+            <div class = "span-7 last header-sm bold">
+              <?= $application->delivery() ?>
+            </div>
+          </div>
+          <div class = "span-11 last prepend-top2">
+          Would you like to keep this job open to accept more applicants or close the job posting? (You can always repost it later)
+          </div>
+          <div class = "span-5 last">
             <?= form_radio(array('name'=>'accept_applications', 'id'=>'job-open'.$candidate->id, 'value'=>'1')) ?>
-            <?= form_label('Keep job posting open', 'job-open'.$candidate->id) ?>
-          </div>
-          <div class = "span-11 last bold">
+            <?= form_label('Keep job posting open', 'job-open'.$candidate->id) ?><br />
             <?= form_radio( array('id'=>'job-close'.$candidate->id,'name'=>'accept_applications'), '0', true); ?>
             <?= form_label('Close job posting', 'job-close'.$candidate->id) ?>
           </div>
-          <div class = "span-11 last prepend-top bold">
-          Review the following terms and if they are correct, click Start Contract to notify First name Last Name you wish to begin this job.
+          <div class = "span-5 last">
+            
           </div>
-          <div class = "span-11 last" id = "term">
-            <?
-              $amount = $application->terms()->bid;
-              $tax = $application->terms()->tax();
-              $total = $amount + $tax;
-            ?>
-            <div class = "span-11 last">
-              <span class = "span-4 align-right prepend-top1 last">Total Amount:</span>
-              <span class = "span-2 align-right" id = "money"><?= money($amount) ?></span>
-            </div>
-            <div class = "span-11 last">
-              <span class = "span-4 align-right prepend-top1 last">+ Tax:</span>
-              <span class = "span-2 align-right" id = "money"><?= money($tax) ?></span>
-            </div>
-            <div class = "span-6 last bold append-bottom" id = "sub-total">
-              <span class = "span-4 header-sm align-right prepend-top1 last">Charged to You:</span> 
-              <span class = "span-2 align-right" id = "money"><?= money($total) ?></span>
-            </div>
-
-            <?
-              $up_amount = $application->terms()->upfront_payment;
-              $up_tax = $tax * $application->upfrontpaymentPercent() /100;
-              $up_total = $up_amount + $up_tax;
-            ?>
-            <div class = "span-11 last prepend-top">
-              <span class = "span-4 align-right prepend-top1 last">Upfront Payment:</span>
-              <span class = "span-2 align-right" id = "money"><?= money($up_amount) ?></span>
-            </div>
-            <div class = "span-11 last">
-              <span class = "span-4 align-right prepend-top1 last">+ Tax:</span>
-              <span class = "span-2 align-right" id = "money"><?= money($up_tax)?></span>
-            </div>
-            <div class = "span-6 last bold" id = "sub-total">
-              <span class = "span-4 header-sm align-right prepend-top1 last">Upfront Total:</span> 
-              <span class = "span-2 align-right" id = "money"><?= money($up_total) ?></span>
-            </div>
-            <div class = "span-11 last header-sm bold prepend-top">
-              Estimated End Date:
-            </div>
-            <div class = "span-11 last header-xlg">
-              <?= $application->delivery() ?>
-            </div>
+          <div class = "span-6 prepend-top align-right" id = "hire-action">
+            <a class = "cancel-hire-button action small" href = "#">Cancel</a>
+            <a class = "offer-contract-button action small" href = "#">Offer Contract</a>
           </div>
           </form>
         </div>
@@ -218,10 +229,6 @@
                     </span>
                     <span class = "span-5 last" id = "upload-file-name"></span>
                   </div>
-                </div>
-                <div class = "span-12 prepend-top align-right hidden" id = "hire-action">
-                  <a class = "cancel-hire-button action medium" href = "#">Cancel</a>
-                  <a class = "offer-contract-button action medium" href = "#">Offer Contract</a>
                 </div>
               </div>
             </form>

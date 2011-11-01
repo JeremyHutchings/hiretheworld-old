@@ -66,6 +66,19 @@ $(function(){
     }
   });
 
+  $('input[name="provider_title"]').qtip({
+    content: 'Ex. Art Director, Junior Writer, Data Entry Assistant',
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+    },
+    position: {
+      my: 'left center',
+      at: 'right center'
+    },
+    show: 'focus',
+    hide: 'blur'
+  });
+
   $('a.btn-send').click(function(ev)
   {
     ev.preventDefault();
@@ -122,11 +135,8 @@ $(function(){
     $(this).hide();
     coverletter.hide();
     hire.show();
-    leftCol.height(leftCol.find('form#hire-page').height()+32);
-    rightCol.find('div#message-iputbox').height(165);
-    rightCol.find('div#message-iputbox').find('div#hire-action').show();
-    rightCol.find('div.interview').height(leftCol.height() - 195);
-
+    leftCol.find('div#hire-action').show();
+    rightCol.find('a.btn-send').hide();
   });
 
   $('a.cancel-hire-button').click(function(ev)
@@ -142,11 +152,10 @@ $(function(){
     hire.hide()
     // change the left column height, show hire action button
     // change interview
-    leftCol.height(340);
-    rightCol.find('div#message-iputbox').height(105);
+    
+    
     rightCol.parents('div#candidate').find('a#hire-button').show();
-    rightCol.find('div.interview').height(205);
-    rightCol.find('div.interview').scrollTop(rightCol.find('div.interview-thread').height());
+    rightCol.find('a.btn-send').show();
   });
 
   $('div.interview').change(function(ev){
