@@ -1316,7 +1316,9 @@ class Projects extends CI_Controller {
     else
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
 
+    $this->load->model('projectWinner', 'projectWinner');
     $data['projectObject'] = $this->project;
+    $data['winnerObject'] = $this->projectWinner;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
     $data['filter_tab'] = $tab;
@@ -1702,10 +1704,16 @@ class Projects extends CI_Controller {
       }
       elseif( $client_rating )
       {
-        $this->project->payWinner($this->projectWinner->prize_rank);
-        $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
+        // Only pay the winner, if the project has not been refuned
+        if( !$this->project->refunded )
+        {
+          $this->project->payWinner($this->projectWinner->prize_rank);
+          $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
+        }
+        else
+          $this->session->set_usermsg(2, 'Thanks for taking the time to rate the employer.');
 
-        if (!$this->project->is('see') and !$this->project->is('nda'))
+        if (!$this->project->is('see') and !$this->project->is('nda') and !$this->project->refunded)
         {
           foreach( $this->project->winners() as $winner )
           {
@@ -1718,8 +1726,12 @@ class Projects extends CI_Controller {
 
       foreach( $this->project->winners() as $winner )
       {
+        
         $this->projectWinner->load($winner);
-        if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner) or !$this->projectWinner->requiresRating()) or ( count($this->project->prizes(true)) > 0 ) )
+        if( 
+           !$this->projectWinner->requiresRating()
+           or !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
+           or ( count($this->project->prizes(true)) > 0 ) )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];
           break;
