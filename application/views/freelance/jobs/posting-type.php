@@ -15,7 +15,11 @@
 
             <div class="features">
               <p>Post a job and verify your payment method later.</p>
-              <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
+              <? if( $this->auth_user->loggedIn() ): ?>
+                <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
+              <? else: ?>
+                <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
+              <? endif ?>
             </div>
           </li>
         <? endif ?>
@@ -44,7 +48,11 @@
               <li>Faster Process</li>
               <li>More Applicants</li>
             </ul>
-            <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
+            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+              <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
+            <? else: ?>
+              <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
+            <? endif ?>
           </div>
         </li>
 
@@ -74,5 +82,6 @@
 
     </div>
 
+    <p>By posting your job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
   </div>
 </div>
