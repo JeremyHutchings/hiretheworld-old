@@ -69,7 +69,7 @@ class TestPathToHired < Test::Unit::TestCase
     $dbh = nil
   end
 
-  def test_free_job
+  def test_free_job_logged_out
     browse_to_new_job
 
     form_fill_first_page
@@ -88,7 +88,7 @@ class TestPathToHired < Test::Unit::TestCase
 
   end
   
-  def test_deposit_job
+  def test_deposit_job_logged_out
     browse_to_new_job
 
     form_fill_first_page
@@ -106,7 +106,7 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:id => 'notification-messages'].displayed?
   end
 
-  def test_highlighted_job
+  def test_highlighted_job_logged_out
     browse_to_new_job
 
     form_fill_first_page
@@ -150,10 +150,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a free job
     click $driver[:id => '7']
-
-    click $driver[:id => 'post-job']
-    $wait.until { $driver[:id => "notification-messages"].displayed? }
-    
+    wait_for_page_load
     assert_true $driver[:id => 'notification-messages'].displayed? 
   end
 
@@ -211,6 +208,56 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_jobs
     assert_true $driver[:xpath => "//div[@id='results']/div[3]"].attribute('class').include? 'featured highlight' 
+  end
+
+  def test_verified_logged_in_verified_payment_method
+    browse_to_register
+    register_form_fill_lando
+    
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit
+    click $driver[:id => '8']
+    
+    form_fill_third_page 'paid', true
+    third_page_asserts 'paid', true
+    click $driver[:id => 'post-job']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed? 
+    
+     browse_to_logout
+    browse_to_register
+    register_form_fill_hansolo
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
+
+    browse_to_admin_jobs
+    click $driver[:link_text => '[Approve]']
+    wait_for_page_load
+    
+    browse_to_logout
+    browse_to_login
+    
+    login_form_fill_lando
+
+    browse_to_new_job
+
+    form_fill_first_page
+    first_page_asserts
+    click $driver[:id => 'from-job-description']
+
+    # Post a deposit
+    click $driver[:id => '8']
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    
+    assert_true $driver[:id => 'notification-messages'].displayed? 
+      
   end
 
   def test_register_mid_way
@@ -311,7 +358,6 @@ class TestPathToHired < Test::Unit::TestCase
   def test_diff_start_date
 
   end
-
 
   def wait_for_error
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }

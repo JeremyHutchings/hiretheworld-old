@@ -12,7 +12,7 @@ function updateView( data ) {
     $('.tax').html('Tax: ' + data.job.tax + '<br />');
   }
   if( data.user ) {
-    $('.existing-credits').html('- Existing Credits' + data.user.existing_credits ); 
+    $('.existing-credits').html('Existing Credits: ' + data.user.existing_credits ); 
   }
 }
 
@@ -84,6 +84,13 @@ function setRequired() {
     $(this).prev('label').append('<span style="color: red;"> *</span>');
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
+}
+
+function unsetRequired() {
+  $('input.required, select.required, textarea.required').each(function() {
+    $('span', $(this).prev('label')).remove();
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  }); 
 }
 
 $(function() {
@@ -483,6 +490,7 @@ $(function() {
 
   // event handler for displaying the new cc info
   $('.pmi input[type="radio"]').click(function(ev) {
+    unsetRequired();
     if( $(this).attr('id') === 'payment_method_id_new' ) {
       $('#new-card').show();
       $('.needed').addClass('required');
@@ -491,6 +499,7 @@ $(function() {
     else {
       $('#new-card').hide();
       $('.needed').removeClass('required');
+      $('#job-form').valid();
     }
   });
 
@@ -503,7 +512,7 @@ $(function() {
     $.fallr('show', { content: content } );
   });
   
-  $('.help').bind('focus',function(ev) {
+  $('.help').click(function(ev) {
     makeQtip( $(this) );
     $(this).trigger('focusin');
   });

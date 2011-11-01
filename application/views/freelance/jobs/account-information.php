@@ -4,26 +4,17 @@
 
     <div class="span-23">
       <div class="span-23">
-        <h2>Last Step!</h2>
+        <? if( !$this->auth_user->loggedIn() ): ?>
+          <h2>Last Step!</h2>
+        <? elseif( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
+          <h2>Payment Information</h2>
+        <? endif ?>
       </div>
-      
-      <? if( !$this->auth_user->loggedIn() ): ?>
-        <p>It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
+     
+      <? if( !$this->auth_user->loggedIn() ) : ?>
+        <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
         <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
         <p>Check out our <a href="#">Privacy Policy</a>.</p>
-      <? else: ?>
-        <p>Perfect! You are logged in as <strong><?= $this->auth_user->_html->user_name ?></strong>. If this is not your account, please <a href="<?= site_url('users/login') ?>"> login here</a>.</p>
-        <? if( $total > 0 ): ?>
-          <p>Once you complete the payment below, your job will get posted.</p>
-        <? elseif( $total == 0 and $budgetType->amount() > 0): ?>
-          <p>You have enough HiretheWorld credits to fund your job posting. Go ahead. Click "Post My Job!" below to complete the process.</p>
-        <? elseif( $budgetType->amount() == 0 ): ?>
-          <p>Go ahead. Click "Post My Job!" below to complete the process.
-        <? endif ?>
-      <? endif ?>
-
-
-      <? if ( !$this->auth_user->loggedIn() ): ?>
         <? if( $total == 0 ): ?>
           <div class="span-12 prepend-top append-bottom">
             <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>

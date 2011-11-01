@@ -10,7 +10,7 @@
         'HTW/qtip.css',
         'HTW/inputs.css'
       );
-      if( ENVIRONMENT == 'production' )
+      if( ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {
         $style_sheets = array_merge($assets['style_sheets'],$base_styles);
         foreach( $style_sheets as $sheet )
