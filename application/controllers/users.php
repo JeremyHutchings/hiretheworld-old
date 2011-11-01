@@ -1513,11 +1513,11 @@ class Users extends CI_Controller {
     if( count( $conditions ) > 0 )
       $conditions = implode(' AND ', $conditions);
 
-    $data['contractors'] = $this->fr_user->contractors( $conditions, $subcategories, $page_number );
+    $data['contractors'] = $this->htw_user->contractors( $conditions, $subcategories, $page_number );
     $data['contractorObject'] = $this->fr_user;
 
     $pagination['uri_segment'] = 5;
-    $pagination['total_rows'] = ceil( $this->fr_user->numberOfContractors($conditions) / 20 );
+    $pagination['total_rows'] = ceil( $this->htw_user->numberOfContractors($conditions) / 20 );
     $pagination['per_page'] = 1;
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);

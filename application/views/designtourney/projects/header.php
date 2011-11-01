@@ -54,14 +54,6 @@
     <a href="#" class="icon-twitter">Share On Twitter</a> -->
   </div>
 
-  <? // CONTEST SUMMARY
-  $date = diff($project->end_date());
-  if( $date )
-    $time_remaining = $project->remainingTime('short');
-  else
-    $time_remaining = 'Ended';
-  ?>
-
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
   <? // For other users on closed projects show marketing banner ?>
   <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
@@ -108,7 +100,11 @@
         <tr>
           <th><span class="icon-prize">prize</span></th>
           <th><span class="icon-entries">entries</span></th>
+          <? if( $project->ended() ): ?>
+          <th><span class="icon-time">date ended</span></th>
+          <? else: ?>
           <th><span class="icon-time">time remaining</span></th>
+          <? endif ?>
           <th class="last-child"><span class="icon-rated">last rated</span></th>
         </tr>
       </thead>
@@ -118,7 +114,11 @@
             <?= money( $project->combinedPrizeAmounts(),true) ?>
           </td>
           <td><?= $project->numberOfEntries() ?></td>
-          <td><?= $time_remaining ?></td>
+          <? if( $project->ended() ): ?>
+          <td><?= dateShort($project->end_date()) ?></td>
+          <? else: ?>
+          <td><?= $project->remainingTime('short') ?></td>
+          <? endif ?>
           <td class = "last-child">
           <? if( is_null($project->last_rated) ): ?>
             Not rated yet
