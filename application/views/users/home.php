@@ -316,7 +316,11 @@
           </tfoot>
           <tbody>
           <? $counter = 0 ?>
-          <? foreach($pr_contests as $contest): $contest = $contestObject->load($contest) ?>
+          <? 
+            foreach($pr_contests as $contest): 
+            $winnerObject->read($contest->project_winner_id);
+            $contest = $contestObject->load($contest) 
+          ?>
             <? 
               $contest->initializeProject( $contest->project_type_id, $contest->budget_type_id );
               $timeRemaining = $contest->remainingTime();
@@ -353,7 +357,7 @@
             <? elseif ($contest->status('Wrap Up')): ?> 
               <td> <?= $timeRemaining ?> 
               <? if ($dt_user->mustCompleteWrapUp($contest) ):  ?>
-                <? if(!$contest->fileUploaded()) :?>
+                <? if(!$winnerObject->fileUploaded()) :?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
                   </a>
