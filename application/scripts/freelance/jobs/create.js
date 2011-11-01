@@ -518,15 +518,15 @@ $(function() {
   $('#consider-contest img').qtip({
     content: "<p>If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.</p>",
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },
     position: {
       my: 'top right',
-      at: 'bottom left',
+      at: 'bottom left'
     },
     hide: {
       fixed: true,
-      delay: 100,
+      delay: 100
     }
   });
   
