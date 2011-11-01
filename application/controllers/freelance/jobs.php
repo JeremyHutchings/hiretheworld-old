@@ -397,20 +397,34 @@ class Jobs extends CI_Controller {
       // and highlighted features by default to the free_features array
       $budgetType = $this->job->budgetType();
       if( $budgetType['name'] == 'Highlighted' )
-      { 
+      {
         foreach( $this->job->features('existing') as $feature )
-          $free_features[] = $feature['id'];
+        {
+          if( $this->job->inBudgetType($feature, true) )
+            $free_features[] = $feature['id'];
+        }
       }
-
-      foreach( $this->job->features('existing') as $feature )
+      // If we're past step 1, then
+      // add sej, if it's already been selected
+      if( $this->input->post('step') > 1 ) 
       {
-        if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
-          $free_features[] = $feature['id'];
+        if( $this->job->has('sej') )
+          $free_features[] = $this->job->feature('sej', true)->id;
       }
-      foreach( $this->job->features('not-existing') as $feature )
+      
+      // Save the features, if there are any in the post
+      if( $this->input->post('feature') )
       {
-        if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
-          $paid_features[] = $feature['id'];
+        foreach( $this->job->features('existing') as $feature )
+        {
+          if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+            $free_features[] = $feature['id'];
+        }
+        foreach( $this->job->features('not-existing') as $feature )
+        {
+          if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+            $paid_features[] = $feature['id'];
+        }
       }
       // If we're editing a job, let's just confirm the feature as it's being saved
       if( $this->job->published() )

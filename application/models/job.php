@@ -1477,6 +1477,27 @@ class Job extends BaseProject
     else
       return 0;
   }
+  
+  /**
+   * Returns a boolean indicating whether $feature is in the project's budgetType.
+   *
+   * @param {mixed} $feature : String (match against feature code) | integer
+   * @param $is_default: Check to make sure the feature is a default option for this budget type
+   *
+   * @return boolean
+   */
+  public function inBudgetType( $feature, $is_default = false )
+  {
+    if( !$is_default )
+      return parent::inBudgetType($feature);
+    else
+    {
+      $budgetType = $this->budgetType();  
+      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1; 
+    }
+    return false;
+  }
+
 
 
   public function validateChild()

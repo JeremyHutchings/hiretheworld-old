@@ -35,4 +35,6 @@ insert  into `job_budget_types_features`(`id`,`budget_type_id`,`feature_id`,`fea
 ALTER TABLE `budget_types`     ADD COLUMN `deposit` DECIMAL DEFAULT '0' NOT NULL AFTER `fee`;
 UPDATE `budget_types` SET `deposit`='10' WHERE `id`='8';
 UPDATE `budget_types` SET `deposit`='10' WHERE `id`='9';
+UPDATE `job_budget_types_features` SET `default`='1' WHERE `id`='8';
+UPDATE `job_budget_types_features` SET `default`='1' WHERE `id`='9';
 

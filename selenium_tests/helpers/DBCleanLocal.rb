@@ -102,7 +102,8 @@ tables = Array[
   'withdrawals',
   'system_log',
   'subscriptions',
-  'users_filters'
+  'users_filters',
+  'projects_payment_methods'
 ]
 
 #print "flushing tables..."
