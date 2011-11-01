@@ -98,33 +98,174 @@ class Ledger extends BaseModel
    * return a valid currency or the default currency if the requested
    * currency is invalid
    *
+   * @param string
    * @return string
    */
-  protected function currency($currency = null)
+  protected static function currency($currency = null)
   {
-    return self::$_CURRENCY_DEFAULT;
     if (is_null($currency))
     {
       return self::$_CURRENCY_DEFAULT;
     }
 
+    $currency = strtolower($currency);
+    if (in_array($currency, self::$_CURRENCY))
+    {
+      return $currency;
+    }
+
+    return self::$_CURRENCY_DEFAULT;
   }
 
   /**
-   * add funds into an account
+   * add funds into an account from a payment method
    *
    * Add funds into an account.  Note that only accounts with the null
    * project_id may be funded from an external source (i.e. payment
    * method).  In normal usage, only the user's default account should
    * be funded.
    *
-   * Return the amount actually funded.
+   * Add $amount in $currency into default account of the user
+   * associated with $payment_method.  Set the type to 0.
    *
+   * Return the amount actually funded.  This should always be exactly
+   * the same as $amount, or 0 on error.
+   *
+   * @param double
+   * @param object
+   * @param string
    * @return double
    */
-  public function addFunds($user_id, $amount, $currency = null)
+  public function addFunds($amount, $payment_method, $currency = null)
   {
-    echo $this->currency($currency);
+    $currency = self::currency($currency);
+  }
+
+  /**
+   * add funds into an account from htw credits
+   *
+   * Add $amount in $currency into the credit account of $user_id.  Set
+   * the type to 1.
+   *
+   * HTW credits come directly from the system credit account.  This
+   *
+   * Return the amount actually funded.  This should always be exactly
+   * the same as $amount, or 0 on error.
+   *
+   * @param double
+   * @param integer
+   * @param string
+   * @return double
+   */
+  public function addCredits($amount, $user_id, $currency = null)
+  {
+    $currency = self::currency($currency);
+
+  }
+
+  /**
+   * transfer funds between accounts
+   *
+   * General transfer function creates a transaction pair and transfers
+   * funds from the source account to the target account.  The
+   * transaction will be marked complete if the method returns with a
+   * value greater than 0.
+   *
+   * Source and target user and project ids are converted to null if
+   * they are empty.  Target project id and type default to the same
+   * project id and type as the source if they are not specified.
+   *
+   * Does NOT check to see if funds are available.
+   *
+   * Return the amount actually transferred.  This should always be
+   * exactly the same as $amount, or 0 on error.
+   *
+   * @param double amount
+   * @param integer source_user_id
+   * @param integer source_project_id
+   * @param integer source_type
+   * @param integer target_user_id
+   * @param integer target_project_id
+   * @param integer target_type
+   * @param string currency
+   * @param string note
+   * @return double
+   */
+  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
+  {
+    // handle empty parameters
+    $source_user_id = empty($source_user_id) ? null : $source_user_id;
+    $source_project_id = empty($source_project_id) ? null : $source_project_id;
+    $source_type = empty($source_type) ? self::$_TYPE : $source_type;
+
+    $target_user_id = empty($target_user_id) ? null : $target_user_id;
+    $target_project_id = empty($target_project_id) ? $source_project_id : $target_project_id;
+    $target_type = empty($target_type) ? $source_type : $target_type;
+
+    // source entry
+    $source = new self;
+
+    $source->setModified();
+    $source->status = self::$_STATUS['undefined'];
+    $source->type = $source_type;
+    $source->user_id = $source_user_id;
+    $source->project_id = $source_project_id;
+    $source->currency = $this->currency($currency);
+    $source->debit = $amount;
+    $source->credit = 0;
+    $source->note = $note;
+
+    if (!$source->save())
+    {
+      return 0;
+    }
+
+    // patch transaction_id into $source
+    $source->transaction_id = $source->id;
+
+    if (!$source->save())
+    {
+      return 0;
+    }
+
+    // target entry
+    $target = new self;
+
+    $target->modified = $source->modified;
+    $target->transaction_id = $source->transaction_id;
+    $target->status = $source->status;
+    $target->type = $target_type;
+    $target->user_id = $target_user_id;
+    $target->project_id = $target_project_id;
+    $target->currency = $source->currency;
+    $target->debit = 0;
+    $target->credit = $amount;
+    $target->note = null;
+
+    if (!$target->save())
+    {
+      return 0;
+    }
+
+    // both transactions were successful, so patch the status to
+    // completed
+    $ci = &get_instance();
+    $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $source->transaction_id)->update($source->_table);
+
+    return $amount;
+  }
+
+  /**
+   * utility function to set the 'modified' field
+   *
+   * Return date string for 'now'.
+   *
+   * @return string
+   */
+  protected function setModified()
+  {
+    $this->modified = date('Y-m-d H:i:s');
+    return $this->modified;
   }
 
   public function validateChild()

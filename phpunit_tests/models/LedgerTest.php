@@ -56,6 +56,15 @@ class LedgerTest extends CIUnit_TestCase
   {
   }
 
+  /**
+   * test addFunds
+   */
+  public function testAddFunds()
+  {
+    global $ledger;
+
+    $ledger->addFunds(0, 0);
+  }
 
 }
 
