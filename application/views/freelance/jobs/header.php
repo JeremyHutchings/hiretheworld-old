@@ -86,7 +86,7 @@
           <th><span class="icon-prize">terms
           </span></th>
           <th><span class="icon-entries">applicants</span></th>
-          <th class = "last-child"><span class="icon-time">applications deadline</span></th>
+          <th class = "last-child"><span class="icon-time">application deadline</span></th>
         </tr>
       </thead>    
       <tbody>
