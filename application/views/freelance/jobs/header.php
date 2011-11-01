@@ -70,13 +70,11 @@
           <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Private</a></li>
           <? endif ?>
         <? endif ?>
-        <? if( $job->is('open') or $job->is('hired') ): ?>
-          <? if( $job->acceptsApplications() ): ?>
-          <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-close">Close Posting</a></li>
-          <? else: ?>
-          <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
-          <? endif?>
-        <? endif ?>
+        <? if( !$job->is('closed') ): ?>
+        <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-close">Close Posting</a></li>
+        <? else: ?>
+        <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
+        <? endif?>
       </ul>
     <? endif ?>
 

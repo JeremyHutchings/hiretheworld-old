@@ -179,7 +179,9 @@
         <span class="status">
           ( <?= $fr_user->numberOfJobs('draft', true); ?> Draft
           <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('active', true); ?> Active )
+          <?= $fr_user->numberOfJobs('active', true); ?> Active 
+          <span class="divide"></span>
+          <?= $fr_user->numberOfJobs('archive', true); ?> Archive )
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
