@@ -1313,7 +1313,7 @@ class Users extends CI_Controller {
       $data['page_title'] = 'Profile of '.$this->user->user_name;
 
       $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
-
+      $this->history->push($this->uri->uri_string());
       $this->load->view('includes/main', $data);
     }
     else
