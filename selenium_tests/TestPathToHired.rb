@@ -397,7 +397,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_jobs
     click $driver[:xpath => "//div[@id='results']/div[3]/div[1]/a"]
-    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Login"
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Please login"
   end
 
   def test_diff_start_date
