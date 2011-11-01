@@ -57,13 +57,17 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
-   * test addFunds
+   * test transfer
    */
-  public function testAddFunds()
+  public function testTransfer()
   {
     global $ledger;
 
-    $ledger->addFunds(0, 0);
+    // transfer an amount from root to root
+    $tx_id = Ledger::transfer(123.45, null, null, null, null);
+
+    echo $tx_id;
+
   }
 
 }

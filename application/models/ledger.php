@@ -95,29 +95,6 @@ class Ledger extends BaseModel
   }
 
   /**
-   * return a valid currency or the default currency if the requested
-   * currency is invalid
-   *
-   * @param string
-   * @return string
-   */
-  protected static function currency($currency = null)
-  {
-    if (is_null($currency))
-    {
-      return self::$_CURRENCY_DEFAULT;
-    }
-
-    $currency = strtolower($currency);
-    if (in_array($currency, self::$_CURRENCY))
-    {
-      return $currency;
-    }
-
-    return self::$_CURRENCY_DEFAULT;
-  }
-
-  /**
    * add funds into an account from a payment method
    *
    * Add funds into an account.  Note that only accounts with the null
@@ -128,13 +105,12 @@ class Ledger extends BaseModel
    * Add $amount in $currency into default account of the user
    * associated with $payment_method.  Set the type to 0.
    *
-   * Return the amount actually funded.  This should always be exactly
-   * the same as $amount, or 0 on error.
+   * Return the transaction id or null on error.
    *
    * @param double
    * @param object
    * @param string
-   * @return double
+   * @return integer
    */
   public function addFunds($amount, $payment_method, $currency = null)
   {
@@ -149,15 +125,14 @@ class Ledger extends BaseModel
    *
    * HTW credits come directly from the system credit account.  This
    *
-   * Return the amount actually funded.  This should always be exactly
-   * the same as $amount, or 0 on error.
+   * Return the transaction id or null on error.
    *
    * @param double
    * @param integer
    * @param string
-   * @return double
+   * @return integer
    */
-  public function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null)
+  public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null)
   {
     return self::transfer($amount, null, null, self::$_TYPE['credits'], $user_id, $project_id, self::$_TYPE['credits'], $currency, $note);
   }
@@ -176,8 +151,7 @@ class Ledger extends BaseModel
    *
    * Does NOT check to see if funds are available.
    *
-   * Return the amount actually transferred.  This should always be
-   * exactly the same as $amount, or 0 on error.
+   * Return the transaction id or null on error.
    *
    * @param double amount
    * @param integer source_user_id
@@ -188,7 +162,7 @@ class Ledger extends BaseModel
    * @param integer target_type
    * @param string currency
    * @param string note
-   * @return double
+   * @return integer
    */
   public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
   {
@@ -209,11 +183,11 @@ class Ledger extends BaseModel
     $source->type = $source_type;
     $source->user_id = $source_user_id;
     $source->project_id = $source_project_id;
-    $source->currency = $this->currency($currency);
+    $source->currency = self::currency($currency);
     $source->debit = $amount;
     $source->credit = 0;
     $source->note = $note;
-
+print_r($source);
     if (!$source->save())
     {
       return 0;
@@ -265,6 +239,29 @@ class Ledger extends BaseModel
   {
     $this->modified = date('Y-m-d H:i:s');
     return $this->modified;
+  }
+
+  /**
+   * return a valid currency or the default currency if the requested
+   * currency is invalid
+   *
+   * @param string
+   * @return string
+   */
+  protected static function currency($currency = null)
+  {
+    if (is_null($currency))
+    {
+      return self::$_CURRENCY_DEFAULT;
+    }
+
+    $currency = strtolower($currency);
+    if (in_array($currency, self::$_CURRENCY))
+    {
+      return $currency;
+    }
+
+    return self::$_CURRENCY_DEFAULT;
   }
 
   public function validateChild()
