@@ -1,6 +1,6 @@
 label{
   vertical-align: middle;
-  line-height: 26px;
+  font-weight: normal;
 }
 
 .grey-background {
@@ -205,9 +205,6 @@ div#jobs-posted {
   height: 205px;
 }
 
-.candidate .interview.tall {
-  height: 340px;
-}
 
 .candidate .left-col {
   height: 340px;
@@ -241,7 +238,7 @@ div#jobs-posted {
 }
 .candidate #hire-page {
   background-color: #FFF5A5;
-  padding: 15px;
+  padding: 8px 15px;
   border: 1px solid #FFCD55;
   border-right: 1px solid #CECECE;
 }
@@ -251,11 +248,8 @@ div#jobs-posted {
 }
 
 .candidate #money {
-  font-size: 16px;
-}
-
-.candidate #term {
-  padding: 15px;
+  font-size: 15px;
+  white-space: nowrap;
 }
 
 .candidate .prepend-top1 {
@@ -265,6 +259,11 @@ div#jobs-posted {
 .candidate .append-bottom1 {
   padding-bottom: 5px;
 }
+
+.candidate .prepend-top2 {
+  margin-top: 12px;
+}
+.candidate
 
 .candidate .left-col #coverletter{
   padding: 10px;

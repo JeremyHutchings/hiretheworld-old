@@ -88,9 +88,7 @@
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                     <img src="<?= $person->avatar() ?>" class="avatar" />
                     <? if( $badge ): ?>
-                      <div class = "approval_badge">
-                        <img src="<?= $badge->small_url(); ?>" alt="" />
-                      </div>
+                        <img src="<?= $badge->small_url(); ?>" class = "approval_badge" alt="" />
                     <? endif ?>
                   </a>
                 </div>
@@ -103,7 +101,7 @@
                   </a>
                   <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
                 </div>
-                <div>
+                <div class = "span-6 last">
                   <strong>Terms: </strong><?= $assignment->terms($this->auth_user, 'full') ?><br />
                   <strong>Status: </strong><?= $assignment->application()->lastActivity() ?>
                 </div>

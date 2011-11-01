@@ -8,6 +8,7 @@
 }
 
 .contract .avatar {
+	position: relative;
 	width: 40px;
 	height: 40px;
 }
@@ -28,9 +29,9 @@
 }
 
 .contract .approval_badge {
-  position: relative;
+  position: absolute;
   left: 27px;
-  top: -20px;
+  top: 23px;
 }
 
 #email-confirmation-box ol{
