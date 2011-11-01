@@ -51,6 +51,8 @@ class Ledger extends BaseModel
   var $user_id;
   /** @var integer system project sub-account this transaction applies to */
   var $project_id;
+  /** @var string two letter country code of currency */
+  var $currency;
   /** @var float */
   var $credit;
   /** @var float */
@@ -62,11 +64,67 @@ class Ledger extends BaseModel
   /** @var string table name */
   var $_table;
 
+  /** @var static array */
+  static $_STATUS = array(
+    'undefined' => 0,
+    'completed' => 1,
+    'proposed'  => 2,
+    'disputed'  => 3,
+    'rejected'  => 4,
+  );
+
+  /** @var static array */
+  static $_TYPE = array(
+    'default'   => 0,
+    'credits'   => 1,
+  );
+
+  /** @var string */
+  static $_CURRENCY_DEFAULT = 'us';
+  /** @var static array */
+  static $_CURRENCY = array(
+    'us',
+    'ca',
+  );
+
   /** @var ledger constructor */
   function __construct()
   {
     parent::__construct();
     $this->_table = 'ledger';
+  }
+
+  /**
+   * return a valid currency or the default currency if the requested
+   * currency is invalid
+   *
+   * @return string
+   */
+  protected function currency($currency = null)
+  {
+    return self::$_CURRENCY_DEFAULT;
+    if (is_null($currency))
+    {
+      return self::$_CURRENCY_DEFAULT;
+    }
+
+  }
+
+  /**
+   * add funds into an account
+   *
+   * Add funds into an account.  Note that only accounts with the null
+   * project_id may be funded from an external source (i.e. payment
+   * method).  In normal usage, only the user's default account should
+   * be funded.
+   *
+   * Return the amount actually funded.
+   *
+   * @return double
+   */
+  public function addFunds($user_id, $amount, $currency = null)
+  {
+    echo $this->currency($currency);
   }
 
   public function validateChild()
