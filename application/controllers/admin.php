@@ -285,7 +285,7 @@ class Admin extends CI_Controller {
 
       // Sorting order
       $data['sort_by'] = 'id';
-      $data['sort_order'] = 'ASC';
+      $data['sort_order'] = 'DESC';
       $sortBy = self::prepareSortOrder($filter, $data);
 
       // Pagination
