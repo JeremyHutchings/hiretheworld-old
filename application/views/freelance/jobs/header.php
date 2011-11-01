@@ -7,9 +7,9 @@
         <div class="span-17">
           <a href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
         </div>
-        <div style="padding-bottom:39px">
-          <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action span-1">Yes</a>
-          <a href="<?= site_url('freelance/applications/declineJobOffer/'.$job->id) ?>" class="action span-1 reject-offer reject">No</a>
+        <div class = "append-bottom">
+          <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
+          <a href="<?= site_url('freelance/applications/declineJobOffer/'.$job->id) ?>" class="action reject-offer reject">No</a>
         </div>
       </div>
     </div>
