@@ -223,7 +223,7 @@
 
       <div class="span-24 align-left prepend-top append-bottom">
         <? if( !$job->published() ): ?>
-          <a href="#" class="action save silver">Save for later</a>
+          <a href="#" class="action save silver" id="save-for-later">Save for later</a>
         <? endif ?>
         <a href="#" id="from-job-description" class="action confirm">Continue</a>
         <span>Note: You can always edit all this stuff later.</span>
