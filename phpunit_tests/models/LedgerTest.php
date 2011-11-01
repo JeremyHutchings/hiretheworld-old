@@ -11,7 +11,7 @@ use \Mockery as m;
  * @copyright 2009-2011 HireTheWorld
  * @author <samson@hiretheworld.com>
  */
-class PaymentMethodTest extends CIUnit_TestCase
+class LedgerTest extends CIUnit_TestCase
 {
   /**
    * __construct
