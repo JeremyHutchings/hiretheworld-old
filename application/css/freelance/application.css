@@ -241,6 +241,7 @@ div#jobs-posted {
   padding: 8px 15px;
   border: 1px solid #FFCD55;
   border-right: 1px solid #CECECE;
+  height: 322px;
 }
 
 .candidate #sub-total {
@@ -249,6 +250,7 @@ div#jobs-posted {
 
 .candidate #money {
   font-size: 15px;
+  word-wrap: normal;
   white-space: nowrap;
 }
 
@@ -339,3 +341,4 @@ div#jobs-posted {
   left: -93px;
   padding-top: 3px;
 }
+
