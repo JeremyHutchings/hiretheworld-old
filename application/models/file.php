@@ -74,7 +74,25 @@ class File extends BaseModel
       'purpose'=>'comment_files',
       'code'=>'cf',
       'bucket'=>'comment-files'
-    )  
+    ),
+    array(
+      'id'=>10,
+      'purpose'=>'vt_contest_pitches_files',
+      'code'=>'vcpf',
+      'bucket'=>'vt-pitches-files'
+    ),
+    array(
+      'id'=>11,
+      'purpose'=>'portfolio_files',
+      'code'=>'pf',
+      'bucket'=>'porfolio-images'
+    ),
+    array(
+      'id'=>12,
+      'purpose'=>'idea_contest_brief_files',
+      'code'=>'icbf',
+      'bucket'=>'dt-projects-files'
+    )
   );
 
   static $_HTW_FILES = array(
@@ -186,9 +204,23 @@ class File extends BaseModel
     }
   }
 
-  public function delete()
+  public function delete($deleteFromS3 = false)
   {
     $this->deleted = 1;
+    
+    if ( $deleteFromS3 == true ) {
+      $ci = &get_instance();
+      $ci->load->library('s3');
+      if( $this->s3->deleteObject($this->hashed_name, $this->type()->bucket) )
+      {
+        return $this->save();
+      }
+    }
+    else 
+    {
+      return $this->save();
+    }
+    // Tried to delete from s3, failed. Save as deleted anyway.
     return $this->save();
   }
 

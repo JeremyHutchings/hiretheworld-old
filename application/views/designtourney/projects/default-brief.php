@@ -25,9 +25,13 @@
     <? if( count( $project->files() ) ): ?>
       <hr/>
       <h3>Files</h3>
-      <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
-        <p><a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a></p>
-      <? endforeach ?>
+      <ol>
+        <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
+          <li>
+            <a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a>
+          </li>
+        <? endforeach ?>
+      </ol>  
     <? endif ?>
   </div>
   <? // RIGHT SECTION ?>
