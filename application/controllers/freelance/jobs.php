@@ -382,7 +382,7 @@ class Jobs extends CI_Controller {
     // If start date is set before current date, set to current date
     if( isset($this->job->estimated_start_date) ) 
     {
-      $current_date = strtotime( date('Y-m-d') );
+      $current_date = time();
       if(strtotime( $this->job->estimated_start_date ) < $current_date) 
       {
         $this->job->estimated_start_date = date('Y-m-d', $current_date);
