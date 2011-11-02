@@ -93,7 +93,7 @@ class Messages extends CI_Controller {
     if( trim($_FILES['attachment']['name']) !='' )
     {
       $config['upload_path'] = './application/tmp/';
-      $config['max_size'] = '5120';
+      $config['max_size'] = '51200'; // 50MB
       $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload', $config);
