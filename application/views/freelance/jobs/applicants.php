@@ -24,8 +24,7 @@
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
             <div class="approval_badge_container">
-              <img src="<?= $badge->url(); ?>" class="approval_badge">              
-<!--               <span class="approval_badge_tooltip"><?= $badge->description ?></span> -->
+              <img src="<?= $badge->url(); ?>" class="approval_badge">
             </div>
           <? endif ?>
         </div>
@@ -54,6 +53,7 @@
             </div>
           
             <div class="span-11 last prepend-top1"> 
+			<? // @todo : normalize spans ?>
               <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
               &nbsp;
                 <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional): 
@@ -105,11 +105,14 @@
             <div class = "span-11 last" id="application-header">
               <div class = "title span-5 last">Estimated End Date:</div>
               <div class = "title span-2 last">Bid:</div>
+              <? if( $job->isFixed() ): ?>
               <div class = "title span-4 last">Upfront Payment:</div>
-
+              <? endif ?>
               <div class = "header span-5 last"><?= $application->delivery() ?></div>
               <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
-              <div class = "header span-4 last"><?= $application->upfrontPayment() ?></div>
+              <? if( $job->isFixed() ): ?>
+              <div class = "title span-4 last"><?= $application->upfrontPayment() ?></div>
+              <? endif ?>
               <? if( false ): ?>
                 <div class = "warning span-11">
                   <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>

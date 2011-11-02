@@ -207,7 +207,7 @@ class Projects extends CI_Controller {
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
         $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200;  // 50MB
+        $config['max_size'] = 51200;  // 50 MB
         $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
@@ -1502,7 +1502,7 @@ class Projects extends CI_Controller {
     $this->load->model('file');
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
-    $config['max_size'] = '51200';  // 50MB
+    $config['max_size'] = 51200;  // 50 MB
     $config['encrypt_name'] = true;
 
     $this->load->model('entry', 'entry', true);
