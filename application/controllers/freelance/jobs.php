@@ -312,6 +312,11 @@ class Jobs extends CI_Controller {
     $data['assets'] = get_assets('freelance/jobs/create');
     $data['page_title'] ='Post a New Job' ;
     $data['page_description'] = '';
+
+    // If we are on step 1, then put the
+    // google conversion code in
+    if( $step == 1 )
+      $data['assets']['head_code'] .= self::getConversionCode('home-to-post-a-job');
     $this->load->view('includes/main', $data);
   }
 
@@ -1098,6 +1103,31 @@ class Jobs extends CI_Controller {
     {
       $this->candidate->load($candidate);
       $this->notification->jobCriteriaChange($this->job, $this->candidate);
+    }
+  }
+
+  private static function getConversionCode( $type )
+  {
+    switch( $type )
+    {
+      case 'home-to-post-a-job':
+        return "
+        <!-- Google Website Optimizer Tracking Script -->
+        <script type=\"text/javascript\">
+          var _gaq = _gaq || [];
+          _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
+          _gaq.push(['gwo._trackPageview', '/3919712099/goal']);
+          (function() {
+            var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+            ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+            var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+          })();
+        </script>
+        <!-- End of Google Website Optimizer Tracking Script -->";
+      break;
+      default:
+        return '';
+      break; 
     }
   }
 

@@ -35,6 +35,7 @@ function get_assets($path)
   $assets['style_sheets_conditional'] = array();
   $assets['scripts'] = array();
   $assets['external_scripts'] = array();
+  $assets['head_code'] = '';
   $assets['code'] = '';
   $assets['category'] = '';
 
