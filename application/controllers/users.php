@@ -1703,7 +1703,7 @@ class Users extends CI_Controller {
         if( $paymentMethod->is('active') )
           $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
         elseif( $paymentMethod->is('inProgress') )
-          $this->session->set_usermsg(3, 'Your payment method was saved but requires verification. Credit Card verification is done through HireTheWorld. Once we determine that your credit card is valid and it belongs to you, we will verify it. In order for us to validate your credit card, we may need to <a href="'. site_url('users/contactInformation'). '">contact you</a>. It is important that your phone number and email address in your <a href="'. site_url('users/contactInformation'). '">profile</a> are correct.');
+          $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
 
         // Let moderation know there is a new paymentmethod 
         if( ENVIRONMENT == 'production' )

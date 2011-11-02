@@ -606,7 +606,7 @@ function get_assets($path)
 
       /* assets for users controller */
     case 'users/home':
-      $assets['style_sheets'] = array('HTW/completeness-bar.css', 'HTW/widget.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/contests-vs-freelance.css', 'users/home.css');
+      $assets['style_sheets'] = array('HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/contests-vs-freelance.css', 'users/home.css');
       $assets['category'] = 'home';
       $assets['scripts'] = array('HTW/widget.js');
       break;
