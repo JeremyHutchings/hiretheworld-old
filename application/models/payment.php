@@ -49,7 +49,8 @@ class Payment extends BaseModel
     'idea contest fee'        => 9,
     'viral contest'           => 10,
     'viral contest fee'       => 11,
-    'promo code credit'       => 12
+    'promo code credit'       => 12,
+    'freelance posting fee'   => 13
   );
   /** @var static array */
   static $_SUBTYPES = array(
@@ -105,6 +106,8 @@ class Payment extends BaseModel
         $obj = $CI->load->model_temp('project', true);
       elseif( $this->type == self::$_TYPES['viral contest fee'] )
         $obj = $CI->load->model_temp('vt_contest', true);
+      elseif( $this->type == self::$_TYPES['freelance posting fee'] )
+        $obj = $CI->load->model_temp('job', true);
       elseif( $this->type == self::$_TYPES['promo code credit'] )
         $obj = $CI->load->model_temp('promocode', true);
 
@@ -144,7 +147,7 @@ class Payment extends BaseModel
         return - round(( $this->amount + $this->source()->tax( $this ) ), 2);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
         return - round($this->amount, 2);
-      elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] or $this->type == self::$_TYPES['viral contest fee'] )
+      elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] or $this->type == self::$_TYPES['viral contest fee'] or $this->type == self::$_TYPES['freelance posting fee'] )
         return - round( $this->amount, 2);
     }
     else

@@ -89,56 +89,56 @@
               </div>
             </div>
 
-            <fieldset>
-
-              <ul class="span-23" id="new-card">
-                <li class="fieldrow">
-                  <?= form_label('Card Owner:', 'cardOwner') ?>
-                  <?= form_input('cardOwner', '', 'class="nosave"') ?>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('Card Number:', 'cardNumber') ?>
-                  <?= form_input('cardNumber', '', 'class="digits forget nosave"') ?>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('Expiry:', 'expMonth') ?>
-                  <?= form_dropdown('expMonth', $months, '', 'id="expMonth" class="nosave"') ?>
-                  <?= form_dropdown('expYear', $years, '', 'id="expYear" class="nosave"') ?>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('CVD/CVV:', 'CVDNumber') ?>
-                  <?= form_input('CVDNumber', '', 'class="digits forget nosave"') ?>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('Country:', 'countryCode') ?>
-                  <?= form_dropdown('countryCode', $countries, $this->auth_user->address()->country()->_html->code, 'class="nosave"') ?>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('Address 1:', 'address1') ?>
-                  <?= form_input('address1', '', 'class="nosave"') ?>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('Address 2:', 'address2') ?>
-                  <?= form_input('address2', '', 'class="nosave"') ?>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('City:', 'city') ?>
-                  <?= form_input('city', '', 'class="nosave"') ?>
-                </li>
-                <li class="fieldrow hidden province">
-                  <?= form_label('State/Province:','provinceCode') ?>
-                  <select name="provinceCode" class="nosave provinceCode"></select>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('Zip/Postal Code:', 'postalCode') ?>
-                  <?= form_input('postalCode', '', 'class="nosave"') ?>
-                </li>
-                <li class="fieldrow">
-                  <?= form_label('Phone:', 'phone') ?>
-                  <?= form_input('phone', '','class="digits nosave"') ?>
-                </li>
-              </ul>
-            </fieldset>
+            <div class="span-23" id="new-card">
+              <div class="span-12 append-bottom">
+                <?= form_label('Full Name', 'cardOwner') ?>
+                <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'needed nosave account-info cc-info') ) ?>
+              </div>
+              <div class="span-12 append-bottom">
+                <?= form_label('Card Number', 'cardNumber') ?>
+                <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'needed digits nosave cc-info') ) ?>
+              </div>
+              <div class="span-12 append-bottom">
+                <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
+                <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'needed digits nosave cc-info') ) ?>
+              </div>
+              <div class="span-12 append-bottom">
+                <?= form_label('Expiry', 'expMonth') ?>
+                <?= form_dropdown( 'expMonth', $months, '', 'class="needed nosave cc-info" id="expMonth"' ) ?>
+                <?= form_dropdown( 'expYear', $years, '', 'class="needed nosave cc-info" id="expYear"' ) ?>
+              </div>
+              <div class="span-12 append-bottom">
+                <?= form_label('Address', 'address1') ?>
+                <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
+                <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
+              </div>
+              <div class="span-12 append-bottom">
+                <?= form_label('City', 'city') ?>
+                <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'needed nosave account-info cc-info') ) ?>
+              </div>
+              <div class="span-12 append-bottom">
+                <?= form_label('Country', 'countryCode') ?>
+                <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info"') ?>
+              </div>
+              <div class="span-12 append-bottom hidden" id="province">
+                <?= form_label('State / Province', 'provinceCode') ?>
+                <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
+              </div>
+              <div class="span-12 append-bottom">
+                <?= form_label('Zip / Postal Code', 'postalCode') ?>
+                <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'needed nosave account-info cc-info') ) ?>
+              </div>
+              <div class="span-15 append-bottom">
+                <?= form_label('Phone Number', 'country_code') ?></th>
+                <?= form_input('country_code', '', 'class="needed country-code digits"') ?>
+                <?= form_input('area_code', '', 'class="needed area-code digits"') ?>
+                <?= form_input('number', '', 'class="needed local-number digits"') ?>
+                <div class="country-code hint">(Country Code)</div>
+                <div class="area-code hint">(Area Code)</div>
+                <div class="local-number hint">(Dialing Number)</div>
+                <?= form_hidden('phone', '') ?>
+              </div> 
+            </div>
           </div>
 
           <div id="paypal-section" class="hide prepend-4 span-19">

@@ -282,7 +282,7 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
     $ret = $ci->load->model_temp($className, true);
-    if( $this->exists() ) $ret->read($this->getPk());
+    if( $this->exists() ) $ret->read($this->getPK());
     return $ret;
   }
 
@@ -392,7 +392,7 @@ class HTW_User extends BaseModel
       return array();
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( $this->id, $status );
+    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'deleted'=>0) );
   }
 
   /**
@@ -975,9 +975,11 @@ class HTW_User extends BaseModel
 
       $dt_projects_fees = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) '.$funded_string.' )';
 
+      $fr_jobs_fees = '( SELECT payments.* FROM payments JOIN fr_jobs ON fr_jobs.id = payments.source_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['freelance posting fee'].' ) )';
+
       $vt_contests_fees = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) '.$funded_string.' )';
 
-      $assignments1 = $assignments1.' UNION '.$dt_projects_fees.' UNION '.$vt_contests_fees;
+      $assignments1 = $assignments1.' UNION '.$dt_projects_fees.' UNION '.$vt_contests_fees.' UNION '.$fr_jobs_fees;
       // PROVIDER PART
       $assignments2 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id WHERE fr_assignments.provider_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['refund'].' ) '.$funded_string.' )';
 
@@ -1140,6 +1142,7 @@ class HTW_User extends BaseModel
       $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].')';
       $assignments1 = '( SELECT payments.* FROM payments JOIN fr_assignments ON fr_assignments.id = payments.source_id JOIN fr_jobs ON fr_jobs.id = fr_assignments.job_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['assignment'].' OR payments.type = '.payment::$_TYPES['refund'].' OR payments.type = '.payment::$_TYPES['freelance final payment'].' ) )';
       $dt_projects1 = '( SELECT payments.* FROM payments JOIN dt_projects ON dt_projects.id = payments.source_id WHERE dt_projects.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['design contest fee'].' OR payments.type = '.payment::$_TYPES['idea contest fee'].' ) )';
+      $fr_jobs = '( SELECT payments.* FROM payments JOIN fr_jobs ON fr_jobs.id = payments.source_id WHERE fr_jobs.owner_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['freelance posting fee'].' ) )';
       $vt_contests1 = '( SELECT payments.* FROM payments JOIN vt_contests ON vt_contests.id = payments.source_id WHERE vt_contests.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['viral contest fee'].' ) )';
 
       // Provider part
@@ -1149,7 +1152,7 @@ class HTW_User extends BaseModel
       $withdrawals = '( SELECT payments.* FROM payments JOIN withdrawals ON payments.source_id = withdrawals.id WHERE withdrawals.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['withdrawal'].' )';
       $payment_methods = '( SELECT payments.* FROM payments JOIN payment_methods ON payment_methods.id = payments.source_id WHERE payment_methods.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND ( payments.type = '.payment::$_TYPES['payment method'].' ) )';
 
-      $query = $promo_codes1.' UNION '.$assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' UNION '.$payment_methods.' UNION '.$dt_projects1.' UNION '.$dt_projects2.' UNION '.$vt_contests1.' ORDER BY date DESC';
+      $query = $promo_codes1.' UNION '.$assignments1.' UNION '.$assignments2.' UNION '.$withdrawals.' UNION '.$payment_methods.' UNION '.$dt_projects1.' UNION '.$dt_projects2.' UNION '.$vt_contests1.' UNION '.$fr_jobs.' ORDER BY date DESC';
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->query($query)->result();
     }
@@ -1893,6 +1896,10 @@ class HTW_User extends BaseModel
       }*/
     }
 
+    if ( !$this->minProfileCompleteness() )
+      if( $this->isInterestedIn('freelance') )
+        $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
+
     return $system_msgs;
   }
 
@@ -1975,7 +1982,7 @@ class HTW_User extends BaseModel
       return true;
     elseif( $payment->is('design contest') or $payment->is('idea contest') )
       return false;
-    elseif( $payment->is('design contest fee') or $payment->is('idea contest fee') )
+    elseif( $payment->is('design contest fee') or $payment->is('idea contest fee') or $payment->is('freelance posting fee') )
       return $this->id == $source->owner_id;
     elseif( $payment->is('viral contest fee') )
       return $this->id == $source->user_id;
@@ -2134,6 +2141,8 @@ class HTW_User extends BaseModel
         return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
       elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
         return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+      elseif( $object->is('freelance posting fee') )
+        return( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
       else
         return false;
       break;
@@ -2168,13 +2177,12 @@ class HTW_User extends BaseModel
       return $this->confirmed;
       break;
     case 'company':
-      return $this->address()->exists();
+      return $this->address()->exists() and $this->address()->country()->exists();
       break;
     case 'contact':
       // uncommented if statement below since non-freelancers can fill out their preferences too
       //if ($this->isInterestedIn('freelance'))
-      return ($this->address()->exists()
-        and $this->db->where('id = '.$this->id)->where('first_name is not null')->get('users')->num_rows() > 0);
+      return ( $this->address()->exists() and $this->address()->country()->exists() and !empty($this->address()->phone_number) );
       break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
@@ -2867,7 +2875,7 @@ class HTW_User extends BaseModel
       $this->session->set_validationmsg('Invalid show name status');
       $valid = false;
     }
-    if( !$this->_ov->max_length( $this->notifications, 250 ) )
+    if( !$this->_ov->max_length( $this->notifications, 350 ) )
     {
       $this->session->set_validationmsg('Notifications cannot exceed max length of 250');
       $valid = false;

@@ -7,22 +7,13 @@
           <?= form_label('User Name:','user_name', array('class'=>'font-dark')) ?>
         </div>
         <div class="span-5 append-bottom last">
-          <? ( isset($error) and $error == htw_user::$_LOGIN_ERRORS['invalid username'] )? $class="error":$class="" ?>
-          <?= form_input('user_name', set_value('user_name'),'class="login-input required '.$class.'"') ?>
-          <? if( isset($error) and $error == htw_user::$_LOGIN_ERRORS['invalid username'] ): ?>
-            <label class="error" generated="true">Invalid user name</label>
-          <? endif ?>
+          <?= form_input('user_name', set_value('user_name'),'class="login-input required"') ?>
         </div>
-
         <div class="span-7 append-bottom">
           <?= form_label('Password:','password', array('class'=>'font-dark')) ?>
         </div>
         <div class="span-5 append-bottom last">
-          <? ( isset($error) and $error == htw_user::$_LOGIN_ERRORS['invalid password'] )? $class="error":$class="" ?>
-          <?= form_password('password','','class="login-input required '.$class.'"') ?>
-          <? if( isset($error) and $error == htw_user::$_LOGIN_ERRORS['invalid password'] ): ?>
-            <label class="error" generated="true">Invalid password</label>
-          <? endif ?>
+          <?= form_password('password','','class="login-input required"') ?>
         </div>
 
         <div class="span-7 append-bottom">

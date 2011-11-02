@@ -283,5 +283,4 @@ class Projects extends CI_Controller
 
     $this->load->view("projects/$type", $data);
   }
-
 }

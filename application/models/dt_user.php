@@ -315,7 +315,7 @@ class DT_User extends HTW_User {
     // object is a project
     if( get_class($object) == 'Project' )
     {
-      if( !$object->is('see') and !$object->is('nda') )
+      if( !$object->has('see') and !$object->has('nda') )
         return true;
       elseif ( $this->auth_user->loggedIn() )
         return true;
@@ -327,7 +327,7 @@ class DT_User extends HTW_User {
     {
       if( $this->owns($object->project()) )
         return true;
-      elseif( !$object->project()->is('ps') or $object->project()->ended() )
+      elseif( !$object->project()->has('ps') or $object->project()->ended() )
         return true;
       elseif( $object->designer_id == $this->id )
         return true;

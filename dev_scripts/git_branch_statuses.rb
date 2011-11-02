@@ -1,3 +1,4 @@
+#!/usr/bin/ruby
 
 # prune remote branch index
 `git remote prune origin`

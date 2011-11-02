@@ -1,0 +1,344 @@
+.grey-background {
+  background-color: #E6E6E6;
+}
+
+.left-col {
+  float: left;
+  overflow-y:auto;
+  overflow-x: hidden;
+  border-right: 1px solid #E6E6E6;;
+  background-color: #FAFAFA;
+}
+
+.interview {
+  vertical-align: top;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 10px;
+}
+
+.warning {
+  color: red;
+  font-size: 11px;
+}
+
+.message-box label{
+  vertical-align: middle;
+  font-weight: normal;
+}
+
+.message-box textarea{
+  width: 390px;
+  height: 80px;
+  padding: 0;
+}
+
+.message-box input[name = "upfront_payment"],
+.message-box input[name = "upfront_percent"] {
+  width: 52px;
+  margin-right: 2px;
+  padding-right: 2px;
+}
+
+.signs {
+  width: 40px;
+  float: left;
+  padding-top: 5px;
+}
+
+.message-box select[name = "delivery"] {
+  width: 166px;
+  padding-right: 2px;
+}
+
+.owner {
+  color: #3cb878;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.respondent {
+  color: #f06eaa;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+div.fileinputs {
+  position: relative;
+}
+
+div.fakefile {
+  padding-top: 6px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.message-box input.file {
+  position: relative;
+  text-align: right;
+  -moz-opacity:0 ;
+  filter:alpha(opacity: 0);
+  opacity: 0;
+  z-index: 2;
+  width: 80px;
+}
+
+a#comment-file {
+  color: #0987BE;
+}
+
+a#comment-file:hover {
+  text-decoration: underline;
+}
+
+span#delete-file-icon {
+  cursor: pointer;
+  z-index:1;
+}
+
+span.icon-attachment {
+  width: 205px;
+  float: left;
+}
+
+div.approval_badge_container{
+  position: relative;
+  left: 25px;
+  top: -25px;
+  height: 0px;
+}
+
+h3#red {
+  color: #FD2E09;
+}
+
+div#jobs-posted {
+ width: 80px; 
+}
+
+/*----------------------------------------
+ *
+ * Freelance Job Application
+ *
+ ----------------------------------------*/
+.application-form {  
+  border: 1px solid #E6E6E6;
+  height: 100%;
+}
+
+.application-form .left-col {
+  height: 578px;
+  width: 440px;
+  padding: 10px;
+}
+
+.application-form .right-col
+{
+  vertical-align: top;
+  padding-top: 10px;
+  height: 100%;
+}
+
+.application-form .interview.tall {
+  height: 453px; /*+95*/
+}
+
+.application-form .interview.full {
+  height: 588px; /*+203*/
+}
+
+.application-form .message-box {
+  padding: 15px 10px;
+  height: 185px;
+}
+
+.application-form .message-box.short{
+  height: 105px;
+  
+}
+
+.application-form .input-text {
+  width: 210px;
+}
+
+.application-form .float-right {
+  float: right;
+}
+
+
+#coverletter-content {
+  overflow: hidden;
+}
+
+.application-form .interview{
+  height: 373px;
+}
+
+.hired-sign {
+  font-size: 38px;
+  margin-top: -15px;
+  font-weight: bold;
+  height:50px;
+}
+
+.application-form .header {
+  font-size: 18px;
+}
+
+.application-form .title {
+  font-size: 11px;
+  font-weight: bold;
+}
+/*----------------------------------------
+ *
+ * Employer's Candidate
+ *
+ ----------------------------------------*/
+.candidate {  
+  border: 1px solid #E6E6E6;
+  height: 100%;
+}
+
+.candidate .interview {
+  height: 205px;
+}
+
+
+.candidate .left-col {
+  height: 340px;
+  width: 461px;
+}
+
+.candidate .action-tab{
+  min-width: 0px;
+  width: 90px;
+  margin-left: 10px;
+}
+
+.candidate #candidate-header {
+  min-height: 65px;
+  padding: 5px 0 0 0;
+  vertical-align: middle;
+}
+
+.candidate #decline-link {
+  margin-left: 170px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.candidate #head{
+  font-size: 14px;
+  text-decoration: none;
+  display: inline;
+  float: left;
+  white-space: nowrap;
+}
+.candidate #hire-page {
+  background-color: #FFF5A5;
+  padding: 8px 15px;
+  border: 1px solid #FFCD55;
+  border-right: 1px solid #CECECE;
+  height: 322px;
+}
+
+.candidate #sub-total {
+  border-top: 1px solid black;
+}
+
+.candidate #money {
+  font-size: 15px;
+  word-wrap: normal;
+  white-space: nowrap;
+}
+
+.candidate .prepend-top1 {
+  padding-top: 5px;
+}
+
+.candidate .append-bottom1 {
+  padding-bottom: 5px;
+}
+
+.candidate .prepend-top2 {
+  margin-top: 12px;
+}
+.candidate
+
+.candidate .left-col #coverletter{
+  padding: 10px;
+}
+
+.message-box.short {
+  padding: 15px 10px;
+  height: 105px;
+}
+
+.candidate .toggler {
+  background: url("/application/images/expand.png") no-repeat left;
+  width: 25px;
+  height: 25px;
+}
+
+.candidate .de-toggler {
+  background: url("/application/images/collapse.png") no-repeat left;
+  width: 25px;
+  height: 25px;
+}
+
+.candidate .header {
+  font-size: 18px;
+}
+
+.candidate .title {
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.candidate div#avatar-container {
+  width: 90px;
+}
+
+.candidate div#title-container {
+  width: 850px;
+}
+
+.candidate div#user-title {
+  width: 420px;
+}
+
+.candidate div#offer-container {
+  margin-top: -10px;
+  font-size: 25px;
+}
+
+.candidate div#ratings {
+  width: 120px;
+}
+
+.candidate #width-180 {
+  width: 180px;
+}
+
+.candidate span#divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 4px 8px -4px 8px;
+  padding: 0;
+  display: inline-block;
+  height: 14px;
+  float: left;
+}
+
+.candidate div#hired-actions {
+  padding-left: 140px;
+}
+
+.candidate div#pending-text {
+  position: relative;
+  left: -93px;
+  padding-top: 3px;
+}
+

@@ -1,76 +1,59 @@
-<? if ( $this->auth_user->owns($job) or $application->is('hired') or $application->is('pending') or count($comments) > 0 ): ?>
-<? // don't show the line if there's nothing under it ?>
-<div class="span-24 prepend-top append-bottom" id="interview-thread"><hr /></div>
-<? endif ?>
-<?
-	if( $this->auth_user->owns($job) )
-		$respondent = $application->provider();
-	else
-		$respondent = $application->job()->owner();
-?>
-<div class="span-24 append-bottom">
-  <? if( count($comments) > 0 ): ?>
-    <h2 class="align-left">Conversation between you and <?= $respondent->_html->displayName() ?></h2>
-  <? else : ?>
-    <h2 class="align-left">Send message to <?= $respondent->_html->displayName() ?></h2>
+<div class="span-12 last interview-thread">
+  <? if(!isset($comments)): ?>
+    <? $comments = $this->comment->application( $application ) ?>
   <? endif ?>
-</div>
-<div class="span-24 last">
-  <? foreach($comments as $comment): 
-    $file = $comment->file;
-    $comment = $commentObject->load($comment);
-    $comment->file = $file; ?>
-    <div class="comment">
-		
-      <div class="sender span-3 clickable append-bottom <?= $comment->author()->_html->user_name == $this->auth_user->_html->user_name ? 'black':'' ?> ">
-        <?= $comment->author()->_html->displayName() ?>
-      </div>
-      <div class="span-14 excerpt clickable">
-        <?= strip_tags(excerpt($comment->_html->body,100)) ?>...
-      </div>
-      <div class="filler span-14 clickable">&nbsp;</div>
-      <div class="text-right expand span-5 last date">
-        <?= format($comment->date) ?>
-      </div>
-      <div class="span-24 append-bottom last full-comment">
-        <div class="span-24 last">
+  <? if( count($comments) == 0 ): ?>
+        <div class="span-12 prepend-small2 append-small">
+        <?
+          if($this->auth_user->owns($job))
+            if($application->is('hired'))
+              echo '<b>There has been no messages sent yet. Ask any questions you have by going to the <a href = "'.site_url('freelance/assignments/view/'.$application->assignment()->id.'/').'">contract page</a></b>';
+            else
+              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+          else
+            echo '<b>If the Employer decides to initiate contact, messages will show here.</b>';
+          ?>
+        </div>
+      
+  <? else: ?>   
+    
+    <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
+
+      <div class="comment span-11 append-bottom">
+  		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
+
+      <? if($own_message): ?>
+        <div class="sender span-11 owner ">
+          You said (<?= format($comment->date) ?>):
+        </div>
+      <? else: ?>
+        <div class="sender span-11 respondent ">
+          <?= ($job->owner()->user_name == $this->auth_user->user_name)?' Contractor said ' : 'Employer said ' ?>
+          (<?= format($comment->date) ?>):
+        </div>
+      <? endif ?>
+        <div class="span-11 last">
           <?= nl2br($comment->_html->body) ?>
         </div>
-      </div> 
-      <? if( $comment->file()->exists() ): ?>
-      <div class="span-24 last">
-        <a href="<?= $comment->file()->link() ?>" title="file"><?= $comment->file()->name ?></a>
-      </div>
-      <? endif ?>
-      <div class="span-24 last">
-        <hr />
-      </div>
-    </div>
-  <? endforeach ?>
-</div>
 
-<? if ( isset($page) and $page == 'hire' ): ?>
-  <div class="span-24 last">
-		<? $this->load->view('freelance/applications/form-hire'); ?>
-	</div>
-<? elseif( $job->allowMessage($this->auth_user) ): ?>
-  <div class="span-24 last">
-    <form id="message-form" action="<?= HTW.'freelance/applications/interview' ?>" method="post" enctype="multipart/form-data">
-      <div class="span-24 last">
-        <?= form_textarea('body',set_value('body'),'class="span-24 grey-background required"') ?>
+        <? if( $comment->file()->exists() ): ?>
+        <div class="span-11 last">
+          <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
+        </div>
+        <? endif ?>
       </div>
-      <div class="span-4 font-dark">
-        <?= form_label('Attachment','attachment') ?>
-      </div>
-      <div class="span-17 last">
-        <?= form_upload('attachment') ?>
-      <br /><br />&nbsp;Files may not be over the size of 4 MB
-      </div>
-      <?= form_hidden('job_id',$job->id) ?>
-      <?= form_hidden('provider_id',$application->provider_id) ?>
-      <div class="span-24 align-right last">
-        <a class="btn-send action" href="#" >Send</a>
-      </div>
-    </form>
-  </div>
-<? endif ?>
+    <? endforeach ?>
+    <? if( !$job->allowMessage($this->auth_user) ): ?>
+        <div class="span-12 prepend-small2 append-small">
+          <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
+        </div>
+    <? elseif( $this->auth_user->owns($job) and $application->is('hired') ): ?>
+        <div class="span-12 align-center append-bottom">
+          <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">contract page</a></b>
+        </div>
+    <? endif ?>
+  <? endif ?>
+</div>
+<div id="ajax-loader-local" class="noprint hidden">
+  <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+</div>

@@ -9,7 +9,7 @@
         <div class="span-8 last">
           <label for="user_name[like]">Username:</label>
           <input name="user_name[like]" value="<?= (isset($filter['user_name']['like']))?$filter['user_name']['like']:''; ?>" class = "span-6 right">
-        </div>        
+        </div>
         <div class="span-8 last">
           <label for="campaign_id">Campaign:</label>
           <?= form_dropdown('campaign_id', $campaigns, (isset($filter['campaign_id']))?$filter['campaign_id']:0, 'class = "span-6 right"') ?>
