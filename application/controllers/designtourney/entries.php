@@ -112,7 +112,8 @@ class Entries extends CI_Controller {
       else
       {
         $this->session->set_usermsg(9, 'Please complete registration before submiting an entry.');
-        redirect('designtourney/projects/mine/provider');
+        $this->history->push( 'designtourney/entries/add/'.$project_id);
+        redirect('users/contactInformation');
       }
     }
     else

@@ -48,7 +48,8 @@
       <tbody>
         <? foreach($projects as $project): ?>
         <?
-          $winner = $project->project_winner_id;
+          if($user_type == 'provider')
+            $winner = $project->project_winner_id;
           $project = $projectObject->load($project);
           $project->initializeProject( $project->project_type_id, $project->budget_type_id);
           $remaining = $project->remainingTime();

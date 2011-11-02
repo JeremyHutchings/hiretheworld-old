@@ -2,12 +2,6 @@ $(function(ev)
 {
 	if( $('input[name="entry_number"]').length == 1 )
 		$('textarea[name="body"]','form#formcomment-form"').val('Regarding Entry #'+$('input[name="entry_number"]').val()+': ');
-
-  $('a.btn-post-comment').click(function(ev)
-  {
-    ev.preventDefault();
-    $(this).parents('form').submit();
-  });
   
   $('img.entry').imgCenter(
   {
