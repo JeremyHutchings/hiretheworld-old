@@ -20,7 +20,8 @@
  * Note that a transaction pair may not necessarily have consecutive
  * row ids.  The first entry in a transaction pair sets the transaction
  * id to its row id (and the second entry in a transaction pair uses the
- * same transaction id).
+ * same transaction id).  The first entry will always have a lower row
+ * id than the second entry.
  *
  * The 'status' field allows us to record more detail on a transaction
  * pair.  The 'status' field should be set to the completed state for
@@ -96,6 +97,57 @@ class Ledger extends BaseModel
   {
     parent::__construct();
     $this->_table = 'ledger';
+  }
+
+  /**
+   * get associated ledger row
+   *
+   * Return the other half of the transaction pair of the currently
+   * loaded ledger row.  If there is no other row, or if the current
+   * object does not exist, return null.
+   *
+   * This function returns a new object.  The currently loaded object is
+   * not modified.
+   *
+   * @return object
+   */
+  public function getOtherEntry()
+  {
+  }
+
+  /**
+   * load ledger row from transaction id
+   *
+   * If $first is true, load the first entry in a transaction pair.
+   * Else load the second entry in the transaction pair.
+   *
+   * Return if the read was successful or not.
+   *
+   * @param integer
+   * @param bool
+   * @return bool
+   */
+  public function readTransaction($transaction_id, $first = true)
+  {
+  }
+
+  /**
+   * get the total account balance for a user
+   *
+   * If user is null, get the account balance for the system.  If
+   * project id is specified, filter by project id.  If status is
+   * specified, also filter by status.  Otherwise total completed
+   * transactions only.
+   *
+   * Return balance, or false on error
+   *
+   * @param integer
+   * @param mixed integer|null
+   * @param mixed integer|null
+   * @return mixed double|false
+   */
+  public static function getBalance($user_id, $project_id = null, $status = null)
+  {
   }
 
   /**
@@ -225,11 +277,33 @@ class Ledger extends BaseModel
    * @param double
    * @param object
    * @param string
+   * @param string
    * @return integer
    */
-  public function addFunds($amount, $payment_method, $currency = null)
+  public function addFunds($amount, $payment_method, $currency = null, $note = null)
   {
     $currency = self::currency($currency);
+  }
+
+  /**
+   * fund sub-account
+   *
+   * Fund a project sub-account from the default account.  If
+   * $use_credits is true, use any amount from the user's credits
+   * subaccount first.
+   */
+  public function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true)
+  {
+  }
+
+  /**
+   * transfer within a project
+   *
+   * Transfer funds from one user to another user within the same
+   * project.  Any credits are transferred last.
+   */
+  public function transferProject()
+  {
   }
 
   /**
