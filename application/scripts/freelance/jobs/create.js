@@ -457,7 +457,7 @@ $(function() {
       var options = '<option value="">Select One ...</option>';
       if ( data.length > 0 ) {
         for ( i = 0; i < data.length; i++ ) {
-        options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
+          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
         }
         var label = '<label for="provinceCode">State / Province</label>';
         var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
@@ -467,10 +467,14 @@ $(function() {
         $('#province').append(select);
         $('#province').show();
       } else {
-        var label = '<label for="state">Province/State</label>';
-        var input = $('<input type="text" name="state"  />');
+        var label = '<label for="state">State / Province</label>';
+        var input = $('<input type="text" name="state" class="account-info" />');
+        // If the country is not CA or US, then we need to add a provinceCode
+        // With the value of -- for beanstream 
+        var provinceCode = $('<input type="hidden" name="provinceCode" value="--" class="cc-info" />');
         $('#province').append(label);
         $('#province').append(input);
+        $('#province').append(provinceCode);
       }
       $('#province').show();
     });  
