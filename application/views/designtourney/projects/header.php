@@ -68,7 +68,7 @@
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
     <? endif ?>
     <? if( $this->auth_user->owns($project) ): ?>
-      <? if( $project->published() ): ?> <!--  and $project->is('gt') -->
+      <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
         <li><a href="#" id="vote" class="mail icon-colleagues" rel="#ask_div">Ask Your Colleagues</a></li>
         <div id="ask_div" class="tooltip">
         <h5> Ask Your Friends </h5>

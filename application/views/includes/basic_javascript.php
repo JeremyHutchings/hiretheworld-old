@@ -8,12 +8,13 @@
     'jquery/qtip.js',
     'jquery/dropdown.js',
     'jquery/fallr.js',
+    'jquery/form.js',
     'jquery/autoresize.js',
     'HTW/main.js',
     'HTW/validate.js'
   );
   $scripts = array_merge($base_scripts,$assets['scripts']);
-  if( ENVIRONMENT == 'production' )
+  if( ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
   {
     foreach( $assets['external_scripts'] as $script )
       $this->carabiner->js( $script,true );

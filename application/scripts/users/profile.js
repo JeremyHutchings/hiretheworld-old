@@ -18,6 +18,8 @@ $(function(){
   $('a.send-invitation').live('click',function(ev)
   {
     ev.preventDefault();
+    if($(this).hasClass('disabled'))
+      return;
     var data_div = $(this).parents('.invite-box-class');
     var invite_msg_div = data_div.siblings('.invited-message-box');
     $('form',data_div).validate();
@@ -73,6 +75,26 @@ $(function(){
     else
     {
       $(".count", $(this).closest('.invitation-details')).css('color','#484848');
+    }
+  });
+
+  $('select[name="job_id"]').change(function(ev)
+  {
+    var job_id = $(this).val();
+    if (job_id){
+      var url = $('#base_url').val()+'users/inviteContractor/' + job_id;
+      $.get(url, function(data)
+      {
+        if(data == 3){
+          $('a.send-invitation').addClass('disabled');
+          $('a.send-invitation').parent().removeClass('append-bottom');
+          $('div#disabled-tooltip').show();
+        }else {
+          $('a.send-invitation').removeClass('disabled');
+          $('a.send-invitation').parent().addClass('append-bottom');
+          $('div#disabled-tooltip').hide();
+        }
+      });
     }
   });
 });

@@ -63,11 +63,11 @@
           <div class="span-7" id="original-posting"><a href="<?= site_url('freelance/jobs/'.$job->id) ?>">(view original job posting and application)</a></div>
           <? if( $assignment->isActive() and $this->auth_user->owns($job) ): ?>
           <div class="span-4 align-right last">
-            <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="action" title="End Contract">End Contract</a>
+            <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="action small" title="End Contract">End Contract</a>
           </div>
           <? elseif( $assignment->isEnded() and $this->auth_user->isHired($job) and !$this->auth_user->rated($assignment, 'user')): ?>
           <div class="span-4 align-right last">
-            <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="action" title="Give Feedback">Give Feedback</a>
+            <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="action small" title="Give Feedback">Give Feedback</a>
           </div>
           <? endif ?>
         </div>
@@ -100,16 +100,16 @@
         <hr />
         <div class="span-15">
           <div class="span-6 header-lg"><strong>HiretheWorld fee (<?= $assignment->feeRate() * 100 ?>%):</strong></div>
-          <div class="span-4 header-lg"><?= money(-$application->bid * $assignment->feeRate()) ?></div>
+          <div class="span-4 header-lg"><?= money(-$application->terms()->bid * $assignment->feeRate()) ?></div>
           <? if($assignment->job()->isFixed()): ?>
-            <div class="span-4 header-lg"><?= money(-$application->upfront_payment * $assignment->feeRate()) ?></div>
+            <div class="span-4 header-lg"><?= money(-$application->terms()->upfront_payment * $assignment->feeRate()) ?></div>
           <? endif ?>
         </div>
         <div class="span-15">
           <div class="span-6 header-lg"><strong>Paid to you:</strong></div>
-          <div class="span-4 header-lg"><?= money($application->bid * ( 1 - $assignment->feeRate() )) ?></div>
+          <div class="span-4 header-lg"><?= money($application->terms()->bid * ( 1 - $assignment->feeRate() )) ?></div>
           <? if($assignment->job()->isFixed()): ?>
-            <div class="span-4 header-lg"><?= money($application->upfront_payment * ( 1 - $assignment->feeRate() )) ?></div>
+            <div class="span-4 header-lg"><?= money($application->terms()->upfront_payment * ( 1 - $assignment->feeRate() )) ?></div>
           <? endif ?>
         </div>
         <? endif ?>
@@ -175,9 +175,9 @@
               <? if($assignment->job()->isFixed()): ?> 
                 <td>
                 <? if( $application->provider_id == $this->auth_user->id ): ?>
-                  <?= money($application->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?>
+                  <?= money($application->terms()->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?>
                 <? else: ?>
-                  <?= money($application->bid - $assignment->paidToDate()) ?>
+                  <?= money($application->terms()->bid - $assignment->paidToDate()) ?>
                 <? endif ?>      
                 </td>
               <? endif ?>
@@ -235,7 +235,77 @@
     <? endif ?>
 
     <div id="interview-box">
-      <? $this->load->view('freelance/jobs/interview-thread.php') ?>
+      <? //$this->load->view('freelance/jobs/interview-thread.php') ?>
+      <? // Put old-style interview thread here for now. Will change when we decide what to do in P2H3 ?>
+      <? if ( $this->auth_user->owns($job) or $application->is('hired') or $application->is('pending') or count($comments) > 0 ): ?>
+      <? // don't show the line if there's nothing under it ?>
+      <div class="span-24 prepend-top append-bottom" id="interview-thread"><hr /></div>
+      <? endif ?>
+      <?
+        if( $this->auth_user->owns($job) )
+          $respondent = $application->provider();
+        else
+          $respondent = $application->job()->owner();
+      ?>
+      <div class="span-24 append-bottom">
+        <? if( count($comments) > 0 ): ?>
+          <h2 class="align-left">Conversation between you and <?= $respondent->_html->displayName() ?></h2>
+        <? else : ?>
+          <h2 class="align-left">Send message to <?= $respondent->_html->displayName() ?></h2>
+        <? endif ?>
+      </div>
+      <div class="span-24 last">
+        <? foreach($comments as $comment): 
+          $file = $comment->file;
+          $comment = $commentObject->load($comment);
+          $comment->file = $file; ?>
+          <div class="comment">          
+            <div class="sender span-3 clickable append-bottom <?= $comment->author()->_html->user_name == $this->auth_user->_html->user_name ? 'black':'' ?> ">
+              <?= $comment->author()->_html->displayName() ?>
+            </div>
+            <div class="span-14 excerpt clickable">
+              <?= strip_tags(excerpt($comment->_html->body,100)) ?>...
+            </div>
+            <div class="filler span-14 clickable">&nbsp;</div>
+            <div class="text-right expand span-5 last date">
+              <?= format($comment->date) ?>
+            </div>
+            <div class="span-24 append-bottom last full-comment">
+              <div class="span-24 last">
+                <?= nl2br($comment->_html->body) ?>
+              </div>
+            </div> 
+            <? if( $comment->file()->exists() ): ?>
+            <div class="span-24 last">
+              <a href="<?= $comment->file()->link() ?>" title="file"><?= $comment->file()->name ?></a>
+            </div>
+            <? endif ?>
+            <div class="span-24 last">
+              <hr />
+            </div>
+          </div>
+        <? endforeach ?>
+      </div>
+
+      <div class="span-24 last">
+        <form id="message-form" action="<?= site_url('freelance/applications/contractCommentSubmit/'.$assignment->id) ?>" method="post" enctype="multipart/form-data">
+          <div class="span-24 last">
+            <?= form_textarea('body', set_value('body'), 'class="span-24 grey-background required"') ?>
+          </div>
+          <div class="span-4 font-dark">
+            <?= form_label('Attachment', 'attachment') ?>
+          </div>
+          <div class="span-17 last">
+            <?= form_upload('attachment') ?>
+          <br /><br />&nbsp;Files may not be over the size of 4 MB
+          </div>
+          <?= form_hidden('job_id', $job->id) ?>
+          <?= form_hidden('application_id', $application->id) ?>
+          <div class="span-24 align-right last">
+            <a class="btn-send action" href="#" >Send</a>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>

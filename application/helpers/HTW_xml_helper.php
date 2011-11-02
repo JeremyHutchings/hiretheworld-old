@@ -38,7 +38,7 @@ if ( ! function_exists('xml_dom'))
 
 if ( ! function_exists('xml_add_child'))
 {
-	function xml_add_child($parent, $name, $value = NULL, $cdata = FALSE)
+	function xml_add_child($parent, $name, $value = null, $cdata = false)
 	{
 		if($parent->ownerDocument != "")
 		{
@@ -52,7 +52,7 @@ if ( ! function_exists('xml_add_child'))
 		$child = $dom->createElement($name);		
 		$parent->appendChild($child);
 		
-		if($value != NULL)
+		if($value != null)
 		{
 			if ($cdata)
 			{
@@ -71,14 +71,14 @@ if ( ! function_exists('xml_add_child'))
 
 if ( ! function_exists('xml_add_attribute'))
 {
-	function xml_add_attribute($node, $name, $value = NULL)
+	function xml_add_attribute($node, $name, $value = null)
 	{
 		$dom = $node->ownerDocument;			
 		
 		$attribute = $dom->createAttribute($name);
 		$node->appendChild($attribute);
 		
-		if($value != NULL)
+		if($value != null)
 		{
 			$attribute_value = $dom->createTextNode($value);
 			$attribute->appendChild($attribute_value);
@@ -91,9 +91,9 @@ if ( ! function_exists('xml_add_attribute'))
 
 if ( ! function_exists('xml_print'))
 {
-	function xml_print($dom, $return = FALSE)
+	function xml_print($dom, $return = false)
 	{
-		$dom->formatOutput = TRUE;
+		$dom->formatOutput = true;
 		$xml = $dom->saveXML();
 		if ($return)
 		{

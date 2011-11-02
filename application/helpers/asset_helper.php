@@ -12,6 +12,7 @@
  *     - HTW/buttons.css
  *     - HTW/qtip.css
  *     - HTW/fallr.css
+ *     - HTW/inputs.css
  *   - javascript
  *     - jquery/jquery.js
  *     - jquery/ui.js
@@ -20,6 +21,8 @@
  *     - jquery/qtip.js
  *     - jquery/dropdown.js
  *     - jquery/fallr.js
+ *     - jquery/autoresize.js,
+ *     - jquery/form.js,
  *     - HTW/main.js
  *     - HTW/validate.js
  *
@@ -35,6 +38,11 @@ function get_assets($path)
   $assets['code'] = '';
   $assets['category'] = '';
 
+
+  /* Patterns */
+  $listCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
+  $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
+
   $ci = &get_instance();
   $site = $ci->config->getSite();
   if ($site == 2) // Design contests
@@ -44,7 +52,7 @@ function get_assets($path)
       /* assets for entries controller */
     case 'entries/add':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/discussion.css');
-      $assets['scripts'] = array('jquery/prompt.js', 'jquery/tooltip.js', 'jquery/form.js', 'designtourney/entries/form.js', 'jquery/modal.js', 'designtourney/projects/view.js');
+      $assets['scripts'] = array('jquery/prompt.js', 'jquery/tooltip.js', 'designtourney/entries/form.js', 'jquery/modal.js', 'designtourney/projects/view.js');
       $assets['category'] = 'projects';
       break;
     case 'entries/view':
@@ -71,12 +79,12 @@ function get_assets($path)
       break;
     case 'projects/viewEntries':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/pagination.css', 'HTW/rating.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/discussion.css', 'designtourney/mkt.css', 'designtourney/header.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'jquery/draggable.js', 'jquery/form.js', 'designtourney/projects/view.js','designtourney/projects/entries.js', 'jquery/timeago.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'jquery/draggable.js', 'designtourney/projects/view.js','designtourney/projects/entries.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/viewBrief':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/slider.css', 'designtourney/discussion.css', 'designtourney/mkt.css', 'designtourney/header.css');
-      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/form.js', 'jquery/tooltip.js', 'designtourney/projects/view.js', 'jquery/timeago.js', 'jquery/slider.js');
+      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/tooltip.js', 'designtourney/projects/view.js', 'jquery/timeago.js', 'jquery/slider.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/preview':
@@ -89,11 +97,11 @@ function get_assets($path)
       break;
     case 'projects/wrapUp':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/discussion.css', 'designtourney/mkt.css', 'designtourney/header.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'jquery/form.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/mine':
-      $assets['style_sheets'] = array('HTW/portal.css', 'HTW/tables.css', 'HTW/button-tabs.css', 'HTW/headers.css', 'HTW/sidebar.css', 'HTW/screen.css', 'HTW/checklist.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/custom.css', 'freelance/contests-vs-freelance.css');
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/checklist.css', 'HTW/contests-vs-freelance.css'));
       $assets['category'] = 'mine';
       break;
     case 'projects/watched':
@@ -101,10 +109,10 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/newProject':
-      $assets['style_sheets'] = array('HTW/inputs.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'designtourney/path-to-payment.css');
-      $assets['scripts'] = array('jquery/slider.js', 'jquery/form.js', 'jquery/selectToSlider.js', 'jquery/modal.js', 'designtourney/projects/new.js');
+      $assets['style_sheets'] = array('HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/new.css', 'designtourney/budget-level.css', 'path-to-x.css');
+      $assets['scripts'] = array('jquery/slider.js', 'jquery/modal.js', 'designtourney/projects/new.js');
       $assets['category'] = 'projects';
-      $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/designtourney/path-to-payment-ie7.css').'" /><![endif]-->');
+      $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     }
   }
@@ -115,12 +123,12 @@ function get_assets($path)
       /* assets for entries controller */
     case 'entries/add':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/discussion.css');
-      $assets['scripts'] = array('jquery/prompt.js', 'jquery/tooltip.js', 'jquery/form.js', 'idea-contests/entries/form.js', 'jquery/modal.js', 'idea-contests/projects/view.js');
+      $assets['scripts'] = array('jquery/prompt.js', 'jquery/tooltip.js','idea-contests/entries/form.js', 'jquery/modal.js', 'idea-contests/projects/view.js');
       $assets['category'] = 'projects';
       break;
     case 'entries/view':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'HTW/rating.css', 'HTW/portal.css', 'idea-contests/text_gallery.css', 'idea-contests/simplerating.css', 'HTW/pagination.css');
-      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/tooltip.js', 'jquery/imagecenter.js', 'idea-contests/projects/view.js', 'idea-contests/entries/view.js', 'jquery/rating.js', 'jquery/simplerating.js', 'jquery/timeago.js');
+      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/tooltip.js', 'jquery/imagecenter.js', 'idea-contests/projects/view.js', 'idea-contests/entries/view.js', 'jquery/rating.js', 'jquery/simplerating.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       break;
 
@@ -135,12 +143,12 @@ function get_assets($path)
       break;
     case 'projects/viewEntries':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'HTW/rating.css', 'HTW/portal.css', 'idea-contests/text_gallery.css', 'idea-contests/simplerating.css', 'HTW/pagination.css', 'idea-contests/discussion.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/reverseorder.js', 'jquery/tooltip.js', 'jquery/rating.js', 'jquery/form.js', 'jquery/simplerating.js', 'idea-contests/projects/view.js', 'idea-contests/projects/text_gallery.js', 'jquery/sortElements.js', 'jquery/pagination.js', 'jquery/blockUI.js', 'jquery/timeago.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/reverseorder.js', 'jquery/tooltip.js', 'jquery/rating.js', 'jquery/simplerating.js', 'idea-contests/projects/view.js', 'idea-contests/projects/text_gallery.js', 'jquery/sortElements.js', 'jquery/pagination.js', 'jquery/blockUI.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/viewBrief':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/discussion.css');
-      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/form.js', 'jquery/tooltip.js', 'idea-contests/projects/view.js', 'jquery/timeago.js');
+      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/tooltip.js', 'idea-contests/projects/view.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       $assets['feedback_widget'] = true;
       break;
@@ -157,7 +165,7 @@ function get_assets($path)
       break;
     case 'projects/wrapUp':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/wrap-up.css', 'HTW/rating.css', 'idea-contests/discussion.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'jquery/form.js', 'idea-contests/projects/view.js', 'idea-contests/projects/wrap-up.js', 'jquery/timeago.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js',  'idea-contests/projects/view.js', 'idea-contests/projects/wrap-up.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       $assets['feedback_widget'] = true;
       break;
@@ -269,7 +277,6 @@ function get_assets($path)
     case 'contests/payment':
       $assets['scripts']=
         array(
-          'jquery/form.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
           'jquery/sharethis.js',
@@ -292,7 +299,6 @@ function get_assets($path)
     case 'contests/brief':
       $assets['scripts']=
         array(
-          'jquery/form.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
           'jquery/sharethis.js',
@@ -315,8 +321,7 @@ function get_assets($path)
     case 'contests/entries':
       $assets['scripts']=
         array(
-          'jquery/datepicker.js',
-          'jquery/form.js',
+          'jquery/datepicker.js',          
           'jquery/jqdialog.js',
           'jquery/modal.js',
           'jquery/sharethis.js',
@@ -344,8 +349,7 @@ function get_assets($path)
     case 'contests/clientAnalytics':
       $assets['scripts']=
         array(
-          'jquery/datepicker.js',
-          'jquery/form.js',
+          'jquery/datepicker.js',          
           'jquery/jqdialog.js',
           'jquery/modal.js',
           'jquery/sharethis.js',
@@ -373,8 +377,7 @@ function get_assets($path)
     case 'contests/myPitches':
       $assets['scripts']=
         array(
-          'jquery/datepicker.js',
-          'jquery/form.js',
+          'jquery/datepicker.js',          
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -446,8 +449,7 @@ function get_assets($path)
       break;
     case 'contests/approvePitches':
       $assets['scripts']=
-        array(
-          'jquery/form.js',
+        array(        
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -471,8 +473,7 @@ function get_assets($path)
       break;
     case 'contests/approveVideos':
       $assets['scripts']=
-        array(
-          'jquery/form.js',
+        array(  
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -504,8 +505,7 @@ function get_assets($path)
     {
     case 'projects/browse':
       $assets['scripts']=
-        array(
-          'jquery/form.js',
+        array(          
           'jquery/slider.js',
           'jquery/modal.js',
           'projects/browse.js'
@@ -522,7 +522,6 @@ function get_assets($path)
       /* assets for blog controller */
     case 'blog':
       $assets['category'] = 'blog';
-      $assets['scripts'] = array('jquery/form.js');
       break;
 
       /* assets for admin controller */
@@ -552,7 +551,7 @@ function get_assets($path)
       break;
     case 'admin/users-list':
       $assets['style_sheets'] = array('admin/admin-header.css', 'HTW/pagination.css', 'admin/report.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/form.js', 'jquery/datepicker.js', 'admin/users-list.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/datepicker.js', 'admin/users-list.js');
       break;
     case 'admin/withdrawals':
       $assets['style_sheets'] = array('admin/withdrawals.css', 'admin/admin-header.css');
@@ -567,7 +566,7 @@ function get_assets($path)
       break;
     case 'admin/jobs':
       $assets['style_sheets'] = array('admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/form.js', 'jquery/datepicker.js', 'admin/jobs.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/datepicker.js', 'admin/jobs.js');
       break;
     case 'admin/promoCodes':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'admin/promo-codes.css', 'admin/admin-header.css');
@@ -593,7 +592,7 @@ function get_assets($path)
       $assets['category'] = 'home';
       break;
     case 'home/contactUs':
-      $assets['style_sheets'] = array('home/contact-us.css');
+      $assets['style_sheets'] = array('home/contact-us.css', 'home/help.css');
       $assets['category'] = 'contact';
       break;
     case 'home/help':
@@ -605,41 +604,18 @@ function get_assets($path)
       $assets['category'] = 'start-a-contest';
       break;
 
-      /* assets for messages controller */
-    case 'messages/index':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css', 'messages/messages.css');
-      $assets['scripts'] = array();
-      $assets['category'] = 'messages';
-      break;
-    case 'messages/view':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/modal.css', 'HTW/completeness-bar.css','messages/messages.css');
-      $assets['scripts'] = array('jquery/form.js','jquery/modal.js','messages/view.js');
-      $assets['category'] = 'messages';
-      break;
-
-      /* assets for notifications controller */
-    case 'notifications/index':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css', 'messages/notifications.css');
-      $assets['category'] = 'notifications';
-      break;
-    case 'notifications/settings':
-      $assets['scripts'] = array('notifications/settings.js','jquery/tristatecheck.min.js');
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/tri-state-checkbox.css', 'HTW/completeness-bar.css', 'users/connect.css');
-      $assets['category'] = 'notifications';
-      break;
-
       /* assets for users controller */
     case 'users/home':
-      $assets['style_sheets'] = array('HTW/widget.css', 'users/home.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'freelance/contests-vs-freelance.css');
+      $assets['style_sheets'] = array('HTW/completeness-bar.css', 'HTW/widget.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/contests-vs-freelance.css', 'users/home.css');
       $assets['category'] = 'home';
       $assets['scripts'] = array('HTW/widget.js');
       break;
     case 'users/register':
-      $assets['style_sheets'] = array('home/login-registration.css', 'users/connect.css');
+      $assets['style_sheets'] = array('home/login-registration.css', 'users/connect.css', 'home/help.css');
       $assets['scripts'] = array('users/register.js');
       break;
     case 'users/login':
-      $assets['style_sheets'] = array('home/login-registration.css');
+      $assets['style_sheets'] = array('home/login-registration.css', 'home/help.css');
       $assets['scripts'] = array('users/login.js');
       break;
     case 'users/contactInformation':
@@ -658,11 +634,11 @@ function get_assets($path)
       break;
     case 'users/team':
       $assets['style_sheets'] = array('HTW/modal.css', 'HTW/prompt.css', 'HTW/autocomplete.css', 'users/team.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/draggable.js', 'jquery/form.js', 'jquery/autocomplete.js', 'users/team.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/draggable.js', 'jquery/autocomplete.js', 'users/team.js');
       break;
     case 'users/browse':
       $assets['style_sheets'] = array('HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/browse.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css', 'users/profile-approval.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/form.js', 'jquery/rating.js', 'jquery/tooltip.js', 'users/browse.js', 'users/relationship.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'jquery/tooltip.js', 'users/browse.js', 'users/relationship.js');
       $assets['category'] = 'browse';
       break;
     case 'users/changeAvatar':
@@ -701,84 +677,106 @@ function get_assets($path)
       break;
     case 'employer/profileEdit':
       $assets['style_sheets'] = array('HTW/autocomplete.css', 'HTW/portal.css', 'users/profile.css', 'HTW/tooltip.css', 'users/profile-approval.css');
-      $assets['scripts'] = array('jquery/autocomplete.js', 'jquery/form.js', 'jquery/tooltip.js', 'users/profile-employer-edit.js', 'users/activity-list.js', 'jquery/sortElements.js');
+      $assets['scripts'] = array('jquery/autocomplete.js', 'jquery/tooltip.js', 'users/profile-employer-edit.js', 'users/activity-list.js', 'jquery/sortElements.js');
       $assets['category'] = 'settings';
       break;
     case 'provider/profileEdit':
       $assets['style_sheets'] = array('HTW/autocomplete.css', 'HTW/portal.css', 'users/profile.css', 'HTW/tooltip.css', 'users/profile-approval.css');
-      $assets['scripts'] = array('jquery/autocomplete.js', 'jquery/form.js', 'jquery/tooltip.js', 'users/profile-provider-edit.js', 'users/activity-list.js', 'jquery/sortElements.js');
+      $assets['scripts'] = array('jquery/autocomplete.js', 'jquery/tooltip.js', 'users/profile-provider-edit.js', 'users/activity-list.js', 'jquery/sortElements.js');
       $assets['category'] = 'settings';
       break;
 
       /* assets for financial controller */
     case 'users/financials':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css','users/financials.css', 'HTW/portal.css', 'HTW/completeness-bar.css');
+      $assets['style_sheets'] = array_merge($listCSS, array('users/financials.css', 'HTW/portal.css'));
       $assets['scripts'] = array('jquery/datepicker.js', 'jquery/draggable.js', 'users/financials.js', 'users/withdrawal-box.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
       break;
     case 'users/withdrawalMethods':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/portal.css', 'HTW/completeness-bar.css');
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/portal.css'));
       $assets['scripts'] = array('users/withdrawal-methods.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
       break;
     case 'users/paymentMethods':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/modal.css', 'HTW/tooltip.css', 'HTW/portal.css', 'HTW/completeness-bar.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/form.js', 'jquery/modal.js', 'users/payment-methods.js');
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/modal.css', 'HTW/tooltip.css', 'HTW/portal.css'));
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'users/payment-methods.js');
       $assets['category'] = 'account';
       $assets['feedback_widget'] = true;
       break;
 
-      /************************************************************************
-       * FREELANCE
-       ************************************************************************/
-      /* assets for freelance lists */
-    case 'freelance/list':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/checklist.css', 'HTW/completeness-bar.css', 'freelance/list.css', 'freelance/contests-vs-freelance.css');
-      $assets['scripts'] = array('users/freelance-roadmap.js', 'jquery/validate.js');
-      $assets['category'] = 'my jobs';
-      break;
-      /*Employer account*/
-    case 'freelance/employer-link':
-      $assets['style_sheets'] = array( 'HTW/sidebar.css', 'HTW/completeness-bar.css','HTW/headers.css');
+      /* assets for messages controller */
+    case 'messages/index':
+      $assets['style_sheets'] = $listCSS;
       $assets['scripts'] = array();
-      $assets['category'] = 'my jobs';
+      $assets['category'] = 'messages';
+      break;
+    case 'messages/view':
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/modal.css', 'HTW/completeness-bar.css','messages/messages.css');
+      $assets['scripts'] = array('jquery/modal.js','messages/view.js');
+      $assets['category'] = 'messages';
+      break;
+
+      /* assets for notifications controller */
+    case 'notifications/index':
+      $assets['style_sheets'] = $listCSS;
+      $assets['category'] = 'notifications';
+      break;
+    case 'notifications/settings':
+      $assets['scripts'] = array('notifications/settings.js', 'jquery/tristatecheck.min.js');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/sidebar.css', 'HTW/tri-state-checkbox.css', 'HTW/completeness-bar.css', 'users/connect.css');
+      $assets['category'] = 'notifications';
+      break;
+
+    /************************************************************************
+     * FREELANCE
+     ************************************************************************/
+    /* assets for freelance lists */
+    case 'freelance/list':
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/checklist.css', 'freelance/list.css', 'freelance/contests-vs-freelance.css'));
+      $assets['scripts'] = array('users/freelance-roadmap.js');
       break;
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array('HTW/header.css', 'HTW/tooltip.css', 'freelance/view.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'freelance/applications/create.js');
-      break;
-    case 'freelance/applications/hire':
-      $assets['style_sheets'] = array('HTW/header.css', 'users/profile.css', 'freelance/view.css');
-      $assets['scripts'] = array('jquery/form.js', 'freelance/applications/view.js', 'freelance/jobs/interview.js', 'freelance/applications/hire.js');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css');
+      $assets['scripts'] = array('jquery/tooltip.js', 'freelance/applications/create.js', 'jquery/modal.js');
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array('HTW/header.css', 'users/profile.css', 'freelance/view.css');
-      $assets['scripts'] = array('jquery/form.js', 'freelance/applications/view.js', 'freelance/jobs/interview.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));
+      $assets['scripts'] = array('freelance/applications/view.js');
       break;
 
       /* assets for jobs controller */
     case 'freelance/jobs/create':
-      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/autocomplete.css', 'HTW/tooltip.css', 'freelance/form.css');
-      $assets['scripts'] = array('jquery/datepicker.js', 'jquery/modal.js', 'jquery/autocomplete.js', 'jquery/tooltip.js', 'freelance/jobs/create.js');
+      $assets['style_sheets'] = 
+        array(
+          'HTW/autocomplete.css',
+          'HTW/modal.css',
+          'path-to-x.css',
+          'HTW/qtip.css',
+          'freelance/posting-level.css'
+        );
+      $assets['scripts'] = 
+        array(
+          'jquery/datepicker.js', 
+          'jquery/autocomplete.js', 
+          'jquery/modal.js',
+          'freelance/jobs/create.js'
+        );
+      $assets['category'] = 'freelance';
+      $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array('HTW/header.css', 'HTW/modal.css', 'HTW/prompt.css', 'HTW/portal.css', 'freelance/view.css','freelance/candidates.css', 'HTW/button-tabs.css');
-      $assets['scripts'] = array('jquery/form.js','freelance/jobs/view.js','freelance/jobs/interview.js');
-      break;
-    case 'freelance/jobs/browse':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/portal.css', 'HTW/pagination.css', 'HTW/modal.css', 'freelance/browse.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/form.js', 'jquery/tooltip.js', 'freelance/jobs/browse.js');
-      $assets['category'] = 'browse';
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));
+      $assets['scripts'] = array('freelance/jobs/view.js');
       break;
 
       /* assets for assignments controller */
     case 'freelance/assignments/view':
-      $assets['style_sheets'] = array('HTW/header.css', 'HTW/portal.css', 'users/profile.css', 'freelance/view.css', 'freelance/assignment-details.css');
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/view.js', 'freelance/jobs/interview.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/portal.css', 'users/profile.css', 'freelance/assignment.css'));
+      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/view.js');
       break;
     case 'freelance/assignments/form-pay':
       $assets['style_sheets'] = array('freelance/hire.css');
@@ -786,7 +784,7 @@ function get_assets($path)
       break;
     case 'freelance/assignments/ending':
     case 'freelance/assignments/feedback':
-      $assets['style_sheets'] = array('HTW/header.css', 'HTW/portal.css', 'HTW/rating.css', 'HTW/modal.css');
+      $assets['style_sheets'] = array('HTW/portal.css', 'HTW/rating.css', 'HTW/modal.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'freelance/assignments/ending.js');
       break;
     }

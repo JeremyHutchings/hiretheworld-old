@@ -217,8 +217,30 @@ class Users extends CI_Controller {
         $this->project->save();
         $this->session->unset_userdata('project_id');
       }
+      // If there is a job floating in the session,
+      // Assign it to the new user
+      elseif( $this->session->userdata('job_id') )
+      {
+        $this->load->model('job');
+        $this->job->read( $this->session->userdata('job_id') );
+        $this->job->owner_id = $this->user->id;
+        $this->job->save();
+        $this->session->unset_userdata('job_id'); 
+      }
 
       register_user_to_campaign( $this->user );
+      
+      //When the user is registered, add a subscription for "job will expire" emails
+      $this->load->model('subscription', 'subscription', true);
+      $this->load->model_only('systemlog');
+      $this->load->model('job', 'job', true);
+      $job_class = get_class($this->job);
+      $this->subscription->add($this->user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
+      
+      //After talking to Evan it seems people won't need "has expired" emails, as "will expire" emails are sent immediately. If "will expire" emails stop
+      //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this line may need uncommenting
+      // $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']), 0);
+      
       redirect();
     }
   }
@@ -438,6 +460,16 @@ class Users extends CI_Controller {
         $this->project->save();
         $this->session->unset_userdata('project_id');
       }
+      // If there is a job floating in the session,
+      // Assign it to the new user
+      elseif( $this->session->userdata('job_id') )
+      {
+        $this->load->model('job');
+        $this->job->read( $this->session->userdata('job_id') );
+        $this->job->owner_id = $this->user->id;
+        $this->job->save();
+        $this->session->unset_userdata('job_id'); 
+      }
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
         redirect('home');
@@ -610,6 +642,7 @@ class Users extends CI_Controller {
 
   function processContact()
   {
+
     if( $this->auth_user->loggedIn() )
     {
       if ( $this->auth_user->prefers('55') )
@@ -760,7 +793,6 @@ class Users extends CI_Controller {
 
       $data['page_title'] = 'Complete Your HiretheWorld profile';
       $data['page_description'] = '';
-      $data['assets'] = get_assets('users/interests');
       $data['page'] = 'profile-provider-categories-edit';
       $data['view'] = 'users/profile-provider-categories-edit';
 
@@ -1301,9 +1333,9 @@ class Users extends CI_Controller {
         $data['view_tab'] = "users/profile-provider-$page";
       }
 
-      if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 )
+      if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
       {
-        $openJobs = $this->auth_user->childModel('fr_user')->jobs('active', true);
+        $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
         $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
         $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
       }
@@ -1348,6 +1380,61 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function inviteContractor($job_id){
+
+    $this->load->model('job', 'job', true);
+    $this->job->read($job_id);
+    $data['data'] = $this->job->status;
+    $this->load->view('ajax-response', $data);
+  }
+
+  public function processBasicContact(){
+    if( $this->auth_user->loggedIn() )
+    {
+      if ( $this->auth_user->prefers('55') )
+      {
+        //MailChimp
+        $this->load->library('MCAPI');
+        //Test List ID
+        $listID = htw_user::$_MAILING_LIST_ID['htw'];
+        $emailAddr = $this->input->post('email_addr');
+        $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
+        $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
+      }
+      if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
+      {
+        $this->auth_user->set_usermsg(4, "Unexpected input parameter");
+        redirect();
+      }
+      $this->load->model('address', 'address', true);
+      $this->input->set_post('date', date('Y-m-d H:i:s'));
+      $this->address->populate($this->input);
+      
+
+      if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
+      {
+        $this->auth_user->set_usermsg(4, "Unexpected input parameter");
+        redirect();
+      }
+
+      $this->address->save();
+
+      $this->auth_user->populate($this->input);
+      $this->auth_user->save();
+      $this->auth_user->searchAcceptance();
+
+      
+      $data['email'] = (int)$this->auth_user->hasCompleted('email');
+      $data['contact'] = (int)$this->auth_user->hasCompleted('contact');
+      $data['data'] = json_encode( $data );
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in to save your personal information.');
+      redirect('users/login');
+    }
+  }
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
     $this->load->helper('array');
@@ -1439,12 +1526,15 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
-    if( $this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0 )
+    if( $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
     {
-      $openJobs = $this->auth_user->childModel('fr_user')->jobs('active', true);
+      $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
       $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
       $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
     }
+
+    $this->load->model('job', 'job', true);
+    $data['jobObject'] = $this->job;
 
     $data['page_number'] = $page_number;
 
@@ -1509,6 +1599,8 @@ class Users extends CI_Controller {
       }
       elseif( $this->payment->is( payment::$_TYPES['assignment']) or $this->payment->is( payment::$_TYPES['freelance final payment']) )
         $html = $this->load->view('users/freelance-invoice', $data, true);
+      elseif( $this->payment->is( 'freelance posting fee') )
+        $html = $this->load->view('users/job-invoice', $data, true);
       pdf_create($html, 'invoice-'.$this->payment->id, true);
     }
     else
@@ -1608,7 +1700,26 @@ class Users extends CI_Controller {
       {
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
-        $this->session->set_usermsg(2, 'Your payment method was saved. Please verify your payment by following these simple <a href="http://hiretheworld.zendesk.com/entries/504859-how-do-i-verify-my-payment-method" target="_blank">steps</a>.');
+        if( $paymentMethod->is('active') )
+          $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
+        elseif( $paymentMethod->is('inProgress') )
+          $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
+
+        // Let moderation know there is a new paymentmethod 
+        if( ENVIRONMENT == 'production' )
+        {
+          $this->load->helper('email');
+          $data['user']->email_address = 'moderation@hiretheworld.com';
+          // If a payment method with a confidence level lower than 1 is used
+          // then include that in the email
+          if( $paymentMethod->is('inProgress') )
+            $data['subject'] = 'New Payment method needs verification'; 
+          elseif( $paymentMethod->is('active'))
+            $data['subject'] = 'New Payment method was added';
+          $data['paymentMethod'] = $paymentMethod;
+          $data['view'] = 'emails/admin/new-payment-method';
+          sendEmail($data, false);
+        }
         redirect('financials/payments');
       }
       else
@@ -1911,9 +2022,6 @@ class Users extends CI_Controller {
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
-
-      $this->session->set_usermsg(2, 'A confirmation email was sent to '.$this->auth_user->email_address.'.');
-      redirect('home');
     }
     else
     {

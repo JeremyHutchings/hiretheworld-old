@@ -12,7 +12,7 @@
             </div>
             <div class="span-12 prepend-top">
               <? foreach( $project->features('existing') as $feature ): ?>
-                <? if( !$project->is($feature) ): ?>
+                <? if( !$project->has($feature) ): ?>
                   <div class="span-12">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>'features['.$feature['id'].']','value'=>$feature['id'],'checked'=>false)) ?>
@@ -24,7 +24,7 @@
                 <? endif ?>
               <? endforeach ?>
               <? foreach( $project->features('not-existing') as $feature ): ?>
-                <? if( !$project->is($feature) and !( $project->is('nda') and $feature['code'] == 'see' ) and $feature['can_edit'] ): ?>
+                <? if( !$project->has($feature) and !( $project->has('nda') and $feature['code'] == 'see' ) and $feature['can_edit'] ): ?>
                   <div class="span-12">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>false )) ?>
@@ -59,10 +59,10 @@
                 <div class="span-2">
                   <?= form_label('Prize '.$prize->prize_rank) ?>
                 </div>
-                <div class="span-3">
+                <div class="span-4 last">
                   <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required span-3 number" min="'.$prize->amount.'"') ?>
                 </div>
-                <div class="span-6 last hidden">
+                <div class="span-5 last hidden">
                   <a href="#" class="remove-prize">remove</a>
                 </div>
               </div>

@@ -43,7 +43,7 @@
         <?= $application->lastActivity() ?>
       </div>
       <div class="span-12 last prepend-top">
-        <?= form_label('Bid') ?>: <?= $application->bidDescription() ?>
+        <?= form_label('Bid') ?>: <?= $application->bid('full') ?>
       </div>
       <div class="span-8 align-right prepend-top last">
         <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id).'/#message-form' ?>" title="interview candidate" class="preface action small">Send Message</a>

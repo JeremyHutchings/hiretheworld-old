@@ -221,6 +221,7 @@ class Projects extends CI_Controller {
           }
           else
           {
+            // @todo: move this functionality into the 'project' model
             $this->file->clear();
             $this->file->type = $this->file->type('dcbf')->id;
             $this->file->source_id = $this->project->id;
@@ -429,7 +430,7 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+    if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
     {
       $data['view'] = 'projects/nda';
       $data['project']= $this->project;
@@ -461,9 +462,9 @@ class Projects extends CI_Controller {
     $this->project->read($this->input->post('id'));
 
     $this->checkDeleted();
-
-    $this->project->signNDA($this->auth_user);
-    redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    if( !$this->auth_user->signedNDA($this->project) )
+      $this->project->signNDA($this->auth_user);
+    redirect('designtourney/entries/add/'.$this->project->id);
   }
 
   function entries_ajax($project_id, $filter = 'all', $page_number = 1, $designer_id = null)
@@ -561,7 +562,7 @@ class Projects extends CI_Controller {
         $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
         redirect('users/login');  // checked message and aware of problems
       }
-      elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+      elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
         redirect('designtourney/projects/nda/'.$this->project->id);
       else
       {
@@ -660,7 +661,7 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
       redirect('users/login');
     }
-    elseif( $this->project->is('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+    elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
     {
       $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before viewing this contest.');
       redirect('designtourney/projects/nda/'.$this->project->id);
@@ -780,7 +781,7 @@ class Projects extends CI_Controller {
       $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->load->model('country', 'country', true);
 
-      $balance_credit = $this->auth_user->balance(null, null, true);
+      $balance_credit = $this->auth_user->balance(null, true, true);
       if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
       if( $addons )
@@ -951,7 +952,7 @@ class Projects extends CI_Controller {
       {
         case 'credit card':
 
-          $balance_credit = $this->auth_user->balance(null, null, true);
+          $balance_credit = $this->auth_user->balance(null, true, true);
           if ( $balance_credit <= 0 )
             $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
           // recalculate amount from data (and don't trust the browser)
@@ -1035,21 +1036,23 @@ class Projects extends CI_Controller {
         $this->payment->save();
         $date = $this->payment->date;
 
-        // If there is a paymentMethod that the user paid with
+        // If there is a paymentMethod that the user paid with( not paypal or existing credits )
         // - log paymentmethod before the payment object is updated
         //   because we get the payment confidence from here
-        $paymentConfidence = 0;
-        if ($this->paymentMethod->exists())
+        if ($this->paymentMethod->exists() and $this->paymentMethod->type()->code != 'PP')
         {
           // Read the systemProject based on the child id and the project type
           // In order to understand this bit, you need to know how the project
           // hierarchy works ( or talk to Samson, because he's awesome ).
           $this->load->model('systemproject', 'systemProject');
           $paymentConfidence = $this->systemProject->read_job(config_item('sites')->designtourney, $this->project->id)->savePaymentMethod($this->paymentMethod);
+          // confident in the payment if greater than threshold
+          $paymentConfident = ($paymentConfidence > 0.80);
         }
-
-        // confident in the payment if greater than threshold
-        $paymentConfident = ($paymentConfidence > 0.80);
+        // If we used exising credits, or paypal
+        // then the payment is confident
+        else
+          $paymentConfident = true;
 
         // Payment for paying for the contest
         $this->payment->clear();
@@ -1155,7 +1158,7 @@ class Projects extends CI_Controller {
           $this->notification->paymentReceived($this->payment);
         }
 
-        if ($this->project->is('tp') && (!$this->project->is('nda')) && (!isset($noTweet)))
+        if ($this->project->has('tp') && (!$this->project->has('nda')) && (!isset($noTweet)))
         {
           $this->tweet($this->project);
         }
@@ -1312,11 +1315,13 @@ class Projects extends CI_Controller {
     }
 
     if( $user_type == 'client' )
-      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
+      $data['projects'] = $this->project->get( array('owner_id' => $this->auth_user->id, 'status' => $tab, 'deleted' => 0), array('end_date' => 'desc') );
     else
       $data['projects'] = $this->project->get( array('provider_id' => $this->auth_user->id, 'status' => $tab, 'dt_projects.deleted' => 0), array('end_date' => 'desc') );
 
+    $this->load->model('projectWinner', 'projectWinner');
     $data['projectObject'] = $this->project;
+    $data['winnerObject'] = $this->projectWinner;
     $data['view'] = 'projects/mine';
     $data['page'] = 'mine';
     $data['filter_tab'] = $tab;
@@ -1325,6 +1330,10 @@ class Projects extends CI_Controller {
     $data['page_description'] = '';
     $data['sidebar'] = '';
     $data['assets'] = get_assets('projects/mine');
+    if( $user_type == 'client' )
+      $data['assets']['category'] = 'start-a-contest';
+    else
+      $data['assets']['category'] = 'browse';
     $this->load->view('includes/main', $data);
   }
 
@@ -1541,12 +1550,14 @@ class Projects extends CI_Controller {
     {
       if( !$this->auth_user->hasCompleted('contact') )
       {
-        $this->session->set_usermsg(4, 'Please complete the required contact information before continuing to the wrap up.');
-        redirect('users/contactInformation');
+        $this->session->set_usermsg(3, 'Please complete the required contact information before continuing to the wrap up.');
+        $data['redirect'] = 'designtourney/projects/wrapUp'.$id;
+        $this->history->push( 'designtourney/projects/wrapUp/'.$id);
+        redirect('users/contactInformation/');
       }
       elseif( !$this->auth_user->hasCompleted('email') )
       {
-        $this->session->set_usermsg(4, 'Please confirm your email address before continuing to the wrap up.');
+        $this->session->set_usermsg(3, 'Please confirm your email address before continuing to the wrap up.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
       }
       else
@@ -1711,7 +1722,7 @@ class Projects extends CI_Controller {
         else
           $this->session->set_usermsg(2, 'Thanks for taking the time to rate the employer.');
 
-        if (!$this->project->is('see') and !$this->project->is('nda') and !$this->project->refunded)
+        if (!$this->project->has('see') and !$this->project->has('nda') and !$this->project->refunded)
         {
           foreach( $this->project->winners() as $winner )
           {
@@ -1724,8 +1735,12 @@ class Projects extends CI_Controller {
 
       foreach( $this->project->winners() as $winner )
       {
+        
         $this->projectWinner->load($winner);
-        if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner) or !$this->projectWinner->requiresRating()) or ( count($this->project->prizes(true)) > 0 ) )
+        if( 
+           !$this->projectWinner->requiresRating()
+           or !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
+           or ( count($this->project->prizes(true)) > 0 ) )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];
           break;

@@ -54,14 +54,22 @@ $(function() {
       number: {
         minlength: 4,
         maxlength: 15
+      },
+      country_code: {
+        maxlength: 6
+      },
+      area_code: {
+        maxlength: 6
       }
     },
     messages: {
       country_code: {
-        required: 'Please enter a country code'
+        required: 'Please enter a country code',
+        maxlength: 'Please enter a valid country code'
       },
       area_code: {
-        required: 'Please enter an area code'
+        required: 'Please enter an area code',
+        maxlength: 'Please enter a valid area code'
       },
       number: {
         required: 'Please enter a local number',

@@ -71,6 +71,7 @@ $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
 $route['freelancer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Provider';
 $route['freelancer-profile/(:any)'] = 'users/profile/$1/overview/Provider';
+$route['freelancer-profile'] = 'users/profile//overview/Provider';
 $route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Client';
 $route['employer-profile/(:any)'] = 'users/profile/$1/overview/Client';
 

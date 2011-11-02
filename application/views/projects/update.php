@@ -73,6 +73,11 @@
           $icon_src = site_url('application/images/job-type-fixed.png');
           $icon_alt = 'Fixed Freelance Job';
         }
+        elseif ($proj->obj->isPerUnit())
+        {
+          $icon_src = site_url('application/images/job-type-fixed.png');
+          $icon_alt = 'Per Unit Freelance Job';
+        }
 
       }
 
@@ -102,12 +107,12 @@
           <?
             // handle NDA and SEE
             $lockText = '';
-            if ($proj->obj->is('nda'))
+            if ($proj->obj->has('nda'))
             {
               $lockText = 'NDA required';
             }
 
-            if ($proj->obj->is('see') && (!$this->auth_user->exists()))
+            if ($proj->obj->has('see') && (!$this->auth_user->exists()))
             {
               $lockText .= ($lockText == '') ? '' : '; ';
               $lockText .= 'Log in required';

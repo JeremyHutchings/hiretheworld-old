@@ -53,6 +53,7 @@ class Home extends CI_Controller {
       $this->load->model('job', 'job', true);
       $this->load->model('project', 'project', true);
       $this->load->model('assignment', 'assignment', true);
+      $this->load->model('projectWinner', 'projectWinner', true);
 
       $data['jobs'] = array();
       $data['applications'] = array();
@@ -61,13 +62,14 @@ class Home extends CI_Controller {
       $data['now'] = date('Y-m-d H:i:s', now());
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
       $data['pr_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up'), 'provider_id' => $this->auth_user->id, 'dt_projects.deleted' => 0), array('end_date' => 'DESC'), 5);
-      $data['cl_jobs'] = $this->job->get(array('status' => array('active', 'draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), null, 5);
+      $data['cl_jobs'] = array_merge($this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'active'), array( 'last_change_date' => 'DESC' ), 5), $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'draft'), array( 'last_change_date' => 'DESC' ), 5));
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
       $data['contestObject'] = $this->project;
+      $data['winnerObject'] = $this->projectWinner;
       $data['notifications'] = $this->notification->forUser( $this->auth_user, 5, true );
       $data['notificationObject'] = $this->notification;
       $data['jobObject'] = $this->job;
