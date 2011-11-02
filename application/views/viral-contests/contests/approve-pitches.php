@@ -50,7 +50,7 @@
               <div>
                 <strong>File attached:</strong>
                 <br />
-                <a href="<?= $pitch->file() ?>"><?= $pitch->file; ?></a>
+                <a href="<?= $pitch->file->link() ?>"><?= $pitch->file->name; ?></a>
               </div>
               <div class="prepend-top">
                 <strong>Additional URLs:</strong>

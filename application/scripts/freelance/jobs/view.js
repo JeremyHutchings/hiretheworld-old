@@ -87,6 +87,7 @@ $(function(){
     var msgs = form.parent().find('div.interview');
     var application_id = form.find('input[name = "application_id"]').val(); 
     var job_id = form.find('input[name = "job_id"]').val();
+    var errorBox = form.parent().find('div#error-box');
     loader.show();
     msgs.change();
     form.ajaxSubmit({
@@ -102,11 +103,11 @@ $(function(){
           form.find('input[name="attachment"]').val('');
           form.find('span#upload-file-name').html('');
           form.find('span#delete-file-icon').hide();
+          errorBox.html('&nbsp');
         }
         else {
           if( data.action == 'login') window.location = base_url+'/users/login';
-          else if ( data.action == 'idk') alert('i would like to fuck ajax');
-          else errorBox.html(data.message).show();
+          else errorBox.html(data.message);
         }
       },
       error: function(){loader.hide();}
