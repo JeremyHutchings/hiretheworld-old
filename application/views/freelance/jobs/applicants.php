@@ -18,12 +18,13 @@
     <div class="span-24 candidate append-bottom" id = "candidate">
       <div id = "candidate-header" class = "span-24 last grey-background">
         <div class="span-3 last container align-center"  id = "avatar-container">
-          <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>&nbsp;
+          <a href="<?= site_url('profile/'.$candidate->_html->user_name.'/') ?>" class="font-blue">
+            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
+          </a>
           <? $badge = $candidate->htwApproved(); ?>
-          <? if ($badge): ?>
+          <? if( $badge ): ?>
             <div class="approval_badge_container">
               <img src="<?= $badge->url(); ?>" class="approval_badge">
-              
             </div>
           <? endif ?>
         </div>
@@ -103,11 +104,14 @@
             <div class = "span-11 last" id="application-header">
               <div class = "title span-5 last">Estimated End Date:</div>
               <div class = "title span-2 last">Bid:</div>
+              <? if( $job->isFixed() ): ?>
               <div class = "title span-4 last">Upfront Payment:</div>
-
+              <? endif ?>
               <div class = "header span-5 last"><?= $application->delivery() ?></div>
               <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
-              <div class = "header span-4 last"><?= $application->upfrontPayment() ?></div>
+              <? if( $job->isFixed() ): ?>
+              <div class = "title span-4 last"><?= $application->upfrontPayment() ?></div>
+              <? endif ?>
               <? if( false ): ?>
                 <div class = "warning span-11">
                   <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
