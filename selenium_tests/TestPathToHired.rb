@@ -59,6 +59,11 @@ class TestPathToHired < Test::Unit::TestCase
     wait_for_page_load
   end
 
+  def browse_to_settings
+    $driver.navigate.to $site + "/users/contactInformation"
+    wait_for_page_load
+  end
+
   # teardown is run after every test
   def teardown
     time = Time.new
@@ -86,6 +91,9 @@ class TestPathToHired < Test::Unit::TestCase
     
     assert_true $driver[:id => 'notification-messages'].displayed?
 
+    browse_to_settings
+    profile_asserts
+
   end
   
   def test_deposit_job_logged_out
@@ -98,12 +106,15 @@ class TestPathToHired < Test::Unit::TestCase
     # Post a deposit job
     click $driver[:id => '8']
 
-    form_fill_third_page 'paid'
+    form_fill_third_page 'paid Canada'
     third_page_asserts 'paid'
     click $driver[:id => 'post-job']
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     
     assert_true $driver[:id => 'notification-messages'].displayed?
+
+    browse_to_settings
+    profile_asserts 'Canada'
   end
 
   def test_highlighted_job_logged_out
@@ -116,12 +127,15 @@ class TestPathToHired < Test::Unit::TestCase
     # Post a highlighted job
     click $driver[:id => '9']
 
-    form_fill_third_page 'paid'
+    form_fill_third_page 'paid US'
     third_page_asserts 'paid'
     click $driver[:id => 'post-job']
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     
     assert_true $driver[:id => 'notification-messages'].displayed?
+
+    browse_to_settings
+    profile_asserts 'US'
 
     browse_to_logout
     browse_to_register
@@ -173,6 +187,9 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     
     assert_true $driver[:id => 'notification-messages'].displayed? 
+
+    browse_to_settings
+    profile_asserts
   end
 
   def test_highlighted_logged_in
@@ -194,6 +211,9 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     
     assert_true $driver[:id => 'notification-messages'].displayed?
+
+    browse_to_settings
+    profile_asserts
 
     browse_to_logout
     browse_to_register
@@ -229,6 +249,9 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     
     assert_true $driver[:id => 'notification-messages'].displayed? 
+
+    browse_to_settings
+    profile_asserts
     
     browse_to_logout
     browse_to_register
@@ -307,6 +330,9 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     
     assert_true $driver[:id => 'notification-messages'].displayed? 
+
+    browse_to_settings
+    profile_asserts
   end
 
   def test_cookie
@@ -363,6 +389,9 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     
     assert_true $driver[:id => 'notification-messages'].displayed?
+
+    browse_to_settings
+    profile_asserts
   end
 
   def test_no_search_engine
@@ -381,6 +410,9 @@ class TestPathToHired < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     
     assert_true $driver[:id => 'notification-messages'].displayed? 
+
+    browse_to_settings
+    profile_asserts
 
     browse_to_logout
     browse_to_register
@@ -447,6 +479,44 @@ class TestPathToHired < Test::Unit::TestCase
       assert_equal 'Vancouver', $driver[:id => 'city'].attribute('value') 
       assert_equal 'V1V 2V2', $driver[:id => 'postalCode'].attribute('value') 
     end 
+  end
+
+  def profile_asserts type = 'regular'
+    assert_equal 'Han', $driver[:name => 'first_name'].attribute('value')
+    assert_equal 'Solo', $driver[:name => 'last_name'].attribute('value')
+    assert_equal '1', $driver[:name => 'country_code'].attribute('value')
+    assert_equal '778', $driver[:name => 'area_code'].attribute('value')
+    assert_equal '1234567', $driver[:name => 'number'].attribute('value')
+    if type.include? 'regular'
+      assert_equal 'Bermudian State', $driver[:name => 'state'].attribute('value')
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'Bermuda', option.text
+        end
+      end
+    elsif type.include? 'Canada'
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'Canada', option.text
+        end
+      end
+      $driver[:name => 'state'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'British Columbia', option.text
+        end
+      end
+    elsif type.include? 'US'
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'United States', option.text
+        end
+      end
+      $driver[:name => 'state'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'California', option.text
+        end
+      end
+    end
   end
 
 end

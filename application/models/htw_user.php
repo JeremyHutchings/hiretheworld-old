@@ -1495,10 +1495,15 @@ class HTW_User extends BaseModel
    */
   public function address($date = null)
   {
-    $CI = &get_instance();
-    $CI->load->model('address', 'address', true);
-    $CI->address->readForUser($this->id, $date);
-    return $CI->address;
+    $index = '_address_'.$this->id.'_'.$date;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $CI = &get_instance();
+      $address = $CI->load->model_temp('address');
+      $address->readForUser($this->id, $date);
+      $this->_custom_vars[$index] = $address;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2177,12 +2182,10 @@ class HTW_User extends BaseModel
       return $this->confirmed;
       break;
     case 'company':
-      return $this->address()->exists() and $this->address()->country()->exists();
-      break;
     case 'contact':
       // uncommented if statement below since non-freelancers can fill out their preferences too
       //if ($this->isInterestedIn('freelance'))
-      return ( $this->address()->exists() and $this->address()->country()->exists() and !empty($this->address()->phone_number) );
+      return ( !empty( $this->first_name ) and !empty( $this->last_name ) and $this->address()->exists() and $this->address()->country()->exists() and !empty($this->address()->phone_number) );
       break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;

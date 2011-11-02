@@ -111,13 +111,6 @@ class Ajax extends CI_Controller {
       {
         if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
         {
-          if( $source == 'credit-card' )
-          {
-            $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-            $this->auth_user->first_name = $name[0];
-            if( count( $name ) > 1 )
-              $this->auth_user->last_name = $name[1];
-          }
           $this->auth_user->email_address = $this->input->post('email');
           if( $this->input->post('organization_name') )
             $this->auth_user->company_name = $this->input->post('organization_name');
@@ -138,32 +131,44 @@ class Ajax extends CI_Controller {
     {
       if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
       {
-        $this->load->model('address');
         $this->load->model('country');
+        $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+        if( empty( $this->auth_user->first_name ) )
+          $this->auth_user->first_name = $name[0];
+        if( empty( $this->auth_user->last_name ) and count( $name ) > 1 )
+          $this->auth_user->last_name = $name[1];
         if( $this->input->post('countryCode') )
           $this->country->readByCode( $this->input->post('countryCode') );
-
-        $this->address->phone_number = $this->input->post('phone');
-        if( $this->input->post('state') )
-          $this->address->state = $this->input->post('state');
-        elseif( $this->input->post('provinceCode') )
-          $this->address->state = $this->input->post('provinceCode'); 
-        $this->address->country_id = $this->country->id;
-        $this->address->date = date('Y-m-d H:i:s');
-        $this->address->user_id = $this->auth_user->id;
+        if( empty($this->auth_user->address()->phone_number) )
+          $this->auth_user->address()->phone_number = $this->input->post('phone');
+        if( empty( $this->auth_user->address()->state ) )
+        {
+          if( $this->input->post('state') )
+            $this->auth_user->address()->state = $this->input->post('state');
+          elseif( $this->input->post('provinceCode') )
+            $this->auth_user->address()->state = $this->input->post('provinceCode'); 
+        }
+        $this->auth_user->save();
+        if( !$this->auth_user->address()->country()->exists() )
+          $this->auth_user->address()->country_id = $this->country->id;
+        $this->auth_user->address()->date = date('Y-m-d H:i:s');
+        $this->auth_user->address()->user_id = $this->auth_user->id;
         if( $this->country->exists() )
-          $this->address->save();
+          $this->auth_user->address()->save();
       } 
       elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
       {
-        $this->load->model('address');
         $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $this->address->country_id = $this->country->id;
-        $this->address->state = $this->input->post('provinceCode');
-        $this->address->date = date('Y-m-d H:i:s');
-        $this->address->user_id = $this->auth_user->id;
-        $this->address->save();
+        if( $this->input->post('countryCode') )
+          $this->country->readByCode( $this->input->post('countryCode') );
+        if( empty( $this->auth_user->address()->state ) )
+          $this->auth_user->address()->state = $this->input->post('provinceCode');
+        if( !$this->auth_user->address()->country()->exists() )
+          $this->auth_user->address()->country_id = $this->country->id;
+        $this->auth_user->address()->date = date('Y-m-d H:i:s');
+        $this->auth_user->address()->user_id = $this->auth_user->id;
+        if( $this->country->exists() )
+          $this->auth_user->address()->save();
       }
     }
     

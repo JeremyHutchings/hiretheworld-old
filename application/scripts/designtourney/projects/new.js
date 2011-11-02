@@ -16,6 +16,20 @@ function ordinal(n) {
   return str;
 }
 
+function setRequired() {
+  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
+    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  });
+}
+
+function unsetRequired() {
+  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
+    $('span', $(this).prev('label')).remove();
+    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
+  }); 
+}
+
 function registerUser( new_location ) {
   if( $.trim( $('input[name="email_address"]').val() ) != '' ) {
     var reg_url = $('#base_url').val()+'ajax/autoRegister/';
@@ -411,12 +425,24 @@ $(function()
       var project_id = $('input[name="project_id"]').val();
       var pay_url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
       var reg_url = $('#base_url').val()+'ajax/autoRegister/';
+      var state;
 
       if( $('#pay-with-paypal:checked').length > 0 )
         type = 'paypal';
       else
         type = 'credit-card';
 
+      // If the state is populated for either beanstream or paypal
+      // make sure the other state also gets the value
+      if( type == 'credit-card' ) {
+        state = $('input[name="state"]', '#new-card');
+        if( state.length > 0 )
+          $('input[name="state"]', '#paypal-section').val( state.val() ); 
+      } else {
+        state = $('input[name="state"]', '#paypal-section');
+        if( state.length > 0 )
+          $('input[name="state"]', '#new-card').val( state.val() ); 
+      }
       registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>')
       payment_form = $('<form id="payment-form" method="post" action="'+pay_url+'"></form>');
 
@@ -451,8 +477,8 @@ $(function()
         new_element = $('<input type="hidden" name="payment_method_id" value="'+payment_method_id+'" />');
         payment_form.append( new_element );
       }
+      $('body').append($(registration_form).hide());
       if( type == 'credit-card' ) {
-        $('body').append($(registration_form).hide());
         registration_form.ajaxSubmit({
           dataType: 'json',
           success: function(data) {
@@ -560,25 +586,43 @@ $(function()
     }
   });
 
-  $('select[name="countryCode"], select[name="paypal-country"]').live('change', function(ev) {
+  // Event handler for getting province / state details
+  // if the country is canada or US
+  $('select[name="countryCode"], select[name="paypal-country"]').change(function(ev) {
     $('select[name="countryCode"], select[name="paypal-country"]').val( $(this).val() );
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $('.province').hide();
-    $('select[name="provinceCode"], select[name="paypal-province"]').html('<option value="">Select One ...</option>');
+    $('.province').html('');
     $.getJSON(url,function(data) {
-      if( data.length > 0 ) {
-        for( i = 0; i < data.length; i++ ) {
-          $('select[name="provinceCode"], select[name="paypal-province"]').append('<option value="'+data[i].code+'">'+data[i].name+'</option>');
+      var options = '<option value="">Select One ...</option>';
+      if ( data.length > 0 ) {
+        for ( i = 0; i < data.length; i++ ) {
+          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
         }
+        var label = '<label for="provinceCode">State / Province</label>';
+        var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
+        var select_paypal = $('<select name="paypal-province" class="required account-info"></select>');
+        select.append(options);
+        select_paypal.append(options);
+        $('.province').append(label);
+        $('.province').find('label').append('<span style="color: red;"> *</span>');
+        $('.province', '#cc-section').append(select);
+        $('.province', '#paypal-section').append(select_paypal);
         $('.province').show();
+      } else {
+        var label = '<label for="state">State / Province</label>';
+        var input = $('<input type="text" name="state" class="account-info" />');
+        // If the country is not CA or US, then we need to add a provinceCode
+        // With the value of -- for beanstream 
+        var provinceCode = $('<input type="hidden" name="provinceCode" value="--" class="cc-info" />');
+        $('.province').append(label);
+        $('.province').append(input);
+        $('.province').append(provinceCode);
       }
-      else {
-        $('select[name="provinceCode"], select[name="paypal-province"]').html('<option value="--">Select One ...</option>');
-      }
+      $('.province').show();
     });
-  });
+  }); 
 
-  $('select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
+  $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveBrief( "$.modal.close();" );
     $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
@@ -594,8 +638,10 @@ $(function()
   });
   $('input[type="radio"][name="payment_method_id"]').live('change',function(ev)
   {
+    unsetRequired();
     if( $(this).val() == '' ) {
       $('#new-card').show();
+      setRequired();
     }
     else {
       $('#new-card').hide();
@@ -658,6 +704,7 @@ $(function()
   });
 
   setup();
+  setRequired();
   if( $('input[name="step"]').val() >= 2 )
     saveBrief();
 
