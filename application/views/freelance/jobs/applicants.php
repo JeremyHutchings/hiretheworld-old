@@ -18,12 +18,14 @@
     <div class="span-24 candidate append-bottom" id = "candidate">
       <div id = "candidate-header" class = "span-24 last grey-background">
         <div class="span-3 last container align-center"  id = "avatar-container">
-          <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>&nbsp;
+          <a href="<?= site_url('profile/'.$candidate->_html->user_name.'/') ?>" class="font-blue">
+            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
+          </a>
           <? $badge = $candidate->htwApproved(); ?>
-          <? if ($badge): ?>
+          <? if( $badge ): ?>
             <div class="approval_badge_container">
-              <img src="<?= $badge->url(); ?>" class="approval_badge">
-              
+              <img src="<?= $badge->url(); ?>" class="approval_badge">              
+<!--               <span class="approval_badge_tooltip"><?= $badge->description ?></span> -->
             </div>
           <? endif ?>
         </div>
