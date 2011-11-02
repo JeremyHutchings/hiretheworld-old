@@ -280,7 +280,7 @@ class Ledger extends BaseModel
    * @param string
    * @return integer
    */
-  public function addFunds($amount, $payment_method, $currency = null, $note = null)
+  public static function fundUser($amount, $payment_method, $currency = null, $note = null)
   {
     $currency = self::currency($currency);
   }
@@ -291,8 +291,21 @@ class Ledger extends BaseModel
    * Fund a project sub-account from the default account.  If
    * $use_credits is true, use any amount from the user's credits
    * subaccount first.
+   *
+   * This checks the balance of the user's default account first and
+   * returns an error if there are not enough funds.
+   *
+   * Return the transaction id or null on error.
+   *
+   * @param double
+   * @param integer
+   * @param integer
+   * @param string
+   * @param string
+   * @param bool
+   * @return integer
    */
-  public function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true)
+  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true)
   {
   }
 
@@ -301,8 +314,22 @@ class Ledger extends BaseModel
    *
    * Transfer funds from one user to another user within the same
    * project.  Any credits are transferred last.
+   *
+   * This checks the balance of the user's default account first and
+   * returns an error if there are not enough funds.
+   *
+   * Return the transaction id or null on error.
+   *
+   * @param integer
+   * @param double
+   * @param integer
+   * @param integer
+   * @param string
+   * @param string
+   * @param bool
+   * @return integer
    */
-  public function transferProject()
+  public static function transferProject($recipient, $amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true)
   {
   }
 
