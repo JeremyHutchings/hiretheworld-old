@@ -36,7 +36,7 @@ tables = Array[
   'dt_prizes',
   'dt_projects',
   'dt_projects_comments',
-  'dt_projects_features',
+  'projects_features',
   'dt_projects_file_formats',
   'dt_projects_files',
   'dt_projects_styles',
@@ -102,7 +102,8 @@ tables = Array[
   'withdrawals',
   'system_log',
   'subscriptions',
-  'users_filters'
+  'users_filters',
+  'projects_payment_methods'
 ]
 
 #print "flushing tables..."

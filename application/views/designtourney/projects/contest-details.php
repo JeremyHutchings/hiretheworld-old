@@ -191,7 +191,7 @@
 
         <div class="span-1">
           <? $nda = $project->feature('nda', true) ?>
-          <?= form_checkbox( array( 'name' => 'feature['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->is('nda') ) ); ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->has('nda') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
           <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'Included' : money($nda->price, true) ).')', $nda->code); ?>
@@ -200,7 +200,7 @@
 
         <div class="span-1">
           <? $see = $project->feature('see', true) ?>
-          <?= form_checkbox( array( 'name' => 'feature['.$see->id.']', 'id' => $see->code, 'value' => $see->id, 'checked' => $project->is('see') ) ); ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$see->id.']', 'id' => $see->code, 'value' => $see->id, 'checked' => $project->has('see') ) ); ?>
         </div>
         <div class="span-22 last append-bottom">
           <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'Included' : 'Included in Stealth Mode or available separately for ' . money($see->price, true) ).')', $see->code) ?>
@@ -212,7 +212,7 @@
 
         <div class="span-1">
           <? $ps = $project->feature('ps', true) ?>
-          <?= form_checkbox( array( 'name' => 'feature['.$ps->id.']', 'id' => $ps->code, 'value' => $ps->id, 'checked' => $project->is('ps') ) ); ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$ps->id.']', 'id' => $ps->code, 'value' => $ps->id, 'checked' => $project->has('ps') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
@@ -225,7 +225,7 @@
 
         <div class="span-1">
           <? $ptd = $project->feature('ptd', true) ?>
-          <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->is('ptd') ) ); ?>
+          <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->has('ptd') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
             <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'Included' : money($ptd->price, true) ).')', $ptd->code); ?>

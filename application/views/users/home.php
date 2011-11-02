@@ -177,9 +177,11 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Jobs I Am Managing 
         <span class="status">
-          ( <?= $fr_user->numberOfJobs('negotiation', true); ?> Posted
+          ( <?= $fr_user->numberOfJobs('draft', true); ?> Draft
           <span class="divide"></span>
-          <?= $fr_user->numberOfJobs('hired', true); ?> In Progress )
+          <?= $fr_user->numberOfJobs('active', true); ?> Active 
+          <span class="divide"></span>
+          <?= $fr_user->numberOfJobs('archive', true); ?> Archive )
         </span>
         </h4>
         <? if( count($cl_jobs) > 0 ): ?>
@@ -221,9 +223,9 @@
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $job->lastActivity() ?></span></td>
-              <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status('posting') ?></span></td>
+              <td><span class="<?= $job->getStatusIcon() ?> icon-left status status-icon"><?= $job->status() ?></span></td>
             </tr>
-            <? if( $job->is('hired') or $job->is('ended') ): ?>
+            <? if( $job->numberOfAssignments() > 0 ): ?>
             <tr>
               <td colspan="4">
               <? foreach( $job->assignments() as $assignment ): ?>
@@ -237,7 +239,7 @@
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                     <img src="<?= $person->avatar() ?>" class="avatar" alt="" />
                     <? if( $badge ): ?>
-                      <img src="<?= $badge->small_url(); ?>" class="approval_badge" alt="" />
+                        <img src="<?= $badge->small_url(); ?>"  class = "approval_badge"alt="" />
                     <? endif ?>
                   </a>
                 </div>
@@ -438,16 +440,19 @@
               <? else: ?>
               <tr>
               <? endif ?>
-              <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+              <? $link = site_url('freelance/assignments/view/'. $candidate->assignment()->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+                <a class="bluelink" href="<?= $link ?>" title="View Application"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
+              <? if( $candidate->is('completed') ): ?>
+                <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$candidate->assignment()->id) ?>">provide feedback!</a>
+              <? endif ?>
               </td>
               <td></td>
             </tr>
@@ -508,21 +513,21 @@
               <? else: ?>
               <tr>
               <? endif ?>
-              <? $link = site_url('freelance/jobs/view/'.$job->id); ?>
+              <? $link = site_url('freelance/applications/view/'.$job->id); ?>
               <td>
                 <? $short_name = $job->_html->title ?>
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href="<?= $link ?>" title="View Job Summary"><?= $short_name ?></a><br />
+                <a class="bluelink" href="<?= $link ?>" title="View Your Application"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
               <? if($candidate->is('pending')): ?>
-                <a class="action yellow tiny" href="<?= $link ?>">accept offer!</a>
+                <a class="action yellow tiny" href="<?= site_url('freelance/applications/hireConfirm/'.$job->id)?>">accept offer!</a>
               <? endif ?>
               </td>
-              <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status('posting') ?></span></td>
+              <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status() ?></span></td>
             </tr>
             <? endforeach ?>
           </tbody>

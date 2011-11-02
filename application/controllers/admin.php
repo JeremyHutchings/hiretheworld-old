@@ -4,7 +4,7 @@
  *
  * Manages administrative functionality and reports
  *
- * @package HTW-Admin
+ * @package HTW
  * @subpackage admin_portal
  * @todo clean up
  */
@@ -166,7 +166,7 @@ class Admin extends CI_Controller {
    *
    * generates a list of registered users filtered by specific criteria
    *
-   * @param {boolean} $ajax : loads different views for ajax and non-ajax calls of this function
+   * @param {srting} $method : loads different views for ajax, non-ajax and export calls of this function
    */
   function listUsers($method = 'view')
   {
@@ -199,9 +199,6 @@ class Admin extends CI_Controller {
       }
       $data['total_pages'] = $this->user->count($filter)/20;
       self::preparePagination($data);
-
-      // Get the list
-      $this->load->model('htw_user', 'user', true);
 
       // Prepare the filter text
       $filterText = ''; 
@@ -249,6 +246,86 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // listUsers
+
+  /**
+   * listPaymentMethods
+   *
+   * generates a list of registered payment methods filtered by specific criteria
+   *
+   * @param {srting} $method : loads different views for ajax, non-ajax and export calls of this function
+   */
+  function listPaymentMethods($method = 'view')
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->library('reports');
+      $this->load->model('paymentmethod', 'paymentmethod', true);
+      $this->load->model('htw_user', 'user', true);
+
+      if ( !$this->input->post() )
+        $filter = $this->input->get();
+      else
+        $filter = $this->input->post();
+
+      $data['filter'] = $filter;
+
+      // If there is a user name in filters, search for the users first
+      if( isset($filter['user_name']) )
+      {
+        $usersFilter = array( 'user_name' => $filter['user_name'] );
+        unset($filter['user_name']);
+
+        $users = $this->htw_user->get($usersFilter);
+        $filter['user_id'] = array();
+        foreach( $users as $user ) $filter['user_id'][] = $user->id;
+      }
+      
+      // For status filters we need only keys
+      if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
+
+      // Sorting order
+      $data['sort_by'] = 'id';
+      $data['sort_order'] = 'DESC';
+      $sortBy = self::prepareSortOrder($filter, $data);
+
+      // Pagination
+      if( isset($filter['page_number']) )
+      {
+        $data['page_number'] = $filter['page_number'];
+        unset( $filter['page_number'] );
+      }
+      $data['total_pages'] = $this->paymentmethod->count($filter)/20;
+      self::preparePagination($data);
+
+      // Get the list
+      $data['page_title'] = 'Payment Methods';
+      $data['page_description'] = '';
+      $data['recordObject'] = $this->paymentmethod;
+      $data['assets'] = get_assets('admin/users-list');
+      $data['page'] = 'listPaymentMethods';
+      
+      $data['records'] = $this->paymentmethod->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
+
+      if( $method === 'export' )
+      {
+        //$this->load->helper('csv');
+        //query_to_csv($this->db->query($this->db->last_query()), true, 'users.csv');
+      }
+      elseif( $method === 'ajax' )
+        $this->load->view('admin/paymentmethod-list', $data);
+      else
+      {
+        $data['view'] = 'admin/wrapper';
+        $data['view_page'] = 'admin/paymentmethod-filter';
+        $this->load->view('includes/main', $data);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // listPaymentMethods
 
   /**
    * jobs
@@ -1504,6 +1581,29 @@ class Admin extends CI_Controller {
       }
       $this->load->helper('form');
       $this->load->view('admin/upload', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  /**
+  * Approve a paymentmethod
+  *
+  */
+  function approvePaymentMethod($id)
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->model('paymentmethod', 'paymentMethod');
+      $this->paymentMethod->read( $id );
+      $this->paymentMethod->confidence = 1;
+      $this->paymentMethod->status = paymentmethod::$_STATUSES['active'];
+      $this->paymentMethod->save();
+      $this->session->set_usermsg(2, 'The payment method has been verified');
+      redirect($_SERVER['HTTP_REFERER']);
     }
     else
     {

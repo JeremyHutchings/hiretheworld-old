@@ -1,56 +1,49 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
  * the candidate (fr_application) model
  *
  * This class manages the table of freelancers' job applications.
  *
- * @package Application
- * @subpackage Models
- * @todo verification of documentation;
- *   check functions with $job = null as parameter ($job never called); document all functions that call the values function
+ * @package Freelance
+ * @subpackage Contract
  */
 class Candidate extends BaseModel
 {
+  // db attributes
+  /** @var {integer} unique application id */
   var $id;
-  /** @var integer */
+  /** @var {integer} job id */
   var $job_id;
-  /** @var integer */
+  /** @var {integer} freelancer id */
   var $provider_id;
-  /** @var string */
+  /** @var {integer} id of the latest proposed contract terms. Use this variable to avoid range scans when read contract terms from the database */
+  var $terms_id;
+  /** @var {string} freelancer's cover letter */
   var $cover_letter;
-  /** @var string */
-  var $activity_date;
-  /** @var integer */
-  var $status;
-  /** @var string */
+  /** @var {string} employer's invitation message */
   var $invite_msg;
-  /** @var string */
+  /** @var {boolean} sets to true if the candidate was invited to apply for this job */
+  var $invited;
+  /** @var {date} last activity date */
+  var $activity_date;
+  /** @var {integer} current application status */
+  var $status;
+  /** @var {string} contractor's postion title for this application */
   var $provider_title;
-  /** @var float */
-  var $bid;
-  /** @var float */
-  var $upfront_payment;
-  /** @var integer */
-  var $delivery;
-  /** @var string */
-  var $file;
 
-  /** @var array */
-  static $_DELIVERY = array(1=>'Less than 1 week', 2=>'Less than 1 month', 3=>'1 to 3 months', 4=>'3 to 6 months', 5=>'More than 6 months');
-  /** @var array */
+  /** @var {array} all the possible application statuses */
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
-    'interviewing'   => 7,  // An interview process has started. @todo: do we need this status?
+    'interviewing'   => 7,  // An interview process has started. 
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // A job offer was accepted
-    'completed'      => 10  // The job assignment is completed
+    'completed'      => 10, // The job assignment is completed. A contractor needs to provide feedback
+    'finalized'      => 11  // Feedback is provided by both sides
   );
-  /** @var string */
-  static $_FILE_BUCKET = 'fr-candidates-files';
 
   /**
    * calls parent constructor to construct a table named fr_candidates
@@ -71,13 +64,13 @@ class Candidate extends BaseModel
   public static function statusFilter( $status )
   {
     if( $status == 'archive' )
-      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['completed']);
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['finalized']);
     elseif( $status == 'active' )
       return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending'], self::$_STATUS['hired']);
     elseif( $status == 'open' )
-      return array(self::$_STATUS['invited'], self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending']);
+      return array(self::$_STATUS['invited'], self::$_STATUS['applied'], self::$_STATUS['interviewing']);
     elseif( $status == 'application' )
-      return array( self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending']);
+      return array( self::$_STATUS['applied'], self::$_STATUS['interviewing']);
     elseif( isset( $status ) and ($status != 'all') )
     {
       if( is_array($status) )
@@ -185,6 +178,16 @@ class Candidate extends BaseModel
   }
 
   /**
+   * returns the latest version of the contract_terms model for this application
+   *
+   * @return object
+   */
+  public function terms()
+  {
+    return $this->getRelatedModel('contract_terms', 'terms_id');
+  }
+
+  /**
    * returns an instance of the assignment model object for the
    * candidate's assignment
    *
@@ -230,80 +233,39 @@ class Candidate extends BaseModel
    */
   public function delivery()
   {
-    if (!array_key_exists($this->delivery, self::$_DELIVERY)) return "";
-    return self::$_DELIVERY[$this->delivery];
+    return $this->terms()->delivery();
   }
 
   /**
-   * renders the bid description
-   *
-   * @param {string} $type : a type of rentering, 'full' by default
-   *
-   * @return {string}
-   */
-  public function bidDescription($type = 'full')
-  {
-    switch($type)
-    {
-      case 'short':
-        if( $this->job()->isFixed() )
-          return 'Fixed - '.money($this->bid);
-        else
-          return 'Hourly - '.money($this->bid).'/hour';
-      case 'full':
-        if( $this->job()->isFixed() )
-          return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
-        else
-          return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
-      default:
-        return number_format($this->bid, 2, '.', '');
-    }
-  }
-
-  /**
-   * returns the bid
+   * returns the bid description.
    *
    * @param string $type "number" by default
+   *
    * @return string
    */
   public function bid($type='number')
   {
-    switch($type)
-    {
-      case 'short':
-        if( $this->job()->isFixed() )
-          return 'Fixed - '.money($this->bid);
-        else
-          return 'Hourly - '.money($this->bid).'/hour';
-      default:
-        return number_format($this->bid, 2, '.', '');
-    }
+    return $this->terms()->bid($type);
   }
 
   /**
    * returns the upfront payment percent
    *
-   * @return float
+   * @return {float}
    */
   public function upfrontPaymentPercent()
   {
-  if( $this->bid > 0 )
-    return round($this->upfront_payment / $this->bid * 100, 0);
-    else
-      return 0;
+    return $this->terms()->upfrontPaymentPercent();
   }
 
   /**
    * returns the upfront payment amount
    *
-   * @return float
+   * @return {float}
    */
   public function upfrontPayment()
   {
-    if ($this->upfront_payment)
-      return money($this->upfront_payment).' ( '.$this->upfrontPaymentPercent().'% )';
-    else
-      return ' ';
+    return $this->terms()->upfrontPayment();
   }
 
   /**
@@ -315,7 +277,7 @@ class Candidate extends BaseModel
   {
     if( !$this->exists() ) return 'Undefined';
 
-    if( $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
+    if( $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] or $this->status == self::$_STATUS['finalized'] )
       return 'Hired';
     elseif( $this->status == self::$_STATUS['rejected'] )
       return 'Declined';
@@ -341,7 +303,7 @@ class Candidate extends BaseModel
   }
 
   /**
-   * returns a CSS class with a background icon indicating this job's status
+   * returns a CSS class with a background icon indicating this application's status
    *
    * @return {string}
    */
@@ -349,10 +311,10 @@ class Candidate extends BaseModel
   {
     if( !$this->exists()) return 'icon-status-red';
 
-    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['completed'] )
+    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['finalized'] )
       return 'icon-status-red';
 
-    elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] )
+    elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
       return 'icon-status-green';
 
     elseif( !$this->job()->acceptsApplications() )
@@ -370,7 +332,7 @@ class Candidate extends BaseModel
    *
    * @return string
    */
-   public function lastActivity()
+  public function lastActivity()
   {
     if( !$this->exists() ) return 'No activity';
 
@@ -380,7 +342,7 @@ class Candidate extends BaseModel
       $diff = diffToString(diff($now, $this->assignment()->start_date));
       return 'Work started '.$diff;
     }
-    elseif( $this->status == self::$_STATUS['completed'] )
+    elseif( $this->status == self::$_STATUS['completed'] or $this->status == self::$_STATUS['finalized'] )
     {
       $diff = diffToString(diff($now, $this->assignment()->end_date));
       return 'Work completed '.$diff;
@@ -407,7 +369,7 @@ class Candidate extends BaseModel
         return 'Applied '.$diff;
 
       elseif( $this->status == self::$_STATUS['pending'])
-        return '<b>'.'Job Offered ' . $diff.'</b>';
+        return '<b>Job Offered '.$diff.'</b>';
     }
 
     return 'No activity';
@@ -438,20 +400,6 @@ class Candidate extends BaseModel
   }
 
   /**
-   * Returns true if this candidate applied for this job
-   * (candidate's status is not "rejected", "invited" or "withdrawn")
-   *
-   * @return boolean
-   */
-  public function isApplied()
-  {
-    return ($this->exists()
-        and $this->status != self::$_STATUS['rejected']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['invited']);
-  }
-
-  /**
    * Returns true if this candidate has "archived" status
    * (rejected or withdrawn, represented as 3 or 6)
    *
@@ -476,7 +424,9 @@ class Candidate extends BaseModel
         and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['rejected']);
+        and $this->status != self::$_STATUS['rejected']
+        and $this->status != self::$_STATUS['completed']
+        and $this->status != self::$_STATUS['finalized']);
   }
 
   /**
@@ -492,7 +442,9 @@ class Candidate extends BaseModel
         and $this->status != self::$_STATUS['rejected']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['pending']
-        and $this->status != self::$_STATUS['hired']);
+        and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['completed']
+        and $this->status != self::$_STATUS['finalized']);
   }
 
   /**
@@ -503,9 +455,11 @@ class Candidate extends BaseModel
    */
   public function allowBidChange()
   {
-    return ($this->exists() and $this->job()->acceptsApplications()
+    return ($this->exists() 
         and $this->status != self::$_STATUS['pending']
         and $this->status != self::$_STATUS['hired']
+        and $this->status != self::$_STATUS['completed']
+        and $this->status != self::$_STATUS['finalized']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']);
   }
@@ -527,59 +481,28 @@ class Candidate extends BaseModel
     if( $this->job()->owner_id ==  $userId )
       return ($this->status != self::$_STATUS['draft']);
     elseif( $this->provider_id ==  $userId )
-      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['applied']);
+      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['withdrawn'] 
+          and $this->status != self::$_STATUS['applied'] and $this->status != self::$_STATUS['rejected']);
     else
       return false;
   }
 
-  /**
-   * returns the amount of money to be paid to the contractor
-   *
-   * @return float
+  /** 
+   * returns job posting brief files 
    */
-  public function paidToContractor()
+  public function files()
   {
-    $assignment = $this->assignment();
-    return round($this->bid * (1 - $assignment->feeRate()), 2);
-  }
-
-  /**
-   * returns the total amount of money to be charged if the employer accepts this application
-   *
-   * @return float
-   */
-  public function totalCharged()
-  {
-    $assignment = $this->assignment();
-    return round($this->bid * (1 + $assignment->feeRate() * $assignment->taxRate()), 2);
-  }
-
-  /**
-   * Returns the file corresponding to the job. @todo unverified
-   *
-   * @return $this->_custom_vars[$index] @todo unverified
-   */
-  public function file()
-  {
-    $index = '_file_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    $index = '_application_files_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
     {
       $ci = & get_instance();
-      $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('fjaf')->id) );
-      $this->_custom_vars[$index] = $file;
+      $ci->load->model('file');
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('fjaf')->id, 'deleted'=>0) );
+      else
+        $this->_custom_vars[$index] = array();
     }
     return $this->_custom_vars[$index];
-  }
-
-    /**
-   * returns the file
-   *
-   * @return string
-   */
-  public function fileBucket()
-  {
-    return self::$_FILE_BUCKET;
   }
 
   /**
@@ -591,20 +514,30 @@ class Candidate extends BaseModel
   public function saveFile($file_data)
   {
     $CI = &get_instance();
-    $CI->load->library('s3');
-    $contents = file_get_contents($file_data['full_path']);
-
-    if( $CI->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
+    $CI->load->model('file');
+    $CI->file->clear();
+    $CI->file->type = $CI->file->type('fjaf')->id;
+    $CI->file->source_id = $this->id;
+    $CI->file->save( $file_data );
   }
+
+  /**
+   * changeTerms
+   *
+   * creates a new contract terms record for current application.
+   *
+   * @param {array} $newTerms : an array containing new contract terms
+   * @param {mixed} $comment : an object/id of the comment that is submitted with the terms change
+   */
+  public function changeTerms($newTerms, $comment = null)
+  {
+    $terms_id = $this->terms()->set($newTerms, $this->id, $comment);
+    if( $this->terms_id != $terms_id ) 
+    {
+      $this->terms_id = $terms_id;
+      $this->save();
+    }
+  } // changeTerms
 
   /**
    * createNew
@@ -613,121 +546,69 @@ class Candidate extends BaseModel
    *
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job
-   * @param {object} $input : data to be populated (optional) We're going to use an array because testing w/o we don't know how to do.
-   * @param {string} $startStatus : an application status to start from (optional).
+   * @param {string} $coverLetter : cover letter text
+   * @param {array} $coverLetter : proposed contract terms
    *
    * @return {object}
    */
-  public function createNew($jobId, $user, $input = null, $startStatus = null)
+  public function createNew($jobId, $user, $coverLetter, $terms)
   {
-    $ci = &get_instance();
+    if( is_object($user) ) $userId = $user->getPK();
+    $userId = $user;
 
-    // Create a model for the application's provider if an ID is all we have so far
-    if( !is_object($user) )
-    {
-      $ci->load->model('htw_user', 'user');
-      $ci->user->read($user);
-      $user = $ci->user;
-    }
-
-    //Preserve file name, as the next section will clear it. DELETE THIS WHEN controllers/applications.php uses file upload model
-    $file_name = $this->file;
-
-    // We don't keep a log of all the applications for now, so whenever a new application
+    // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
-    // we just use that one and rewrite it's content.
-    $previousStatus = 0;
-    $currentApplication = $this->db->where( array('provider_id' => $user->id, 'job_id' => $jobId) )->get($this->_table);
+    // we use that one and rewrite it's content.
+    $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
-    {
       $this->read($currentApplication->row()->id);
-      $previousStatus = $this->status;
-    }
-    else
-    {
-      // For completely new applications: clear the application content
-      $this->clear();
-    }
 
-    // Populate application with new data
-    if( !is_null($input) )
-    {
-      $this->populate($input);
-    }
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
-    $this->provider_id = $user->id;
+    $this->provider_id = $userId;
+    $this->cover_letter = $coverLetter;
 
-    // Set file name explicitly from preserved name. DELETE THIS WHEN controllers/applications.php uses file upload model
-    $this->file = $file_name;
+    // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
+    // so we don't check here if this applicant has been rejected before.
+    $this->status = self::$_STATUS['applied'];
 
-    // If the initial status was specified - start with it
-    if( !is_null($startStatus) )
-    {
-      $this->status = self::$_STATUS[$startStatus];
-    }
-    // If the freelancer was previously invited for this job, the status changes straight to 'applied'
-    elseif( $previousStatus == self::$_STATUS['invited'] )
-    {
-      $this->status = self::$_STATUS['applied'];
-    }
-    // If the freelancer had withdraw this application before - reapply
-    elseif( $previousStatus == self::$_STATUS['withdrawn'] )
-    {
-      $this->status = self::$_STATUS['applied'];
-    }
-    elseif( $previousStatus > 0 )
-    {
-      $this->status = $previousStatus;
-    }
-    // The application initial status depends on the freelancer's profile:
-    // he can't really aply for jobs until he reaches the certain percent of profile completeness
-    elseif( !($ci->user->hasCompleted('contact') and $ci->user->hasCompleted('email')) )
-      $this->status = self::$_STATUS['draft'];
-    else
-    {
-      $this->status = self::$_STATUS['applied'];
-    }
-    // For some reason we store an actual dollar amount for upfront payments while changing a persent on the front-end...
-    if( !is_null($input) and $input->post('upfront_percent') !== false)
-    {
-      $this->upfront_payment = round($this->bid * $input->post('upfront_percent') / 100, 2);
-
-    }
-
+    // Save the record here to get an id if it is new
     $this->save();
+
+    // If any contract terms were proposed - save them. This will also save current record once again.
+    if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;
   } // createNew
 
   /**
-   * apply
-   *
-   * creates a new application for a given user and a given job.
-   * A local synonym for the conventional method createNew()
-   * @todo: remove this function when nobody uses it
+   * invites freelancer to work
    *
    * @param {integer} $jobId : a job ID
    * @param {mixed} $user : a model objec or an ID of the user who applies for a job
-   * @param {object} $input : data to be populated
-   *
-   * @return {object}
+   * @param {string} $msg : an optional invitation message from the employer
    */
-  public function apply($jobId, $user, $input = null)
+  public function invite($jobId, $user, $msg = '')
   {
-    return $this->createNew($jobId, $user, $input);
-  } // apply
+    if( is_object($user) ) $userId = $user->getPK();
+    $userId = $user;
 
-  /**
-   * invites a freelancer to work
-   *
-   * @param {integer} $jobId : a job ID
-   * @param {mixed} $user : a model objec or an ID of the user who applies for a job
-   */
-  public function invite($jobId, $user, $input = null)
-  {
-    // @todo invite a candidate if not already invited, but if already invited and rejected, reset the status to invited
-    $this->createNew($jobId, $user, $input, 'invited');
+    // We don't support multiple applications for the same contractor for now, so whenever a new application
+    // is created, if there is a previous application for the same user and the same job,
+    // we use that one and rewrite it's content.
+    $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
+    if( $currentApplication->num_rows() == 1 )
+      $this->read($currentApplication->row()->id);
+
+    // IDs should be set explicitly. No real reason, though... Just in case
+    $this->job_id = $jobId;
+    $this->provider_id = $userId;
+    $this->invite_msg = $msg;
+    $this->invited = 1;
+    $this->status = self::$_STATUS['invited'];
+
+    // Save the record here to get an id if it is new
+    $this->save();
   }
 
   /**
@@ -735,8 +616,15 @@ class Candidate extends BaseModel
    */
   public function interview()
   {
-    if( !$this->is('hired') and !$this->is('pending') )
+    if( !$this->is('hired') and !$this->is('pending') and !$this->is('completed') and !$this->is('finalized') )
       $this->status = self::$_STATUS['interviewing'];
+    $this->save();
+  }
+
+  public function restore()
+  {
+    if( $this->is('rejected') )
+      $this->status = self::$_STATUS['applied'];
     $this->save();
   }
 
@@ -795,17 +683,25 @@ class Candidate extends BaseModel
     $assignment->start_date = date('Y-m-d H:i:s');
     $assignment->end_date = null;
     $assignment->save();
-
-    $this->job()->start();
   }
 
   /**
    * changes the application status from 'hired' to 'completed'.
-   * It happens when a the related assignment gets done
+   * It happens when a related assignment gets done
    */
   public function end()
   {
     $this->status = self::$_STATUS['completed'];
+    $this->save();
+  }
+
+  /**
+   * changes the application status from 'completed' to 'finalized'.
+   * It happens when the contractor provides feedback on a completed assignment
+   */
+  public function finalize()
+  {
+    $this->status = self::$_STATUS['finalized'];
     $this->save();
   }
 
@@ -874,21 +770,6 @@ class Candidate extends BaseModel
     if( !$this->_ov->max_length( $this->invite_msg, 500) )
     {
       $this->session->set_validationmsg('Invitation message cannot exceed max length of 500');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->bid) )
-    {
-      $this->session->set_validationmsg('Invalid bid');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->upfront_payment) )
-    {
-      $this->session->set_validationmsg('Invalid upfront payment');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->delivery) )
-    {
-      $this->session->set_validationmsg('Invalid delivery status');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->file, 50) )

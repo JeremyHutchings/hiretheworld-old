@@ -1,4 +1,12 @@
-<?
+<?php
+/**
+ * the file model
+ *
+ * This class manages the table of uploaded files (attachments).
+ *
+ * @package HTW
+ * @todo verification of documentation
+ */
 class File extends BaseModel
 {
   // db attributes;
@@ -60,13 +68,13 @@ class File extends BaseModel
       'purpose'=>'messages_files',
       'code'=>'mf',
       'bucket'=>'messages-files'
-    ),
-      array(
-    'id'=>9,
-    'purpose'=>'comment_files',
-    'code'=>'cf',
-    'bucket'=>'comment-files'
-    )
+    ),      
+    array(
+      'id'=>9,
+      'purpose'=>'comment_files',
+      'code'=>'cf',
+      'bucket'=>'comment-files'
+    )  
   );
 
   static $_HTW_FILES = array(
@@ -124,8 +132,10 @@ class File extends BaseModel
     {
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
+
       $ci = &get_instance();
       $ci->load->library('s3');
+
       $ci->load->helper('file');
       $permission = $authenticated ? 'authenticated-read' : 'public-read';
 

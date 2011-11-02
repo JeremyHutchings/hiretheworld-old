@@ -34,6 +34,7 @@ table.records-list tbody .title, table.records-list tbody .title {
   padding-top: 10px;
   margin-top: 2px;
   vertical-align: top;
+  width: 251px;
 }
 
 table.records-list tbody .title a, table.records-list tbody .title a:visited {
@@ -66,6 +67,8 @@ table.records-list tbody tr td.action {
 table.records-list thead tr th.entries {
   width: 50px;
 }
+
+
 
 /*----------------------------------------
  *

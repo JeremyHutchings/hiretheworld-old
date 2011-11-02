@@ -115,10 +115,12 @@ class Ajax extends CI_Controller {
           {
             $name = explode( ' ', $this->input->post('cardOwner'), 2 );
             $this->auth_user->first_name = $name[0];
-            $this->auth_user->last_name = $name[1];
+            if( count( $name ) > 1 )
+              $this->auth_user->last_name = $name[1];
           }
           $this->auth_user->email_address = $this->input->post('email');
-          $this->auth_user->company_name = $this->input->post('organization_name');
+          if( $this->input->post('organization_name') )
+            $this->auth_user->company_name = $this->input->post('organization_name');
 
           $this->auth_user->createNew( $email, $this->input );
         }
@@ -129,7 +131,7 @@ class Ajax extends CI_Controller {
         $data['message'] = 'Invalid email address. Make sure the spelling is correct'; 
     }
 
-    // If the user has not completed their contact information, 
+    // If the user has not completed his contact information, 
     // but they've submitted a credit card, let's get that info
     // from their credit card and fill the database with it
     if( $this->auth_user->loggedIn() )
@@ -138,15 +140,17 @@ class Ajax extends CI_Controller {
       {
         $this->load->model('address');
         $this->load->model('country');
-        $this->country->readByCode( $this->input->post('countryCode') );
-        $phone_number = substr_replace( $this->input->post('phone'), '-', 3, 0 );
-        $phone_number = substr_replace( $phone_number, '-', 7, 0 );
-        $this->address->phone_number = $phone_number;
-        $this->address->state = $this->input->post('provinceCode');
+        if( $this->input->post('countryCode') )
+          $this->country->readByCode( $this->input->post('countryCode') );
+
+        $this->address->phone_number = $this->input->post('phone');
+        if( $this->input->post('provinceCode') )
+          $this->address->state = $this->input->post('provinceCode');
         $this->address->country_id = $this->country->id;
         $this->address->date = date('Y-m-d H:i:s');
         $this->address->user_id = $this->auth_user->id;
-        $this->address->save();
+        if( $this->country->exists() )
+          $this->address->save();
       } 
       elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
       {
@@ -173,7 +177,7 @@ class Ajax extends CI_Controller {
     $this->project->read( $this->input->get('id') );
     if( $this->auth_user->loggedIn() )
     {
-      $balance_credit = $this->auth_user->balance(null, null, true);
+      $balance_credit = $this->auth_user->balance(null, true, true);
       if ( $balance_credit <= 0 ) 
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }
@@ -207,6 +211,41 @@ class Ajax extends CI_Controller {
   {
     $this->load->helper('form');
     $this->load->view('users/confirm-email');
+  }
+
+  public function completeContact()
+  {
+    $this->load->model('country', 'country', 'true');
+    $countries = $this->country->all('object', array('name'=>'ASC'));
+    $temp[''] = 'Select One';
+
+    foreach($countries as $country)
+      $temp[$country->id] = $country->name;
+
+    $data['countries'] = $temp;
+    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+    {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
+    $this->load->helper('form');
+    $this->load->view('users/complete-contact', $data);
+  }
+
+  // Remove the file from the files table
+  public function removeFile ( $file_id )
+  {
+    // only allow ajax removal of file
+    if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
+    {
+      $this->load->model('file');
+      $this->file->read( $file_id );
+      $this->file->delete();
+      $data['response'] = true;
+    }
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
 }	
 ?>

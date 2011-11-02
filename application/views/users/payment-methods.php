@@ -1,10 +1,3 @@
-<? if( !$this->auth_user->hasVerifiedPaymentMethod() ): ?>
-<div class="span-17 last note append-bottom">
-  <strong>Card Verification:</strong><br/>
-  When you decide to verify your credit card, you are charged a temporary deposit of a random amount between $9-$10 USD. Insert the exact amounts of that charge to verify your card. The process may take several days to complete. Read more about the entire verification process
-  <a target="blank" href="http://hiretheworld.zendesk.com/entries/504863-what-does-it-meant-to-verify-my-payment-method">here</a>.
-</div>
-<? endif ?>
 <div class="span-18">
   <div id="addNewDiv" class="portalBlock hide sectionEdit span-18">
     <div id="addNewHeader" class="portalHeaderEdit span-18">
@@ -41,7 +34,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('expMonth',$months,'','class="required span-3"') ?>
+            <?= form_dropdown('expMonth',$months,'','class="required span-4"') ?>
             <?= form_dropdown('expYear',$years,'','class="required span-2"') ?>
           </div>
         </div>
@@ -125,36 +118,9 @@
       </form>
     </div>
   </div>
-  <div id="verifyDiv" class="hide portalBlock sectionEdit span-18">
-    <div id="verifyHeader" class="portalHeaderEdit span-18">
-      <div class="span-16 prepend-1 last">Add Payment Method</div>
-      <div id="verify-cancelButton" class="last span-3">
-        <a class="btn-cancel action" href="<?= site_url('financials/payments/') ?>">Cancel</a>
-      </div>
-    </div>
-    <div class="span-18">
-      <div class="notice">
-        Insert the exact amount (in USD) of the verification charge to verify your card. You can find out the amount within your bank's credit card transaction history.
-      </div>
-      <div id="verification-error" class="hidden error">
-        Verification failed. If you need assistance, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).
-      </div>
-      <form id="verify-form" method="post" action="<?= site_url('users/verifyPaymentMethod') ?>">
-        <div class="span-16 last append-bottom prepend-4" id="tries"></div>
-        <div class="span-16 last append-bottom prepend-4">
-          <div class="span-4 align-right header-lg">
-            <?= form_label('Transaction Amount','verification_amount') ?>
-          </div>
-          <div class="span-4 last">
-            <?= form_input('verification_amount','','class="required number span-3"') ?>
-          </div>
-          <div class="last span-3">
-            <a id="verifyButton" class="btn-submit action" href="#">Verify Your Card</a>
-          </div>
-        </div>
-        <?= form_hidden('id','','class="forget"') ?>
-      </form>
-    </div>
+  <div id="verify-content" class="hidden">
+    <p><strong>Why must my card be verified</strong></p>
+    <p>The HiretheWorld credit card verification process exists to help reduce and prevent credit card fraud. This process makes the hiring process more secure for both employers and service providers by protecting you against unauthorized use of your credit card.</p>
   </div>
   <table class="records-list">
     <thead class="header">
@@ -177,7 +143,8 @@
           <a class="start_verification" href="<?= site_url('users/sendVerificationAmounts/'.$paymentMethod->id) ?>" title="Start verification process">[start verification]</a>
         <? elseif( $paymentMethod->is('inProgress') ): ?>
           <strong class="blue"><?= $paymentMethod->status() ?></strong>
-          <a href="#" class="verify" title="Complete verification">[complete verification]</a>
+          <br />
+          <a href="#" class="verify" title="Complete verification">Why must my card be verified?</a>
           <?= form_hidden('id',$paymentMethod->id) ?>
           <?= form_hidden('tries',3 - $paymentMethod->tried) ?>
         <? elseif( $paymentMethod->is('active') ): ?>

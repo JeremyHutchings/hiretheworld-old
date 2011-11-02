@@ -4,7 +4,7 @@
   </div>
 </div>
 <div id="content" class="container">
-  <form class="span-15 last" id="form" action="<?= HTW.('freelance/assignments/feedbackSubmit/'.$assignment->id) ?>" method="post">
+  <form class="span-15 last" id="form" action="<?= site_url('freelance/assignments/feedbackSubmit/'.$assignment->id) ?>" method="post">
     <div class="portalBlock span-24 prepend-top" id="feedback">
       <div class="portalHeader span-24">
         <h3>Feedback</h3>

@@ -126,6 +126,7 @@ class ProjectsPaymentMethod extends BaseModel
       if ($confidence > $paymentMethod->confidence)
       {
         $paymentMethod->confidence = $confidence;
+        $paymentMethod->status = paymentmethod::$_STATUSES['active'];
         $status = $paymentMethod->save();
 
         return ($status) ? true : false;

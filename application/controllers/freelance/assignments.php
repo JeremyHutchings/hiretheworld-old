@@ -5,7 +5,7 @@
  * Manages freelance assignments (contracts)
  *
  * @package Freelance
- * @subpackage assignments
+ * @subpackage Contract
  */
 class Assignments extends CI_Controller {
 
@@ -21,7 +21,7 @@ class Assignments extends CI_Controller {
 
   public function view($id)
   {
-    if( $this->auth_user->inContract($id) )
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->load->model('payment', 'payment', true);
       $this->load->model('candidate', 'candidate', true);
@@ -33,11 +33,12 @@ class Assignments extends CI_Controller {
       $this->job->read($this->assignment->job_id);
       $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-      if ($this->candidate->is('pending'))
+      if( $this->candidate->is('pending') )
       {
         redirect('freelance/jobs/view/'.$this->job->id);
       }
-      else {
+      else 
+      {
         $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
         $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
         $data['client_ratings'] = $this->assignment->feedbackRatings('client');
@@ -86,7 +87,7 @@ class Assignments extends CI_Controller {
 
         $data['assignment'] = $this->assignment;
         $data['application'] = $this->assignment->application();
-        $data['paid'] = round($data['application']->bid - $this->assignment->paidToDate(), 2);
+        $data['paid'] = round($data['application']->terms()->bid - $this->assignment->paidToDate(), 2);
         $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
         $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
 
@@ -162,11 +163,12 @@ class Assignments extends CI_Controller {
           $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
         }
 
-
         if ($this->input->post('amount') > 0)
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
         else
           $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
+      
+        $this->assignment->application()->end();
       }
       else
       {
@@ -256,9 +258,8 @@ class Assignments extends CI_Controller {
     $this->assignment->read($id);
     $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
 
-    if ($this->candidate->is('hired') || $this->candidate->is('completed'))
+    if( $this->candidate->is('hired') || $this->candidate->is('completed') )
     {
-
       if(!$this->auth_user->rated($this->assignment))
       {
         $this->load->model('rating', 'rating', true);
@@ -295,6 +296,8 @@ class Assignments extends CI_Controller {
           $this->comment->user_id = $this->assignment->provider_id;
           $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
         }
+
+        $this->assignment->application()->finalize();
 
         $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }
@@ -362,7 +365,7 @@ class Assignments extends CI_Controller {
     {
       $this->load->model('payment', 'payment', true);
       $this->payment->populate($this->input);
-      $this->payment->amount = $this->payment->amount / ( 1 - $this->assignment->feeRate() );
+      $this->payment->amount = $this->payment->amount;
       $this->payment->date = date('Y-m-d H:i:s');
       $this->payment->site = payment::$_SITES['freelance'];
       $this->payment->type = payment::$_TYPES['refund'];

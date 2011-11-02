@@ -30,8 +30,10 @@ class Validate extends CI_Controller {
   function unique($type, $current_value = false)
   {
     $data['data'] = false;
-    if( $current_value )
-      $this->db->where( "id !=".$current_value);
+    if( is_numeric( $current_value ) )
+      $this->db->where( "id !=", $current_value);
+    elseif( $current_value = 'current_user' and $this->auth_user->loggedIn() )
+      $this->db->where('id !=', $this->auth_user->id );
 
     switch($type)
     {
