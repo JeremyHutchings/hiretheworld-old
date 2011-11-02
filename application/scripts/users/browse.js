@@ -54,7 +54,6 @@ $(function(){
     ev.preventDefault();
     $(".qtip").hide();
     $(this).parents('.invitation-details').hide().siblings('.invited-message-box').hide().siblings('.invite-button').show();
-    error_delete_qtip('job_id', $('select[name="job_id"]'));
   });
   
   $('select[name="job_id"]').change(function(ev)
