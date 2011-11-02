@@ -51,6 +51,9 @@
             <? if ( !$user->profileSectionComplete('portfolio') ): ?>
             <li class="add-portfolio-item"><a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
             <? endif; ?>
+            <? if ( !$user->hasCompleted('contact') ): ?>
+            <li class="add-portfolio-item"><a href="<?= site_url('users/contactInformation') ?>" id="add-contact-infomation">Add your Contact Information</a></li>
+            <? endif; ?>
           </ul>
         </div>
       </div>
