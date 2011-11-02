@@ -663,6 +663,8 @@ class Jobs extends CI_Controller {
         $this->job->publish_date = $date; 
         $this->job->status = job::$_STATUS['pending'];
         $this->job->save();
+        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) or !$paymentConfident)
+          $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
         $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
       }
       else
