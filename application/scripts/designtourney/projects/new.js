@@ -619,10 +619,10 @@ $(function()
         $('.province').append(provinceCode);
       }
       $('.province').show();
-    });  
+    });
   }); 
 
-  $('select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
+  $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     saveBrief( "$.modal.close();" );
     $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
