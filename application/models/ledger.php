@@ -57,6 +57,10 @@ class Ledger extends BaseModel
   var $credit;
   /** @var float */
   var $debit;
+  /** @var integer payment method id */
+  var $payment_method_id;
+  /** @var integer withdrawal method id */
+  var $withdrawal_method_id;
   /** @var string */
   var $note;
 
@@ -92,49 +96,6 @@ class Ledger extends BaseModel
   {
     parent::__construct();
     $this->_table = 'ledger';
-  }
-
-  /**
-   * add funds into an account from a payment method
-   *
-   * Add funds into an account.  Note that only accounts with the null
-   * project_id may be funded from an external source (i.e. payment
-   * method).  In normal usage, only the user's default account should
-   * be funded.
-   *
-   * Add $amount in $currency into default account of the user
-   * associated with $payment_method.  Set the type to 0.
-   *
-   * Return the transaction id or null on error.
-   *
-   * @param double
-   * @param object
-   * @param string
-   * @return integer
-   */
-  public function addFunds($amount, $payment_method, $currency = null)
-  {
-    $currency = self::currency($currency);
-  }
-
-  /**
-   * add funds into an account from htw credits
-   *
-   * Add $amount in $currency into the credit account of $user_id.  Set
-   * the type to 1.
-   *
-   * HTW credits come directly from the system credit account.  This
-   *
-   * Return the transaction id or null on error.
-   *
-   * @param double
-   * @param integer
-   * @param string
-   * @return integer
-   */
-  public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null)
-  {
-    return self::transfer($amount, null, null, self::$_TYPE['credits'], $user_id, $project_id, self::$_TYPE['credits'], $currency, $note);
   }
 
   /**
@@ -187,7 +148,7 @@ class Ledger extends BaseModel
     $source->debit = $amount;
     $source->credit = 0;
     $source->note = $note;
-print_r($source);
+
     if (!$source->save())
     {
       return 0;
@@ -225,7 +186,50 @@ print_r($source);
     $ci = &get_instance();
     $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $source->transaction_id)->update($source->_table);
 
-    return $amount;
+    return $source->transaction_id;
+  }
+
+  /**
+   * add funds into an account from htw credits
+   *
+   * Add $amount in $currency into the credit account of $user_id.  Set
+   * the type to 1.
+   *
+   * HTW credits come directly from the system credit account.  This
+   *
+   * Return the transaction id or null on error.
+   *
+   * @param double
+   * @param integer
+   * @param string
+   * @return integer
+   */
+  public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null)
+  {
+    return self::transfer($amount, null, null, self::$_TYPE['credits'], $user_id, $project_id, self::$_TYPE['credits'], $currency, $note);
+  }
+
+  /**
+   * add funds into an account from a payment method
+   *
+   * Add funds into an account.  Note that only accounts with the null
+   * project_id may be funded from an external source (i.e. payment
+   * method).  In normal usage, only the user's default account should
+   * be funded.
+   *
+   * Add $amount in $currency into default account of the user
+   * associated with $payment_method.  Set the type to 0.
+   *
+   * Return the transaction id or null on error.
+   *
+   * @param double
+   * @param object
+   * @param string
+   * @return integer
+   */
+  public function addFunds($amount, $payment_method, $currency = null)
+  {
+    $currency = self::currency($currency);
   }
 
   /**

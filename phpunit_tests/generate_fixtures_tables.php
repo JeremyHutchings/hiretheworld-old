@@ -69,6 +69,7 @@
     'fr_users_employments',
     'heard_about_us_sources',
     'it_users',
+    'ledger',
     'locations',
     'messages',
     'notifications',
