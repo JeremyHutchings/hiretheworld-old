@@ -217,7 +217,8 @@
             <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">  
               <?= form_hidden('job_id', $job->id) ?>
               <?= form_hidden('application_id', $application->id) ?>
-              <div class="span-12 grey-background message-box short" id = "message-iputbox">
+              <div class="span-12 grey-background message-box" id = "message-iputbox">
+                <div class = "span-12 red bold" id = "error-box">&nbsp</div>
                 <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
                 </div>
                 <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
