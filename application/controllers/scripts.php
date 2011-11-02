@@ -78,6 +78,24 @@ class Scripts extends CI_Controller {
     }
   }
   
+  function copyFilesPortfolio()
+  {
+    set_time_limit( 300 );
+    ini_set('memory_limit', '128M');
+
+    $result = $this->db->where('image IS NOT NULL', NULL)->where('image !=', '')->get('portfolio')->result();
+    
+    foreach ( $result as $portfolio )
+    {
+      if ($portfolio->ddate == NULL) 
+      {
+        $portfolio->ddate = time();
+        $portfolio->ddate = date('Y-m-d H:i:s');
+      }
+      $this->db->insert('files', array('name'=>$portfolio->image, 'hashed_name'=>$portfolio->image, 'source_id'=>$portfolio->id, 'date'=>$portfolio->ddate, 'type'=>11, 'deleted'=>0));
+    }
+  }
+  
   function correctProfileCompleteness()
   {
     $this->load->model('htw_user','user',true);

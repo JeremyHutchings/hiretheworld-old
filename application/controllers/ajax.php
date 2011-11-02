@@ -144,8 +144,10 @@ class Ajax extends CI_Controller {
           $this->country->readByCode( $this->input->post('countryCode') );
 
         $this->address->phone_number = $this->input->post('phone');
-        if( $this->input->post('provinceCode') )
-          $this->address->state = $this->input->post('provinceCode');
+        if( $this->input->post('state') )
+          $this->address->state = $this->input->post('state');
+        elseif( $this->input->post('provinceCode') )
+          $this->address->state = $this->input->post('provinceCode'); 
         $this->address->country_id = $this->country->id;
         $this->address->date = date('Y-m-d H:i:s');
         $this->address->user_id = $this->auth_user->id;

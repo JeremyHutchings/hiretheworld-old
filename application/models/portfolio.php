@@ -88,44 +88,42 @@ class Portfolio extends BaseModel
     else
     {
       $this->db->where( 'user_id = '.$owner_id)->where('featured = 1')->order_by('ddate', 'DESC');
+      $this->db->join( 'files', 'files.source_id = '.$this->_table.'.id'); 
       $res = $this->db->get($this->_table)->result();
-      if (count($res) > 0) $this->$index = $res[0]->image;
+      if (count($res) > 0) 
+        $this->$index = $res[0]->hashed_name;
       else
       {
         $this->db->where( 'user_id = '.$owner_id)->order_by('ddate', 'DESC');
+        $this->db->join( 'files', 'files.source_id = '.$this->_table.'.id'); 
         $res = $this->db->from($this->_table)->get()->result();
-        if (count($res) > 0) $this->$index = $res[0]->image;
-        else return false;
+        if (count($res) > 0) 
+          $this->$index = $res[0]->hashed_name;
+        else 
+          return false;
       }
       return $this->$index;
     }
   }
 
   /**
-   * Saves an image file for current portfolio item. Returns 'true' if successful.
+   * Returns the file corresponding to the job. @todo unverified
    *
-   * @param {array} $file_data: file data to be saved
-   *
-   * @return boolean
+   * @return $this->_custom_vars[$index] @todo unverified
    */
-  public function saveImage($file_data)
+  public function file()
   {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $contents = file_get_contents($file_data['full_path']);
-    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
     {
-      $this->image = $file_data['file_name'];
-      $this->save();
-      unlink($file_data['full_path']);
-      return true;
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('pf')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
     }
-    else
-    {
-      return false;
-    }
-  }
-
+    return $this->_custom_vars[$index];
+  }  
+  
   /**
    * Makes current portfolio item featured.
    * All the other items of the same portfolio will become not featured.
