@@ -53,6 +53,7 @@
             </div>
           
             <div class="span-11 last prepend-top1"> 
+			<? // @todo : normalize spans ?>
               <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
               &nbsp;
                 <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional): 
