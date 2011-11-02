@@ -64,9 +64,9 @@ class Candidate extends BaseModel
   public static function statusFilter( $status )
   {
     if( $status == 'archive' )
-      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected'], self::$_STATUS['finalized']);
+      return array(self::$_STATUS['withdrawn'], self::$_STATUS['rejected']);
     elseif( $status == 'active' )
-      return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending'], self::$_STATUS['hired']);
+      return array(self::$_STATUS['applied'], self::$_STATUS['interviewing'], self::$_STATUS['pending'], self::$_STATUS['hired'], self::$_STATUS['completed'], self::$_STATUS['finalized']);
     elseif( $status == 'open' )
       return array(self::$_STATUS['invited'], self::$_STATUS['applied'], self::$_STATUS['interviewing']);
     elseif( $status == 'application' )

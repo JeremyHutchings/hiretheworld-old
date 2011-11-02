@@ -16,7 +16,9 @@
     <div class="span-24 candidate append-bottom" id = "candidate">
       <div id = "candidate-header" class = "span-24 last grey-background">
         <div class="span-3 last container align-center" id = "avatar-container">
-          <img width = "60px" src="<?= $candidate->avatar() ?>" />&nbsp;
+          <a href="<?= site_url('profile/'.$candidate->_html->user_name.'/') ?>" class="font-blue">
+            <img width = "60px" src="<?= $candidate->avatar() ?>" />
+          </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if ($badge): ?>
             <div class="approval_badge_container">
