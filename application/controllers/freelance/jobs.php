@@ -742,7 +742,7 @@ class Jobs extends CI_Controller {
         if( $_FILES['attachment']['name'] != '' )
         {
           $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = 51200;
+          $config['max_size'] = '51200'; // 50 MB
           $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);
@@ -790,6 +790,14 @@ class Jobs extends CI_Controller {
 
           // Save the job
           $this->job->save();
+          if( $_FILES['attachment']['name'] != '' )
+          {
+            $this->load->model('file');
+            $this->file->clear();
+            $this->file->type = $this->file->type('fjpf')->id;
+            $this->file->source_id = $this->job->id;
+            $this->file->save( $this->upload->data() );
+          }
           $this->job->saveSkills($this->input->post('skills'));
           if( $_FILES['attachment']['name'] != '' )
             $this->job->saveFile( $this->upload->data() );
@@ -857,7 +865,7 @@ class Jobs extends CI_Controller {
 
   public function deleteFile($id, $file_id)
   {
-    $this->job->read($id);
+    $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     { 
       $this->load->model('file', 'file', true);
@@ -868,7 +876,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleteng files.');
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleting files.');
       $this->view($id);
     }
   }

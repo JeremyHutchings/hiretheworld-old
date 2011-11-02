@@ -95,10 +95,12 @@ $(function(){
 
   $('a.btn-submit').click(function(ev){
     ev.preventDefault();
+    
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
     var errorBox = form.parent().find('div#error-box');
+    
     if( $('input[name="bid"]').val() != null )
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,| /g, ''));
     if( $('input[name="upfront_percent"]').val() == '')
@@ -106,7 +108,6 @@ $(function(){
         $('input[name="upfront_percent"]').val( Math.ceil(100 * Number($('input[name="view-upfront-payment"]').val()) / Number($('input[name="bid"]').val())).toFixed(0) );
       else
         $('input[name="upfront_percent"]').val( Math.ceil(100 * $('input[name="upfront_payment"]').val()/$('input[name="view-bid"]').val()) );
-    errorBox.hide();
     var messageBoxValidator = messageBoxValidation();
     if(messageBoxValidator.form()){
       loader.show();
@@ -135,7 +136,7 @@ $(function(){
               $('div#view-delivery').html(data.delivery);
               $('select[name="delivery"]').val(0);
             }
-            $('input[name ="upfront_percent"]').val('');
+            
             var ts = new Date().getTime();
             $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
               msgs.html(data).change();
@@ -144,14 +145,16 @@ $(function(){
             $('input[name="attachment"]').val('');
             $('span#upload-file-name').html('');
             $('span#delete-file-icon').hide();
-            form.find('.ok').removeClass('ok');
+            errorBox.html('&nbsp');
+            $('input[name ="upfront_percent"]').val('');
           }
           else {          
             if( data.action == 'login' ) window.location = base_url+'/users/login';
-            else errorBox.html(data.message).show();
+            else errorBox.html(data.message);
           }
+          form.find('.ok').removeClass('ok');
         },
-        error: function(){loader.hide();}
+        error: function(){loader.hide();form.find('.ok').removeClass('ok');}
       });
     }
   });

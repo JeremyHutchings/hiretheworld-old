@@ -46,12 +46,12 @@
         <?= form_label('Image:','image') ?>
         </div>
         <div class="span-10 last">
-        <? if( isset($portfolio->image) ): ?>
-          <div class="span-10 last" id="file-container">
-            <div class="span-9">
-              <a href="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$portfolio->image) ?>" title="image"><?= $portfolio->image ?></a>
+        <? if( $portfolio->file()->exists() ): ?>
+            <div class="span-10 last" id="file-container">
+              <div class="span-9">
+                <a href="<?= $portfolio->file()->link() ?>" title="image"><?= $portfolio->file()->name ?></a>
+              </div>
             </div>
-          </div>
         <? endif ?>
         <?= form_upload('image') ?>
         </div>

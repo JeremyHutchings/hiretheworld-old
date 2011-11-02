@@ -69,7 +69,7 @@
         <?= form_hidden('application_id', $application->id) ?>
         <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?>
         <div class="span-12 grey-background message-box <?= $message_box ?>">
-          <div class = "span-12 red bold hidden" id = "error-box"></div>
+          <div class = "span-12 red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
 
           <? if( $message ): ?>
             <div class = "span-10">
