@@ -312,6 +312,11 @@ class Jobs extends CI_Controller {
     $data['assets'] = get_assets('freelance/jobs/create');
     $data['page_title'] ='Post a New Job' ;
     $data['page_description'] = '';
+
+    // If we are on step 1, then put the
+    // google conversion code in
+    if( $step == 1 )
+      $data['assets']['head_code'] .= self::getConversionCode('home-to-post-a-job');
     $this->load->view('includes/main', $data);
   }
 
@@ -663,6 +668,8 @@ class Jobs extends CI_Controller {
         $this->job->publish_date = $date; 
         $this->job->status = job::$_STATUS['pending'];
         $this->job->save();
+        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) or !$paymentConfident)
+          $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
         $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
       }
       else
@@ -783,6 +790,14 @@ class Jobs extends CI_Controller {
 
           // Save the job
           $this->job->save();
+          if( $_FILES['attachment']['name'] != '' )
+          {
+            $this->load->model('file');
+            $this->file->clear();
+            $this->file->type = $this->file->type('fjpf')->id;
+            $this->file->source_id = $this->job->id;
+            $this->file->save( $this->upload->data() );
+          }
           $this->job->saveSkills($this->input->post('skills'));
           if( $_FILES['attachment']['name'] != '' )
             $this->job->saveFile( $this->upload->data() );
@@ -850,7 +865,7 @@ class Jobs extends CI_Controller {
 
   public function deleteFile($id, $file_id)
   {
-    $this->job->read($id);
+    $this->job->read($job_id);
     if( $this->auth_user->owns($this->job) )
     { 
       $this->load->model('file', 'file', true);
@@ -861,7 +876,7 @@ class Jobs extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleteng files.');
+      $this->session->set_usermsg(4, 'Please log in as this job\'s employer before deleting files.');
       $this->view($id);
     }
   }
@@ -1096,6 +1111,31 @@ class Jobs extends CI_Controller {
     {
       $this->candidate->load($candidate);
       $this->notification->jobCriteriaChange($this->job, $this->candidate);
+    }
+  }
+
+  private static function getConversionCode( $type )
+  {
+    switch( $type )
+    {
+      case 'home-to-post-a-job':
+        return "
+        <!-- Google Website Optimizer Tracking Script -->
+        <script type=\"text/javascript\">
+          var _gaq = _gaq || [];
+          _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
+          _gaq.push(['gwo._trackPageview', '/3919712099/goal']);
+          (function() {
+            var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+            ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+            var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+          })();
+        </script>
+        <!-- End of Google Website Optimizer Tracking Script -->";
+      break;
+      default:
+        return '';
+      break; 
     }
   }
 

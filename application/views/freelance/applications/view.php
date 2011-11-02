@@ -88,7 +88,7 @@
             <? if($job->isFixed()): ?>
             <div class = "span-11">
               <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
-              <?= form_input('upfront_percent', '', 'class="digits span-4"') ?><div class="signs">%
+              <?= form_input('upfront_percent', '', 'class="digits span-4 flipIt"') ?><div class="signs">%
               or $</div>
               <?= form_input('upfront_payment', '', 'class="number span-4"') ?>
             </div>

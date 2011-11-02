@@ -1,9 +1,3 @@
-<? if( !$this->auth_user->hasVerifiedPaymentMethod() ): ?>
-<div class="span-17 last note append-bottom">
-  <strong>How do I add and verify my credit card:</strong><br/>
-  When you add a new credit card, the HiretheWorld staff get notified. They will then look into your account to make sure that the credit card belongs to you. If everything checks out, they will verify your credit card. 
-</div>
-<? endif ?>
 <div class="span-18">
   <div id="addNewDiv" class="portalBlock hide sectionEdit span-18">
     <div id="addNewHeader" class="portalHeaderEdit span-18">
@@ -125,8 +119,8 @@
     </div>
   </div>
   <div id="verify-content" class="hidden">
-    <p><strong>How Do I verify My Credit Card?</strong> </p>
-    <p>Credit Card verification is done through HireTheWorld. Once we determine that your credit card is valid and it belongs to you, we will verify it. In order for us to validate your credit card, we may need to <a href="<?= site_url('users/contactInformation') ?>">contact you</a>. It is important that your phone number and email address in your <a href="<?= site_url('users/contactInformation') ?>">profile</a> are correct.</p>
+    <p><strong>Why must my card be verified</strong></p>
+    <p>The HiretheWorld credit card verification process exists to help reduce and prevent credit card fraud. This process makes the hiring process more secure for both employers and service providers by protecting you against unauthorized use of your credit card.</p>
   </div>
   <table class="records-list">
     <thead class="header">
@@ -150,7 +144,7 @@
         <? elseif( $paymentMethod->is('inProgress') ): ?>
           <strong class="blue"><?= $paymentMethod->status() ?></strong>
           <br />
-          <a href="#" class="verify" title="Complete verification">How do I verify my card?</a>
+          <a href="#" class="verify" title="Complete verification">Why must my card be verified?</a>
           <?= form_hidden('id',$paymentMethod->id) ?>
           <?= form_hidden('tries',3 - $paymentMethod->tried) ?>
         <? elseif( $paymentMethod->is('active') ): ?>

@@ -1499,6 +1499,7 @@ class Projects extends CI_Controller {
   {
     $this->load->helper('path');
     $this->load->library('upload');
+    $this->load->model('file');
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
     $config['max_size'] = 51200;  // 50MB
@@ -1535,7 +1536,6 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(4, $this->upload->display_errors('', ''));
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
     }
-
   }
 
   function wrapUp($id)
@@ -1802,11 +1802,6 @@ class Projects extends CI_Controller {
     $data['data'] = true;
     if( !$this->auth_user->owns($this->project) and is_null($file_id) )
       $data['data'] = false;
-    elseif( $this->auth_user->owns($this->project) )
-    {
-      if( !$this->project->deleteFile() )
-        $data['data'] = false;
-    }
     elseif( is_numeric($file_id) )
     {
       $this->load->model('file');

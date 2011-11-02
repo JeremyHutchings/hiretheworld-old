@@ -225,22 +225,22 @@ class Users extends CI_Controller {
         $this->job->read( $this->session->userdata('job_id') );
         $this->job->owner_id = $this->user->id;
         $this->job->save();
-        $this->session->unset_userdata('job_id'); 
+        $this->session->unset_userdata('job_id');
       }
 
       register_user_to_campaign( $this->user );
-      
+
       //When the user is registered, add a subscription for "job will expire" emails
       $this->load->model('subscription', 'subscription', true);
       $this->load->model_only('systemlog');
       $this->load->model('job', 'job', true);
       $job_class = get_class($this->job);
       $this->subscription->add($this->user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
-      
+
       //After talking to Evan it seems people won't need "has expired" emails, as "will expire" emails are sent immediately. If "will expire" emails stop
       //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this line may need uncommenting
       // $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']), 0);
-      
+
       redirect();
     }
   }
@@ -398,6 +398,7 @@ class Users extends CI_Controller {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
     {
+      $this->session->clear_usermsg();
       redirect('home');
       exit;
     }
@@ -468,7 +469,7 @@ class Users extends CI_Controller {
         $this->job->read( $this->session->userdata('job_id') );
         $this->job->owner_id = $this->user->id;
         $this->job->save();
-        $this->session->unset_userdata('job_id'); 
+        $this->session->unset_userdata('job_id');
       }
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
@@ -489,7 +490,8 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->login($this->auth_user->_login_error);
+      $this->session->set_usermsg(4, 'Invalid username or password');
+      redirect('users/login/');
     }
   }
 
@@ -1122,7 +1124,13 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('portfolio', 'portfolio', true);
-      if( is_numeric($id) ) $this->portfolio->read($id);
+      $this->load->model('file');
+      if ( is_numeric($id) ) {
+        $this->portfolio->read($id);  
+      }
+      else {
+        $this->portfolio->file()->id = null;  
+      }  
       $data['portfolio'] = $this->portfolio;
 
       $this->load->model('category', 'category', true);
@@ -1151,6 +1159,7 @@ class Users extends CI_Controller {
     if($this->auth_user->loggedIn())
     {
       $this->load->model('portfolio', 'portfolio', true);
+      $this->load->model('file');
       $this->portfolio->populate($this->input);
       $this->portfolio->user_id = $this->auth_user->id;
       $this->portfolio->save();
@@ -1168,7 +1177,14 @@ class Users extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          if( !$this->portfolio->saveImage($data) )
+          if ( isset($this->portfolio->file()->id) )
+          {
+            $id = $this->portfolio->file()->id;
+            $this->file->read($id);
+          }
+          $this->file->type = $this->file->type('pf')->id;
+          $this->file->source_id = $this->portfolio->id;
+          if( !$this->file->save($data, true) )
             $errors = 'Error uploading file. Please try again.';
         }
       }
@@ -1189,8 +1205,10 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('portfolio', 'portfolio', true);
+      $this->load->model('file');
       $this->portfolio->read($id);
       $this->portfolio->delete();
+      $this->portfolio->file()->delete(false);
       $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your portfolio item.');
       $this->auth_user->searchAcceptance();
@@ -1310,6 +1328,9 @@ class Users extends CI_Controller {
         {
           $this->load->model('category', 'category', true);
           $this->load->model('users_links', 'users_links', true);
+          $this->load->model('file');
+          $data['fileObj'] = $this->file;
+          $data['portfolioObj'] = $this->portfolio;
           $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
           $data['portfolio'] = $this->portfolio->all($this->user->id);
           $data['assets'] = get_assets(($data['edit'])?'provider/portfolioEdit':'provider/portfolio');
@@ -1409,7 +1430,7 @@ class Users extends CI_Controller {
       $this->load->model('address', 'address', true);
       $this->input->set_post('date', date('Y-m-d H:i:s'));
       $this->address->populate($this->input);
-      
+
 
       if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
       {
@@ -1423,7 +1444,7 @@ class Users extends CI_Controller {
       $this->auth_user->save();
       $this->auth_user->searchAcceptance();
 
-      
+
       $data['email'] = (int)$this->auth_user->hasCompleted('email');
       $data['contact'] = (int)$this->auth_user->hasCompleted('contact');
       $data['data'] = json_encode( $data );
@@ -1703,9 +1724,9 @@ class Users extends CI_Controller {
         if( $paymentMethod->is('active') )
           $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
         elseif( $paymentMethod->is('inProgress') )
-          $this->session->set_usermsg(3, 'Your payment method was saved but requires verification. Credit Card verification is done through HireTheWorld. Once we determine that your credit card is valid and it belongs to you, we will verify it. In order for us to validate your credit card, we may need to <a href="'. site_url('users/contactInformation'). '">contact you</a>. It is important that your phone number and email address in your <a href="'. site_url('users/contactInformation'). '">profile</a> are correct.');
+          $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
 
-        // Let moderation know there is a new paymentmethod 
+        // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
         {
           $this->load->helper('email');
@@ -1713,7 +1734,7 @@ class Users extends CI_Controller {
           // If a payment method with a confidence level lower than 1 is used
           // then include that in the email
           if( $paymentMethod->is('inProgress') )
-            $data['subject'] = 'New Payment method needs verification'; 
+            $data['subject'] = 'New Payment method needs verification';
           elseif( $paymentMethod->is('active'))
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
