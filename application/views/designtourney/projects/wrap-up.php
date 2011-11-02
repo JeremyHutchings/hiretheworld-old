@@ -324,7 +324,9 @@
                           <p><?= time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
                         </div>
                         <div class="span-5">
-                          <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
+                          <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue">
+                            <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
+                          </a>
                           <? $badge = $comment->author()->htwApproved(); ?>
                           <? if ($badge): ?>
                             <img src="<?= $badge->url(); ?>" class="approval_badge"/>
