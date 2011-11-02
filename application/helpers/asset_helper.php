@@ -35,6 +35,7 @@ function get_assets($path)
   $assets['style_sheets_conditional'] = array();
   $assets['scripts'] = array();
   $assets['external_scripts'] = array();
+  $assets['head_code'] = '';
   $assets['code'] = '';
   $assets['category'] = '';
 
@@ -606,7 +607,7 @@ function get_assets($path)
 
       /* assets for users controller */
     case 'users/home':
-      $assets['style_sheets'] = array('HTW/completeness-bar.css', 'HTW/widget.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/contests-vs-freelance.css', 'users/home.css');
+      $assets['style_sheets'] = array('HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/contests-vs-freelance.css', 'users/home.css');
       $assets['category'] = 'home';
       $assets['scripts'] = array('HTW/widget.js');
       break;
@@ -637,7 +638,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'jquery/draggable.js', 'jquery/autocomplete.js', 'users/team.js');
       break;
     case 'users/browse':
-      $assets['style_sheets'] = array('HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/browse.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css', 'users/profile-approval.css');
+      $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css', 'users/profile-approval.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'jquery/tooltip.js', 'users/browse.js', 'users/relationship.js');
       $assets['category'] = 'browse';
       break;

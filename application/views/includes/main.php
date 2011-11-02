@@ -10,6 +10,7 @@
       xmlns:fb="http://www.facebook.com/2008/fbml"
       xml:lang="en" lang="en">
   <head>
+    <?= $assets['head_code'] ?>
     <? include('css.php');?>
     <? if( $page_description == '') $page_description = $page_title.'.'; ?>
 
