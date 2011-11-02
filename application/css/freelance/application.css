@@ -49,6 +49,7 @@
 .message-box select[name = "delivery"] {
   width: 166px;
   padding-right: 2px;
+  margin-bottom: 0;
 }
 
 .owner {
@@ -119,6 +120,10 @@ div#jobs-posted {
  width: 80px; 
 }
 
+#coverletter-content {
+  overflow: hidden;
+}
+
 /*----------------------------------------
  *
  * Freelance Job Application
@@ -139,7 +144,6 @@ div#jobs-posted {
 {
   vertical-align: top;
   padding-top: 10px;
-  height: 100%;
 }
 
 .application-form .interview.tall {
@@ -151,11 +155,12 @@ div#jobs-posted {
 }
 
 .application-form .message-box {
-  padding: 15px 10px;
+  padding: 0px 10px 30px 10px;
   height: 185px;
 }
 
 .application-form .message-box.short{
+  padding: 15px 10px;
   height: 105px;
   
 }
@@ -166,11 +171,6 @@ div#jobs-posted {
 
 .application-form .float-right {
   float: right;
-}
-
-
-#coverletter-content {
-  overflow: hidden;
 }
 
 .application-form .interview{
@@ -205,7 +205,6 @@ div#jobs-posted {
 .candidate .interview {
   height: 205px;
 }
-
 
 .candidate .left-col {
   height: 340px;
@@ -266,14 +265,13 @@ div#jobs-posted {
 .candidate .prepend-top2 {
   margin-top: 12px;
 }
-.candidate
 
 .candidate .left-col #coverletter{
   padding: 10px;
 }
 
-.message-box.short {
-  padding: 15px 10px;
+.candidate .message-box {
+  padding: 5px 10px 25px 10px;
   height: 105px;
 }
 
