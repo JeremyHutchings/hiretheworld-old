@@ -773,7 +773,8 @@ class Job extends BaseProject
    */
 
   /**
-   * Returns the file corresponding to the job. @todo unverified
+   * Returns the file corresponding to the job. 
+   * @param takes id of record in files table as parameter in order to delete a file, intially set to null @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
    */
@@ -807,18 +808,6 @@ class Job extends BaseProject
     $CI->file->type = $CI->file->type('fjpf')->id;
     $CI->file->source_id = $this->id;
     $CI->file->save( $file_data );
-  }
-
-  /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */
-  public function deleteFile()
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
-    {
-      $this->file = '(null)';
-      $this->save();
-    }
   }
 
   /*
