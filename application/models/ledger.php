@@ -113,22 +113,60 @@ class Ledger extends BaseModel
    */
   public function getOtherEntry()
   {
+    if (!$this->exists() || empty($this->transaction_id))
+    {
+      return null;
+    }
+
+    $obj = new self;
+    $obj->read(array('transaction_id' => $this->transaction_id, 'id' => array('neq' => $this->id)));
+
+    if (!$obj)
+    {
+      return null;
+    }
+
+    return $obj;
   }
 
   /**
    * load ledger row from transaction id
    *
    * If $first is true, load the first entry in a transaction pair.
-   * Else load the second entry in the transaction pair.
+   * Else load the second entry in the transaction pair.  If the second
+   * entry of a transaction pair does not exist, and $first is false,
+   * return false to indicate that the read failed.
    *
-   * Return if the read was successful or not.
+   * Return object if the read was successful or false if not.
    *
    * @param integer
    * @param bool
-   * @return bool
+   * @return mixed object|false
    */
   public function readTransaction($transaction_id, $first = true)
   {
+    $ci = &get_instance();
+    $result = $ci->db->where('transaction_id' => $transaction_id)->get($this->_table)->result();
+
+    switch (count($result))
+    {
+      case 1 :
+        if (!$first)
+        {
+          return false;
+        }
+
+        $row = $result[0];
+        break;
+      case 2 :
+        $row = ($first) ? $result[0] : $result[1];
+        break;
+      default :
+        // invalid transaction id because there not exactly 1 or 2 rows
+        return false;
+    }
+
+    return $this->load($row);
   }
 
   /**
