@@ -1,3 +1,10 @@
+#!/usr/bin/ruby
+
+# handle command line arguments
+unix_ts = false
+ARGV.each do |argv|
+  unix_ts = true if argv == 'unix_ts'
+end
 
 # prune remote branch index
 `git remote prune origin`
@@ -12,7 +19,12 @@ branches.each do |branch|
   next if branch.include? 'origin/HEAD'
   branch = branch.strip
   print branch + ','
-  puts `git log -n1 --date=local --pretty=%cn,%cd,%cr #{branch}`
+
+  if unix_ts
+    puts `git log -n1 --date=local --pretty=%ct,%cn,%cd,%cr #{branch}`
+  else
+    puts `git log -n1 --date=local --pretty=%cn,%cd,%cr #{branch}`
+  end
 end
 
 time = Time.new

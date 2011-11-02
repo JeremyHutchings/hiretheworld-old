@@ -183,12 +183,3 @@ RewriteRule how-it-works/design/stationery-contests /stationery-design [R=301,L]
 RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L]
 
 RewriteRule nanaimo-logo-contest /nanaimo-logo-design-contest [R=301,L]
-
-# Fixes for *tourney.com redirects
-# viraltourney handled by 15, above
-# 1. designtourney.com, crowdtourney.com
-RewriteRule designtourney/? / [R=301,L]
-# 2. ideatourney.com
-RewriteRule ideatourney/? / [R=301,L]
-# soundtourney
-RewriteRule soundtourney/? / [R=301,L]
