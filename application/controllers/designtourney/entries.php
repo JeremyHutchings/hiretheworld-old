@@ -140,7 +140,7 @@ class Entries extends CI_Controller {
 
       $config['upload_path'] = './application/tmp/';
       $config['allowed_types'] = 'gif|jpg|png';
-      $config['max_size'] = '51200';
+      $config['max_size'] = 51200; // 50 MB
       $config['max_width'] = '20000';
       $config['max_height'] = '20000';
       $config['encrypt_name'] = true;

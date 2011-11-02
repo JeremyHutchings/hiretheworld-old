@@ -324,7 +324,9 @@
                           <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
                         </div>
                         <div class="span-5">
-                          <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
+                          <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" >
+                            <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
+                          </a>
                           <? $badge = $comment->author()->htwApproved(); ?>
                           <? if ($badge): ?>
                             <img src="<?= $badge->url(); ?>" class="approval_badge"/>

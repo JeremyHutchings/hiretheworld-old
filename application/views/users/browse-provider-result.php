@@ -7,12 +7,14 @@
   <div class="provider-result-box-top-content container">
     <div class="span-3 last container">
       <div class="span-3 last">
-        <img src="<?= $contractor->avatar() ?>" class="profile_avatar" />&nbsp;
-          <? $badge = $contractor->htwApproved(); ?>
-          <? if ($badge): ?>
-            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
-          <? endif ?>
+        <a rel="author" href="<?= site_url('freelancer-profile/'.$contractor->_html->user_name) ?>" title="view complete profile">
+          <img src="<?= $contractor->avatar() ?>" class="profile_avatar" />
+        </a>
+        <? $badge = $contractor->htwApproved(); ?>
+        <? if ($badge): ?>
+          <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+          <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+        <? endif ?>
       </div>
     </div>
     <div class="span-14 last container">
