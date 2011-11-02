@@ -42,6 +42,7 @@
           <? else: ?>
             <li class="<?= $class[3] ?> <?= ( $step < 3 )? 'hidden' : '' ?> "><a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" id="step3"><span>3</span>Payment Information</a></li>
           <? endif ?>
+          <li><a href="<?= site_url('users/register/?register_action=find-work') ?>" id="nostep">Looking for work instead?</a><li>
         </ul>
       <? endif ?>
     </div>
