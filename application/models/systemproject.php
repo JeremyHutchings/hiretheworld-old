@@ -26,6 +26,12 @@ class SystemProject extends BaseModel
   /** @var integer */
   var $project_deleted;
   /** @var integer */
+  var $project_featured;
+  /** @var integer */
+  var $project_rank;
+  /** @var integer */
+  var $project_display;
+  /** @var integer */
   var $project_global_status;
   /** @var date */
   var $project_modified;
@@ -73,21 +79,40 @@ class SystemProject extends BaseModel
       5 => 'vt_contest'
     );
 
+  // display bitfield values
+  static $_DISPLAY_OPTIONS =
+    array
+    (
+      'unset'     => 0,  // undefined / unset - display normally
+      'highlight' => 1,  // highlight entry
+    );
+
   // global project status states (goes in project_global_status)
   // - job models should slot themsevles in one of the following states
+  // - each state is a bit
   static $_GLOBAL_STATUS =
     array
     (
-      'unset'   => 0,  // undefined / unset - should not be visible
-      'draft'   => 1,  // draft - should not be visible
-      'stage'   => 2,  // ready to start - not accepting entries
-      'open'    => 3,  // started - accepting entries
-      'close'   => 4,  // finished - not accepting entries
-      'archive' => 5,  // lifecycle completed - should be frozen
+      'unset'   => 0,   // undefined / unset - should not be visible
+      'draft'   => 1,   // draft - should not be visible
+      'stage'   => 2,   // ready to start - not accepting entries
+      'open'    => 4,   // started - accepting entries
+      'close'   => 8,   // finished - not accepting entries
+      'archive' => 16,  // lifecycle completed - should be frozen
+    );
+
+  /** @var array - message types (belongs to superclass project model) */
+  static $_BASE_LOG_TYPES =
+    array(
+      1   => 'transition to draft',
+      2   => 'transition to stage',
+      4   => 'transition to open',
+      8   => 'transition to close',
+      16  => 'transition to archive',
     );
 
   /** constructor */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'projects';
@@ -159,6 +184,10 @@ class SystemProject extends BaseModel
    */
   public function save_project($project = null, $force_update = false)
   {
+    // store pre-save state for logging
+    $global_status = (int)$this->project_global_status;
+
+    // normal save activities
     $current_project_id = false;
     if ($force_update && (!is_null($this->{$this->_pk})))
     {
@@ -166,13 +195,36 @@ class SystemProject extends BaseModel
     }
 
     $this->populate_project($project);
-
     if ($force_update && $current_project_id)
     {
       $this->{$this->_pk} = $current_project_id;
     }
 
-    return parent::save();
+    $exists = $this->exists();
+    $status = parent::save();
+    if ($status)
+    {
+      // log record creation for all jobs that inherit from this class
+      if (!$exists)
+      {
+        $this->logMessage(1);
+      }
+
+      // log global_status transition
+      if ($global_status !== (int)$this->project_global_status)
+      {
+        switch ((int)$this->project_global_status)
+        {
+          case self::$_GLOBAL_STATUS['open'] :
+            $this->logClassMessage($this->project_global_status);
+            break;
+        }
+
+      }
+
+    }
+
+    return $status;
   }
 
   /**
@@ -206,7 +258,9 @@ class SystemProject extends BaseModel
 
         }
 
-        return $this->save_project();
+        // force the project to update to make sure that the loaded row
+        // does not get duplicated
+        return $this->save_project(null, true);
       }
 
     }
@@ -247,7 +301,7 @@ class SystemProject extends BaseModel
    * @param integer entries - update value
    * @return boolean
    */
-  static function update_job_entries($type, $id, $entries)
+  public static function update_job_entries($type, $id, $entries)
   {
     $temp = new self;
     return $temp->read_modify_save_project(
@@ -262,7 +316,7 @@ class SystemProject extends BaseModel
    *
    * @param boolean returns true
    */
-  function validateChild()
+  public function validateChild()
   {
     return true;
   }
@@ -275,7 +329,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return string
    */
-  static function project_object_name($id)
+  public static function project_object_name($id)
   {
     return "project_{$id}";
   }
@@ -289,7 +343,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return string
    */
-  static function job_object_name($type, $id)
+  public static function job_object_name($type, $id)
   {
     return "project_{$type}_{$id}";
   }
@@ -308,7 +362,7 @@ class SystemProject extends BaseModel
    * @param string
    * @return object or false
    */
-  function &project_factory($id = null, $name = null)
+  public function &project_factory($id = null, $name = null)
   {
     if ( ! is_null($id) )
     {
@@ -358,7 +412,7 @@ class SystemProject extends BaseModel
    * @param int
    * @return object or false
    */
-  static function &factory($type, $id, $name = null)
+  public static function &factory($type, $id, $name = null)
   {
     if ( ! isset(self::$_PROJECT_MODEL[$type]) )
     {
@@ -403,19 +457,217 @@ class SystemProject extends BaseModel
   }
 
   /**
+   * create job filter query
+   *
+   * Modifies $this->db directly; mainly adds where conditions.
+   *
+   * @param object filter object
+   * @return void
+   */
+  public function createJobFilterQuery($filter)
+  {
+    // Need to load subcategory lists first because they interfere with
+    // $this->db.
+
+    // filter by categories
+    $contest_subcategories = $filter->getContestSubcategories();
+    $freelance_subcategories = $filter->getFreelanceSubcategories();
+
+    // create query from filter data
+    $global_status_mask = (int)$filter->global_status_mask;
+
+    $this->db->from($this->_table);
+
+    // job types
+    $job_types = $filter->getJobTypes();
+    if (count($job_types))
+    {
+      $this->db->where_in('project_type', $job_types);
+    }
+
+    // project subcategories are implemented as an IN condition to avoid a join
+    if (count($contest_subcategories) && count($freelance_subcategories))
+    {
+      // the numbers are taken from config.php $config['sites']
+      $where  = '((`project_subcategory_id` IN (' . implode(',', $contest_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(2, 4, 5)) . ')))';
+      $where .= ' OR ';
+      $where .= '((`project_subcategory_id` IN (' . implode(',', $freelance_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(3)) . ')))';
+
+      // enclosing parentheses are important because of the 'OR'!
+      $this->db->where("($where)");
+    }
+    elseif (count($contest_subcategories))
+    {
+      $this->db->where_in('project_subcategory_id', $contest_subcategories);
+      $this->db->where_in('project_type', array(2, 4, 5));
+    }
+    elseif (count($freelance_subcategories))
+    {
+      $this->db->where_in('project_subcategory_id', $freelance_subcategories);
+      $this->db->where_in('project_type', array(3));
+    }
+
+    $this->db
+      ->where('project_visible', 1)
+      ->where('project_deleted', 0)
+      ->where("(project_global_status & $global_status_mask) > 0");
+
+    // project date should not be null
+    $this->db->where('project_date IS NOT NULL');
+
+    if ($filter->modified_low != -1)
+    {
+      $this->db->where('project_modified >=', date('Y-m-d H:i:s', time() + $filter->modified_low));
+    }
+    if ($filter->modified_high != -1)
+    {
+      $this->db->where('project_modified <=', date('Y-m-d H:i:s', time() + $filter->modified_high));
+    }
+
+    // sorting on calculated absolute time difference: original code below
+    //$this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
+    //$this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
+    if ($filter->time_low != -1)
+    {
+      $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) >=', $filter->time_low);
+    }
+    if ($filter->time_high != -1)
+    {
+      $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) <=', $filter->time_high);
+    }
+
+    if ($filter->amount_low != -1)
+    {
+      $this->db->where('project_amount >=', $filter->amount_low);
+    }
+    if ($filter->amount_high != -1)
+    {
+      $this->db->where('project_amount <=', $filter->amount_high);
+    }
+
+    if ($filter->total_low != -1)
+    {
+      $this->db->where('project_total >=', $filter->total_low);
+    }
+    if ($filter->total_high != -1)
+    {
+      $this->db->where('project_total <=', $filter->total_high);
+    }
+
+    if ($filter->entries_low != -1)
+    {
+      $this->db->where('project_entries >=', $filter->entries_low);
+    }
+    if ($filter->entries_high != -1)
+    {
+      $this->db->where('project_entries <=', $filter->entries_high);
+    }
+
+    return $this->db;
+  }
+
+  /**
+   * loads jobs that match $filter
+   *
+   * @param object filter object
+   * @return array - code igniter db result array
+   */
+  public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null)
+  {
+    $this->createJobFilterQuery($filter);
+
+    // process order
+    $sort_order = $filter->getSQLOrder();
+    if ($sort_order)
+    {
+      $sort_order = 'project_global_status,project_featured DESC,project_rank DESC,' . $sort_order;
+      $this->db->order_by($sort_order);
+
+      // if we order-by, we also want to calculate ts_diff
+      $this->db->select('*, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
+    }
+    else
+    {
+      $this->db->order_by('project_global_status,project_featured DESC,project_rank DESC');
+    }
+
+    // pass limits directly into query
+    if (!isnull($limit_count))
+    {
+      $limit_count = (int)$limit_count;
+      $limit_offset = (!is_null($limit_offset)) ? (int)$limit_offset : '';
+
+      $this->db->limit($limit_count, $limit_offset);
+    }
+
+    return $this->db->get()->result_array();
+  }
+
+  /**
+   * count jobs that match $filter
+   *
+   * @param object filter object
+   * @return int
+   */
+  public function countJobsByFilter($filter)
+  {
+    $this->createJobFilterQuery($filter);
+
+    $this->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
+
+    return (int)$this->db->get()->row()->num_rows;
+  }
+
+  /**
   * Saves a new record into the projects_payment_methods table.
+  *
   * The table is used to keep track of the payment method that's used
-  * to pay for a project ( contest or freelance job )
+  * to pay for a project ( contest or freelance job ).
+  *
+  * Log the ip address of the client.  If the ip address is the same as
+  * the ip address stored in the payment method table (with the same
+  * payment method id), we have probably just created the payment method
+  * so we don't need to do another ip geolocation.  If the ip addresses
+  * are different, do an ip geolocation and log the results into the
+  * projects_payment_methods table.
+  *
+  * Return the confidence of the payment.  This is the confidence of the
+  * payment method multiplied by the confidence of this transaction.
+  *
+  * ********************************************************************
+  * If paymentMethod does not have an ip_addr, populate the ip_addr
+  * field for the paymentMethod and save the payment method.  This will
+  * happen for old payment methods that were created before the ip
+  * validation code was introduced.
+  * ********************************************************************
   *
   * @access public
-  * @param paymentMethod $paymentMethod
-  * @return void
+  * @param object paymentMethod model
+  * @return float
   */
-
-  public function savePaymentMethod( $paymentMethod )
+  public function savePaymentMethod($paymentMethod)
   {
-    if( $this->db->where('project_id', $this->{$this->_pk})->where('payment_method_id', $paymentMethod->id)->get('projects_payment_methods')->num_rows() == 0 )
-      $this->db->insert( 'projects_payment_methods', array( 'project_id'=>$this->{$this->_pk}, 'payment_method_id'=>$paymentMethod->id ) );
+    $paymentMethod->setIpValidationIfNull();
+
+    $ci = & get_instance();
+    $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
+
+    $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentMethod->id);
+    if (!$projectsPaymentMethod->exists())
+    {
+      $projectsPaymentMethod->project_id = $this->{$this->_pk};
+      $projectsPaymentMethod->payment_method_id = $paymentMethod->id;
+
+      $projectsPaymentMethod->calculateConfidence($paymentMethod);
+
+      if (!$projectsPaymentMethod->save())
+      {
+        return 0;
+      }
+
+    }
+
+    return $paymentMethod->confidence * $projectsPaymentMethod->confidence;
   }
 
   /**
@@ -425,11 +677,10 @@ class SystemProject extends BaseModel
   * @param string $type
   * @return paymentmethod $paymentMethod
   */
-
   public function paymentMethod( $type, $include_external = true )
   {
     $ci = & get_instance();
-    $temp_paymentmethod = $ci->load->model_temp('paymentmethod');
+    $temp_paymentmethod = $ci->load->model_temp('paymentmethod', true);
 
     switch( $type )
     {
@@ -452,6 +703,7 @@ class SystemProject extends BaseModel
         $temp_paymentmethod->load( $result );
       break;
     }
+
     return $temp_paymentmethod;
   }
 

@@ -18,7 +18,7 @@
     <div class="span-14 last container">
       <div class="span-14 last"> 
         <div class="span-11 header-lg">
-          <a href="<?= site_url('freelancer-profile/'.$contractor->_html->user_name) ?>" title="view complete profile"><b><?= $contractor->_html->displayName(false) ?></b></a>,
+          <a rel="author" href="<?= site_url('freelancer-profile/'.$contractor->_html->user_name) ?>" title="view complete profile"><b><?= $contractor->_html->displayName(false) ?></b></a>,
           <b class="header-sm"><?= $contractor->_html->title ?></b>
         </div>
         <div class="span-3 last align-right">            
@@ -48,7 +48,7 @@
         <strong>About:&nbsp;</strong><?= $contractor->_html->description ?>
       </div>
     </div>
-  <? if ($this->auth_user->numberOfJobs('open', true, true) > 0): ?>
+  <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0): ?>
     <?
       // manually create the dropdown list here because we want to exclude users who have withdrawn
       $filteredJobs = array();
@@ -89,8 +89,8 @@
               </div>
               <div class="span-10 prepend-top last">
                 <form>
-                  <?= form_dropdown('job_id',$filteredJobs,'','class="required job_id"') ?>
-                  <?= form_hidden('candidate_id',$contractor->id) ?>
+                  <?= form_dropdown('job_id', $filteredJobs, '', 'class="required job_id"') ?>
+                  <?= form_hidden('candidate_id', $contractor->id) ?>
                 </form>
               </div>
               <div class="prepend-3 span-4 prepend-top">
@@ -111,6 +111,7 @@
               <a href="#" class="action send-invitation">Invite Contractor</a>
               <a href="#" class="action cancel-invitation">Cancel Invitation</a>
             </div>
+            <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
           </div>
         </div>      
       <? endif ?>

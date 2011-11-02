@@ -9,7 +9,7 @@
 | and its corresponding controller class/method. The segments in a
 | URL normally follow this pattern:
 |
-|	example.com/class/method/id/
+| example.com/class/method/id/
 |
 | In some instances, however, you may want to remap this relationship
 | so that a different class/function is called than the one
@@ -17,7 +17,7 @@
 |
 | Please see the user guide for complete details:
 |
-|	http://codeigniter.com/user_guide/general/routing.html
+| http://codeigniter.com/user_guide/general/routing.html
 |
 | -------------------------------------------------------------------------
 | RESERVED ROUTES
@@ -25,13 +25,13 @@
 |
 | There area two reserved routes:
 |
-|	$route['default_controller'] = 'welcome';
+| $route['default_controller'] = 'welcome';
 |
 | This route indicates which controller class should be loaded if the
 | URI contains no data. In the above example, the "welcome" class
 | would be loaded.
 |
-|	$route['404_override'] = 'errors/page_missing';
+| $route['404_override'] = 'errors/page_missing';
 |
 | This route will tell the Router what URI segments to use if those provided
 | in the URL cannot be matched to a valid route.
@@ -43,10 +43,18 @@ $route['404_override'] = '';
 
 $route['my-contests'] = "users/myContests";
 $route['contact-us'] = "home/contactUs";
-
 $route['users/login/process'] = "users/processLogin";
-
 $route['notification/(:num)'] = "notifications/read/$1";
+
+$route['start-a-contest'] = "home/startContest";
+
+$route['browse'] = "projects/browse";
+$route['browse/(:any)'] = "projects/browse/$1";
+
+$route['rss'] = "projects/feed/rss2";
+$route['rss/(:any)'] = "projects/feed/rss2/$1";
+$route['atom'] = "projects/feed/atom";
+$route['atom/(:any)'] = "projects/feed/atom/$1";
 
 $route['financials'] = 'users/financials';
 $route['financials/payments'] = 'users/paymentMethods';
@@ -63,6 +71,7 @@ $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
 $route['freelancer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Provider';
 $route['freelancer-profile/(:any)'] = 'users/profile/$1/overview/Provider';
+$route['freelancer-profile'] = 'users/profile//overview/Provider';
 $route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Client';
 $route['employer-profile/(:any)'] = 'users/profile/$1/overview/Client';
 
@@ -86,12 +95,6 @@ $route['idea-contests/entries/rate/(:num)/(:any)'] = "idea-contests/projects/vie
 $route['idea-contests/entries/save/rating'] = "idea-contests/entries/saveRating";
 $route['idea-contests/design/add/comment'] = "idea-contests/projects/addCommentToDesign";
 $route['idea-contests/projects/add-ons/(:num)'] = "idea-contests/projects/addOns/$1";
-$route['idea-contests/projects/list/(:any)/(:any)/(:num)/(:num)'] = "idea-contests/projects/all/$3/$4";
-$route['idea-contests/projects/list/(:any)/(:num)'] = "idea-contests/projects/all/NULL/$2";
-$route['idea-contests/projects/list'] = "idea-contests/projects"; 
-$route['idea-contests/projects/open/(:any)/(:any)/(:num)/(:num)'] = "idea-contests/projects/all/$3/$4/open";
-$route['idea-contests/projects/open/(:any)/(:num)'] = "idea-contests/projects/all/NULL/$2/open";
-$route['idea-contests/projects/open'] = "idea-contests/projects/all/NULL/NULL/open"; 
 $route['idea-contests/projects/new'] = "idea-contests/projects/newProject";
 $route['idea-contests/projects/wrap-up/(:num)'] = "idea-contests/projects/viewEntries/$1";
 $route['idea-contests/projects/new/(:any)'] = "idea-contests/projects/newProject/$1";
@@ -110,14 +113,9 @@ $route['designtourney/(:num)'] = "designtourney/projects/viewEntries/$1";
 $route['designtourney/entries/rate/(:num)'] = "designtourney/projects/viewEntries/$1/all/1/1";
 $route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/viewEntries/$1/$2/1/1";
 $route['designtourney/entries/save/rating'] = "designtourney/entries/saveRating";
+$route['designtourney/code-of-conduct'] = "designtourney/entries/showCodeOfConduct";
 $route['designtourney/design/add/comment'] = "designtourney/projects/addCommentToDesign";
 $route['designtourney/projects/add-ons/(:num)'] = "designtourney/projects/addOns/$1";
-$route['designtourney/projects/list/(:any)/(:any)/(:num)/(:num)'] = "designtourney/projects/all/$3/$4";
-$route['designtourney/projects/list/(:any)/(:num)'] = "designtourney/projects/all/NULL/$2";
-$route['designtourney/projects/list'] = "designtourney/projects"; 
-$route['designtourney/projects/open/(:any)/(:any)/(:num)/(:num)'] = "designtourney/projects/all/$3/$4/open";
-$route['designtourney/projects/open/(:any)/(:num)'] = "designtourney/projects/all/NULL/$2/open";
-$route['designtourney/projects/open'] = "designtourney/projects/all/NULL/NULL/open"; 
 $route['designtourney/projects/new'] = "designtourney/projects/newProject";
 $route['designtourney/projects/wrap-up/(:num)'] = "designtourney/projects/wrapUp/$1";
 $route['designtourney/projects/new/(:any)'] = "designtourney/projects/newProject/$1";

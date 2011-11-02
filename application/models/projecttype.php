@@ -64,6 +64,7 @@ class ProjectType extends BaseModel
     $index = '_number_of_projects_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
+      $conditions['deleted'] = 0;
       $conditions['project_type_id'] = $this->id;
       $conditions['start_date !='] = 'null';
       if( $status == 'open' )
@@ -86,6 +87,7 @@ class ProjectType extends BaseModel
     $index = '_projects_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
+      $conditions['deleted'] = 0;
       $conditions['project_type_id'] = $this->id;
       $conditions['start_date !='] = 'null';
       if( $status == 'open' )
@@ -94,6 +96,20 @@ class ProjectType extends BaseModel
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
+  }
+  
+  /**
+   * Returns whether the project type is printed
+   * 
+   * @return boolean
+   */
+  public function isPrintedType()
+  {
+    return (strtolower($this->name) == 'print' ||
+       strtolower($this->name) == 'clothing' ||
+       strtolower($this->name) == 'stationery' ||
+       strtolower($this->name) == 'book cover' ||
+       strtolower($this->name) == 'package graphics');
   }
 
 	public function validateChild()

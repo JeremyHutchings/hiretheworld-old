@@ -27,5 +27,5 @@ git push
 $SSHCMD "cd $REMOTE_BASEPATH; git checkout -- .; git checkout production; git pull; git submodule update;"
 $SSHCMD "cd $REMOTE_BASEPATH; /usr/bin/php list_app_paths.php > app_paths.php;"
 $SSHCMD "cd $REMOTE_BASEPATH; ./dev_scripts/update_config_version.pl";
+$SSHCMD "cd $REMOTE_BASEPATH; ./dev_scripts/check_permissions.php";
 $SSHCMD "cd $REMOTE_BASEPATH; echo '-- SQL scripts available to run:'; ls dev_scripts/sql/*.sql;"
-

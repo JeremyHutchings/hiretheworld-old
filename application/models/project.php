@@ -28,6 +28,8 @@ class Project extends BaseProject
   /** @var string */
   var $tagline;
   /** @var string */
+  var $organization_name;
+  /** @var string */
   var $organization_description;
   /** @var string */
   var $audience_description;
@@ -67,10 +69,15 @@ class Project extends BaseProject
   var $promo_code_id;
   /** @var @todo not found in DB */
   var $refunded;
+  /** @var integer */
+  var $deleted;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  var $_budget_types;
+  var $_feature_types;
+  var $_features;
 
   /** @var static integer */
   static $_EXTENSION_LENGTH = 5;
@@ -86,59 +93,16 @@ class Project extends BaseProject
   /** @var static double */
   static $_TOURNEY_PERCENT = 0.1;
   /** @var static array */
-  static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5);
+  static $_STATUS = array('Draft'=>1, 'Open'=>2, 'Wrap Up'=>3, 'Complete'=>4, 'Refund'=>5, 'Moderation'=>6);
   /** @var static array */
-  static $_FEATURES = array();
-/*  static $_FEATURES = array(
-    array('name'=>'Legal contract', 'code'=>'lc', 'id'=>1, 'can_edit'=>false, 'default'=>true, 'price'=>35, 'description'=>'We provide all the paperwork so you don\'t have to worry about it.'),
-    array('name'=>'Group testing', 'code'=>'gt', 'id'=>2, 'can_edit'=>true, 'default'=>true, 'price'=>5, 'description'=>'Share with your co-workers, customers, friends, and family to vote on their favourite entries.'),
-    array('name'=>'Search Engine exclusion', 'code'=>'see', 'id'=>3, 'can_edit'=>true, 'default'=>true, 'price'=>29, 'description'=>'Protect your entries by excluding it from public search engines such as Google and Bing'),
-    array('name'=>'Non-Disclosure agreement', 'code'=>'nda', 'id'=>4, 'can_edit'=>true, 'default'=>true, 'price'=>29, 'description'=>'Every freelancer has to digitally agree to a Non-Disclosure Agreement before viewing your project details. This protects your company\'s confidential information.'),
-    array('name'=>'Promotion to top designers', 'code'=>'ptd', 'id'=>5, 'can_edit'=>true, 'default'=>true, 'price'=>15, 'description'=>'Have your contest described in our private newsletters that we send to our top freelancers.'),
-    array('name'=>'Privacy setting', 'code'=>'ps', 'id'=>6, 'can_edit'=>true, 'default'=>false, 'price'=>15, 'description'=>'The option of allowing your contest entries to be seen by other contestants or protected to you and your group'),
-    array('name'=>'Twitter promotion', 'code'=>'tp', 'id'=>7, 'can_edit'=>true, 'default'=>true, 'price'=>45, 'description'=>'Have your contest promoted to over 5000 followers in the design community, including many top tier freelancers.')
-  );*/
+  static $_QUESTION_TYPES = array('text'=>1, 'slider'=>2, 'radio'=>3);
   /** @var static array */
-  static $_BUDGET_TYPES = array();
-  //static $_BUDGET_TYPES = array(
-  //  array('id'=>1, 'name'=>'Budget', 'fee'=>35, 'features'=>array(1), 'min_length'=>3, 'max_length'=>14, 'prize_multiplier'=>1),
-  //  array('id'=>2, 'name'=>'Standard', 'fee'=>79, 'features'=>array(1, 2, 3, 4), 'min_length'=>3, 'max_length'=>14, 'prize_multiplier'=>1),
-  //  array('id'=>3, 'name'=>'Pro', 'fee'=>139, 'features'=>array(1, 2, 3, 4, 5, 6, 7), 'min_length'=>3, 'max_length'=>30, 'prize_multiplier'=>4)
-  //);
-  /** @var static array */
-  static $_FEATURE_TYPES = array();
-  //static $_FEATURE_TYPES = array(
-  //  array( 'name'=>'free', 'id'=>1 ),
-  //  array( 'name'=>'paid', 'id'=>2 )
-  //);
-  /** @var static array */
-  static $_TAXES = array(
-    array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'BC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'MB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NL', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NS', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'NU', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'ON', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'PE', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'QC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'SK', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'YT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
-    array('state'=>'AB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'BC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.12),
-    array('state'=>'MB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'NB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'NL', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'NS', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15),
-    array('state'=>'NT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'NU', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'ON', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
-    array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
-    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
+  static $_GENERATED_TITLES = array(
+    1 => 'Fun project_type_name Design for company_name',
+    2 => 'company_name project_type_name Design',
+    3 => 'Unique project_type_name Design Wanted for company_name',
+    4 => 'New project_type_name Design for company_name',
+    5 => 'project_type_name Design Needed for Exciting New Company company_name'
   );
 
   /** dt_projects constructor */
@@ -152,8 +116,6 @@ class Project extends BaseProject
     $this->_project_type = null;
 
     $this->_project_field_name = 'name';
-
-    $this->initializeBudgetTypes();
   }
 
   /**
@@ -173,51 +135,115 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns a list of all projects owhed by a given user and (optional) having a given status
+   * handles aliases for complex statuses by generating a list of associated IDs
    *
-   * @param {mixed} $owner : Jobs' owner user object or jobs' owner id
-   * @param {mixed} $status : Job status to filter a list (could be a numeric ID or a string status alias)
-   *
-   * @return {array} : a list of jobs satisfying giving filters
+   * @param {mixed} $status : a status to check
    */
-  public function all($owner, $status = 'all')
+  protected static function statusFilter( $status )
   {
-    if (is_object($owner))
-    {
-      if( $owner->exists() )
-        $this->db->where( 'owner_id = '.$owner->id);
-      else
-        return array();
-    }
-    else
-      $this->db->where( 'owner_id = '.$owner);
-
     if( isset( $status ) and ($status != 'all') )
     {
-      if (is_numeric($status)) $this->db->where('status = '.$status);
-      elseif (isset(self::$_STATUS[$status])) $this->db->where('status = '.self::$_STATUS[$status]);
+      if (is_array($status))
+      {
+        $filter = array();
+        foreach ($status as $cur)
+        {
+          $ret = self::statusFilter($cur);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
+        }
+        return $filter;
+      }
+      else
+      {
+        if( $status == 'wrapup' )
+          return array(self::$_STATUS['Wrap Up']);
+        elseif( $status == 'active' )
+          return array(self::$_STATUS['Open'], self::$_STATUS['Wrap Up']);
+        elseif( $status == 'draft' )
+          return array(self::$_STATUS['Draft']);
+        elseif( $status == 'archive' )
+          return array(self::$_STATUS['Complete'], self::$_STATUS['Refund']);
+        elseif( isset(self::$_STATUS[$status]) )
+          return array(self::$_STATUS[$status]);
+        elseif (is_numeric($status))
+          return array($status);
+      }
     }
-
-    $this->db->order_by('start_date', 'DESC');
-
-    return $this->db->from($this->_table)->get()->result();
+    return array();
   }
 
   /**
-   * Populates the global $_BUDGET_TYPES array from the database, without the features - as this array is required before the project type has been chosen.
+   * prepares an array of filters for get/count functions
    *
-   * @access public
-   * @return null
+   * @param {array} $conditions : filters
+   *
+   * @return {array} : a prepared list of filters
    */
-  public function initializeBudgetTypes()
+  protected function parseConditions($conditions = null)
   {
-    self::$_BUDGET_TYPES = array();
+    if ( !is_array($conditions) ) $conditions = array();
 
-    foreach ($this->db->query('select id, name, fee, min_length, max_length, prize_multiplier from contest_budget_types;')->result_array() as $row)
+    if ( isset($conditions['campaign_id']) )
     {
-      $cur_budget_type_features = array();
-      self::$_BUDGET_TYPES[] = array('id'=>$row['id'], 'name'=>$row['name'], 'fee'=>$row['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$row['min_length'], 'max_length'=>$row['max_length'], 'prize_multiplier'=>$row['prize_multiplier']);
+      $this->db->join('users_campaigns', 'users_campaigns.user_id = dt_projects.owner_id', 'LEFT');
+      $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
+      unset($conditions['campaign_id']);
     }
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+
+    if ( isset($conditions['provider_id']) )
+    {
+      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('dt_projects_winners.id project_winner_id');
+      $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
+      unset($conditions['provider_id']);
+    }
+
+    return $conditions;
+  }
+
+  /**
+   * returns a list of all contests (including end date, sort and active fields)
+   * filtered by given criteria
+   *
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of activity dates by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
+   *
+   * @return {array} : a list of contests satisfying giving criteria
+   */
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  {
+    $conditions = $this->parseConditions($conditions);
+
+    $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
+    $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
+    $this->db->join('categories', 'dt_project_types.category_id = categories.id');
+    $this->db->group_by('dt_projects.id');
+
+    if ( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC' );
+    if ( !is_null($limit) )
+    {
+      if ( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+
+    return parent::get( $conditions, $order_by );
+  }
+
+  /**
+   * returns the number of applications filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {integer}
+   */
+  public function count( $conditions = null )
+  {
+    $conditions = $this->parseConditions($conditions);
+
+    return parent::count( $conditions );
   }
 
   /**
@@ -228,37 +254,62 @@ class Project extends BaseProject
    * @access public
    * @return null
    */
-  public function initializeProject($new_project_type_id, $new_budget_type_id = 3)
+  public function initializeProject($new_project_type_id, $new_budget_type_id = 6)
   {
-    self::$_FEATURE_TYPES = array();
-    self::$_FEATURES = array();
-    self::$_BUDGET_TYPES = array();
-
-    foreach ($this->db->query('select id, name from contest_feature_types;')->result_array() as $row)
-    {
-      self::$_FEATURE_TYPES[] = array('name'=> $row['name'], 'id'=> $row['id']);
-    }
+    $this->_budget_types = array();
+    $this->_features = array();
+    $this->_feature_types = array();
 
     // protect against sql injection attacks
     $new_project_type_id = intval($new_project_type_id);
     $new_budget_type_id = intval($new_budget_type_id);
 
-    $results = $this->db->query('select contest_features_available.id, code, name, can_edit, price, `default`, description from contest_features_available inner join contest_features_project_types on contest_features_available.id = contest_features_project_types.feature_id inner join contest_budget_types_features_project_types on contest_features_available.id = contest_budget_types_features_project_types.feature_id where contest_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.project_type_id = '.$new_project_type_id.' and contest_budget_types_features_project_types.contest_budget_type_id = '.$new_budget_type_id.';')->result_array();
-
-    foreach ( $results as $row)
+    foreach ($this->db->query('select id, name from feature_types')->result_array() as $row)
     {
-      self::$_FEATURES[] = array('name'=>$row['name'], 'code'=>$row['code'], 'id'=>$row['id'], 'can_edit'=>$row['can_edit']==1, 'default'=>$row['default']==1, 'price'=>$row['price'], 'description'=>$row['description']);
+      $this->_feature_types[] = array('name'=> $row['name'], 'id'=> $row['id']);
     }
 
-    foreach ($this->db->query('select id, name, fee, min_length, max_length, prize_multiplier from contest_budget_types;')->result_array() as $row)
+    if( isset($this->start_date) )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d');
+    $features =
+      $this->db
+      ->select('features_available.id, code, name, can_edit, price, default, description')
+      ->from('features_available')
+      ->join('contest_budget_types_features_project_types', ' features_available.id = contest_budget_types_features_project_types.feature_id')
+      ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
+      ->where('contest_budget_types_features_project_types.budget_type_id', $new_budget_type_id)
+      ->where('( features_available.start_date <= \''.$date.'\' AND ( features_available.end_date > \''.$date.'\' OR features_available.end_date IS NULL ) )')
+      ->get()
+      ->result_array();
+    foreach ( $features as $feature )
+    {
+      $this->_features[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description']);
+    }
+
+    $budget_types = $this->db
+      ->from('budget_types')
+      ->where('( budget_types.site = '.config_item('sites')->designtourney.' AND budget_types.start_date <= \''.$date.'\' AND ( budget_types.end_date > \''.$date.'\' OR budget_types.end_date IS NULL ) )')
+      ->get()
+      ->result_array();
+
+    foreach ($budget_types as $type)
     {
       $cur_budget_type_features = array();
-      $sql = 'select feature_id from contest_budget_types_features_project_types where contest_budget_type_id = '.$row['id'].' and feature_included = 1 and project_type_id = '.$new_project_type_id.';';
-      foreach ($this->db->query($sql)->result_array() as $feature_row)
+      $features = $this->db
+        ->select('feature_id')
+        ->from('contest_budget_types_features_project_types')
+        ->where('budget_type_id', $type['id'])
+        ->where('feature_type_id', 1)
+        ->where('project_type_id', $new_project_type_id)
+        ->get()
+        ->result_array();
+      foreach ( $features as $feature )
       {
-        $cur_budget_type_features[] = $feature_row['feature_id'];
+        $cur_budget_type_features[] = $feature['feature_id'];
       }
-      self::$_BUDGET_TYPES[] = array('id'=>$row['id'], 'name'=>$row['name'], 'fee'=>$row['fee'], 'features'=>$cur_budget_type_features, 'min_length'=>$row['min_length'], 'max_length'=>$row['max_length'], 'prize_multiplier'=>$row['prize_multiplier']);
+      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'deposit'=>$type['deposit'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
     }
   }
 
@@ -273,139 +324,6 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->$index = $this->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS null'=>null) )->get()->num_rows() == 0;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns the budget type of the project.
-   * On failure (no budget types match the project) the function returns 'false'.
-   *
-   * @return array|boolean : Array will be one of the entries from $_BUDGET_TYPES
-   */
-  public function budgetType()
-  {
-    foreach( self::$_BUDGET_TYPES as $type )
-    {
-      if( $this->budget_type_id == $type['id'] )
-        return $type;
-    }
-    return false;
-  }
-
-  /**
-   * Returns true if a budget type exists (else false).
-   *
-   * @return boolean
-   */
-  public function budgetTypeExists($typeId)
-  {
-    foreach( self::$_BUDGET_TYPES as $type )
-    {
-      if( $typeId == $type['id'] )
-      {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Returns the feature array of the project.
-   * On failure (no feature match the project) the function returns 'false'.
-   *
-   * @param {mixed} $feature_param : String (match against feature code) | integer (match against feature id)
-   *
-   * @return array|boolean : Array will be one of the entries from $_FEATURES
-   */
-  public function feature($feature_param)
-  {
-    foreach( self::$_FEATURES as $feature )
-    {
-      if( is_numeric($feature_param) and $feature_param == $feature['id'] )
-        return $feature;
-      elseif( $feature_param == $feature['code'] )
-        return $feature;
-    }
-    return false;
-  }
-
-  /**
-   * Returns the feature type of $type.
-   *
-   * @param string $type : Name of the feature type
-   *
-   * @return object : Object has attributes 'name' and 'id'
-   */
-  public function featureType($type)
-  {
-    foreach( self::$_FEATURE_TYPES as $feature_type )
-    {
-      if( $feature_type['name'] == $type )
-      {
-        return (object)$feature_type;
-      }
-    }
-
-    // NEEDS RETURN
-  }
-
-  /**
-   * Returns the features that match $type. Date can be specified for 'paid' type features if $date is set.
-   *
-   * @param string $type : Name of the feature type
-   * @param $date @todo type (string or datetime object) unsure
-   *
-   * @return array : Returning a array of $_FEATURES entries @todo verify
-   */
-  public function features($type, $date = null)
-  {
-    $index = '_features_'.$type.'_'.$this->id;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      $budgetType = $this->budgetType();
-      $feature_array = array();
-      if( $type == 'paid' )
-      { // adding the 'paid' dt_project_features entries to $feature_array
-        if( isset($date) )
-          $this->db->where( array('date'=>$date) );
-        $features = $this->db->where( array('project_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id) )->get('dt_projects_features')->result();
-        foreach( $features as $feature )
-        {
-          $feature = $this->feature($feature->feature_id);
-          $feature_array[] = $feature;
-        }
-      }
-      elseif( $type == 'free' )
-      { // else adding the 'free' dt_project_features entries to $feature_array
-        $features = $this->db->where( array('project_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id) )->get('dt_projects_features')->result();
-        foreach( $features as $feature )
-        {
-          if( is_numeric( $feature_id ) )
-          {
-            $feature = $this->feature($feature_id);
-            $feature_array[] = $feature;
-          }
-        }
-      }
-      elseif( $type == 'existing' )
-      { // else adding the features from the budget type of this project
-        foreach( $budgetType['features'] as $feature_id )
-        {
-          $feature = $this->feature($feature_id);
-          $feature_array[] = $feature;
-        }
-      }
-      elseif( $type == 'not-existing' )
-      { // else adding the features that are not in the budget type of this project
-        foreach ( self::$_FEATURES as $feature )
-        {
-          if( !in_array($feature['id'], $budgetType['features']) )
-            $feature_array[] = $feature;
-        }
-      }
-      $this->$index = $feature_array;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -476,37 +394,9 @@ class Project extends BaseProject
     return false;
   }
 
-  /**
-   * For each features present in the $paid_features or $free_features arrays, they are updated.
-   * Update is done by deleting its previous entry, then inserting the feature into dt_projects_features again, with $date.
-   * If both $pair_features and $free_features are empty and $date is set, all of this project's features are updated with $date.
-   *
-   * @param {mixed} $paid_features : Either an array or null
-   * @param {mixed} $free_features : Either an array or null
-   * @param datetime $date : Used to update the date of the features @todo unsure of type
-   */
-  public function saveFeatures($paid_features = null, $free_features = null, $date = null)
+  public function saveFeatures($paid_features = null, $free_features = null, $date = null )
   {
-    if( is_array($paid_features) )
-    {
-      foreach( $paid_features as $feature_id )
-      {
-        $this->db->delete('dt_projects_features', array('project_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id, 'feature_id'=>$feature_id));
-        $values = array('project_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('paid')->id, 'date'=>$date);
-        $this->db->insert('dt_projects_features', $values);
-      }
-    }
-    if( is_array($free_features) )
-    {
-      foreach( $free_features as $feature_id )
-      {
-        $this->db->delete('dt_projects_features', array('project_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id, 'feature_id'=>$feature_id));
-        $values = array('project_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('free')->id, 'date'=>$date);
-        $this->db->insert('dt_projects_features', $values);
-      }
-    }
-    if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
-      $this->db->update('dt_projects_features', array('date'=>$date), array('project_id'=>$this->id));
+    parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date); 
   }
 
   /**
@@ -523,26 +413,27 @@ class Project extends BaseProject
    */
   public function saveAnswers()
   {
-    $questions = $this->getAllQuestions();
+    $questions = $this->questions( null, null );
     foreach ($questions as $question)
     {
-      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id));
+      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
       $answer = $this->input->post('question_' . $question->id);
+      if( $answer !== false and trim($answer) != '' )
+      {
       $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
       $this->db->insert('contest_answers', $values);
     }
   }
+  }
 
   public function saveStyles($style_ids)
   {
+      $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
     if( $style_ids )
     {
-      $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
       foreach( $style_ids as $style_id )
-      {
         $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
-      }
-    }
+  }
   }
 
   /**
@@ -555,7 +446,7 @@ class Project extends BaseProject
   public function saveFileFormats($file_formats)
   {
     $this->db->delete('dt_projects_file_formats', array('project_id'=>$this->id));
-    $file_formats = explode(', ', $file_formats);
+    $file_formats = explode(',', $file_formats);
     foreach( $file_formats as $format )
     {
       $format = trim( $format );
@@ -572,29 +463,6 @@ class Project extends BaseProject
 
         $this->db->insert('dt_projects_file_formats', array('project_id'=>$this->id, 'file_format_id'=>$format_id));
       }
-    }
-  }
-
-  /**
-   * Saves the file $file as a file of this project. @todo unsure
-   *
-   * @param {array} $file : Array that holds at least the 'file_name' and 'full_path' of a file
-   */
-  public function saveFiles($file)
-  {
-    $CI = & get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    if( $this->file() )
-    {
-      $CI->s3->deleteObject($this->file()->file, 'dt-projects-files');
-      $this->db->delete('dt_projects_files', array('project_id'=>$this->id));
-    }
-    $contents = file_get_contents($file['full_path']);
-    $this->db->insert( 'dt_projects_files', array('project_id'=>$this->id, 'file'=>$file['file_name']) );
-    if( $CI->s3->putObject($file['file_name'], $contents, 'dt-projects-files', 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
-    {
-      unlink($file['full_path']);
     }
   }
 
@@ -634,6 +502,46 @@ class Project extends BaseProject
     {
       $this->db->update('dt_prizes', array('date'=>$date), array('project_id'=>$this->id));
     }
+  }
+
+  /**
+   * Approves this contest, setting it to open.
+   *
+   * After the contest is approved, approve all payment methods attached
+   * to this contest.
+   */
+  public function approve()
+  {
+    $this->length += diff('now', $this->start_date)->days + 1;
+    $this->status = self::$_STATUS['Open'];
+    if ($this->save())
+    {
+      $ci = & get_instance();
+      $ci->load->model_only('ProjectsPaymentMethod');
+
+      return ProjectsPaymentMethod::setConfidences($this->project_get_project_id());
+    }
+
+    return false;
+  }
+
+  /**
+   * Sets this contest as deleted.
+   */
+  public function delete()
+  {
+    $this->deleted = 1;
+    return $this->save();
+  }
+
+  /**
+   * Sets this contest as restored. Removes deletion and fraudulent contest flags.
+   */
+  public function restore()
+  {
+    $this->length += diff('now', $this->start_date)->days + 1;
+    $this->deleted = 0;
+    return $this->save();
   }
 
   /**
@@ -716,22 +624,20 @@ class Project extends BaseProject
     return true;
   }
 
-  /**
-   * Get projects (including end date, sort and active fields) that matches $conditions. @todo unsure if fields are kept
-   *
-   * @param string $conditions
-   * @param a $order_by : Default value is array('id' => 'asc')
-   * @param string $return_type : Default value is 'object'
-   *
-   * @return array :stdClass (dt_projects + 'end_date', 'sort', 'active' fields)
-   */
-  public function get($conditions=null, $order_by = array('id'=>'asc'), $return_type = 'object')
+  /** Get project contest brief files **/
+  public function files()
   {
-    $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
-    $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
-    $this->db->join('categories', 'dt_project_types.category_id = categories.id');
-    $this->db->group_by('dt_projects.id');
-    return parent::get( $conditions, $order_by, $return_type );
+    $index = '_project_files_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $ci->load->model('file');
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+      else
+        $this->_custom_vars[$index] = array();
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -747,25 +653,27 @@ class Project extends BaseProject
     {
       return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
-        ->where('mkt_material',1)
-        ->like('dt_project_types.name','website')
-        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
+        ->where('mkt_material', 1)
+        ->like('dt_project_types.name', 'web page')
+        ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.deleted', 0)
         ->order_by("start_date", "desc")
         ->limit($limit)
         ->get('dt_projects')
         ->result();
     }
-    
+
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('mkt_material'=>1, 'dt_project_types.name'=>$projectType))
-      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
+      ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
+      ->where('dt_projects.deleted', 0)
       ->order_by("start_date", "desc")
       ->limit($limit)
       ->get('dt_projects')
       ->result();
   }
-  
+
   /**
    * Returns the featured contests for a contest type
    *
@@ -779,9 +687,10 @@ class Project extends BaseProject
     {
       return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
-        ->where('status',4)
-        ->like('dt_project_types.name','website')
-        ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
+        ->where('status', 4)
+        ->like('dt_project_types.name', 'web page')
+        ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.deleted', 0)
         ->having('entries > 50')
         ->order_by("start_date", "desc")
         ->limit($limit)
@@ -791,7 +700,8 @@ class Project extends BaseProject
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id, (SELECT COUNT( * ) FROM dt_entries WHERE project_id = dt_projects.id) AS entries')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
       ->where(array('status'=>4, 'dt_project_types.name'=>$projectType))
-      ->where('dt_projects.id NOT IN (SELECT project_id FROM dt_projects_features WHERE feature_id IN ( 3, 4, 6 ))')
+      ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
+        ->where('dt_projects.deleted', 0)
       ->having('entries > 100')
       ->order_by("start_date", "desc")
       ->limit($limit)
@@ -815,6 +725,7 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['start_date !='] = 'null';
+      $conditions['deleted'] = 0;
       if( is_numeric($page_number) )
         $this->db->limit(self::$_PER_PAGE, ($page_number -1 ) * self::$_PER_PAGE);
       if( is_numeric($project_type_id) )
@@ -846,6 +757,7 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['start_date !='] = 'null';
+      $conditions['deleted'] = 0;
       if( is_numeric($project_type_id) )
         $conditions['project_type_id'] = $project_type_id;
       if( $status == 'open' )
@@ -1091,21 +1003,32 @@ class Project extends BaseProject
    * Returns the number of entries for this project.
    *
    * @param string $filter
+   * @param array $condition
    *
    * @return integer
    */
-  public function numberOfEntries($filter=null)
+  public function numberOfEntries($filter = null, $condition = null)
   {
     $index = '_numberOfEntries_' . $this->id;
+    if (isset($condition))
+    {
+      $index .= implode('_', $condition);
+      $index .= implode('_', array_keys($condition));
+    }
+
     $filter_index = '_numberOfEntries_' . $this->id . '_filter';
     if( !isset($this->_custom_vars[$index]) or ($this->_custom_vars[$filter_index] != $filter) )
     {
+      if ( isset($condition) )
+        $this->db->where( $condition );
+
       if( $filter == 'unrated' )
         $this->db->where( array('dt_entries.rating'=>'0') );
       elseif( $filter == 'rated' )
         $this->db->where( 'dt_entries.rating !=', '0' );
       elseif( $filter == '1' || $filter == '2' || $filter == '3' || $filter == '4' || $filter == '5' || $filter == '-1' )
         $this->db->where( array('dt_entries.rating'=>$filter) );
+
       $result = $this->db->select('Count(id) as number')->from('dt_entries')->where( array('project_id'=>$this->id) )->get();
       $this->_custom_vars[$index] = true;
       $this->_custom_vars[$filter_index] = $filter;
@@ -1240,29 +1163,13 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns a boolean indicating whether $feature is in the project.
-   *
-   * @param {mixed} $feature : String (match against feature code) | integer
+   * Returns 'true' if the project has been soft-deleted.
    *
    * @return boolean
    */
-  public function is($feature)
+  public function isDeleted()
   {
-    $budgetType = $this->budgetType();
-    if( !is_array($feature) )
-      $feature = $this->feature($feature);
-    $index = '_is_'.$this->id.'_'.$feature['id'];
-
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      if( $this->exists() )
-        $this->$index = $this->db->where( array('project_id'=>$this->id, 'feature_id'=>$feature['id']) )->get('dt_projects_features')->num_rows() == 1;
-      elseif( $budgetType and in_array($feature['id'], $budgetType['features']) )
-        $this->$index = $feature['default'];
-      else
-        $this->$index = false;
-    }
-    return $this->$index;
+    return $this->deleted;
   }
 
   /**
@@ -1325,19 +1232,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns the admin fee for this project.
-   *
-   * @param string $referral_code
-   *
-   * @return integer
-   */
-  public function adminFee()
-  {
-    $budgetType = $this->budgetType();
-    return $budgetType['fee'];
-  }
-
-  /**
    * Returns the combined prize amounts (including prizes that are already won) for this project.
    *
    * @return integer
@@ -1347,18 +1241,6 @@ class Project extends BaseProject
     return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
-  /**
-   * Returns the combined features fees from 'paid' features for this project.
-   *
-   * @return integer
-   */
-  public function featuresFee()
-  {
-    $amount = 0;
-    foreach( $this->features('paid') as $feature )
-      $amount += $feature['price'];
-    return $amount;
-  }
 
   /**
    * Returns the extension fee of the project. Returns 0 if there is no extension on this project.
@@ -1397,7 +1279,14 @@ class Project extends BaseProject
   public function adjustment()
   {
     if( $this->hasPromoCode() )
-      return - $this->adminFee() * $this->promoCode()->percentage() / 100;
+    {
+      if( $this->promoCode()->type == promocode:: $_TYPES['credit'] )
+      {
+        return - $this->promocode()->amount;
+      }
+      else
+        return - $this->adminFee() * $this->promoCode()->percentage() / 100;
+    }
     else
       return 0;
   }
@@ -1407,30 +1296,51 @@ class Project extends BaseProject
    *
    * @param string $item : Used to get specific tax types. Currently will work with 'extension_tax' for getting the extension tax. Default null.
    */
-  public function tax($item=null)
+  public function tax($item=null, $state = null)
   {
     $tourney_tax = 0;
     $feature_tax = 0;
     $extension_tax = 0;
-    if( $this->owner()->address()->country()->code == 'CA' )
+
+    if( $this->published() )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
+      $state = $this->owner()->address($date)->state;
+    if( !empty( $state ) )
     {
       if( is_null($item) )
       {
-        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() + $this->adjustment() ) * $this->taxRate();
-        $feature_tax = $this->featuresFee() * $this->taxRate();
-        $extension_tax = $this->extensionFee() * $this->taxRate();
+        $tourney_tax = ( $this->adminFee() + $this->tourneyCharge() + $this->adjustment() ) * $this->taxRate( $state );
+        $feature_tax = $this->featuresFee() * $this->taxRate( $state );
+        $extension_tax = $this->extensionFee() * $this->taxRate( $state );
       }
       else
       {
         switch($item)
         {
           case 'extension_tax':
-            $extension_tax = self::$_EXTENSION_FEE * $this->taxRate();
+            $extension_tax = self::$_EXTENSION_FEE * $this->taxRate( $state );
             break;
         }
       }
     }
     return $tourney_tax + $feature_tax + $extension_tax;
+  }
+
+    /**
+  * Call the parent taxRate with the proper date
+  *
+  */
+  public function taxRate( $state = null )
+  {
+    if( $this->published() )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    
+    return parent::taxRate( $date, $state );
   }
 
   /**
@@ -1555,19 +1465,24 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are files uploaded by the contest winners of this project. @todo unsure
+   * Returns 'true' if there are any files uploaded by any of the contest winners of this project. 
    *
    * @return boolean
    */
-  public function fileUploaded()
+  public function fileUploaded($user_id = null)
   {
-    if( !isset($this->_custom_vars['_fileUploaded']) )
+    $index = '_fileUploaded'.$user_id;
+    if( !isset($this->_custom_vars[$index]) )
     {
-      $result = $this->db->select('id')->from('dt_files')->where('dt_files.projects_winners_id in (SELECT id FROM dt_projects_winners WHERE project_id = '.$this->id.')')->get();
-      $this->_custom_vars['_fileUploaded'] = true;
-      $this->_fileUploaded = ($result->num_rows() >= 1);
-    }
+      $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
+      
+      if( !is_null($user_id) ) 
+        $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
+      $result = $this->db->get()->row()->cnt;
+      $this->_custom_vars['_fileUploaded'] = true;
+      $this->_fileUploaded = $result > 0;
+    }
     return $this->_fileUploaded;
   }
 
@@ -1602,6 +1517,23 @@ class Project extends BaseProject
     return $this->$index;
   }
 
+
+  public function numberOfWinners($prize_rank = null)
+  {
+    $index = '_number_of_winners_'.$prize_rank.'_'.$this->id;
+    if( !isset($_custom_vars[$index] ) )
+    {
+      $this->db->select('COUNT(dt_projects_winners.id) cnt')->from('dt_projects_winners');
+      if( !is_null($prize_rank) )
+      {
+        $this->db->where(array('dt_projects_winners.prize_rank' => $prize_rank));
+      }
+      $this->$index = $this->db->where( array('dt_projects_winners.project_id'=>$this->id) )->get()->row()->cnt;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
   /**
    * Returns the dt_user object for the owner of this project.
    *
@@ -1622,7 +1554,6 @@ class Project extends BaseProject
         $this->$index = $this->getRelatedModel( 'it_user', 'owner_id' );
       }
       $this->_custom_vars[$index] = true;
-
     }
     return $this->$index;
   }
@@ -1682,10 +1613,13 @@ class Project extends BaseProject
     $index = '_winning_files_'.$prize_rank.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_files.id as id, dt_files.name as file_name, dt_entries.designer_id')->from(array('dt_files', 'dt_projects_winners', 'dt_entries'))->where('`dt_files`.`projects_winners_id`=`dt_projects_winners`.`id` AND `dt_projects_winners`.`entry_id`=`dt_entries`.`id` AND `dt_projects_winners`.`prize_rank`='.$prize_rank.' AND `dt_projects_winners`.`project_id`='.$this->id)->get()->result();
-      $this->_custom_vars[$index] = true;
+      $ci = & get_instance();
+      $pw = $ci->load->model_temp('projectwinner');
+      $pw->read( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) );
+      $file = $ci->load->model_temp('file');
+      $this->_custom_vars[$index] = $file->get( array('source_id'=>$pw->id, 'type'=>$file->type('dcwu')->id, 'deleted'=>0) );
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -1715,39 +1649,40 @@ class Project extends BaseProject
    *
    * @return ProjectType Object
    */
-  public function projectType()
+  public function projectType( $typeId = null )
   {
-    $CI = &get_instance();
-    $CI->load->model('projectType', 'projectType', true);
-    $CI->projectType->read( $this->project_type_id );
-    return $CI->projectType;
+    if( is_null($typeId) )
+      $typeId = $this->project_type_id;
+    $index = '_temp_project_type'.$typeId;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $CI = &get_instance();
+      $this->$index = $CI->load->model_temp('projectType', false, true);
+      $this->$index->read( $typeId );
+    }
+    return $this->$index;
   }
 
   /**
-   * Returns the minimum price of the project type.
+   * Returns the minimum price of the project.
    *
+   * @param: $typeId int
    * @return double
    */
-  public function projectTypeMinimumPrice($typeId)
+  public function minimumPrize( $typeId = null )
   {
-    $index = '_projectType_'.$typeId;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI= & get_instance();
-      $CI->load->model('projectType', $name, true);
-      $this->_custom_vars[$index] = ($CI->$name->read( $typeId ));
-      $this->$index = $CI->$name;
-    }
 
-    if ($this->$index === false)
+    // If wer'e dealing with a project that's of type web page,
+    // then the minimum prize amount is the minimum of the project type
+    // + $150 for each additional pages.
+    if( strtolower( $this->projectType( $typeId )->name ) == 'web page' )
     {
-      return null;
+      $question_id = $this->db->where('question_name', 'number_of_pages')->where('project_type_id', $this->projectType( $typeId )->id)->get('contest_questions')->row()->id;
+      $number_of_pages = $this->getAnswer( $question_id );
+      return $this->projectType( $typeId )->minimum_price + ( $number_of_pages - 1 ) * 150;
     }
     else
-    {
-      return $this->$index->minimum_price;
-    }
+      return $this->projectType( $typeId )->minimum_price;
   }
 
   /**
@@ -1850,6 +1785,19 @@ class Project extends BaseProject
   }
 
   /**
+   * returns the payment method used to pay for the contest
+   *
+   * @return object payment method
+   */
+  public function contestPayMethod()
+  {
+    $contestPayment = $this->db->get_where('payments', array('project_id'=>$this->id))->row();
+    $contestPaymentMethod = $this->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+    return $this->paymentMethod->load($contestPaymentMethod);
+  }
+
+  /**
    * The project pays the winners their prize money and saves the database.
    *
    * @param integer $prize_rank
@@ -1923,7 +1871,7 @@ class Project extends BaseProject
       $characters = '0123456789abcdefghijklmnopqrstuvwxyz';
       for ($p = 0; $p < $length; $p++)
       {
-        $string.= $characters[mt_rand(0, strlen($characters) - 1)];
+        $string .= $characters[mt_rand(0, strlen($characters) - 1)];
       }
       return $string;
     }
@@ -1999,9 +1947,9 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns all entries for this project, since the last rated date.
+   * Returns number of all entries for this project, since the last rated date.
    *
-   * @return array : stdClass (dt_entries)
+   * @return {integer}
    */
   public function entriesSinceLastRated()
   {
@@ -2010,7 +1958,7 @@ class Project extends BaseProject
     {
       if( is_null( $this->last_rated ) )
         $this->last_rated = $this->start_date;
-      $this->$index = $this->db->select('dt_entries.*')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->result();
+      $this->$index = $this->db->select('COUNT(*) cnt')->from('dt_entries')->where( array('project_id'=>$this->id, 'date >='=>$this->last_rated) )->get()->row()->cnt;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -2044,32 +1992,23 @@ class Project extends BaseProject
     }
     else
     {
-      return null;
+      return '';
     }
   }
 
   /**
-   * Queries database for all optional questions only, with a given project_type_id
+   * Gets the corresponding question (if they exist) for a given question text or id
    *
-   * @param void
-   * @return array of objects or empty on failure
-   */
-  public function getOptionalQuestions()
-  {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('mandatory'=>0) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
-  }
-
-  /**
-   * Queries database for all mandatory questions only, with a given project_type_id
+   * @param $question_id mixed
    *
-   * @param void
-   * @return array of objects or empty on failure
+   * @return $question stdObject
    */
-  public function getMandatoryQuestions()
+  public function question( $question_id )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('mandatory'=>1) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
+    if( is_numeric( $question_id ) )
+      return $this->db->from('contest_questions')->where( 'id', $question_id )->get()->row();
+    else
+      return $this->db->from('contest_questions')->where( 'question_name', $question_id )->where( 'project_type_id', $this->project_type_id )->get()->row();
   }
 
   /**
@@ -2078,9 +2017,9 @@ class Project extends BaseProject
    * @param tinyint(1) $side
    * @return array of objects or empty on failure
    */
-  public function getBriefQuestions($side)
+  public function briefQuestions( $side )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
+    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id, 'type'=>self::$_QUESTION_TYPES['text']) )->order_by('display_order')->get();
     return $result->result();
   }
 
@@ -2090,10 +2029,30 @@ class Project extends BaseProject
    * @param void
    * @return array of objects or empty on failure
    */
-  public function getAllQuestions()
+  public function questions( $where = null, $type = 'text, radio' )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, max_length')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get();
-    return $result->result();
+    if ( $where )
+      switch ( $where )
+      {
+        case 'mandatory':
+          $this->db->where( array('mandatory'=>1) );
+          break;
+        case 'optional':
+          $this->db->where( array('mandatory'=>0) );
+          break;
+        default:
+          break;
+      }
+
+    if ($type) {
+      $types_array = explode(',', $type);
+      foreach( $types_array as $type )
+        $types[] = self::$_QUESTION_TYPES[ trim( $type ) ];
+      $this->db->where_in('type', $types);
+    }
+
+    return $this->db->select('question_name, question_text, id, brief_statement, max_length, options, type')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get()->result();
+
   }
 
   /**
@@ -2112,24 +2071,43 @@ class Project extends BaseProject
     return $this->db->query($query)->row()->type;
   }
 
-  public function getContestTypeImg()
+  /**
+   * returns a CSS class with a background icon indicating this contest's type
+   *
+   * @return {string}
+   */
+  public function getTypeIcon()
   {
     $CI =& get_instance();
     $CI->load->model('category', 'category', true);
+
     $contestType = $this->getContestType();
-    switch ($contestType) {
-      case category::$_TYPES['dt_project']:
-        return 'my-contest-icons-design';
-        break;
-      case category::$_TYPES['idea_contest']:
-        return 'my-contest-icons-idea';
-        break;
-      case category::$_TYPES['video_contest'];
-        return 'my-contest-icons-video';
-        break;
-      default: //something broke, we should probably go to home page
-        return 'Contest';
-    }
+
+    if( $contestType == category::$_TYPES['dt_project'] )
+      return 'icon-design-contest';
+    elseif( $contestType == category::$_TYPES['idea_contest'] )
+      return 'icon-idea-contest';
+    elseif( $contestType == category::$_TYPES['video_contest'] )
+      return 'icon-video-contest';
+    else //something broke, however we should show something
+      return 'icon-idea-contest';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this contest's status
+   *
+   * @return {string}
+   */
+  public function getStatusIcon()
+  {
+    if( $this->status == self::$_STATUS['Open'] )
+      return 'icon-status-green';
+    elseif( $this->status == self::$_STATUS['Wrap Up'] )
+      return 'icon-status-yellow';
+    elseif( $this->status == self::$_STATUS['Draft'] )
+      return 'icon-status-white';
+    else
+      return 'icon-status-red';
   }
 
   public function getContestTypeString()
@@ -2153,35 +2131,10 @@ class Project extends BaseProject
     }
   }
 
-  /**
-   * Returns the tax rate for this project.
-   *
-   * @return float;
-   */
-  public function taxRate()
-  {
-    if( $this->published() )
-      $date = $this->start_date;
-    else
-      $date = date('Y-m-d H:i:s');
-    if( $this->owner()->address($date)->country()->code == 'CA' )
-    {
-      foreach( self::$_TAXES as $tax )
-      {
-        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $this->owner()->address($date)->state )
-        {
-          return $tax['rate'];
-          break;
-        }
-      }
-    }
-    else
-      return 0;
-  }
 
   /**
    * If $status is set, return 'true' if $status matches this project's status.
-   * If $status is null, return the status text.
+   * If $status is null, return the status text or null if not found.
    *
    * @param string $status : Default null
    *
@@ -2189,13 +2142,15 @@ class Project extends BaseProject
    */
   public function status( $status = null )
   {
-    if( is_null($status) )
+    if(is_null($status))
     {
-      foreach( self::$_STATUS as $status_text=>$status_value )
+      foreach (self::$_STATUS as $status_text=>$status_value)
       {
         if( $this->status == $status_value )
           return $status_text;
       }
+
+      return null;
     }
     else
       return self::$_STATUS[$status] == $this->status;
@@ -2253,11 +2208,13 @@ class Project extends BaseProject
     $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
     $this->db->select('dt_entries.*, users.user_name as designer');
-    $this->db->where('dt_entries.project_id = '.$this->id);
-    $this->db->where('dt_entries.deleted = 0');
+    $this->db->where('dt_entries.project_id', $this->id);
+    $this->db->where('dt_entries.deleted', 0);
 
     return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
+
+
 
   public function site()
   {
@@ -2281,22 +2238,51 @@ class Project extends BaseProject
     return $this->db->select('users.*')->join('users', 'dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
   }
 
-  public function remainingTime()
+  public function remainingTime($format = 'full')
   {
     if( $date = diff( $this->end_date() ) )
     {
-      if ( $date->days > 0 and $date->hours > 0 )
-        return $date->days.' days '.$date->hours.' hours';
-      elseif ( $date->days > 0 )
-        return $date->days.' days';
-      elseif ( $date->hours > 0 )
-        return $date->hours.' hours';
-      elseif ( $date->minutes > 0 )
-        return $date->minutes.' minutes';
-      else
-        return 0;
+      $ret = '';
+      // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours
+      // Otherwise we just return one number
+      if( $date->days > 0 )
+        if( $format == 'short' )
+          $ret = $date->days.' d';
+        elseif( $date->days == 1 )
+          $ret = $date->days.' day';
+        else
+          $ret = $date->days.' days';
+
+      if( $date->hours > 0 )
+        if( $format == 'short' )
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' h';
+        elseif( $date->hours == 1 )
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hour';
+        else
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hours';
+
+      elseif( $date->minutes > 0 )
+        if( $format == 'short' )
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' m';
+        elseif( $date->minutes == 1 )
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minute';
+        else
+          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minutes';
+
+      elseif( $date->days > 0 )
+        return $ret;
+
+      else 
+        return '0';
     }
   }
+
+  /**
+   * Returns true if the project is of the given type
+   *
+   * @access public
+   * @param string $type: possible values are the types in the category class
+   */
 
   public function isType($type)
   {
@@ -2316,7 +2302,7 @@ class Project extends BaseProject
 
   public function savePromoCode($code)
   {
-    if( $code->exists() and !$code->expired() and $code->type == PromoCode::$_TYPES['percentage'] )
+    if( $code->exists() and !$code->expired() )
     {
       $this->promo_code_id = $code->id;
       return $this->save();
@@ -2389,6 +2375,7 @@ class Project extends BaseProject
       case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
       case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
       case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
+      case self::$_STATUS['Moderation'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
 
@@ -2467,6 +2454,16 @@ class Project extends BaseProject
   public function project_get_entries()
   {
     return $this->numberOfEntries();
+  }
+
+  public function has( $code )
+  {
+    return parent::has( $code, config_item('sites')->designtourney ); 
+  }
+
+  public function features($type, $date = null)
+  {
+    return parent::features($type, config_item('sites')->designtourney, $date);
   }
 
   public function validateChild()

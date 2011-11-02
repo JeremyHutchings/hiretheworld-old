@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the AJAX controller
  *
@@ -55,7 +55,7 @@ class Ajax extends CI_Controller {
   }
 
   function featuredEntries($start, $end, $ajax = true)
-	{
+  {
     $this->load->model('entry', 'entry', true);
     $this->load->helper('s3_auth');
 		if( $ajax )
@@ -98,6 +98,154 @@ class Ajax extends CI_Controller {
      $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
 
      $this->load->view('ajax-response', $data);
+  }
+
+  public function autoRegister( $source = 'credit-card' )
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $this->load->library('form_validation');
+
+      $email = $this->input->post('email');
+      if( $this->form_validation->email( $email ) )
+      {
+        if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+        {
+          if( $source == 'credit-card' )
+          {
+            $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+            $this->auth_user->first_name = $name[0];
+            if( count( $name ) > 1 )
+              $this->auth_user->last_name = $name[1];
+          }
+          $this->auth_user->email_address = $this->input->post('email');
+          if( $this->input->post('organization_name') )
+            $this->auth_user->company_name = $this->input->post('organization_name');
+
+          $this->auth_user->createNew( $email, $this->input );
+        }
+        else
+          $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
+      }
+      else
+        $data['message'] = 'Invalid email address. Make sure the spelling is correct'; 
+    }
+
+    // If the user has not completed his contact information, 
+    // but they've submitted a credit card, let's get that info
+    // from their credit card and fill the database with it
+    if( $this->auth_user->loggedIn() )
+    {
+      if( !$this->auth_user->hasCompleted('company') and $source == 'credit-card' )
+      {
+        $this->load->model('address');
+        $this->load->model('country');
+        if( $this->input->post('countryCode') )
+          $this->country->readByCode( $this->input->post('countryCode') );
+
+        $this->address->phone_number = $this->input->post('phone');
+        if( $this->input->post('provinceCode') )
+          $this->address->state = $this->input->post('provinceCode');
+        $this->address->country_id = $this->country->id;
+        $this->address->date = date('Y-m-d H:i:s');
+        $this->address->user_id = $this->auth_user->id;
+        if( $this->country->exists() )
+          $this->address->save();
+      } 
+      elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
+      {
+        $this->load->model('address');
+        $this->load->model('country');
+        $this->country->readByCode( $this->input->post('countryCode') );
+        $this->address->country_id = $this->country->id;
+        $this->address->state = $this->input->post('provinceCode');
+        $this->address->date = date('Y-m-d H:i:s');
+        $this->address->user_id = $this->auth_user->id;
+        $this->address->save();
+      }
+    }
+    
+    $data['response'] = $this->auth_user->exists();
+    $data['data'] = json_encode( $data );
+    $this->load->view('ajax-response', $data);
+  }
+
+  public function paypalForm()
+  {
+    $this->load->library('paypal_lib');
+    $this->load->model('project');
+    $this->project->read( $this->input->get('id') );
+    if( $this->auth_user->loggedIn() )
+    {
+      $balance_credit = $this->auth_user->balance(null, true, true);
+      if ( $balance_credit <= 0 ) 
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+    }
+    else
+      $balance_credit = 0;
+    $amount = number_format( $this->project->amount() - $balance_credit, 2 );
+    if( ENVIRONMENT == 'production' )
+      $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
+    else
+      $this->paypal_lib->add_field('business', 'arash@designtourney.com');
+    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/new/'.$this->project->id);
+    $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
+
+    $this->paypal_lib->add_field('item_name', 'Payment for Design Contest '.$this->project->name);
+    $this->paypal_lib->add_field('item_number', 'HTW-DT:'.$this->project->id.'.'.$this->project->name);
+    $this->paypal_lib->add_field('amount', $amount);
+    $amount = number_format( $this->project->amount(), 2 );
+    $this->paypal_lib->add_field('custom', json_encode( array('amount'=>$amount) ) ); // <-- Verify return
+    $this->paypal_lib->add_field('noshipping', '1');
+    $this->paypal_lib->add_field('nonote', '1');
+
+    $data['response'] = true;
+    $data['paypal_form'] = $this->paypal_lib->paypal_form(); 
+    $data['data'] = json_encode( $data );
+    $this->load->view('ajax-response', $data);
+
+  }
+
+  public function confirmEmail()
+  {
+    $this->load->helper('form');
+    $this->load->view('users/confirm-email');
+  }
+
+  public function completeContact()
+  {
+    $this->load->model('country', 'country', 'true');
+    $countries = $this->country->all('object', array('name'=>'ASC'));
+    $temp[''] = 'Select One';
+
+    foreach($countries as $country)
+      $temp[$country->id] = $country->name;
+
+    $data['countries'] = $temp;
+    $this->load->helper('form');
+    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+    {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
+    $this->load->view('users/complete-contact', $data);
+  }
+
+  // Remove the file from the files table
+  public function removeFile ( $file_id )
+  {
+    // only allow ajax removal of file
+    if ( isset($_SERVER['HTTP_X_REQUESTED_WITH']) and $_SERVER['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest' )
+    {
+      $this->load->model('file');
+      $this->file->read( $file_id );
+      $this->file->delete();
+      $data['response'] = true;
+    }
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
 }	
 ?>

@@ -166,14 +166,16 @@ class Entry extends BaseModel
       $type = 'design contest';
 
     $budgetType = $this->project()->budgetType();
-    if( $this->project()->prize($prize_rank)->amount < $this->project()->projectType()->minimum_price * $budgetType['prize_multiplier'] )
-    {
-      $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>date('Y-m-d H:i:s')));
-      $this->project()->payWinner($prize_rank, $site, $type);
-    }
-    else
-    {
-      $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
+    if ($this->isWinner() == 0){ //In case of a double-click or similar double-entry problem
+      if( $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
+      {
+        $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>date('Y-m-d H:i:s')));
+        $this->project()->payWinner($prize_rank, $site, $type);
+      }
+      else
+      {
+        $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
+      }
     }
     /*if( !$this->project()->professional and !$this->project()->private and $this->project()->featured )
     {
@@ -210,7 +212,7 @@ class Entry extends BaseModel
    *
    * @param string $original : The name of the original file
    */
-  public function createThumb($original, $width=0, $height=0)
+  public function createThumb($original)
   {
     $CI = &get_instance();
     $CI->load->library('image_lib');
@@ -385,7 +387,7 @@ class Entry extends BaseModel
     $name = $index.'_model';
     if( !isset($this->_custom_vars[$index]) )
     {
-      $CI= & get_instance();
+      $CI = &get_instance();
       $CI->load->model('project', $name, true);
       $CI->$name->read( $this->project_id );
       $this->_custom_vars[$index] = true;
@@ -437,7 +439,7 @@ class Entry extends BaseModel
    * @param string $name : The name of the person who votes for this entry
    * @param $vote @deprecated unused parameter
    */
-  public function registerVote($name, $vote)
+  public function registerVote($name)
   {
     $this->db->insert('dt_entries_votes', array('name'=>$name, 'entry_id'=>$this->id) );
   }

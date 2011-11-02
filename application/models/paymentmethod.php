@@ -34,6 +34,18 @@ class PaymentMethod extends BaseModel
   var $deleted;
   /** @var integer */
   var $external;
+  /** @var integer */
+  var $ip_addr;
+  /** @var double */
+  var $ip_lat;
+  /** @var double */
+  var $ip_long;
+  /** @var integer */
+  var $confidence;
+  /** @var double */
+  var $geo_lat;
+  /** @var double */
+  var $geo_long;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -64,6 +76,7 @@ class PaymentMethod extends BaseModel
   function __construct()
   {
     parent::__construct();
+    $this->status = self::$_STATUSES['unverified'];
     $this->_table = 'payment_methods';
   }
 
@@ -81,14 +94,13 @@ class PaymentMethod extends BaseModel
    */
   public static function getTypeByCode($code)
   {
-    while( $type = current(self::$_TYPES) )
+    foreach ( self::$_TYPES as $key => $type )
     {
       if( $type['code'] == $code )
       {
-        return key(self::$_TYPES);
+        return $key;
       }
 
-      next(self::$_TYPES);
     }
     return false;
   } // getTypeByCode
@@ -116,18 +128,25 @@ class PaymentMethod extends BaseModel
   {
     if( isset( $status ) and ($status != 'all') )
     {
-      if ( is_array($status) )
+      if (is_array($status))
       {
-        foreach ( $status as $n => $cur ) $status[$n] = self::statusFilter($cur);
-        return $status;
+        $filter = array();
+        foreach ($status as $cur)
+        {
+          $ret = self::statusFilter($cur);
+          if( is_array($ret) ) $filter = array_merge($filter, $ret);
+        }
+        return $filter;
       }
-      elseif ( !is_numeric($status) ) $status = self::$_STATUSES[$status];
-
-      // IMPORTANT: following 'if' statement is NOT a mistake and NOT an 'elseif'
-      // It is supposed to check again if the status finally becomes a number
-      if ( is_numeric($status) ) return $status;
+      else
+      {
+        if( isset(self::$_STATUSES[$status]) )
+          return array(self::$_STATUSES[$status]);
+        elseif (is_numeric($status))
+          return array($status);
+      }
     }
-    return null;
+    return array();
   }
 
   /**********************************************
@@ -138,25 +157,41 @@ class PaymentMethod extends BaseModel
    *
    * Returns a list of all payment methods matching giving criteria
    *
-   * @param {mixed} $owner : payment methods owner object (user) or id
-   * @param {mixed} $status : payment method status (could be a numeric ID or a string status alias)
-   * @param {string} $include : 'live'|'deleted'|'all' - filter the list by a soft-delete flag
+   * @param {array} $conditions : filters
+   * @param {array} $order_by : descending order of the primary flag field values by default
+   * @param {integer} $limit :  limiting the result set (optional)
+   * @param {integer} $start :  starting row for the result set (optional)
    *
    * @return {array}
    */
-  public function get($owner = null, $status = null, $include = 'live', $includeExternal = false)
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
-    $conditions = array();
-    if ( !is_null($owner) ) $conditions['user_id'] = $owner;
-    if ( !is_null($status) ) $conditions['status'] = self::statusFilter($status);
+    if( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
 
-    if ( $include == 'deleted' ) $conditions['deleted'] = 1;
-    elseif ( $include == 'live' ) $conditions['deleted'] = 0;
-
-    if ( !$includeExternal ) $conditions['external'] = 0;
-
-    return parent::get($conditions, array('primary'=>'desc','id'=>'asc'));
+    if( is_null($order_by) ) $order_by = array( 'primary'=>'desc', 'id'=>'asc' );
+    if( !is_null($limit) )
+    {
+      if ( !is_null($start) ) $this->db->limit( $limit, $start );
+      else $this->db->limit( $limit );
+    }
+    return parent::get( $conditions, $order_by );
   } // get
+
+  /**
+   * returns the number of payment methods filtered by given parameters
+   *
+   * @param {array} $conditions : filters
+   *
+   * @return {integer}
+   */
+  public function count( $conditions = null )
+  {
+    if ( isset($conditions['status']) )
+      $conditions['status'] = self::statusFilter($conditions['status']);
+
+    return parent::count( $conditions );
+  }
 
   /**
    * readPrimary
@@ -259,7 +294,7 @@ class PaymentMethod extends BaseModel
   public function status()
   {
     if ( $this->deleted == 1 ) return 'Disabled';
-    if ( $this->primary == 1 && $this->status == 2 ) return 'Primary';
+    if ( $this->primary == 1 && $this->status == 2 ) return 'Primary & Verified';
     elseif ( $this->status == 4 ) return 'Verification in progress';
     else return ucfirst(array_search($this->status, self::$_STATUSES));
   } // status
@@ -276,7 +311,8 @@ class PaymentMethod extends BaseModel
    */
   public function is( $status )
   {
-    $status = self::statusFilter($status);
+    if( isset(self::$_STATUSES[$status]) )
+      $status = self::$_STATUSES[$status];
     return ($status === (int)$this->status);
   } // is
 
@@ -303,9 +339,9 @@ class PaymentMethod extends BaseModel
   }
 
   /**
-   * markPrimary 
+   * markPrimary
    *
-   * Marks this payment method as the primary payment method 
+   * Marks this payment method as the primary payment method
    */
   public function markPrimary()
   {
@@ -318,21 +354,21 @@ class PaymentMethod extends BaseModel
   }
 
   /**
-   * markVerified 
+   * markVerified
    *
-   * Marks this payment method as a verified payment method 
+   * Marks this payment method as a verified payment method
    */
   public function markVerified()
   {
     $this->status = self::$_STATUSES['active'];
     $this->date = date('Y-m-d H:i:s');
     $this->save();
-  } 
+  }
 
   /**
    * markPrimaryVerified
    *
-   * marks the payment method as primary and verified 
+   * marks the payment method as primary and verified
    */
   public function markPrimaryVerified()
   {
@@ -383,42 +419,152 @@ class PaymentMethod extends BaseModel
    *
    * Creates a new payment method
    *
+   * @param mixed object|int
+   * @param array
    * @return boolean
    */
-  public function add( $owner, $params )
+  public function add($owner, $params)
   {
-    if ( is_object($owner) ) $owner_id = $owner->id;
-    else $owner_id = $owner;
-
     $CI = &get_instance();
     $CI->load->library('beanstream');
     $CI->beanstream->populate($params);
     $CI->beanstream->orderNumber = time();
     $result = $CI->beanstream->createProfile();
-    if( $result['responseCode'] == '1' )
+    if ($result['responseCode'] == '1')
     {
-      $this->type = self::getTypeByCode( $result['cardType'] );
-      $this->identifier = self::extractIdentifier( $result['trnCardNumber'] );
+      $owner_id = (is_object($owner)) ? $owner->id : $owner;
+
+      $this->type = self::getTypeByCode($result['cardType']);
+      $this->identifier = self::extractIdentifier($result['trnCardNumber']);
       $this->code = $result['customerCode'];
       $this->user_id = $owner_id;
-      if( array_key_exists('trnDate', $result) )
-        $this->date = date( 'Y-m-d H:i:s', strtotime($result['trnDate']) );
-      else
-        $this->date = date( 'Y-m-d H:i:s' );
-      if( $this->db->where( array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0 ) )->get($this->_table)->num_rows() == 0 )
-        $this->primary = 1;
-      else
-        $this->primary = 0;
-      $this->status = 1;
+
+      $this->date = (array_key_exists('trnDate', $result)) ? strtotime($result['trnDate']) : time();
+      $this->date = date('Y-m-d H:i:s', $this->date);
+
+      $this->primary = ($this->db->where(array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0))->get($this->_table)->num_rows() == 0);
+      $this->primary = ($this->primary) ? 1 : 0;
+
       $this->verification_amount = -1;
       $this->deleted = 0;
       $this->external = 0;
+
+      $this->ipValidationHelper($params);
+
+      if( $this->confidenc == 1 )
+        $this->status = self::$_STATUSES['active'];
+      else
+        $this->status = self::$_STATUSES['inProgress'];
+
       $this->save();
       return true;
     }
-    else
-      return false;
+
+    return false;
   } // add
+
+  /**
+   * populate ip validation fields
+   *
+   * Protected method does NOT call save.  This is meant to be used
+   * internally to set the ip validation fields only.
+   *
+   * $params is an array with optional fields city, postalCode,
+   * countryCode.  If $params is null, call confidence_coordinates()
+   * instead of confidence().
+   *
+   * If ip_addr is not null, use the given ip address instead.  $ip_addr
+   * is expected to be a string.
+   *
+   * @param mixed array|null
+   * @param string
+   */
+  protected function ipValidationHelper($params = null, $ip_addr = null)
+  {
+    $CI = &get_instance();
+    $CI->load->library('ip_validation');
+
+    $ip_addr = (is_null($ip_addr)) ? $this->input->ip_address() : $ip_addr;
+
+    if (is_null($params))
+    {
+      $CI->ip_validation->confidence_coordinates($ip_addr, $this->geo_lat, $this->geo_long);
+    }
+    else
+    {
+      $city = (isset($params['city'])) ? $params['city'] : null;
+      $postalCode = (isset($params['postalCode'])) ? $params['postalCode'] : null;
+      $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
+
+      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $countryCode);
+    }
+
+    $data = $CI->ip_validation->data_confidence();
+    $this->ip_addr = ip2long($ip_addr);
+    $this->ip_lat = $data->ip_lat;
+    $this->ip_long = $data->ip_long;
+    $this->confidence = $data->confidence;
+    $this->geo_lat = $data->geo_lat;
+    $this->geo_long = $data->geo_long;
+  } // ipValidationHelper
+
+  /**
+   * set the ip_addr and related fields if ip_addr (et al.) is not set
+   *
+   * Try to set geo lat and long if not already set, but only try to set
+   * geo lat and long if ip_addr and lat and long are not already set.
+   *
+   * If the payment method is already verified, set the confidence of
+   * the payment method to 1.0.
+   *
+   * If $ip_addr is not null, pass it through to ipValidationHelper
+   * which uses it to override the detected client ip address.
+   *
+   * Return false if not exist, true if ip_addr has already been set, or
+   * the result of save().
+   *
+   * @param string
+   * @return mixed
+   */
+  public function setIpValidationIfNull($ip_addr =  null)
+  {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    if (is_null($this->ip_addr) || is_null($this->ip_lat) || is_null($this->ip_long))
+    {
+      // only look up geo lat and long if not set
+      if (is_null($this->geo_lat) || is_null($this->geo_long))
+      {
+        // use the current user address (may not be available)
+        $CI = &get_instance();
+        $user = $CI->load->model_temp('htw_user', true);
+        $user->read($this->user_id);
+
+        $address = $user->address();
+        $params['city'] = $address->city;
+        $params['postalCode'] = $address->zip_code;
+        $params['countryCode'] = $address->country()->code;
+      }
+      else
+      {
+        $params = null;
+      }
+
+      $this->ipValidationHelper($params, $ip_addr);
+
+      if ($this->status == self::$_STATUSES['active'])
+      {
+        $this->confidence = 1.0;
+      }
+
+      return $this->save();
+    }
+
+    return true;
+  } // setIpValidationIfNull
 
   /**
    * close
@@ -443,7 +589,7 @@ class PaymentMethod extends BaseModel
       if ( $this->primary )
       {
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
-        $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status'=>self::$_STATUSES['active']));
+        $this->db->limit(1)->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
 
       return true;
@@ -480,17 +626,17 @@ class PaymentMethod extends BaseModel
   } // startVerification
 
   /**
-   * type 
+   * type
    *
-   * returns a stdObject of the type of the current object 
+   * returns a stdObject of the type of the current object
    *
-   * @return stdObject $type 
+   * @return stdObject $type
    */
 
   public function type()
   {
     if( is_numeric ( $this->id ) )
-      return (object) self::$_TYPES[ $this->id ];
+      return (object)self::$_TYPES[ $this->id ];
   }
 
   /**

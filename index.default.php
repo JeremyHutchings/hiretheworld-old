@@ -63,6 +63,7 @@
     break;
     default:
       define('ENVIRONMENT', 'local');
+      $_SERVER['HTTP_HOST'] .= ':' . $_SERVER['SERVER_PORT'];
     break;
   }
 

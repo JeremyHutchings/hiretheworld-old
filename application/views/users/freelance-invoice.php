@@ -113,7 +113,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="content">1</td>
-    <td class="content" colspan="3">Payment for Freelance Assignment "<?= $assignment->_html->provider_title ?>"</td>
+    <td class="content" colspan="3">Payment for Freelance Assignment "<?= $assignment->application()->_html->provider_title ?>"</td>
     <td class="content"><?= money( abs( $financial->amount($assignment->job()->owner()) ) ) ?></td>
   </tr>
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>

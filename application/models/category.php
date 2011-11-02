@@ -110,7 +110,6 @@ class Category extends BaseModel
       'status'         => 'open',
       'deleted'        => 0,
       'private'        => 0,
-      'approved'       => 1,
       'category_id'    => $this->id
     ));
 	}

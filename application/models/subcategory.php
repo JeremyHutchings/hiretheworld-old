@@ -67,7 +67,6 @@ class SubCategory extends BaseModel
       'status'         => 'open',
       'deleted'        => 0,
       'private'        => 0,
-      'approved'       => 1,
       'subcategory_id' => $this->id
     ));
 	}

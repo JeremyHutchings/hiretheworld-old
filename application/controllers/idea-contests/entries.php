@@ -21,12 +21,12 @@ class Entries extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      if ( $this->auth_user->hasCompleted('registration') )
+      if ( ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
       {
         $this->load->model('project', 'project', true);
         $this->project->read( $project_id );
 
-        if( $this->project->is('nda') and !$this->auth_user->signedNDA($this->project) )
+        if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
         {
           $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
           redirect('idea-contests/projects/nda/'.$this->project->id);
@@ -258,7 +258,7 @@ class Entries extends CI_Controller {
       $this->entry->setWinner($this->input->post('prize_rank'));
       $budgetType = $this->project->budgetType();
       $data['project'] = $this->project;
-      $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+      $data['minimum_prize'] = $this->project->minimumPrize() * $budgetType['prize_multiplier'];
       $data['prize_rank'] = $this->input->post('prize_rank');
       $data['file'] = get_link($this->config->item('container_bucket'), $this->project->thumbsBucket().'/'.$this->entry->name());
 
@@ -280,7 +280,7 @@ class Entries extends CI_Controller {
   public function voteUp()
   {
     $this->entry->read( $this->input->post('id') );
-    $this->entry->registerVote( $this->input->post('name'), 1 );
+    $this->entry->registerVote( $this->input->post('name') );
   }
 
   public function delete($id)

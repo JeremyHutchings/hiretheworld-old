@@ -17,17 +17,9 @@ class TestRegister < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
-    `ruby #{File.dirname(__FILE__)}/helpers/DBCleanLocal.rb`
-
-    db = YAML.load(ERB.new(File.read(File.dirname(__FILE__) + "/config/database.yml")).result)
-    db_host     = db['local']['host']
-    db_username = db['local']['username']
-    db_password = db['local']['password']
-    db_database = db['local']['database']
-    $dbh = Mysql.real_connect(db_host, db_username, db_password, db_database) if $dbh.nil?
-
+    prime_database
     make_browser
-    $wait = Selenium::WebDriver::Wait.new(:timeout => 5)
+    $wait = Selenium::WebDriver::Wait.new(:timeout => 3) # if elem isn't ready in 3s, it's too slow and something's gone wrong
 
     $res = $dbh.query("SELECT * FROM users")
     assert_equal 0, $res.num_rows, 'records expected in users table but was'
@@ -35,7 +27,6 @@ class TestRegister < Test::Unit::TestCase
 
   # teardown is run after every test
   def teardown
-    # take a screenshot using imagemagick's import command
     time = Time.new
     $driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
@@ -78,7 +69,7 @@ class TestRegister < Test::Unit::TestCase
     register_form_fill_lando
 
     elem = $driver[:xpath => "//div[contains(@class,'register-box')]/div/label[@class='error']"]
-    assert_equal 'This email address is already registered.', elem.text
+    assert_equal 'This email address is in use. If you own this address, please log in to continue', elem.text
 
     elem = $driver[:xpath => "//div[contains(@class,'register-box')]/div[4]/label[@class='error']"]
     assert_equal 'This username is already taken', elem.text
@@ -128,13 +119,14 @@ class TestRegister < Test::Unit::TestCase
     click_register
 
     illegal_chars = Array[ '!', '@', '#', '$', '%', '^', '&', '*', '(', ')' ]
-    legal_chars   = Array[ '_', '-' ]
+    legal_chars   = Array[ '_', '-', '~', '.', ':' ]
 
     # test for illegal chars
 
     illegal_chars.each do |i|
       $driver[:name => 'user_name'].clear
       $driver[:name => 'user_name'].send_keys 'zoltan' + i + 'hermegemony'
+      sleep 0.5 # wait half a second for last validation call to complete
       $driver[:name => 'password'].click
       error_elem = wait_for_error
       assert_true error_elem.displayed?

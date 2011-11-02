@@ -5,12 +5,12 @@
 </div>
 <div id="content" class="prepend-top">
   <div class="container">
-    <? if ($user->isClient()):?>
+    <? if( $user_type == 'client' ): ?>
     <div class="span-24 append-bottom">
       <a href="/designtourney/projects/new" class="action right">Create a Contest</a>
-    <? elseif ($user->isProvider()):?>
+    <? elseif( $user_type == 'provider' ): ?>
     <div class="span-24 append-bottom right">
-      <a href="/designtourney/projects/open" class="action right">Participate in a Contest</a>
+      <a href="/browse/Design-Contests~(DESIGN)" class="action right">Participate in a Contest</a>
     <? endif ?>
     </div>
     <div class="portalBlock span-24">
@@ -28,18 +28,16 @@
                 <th class="span-3">Ends</a></th>
                 <th class="span-2">Prize</a></th>
                 <th class="span-2">Entries</a></th>
-                <th class="span-4 last">Status</th>
+                <th class="span-3 last">Status</th>
+                <th class="span-1 last"></th>
               </tr>
             </thead>
             <tbody>
               <? foreach($projects as $project): ?>
-              <? if ($dt_user->isProvider() and $dt_user->id == $project->owner_id): // $project is an stdClass, so owns() function does not work ?>
-                <? $projectObject->clear($project) ?>
-              <? else: ?>
               <? $project = $projectObject->load($project); $budgetType = $project->budgetType(); ?>
                 <tr>
                   <td class="span-1">
-                  <img src="/application/images/<?=$project->getContestTypeImg()?>.png" width="25" height="25" alt="<?=$project->getContestTypeString()?>"/>
+                  <span class="<?=$project->getTypeIcon()?>" /> </span>
                   </td>
                   <td class="span-9">
                     <? if( $project->status('Open') ): ?>
@@ -49,7 +47,11 @@
                         <a href="<?= site_url( contest_uri( $project ) . 'projects/preview/'.$project->id ) ?>"><?= $project->_html->name ?></a>
                       <? endif ?>
                     <? elseif( $project->status('Draft') and $dt_user->owns($project) ): ?>
+                      <? if( $project->isType('dt_project') ): ?>
+                        <a href="<?= site_url( 'designtourney/projects/new/'.$this->project->id ) ?>" title="View Brief"><?= $project->_html->name ?></a>
+                      <? else: ?>
                       <a href="<?= site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id ) ?>" title="View Brief"><?= $project->_html->name ?></a>
+                      <? endif ?>
                     <? elseif( $project->status('Wrap Up') and $project->winnersSelected() or $project->status('Complete') ): ?>
                       <? if( $dt_user->owns($project) or $dt_user->wins($project) ): ?>
                         <a href="<?= site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id ) ?>"><?= $project->_html->name ?></a>
@@ -96,19 +98,35 @@
                     else
                       $remaining_time = $project->status();
                   }
-
+                  switch ($project->getContestType())
+                  {
+                    case category::$_TYPES['dt_project']:
+                      $type_url = "designtourney";
+                      break;
+                    case category::$_TYPES['idea_contest']:
+                      $type_url = "idea-contests";
+                      break;
+                    default:
+                      $type_url = "";
+                  }
                   ?>
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo(format($project->start_date,'M j, Y')); endif ?></td>
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo($remaining_time); endif ?></td>
                   <td class="span-2">$<?= number_format($project->combinedPrizeAmounts(),2) ?></td>
                   <td class="span-2"><?= $project->numberOfEntries() ?></td>
-                  <td class="span-4 last"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
+                  <td class="span-3"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
+                  <td class="span-1">
+                    <? if(!$project->published()): ?>
+                      <a href="<?= site_url( $type_url.'/projects/delete/'.$this->project->id ) ?>" class="action narrow" title="Delete Draft">
+                        <img src="<?= site_url( 'application/images/icon/CTA-delete-icon.png' ) ?>" />
+                      </a>
+                    <? endif ?>
+                  </td>
                 </tr>
                 <? $projectObject->clear($project) ?>
-                <? endif ?>
               <? endforeach ?>
               <? foreach($vt_contests as $vt_contest): ?>
-              <? if ($user->isProvider() and $user->id == $vt_contest->user_id): // $vt_contest is an stdClass, so owns() function does not work ?>
+              <? if( $user_type == 'provider' and $user->id == $vt_contest->user_id ): // $vt_contest is an stdClass, so owns() function does not work ?>
                 <? $vt_contestObject->clear($vt_contest) ?>
               <? else: ?>
               <? $vt_contest = $vt_contestObject->load($vt_contest); ?>
@@ -176,10 +194,10 @@
         <? else: ?>
           <div class="span-22 note">
             <h4>No Contests!</h4>
-            <? if($user->isClient()): ?>
+            <? if( $user_type == 'client' ): ?>
               <p>You don't currently have any contests in the system! To fix that, <a href="/designtourney/projects/new">click here to create a new contest</a>.</p>
-            <? elseif ($user->isProvider()): ?>
-              <p>You're not currently involved in any contests in the system! To fix that, <a href="/designtourney/projects/open">click here to get involved</a>.</p>
+            <? elseif( $user_type == 'provider' ): ?>
+              <p>You're not currently involved in any contests in the system! To fix that, <a href="/browse/Design-Contests:(DESIGN)">click here to get involved</a>.</p>
             <? else: ?>
               <p>No contests found, sorry.</p>
             <? endif ?>

@@ -1,4 +1,12 @@
-<?
+<?php
+/**
+ * the file model
+ *
+ * This class manages the table of uploaded files (attachments).
+ *
+ * @package HTW
+ * @todo verification of documentation
+ */
 class File extends BaseModel
 {
   // db attributes;
@@ -9,6 +17,7 @@ class File extends BaseModel
   var $type;
   var $date;
   var $deleted;
+  var $source_id;
 
   // Any NON-DB Attribute MUST start with _
   static $_TYPES = array(
@@ -16,22 +25,58 @@ class File extends BaseModel
       'id'=>1,
       'purpose'=>'vt_contest_brief_files',
       'code'=>'vcbf',
-      'bucket'=>'vt-contests-files'  
+      'bucket'=>'vt-contests-files'
     ),
     array(
       'id'=>2,
       'purpose'=>'vt_contest_brief_logo',
       'code'=>'vcbl',
-      'bucket'=>'vt-contests-logos'  
+      'bucket'=>'vt-contests-logos'
     ),
     array(
       'id'=>3,
       'purpose'=>'htw_static_files',
       'code'=>'static',
-      'bucket'=>'static'  
-    )
+      'bucket'=>'static'
+    ),
+    array(
+      'id'=>4,
+      'purpose'=>'design_contest_brief_files',
+      'code'=>'dcbf',
+      'bucket'=>'dt-projects-files'
+    ),
+    array(
+      'id'=>5,
+      'purpose'=>'freelance_job_posting_files',
+      'code'=>'fjpf',
+      'bucket'=>'fr-jobs-files'
+    ),
+    array(
+      'id'=>6,
+      'purpose'=>'design_contest_wrap_up',
+      'code'=>'dcwu',
+      'bucket'=>'dt-projects-winning-files'
+    ),
+    array(
+      'id'=>7,
+      'purpose'=>'freelance_job_application_files',
+      'code'=>'fjaf',
+      'bucket'=>'fr-candidates-files'
+    ),
+    array(
+      'id'=>8,
+      'purpose'=>'messages_files',
+      'code'=>'mf',
+      'bucket'=>'messages-files'
+    ),      
+    array(
+      'id'=>9,
+      'purpose'=>'comment_files',
+      'code'=>'cf',
+      'bucket'=>'comment-files'
+    )  
   );
-  
+
   static $_HTW_FILES = array(
     array(
       'id'=>1,
@@ -49,10 +94,10 @@ class File extends BaseModel
   }
 
   /**
-	 * call parent::populate
-	 *
-	 * @param object|array $input
-	 */
+   * call parent::populate
+   *
+   * @param object|array $input
+   */
 
   public function link()
   {
@@ -62,23 +107,23 @@ class File extends BaseModel
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->hashed_name);
     return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$this->name);
   }
-  
+
   /**
-	 * Returns a type object based on the given type parameter.
-	 *
-	 * @param string|int $type : string to search by code, int to search by id 
-	 */
+   * Returns a type object based on the given type parameter.
+   *
+   * @param string|int $type : string to search by code, int to search by id
+   */
   public function type($param = null)
   {
     if( is_null($param) )
       $param = $this->type;
     foreach( self::$_TYPES as $type)
     {
-      $type = (object) $type;
-      if ( $param== $type->id or $param == $type->code or $param == $type->purpose ) 
+      $type = (object)$type;
+      if ( $param== $type->id or $param == $type->code or $param == $type->purpose )
         return $type;
     }
-    return false; 
+    return false;
   }
 
   public function save( $file_data = null, $authenticated = true )
@@ -87,30 +132,72 @@ class File extends BaseModel
     {
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
-      $ci = & get_instance();
+
+      $ci = &get_instance();
       $ci->load->library('s3');
+
       $ci->load->helper('file');
       $permission = $authenticated ? 'authenticated-read' : 'public-read';
+
+      // increase the memory limit by (n) times the file upload size
+      // - n > 1: currently 3 because memory is not handled very
+      //   efficiently
+      $file_size = filesize($file_data['full_path']);
+      $memory_limit = ini_get('memory_limit');
+      if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+      {
+        $memory_limit = $matches[1] * 1024 * 1024;
+      }
+
+      $old_memory_limit = $memory_limit;
+      $memory_limit += ($file_size * 3);
+      ini_set('memory_limit', $memory_limit);
+
+      // buffer file in memory to pass into the s3 library
       $contents = file_get_contents($file_data['full_path']);
       $file_type = get_mime_by_extension($file_data['full_path']);
-      if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket , $permission, $file_type, null, true))
+      if ($ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true))
+      {
+        // restore old memory limit to make sure we don't leak
+        ini_set('memory_limit', $old_memory_limit);
+
         unlink($file_data['full_path']);
+        $this->date = date('Y-m-d H:i:s');
+        return parent::save();
+      }
+
+      // restore old memory limit to make sure we don't leak
+      ini_set('memory_limit', $old_memory_limit);
     }
-    $this->date = date('Y-m-d H:i:s');
-    return parent::save();
+    elseif ( $this->exists() )
+    {
+      return parent::save();
+    }
+    return false;
+  }
+
+  public function source()
+  {
+    switch( $this->type()->code )
+    {
+      case 'dcwu':
+        return $this->getRelatedModel('projectWinner', 'source_id');
+      break;
+    }
   }
 
   public function delete()
   {
     $this->deleted = 1;
-    $this->save(); 
+    return $this->save();
   }
-	public function validateChild()
-	{
+
+  public function validateChild()
+  {
     $valid = true;
     return $valid;
-	}
-  
+  }
+
   public function htw_files( $contest_type )
   {
     $files = array();
@@ -118,5 +205,10 @@ class File extends BaseModel
       if ($file['contest_type'] == $contest_type)
         array_push($files, $file);
     return $files;
+  }
+
+  public function belongsTo( $contest )
+  {
+    return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
 }

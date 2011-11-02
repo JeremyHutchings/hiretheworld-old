@@ -1,7 +1,16 @@
 <!-- Styles  -->
     <?
-      $base_styles = array('HTW/screen.css', 'HTW/custom.css', 'HTW/dropdown.css', 'HTW/ui.css', 'HTW/buttons.css');
-      if( ENVIRONMENT == 'production' )
+      $base_styles = array(
+        'HTW/screen.css',
+        'HTW/custom.css',
+        'HTW/dropdown.css',
+        'HTW/ui.css',
+        'HTW/buttons.css',
+        'HTW/fallr.css',
+        'HTW/qtip.css',
+        'HTW/inputs.css'
+      );
+      if( ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {
         $style_sheets = array_merge($assets['style_sheets'],$base_styles);
         foreach( $style_sheets as $sheet )
@@ -19,6 +28,12 @@
     ?>
     <!--[if lt IE 8]><link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks.css') ?>" /><![endif]-->
     <!--[if gt IE 7]><link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks8.css') ?>" /><![endif]-->
+
+    <?
+      foreach( $assets['style_sheets_conditional'] as $sheet ) {
+        echo $sheet;
+      }
+    ?>
 <?
   // if we're not logged in, emit the style sheets specific for marketing as well
   if ( ! $this->auth_user->loggedIn() )

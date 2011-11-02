@@ -12,7 +12,7 @@
       </div>
       <? $i++; ?>
 		<? endforeach ?>
-    <?= form_hidden('minimum_prize',$project->projectType()->minimum_price) ?>
+    <?= form_hidden('minimum_prize',$project->minimumPrize()) ?>
   </form>
   <div class="span-10 last">
   	<a href="#" id="add_prize">Add prize</a>

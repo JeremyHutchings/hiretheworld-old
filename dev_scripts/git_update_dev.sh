@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# first parameter: main application branch name - defaults to 'master'
+# first parameter: main application branch name - defaults to 'development'
 # second parameter: mkt branch - defaults to 'master'
 
-APP_BR="master"
+APP_BR="development"
 MKT_BR="master"
 
 if [ $# -ge 1 ]; then
@@ -14,7 +14,7 @@ if [ $# -ge 2 ]; then
   MKT_BR=$2
 fi
 
-SSHCMD="ssh htw@192.168.102.129"
+SSHCMD="ssh htw@cypress.hiretheworld.com"
 REMOTE_BASEPATH="~/public_html/htw_dev"
 
 $SSHCMD "cd $REMOTE_BASEPATH; git checkout $APP_BR; git pull origin $APP_BR; cd mkt; git checkout $MKT_BR; git pull origin $MKT_BR; cd ..; /usr/bin/php list_app_paths.php > app_paths.php;"

@@ -2,9 +2,9 @@
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
 <? if ($user->owns($assignment->job())): ?>
-  You have ended the job "<?= $assignment->provider_title ?>" for the following reason: <?= $reason->_html->name ?>.
+  You have ended the job "<?= $assignment->application()->provider_title ?>" for the following reason: <?= $reason->_html->name ?>.
 <? else: ?>
-  <?= $assignment->client()->_html->displayName() ?> has ended the job "<?= $assignment->_html->provider_title ?>" for the following reason: <?= $reason->_html->name ?>. The employer has left the following feedback for you:
+  <?= $assignment->client()->_html->displayName() ?> has ended the job "<?= $assignment->application()->_html->provider_title ?>" for the following reason: <?= $reason->_html->name ?>. The employer has left the following feedback for you:
 <? endif ?>
 </p>
 <? if (!$user->owns($assignment->job())): ?>

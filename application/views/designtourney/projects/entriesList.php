@@ -1,7 +1,13 @@
-<? if ( $project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 )  and ( $this->auth_user->owns($project) or $project->winnersSelected() ) ): ?>
-  <?= form_label('Sort by:', 'ordering') ?>
-  <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
-<? endif ?>
+<div class = "left">
+  <? if ( $project->numberOfEntries() > 0 and !( $rating == 'yes' or $rating == 1 )  and ( $this->auth_user->owns($project) or $project->winnersSelected() ) ): ?>
+    <?= form_label('Sort by:', 'ordering') ?>
+    <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
+  <? endif ?>
+</div>
+<div class="pagination right">
+
+<?= $this->pagination->create_links() ?>
+</div>
 <div class="span-24 entries-list">
   <? if ( isset( $designer ) ): ?>
     <input type="hidden" name="designer_id" value="<?= $designer->id ?>" />
@@ -18,12 +24,15 @@
     <div class="important prepend-top append-bottom span-24">
       <h1>Pick a Winner</h1>
       <p>Select your winning entries and award the appropriate prize(s). A notification will then be sent to the winning contractor(s) asking them to upload the files you requested in your brief.</p>
+      <? if ($project->fileUploaded()): ?>
+        <p>A winner has uploaded files. You can check them out on the <a href= <?= site_url('designtourney/projects/wrapup/'.$this->project->id) ?>>wrap-up</a> page</p>
+      <? endif ?>
       <? if ( $date ): ?>
         <div class="deadline span-24">
-          <p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winning designs.</p>  
+          <p>You have <?= $date->days ?> days, <?= $date->hours ?> hours and <?= $date->minutes ?> minutes to select the winning designs.</p>
         </div>
       <? endif ?>
     </div>
   <? endif ?>
 </div>
-<div id="entries" class="span-24"></div>
+<div id="entries" class="span-24 pad-imagesDivider"></div>

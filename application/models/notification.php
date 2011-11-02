@@ -1,4 +1,4 @@
-<?
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 class Notification extends BaseModel
 {
   // db attributes;
@@ -34,7 +34,8 @@ class Notification extends BaseModel
     'c' => 'Freelance Contracts',
     'd' => 'Design Contests',
     't' => 'Tips and Tricks',
-    'v' => 'Video Contests',
+    //'v' => 'Video Contests',
+    'p' => 'New Jobs and Contests',
     'n' => 'Newsletters'
   );
   /** @var static array */
@@ -184,10 +185,9 @@ class Notification extends BaseModel
       'default' => true
     ),
     '18' => array(
-      'label' => 'Application Rejected',
+      'label' => 'Application Declined',
       'code'  => 'j',
       'email' => 'emails/application-rejected',
-      'link'  => 'freelance/applications/archive',
       'user'  => 'p',
       'default' => true
     ),
@@ -304,14 +304,6 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => true
     ),
-    '34' => array(
-      'label' => 'New Jobs',
-      'code'  => 'j',
-      'email' => 'emails/new-job-notification',
-      'days'  => true,
-      'user'  => 'p',
-      'default' => true
-    ),
     '35' => array(
       'label' => 'Comments on my entries',
       'code'  => 'd',
@@ -327,9 +319,9 @@ class Notification extends BaseModel
       'default' => true
     ),
     '37' => array(
-      'label' => 'New Projects',
-      'code'  => 'd',
-      'email' => 'emails/new-projects',
+      'label' => 'New Jobs and Contest',
+      'code'  => 'p',
+      'email' => 'emails/batch-projects',
       'days'  => true,
       'user'  => 'p',
       'default' => true
@@ -355,13 +347,13 @@ class Notification extends BaseModel
       'default' => true
     ),
     '41' => array(
-      'label' => 'Job Offer Rejected',
+      'label' => 'Job Offer Declined',
       'code'  => 'j',
       'email' => 'emails/job-offer-rejected',
       'user'  => 'c',
       'default' => true
     ),
-    '42' => array(
+    /*'42' => array(
       'label' => 'Pitch Submitted',
       'code'  => 'v',
       'email' => 'emails/vt-pitch-new',
@@ -416,7 +408,7 @@ class Notification extends BaseModel
       'email' => 'emails/vt-weekly-bonus',
       'user'  => 'p',
       'default' => true
-    ),
+    ),*/
     '50' => array(
       'label' => 'Job Criteria Change',
       'code'  => 'j',
@@ -470,14 +462,28 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => true
     ),
+    /*
     '57' => array(
       'label' => 'Entry Upload Failed',
       'code'  => 'v',
       'email' => 'emails/vt-entry-upload-failed',
       'user'  => 'p',
       'default' => true
+    ),*/
+    '58' => array(
+      'label' => 'Job Bid Changed',
+      'code' => 'j',
+      'email' => 'emails/job-bid-changed',
+      'user' => 'c',
+      'default' => true
+    ),
+    '59' => array(
+      'label' => 'Application Restored',
+      'code' => 'j',
+      'email' => 'emails/application-restored',
+      'user' => 'p',
+      'default' => true
     )
-
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
@@ -507,10 +513,15 @@ class Notification extends BaseModel
         {
           $ci = &get_instance();
           $ci->load->model('htw_user', 'htw_user');
-          foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
+          if( ($default === true and $cur['default'] === true) or is_null($default) )
           {
-             if( ($default === true and $cur['default'] === true) or is_null($default) )
-              $ret .= $id.'_'.$day_value.'|';
+            $ret .= $id.'|';
+            foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
+            {
+              // Only Add Tuesday, Thursday and Saturday by default
+              if( $day_value == 2 or $day_value == 4 or $day_value == 6 )
+                $ret .= $id.'_'.$day_value.'|';
+            }
           }
         }
         elseif( ($default === true and $cur['default'] === true) or is_null($default) )
@@ -524,7 +535,6 @@ class Notification extends BaseModel
   *
   *
   */
-
   function defaultFor($groupCode = null, $user = null)
   {
     return $this->allInGroup($groupCode, $user, true);
@@ -535,23 +545,25 @@ class Notification extends BaseModel
    *
    * @param user object $user
    * @param integer $limit : If set, limits the number of results returned. Default null.
+   * @param boolean $unreadOnly : if set, the funcion returns only unread notifications
    *
    * @return array : stdClass (notification)
    */
-  function forUser($user, $limit=null)
+  function forUser($user, $limit=null, $unreadOnly = false)
   {
     $ci = & get_instance();
 
-    if( isset($limit) )
-      $this->db->limit($limit);
-
     $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0 ');
+
+    if( isset($limit) ) $this->db->limit($limit);
+    if( $unreadOnly ) $this->db->where( 'read = 0' );
+
     $result = $this->db->order_by('read ASC, date DESC')->get($this->_table)->result();
 
     // If we're not accessing the user's account through
-    // the admin panel, mark the notification as read 
-    if ( !isset($limit) and !$ci->auth_user->isHacked())
-      $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array ('read' => 1) );
+    // the admin panel, mark the notification as read
+    if ( !isset($limit) and !$ci->auth_user->isHacked() )
+      $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array('read' => 1) );
 
     return $result;
   }
@@ -599,7 +611,7 @@ class Notification extends BaseModel
     $preferenceCode = explode('_', $preference);
     $preferenceCode = $preferenceCode[0];
 
-    if (!array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode])) return false;
+    if (!isset(self::$_NOTIFICATIONS[$preferenceCode]) || !array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode])) return false;
     if (array_key_exists('email_forced', self::$_NOTIFICATIONS[$preferenceCode]) && self::$_NOTIFICATIONS[$preferenceCode]['email_forced']) return true;
 
     $return = false;
@@ -612,7 +624,7 @@ class Notification extends BaseModel
       $ci->load->model('htw_user', $name);
       $ci->$name->clear();
       $ci->$name->read($user);
-      $notifications = $ci->$name->notifications;;
+      $notifications = $ci->$name->notifications;
     }
 
     $notifications = explode('|', $notifications);
@@ -664,7 +676,7 @@ class Notification extends BaseModel
   /**
    * Loads the email helper library. Is needed so unit tests can intercept the
    * sendEmail function so that emails aren't sent during tests.
-   * 
+   *
    * @access public
    * @return void
    */
@@ -681,17 +693,7 @@ class Notification extends BaseModel
    */
   function user()
   {
-    $index = '_notification_user_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('htw_user', $name, true);
-      $ci->$name->read($this->user_id);
-      $this->$index = $ci->$name;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('htw_user', 'user_id');
   }
 
   /**
@@ -719,9 +721,9 @@ class Notification extends BaseModel
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);
         if( $this->user()->owns( $ci->$name ) )
-          return site_url('freelance/applications/view/'.$comment->job_id.'/'.$comment->provider_id.'/#interview-thread', true);
-        else
           return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread', true);
+        else
+          return site_url('freelance/applications/view/'.$comment->job_id.'/#interview-thread', true);
       break;
       case '20':  // Job Invitation
         return site_url('freelance/jobs/view/'.$this->source_id);
@@ -731,13 +733,17 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('candidate', $name, true);
         $ci->$name->read( $this->source_id );
-        return site_url('freelance/applications/view/'.$ci->$name->job_id.'/'.$ci->$name->provider_id.'/');
+        return site_url('freelance/jobs/applicants/'.$ci->$name->job_id);
       break;
       case '13':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);
       break;
       case '14':  // Assignment Ended and feedback wanted
         return site_url('freelance/assignments/feedback/'.$this->source_id);
+      break;
+      case '18':  // Application Declined
+      case '59':  // Application Restored
+        return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19':  // Comments on Contract
         return site_url('freelance/assignments/view/'.$this->source_id.'/#interview-thread', true);
@@ -792,7 +798,7 @@ class Notification extends BaseModel
       case '40': // Job Offer
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
-      case '41': // Job Offer Rejected
+      case '41': // Job Offer Declined
         return site_url('freelance/jobs/view/'.$this->source_id.'/archive');
       break;
       //source_id here is a project id
@@ -823,7 +829,10 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
-        return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
+        if( $ci->project->is('dt_project') )
+          return site_url('designtourney/projects/new/'.$ci->project->id);
+        else
+          return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;
       case '53':
         $contest = $this->db->select('id, name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
@@ -838,13 +847,17 @@ class Notification extends BaseModel
       case '54':
         return site_url('freelance/jobs/browse-by-category/');
         break;
+      case '58':
+        return site_url('freelance/applications/view/'. $this->source_id. '#profileRight', true);
+      break;
+      
     }
   }
 
 //**************************************************
 // Event handlers
 //**************************************************
-  function passwordChange($user, $new_password)
+  public function passwordChange($user, $new_password)
   {
     $data['user'] = $user;
     $data['body'] = 'You have changed your password';
@@ -853,7 +866,7 @@ class Notification extends BaseModel
     $this->event('30', 'hiretheworld', $data);
   }
 
-  function passwordReset($user)
+  public function passwordReset($user)
   {
     $data['user'] = $user;
     $data['body'] = 'Your password was reset';
@@ -861,7 +874,7 @@ class Notification extends BaseModel
     $this->event('31', 'hiretheworld', $data);
   }
 
-  function privateMessage($message)
+  public function privateMessage($message)
   {
     $data['user'] = $message->receiver();
     $data['sender'] = $message->sender();
@@ -881,12 +894,12 @@ class Notification extends BaseModel
    * @param string $site: The site that initiated the notification
    */
 
-  function newPaymentMethod($paymentMethod, $site = 'hiretheworld')
+  public function newPaymentMethod($paymentMethod, $site = 'hiretheworld')
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
     $data['source_id'] = $paymentMethod->id;
-    if( $site == 'hiretheworld' )
+    if( $site == 'hiretheworld' and !$paymentMethod->is('active') )
       $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' requires verification';
     else
       $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been added to your account';
@@ -894,7 +907,7 @@ class Notification extends BaseModel
     $this->event('3', $site, $data);
   }
 
-  function paymentMethodRemoved($paymentMethod)
+  public function paymentMethodRemoved($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
@@ -904,7 +917,7 @@ class Notification extends BaseModel
     $this->event('5', 'hiretheworld', $data);
   }
 
-  function verificationSent($paymentMethod)
+  public function verificationSent($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
@@ -914,7 +927,7 @@ class Notification extends BaseModel
     $this->event('22', 'hiretheworld', $data);
   }
 
-  function paymentMethodVerified($paymentMethod, $auto=false)
+  public function paymentMethodVerified($paymentMethod, $auto=false)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
@@ -928,7 +941,7 @@ class Notification extends BaseModel
     $this->event('6', 'hiretheworld', $data);
   }
 
-  function paymentMethodAuto($paymentMethod)
+  public function paymentMethodAuto($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
@@ -938,7 +951,7 @@ class Notification extends BaseModel
     $this->event('56', 'hiretheworld', $data);
   }
 
-  function paymentMethodPrimary($paymentMethod)
+  public function paymentMethodPrimary($paymentMethod)
   {
     $data['user'] = $paymentMethod->owner();
     $data['paymentMethod'] = $paymentMethod;
@@ -948,7 +961,7 @@ class Notification extends BaseModel
     $this->event('32', 'hiretheworld', $data);
   }
 
-  function withdrawalMethodAdded($withdrawalMethod)
+  public function withdrawalMethodAdded($withdrawalMethod)
   {
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
@@ -958,17 +971,17 @@ class Notification extends BaseModel
     $this->event('10', 'hiretheworld', $data);
   }
 
-  function withdrawalMethodRemoved($withdrawalMethod)
+  public function withdrawalMethodRemoved($withdrawalMethod)
   {
     $data['user'] = $withdrawalMethod->owner();
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
-    $data['body'] = 'You remove a '.$withdrawalMethod->name().' withdrawal method from your account';
+    $data['body'] = 'You have removed a '.$withdrawalMethod->name().' withdrawal method from your account';
     $data['subject'] = 'Withdrawal Method Deleted';
     $this->event('11', 'hiretheworld', $data);
   }
 
-  function withdrawRequested($withdrawal)
+  public function withdrawRequested($withdrawal)
   {
     $data['user'] = $withdrawal->owner();
     $data['withdrawal'] = $withdrawal;
@@ -978,7 +991,7 @@ class Notification extends BaseModel
     $this->event('12', 'hiretheworld', $data);
   }
 
-  function creditSent($payment)
+  public function creditSent($payment)
   {
     if( $payment->is('assignment') or $payment->is('freelance final payment') )
       $data['user'] = $payment->source()->client();
@@ -994,7 +1007,7 @@ class Notification extends BaseModel
     $this->event('7', 'hiretheworld', $data);
   }
 
-  function creditReceived($payment)
+  public function creditReceived($payment)
   {
     if( $payment->is('assignment') or $payment->is('freelance final payment') )
       $data['user'] = $payment->source()->provider();
@@ -1010,90 +1023,79 @@ class Notification extends BaseModel
     $this->event('8', 'hiretheworld', $data);
   }
 
-  function jobInvitation($job, $candidate)
+  public function jobInvitation($job, $application)
   {
-    $data['user'] = $candidate;
+    $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been invited to apply for '.$job->title;
     $data['subject'] = 'Job Invitation';
-    $data['msg'] = $candidate->inviteMsg();
+    $data['msg'] = $application->inviteMsg();
     $this->event('20', 'freelance', $data);
   }
 
-  function invitationAccepted($candidate)
+  public function invitationAccepted($application)
   {
-    $data['user'] = $candidate->job()->owner();
-    $data['job'] = $candidate->job();
-    $data['sender'] = $candidate;
-    $data['source_id'] = $candidate->id;
-    $data['body'] = $candidate->displayName().' has accepted your invitation for '.$candidate->job()->title;
+    $data['user'] = $application->job()->owner();
+    $data['job'] = $application->job();
+    $data['sender'] = $application->provider();
+    $data['source_id'] = $application->id;
+    $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
     $data['subject'] = 'Job Invitation Accepted';
     $this->event('33', 'freelance', $data);
   }
 
-  function newCandidate($candidate)
+  public function newCandidate($application)
   {
-    $job = $candidate->job();
+    $job = $application->job();
     $data['user'] = $job->owner();
     $data['job'] = $job;
-    $data['candidate'] = $candidate;
+    $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
     $this->event('2', 'freelance', $data, true);
   }
 
-  function rejectApplication($candidate, $author)
+  public function rejectApplication($application, $author)
   {
-    $data['user'] = $candidate->provider();
-    $data['candidate'] = $candidate;
-    $data['job'] = $candidate->job();
-    $data['source_id'] = $candidate->id;
-    $data['body'] = $author->displayName().' has rejected your application for '.$candidate->job()->title;
-    $data['subject'] = 'Application for "'.$candidate->job()->title.'" was Rejected';
+    $data['user'] = $application->provider();
+    $data['job'] = $application->job();
+    $data['source_id'] = $application->job()->id;
+    $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
+    $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
     $this->event('18', 'freelance', $data, true);
   }
 
-  function interview($comment, $candidate)
+  public function interview($comment, $application)
   {
-    $job = $candidate->job();
+    $job = $application->job();
     $author = $comment->author();
     $data['job'] = $job;
     $data['comment'] = $comment;
     $data['sender'] = $author;
     $data['source_id'] = $comment->id;
     $data['subject'] = 'New Message in "'.$job->title.'"';
+    $data['body'] = $author->displayName().' has commented on the job application for '.$job->title;
 
     if( $author->owns($job) )
     {
-      $data['user'] = $candidate;
-      $data['body'] = $author->displayName().' has asked you an interview question for '.$job->title;
+      $data['user'] = $application->provider();
+      $data['redirect_link'] = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
     }
     else
     {
       $data['user'] = $job->owner();
-      $data['body'] = $author->displayName().' has responded to your interview question for '.$job->title;
+      $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
 
-    $redirect_link = '';
-    if( $candidate->isHired($job) )
-      $redirect_link = 'freelance/assignments/view/'.$candidate->assignment()->id.'/#interview-thread';
-    elseif($author->owns($job))
-      $redirect_link = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
-    else
-      $redirect_link = 'freelance/applications/view/'.$job->id.'/'.$candidate->id.'/#interview-thread';
-
-    $data['redirect_link'] = $redirect_link;
     $this->event('17', 'freelance', $data);
-
-    return $redirect_link;
   }
 
-  function jobCriteriaChange($job, $candidate)
+  public function jobCriteriaChange($job, $application)
   {
-    $data['user'] = $candidate;
+    $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $job->owner();
     $data['source_id'] = $job->id;
@@ -1102,34 +1104,34 @@ class Notification extends BaseModel
     $this->event('50', 'freelance', $data);
   }
 
-  function jobOffer($job, $candidate)
+  public function jobOffer($job, $application)
   {
-    $data['user'] = $candidate;
+    $data['user'] = $application->provider();
     $data['job'] = $job;
-    $data['sender'] = $candidate->job()->owner();
+    $data['sender'] = $application->job()->owner();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been offered the job '.$job->title;
     $data['subject'] = 'Job Offer';
     $this->event('40', 'freelance', $data);
   }
 
-  function rejectJobOffer($candidate, $author)
+  public function declineJobOffer($application, $author)
   {
-    $data['user'] = $candidate->job()->owner();
-    $data['job'] = $candidate->job();
+    $data['user'] = $application->job()->owner();
+    $data['job'] = $application->job();
     $data['sender'] = $author;
-    $data['source_id'] = $candidate->job()->id;
-    $data['body'] = $author->displayName().' has rejected your job offer for '.$candidate->job()->title;
-    $data['subject'] = 'Offer for "'.$candidate->job()->title.'" was Rejected';
+    $data['source_id'] = $application->job()->id;
+    $data['body'] = $author->displayName().' has rejected your job offer for '.$application->job()->title;
+    $data['subject'] = 'Offer for "'.$application->job()->title.'" was Declined';
     $this->event('41', 'freelance', $data);
   }
 
-  function assignmentStarted($assignment)
+  public function assignmentStarted($assignment)
   {
     $data['user'] = $assignment->client();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
-    $data['body'] = 'Assignment '.$assignment->provider_title.' has started';
+    $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Assigment Started';
     $this->event('13', 'freelance', $data);
 
@@ -1137,24 +1139,26 @@ class Notification extends BaseModel
     $this->event('13', 'freelance', $data);
   }
 
-  function assignmentEnded($assignment, $commentText)
+  public function assignmentEnded($assignment, $commentText)
   {
+    $provider_title = $assignment->application()->provider_title;
+
     $data['user'] = $assignment->client();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['reason'] = $assignment->reason();
-    $data['body'] = 'Assignment '.$assignment->provider_title.' has ended';
-    $data['subject'] = 'Assignment "'.$assignment->provider_title.'" Ended';
+    $data['body'] = 'Assignment '.$provider_title.' has ended';
+    $data['subject'] = 'Assignment "'.$provider_title.'" Ended';
     $this->event('39', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
     $data['ratings'] = $assignment->feedbackRatings('provider');
     $data['comment'] = $commentText;
-    $data['body'] = 'Assignment '.$assignment->provider_title.' has ended. Please provide feedback to receive your final payment.';
+    $data['body'] = 'Assignment '.$provider_title.' has ended. Please provide feedback to receive your final payment.';
     $this->event('14', 'freelance', $data);
   }
 
-  function commentOnContract($comment, $assignment)
+  public function commentOnContract($comment, $assignment)
   {
     $author = $comment->author();
     if( $author->owns($assignment->job()) )
@@ -1170,7 +1174,7 @@ class Notification extends BaseModel
     $this->event('19', 'freelance', $data);
   }
 
-  function contestEnded($project)
+  public function contestEnded($project)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
@@ -1180,31 +1184,31 @@ class Notification extends BaseModel
     $this->event('15', $project->site(), $data);
   }
 
-  function newEntries($project)
+  public function newEntries($project)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
     $data['source_id'] = $project->id;
-    $data['body'] = 'Contest "'.$project->name.'" has received '.count( $project->entriesSinceLastRated( $project->owner() ) ).' entries since your last rating';
+    $data['body'] = 'Contest "'.$project->name.'" has received '. $project->entriesSinceLastRated( $project->owner() ) .' entries since your last rating';
     $data['subject'] = 'New Entries on Your Contest';
     $this->event('16', $project->site(), $data, true);
   }
 
-  function winner($entry, $designer)
+  public function winner($entry, $designer)
   {
     $data['user'] = $designer;
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
     $data['prize_rank'] = $entry->rank();
     $budget = $entry->project()->budgetType();
-    $data['minimum_prize'] = $entry->project()->projectType()->minimum_price * $budget['prize_multiplier'];
+    $data['minimum_prize'] = $entry->project()->minimumPrize() * $budget['prize_multiplier'];
     $data['source_id'] = $entry->project()->id;
     $data['body'] = 'You Won the "' . $entry->project()->name .'" Contest';
     $data['subject'] = 'You Won the "' . $entry->project()->name .'" Contest';
     $this->event('29', $entry->project()->site(), $data);
   }
 
-  function published($project)
+  public function published($project)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
@@ -1214,10 +1218,11 @@ class Notification extends BaseModel
     $this->event('28', $project->site(), $data);
   }
 
-  function wrapupCommentForDesigner($entry)
+  public function wrapupCommentForDesigner($entry, $comment)
   {
     $data['user'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Winning Entry';
@@ -1225,11 +1230,12 @@ class Notification extends BaseModel
     $this->event('27', $entry->project()->site(), $data);
   }
 
-  function wrapupCommentForOwner($entry)
+  public function wrapupCommentForOwner($entry, $comment)
   {
     $data['user'] = $entry->project()->owner();
     $data['designer'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Contest';
@@ -1237,10 +1243,11 @@ class Notification extends BaseModel
     $this->event('26', $entry->project()->site(), $data);
   }
 
-  function commentForDesigner($entry)
+  public function commentForDesigner($entry, $comment)
   {
     $data['user'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
@@ -1248,11 +1255,12 @@ class Notification extends BaseModel
     $this->event('35', $entry->project()->site(), $data);
   }
 
-  function commentForOwner($entry)
+  public function commentForOwner($entry, $comment)
   {
     $data['user'] = $entry->project()->owner();
     $data['designer'] = $entry->designer();
     $data['entry'] = $entry;
+    $data['comment'] = $comment;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->id;
     $data['body'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
@@ -1260,7 +1268,7 @@ class Notification extends BaseModel
     $this->event('36', $entry->project()->site(), $data);
   }
 
-  function filesUploaded($entry)
+  public function filesUploaded($entry)
   {
     $data['user'] = $entry->project()->owner();
     $data['prize_rank'] = $entry->rank();
@@ -1271,7 +1279,7 @@ class Notification extends BaseModel
     $this->event('25', $entry->project()->site(), $data);
   }
 
-  function filesConfirmDesigner($projectWinner)
+  public function filesConfirmDesigner($projectWinner)
   {
     $ci = &get_instance();
     $data['user'] = $projectWinner->entry()->designer();
@@ -1291,7 +1299,7 @@ class Notification extends BaseModel
     unlink('./application/tmp/'.$contract_name);
   }
 
-  function filesConfirmOwner($projectWinner)
+  public function filesConfirmOwner($projectWinner)
   {
     $ci = &get_instance();
     $data['user'] = $projectWinner->project()->owner();
@@ -1310,7 +1318,7 @@ class Notification extends BaseModel
     unlink('./application/tmp/'.$contract_name);
   }
 
-  function pitchSubmitted($pitch)
+  public function pitchSubmitted($pitch)
   {
     $data['user'] = $pitch->contest()->owner();
     $data['subject'] = 'A New Pitch Has been Submitted to Your Viral Contest';
@@ -1322,7 +1330,7 @@ class Notification extends BaseModel
     $this->event('42', 'viral_contests', $data, true);
   }
 
-  function entrySubmitted($entry)
+  public function entrySubmitted($entry)
   {
     $data['user'] = $entry->contest()->owner();
     $data['subject'] = 'There\'s a New Video Ready for You to Approve!';
@@ -1334,7 +1342,7 @@ class Notification extends BaseModel
     $this->event('43', 'viral_contests', $data, true);
   }
 
-  function entryFailed($entry)
+  public function entryFailed($entry)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Your recent video entry failed to upload';
@@ -1344,7 +1352,7 @@ class Notification extends BaseModel
     $this->event('57', 'viral_contests', $data, true);
   }
 
-  function pitchReplied($pitch)
+  public function pitchReplied($pitch)
   {
     $data['user'] = $pitch->user();
     $data['subject'] = 'You have received new feedback for your pitch: '.$pitch->title;
@@ -1354,7 +1362,7 @@ class Notification extends BaseModel
     $this->event('44', 'viral_contests', $data, true);
   }
 
-  function entryApproved($entry)
+  public function entryApproved($entry)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Congratulations, your video '.$entry->title.' has been approved!';
@@ -1364,7 +1372,7 @@ class Notification extends BaseModel
     $this->event('45', 'viral_contests', $data, true);
   }
 
-  function entryDeclined($entry)
+  public function entryDeclined($entry)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Status of Your Video Entry';
@@ -1374,7 +1382,7 @@ class Notification extends BaseModel
     $this->event('46', 'viral_contests', $data, true);
   }
 
-  function weeklyViewBonus($entry, $bonus, $points)
+  public function weeklyViewBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly View Bonus!';
@@ -1387,7 +1395,7 @@ class Notification extends BaseModel
     $this->event('47', 'viral_contests', $data, true);
   }
 
-  function weeklySocialBonus($entry, $bonus, $points)
+  public function weeklySocialBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly Social Bonus!';
@@ -1400,7 +1408,7 @@ class Notification extends BaseModel
     $this->event('48', 'viral_contests', $data, true);
   }
 
-  function weeklyFeedbackBonus($entry, $bonus, $points)
+  public function weeklyFeedbackBonus($entry, $bonus, $points)
   {
     $data['user'] = $entry->user();
     $data['subject'] = 'Congratulations! You\'ve Won the Weekly Feedback Bonus!';
@@ -1413,7 +1421,7 @@ class Notification extends BaseModel
     $this->event('49', 'viral_contests', $data, true);
   }
 
-  function paymentReceived($payment)
+  public function paymentReceived($payment)
   {
     $data['user'] = $payment->source()->owner();
     $data['subject'] = 'Payment Received. Thank you!';
@@ -1423,7 +1431,7 @@ class Notification extends BaseModel
     $this->event('9', 'hiretheworld', $data);
   }
 
-  function paymentFailed($paymentMethod, $balance)
+  public function paymentFailed($paymentMethod, $balance)
   {
     $data['user'] = $paymentMethod->owner();
     $data['subject'] = 'Payment Failed.';
@@ -1433,7 +1441,7 @@ class Notification extends BaseModel
     $this->event('21', 'hiretheworld', $data);
   }
 
-  function paymentMethodMissing($user)
+  public function paymentMethodMissing($user)
   {
     $data['user'] = $user;
     $data['subject'] = 'Payment method missing.';
@@ -1442,7 +1450,7 @@ class Notification extends BaseModel
     $this->event('4', 'hiretheworld', $data);
   }
 
-  function savedContestDraft($project)
+  public function savedContestDraft($project)
   {
     $data['user'] = $project->owner();
     $data['project'] = $project;
@@ -1452,7 +1460,7 @@ class Notification extends BaseModel
     $this->event('51', $project->site(), $data );
   }
 
-  function adminDelete($job, $user, $toOwner = true)
+  public function adminDelete($job, $user, $toOwner = true)
   {
     $data['user'] = $user;
     $data['job'] = $job;
@@ -1469,7 +1477,7 @@ class Notification extends BaseModel
     }
   }
 
-  function contestEndedEarly($project, $user)
+  public function contestEndedEarly($project, $user)
   {
     $data['user'] = $user;
     $data['project'] = $project;
@@ -1477,6 +1485,28 @@ class Notification extends BaseModel
     $data['body'] = $project->name.' Has Ended Early';
     $data['subject'] = 'Contest Ended Early';
     $this->event('53', $project->site(), $data);
+  }
+
+  public function jobBidChange($job, $application)
+  {
+    $data['user'] = $job->owner();
+    $data['job'] = $job;
+    $data['sender'] = $application->provider();
+    $data['source_id'] = $application->id;
+    $data['body'] = $application->provider()->displayName() . '\'s bid for job '.$job->title.' has been changed';
+    $data['subject'] = 'Job Bid Change';
+    $this->event('58', 'freelance', $data);
+  }
+
+  public function applicationRestore($application, $author)
+  {
+    $data['user'] = $application->provider();
+    $data['job'] = $application->job();
+    $data['sender'] = $author;
+    $data['source_id'] = $application->job()->id;
+    $data['body'] = $author->displayName() . ' has restored your application for job ' . $application->job->title;
+    $data['subject'] = 'Application Restored';
+    $this->event('59', 'freelance', $data);
   }
 
   public function validateChild()

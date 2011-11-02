@@ -903,7 +903,6 @@ class VT_Contest extends BaseProject
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
-      $data = array();
       $entries = $this->videos('approved');
       foreach( $entries as $entry )
       {
@@ -925,7 +924,6 @@ class VT_Contest extends BaseProject
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
-      $data = array();
       $entries = $this->videos('approved');
       foreach($entries as $entry)
       {
@@ -947,7 +945,6 @@ class VT_Contest extends BaseProject
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
-      $data = array();
       $entries = $this->videos('approved');
       foreach($entries as $entry)
       {
@@ -970,7 +967,6 @@ class VT_Contest extends BaseProject
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
-      $data = array();
       $entries = $this->videos('approved');
       foreach($entries as $entry)
       {
@@ -992,7 +988,6 @@ class VT_Contest extends BaseProject
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
-      $data = array();
       $entries = $this->videos('approved');
       $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
       foreach($entries as $entry)
@@ -1137,7 +1132,7 @@ class VT_Contest extends BaseProject
   {
     $ci = & get_instance();
     $ci->load->model('file');
-    return $ci->file->get( array('project_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
+    return $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
   }
 
   public function feature($feature_name)

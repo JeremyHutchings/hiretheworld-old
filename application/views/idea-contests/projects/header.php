@@ -40,7 +40,7 @@
           </li>
           <li>
             Project type:
-            <a href="<?= site_url('idea-contests/projects/list/'.url_title(strtolower($project->projectType()->category()->name)).'/'.url_title(strtolower($project->projectType()->name)).'/'.$project->projectType()->id.'/1') ?>" title="view all projects in this category">
+            <a href= <?=site_url("browse/".url_title("{$project->projectType()->name} Idea Contests") . "~(c{$project->projectType()->id})") ; ?> title="view all projects in this category">
               <?= $project->projectType()->_html->name ?>
             </a>
           </li>
@@ -48,7 +48,7 @@
       </div>
       <div class="links container">
         <ul class="links">
-          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->is('gt') -->
+          <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->has('gt') -->
             <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask Your Friends</a></li>
             <div id="ask_div" class="tooltip">
               Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?></a>
@@ -86,7 +86,7 @@
             <? endif ?>
           <? elseif( $project->published() and !$this->auth_user->owns($project) and !$project->ended() ): ?>
             <li <?= ($page == "add")? 'class="current"' : '' ?>>
-              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit Entry</a>
+              <a href="<?= site_url('idea-contests/entries/add/'.$project->id) ?>">Submit an Entry</a>
             </li>
           <? endif ?>
         </ul>

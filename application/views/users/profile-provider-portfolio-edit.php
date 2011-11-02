@@ -1,10 +1,8 @@
 <div class="portalBlock span-24">
   <div class="portalHeaderEdit span-24">
     <h3><?= ($portfolio->id)?'Edit Portfolio Item':'Add a Portfolio Item' ?></h3>
-    <div class="span-3">
+    <div class="portalButtons">
       <a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio' ?>" class="action">Cancel</a>
-    </div>
-    <div class="span-3">
       <a href="#" class="action save-portfolio">Save</a>
     </div>
   </div>
@@ -80,10 +78,10 @@
 		<div class="span-24 right prepend-top">
 			<div class="span-18 last">&nbsp;</div>
 			<div class="span-3 last">
-				<a href="#" class="action save-portfolio">Save</a>
+				<a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio' ?>" class="action">Cancel</a>
 			</div>
 			<div class="span-3 last">
-				<a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio' ?>" class="action">Cancel</a>
+        <a href="#" class="action save-portfolio">Save</a>
 			</div>
 		</div>
   </div>

@@ -1,5 +1,5 @@
 <h3>You've Been Invited to Apply for a Job</h3>
-<p>Hello <?= $user->provider()->_html->first_name ?>,</p>
+<p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
   <?= $job->owner()->_html->displayName() ?> has invited you to apply for their job "<?= $job->_html->title ?>".
 </p>

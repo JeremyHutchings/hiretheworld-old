@@ -4,14 +4,14 @@
   </div>
 </div>
 <div id="content" class="container">
-  <form class="span-15 last" id="form" action="<?= HTW.('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
+  <form class="span-15 last" id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
     <div class="portalBlock span-24 prepend-top" id="payment">
       <div class="portalContent span-24">
         <div class="span-22 prepend-1 last">
           <div class="span-7 header-lg align-right">
             Contract Title:
           </div>
-          <div class="span-4 last header-lg blue">
+          <div class="span-8 last header-lg blue">
             <?= $assignment->job()->_html->title ?>
           </div>
         </div>
@@ -19,7 +19,7 @@
           <div class="span-7 header-lg align-right">
             Contractor:
           </div>
-          <div class="span-4 last header-lg blue">
+          <div class="span-8 last header-lg blue">
             <?= $assignment->provider()->_html->displayName() ?>
           </div>
         </div>
@@ -48,7 +48,7 @@
               Amount Remaining:
             </div>
             <div class="span-4 last">
-              <?= money($paid) ?>
+              <?= money(($paid>0) ? $paid : 0) ?>
             </div>
           </div>
         <? endif ?>
@@ -56,19 +56,18 @@
           <div class="span-7 header-lg align-right">
             <?= form_label('Final Payment:') ?>
           </div>
-          <div class="span-4 last">
+          <div class="span-6 last">
+            <span class="dollar-sign">$</span>
             <? if($assignment->job()->isHourly()) $paid = 0; ?>
-            <?= form_input('amount',$paid,'class="required number"') ?>
+            <?= form_input('amount_number',($paid>0) ? str_replace('$','',money($paid)) : 0)?>
+            <?= form_hidden('amount', ($paid>0) ? $paid : 0) ?>
           </div>
-<!--          <div class="span-4 last hint">
-            (could be $0...)
-          </div>--> 
         </div>
         <div class="span-22 prepend-1 prepend-top last">
           <div class="span-7 align-right">
             <?= form_label('+ Tax') ?>
           </div>
-          <div class="span-3" id="tax"> 
+          <div class="span-3" id="tax">
           </div>
         </div>
         <div class="span-22 last"><div class="span-10 prepend-4"><hr /></div></div>
@@ -86,8 +85,8 @@
           <div class="span-7">
             <?= form_password('password','','class="forget required"') ?>
           </div>
-          <?= form_hidden('tax-rate',$assignment->taxRate()) ?>
-          <?= form_hidden('fee-rate',$assignment->feeRate()) ?>
+          <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
+          <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
         </div>
       </div>
     </div>

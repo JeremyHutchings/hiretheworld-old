@@ -1,0 +1,286 @@
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+/**
+ * unified project controller
+ *
+ *
+ *
+ * @package HTW
+ * @subpackage
+ */
+class Projects extends CI_Controller
+{
+  public function __construct()
+  {
+    parent::__construct();
+    $this->config->setSite('hiretheworld');
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('SystemProject', 'SystemProject', true);
+    $this->load->model('UserFilter', 'UserFilter', true);
+    $this->load->helper('form');
+    $this->load->helper('xml');
+  }
+
+  /**
+   * call browse_all by default
+   */
+  public function index()
+  {
+    $this->browse();
+  }
+
+  /**
+   * populate $data[] for function update
+   *
+   * Called by both functions browse and update.  Assumes that both the
+   * SystemProject and UserFilter models are already loaded.
+   *
+   * @return array
+   */
+  private function getUpdateData($page = null)
+  {
+    // apply filter to SystemProject list
+
+    if ($page)
+    {
+      $per_page = $page;
+    }
+    else
+    {
+      // this part allows the 'browse' page to specify a 'per_page'
+      // parameter too (normally only used by the 'update' page)
+      $thispage = $this->input->post('thispage');
+      $per_page = (empty($thispage)) ? $this->input->get('per_page') : $thispage;
+    }
+
+    $per_page = (int)$per_page;
+    $begin_page = ($per_page <= 0) ? 0 : $per_page - 1;
+
+    // keep track of the page we're on to handle the 'back' button
+    $this->session->set_userdata('current_filter_page', $per_page);
+
+    $data['filters'] = $this->auth_user->filters();
+
+    // load data by page, but reset to first page if there are no results
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10);
+    if (empty($data['projects']) && ($begin_page > 0))
+    {
+      $per_page = 1;
+      $begin_page = 0;
+      $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10);
+    }
+
+    $data['system_project'] = $this->SystemProject;
+    $data['user_filter'] = $this->UserFilter;
+
+    $this->load->library('pagination');
+    $config['base_url'] = site_url('projects/update');
+    $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UserFilter) / 10 );
+    $config['num_links'] = 3;
+    $config['per_page'] = 1;
+    $config['cur_page'] = $per_page;
+    $config['page_query_string'] = true;
+    $this->pagination->initialize($config);
+    $data['links'] = $this->pagination->create_links();
+
+    // keep track of the actual page number so that we can jump back to
+    // the 'current' page after the 'back' button is clicked
+    $data['thispage'] = $per_page;
+
+    return $data;
+  }
+
+  /**
+   * integrated browse list of all projects in the system
+   *
+   * see method 'update' for behaviour of $username and $filter
+   */
+  public function browse($username = null, $filter = null)
+  {
+    $this->UserFilter->readUserFilter($username, $filter);
+
+    // might have to use the last saved user filter
+    $postdata = '';
+    $lastpage = null;
+    if ($this->session->userdata('current_filter_reload'))
+    {
+      $this->session->unset_userdata('current_filter_reload');
+
+      $postdata = $this->session->userdata('current_filter');
+      $lastpage = $this->session->userdata('current_filter_page');
+
+      $this->UserFilter->populateFromJSON($postdata);
+    }
+
+    $data['assets'] = get_assets('projects/browse');
+    $data['page_title'] = 'Find Work';
+    $data['page_description'] = 'Find Work';
+    $data['view'] = 'projects/browse';
+
+    $data['uri'] = $this->uri->uri_string;
+
+    $data['user_filter'] = $this->UserFilter;
+    $data['contest_categories'] = $this->UserFilter->getContestStates();
+    $data['job_categories'] = $this->UserFilter->getFreelanceStates();
+
+    // clear post data because we don't post to the browse page
+    $this->session->set_userdata('current_filter', '');
+
+    // for the top header as indication the user is on the browse page
+    $data['current'] = 'browse';
+
+    // data for function update
+    $data['update_data'] = $this->getUpdateData($lastpage);
+    $data['update_view'] = 'projects/update';
+    $data['postdata'] = $postdata;
+
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+   * integrated browse list of all projects in the system (callback)
+   *
+   * If $filter is not provided, $username is searched as a named
+   * default filter.  If both $username and $filter are not provided,
+   * use the default default filter.
+   *
+   * @param string
+   * @param string
+   * @return void
+   */
+  public function update($username = null, $filter = null)
+  {
+    // unset current_filter_reload userdata to make sure that we don't
+    // use it in 'browse'
+    $this->session->unset_userdata('current_filter_reload');
+
+    // update loads from last postdata if new postdata isn't available
+    $postdata = $this->input->post();
+    if (count($postdata))
+    {
+      $postdata = json_encode($postdata);
+      $this->session->set_userdata('current_filter', $postdata);
+    }
+    else
+    {
+      $postdata = $this->session->userdata('current_filter');
+    }
+
+    $this->UserFilter->readUserFilter($username, $filter);
+    $this->UserFilter->populateFromJSON($postdata);
+
+    $data = $this->getUpdateData();
+    $data['postdata'] = $postdata;
+
+    $this->load->view('projects/update', $data);
+  }
+
+  /**
+   * create a new filter
+   *
+   * The new filter name comes from the post parameter 'filter_name'.
+   * Filter settings are pulled in from the rest of the post parameters.
+   */
+  public function saveFilter()
+  {
+    $this->UserFilter->defaultFilter();
+    $this->UserFilter->populateFromJSON($this->input->post());
+    $this->UserFilter->name = $this->input->post('filter_name');
+    $this->UserFilter->user_id = $this->auth_user->id;
+    $this->UserFilter->save();
+    redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UserFilter->name);
+  }
+
+  /**
+   * delete an existing filter
+   *
+   * Delete an existing filter by id.
+   */
+  public function deleteFilter()
+  {
+    $data['data'] = json_encode($this->UserFilter->delete($this->auth_user->id, $this->input->get('id')));
+    $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * rename an existing filter
+   *
+   * Rename an existing filter by id.  If the given filter name is
+   * blank, delete the filter.
+   */
+  public function renameFilter()
+  {
+    $data['response'] = $this->UserFilter->rename($this->auth_user->id, $this->input->get('id'), $this->input->get('name'));
+    if ($data['response'])
+    {
+      $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * forward a url after flagging to use the saved filter state
+   *
+   * We need to know when to apply the last saved filter state when the
+   * user clicks the 'back' button to reload the page.  We will only
+   * apply the filter on the next call to to browse or update after a
+   * call to this function.
+   */
+  public function flagFilter()
+  {
+    $this->session->set_userdata('current_filter_reload', 1);
+  }
+
+  /**
+   * rss or atom feed
+   *
+   * Output rss/atom feeds for a filter
+   *
+   * @param string
+   * @param string
+   * @param string
+   */
+  public function feed($type = 'rss', $username = null, $filter = null)
+  {
+    // validate type and default to rss 2
+    // - rss is currenly an alias to rss 2
+    switch ($type)
+    {
+      case 'atom' :
+      case 'rss2' :
+        break;
+      case 'rss' :
+      default :
+        $type = 'rss2';
+        break;
+    }
+
+    if(is_null($username) && is_null($filter))
+    {
+      $username = 'OPEN';
+    }
+    elseif(($username == 'jobs') && is_null($filter))
+    {
+      $username = 'Freelance-Jobs~(FREELANCE)';
+    }
+    elseif(($username == 'design-contests') && is_null($filter))
+    {
+      $username = 'Design-Contests~(DESIGN)';
+    }
+
+    $this->UserFilter->readUserFilter($username, $filter);
+
+    $data['system_project'] = $this->SystemProject;
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
+
+    $data['feed_name'] = "HiretheWorld.com feed for $username/$filter";
+    $data['feed_url'] = site_url("projects/browse/$username/$filter");
+    $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
+    $data['page_language'] = 'en-ca';
+    $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';
+    $data['creator_email'] = 'Support(at)hiretheworld.com';
+
+    $this->load->view("projects/$type", $data);
+  }
+}

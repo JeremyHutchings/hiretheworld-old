@@ -1,11 +1,11 @@
-<?
+<?php
 /**
  * the withdrawalmethod model
  *
  * This class manages the table for withdrawal_methods.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage Finance
  */
 class WithdrawalMethod extends BaseModel
 {
@@ -123,25 +123,20 @@ class WithdrawalMethod extends BaseModel
   }
 
   /**
-   * Returns the user who is the owner of this withdrawal method.
+   * owner
    *
-   * @return array : stdClass (users)
+   * Returns the user who owns this payment method.
+   *
+   * @return {object:htw_user}
    */
   public function owner()
   {
-    $index = '_owner_'.$this->user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('htw_user', $name, true);
-      $CI->$name->read($this->user_id);
-      $this->$index = $CI->$name;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
+    return $this->getRelatedModel('htw_user', 'user_id');
+  } // owner
 
+  /**********************************************
+   * FORM VALIDATION FUNCTIONALITY
+   **********************************************/
 	public function validateChild()
 	{
     $valid = true;

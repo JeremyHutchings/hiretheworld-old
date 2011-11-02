@@ -1,0 +1,17 @@
+- id: 4958
+  job_id: 1
+  provider_id: 47
+  start_date: |
+    2010-10-21 12:31:27
+  end_date: ''
+  reason_id: 1
+  application_id: 1
+- id: 4959 
+  job_id: 1
+  provider_id: 47
+  start_date: |
+    2010-10-21 12:31:27
+  end_date: |
+    2010-10-21 13:34:17
+  reason_id: 1
+  application_id: 1

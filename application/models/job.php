@@ -1,11 +1,11 @@
-<?php
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
- * the job model
+ * the job posting model
  *
  * This class manages the table for fr_jobs.
  *
  * @package Freelance
- * @subpackage jobs
+ * @subpackage Posting
  */
 
 // job model depends on the BaseProject model
@@ -17,10 +17,14 @@ class Job extends BaseProject
   // db attributes;
   /** @var integer fr_job id */
   var $id;
+  /** @var int */
+  var $budget_type_id;
   /** @var string */
   var $title;
   /** @var string */
   var $description;
+  /** @var string */
+  var $deliverables;
   /** @var integer */
   var $subcategory_id;
   /** @var string : hourly / fixed budget type */
@@ -43,57 +47,65 @@ class Job extends BaseProject
   var $status;
   /** @var integer */
   var $private;
-  /** @var datetime */
-  var $publish_date;
-  /** @var datetime */
-  var $close_date;
   /** @var @todo */
   var $hours_billed;
   /** @var string */
   var $english_req;
   /** @var boolean */
   var $deleted;
-  /** @var boolean */
-  var $notification_sent;
-  /** @var integer */
-  var $approved;
+  /** @var datetime */
+  var $publish_date;
+  /** @var datetime */
+  var $expiry_date;
+  /** @var date */
+  var $start_date;
+  /** @var date */
+  var $last_change_date;
+  /** @var datetime */
+  var $close_date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  var $_budget_types;
+  var $_feature_types;
+  var $_features;
   static $_TYPES = array(
     'f' => 'Fixed Budget',
     'h' => 'Hourly'
   );
   /** @var static string */
+  static $_EXPIRY_PERIOD = 14;
+  /** @var static string */
   static $_HOURLY_TYPE = 'h';
   /** @var static string */
   static $_FIXED_BUDGET_TYPE = 'f';
   /** @var static string */
+  static $_PER_UNIT_TYPE = 'p';
+  /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
+  
   /** @var static array */
-  static $_WORK_LOADS = array(1=>'Less than 10 hours a week', 2=>'10 to 30 hours a week', 3=>'More than 30 hours a week');
-  /** @var static array */
-  static $_STATUS = array('open'=>1, 'closed'=>2, 'draft'=>3, 'awaitingCompany'=>5, 'awaitingEmail'=>6);
+  static $_WORK_LOADS = array(
+    1 => 'Less than 10 hours a week',
+    2 => '10 to 30 hours a week',
+    3 => 'More than 30 hours a week'
+  );
 
-  // All the select filters applicable to this model
   /** @var static array */
-  static $_FILTERS = array(
-    array(
-      'name' => 'categories',
-      "type" => "checkbox",
-      "label" => "Categories",
-      "all" => "All Categories",
-      'multiple' => 'false'
-    ),
-    array(
-      'name' => 'subcategories',
-      "type" => "checkbox",
-      "label" => "Subcategories",
-      "all" => "All Subcategories",
-      'parent' => 'categories',
-      'multiple' => 'true'
-    )
+  static $_STATUS = array(
+    'draft'   => 1,   // Visible for the owner only. Owner can edit/delete/publish
+    'closed'  => 2,   // Visible for the owner only. Owner can repost (reopen)
+    'pending' => 3,   // Awaiting approval (moderation). Visible for the owner only. Owner can edit/close/invite freelancers
+    'open'    => 4    // Visible on the browse page. Owner can close/invite freelancers. Freelancers can apply
+  );
+
+  // All log types for this model
+  /** @var static array **/
+  static $_LOG_TYPES = array(
+    'expiry_date_changed' => 10,     //Type for when the expiry date has changed
+    'pending_expiry_message' => 11,  //Type for when the expiry date message is needing to be sent out
+    'job_has_expired' => 12          //Type for when job has expired
   );
 
   /** fr_job constructor */
@@ -108,11 +120,34 @@ class Job extends BaseProject
   }
 
   /**
+   * checks if a given user object exists and return it's id.
+   * If the user doesn't exist - return 0
+   *
+   * @param {mixed} $user
+   *
+   * @return {integer}
+   */
+  protected static function checkUser( $user )
+  {
+    if( $user instanceof BaseModel )
+    {
+      if( $user->exists() )
+        return $user->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($user) )
+      return (int)$user;
+    else
+      return 0;
+  }
+
+  /**
    * handles aliases for complex statuses by generating a list of associated IDs
    *
    * @param {mixed} $status : a status to check
    */
-  protected static function statusFilter( $status )
+  public static function statusFilter( $status )
   {
     if( isset( $status ) and ($status != 'all') )
     {
@@ -128,15 +163,13 @@ class Job extends BaseProject
       }
       else
       {
-        if ($status == 'open')
-          return array(self::$_STATUS['open'], self::$_STATUS['awaitingEmail']);
-        elseif (isset(self::$_STATUS[$status]))
+        if( isset(self::$_STATUS[$status]) )
           return array(self::$_STATUS[$status]);
         elseif (is_numeric($status))
           return array($status);
       }
     }
-    return null;
+    return array();
   }
 
   /**
@@ -161,16 +194,53 @@ class Job extends BaseProject
       $conditions['users_campaigns.campaign_id'] = $conditions['campaign_id'];
       unset($conditions['campaign_id']);
     }
+    if ( isset($conditions['provider_id']) )
+    {
+      $this->db->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id');
+      $conditions['fr_candidates.provider_id'] = $conditions['provider_id'];
+      unset($conditions['provider_id']);
+      if ( isset($conditions['application_status']) )
+      {
+        $this->load->model_only('candidate');
+        $conditions['fr_candidates.status'] = candidate::statusFilter($conditions['application_status']);
+        unset($conditions['application_status']);
+      }
+    }
+    if ( isset($conditions['active']) )
+    {
+      $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null))');
+      unset($conditions['active']);
+    }
+    if ( isset($conditions['hired']) )
+    {
+      $conditions['hired_jobs'] = array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null))');
+      unset($conditions['hired']);
+      unset($conditions['done']);
+    }
+    elseif ( isset($conditions['done']) )
+    {
+      $conditions['done_jobs'] = array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS not null))');
+      unset($conditions['done']);
+    }
     if ( isset($conditions['status']) )
-      $conditions['status'] = self::statusFilter($conditions['status']);
+    {
+      if( $conditions['status'] == 'active' )
+        $conditions['active_jobs'] = array('sql' => '((exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null)) or fr_jobs.status in ('.self::$_STATUS['open'].','.self::$_STATUS['pending'].'))');
+      elseif( $conditions['status'] == 'archive' )
+        $conditions['(not exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null)) and fr_jobs.status = '] = self::$_STATUS['closed'];
+      else
+        $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
+      
+      unset($conditions['status']);
+    }
     if ( isset($conditions['date_from']) )
     {
-      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d',strtotime($conditions['date_from']));
+      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
       unset($conditions['date_from']);
     }
     if ( isset($conditions['date_to']) )
     {
-      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d',strtotime($conditions['date_to']));
+      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($conditions['date_to']));
       unset($conditions['date_to']);
     }
     if ( isset($conditions['search']) )
@@ -212,7 +282,7 @@ class Job extends BaseProject
    *
    * @param {array} $conditions : filters
    *
-   * @return {array} : a list of jobs satisfying giving filters
+   * @return {integer}
    */
   public function count( $conditions = null )
   {
@@ -247,10 +317,25 @@ class Job extends BaseProject
    */
   public function type()
   {
+    if( !$this->exists() ) return 'Undefined';
+
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'Fixed Budget';
     else
       return 'Hourly Rate';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this job's type
+   *
+   * @return {string}
+   */
+  public function getTypeIcon()
+  {
+    if( $this->type == self::$_FIXED_BUDGET_TYPE )
+      return 'icon-job-fixed';
+    else
+      return 'icon-job-hourly';
   }
 
   /**
@@ -260,317 +345,54 @@ class Job extends BaseProject
    */
   public function visibility()
   {
-    if( $this->isPrivate() )
+    if( !$this->exists() ) return 'Undefined';
+    
+    if( $this->is('draft') )
+      return 'Draft';
+    elseif( $this->is('closed') )
+      return 'Closed';
+    elseif( $this->isPrivate() )
       return 'Invite Only';
-    else if ($this->isAwaitingModeration() )
-      return 'Awaiting Approval';
     else
       return 'Public';
   }
 
   /**
-   * Returns a list of exclusions to open jobs owned by a given user
-   *
-   * this is used to prevent an employer from inviting a candidate who
-   * has applied already, is being interviewed with the employer, has been invited already,
-   * (has accepted, ) has withdrawn, has been hired,
-   * has not accepted a hiring offer from the employer yet, or has not completed registration yet
-   *
-   * @param {mixed} $owner : Jobs' owner user object or jobs' owner id
-   *
-   * @return {array} : a list of jobs => array(provider_id) satisfying given filters
-   */
-  public function open_restricted($owner)
-  {
-    if (is_object($owner)) $ownerId = $owner->id;
-    else $ownerId = $owner;
-
-    if ($ownerId) $this->db->where( 'owner_id = '.$ownerId );
-
-    $xlist = $this->db
-      ->select('fr_candidates.job_id, fr_candidates.provider_id')
-      ->from($this->_table)->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
-      ->where('(fr_jobs.deleted = 0 and fr_jobs.status = 1 AND (fr_candidates.status <> 3)) OR (fr_jobs.status = 4 AND (fr_candidates.status <> 3)) or fr_candidates.status=4') // or the status is invited already
-      ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
-      ->get()->result();
-
-    $arr = array();
-    foreach ($xlist as $obj)
-    {
-      if ( !isset($arr[$obj->job_id]) )
-      {
-        $arr[$obj->job_id] = array();
-      }
-
-      $arr[$obj->job_id][] = $obj->provider_id;
-    }
-
-    return $arr;
-  }
-
-  /**
-   * Saves any new skills from $skills to the skills db table.
-   *
-   * @param string $skills
-   */
-  public function saveSkills($skills)
-  {
-    if( trim($skills) != '' )
-    {
-      $CI = & get_instance();
-      $CI->load->model('skill', 'skill', true);
-      $skills = explode(', ', $skills);
-      foreach( $skills as $skill )
-      {
-        $skill = trim($skill);
-        if( $skill != '')
-        {
-          $CI->skill->clear();
-          $CI->skill->readByName( $skill );
-          if( !$CI->skill->exists() )
-          {
-            $CI->skill->name = $skill;
-            $CI->skill->save();
-          }
-          $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
-          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
-        }
-      }
-    }
-  }
-
-  /**
-   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. @todo unsure
-   *
-   * @param array $file_data: file data to be saved
-   *
-   * @return bool
-   */
-  public function saveFile($file_data)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $contents = file_get_contents($file_data['full_path']);
-
-    if( $this->s3->putObject($file_data['file_name'], $contents, self::$_FILE_BUCKET, 'authenticated-read', $file_data['file_type'], null, true) )
-    {
-      $this->file = $file_data['file_name'];
-      unlink($file_data['full_path']);
-      return true;
-    }
-    else
-    {
-      return false;
-    }
-  }
-
-  /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */
-  public function deleteFile()
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
-    {
-      $this->file = '(null)';
-      $this->save();
-    }
-  }
-
-  /**
-   * Returns the candidates for the job, filtered by $status, if set.
-   *
-   * @param integer $status
-   *
-   * @return array : stdClass (fr_candidates JOIN fr_users JOIN users)
-   */
-  public function candidates($status = null)
-  {
-    $index = '_candidates_'.$this->id.'_'.$status;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->allForJob($this->id, $status);
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Returns the number of candidates, filtered by $status, if set.
-   *
-   * $param integer $status
-   *
-   * @return integer
-   */
-  public function numberOfCandidates($status = 'active')
-  {
-    $index = '_number_of_candidates_'.$this->id.'_'.$status;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $ci = &get_instance();
-      $ci->load->model('candidate', 'candidate', true);
-      $this->_custom_vars[$index] = $ci->candidate->countForJob($this->id, $status);
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Returns the status of the job (Open/Posted, Closed, Draft/Not Published).
-   *
-   * @param {bool} $diffOnly : if true the function will omit a status description
-   *
-   * @return string
-   */
-  public function status($diffOnly = false)
-  {
-    if ($this->auth_user->isAdministrator() and substr($_SERVER['REQUEST_URI'], 1, 5) == 'admin')
-    {
-      if ($this->isDraft()) return 'Draft';
-      else if ($this->isClosed()) return 'Closed';
-      else if ($this->isFilled()) return 'Open (Filled)';
-      else if ($this->isInterviewing()) return 'Interviewing';
-      else if ($this->isOpen()) return 'Open';
-      else if ($this->isAwaitingEmail()) return 'Awaiting Email Confirmation';
-      else if ($this->isAwaitingConfirmation()) return 'Draft (Awaiting Confirmation)';
-    }
-    else
-    {
-      $now = date('Y-m-d H:i:s');
-      if( $this->isFilled() )
-      {
-        $diff = diffToString(diff($now, $this->lastAssignment()->start_date));
-        return ($diffOnly)?$diff:'Filled '.$diff;
-      }
-      elseif( $this->isOpen() )
-      {
-        $diff = diffToString(diff($now, $this->publish_date));
-        return ($diffOnly)?$diff:'Published '.$diff;
-      }
-      elseif ( $this->isAwaitingModeration() )
-      {
-        return 'Awaiting moderator confirmation';
-      }
-      elseif( $this->isClosed() )
-      {
-        $diff = diffToString(diff($now, $this->close_date));
-        return ($diffOnly)?$diff:'Closed '.$diff;
-      }
-      elseif( $this->isDraft())
-        return 'Draft posting. Not published';
-      elseif ( $this->isAwaitingEmail() )
-      {
-        return 'Awaiting <a href="" class="confirm-email">email confirmation</a>';
-      }
-      elseif ( $this->isAwaitingConfirmation() )
-      {
-        return '<a href="' . site_url('freelance/jobs/edit/' . $this->id ) . '">Ready to publish?</a>';
-      }
-      else
-      {
-        return '';
-      }
-    }
-  }
-
-  public function numberOfInterviews()
-  {
-    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num;
-  }
-
-  /** Closes the job, updates the job status to 'closed' and sets the close date. */
-  public function close()
-  {
-    $this->status = self::$_STATUS['closed'];
-    $this->close_date = date('Y-m-d H:i:s');
-    $this->save();
-  }
-
-  /**
-   * soft-delete current job
-   */
-  public function delete()
-  {
-    $this->deleted = 1;
-    return $this->save();
-  }
-
-  /**
-   * restore soft-deleted job
-   */
-  public function restore()
-  {
-    $this->deleted = 0;
-    return $this->save();
-  }
-
-  /**
-   * Updates the job status to 'open' from 'awaitingModeration'
-   */
-  public function mod_approve()
-  {
-    $this->approved = 1;
-    $this->save();
-    return true;
-  }
-
-  /**
-   * Returns either the fixed price of the job or the hourly rate of the job, depending on the job type.
-   *
-   * @return string
-   */
-  public function terms()
-  {
-    if( $this->isFixed() )
-    {
-      return 'Fixed price - '.money($this->budget).' USD. Estimated end date: '.format($this->estimated_end_date, 'M j, Y');
-    }
-    elseif( $this->isHourly() )
-    {
-      return 'Hourly - '.money($this->budget).' USD per hour. Estimated duration: '.$this->duration().', '.$this->workload();
-    }
-  }
-
-  /**
-   * Returns skills listed for this job.
-   *
-   * @return array : stdClass (skills JOIN fr_jobs_skills)
-   */
-  public function skills()
-  {
-    if( !isset($this->_custom_vars['_skills']) )
-    {
-      $this->_custom_vars['_candidate'] = true;
-      if( $this->exists() )
-        $this->_skills = $this->db->from('skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
-      else
-        $this->_skills = array();
-    }
-    return $this->_skills;
-  }
-
-  /**
    * Returns a string indicating the duration of the job.
-   * The model may have 1, 2, 3, 4, 5 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
    *
-   * @return string|error
+   * @return string
    */
   public function duration()
   {
-    $this->load->model_only('candidate');
-    return candidate:: $_DELIVERY[$this->duration];
+    $this->load->model_only('contract_terms');
+    if( !$this->exists() or empty($this->duration) or !isset(contract_terms::$_DELIVERY[$this->duration]) ) return '';
+    return contract_terms::$_DELIVERY[$this->duration];
   }
 
   /**
    * Returns a string indicating the workload for the job.
-   * The model may have 1, 2, 3 as possible duration values.
-   * Calling the function with any other duration value will return an 'Undefined index' error.
    *
-   * @return string|error
+   * @return string
    */
   public function workload()
   {
-    return self:: $_WORK_LOADS[$this->workload];
+    if( !$this->exists() or empty($this->workload) or !isset(self::$_WORK_LOADS[$this->workload]) ) return '';
+    return self::$_WORK_LOADS[$this->workload];
+  }
+
+  /**
+   * Returns a string indicating the estimated start date for the job.
+   *
+   * @return string
+   */
+  public function startDate()
+  {
+    if( !$this->exists() ) return '';
+    elseif( empty($this->estimated_start_date) 
+        or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) ) 
+      return 'Immediately after hiring';
+    else
+      return date('Y-m-d', strtotime($this->estimated_start_date));
   }
 
   /**
@@ -580,7 +402,7 @@ class Job extends BaseProject
    */
   public function isPrivate()
   {
-    return $this->private == 1;
+    return ( $this->job->is('draft') or $this->job->is('pending') or ($this->private == 1) );
   }
 
   /**
@@ -604,186 +426,540 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns 'true' if a candidate has been hired for the job.
+   * Returns 'true' if the job is paid per unit.
    *
    * @return boolean
    */
-  public function isFilled()
+  public function isPerUnit()
   {
-    $index = '_is_filled_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    return ($this->type == self:: $_PER_UNIT_TYPE);
+  }
+
+  /**
+   * Returns a list of exclusions to open jobs owned by a given user
+   *
+   * this is used to prevent an employer from inviting a candidate who
+   * has applied already, is being interviewed with the employer, has been invited already,
+   * (has accepted, ) has withdrawn, has been hired,
+   * has not accepted a hiring offer from the employer yet, or has not completed registration yet
+   *
+   * @param {mixed} $owner : Jobs' owner user object or jobs' owner id
+   *
+   * @return {array} : a list of jobs => array(provider_id) satisfying given filters
+   */
+  public function open_restricted($owner)
+  {
+    if (is_object($owner)) $ownerId = $owner->id;
+    else $ownerId = $owner;
+
+    if( !$ownerId ) return array();
+
+    $xlist = $this->db
+      ->select('fr_candidates.job_id, fr_candidates.provider_id')
+      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
+      ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status != 3')
+      ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
+      ->get($this->_table)->result();
+
+    $arr = array();
+    foreach ($xlist as $obj)
     {
-      $this->$index = $this->db->where('job_id = '.$this->id)->where('(reason_id != 4 OR reason_id IS null)')->get('fr_assignments')->num_rows() > 0;
-      $this->_custom_vars[$index] = true;
+      if ( !isset($arr[$obj->job_id]) )
+      {
+        $arr[$obj->job_id] = array();
+      }
+
+      $arr[$obj->job_id][] = $obj->provider_id;
     }
-    return $this->$index;
 
+    return $arr;
   }
 
   /**
-   * Returns 'true' if a the job posting is currently interviewing.
+   * Returns 'true' if a the job has the given status.
+   * If the job doesn't exist it has no status
    *
-   * @return boolean
+   * @param {mixed} $status
+   *
+   * @return {boolean}
    */
-  public function isInterviewing()
+  public function is($status)
   {
-    return $this->db->select('count(fr_candidates.id) as num')->from('fr_candidates')->where('fr_candidates.status = 2 and fr_candidates.job_id = '.$this->id)->get()->row()->num > 0;
+    if( !$this->exists() or $this->deleted ) return false;
+
+    if( $status == 'active' )
+      return ($this->status == self::$_STATUS['pending']
+           or $this->status == self::$_STATUS['open']);
+
+    if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
+    return ( $this->status == $status );
   }
 
   /**
-   * Returns 'true' if a the job posting is still open (no candidates hired).
-   *
-   * @return boolean
+   * Returns the list of jobs which will expire in three days or less
+   * 
+   * @return array
    */
-  public function isOpen()
+  public function soonExpiring(){
+    $this->load->model_only('systemlog');
+    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    $this->load->helper('array');
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    if ( !empty($pending_job_ids) )
+    {
+      $this->db->where_not_in('id', $pending_job_ids);
+    }
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
+  }
+  
+  
+  /**
+   * Returns the list of jobs which have expired
+   * 
+   * @return array
+   */
+  public function hasExpired(){
+    $this->load->model_only('systemlog');
+    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
+    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    $this->load->helper('array');
+    $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
+    if ( !empty($pending_job_ids) )
+    {
+      $this->db->where_not_in('id', $pending_job_ids);
+    }
+    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
+  }
+  
+  /**
+   * describes the job POSTING status 
+   *
+   * @return {string}
+   */
+  public function status()
   {
-    return ( $this->status == self::$_STATUS['open'] );
+    if( !$this->exists() ) return 'Undefined';
+    if( $this->deleted ) return 'Deleted';
+    
+    if( $this->status == self::$_STATUS['draft'] )
+      return 'Draft';
+
+    elseif( $this->status == self::$_STATUS['pending'] )
+      return 'Pending';
+
+    elseif( $this->status == self::$_STATUS['open'] )
+      if( $this->isPrivate() ) return 'Invite Only';
+      else return 'Open';
+
+    elseif( $this->status == self::$_STATUS['closed'] )
+      return 'Closed';
+
+    return 'Undefined';
   }
 
   /**
-   * Returns 'true' if a the job posting was closed without hiring a candidate.
+   * returns a CSS class with a background icon indicating this job's status
    *
-   * @return boolean
+   * @return {string}
    */
-  public function isClosed()
+  public function getStatusIcon()
   {
-    return ($this->status == self::$_STATUS['closed']);
+    if( !$this->exists() or $this->deleted ) return 'icon-status-red';
+    
+    if( $this->status == self::$_STATUS['draft'] )
+      return 'icon-status-white';
+    elseif( $this->status == self::$_STATUS['pending'] )
+      return 'icon-status-yellow';
+    elseif( $this->status() == 'Open' )
+      return 'icon-status-green';
+    else
+      return 'icon-status-red';
   }
 
   /**
-   * Returns 'true' if a the job has been published.
+   * Returns the last activitiy of this job
    *
-   * @return boolean
+   * @return string
    */
-  public function isDraft()
+  public function lastActivity()
   {
-    return ( $this->status == self::$_STATUS['draft'] );
+    if( !$this->exists() ) return 'No activity';
+    
+    $now = date('Y-m-d H:i:s');
+
+    if( $this->status == self::$_STATUS['draft'] )
+    {
+      if( !is_null($this->last_change_date) )
+      {
+        $diff = diffToString(diff($now, $this->last_change_date));
+        return 'Created '.$diff;
+      }
+      else return '';
+    }
+    elseif( $this->status == self::$_STATUS['pending'] )
+    {
+      $diff = diffToString(diff($now, $this->publish_date));
+      return 'Posted '.$diff;
+    }
+    else
+    {
+      if( $this->numberOfAssignments('in progress') > 0 )
+      {
+        return 'In Progress';
+      }
+      elseif( $this->numberOfAssignments('completed') > 0 )
+      {
+        return 'Completed';
+      }
+      elseif( $this->status == self::$_STATUS['open'] )
+      {
+        $diff = diffToString(diff($now, $this->publish_date));
+        return 'Published '.$diff;
+      }
+      elseif( $this->status == self::$_STATUS['closed'] )
+      {
+        $diff = diffToString(diff($now, $this->close_date));
+        return 'Closed '.$diff;
+      }
+    }
+
+    return 'No activity';
   }
 
   /**
-   * Returns 'true' if a the job is pending confirmation of the owner's email.
+   * Returns true if the job is accepting applicatoins (job posting is open).
    *
-   * @return boolean
+   * @return string
    */
-  public function isAwaitingEmail()
+  public function acceptsApplications()
   {
-    return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 0 );
+    return( $this->exists() and !$this->deleted and $this->is('open') );
   }
 
   /**
-   * Returns 'true' if a job was stopped from publishing because the user's email was not confirmed but now really is confirmed
+   * checks if the given user can apply for this job.
+   * Currently any contractor can apply to any active jobs that accept applications
+   * (not draft, not canceled) unless his application was already rejectet
+   *
+   * @param {mixed} $user
    *
    * @return boolean
    */
-
-  public function isAwaitingConfirmation()
+  public function allowApplication($user)
   {
+    if( !$this->acceptsApplications() ) return false;
 
-    return ( $this->status == self::$_STATUS['awaitingEmail'] && $this->owner()->confirmed == 1 );
+    // We should allow non-existing users to apply: they should be redirected to the login/registration page
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return true;
+
+    $candidate = $this->candidate($user_id);
+    return( !$candidate->exists() or !$candidate->is('rejected') );
   }
 
   /**
-   * Returns 'true' if a the job has not been approved by the moderators.
+   * checks if the given user can invite contractors for this job.
+   * Currently the job owner is the only person who can invite contractors to work
+   * and the invitation can only happen for pending, open and hired jobs that are not deleted
+   *
+   * @param {mixed} $user
    *
    * @return boolean
    */
-  public function isAwaitingModeration()
+  public function allowInvitation($user)
   {
-    return ( $this->approved == 0 );
+    // The job should exist
+    if( !$this->exists() or $this->deleted ) return false;
+
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return false;
+
+    return ($this->owner_id == $user_id
+        and $this->is('active'));
   }
+
+  /**
+   * checks if the given user can view and contact (interview) applicants for this job.
+   * Currently the job owner is the only person who can do this.
+   * The applications can be submited for any live non-draft job
+   *
+   * @param {mixed} $user
+   *
+   * @return boolean
+   */
+  public function allowInterview($user)
+  {
+    // The job should exist
+    if( !$this->exists() or $this->deleted ) return false;
+
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return false;
+
+    return ($this->owner_id == $user_id
+        and $this->status != self::$_STATUS['draft']);
+  }
+
+  /**
+   * checks if the given user can post messages on this job.
+   *
+   * @param {mixed} $user
+   *
+   * @return boolean
+   */
+  public function allowMessage($user)
+  {
+    // The job should exist and should not be in the 'draft' stage
+    if( !$this->exists() or $this->deleted or $this->status == self::$_STATUS['draft'] ) return false;
+
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( !$user_id ) return false;
+
+    // Employers can message on their jobs
+    if( $this->owner_id == $user_id ) return true;
+
+    // Contractors can not message on jobs unless:
+    // - they are hired for the job, pending or being interviewed
+    $candidate = $this->candidate($user_id);
+    if( !$candidate->exists() ) return false;
+    return ($candidate->is('hired') or $candidate->is('interviewing') or $candidate->is('pending'));
+  }
+
+  /**
+   * Returns either the fixed price of the job or the hourly rate of the job, depending on the job type.
+   *
+   * @return string
+   */
+  public function terms()
+  {
+    if( $this->isFixed() )
+    {
+      return 'Fixed - '.money($this->budget);
+    }
+    elseif( $this->isHourly() )
+    {
+      return 'Hourly - '.money($this->budget);
+    }
+    elseif( $this->isPerUnit() )
+    {
+      return 'Per unit - '.money( $this->budget ); 
+    }
+  }
+
+  /**
+   * Returns skills listed for this job.
+   *
+   * @return array : stdClass (skills JOIN fr_jobs_skills)
+   */
+  public function skills()
+  {
+    if( !isset($this->_custom_vars['_skills']) )
+    {
+      $this->_custom_vars['_candidate'] = true;
+      if( $this->exists() )
+        $this->_skills = $this->db->from('skills')->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')->where('fr_jobs_skills.job_id = '.$this->id)->get()->result();
+      else
+        $this->_skills = array();
+    }
+    return $this->_skills;
+  }
+
+  /* ATTACHMENTS */
+  /** 
+   * returns job posting files 
+   */
 
   /**
    * Returns the file corresponding to the job. @todo unverified
    *
-   * @return $this->_files @todo unverified
+   * @return $this->_custom_vars[$index] @todo unverified
    */
-  public function file()
+  public function files()
   {
+    // if this job is not a populated object
+    // return an empty array
+    if( !$this->exists() )
+      return array();
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $result = $this->db->where( array('job_id'=>$this->id) )->get('fr_jobs_files');
-      $this->$index = $result->result();
-      $this->_custom_vars[$index] = true;
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id, 'deleted' => 0) );
+      $this->_custom_vars[$index] = $files;
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
   }
 
   /**
-   * Returns the fileBucket directory of fr_job objects ('fr-jobs-files').
+   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. 
    *
-   * @return string
+   * @param array $file_data: file data to be saved
    */
-  public function fileBucket()
+  public function saveFile($file_data)
   {
-    return self::$_FILE_BUCKET;
+    $CI = &get_instance();
+    $CI->load->model('file');
+    $CI->file->clear();
+    $CI->file->type = $CI->file->type('fjpf')->id;
+    $CI->file->source_id = $this->id;
+    $CI->file->save( $file_data );
+  }
+
+  /** Delete the file associated with this job from Amazon's S3 Simple Storage Service. @todo unsure */
+  public function deleteFile()
+  {
+    $CI = &get_instance();
+    $CI->load->library('s3');
+    if( $this->s3->deleteObject($this->file, self::$_FILE_BUCKET) )
+    {
+      $this->file = '(null)';
+      $this->save();
+    }
   }
 
   /*
    APPLICATIONS & ASSIGNMENTS
    */
-
   /**
-   * Returns the a candidate of this job with $candidate_id.
+   * Returns the candidates for the job, filtered by $status, if set.
    *
-   * @param integer $candidate_id
+   * @param integer $status
    *
-   * @return array : stdClass (fr_candidates JOIN users)
+   * @return array : stdClass (fr_candidates JOIN fr_users JOIN users)
    */
-  public function candidate($candidate_id)
+  public function candidates($status = null)
   {
-    $index = '_candidate_'.$this->id.'_'.$candidate_id;
+    $index = '_applications_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('candidate', $name, true);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->from('fr_candidates')->join('users', 'users.id = fr_candidates.provider_id')->where('fr_candidates.job_id = '.$this->id.' AND fr_candidates.provider_id = '.$candidate_id)->get()->row();
-      $this->$index = $CI->$name->load($this->$index);
-    }
-    return $this->$index;
-  }
-
-  /**
-   * Returns the a status code of the user's application for this job
-   *
-   * $param integer|object $user
-   *
-   * @return integer
-   */
-  public function applicationStatus($user)
-  {
-    if (is_object($user)) $user_id = $user->id; else $user_id = $user;
-    $index = '_app_status_'.$this->id.'_'.$user_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('candidate', $name, true);
-      $CI->$name->read($user_id, $this->id);
-      $this->_custom_vars[$index] = $CI->$name->status;
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'status' => $status), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
     }
     return $this->_custom_vars[$index];
   }
 
-  /** @todo
+  /**
+   * Returns all the invitations fot this job
    *
-   * @return @todo
+   * @return array : stdClass (fr_candidates JOIN fr_users JOIN users)
    */
-  public function lastAssignment()
+  public function invitations()
   {
-    $index = 'last_assignment_'.$this->id;
+    $index = '_invitations_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('assignment', $name, true);
-      $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->from('fr_assignments')->where('fr_assignments.job_id = '.$this->id)->order_by('fr_assignments.start_date', 'DESC')->get()->row();
-      $this->$index = $CI->$name->load($this->$index);
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->get( array('job_id' => $this->id, 'invited' => true), array( 'status' => 'DESC', 'activity_date' => 'DESC' ) );
     }
-    return $this->$index;
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Returns the number of candidates, filtered by $status, if set.
+   *
+   * $param integer $status
+   *
+   * @return integer
+   */
+  public function numberOfCandidates($status = 'active')
+  {
+    $index = '_number_of_applications_'.$this->id.'_'.$status;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->count( array('job_id' => $this->id, 'status' => $status) );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Returns the number of invited contractors
+   *
+   * @return integer
+   */
+  public function numberOfInvitations()
+  {
+    $index = '_number_of_invitations_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = &get_instance();
+      $ci->load->model('candidate', 'application', true);
+      $this->_custom_vars[$index] = $ci->application->count( array('job_id' => $this->id, 'invited' => true) );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Returns a model object for the user's application for this job
+   *
+   * $param {integer|object} $user
+   *
+   * @return {object}
+   */
+  public function candidate($user)
+  {
+    $CI= & get_instance();
+    $index = '_job_application';
+    $CI->load->model('candidate', $index, true);
+
+    // The user should exist
+    $user_id = self::checkUser($user);
+    if( $user_id ) $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
+
+    return $CI->$index;
+  }
+
+  /**
+   * returns a list of assignments created for this job
+   *
+   * @param {string} $status : assignment status ('completed', or 'in progress', 'all' by default)
+   *
+   * @return array
+   */
+  public function assignments($status = 'all')
+  {
+    if( !$this->exists() ) return false;
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+
+    $filter = array('job_id' => $this->id, 'start_date IS NOT null' => '');
+
+    if( $status == 'completed' )
+      $filter['end_date IS NOT null'] = '';
+    elseif( $status == 'in progress' )
+      $filter['end_date IS null'] = '';
+
+    return $CI->assignment->get( $filter );
+  }
+
+  /**
+   * returns a number of assignments created for this job
+   *
+   * @param {string} $status : assignment status ('completed', or 'in progress', 'all' by default)
+   *
+   * @return {integer}
+   */
+  public function numberOfAssignments($status = 'all')
+  {
+    if( !$this->exists() ) return false;
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+
+    $filter = array('job_id' => $this->id, 'start_date' => array('sql' => 'start_date IS NOT null'));
+
+    if( $status == 'completed' )
+      $filter['end_date_not_null'] = array('sql' => 'end_date IS NOT null');
+    elseif( $status == 'in progress' )
+      $filter['end_date_null'] = array('sql' => 'end_date IS null');
+
+    return $CI->assignment->count( $filter );
   }
 
   /**
@@ -809,6 +985,151 @@ class Job extends BaseProject
     {
       return 0;
     }
+  }
+
+  /**
+   * Passes the save call up to parent::save().
+   * Sets default values for attributes related to the job type
+   *
+   * @return boolean
+   */
+  public function save()
+  {
+    if( $this->type == self::$_HOURLY_TYPE )
+    {
+      $this->estimated_end_date = null;
+    }
+    elseif( $this->type == self::$_FIXED_BUDGET_TYPE )
+    {
+      $this->duration = null;
+      $this->workload = null;
+    }
+
+    if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
+      $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
+    if( $this->estimated_end_date )
+      $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
+
+    // Last change date is now
+    $this->last_change_date = date('Y-m-d H:i:s');
+
+    return parent::save();
+  }
+
+  /**
+   * Saves any new skills from $skills to the skills db table.
+   *
+   * @param string $skills
+   */
+  public function saveSkills($skills)
+  {
+    $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
+    if( trim($skills) != '' )
+    {
+      $CI = & get_instance();
+      $CI->load->model('skill', 'skill', true);
+      $skills = explode(', ', $skills);
+      foreach( $skills as $skill )
+      {
+        $skill = trim($skill);
+        if( $skill != '')
+        {
+          $CI->skill->clear();
+          $CI->skill->readByName( $skill );
+          if( !$CI->skill->exists() )
+          {
+            $CI->skill->name = ucfirst( $skill );
+            $CI->skill->save();
+          }
+          $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+        }
+      }
+    }
+  }
+
+  /**
+   * Changes the job status 'pending' to 'open'
+   * It also approves the payment method that
+   * was attached to pay for the job, if there was one
+   *
+   * @return {boolean}
+   */
+  public function approve()
+  {
+    if( $this->is('pending') )
+    {
+      $this->status = self::$_STATUS['open'];
+      // Add the difference of time lost when job was in moderation
+      $time_passed = diff('now', $this->publish_date);
+      $publish_date = strtotime( '+ '. $time_passed->days.' days', strtotime( $this->publish_date ) );
+      $publish_date = strtotime( '+ '. $time_passed->hours.' hours', strtotime( $this->publish_date ) );
+      $expiry_date = strtotime( '+ '. $time_passed->days.' days', strtotime( $this->expiry_date ) );
+      $expiry_date = strtotime( '+ '. $time_passed->hours.' hours', strtotime( $this->expiry_date ) );
+      $this->publish_date = date('Y-m-d H:i:s', $publish_date);
+      $this->expiry_date = date('Y-m-d H:i:s', $expiry_date);
+
+      if( $this->save() )
+      {
+        $ci = & get_instance();
+        $ci->load->model_only('ProjectsPaymentMethod');
+
+        return ProjectsPaymentMethod::setConfidences($this->project_get_project_id());
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Opens the job posting so that the job appears
+   * on the browse page and starts accepting applications
+   */
+  public function openPosting()
+  {
+    if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('pending') ) return false;
+
+    $this->status = self::$_STATUS['open'];
+    $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
+    $this->save();
+
+    //Set this expiry date changed message as the successor to any other expiry related messages
+    $ci = &get_instance();
+    $ci->load->model('SystemLog', 'log');
+    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
+    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
+    $ci->log->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['job_has_expired']);
+  }
+
+  /**
+   * Closes the job posting
+   *
+   * @return {boolean}
+   */
+  public function closePosting()
+  {
+    if( !$this->exists() or $this->deleted ) return false;
+
+    $this->status = self::$_STATUS['closed'];
+    $this->close_date = date('Y-m-d H:i:s');
+    return $this->save();
+  }
+
+  /**
+   * soft-delete current job
+   */
+  public function delete()
+  {
+    $this->deleted = 1;
+    return $this->save();
+  }
+
+  /**
+   * restore soft-deleted job
+   */
+  public function restore()
+  {
+    $this->deleted = 0;
+    return $this->save();
   }
 
   /**
@@ -842,212 +1163,21 @@ class Job extends BaseProject
   }
 
   /**
-   * determines HTW fee rate (in %) for a new assignment
+   * See superclass documentation.
    *
-   * @return float
+   * @return int
    */
-  public function feeRate()
+  public function project_get_visible()
   {
-    $index = '_proposed_bid_'.$this->id;
-    $name = $index.'_model';
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    return $CI->$name->feeRate();
-  }
-
-  /**
-   * determines HTW fee of new assignment based on job's budget
-   *
-   * @return float
-   */
-  public function fee()
-  {
-    return $this->budget * $this->feeRate();
-  }
-
-  /**
-   * Sets the filter options, checkboxes and names for categories or subcategories, using $filter and $params.
-   *
-   * @param array $filter : one of the entries of the static $_FILTERS arrays in this class' variables
-   * @param array $params : set when filtering subcategories; it is set to the category id
-   *
-   * @return array : stdClass (categories OR subcategories)
-   */
-  public static function filterOptions($filter, $params = null)
-  {
-    if( isset($filter['options']) )
+    $parent_visible = parent::project_get_visible();
+    if( $parent_visible )
     {
-      return $filter['options'];
+      // Visibility returns false on private jobs, but we only have to
+      // consider private jobs if the job is otherwise visible.
+      return( !$this->private and $this->status != self::$_STATUS['closed'] ) ? 1 : 0;
     }
-    else
-    {
-      $ci = &get_instance();
-      switch( strtolower( $filter['name'] ) )
-      {
-        case 'categories':
-          $ci->load->model('category');
-          return $ci->db->order_by('name', 'asc')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
-          break;
-        case 'subcategories':
-          if( isset($params) )
-          {
-            return $ci->db->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
-          }
-          else
-          {
-            return array();
-          }
-          break;
-      }
 
-      // NEEDS RETURN (unless $filter['name'] can only be categories or subcategories)
-    }
-  }
-
-  /** @todo
-   *
-   * @param string $filter_name
-   * @param integer $option_id
-   *
-   * @return @todo
-   */
-  public static function optionValue($filter_name, $option_id)
-  {
-    $ci = &get_instance();
-    foreach( self::$_FILTERS as $filter )
-    {
-      if( $filter['name'] == $filter_name )
-      {
-        foreach( self::filterOptions($filter) as $option )
-        {
-          if( $option['id'] == $option_id )
-          {
-            return $option['value'];
-          }
-        }
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Checks $query for illegal search syntax, strips off illegal syntax and return.
-   *
-   * @param string $query
-   *
-   * @return string $result
-   */
-  public function strip_query($query)
-  {
-    $result = '';
-    $keywords = explode(' ', $query);
-    foreach ($keywords as $keyword)
-    {
-      $i = 0; // wildcard conflict resolution
-      while ($keyword[$i] == '*' || $keyword[$i] == '?')
-      {
-        // removing leading wildcards
-        $keyword = substr($keyword, $i+1);
-      }
-
-      $keyword_filter = str_replace('?', '', $keyword); // removing all wildcard characters
-      $keyword_filter = str_replace('*', '', $keyword_filter);
-      $keyword_filter = str_replace('~', '', $keyword_filter);
-
-      if (strlen($keyword_filter) < 3)
-      {
-        // if less than 3 non-wildcard characters, cannot use wildcard
-        $keyword = $keyword_filter;
-      }
-      else
-      {
-        // $keyword .= '~'; // attach one in case there are no wildcards
-        for ($i=0;$i<strlen($keyword);$i++)
-        {
-          if ($keyword[$i] == '?' || $keyword[$i] == '*')
-          {
-            str_replace('~', '', $keyword);
-          }
-        }
-      }
-      $result .= ' '.$keyword;
-    }
-    return $result;
-  }
-
-  /**
-   * Returns the number of jobs found using Zend Lucene Search.
-   *
-   * @param string $keyword
-   * @param {mixed} $category_id
-   *
-   * @return integer
-   */
-  public function zend_numberOfJobs($keyword = null, $category_id = null)
-  {
-    // return count( $this->zend_jobs($keyword, $category_id) );
-  }
-
-  /**
-   * Searches for jobs using Zend Lucene Search. note: unfinished; commented out for now
-   *
-   * @param string $keyword
-   * @param {mixed} $category_id
-   * @param integer $page
-   *
-   * @return array : stdClass (fr_jobs)
-   */
-  public function zend_jobs($keyword = null, $category_id = null, $page = null)
-  {
-    // $this->load->library('zend');
-    // $this->zend->load('Zend/Search/Lucene');
-    // $this->indexPath = APPPATH.'search/index';
-    // $index = Zend_Search_Lucene::open($this->indexPath.'/fr_jobs');
-    //
-    // $query = '';
-    //
-    // if( !isNull($keyword) && is_string($keyword) && strlen($keyword) ) { // filter by keyword
-    // $keyword = $this->strip_query($keyword); // query conflict resolution
-    // $query .= "(title:".$keyword." OR description:".$keyword." OR skills:".$keyword.") ";
-    // }
-    // if ( sizeof($category_id) ) {
-    // if (is_array($category_id)) { // filtering by subcategory
-    // $query .= "(";
-    // foreach($category_id as $subcategory_id) {
-    // $query .= "subcategory_id:".$subcategory_id." OR ";
-    // }
-    // $query = substr($query, 0, -4); // getting rid of the OR at the end
-    // $query .= ") ";
-    // } else // filtering by category
-    // $query .= " category_id:".$category_id." ";
-    // }
-    // if (strlen($query)<1) { // return all (done via the categories id)
-    // $categories = $this->db->from('categories')->select_max('id')->get()->result_array();
-    // for ($i=1; $i<=$categories[0]['id']; $i++) {
-    // $query .= "AND (category_id:".$i.") ";
-    // }
-    // }
-    // $jobs = array();
-    // $result = $index->find($query);
-    //
-    // foreach ($result as $i => $item) { // converting from zend queryhit object to std object
-    // $jobs[$i] = new stdClass();
-    // $doc = $item->getDocument();
-    // foreach($doc->getFieldNames() as $field){
-    // if (!strcmp($field, 'job_id')) // resolving index id; the actual fr_jobs.id is stored as job_id
-    // $jobs[$i]->{'id'} = $item->{$field};
-    // else if (strcmp($field, 'id'))
-    // $jobs[$i]->{$field} = $item->{$field};
-    // }
-    // }
-    // if( is_numeric($page) ) { // pagination
-    // for ($i = ( ($page - 1) * 20 ); $i < ( ($page - 1) * 20 ) + 20; $i++) {
-    // if (count($jobs) > $i)
-    // $limited_jobs[] = $jobs[$i];
-    // }
-    // if (count($jobs) > 0)
-    // return $limited_jobs;
-    // }
+    return 0;
   }
 
   /**
@@ -1060,21 +1190,14 @@ class Job extends BaseProject
     $ci = &get_instance();
     $ci->load->model_only('SystemProject');
 
-    if (!$this->approved)
-    {
-      return SystemProject::$_GLOBAL_STATUS['draft'];
-    }
-
     switch ((int)$this->status)
     {
+      case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
       case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
       case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['awaitingCompany'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['awaitingEmail'] : return SystemProject::$_GLOBAL_STATUS['open'];
       default: return SystemProject::$_GLOBAL_STATUS['unset'];
     }
-
   }
 
   /**
@@ -1090,6 +1213,10 @@ class Job extends BaseProject
   /**
    * See superclass documentation.
    *
+   * TODO: until we decide on a sorting order, we will continue to use
+   * publish_date instead of expiry_date so that we can implement an
+   * absolute difference with 'today' ordering.
+   *
    * @return date
    */
   public function project_get_date()
@@ -1098,6 +1225,10 @@ class Job extends BaseProject
     {
       return $this->close_date;
     }
+    //elseif ($this->expiry_date)
+    //{
+    //  return $this->expiry_date;
+    //}
     elseif ($this->publish_date)
     {
       return $this->publish_date;
@@ -1106,7 +1237,6 @@ class Job extends BaseProject
     {
       return $this->estimated_start_date;
     }
-
   }
 
   /**
@@ -1138,6 +1268,237 @@ class Job extends BaseProject
   {
     return $this->numberOfCandidates();
   }
+
+
+  /**
+   * Returns true if the job will have to start immediately after hiring
+   *
+   *
+   */
+  Public function startsImmediately()
+  {
+    return empty( $this->estimated_start_date ); 
+  }
+
+  public function has( $code )
+  {
+    return parent::has( $code, config_item('sites')->freelance ); 
+  }
+
+  /**
+  * Initializes the budget type and the features
+  * types for a job
+  *
+  */
+  public function initialize( $budget_type_id = null )
+  {
+    if( !is_numeric( $budget_type_id ) and !$this->exists() )
+    {
+      $this->status = self::$_STATUS['draft'];
+      $this->expiry_date = date('Y-m-d H:i:s', strtotime( '+ 12 days' ) );
+    }
+    // init them to empty arrays
+    $this->_budget_types = array();
+    $this->_feature_types = array();
+    $this->_features = array();
+
+    $this->_feature_types = $this->db->query('select id, name from feature_types;')->result_array();
+
+    // If the start date for this job object
+    // is not set, then set it to today
+    if( isset($this->start_date) )
+      $date = $this->start_date;
+    else
+      $date = date('Y-m-d');
+
+    $this->_features = $this->db
+      ->select('features_available.*')
+      ->from('features_available')
+      ->join('job_budget_types_features', 'job_budget_types_features.feature_id = features_available.id')
+      ->join('budget_types', 'budget_types.id = job_budget_types_features.budget_type_id')
+      ->where('budget_types.site', config_item('sites')->freelance)
+      ->where('features_available.start_date <=', $date)
+      ->where(' ( `features_available`.`end_date` > \''.$date.'\' OR `features_available`.`end_date` IS NULL )', null, false)
+      ->get()
+      ->result_array();
+    
+    $budget_types = $this->db
+      ->select('budget_types.*')
+      ->from('budget_types')
+      ->where('site', config_item('sites')->freelance)
+      ->where('start_date <=', $date)
+      ->where(' ( `budget_types`.`end_date` > \''.$date.'\' OR `budget_types`.`end_date` IS NULL )', null, false )
+      ->get()
+      ->result_array();
+
+    // Add the free features to the budget types
+    foreach ($budget_types as $type)
+    {
+      $cur_budget_type_features = array();
+      $features = $this->db
+        ->select('feature_id')
+        ->from('job_budget_types_features')
+        ->where('budget_type_id', $type['id'])
+        ->where('feature_type_id', 1)
+        ->get()
+        ->result_array();
+      foreach ( $features as $feature )
+      {
+        $cur_budget_type_features[] = $feature['feature_id'];
+      }
+      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'deposit'=>$type['deposit'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
+    }
+  }
+
+  public function features($type, $date = null)
+  {
+    return parent::features($type, config_item('sites')->freelance, $date);
+  }
+
+  public function saveFeatures($paid_features = null, $free_features = null, $date = null )
+  {
+    parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date); 
+  }
+
+  /**
+   * Overrides the read method from the basemodel and runs initialize() as well
+   *
+   * @param {integer} $id
+   *
+   * @return boolean true if object is created, otherwise false
+   */
+  public function read($id)
+  {
+    if(parent::read($id))
+    {
+      $this->initialize($this->budget_type_id);
+      return $this;
+    }
+    return false;
+  }
+
+  /**
+  * retuns true if the publish_date for this job is set
+  *
+  */
+  public function published()
+  {
+    return !empty( $this->publish_date);
+  }
+
+  /**
+   * Returns the total tax for this job.
+   *
+   */
+  public function tax($item=null, $state = null)
+  {
+    $feature_tax = 0;
+    $job_tax = 0;
+
+    if( $this->published() )
+      $date = $this->publish_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
+      $state = $this->owner()->address($date)->state;
+    if( !empty( $state ) )
+    {
+      if( is_null($item) )
+      {
+        $job_tax = ( $this->adminFee() + $this->adjustment() ) * $this->taxRate( $state );
+        $feature_tax = $this->featuresFee() * $this->taxRate( $state );
+      }
+    }
+    return $job_tax + $feature_tax;
+  }
+
+  /**
+  * Call the parent taxRate with the proper date
+  *
+  */
+  public function taxRate( $state = null )
+  {
+    if( $this->published() )
+      $date = $this->publish_date;
+    else
+      $date = date('Y-m-d H:i:s');
+    
+    return parent::taxRate( $date, $state );
+  }
+
+  /**
+   * The total amount of budget on the job, including the administrator fees and feature fees.
+   *
+   * @param string $include_tax : If true, the total amount also includes tax fees. Default true.
+   *
+   * @return integer
+   */
+  public function amount( $include_tax = true, $include_adjustments = true )
+  {
+    $amount = $this->adminFee() + $this->featuresFee();
+    if( $include_tax )
+      $amount += $this->tax();
+    if( $include_adjustments )
+      $amount += $this->adjustment();
+    return $amount;
+  }
+
+  /**
+  * returns the adjustments for this job ( for now there are no adjustments, so return 0 )
+  *
+  */
+  public function adjustment()
+  {
+    return 0; 
+  }
+
+  /**
+  * Returns 1 if the current job is featured
+  * See superclass definition
+  *
+  */
+  public function project_get_featured()
+  {
+    if( $this->has('f') )
+      return 1;
+    else
+      return 0; 
+  }
+
+  /**
+  * Returns 1 if the current job is highlighted
+  * See superclass definition
+  *
+  */
+  public function project_get_display()
+  {
+    if( $this->has('hl') )
+      return systemproject::$_DISPLAY_OPTIONS['highlight'];
+    else
+      return 0;
+  }
+  
+  /**
+   * Returns a boolean indicating whether $feature is in the project's budgetType.
+   *
+   * @param {mixed} $feature : String (match against feature code) | integer
+   * @param $is_default: Check to make sure the feature is a default option for this budget type
+   *
+   * @return boolean
+   */
+  public function inBudgetType( $feature, $is_default = false )
+  {
+    if( !$is_default )
+      return parent::inBudgetType($feature);
+    else
+    {
+      $budgetType = $this->budgetType();  
+      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1; 
+    }
+    return false;
+  }
+
+
 
   public function validateChild()
   {
@@ -1189,7 +1550,7 @@ class Job extends BaseProject
     }
     if( !$this->_ov->max_length( $this->file, 50 ) )
     {
-      $this->session->set_validationmsg('File cannot exceed max length of 50');
+      $this->session->set_validationmsg('File name cannot exceed max length of 50');
       $valid = false;
     }
     if( !$this->_ov->is_natural_no_zero( $this->owner_id ) )
@@ -1230,4 +1591,3 @@ class Job extends BaseProject
     return $valid;
   }
 }
-?>

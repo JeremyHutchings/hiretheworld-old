@@ -123,6 +123,24 @@ class Comment extends BaseModel
                 ->where($user_type.'_comments.source_id = '.$source_id)->get('comments')->row();
   }
   
+  /**
+   * Returns the file corresponding to the job. @todo unverified
+   *
+   * @return $this->_custom_vars[$index] @todo unverified
+   */  
+  public function file()
+  {
+    $index = '_file_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }  
+  
    /**
    * adds a comment's data for a design contest designer into the dt_designs_comments table
    *

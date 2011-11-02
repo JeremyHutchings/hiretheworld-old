@@ -1,7 +1,29 @@
-.information {
+.country-code {
+  width: 60px;
+}
+.area-code {
+  width: 66px;
+}
+.local-number{
+  width: 130px;
+}
+
+#contactInformation .optional {
+  font-weight: normal;
+}
+
+#contactInformation {
   font-size: 15px;
 }
-.information th {
-  text-align: right;
-  width: 350px;
+
+#contactInformation div#tooltip{
+  font-size: 9px;
+}
+
+#contactInformation div#privacy{
+  font-size: 12px;
+}
+
+#contactInformation .portalContent .span-24 {
+  padding: 8px;
 }

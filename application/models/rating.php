@@ -104,12 +104,14 @@ class Rating extends BaseModel
 
     if ($grouped)
     {
-      $beg = "SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) value, SUM(5*r.weight*v.project_weight/20)/SUM(v.project_weight) max_value ";
+      $beg = "SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) value, SUM(5*r.weight*v.project_weight/20)/SUM(v.project_weight) max_value,
+        COUNT(*) as rating_count";
       $end = "";
     }
     else
     {
-      $beg = "r.name, SUM(v.value*v.project_weight)/SUM(v.project_weight) value";
+      $beg = "r.name, SUM(v.value*v.project_weight)/SUM(v.project_weight) value,
+        COUNT(*) as rating_count";
       $end = "GROUP BY r.id, r.name";
     }
 
@@ -145,7 +147,7 @@ class Rating extends BaseModel
    *
    * @param {mixed} $user: a user ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function providerRatings($user)
   {
@@ -157,7 +159,7 @@ class Rating extends BaseModel
    *
    * @param {mixed} $user: a user ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function providerAverage($user)
   {
@@ -169,7 +171,7 @@ class Rating extends BaseModel
    *
    * @param {mixed} $user: a user ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function clientRatings($user)
   {
@@ -181,7 +183,7 @@ class Rating extends BaseModel
    *
    * @param {mixed} $user: a user ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function clientAverage($user)
   {
@@ -201,26 +203,30 @@ class Rating extends BaseModel
     if (is_object($user)) $user_id = $user->id;
     else $user_id = $user;
 
-    if (is_object($source)) $sourceId = $source->id;
-    else $sourceId = $source;
-
-    if (!$site && is_object($source))
-    {
+    if (isset(self::$_SITES[$site])) $site = self::$_SITES[$site];
+    
+    $CI = &get_instance();
+    $CI->db->select('count(*) cnt')->where('rated_by = '.$user_id);
+    
+    if (is_object($source))
+    {      
       switch( get_class($source) )
       {
         case 'Assignment':
-          $site = self::$_SITES['freelance'];
+          $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
           break;
         case 'ProjectWinner':
-          $site = self::$_SITES['designtourney'];
+          $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
+          break;
+        case 'Project':  
+          $CI->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));      
           break;
       }
     }
-
-    if (isset(self::$_SITES[$site])) $site = self::$_SITES[$site];
-
-    $CI = &get_instance();
-    $ret = $CI->db->query('select count(*) cnt from summary_rating where source_id='.$sourceId.' and site='.$site.' and rated_by='.$user_id)->row()->cnt;
+    else
+      $CI->db->where(array('source_id' => $source, 'site' => $site));
+    
+    $ret = $CI->db->get('summary_rating')->row()->cnt;
 
     return $ret>0;
   }
@@ -231,7 +237,7 @@ class Rating extends BaseModel
    * @param {mixed} $user: a user ID/object to check ratings for
    * @param {mixed} $source: a source ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function ratings($user, $source)
   {
@@ -282,7 +288,7 @@ class Rating extends BaseModel
           $ratings[] = $rating;
           unset($rating);
         }
-        if ( sizeof($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
+        if ( count($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
         {
           $rating->score = 0;
           $ratings[] = $rating;
@@ -356,7 +362,7 @@ class Rating extends BaseModel
    * @param {mixed} $user: a user ID/object to check ratings for
    * @param {mixed} $source: a source ID/object to check ratings for
    *
-   * @return arrat: integer
+   * @return array: integer
    */
   public static function projectScore($user, $project)
   {

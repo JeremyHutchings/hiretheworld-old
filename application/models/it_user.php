@@ -55,10 +55,11 @@ class IT_User extends DT_User
       $this->db->insert('it_users', array('user_id'=>$this->id));
       $this->notifications = $this->notifications.$this->defaultNotifications();
       $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
+      $this->addDefaultSubscription('IDEA', 'Open Idea Contests');
     }
   }
 
-  public function rated($object, $type = 'user', $site = null)
+  public function rated($object, $type = 'user')
   {
     return parent::rated($object, $type, 'idea_contests'); 
   }

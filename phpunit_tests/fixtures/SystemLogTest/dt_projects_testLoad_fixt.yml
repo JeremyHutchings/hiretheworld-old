@@ -1,0 +1,32 @@
+- id: 3
+  project_type_id: 1
+  name: Pink Rose Home Support Services
+  public_description: Compassion, competence, professionalism
+  budget_type_id: 1
+  tagline: people caring for people
+  organization_name:
+  organization_description: Provides services in clients homes (usually elderly or people with disabilities) to help with activities of daily living, like house keeping, meal preparation, assisting with personal activities (bathing, toileting, etc), companionship (visiting, sitting).
+  audience_description: Primary target is baby boomers - people 45 - 65 years of age who are caring for independently living elderly parents or grand parents. These people are more often women, and don't have time to meet demands. Secondary targets are elderly themselves, or people with disabilities or people recovering from hospital.
+  product_description: Compassion, competence, professionalism
+  audience_comment: &quot;This company looks they will take care of mom.&quot; They should get warm sense of trust that people in our care will be treated well and will be in good hands.
+  organization_uniqueness: We are small, community based, and will provide superior customer service. We treat our clients with dignity and respect and provide consistency of service.
+  specific_request: a pink rose
+  number_of_pages:
+  additional_comments: Since the target audience for this company is older (a bit traditional ?) maybe a (tiny) little nostalgia in design ?
+  start_date: |
+    2009-09-03 09:48:46
+  length: 9
+  owner_id: 603
+  status: 4
+  users_codes_id:
+  last_rated: |
+    2009-09-12 09:48:46
+  code: a12b1
+  draft: 0
+  featured: 0
+  saved: |
+    0000-00-00 00:00:00
+  extended: |
+    2009-09-03 09:48:46
+  promo_code_id:
+  mkt_material:

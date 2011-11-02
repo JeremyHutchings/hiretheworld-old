@@ -3,7 +3,7 @@ class Validate extends CI_Controller {
 
   function __construct()
   {
-    parent::__construct();  
+    parent::__construct();
     $this->config->setSite('hiretheworld');
   }
 
@@ -17,28 +17,11 @@ class Validate extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function canApply()
-  {
-    if( !$this->auth_user->isProvider() )
-    {
-      $this->session->set_usermsg(4, 'Please log in or create an account as a contractor first.');
-      $data['data'] = site_url('users/login');
-    }
-    elseif( $this->auth_user->hasCompleted('registration') )
-      $data['data'] = true;
-    else
-    {
-      $this->session->set_usermsg(4, 'Please complete your personal information first.');
-      $data['data'] = site_url('users/contact-information');
-    }
-    $this->load->view('ajax-response', $data); 
-  }
-
   function loggedIn()
   {
     if( !$this->auth_user->loggedIn() )
     {
-      $this->session->set_usermsg(9, 'Please log in first.'); 
+      $this->session->set_usermsg(9, 'Please log in first.');
     }
     $data['data'] = $this->auth_user->loggedIn();
     $this->load->view('ajax-response', $data);
@@ -47,8 +30,11 @@ class Validate extends CI_Controller {
   function unique($type, $current_value = false)
   {
     $data['data'] = false;
-    if( $current_value )
-      $this->db->where( "id !=".$current_value);
+    if( is_numeric( $current_value ) )
+      $this->db->where( "id !=", $current_value);
+    elseif( $current_value = 'current_user' and $this->auth_user->loggedIn() )
+      $this->db->where('id !=', $this->auth_user->id );
+
     switch($type)
     {
       case 'user_name':
@@ -56,11 +42,19 @@ class Validate extends CI_Controller {
           $data['data'] = true;
       break;
       case 'email_address':
-        if( $this->db->where( "email_address = '".$this->input->get('email_address')."'" )->from('users')->get()->num_rows() == 0 )
+        $this->load->library('form_validation');
+
+        if( !$email = $this->input->get('email_address') )
+          $email = $this->input->get('email');
+        if( !$this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+          $data['data'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login').'"><strong>log in</strong></a> to continue';
+        elseif( !$this->form_validation->email( $email ) )
+          $data['data'] = 'Invalid email address. Make sure the spelling is correct'; 
+        else
           $data['data'] = true;
       break;
       case 'promo_code':
-        if( $this->db->where('code', $this->input->get('code'))->get('promo_codes')->num_rows() == 0 ) 
+        if( $this->db->where('code', $this->input->get('code'))->get('promo_codes')->num_rows() == 0 )
           $data['data'] = true;
       break;
     }
@@ -70,15 +64,15 @@ class Validate extends CI_Controller {
 
   function username()
   {
-    //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);    
+    //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);
     $user_name = $this->input->get('user_name');
     $permitted_chars = 'a-z0-9';
     $extra_chars = ' ~.:_-';
-    if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) ) 
+    if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) )
     {
       if ( !preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*$|i", $user_name) )
         $data['data'] = 'Username must contain at least one letter or number';
-      else      
+      else
       {
         if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
           $data['data'] = true;
@@ -139,6 +133,56 @@ class Validate extends CI_Controller {
     $this->promoCode->readByDomain( $this->input->get('domain') );
     if( !$this->promoCode->exists() )
        $data['data'] = true;
+
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * Filter name
+   * - must not contain '#', '$', '%', '/', or '?'.
+   * - must be between 1 and 60 characters.
+   */
+  function filterName()
+  {
+    $data['data'] = false;
+    if ($this->auth_user->exists())
+    {
+      $filterName = trim($this->input->get('filter_name'));
+      $length = strlen($filterName);
+
+      if ($length == 0)
+      {
+        $data['data'] = "a filter may not be blank";
+      }
+      elseif ($length > 60)
+      {
+        $data['data'] = "a filter must contain less than 60 characters";
+      }
+      elseif (preg_match('/[#$%\/\?]/', $filterName))
+      {
+        $data['data'] = "a filter may not contain the following characters: '#,$,%,/,?'";
+      }
+      elseif ($this->db->get_where('users_filters', array('user_id' => $this->auth_user->id, 'name' => $filterName))->num_rows > 0)
+      {
+        $filterId = $this->input->get('filter_id');
+        if ((!empty($filterId)) && ($this->db->get_where('users_filters', array('id' => $filterId, 'name' => $filterName))->num_rows > 0))
+        {
+          // ok if the name is the same as what it already is
+          $data['data'] = true;
+        }
+        else
+        {
+          $data['data'] = "a filter with this name already exists";
+        }
+
+      }
+      else
+      {
+        $data['data'] = true;
+      }
+
+    }
 
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);

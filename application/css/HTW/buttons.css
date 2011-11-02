@@ -4,6 +4,9 @@ a.action:hover, a.action-right:hover {
   color: #fff;
 /*  background-color: #0ca1ff;*/
 }
+a.action:visited, a.action-right:visited {
+  color: #fff;
+}
 a.action, a.action-right {
   background: #0978BE url('/application/images/cta-blue-button-bg.png') repeat-x 50% 0;
   text-decoration: none;
@@ -12,7 +15,7 @@ a.action, a.action-right {
   display: inline-block;
   text-align: center;
   font-weight: bold;
-  /*font-size: 130%;*/
+  font-size: 130%;
   margin-right: 10px;
   white-space: nowrap;
   border: 1px solid #0e76bc;
@@ -46,6 +49,9 @@ a.action.tiny, a.action-right.tiny {
   font-weight: bold;
   line-height: 1em;
 }
+a.action.narrow, a.action-right.narrow {
+  padding: 0.2em 0.6em;
+}
 
 a.action.top-right, a.action-right.top-right {
   font-size: 220%;
@@ -64,9 +70,6 @@ a.action.yellow, a.action-right.yellow {
   color: #192029;
   border: 1px solid #fdbc04;
 }
-a.action.go-right:after, a.action-right.go-right:after {
-  content: " >";
-}
 
 /* Disabled */
 a.action.disabled, a.action-right.disabled {
@@ -83,4 +86,40 @@ a.action.disabled:hover, a.action-right.disabled:hover {
 .align-right a.action, a.action-right {
   margin-right: 0;
   margin-left: 10px;
+}
+
+/* Tiny actions */
+.action.yellow.tiny 
+{
+  white-space: normal;
+  font-weight: normal; 
+  font-size: 60%;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+}
+
+/* Action links (not-button actions) */
+.action.link, .action.link:visited
+{
+  display: inline-block;
+  color: #0978BE;
+  background: none;
+  padding-right: 0;
+  padding-left: 0;
+  padding-top: 12px;
+  margin: 0;
+  border: none;
+  text-decoration: none;
+  text-align: center;
+  font-weight: bold;
+  font-size: 130%;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+
+.action.link:hover
+{
+  color: #0978BE;
+  text-decoration: underline;
 }

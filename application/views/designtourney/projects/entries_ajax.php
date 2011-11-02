@@ -33,7 +33,7 @@
                   <div class="tooltip">
                     <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                     <div class="text-left font-white word-wrap">
-                      <?= $entry->description.'<br /><hr />'.$entry->disclaimer ?>
+                      <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                     </div>
                   </div>
                 </div>
@@ -53,6 +53,17 @@
                       <? if ( $entry->isWinner() ): ?>
                         <div class="font-dark last">
                           Winner <?= $entry->isWinner() ?>
+                          <!--<? if ($this->auth_user->owns($project)): ?>
+                          <p>
+                            <a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id.'/#prize-'.$entry->isWinner(), true) ?>">
+                            <? if (!$entry->winner()->confirmed): ?>
+                              Download Files
+                            <? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>
+                              Give Feedback
+                            <? endif ?>
+                            </a>
+                          </p>
+                          <? endif ?>-->
                         </div>
                       <? elseif ( $entry->rating >= -1 and !$entry->deleted ): ?>
                         <? for ( $k = 1; $k <= 5; $k++ ): ?>
@@ -96,7 +107,7 @@
                   <div class="tooltip">
                     <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                     <div class="text-left font-white word-wrap">
-                      <?= $entry->description.'<br /><hr />'.$entry->disclaimer ?>
+                      <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                     </div>
                   </div>
                 </div>
@@ -145,7 +156,7 @@
       <? foreach ( $entries as $entry ): ?>
         <? $entry = $entryObject->load($entry) ?>
         <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
-          <li class="entries-block">
+          <li class="entries-block" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
             <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
               <ul class="list-items">
                 <li class="num-div <?= $project->winnersSelected() ? 'closed-contests-num-div' : '' ?>">
@@ -153,13 +164,14 @@
                   <? $container = $this->config->item('container_bucket') ?>
                   <? $rel = $entry->deleted ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
                   <? $href = $entry->deleted ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
-                  <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" title="<?= $entry->description ?>">
+                  <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" <title="<?= $entry->description ?>">
+                  <meta itemprop="description" content="<?= $entry->description ?>" />
                     <? // in closed contests pages: if the contest type and "Design" is too wide for the entry box, display only the contest type ?>
                     <? $contestType = $project->projectType()->_html->name.' Design' ?>
                     <? if( strlen($contestType) > 22 ): ?>
                       <? $contestType = substr($contestType, 0, strlen($contestType)-7); ?>
                     <? endif ?>
-                    <?= $project->winnersSelected() ? $contestType.' ' : '' ?>#<?= $entry->number ?>
+                    <span itemprop="name"><?= $project->winnersSelected() ? $contestType.' ' : '' ?>#<?= $entry->number ?></span>
                   </a>
                 </li>
                 <? if( $project->winnersSelected() ): ?>
@@ -169,8 +181,8 @@
                   <span class="no-link <?= $project->winnersSelected() ? '' : 'open-contests-name-title-div-span' ?>">by<?= !$project->winnersSelected() ? ':' : '' ?></span>
                 </li>
                 <li class="name-div <?= $project->winnersSelected() ? 'closed-contests-name-div' : '' ?>">
-                  <a href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile">
-                    <?= $project->winnersSelected() ? $entry->designer()->_html->user_name : $entry->designer()->_html->trimmedUsername() ?>
+                  <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile">
+                    <span itemprop="author"><?= $project->winnersSelected() ? $entry->designer()->_html->user_name : $entry->designer()->_html->trimmedUsername() ?></span>
                   </a>
                 </li>
                 <? if ( $entry->designer()->address()->country()->_html->name != '' ): ?>
@@ -202,7 +214,7 @@
               <div class="tooltip gray18_tooltip_adapter">
                 <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                 <div class="text-left font-white word-wrap">
-                  <?= $entry->description.'<br /><hr />'.$entry->disclaimer ?>
+                  <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                 </div>
               </div>
             </div>
@@ -239,6 +251,7 @@
                       <?= $entry->numberOfVotes() ?>
                     </li>
                   <? endif ?>
+                  <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
                   <li class="rating-div">
                     <? if ( $entry->isWinner() ): ?>
                       <div class="font-dark last">Winner <?= $entry->isWinner() ?></div>

@@ -11,7 +11,7 @@
     'cnt_jobs_deleted'      => 'number',
     'cnt_jobs_open'         => 'number',
     'cnt_jobs_closed'       => 'number',
-    'cnt_jobs_in_progress'  => 'number',
+    'cnt_jobs_hired'        => 'number',
     'cnt_jobs_finished'     => 'number',
     'total_paid'            => 'money',
     'client_value'          => 'money'
@@ -68,7 +68,7 @@
         <td class="archive"><?= ($campaign->cnt_jobs_deleted == 0)?'':$campaign->cnt_jobs_deleted ?></td>
         <td class="archive"><?= ($campaign->cnt_jobs_open == 0)?'':$campaign->cnt_jobs_open ?></td>
         <td class="archive"><?= ($campaign->cnt_jobs_closed == 0)?'':$campaign->cnt_jobs_closed ?></td>
-        <td class="archive"><?= ($campaign->cnt_jobs_in_progress == 0)?'':$campaign->cnt_jobs_in_progress ?></td>
+        <td class="archive"><?= ($campaign->cnt_jobs_hired == 0)?'':$campaign->cnt_jobs_hired ?></td>
         <td class="archive"><?= ($campaign->cnt_jobs_finished == 0)?'':$campaign->cnt_jobs_finished ?></td>
         <td class="archive"><?= ($campaign->total_paid == 0)?'':money($campaign->total_paid) ?></td>
         <td class="archive"><?= ($campaign->client_value == 0)?'':money($campaign->client_value) ?></td>
@@ -99,9 +99,24 @@
           &nbsp;(<?= round(100*$campaign->active_clients/$campaign->total_users,0) ?>%)
         <? endif ?>
         </td>
-        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_created == 0)?'':$campaign->cnt_contests_created ?></td>
-        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_open == 0)?'':$campaign->cnt_contests_open ?></td>
-        <td class="<?=$class ?>"><?= ($campaign->cnt_contests_finished == 0)?'':$campaign->cnt_contests_finished ?></td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'start_date[min]='.$start_date, 'start_date[max]='.$end_date, 'live=on', 'deleted=on'); ?>
+          <a href="<?= site_url('admin/designContests').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_contests_created == 0)?'':$campaign->cnt_contests_created ?>
+          </a>
+        </td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'start_date[min]='.$start_date, 'start_date[max]='.$end_date, 'live=on', 'deleted=on', 'status[Open]=on', 'status[wrapup]=on'); ?>
+          <a href="<?= site_url('admin/designContests').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_contests_open == 0)?'':$campaign->cnt_contests_open ?>
+          </a>
+        </td>
+        <td class="<?=$class ?>">
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'start_date[min]='.$start_date, 'start_date[max]='.$end_date, 'live=on', 'deleted=on', 'status[Completed]=on'); ?>
+          <a href="<?= site_url('admin/designContests').'?'.implode('&',$filter) ?>">
+            <?= ($campaign->cnt_contests_finished == 0)?'':$campaign->cnt_contests_finished ?></td>
+          </a>
+        </td>
         <td class="<?=$class ?>">
           <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'deleted=on'); ?>
           <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
@@ -127,13 +142,13 @@
           </a>
         </td>
         <td class="<?=$class ?>">
-          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'status[open]=on'); ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'hired=on'); ?>
           <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
-            <?= ($campaign->cnt_jobs_in_progress == 0)?'':$campaign->cnt_jobs_in_progress ?>
+            <?= ($campaign->cnt_jobs_hired == 0)?'':$campaign->cnt_jobs_hired ?>
           </a>
         </td>
         <td class="<?=$class ?>">
-          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'status[open]=on'); ?>
+          <? $filter = array('campaign_id='.$campaign->campaign_id, 'publish_date[min]='.$start_date, 'publish_date[max]='.$end_date, 'live=on', 'done=on'); ?>
           <a href="<?= site_url('admin/jobs').'?'.implode('&',$filter) ?>">
             <?= ($campaign->cnt_jobs_finished == 0)?'':$campaign->cnt_jobs_finished ?>
           </a>

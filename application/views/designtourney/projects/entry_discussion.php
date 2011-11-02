@@ -25,7 +25,7 @@
           <div class="span-23 last box comment <?= ($comment->user_id == $entry->project()->owner_id)? 'owner' : '' ?>">
             <div class="span-5 comment-profile-box" id="discussion">
               <div class="span-5">
-                <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
+                <a rel ="author" href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
                 <p><? print time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
               </div>
               <div class="span-5">
@@ -41,7 +41,7 @@
               <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
             </div>
             <? if( $this->auth_user->owns($comment) ): ?>
-              <div class="span-1 last">
+              <div class="span-2 last">
                 <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" title="delete">delete</a>
               </div>
             <? endif ?>

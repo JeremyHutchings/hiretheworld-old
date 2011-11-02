@@ -56,7 +56,7 @@
             </div>
             <div class="hidden approve-form">
               <div class="portalHeaderEdit">
-                <div class="prepend-1">
+                <div class="prepend-1 portalButtons">
                   <a href="#" class="action approve-submitter left">Confirm Approval</a>
                   <a href="#" class="action cancel-approve left">Cancel</a>
                 </div>
@@ -82,10 +82,8 @@
             </div>
             <div class="hidden decline-form">
               <div class="portalHeaderEdit">
-                <div class="prepend-1 span-3">
+                <div class="prepend-1 portalButtons"> 
                   <a href="#" class="action decline-submitter">Decline</a>
-                </div>
-                <div class="span-3">
                   <a href="#" class="action cancel-decline">Cancel</a>
                 </div>
               </div>

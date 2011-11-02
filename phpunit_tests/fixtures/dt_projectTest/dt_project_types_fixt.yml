@@ -1,0 +1,70 @@
+- id: 1
+  category_id: 19
+  name: Logo
+  description: Unique logo design
+  minimum_price: 200
+- id: 35
+  category_id: 40
+  name: Custom
+  description: Other Custom
+  minimum_price: 400
+- id: 7
+  category_id: 20
+  name: Button & Icon
+  description: Icons and buttons on websites, widgets etc.
+  minimum_price: 200
+- id: 9
+  category_id: 20
+  name: Banner Ad
+  description: Standard advertising banner
+  minimum_price: 200
+- id: 11
+  category_id: 20
+  name: Twitter Background
+  description: Background graphic for your Twitter page
+  minimum_price: 200
+- id: 13
+  category_id: 19
+  name: Stationery
+  description: Business card, letterhead and envelope
+  minimum_price: 200
+- id: 15
+  category_id: 19
+  name: Book Cover
+  description: Design for your book cover
+  minimum_price: 400
+- id: 17
+  category_id: 21
+  name: Print
+  description: Postcards, brochures, posters etc.
+  minimum_price: 300
+- id: 18
+  category_id: 21
+  name: Package Graphics
+  description: Graphics to be printed on existing packaging
+  minimum_price: 400
+- id: 29
+  category_id: 32
+  name: Company Naming
+  description: Find a new unique name for your company
+  minimum_price: 150
+- id: 30
+  category_id: 32
+  name: Product Naming
+  description: Find a new unique name for your product
+  minimum_price: 150
+- id: 32
+  category_id: 32
+  name: Taglines
+  description: Short tagline for your company, product, service - or anything else
+  minimum_price: 150
+- id: 33
+  category_id: 20
+  name: Web Page
+  description: 1-5 uncoded web pages
+  minimum_price: 400
+- id: 34
+  category_id: 22
+  name: Clothing
+  description: T-shirt or other clothing design
+  minimum_price: 200

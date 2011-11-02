@@ -15,7 +15,7 @@
     {
       $AWS_S3_KEY = 'AKIAJEQUNA5JPPDTAGTA'; // replace this with your AWS S3 key
       $AWS_S3_SECRET = 'QJ2JI+uNguWK8dSrpXOf5/b3iwqq+z8ef2t4lG8Y'; // replace this with your secret key.
-      $expires = time()+1200; // This allows 5 minutes before the policy expires, in which case you can just form another one. The number is seconds from the current time.
+      $expires = time()+3600; // This allows 5 minutes before the policy expires, in which case you can just form another one. The number is seconds from the current time.
     if(strlen($resource) == 0) 
     { exit;
     }

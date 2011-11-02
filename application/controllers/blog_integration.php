@@ -22,18 +22,10 @@ class Blog_Integration extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('project', 'project', true);
 
-      if( $this->auth_user->isClient() )
-      {
-        $this->load->model('job', 'job', true);
-        $data['jobs'] = $this->fr_user->recentJobs('open');
-        $data['jobObject'] = $this->job;
-      }
-      else
-      {
-        $this->load->model('candidate', 'candidate', true);
-        $data['applications'] = $this->fr_user->recentApplications($this->auth_user);
-        $data['applicationObject'] = $this->candidate;
-      }
+      $this->load->model('job', 'job', true);
+      $data['jobs'] = $this->fr_user->recentJobs('active', true);
+      $data['jobObject'] = $this->job;
+
       $data['now'] = date('Y-m-d H:i:s', now());
       $data['assignments'] = $this->fr_user->recentAssignments();
       $data['contests'] = $this->dt_user->recentProjects();
@@ -41,7 +33,7 @@ class Blog_Integration extends CI_Controller {
       $data['dt_user'] = $this->dt_user;
       $data['fr_user'] = $this->fr_user;
       $data['contestObject'] = $this->project;
-      $data['notifications'] = $this->notification->forUser( $this->auth_user, 5 );
+      $data['notifications'] = $this->notification->forUser($this->auth_user, 5);
       $data['notificationObject'] = $this->notification;
       $data['assignmentObject'] = $this->assignment;
       $data['view'] = 'users/home';

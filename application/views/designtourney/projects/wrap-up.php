@@ -1,15 +1,14 @@
-<? $this->load->view('projects/header') ?>
-
 <div id="wrap-up-page">
   <div id="content">
     <div class="container">
+    <? $this->load->view('projects/header') ?>
       <? if( $this->auth_user->owns($project) ): ?>
         <div class="span-24">
           <? foreach( $winners as $winner ): $winner = $projectWinnerObject->load($winner) ?>
             <div class="prize-dashboard">
               <div class="prize-status">
                 <a href="#prize-<?= $winner->prize_rank ?>">Prize <?= $winner->prize_rank ?></a>
-                <? if( $winner->confirmed and ( !$winner->requiresRating() or $this->auth_user->rated($winner) ) ): ?>
+                <? if( ($project->status == project::$_STATUS['Complete']) || ($winner->confirmed and ( !$winner->requiresRating() or $this->auth_user->rated($winner) ) ) ): ?>
                   <p>Status: <img src="<?= site_url('application/images/status-3.png') ?>" alt="Done" /></p>
                   <p class="status-text">complete</p>
                 <? else: ?>
@@ -29,7 +28,7 @@
         <?
           $projectWinner = $projectWinnerObject->load($winner);
           $budgetType = $project->budgetType();
-          $minimum_prize = $project->projectType()->minimum_price * $budgetType['prize_multiplier'];
+          $minimum_prize = $project->minimumPrize() * $budgetType['prize_multiplier'];
         ?>
         <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
           <?
@@ -40,7 +39,7 @@
             <div class="section span-24">
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
-                  <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount,true) ?></strong></h1>
+                  <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
                   <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_html->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
@@ -48,7 +47,7 @@
                   <? if( $this->auth_user->owns($project) ): ?>
                     <? if( !$projectWinner->confirmed ): ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-client-step2.png') ?>" alt="Step 2" />
-                    <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                    <? elseif( $project->status != project::$_STATUS['Complete'] && ($projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner)) ): ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-client-step3.png') ?>" alt="Step 3" />
                     <? else: ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-client-complete.png') ?>" alt="Complete" />
@@ -67,7 +66,7 @@
                   <? if( $this->auth_user->owns($project) ): ?>
                     <? if( !$projectWinner->confirmed ): ?>
                       <p>You will be notified when your winning applicant uploads the requested files. You may communicate directly with your designer using the form below. When you are happy with the files, please continue to next step to confirm the files and obtain your contract.</p>
-                    <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                    <? elseif( $project->status != project::$_STATUS['Complete'] && ($projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner)) ): ?>
                       <p>Please fill out the feedback form below to complete the wrap up for this prize and obtain your contract.</p>
                     <? else: ?>
                       <p>Awesome! You've completed the wrap up for this prize. We'll always keep the files and the contract here for you, in case you need them in the future.</p>
@@ -75,7 +74,7 @@
                   <? else: ?>
                     <? if( !$projectWinner->confirmed ): ?>
                       <p>Congratulations! Please include your <strong><?= commaDelimit($project->_html->fileFormats(),'name') ?></strong> files into a <strong>.zip</strong> file and upload them. The sooner you upload the files the faster we can issue payment.</p>
-                    <? elseif( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                    <? elseif( $project->status != project::$_STATUS['Complete'] && ($projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner)) ): ?>
                       <p>Please fill out the feedback from below to transfer the prize into your account</p>
                     <? else: ?>
                       <p>The prize has been transferred to your account.</p>
@@ -92,9 +91,9 @@
                     <? if( $this->auth_user->owns($project) and count( $project->winningFiles($winner->prize_rank) ) > 0 ): ?>
                       <div class="span-11">
                         <ol>
-                          <? foreach( $project->winningFiles($winner->prize_rank) as $file ): ?>
+                          <? foreach( $project->winningFiles($winner->prize_rank) as $file ): $file = $fileObj->load( $file ) ?>
                             <li>
-                              <a href="<?= get_link($this->config->item('container_bucket'),project::$_WINNING_FILES_BUCKET.'/'.$file->file_name) ?>"><?= $file->file_name ?></a>
+                              <a href="<?= $file->link(); ?>"><?= $file->name; ?></a>
                             </li>
                           <? endforeach ?>
                         </ol>
@@ -137,9 +136,9 @@
                       <? if( count( $project->winningFiles($winner->prize_rank) ) > 0 ): ?>
                         <div class="span-11 last">
                           <ol>
-                            <? foreach( $project->winningFiles( $winner->prize_rank ) as $file ): ?>
+                            <? foreach( $project->winningFiles( $winner->prize_rank ) as $file ): $file = $fileObj->load( $file ) ?>
                               <li>
-                                <a href="<?= get_link($this->config->item('container_bucket'),project::$_WINNING_FILES_BUCKET.'/'.$file->file_name) ?>"><?= $file->file_name ?></a> [ <a href="<?= site_url('designtourney/projects/removeFile/'.$project->id.'/'.$file->id) ?>" title="delete file" class="delete">remove</a> ]
+                                <a href="<?= $file->link() ?>"><?= $file->name ?></a> [ <a href="<?= site_url('designtourney/projects/removeFile/'.$project->id.'/'.$file->id) ?>" title="delete file" class="delete">remove</a> ]
                               </li>
                             <? endforeach ?>
                           </ol>
@@ -148,7 +147,7 @@
                     <? endif ?>
                   </div>
                 <? elseif( $this->auth_user->owns($project) ): ?>
-                  <? if( $projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner) ): ?>
+                  <? if( $project->status != project::$_STATUS['Complete'] && ($projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner)) ): ?>
                     <form class="rating-form" method="post" action="<?= site_url('designtourney/projects/saveRating') ?>">
                       <div class="span-22 last">
                         <div class="span-22 last">
@@ -178,7 +177,7 @@
                             <?= form_textarea('comments_for_provider','','class="span-9 last"') ?>
                           </div>
                         </div>
-                        <? if( $project->requiresRating() and !$this->auth_user->rated($projectWinner,'site') ): ?>
+                        <? if( $project->requiresRating() and !$this->auth_user->rated($projectWinner,'site') and count($project->prizes(true)) == 0 ): ?>
                           <div class="span-22 last">
                             <div class="span-22 last">
                               <?= form_label('How would you rate Hiretheworld.com?') ?>
@@ -191,7 +190,7 @@
                                   </div>
                                   <div class="span-8 last">
                                     <? for( $i=1; $i<=5; $i++ ): ?>
-                                      <?= form_radio('site_rating['.$rating->id.']',$i,false,'class="rating required"') ?>
+                                      <?= form_radio('site_rating['.$rating->id.']', $i, false, 'class="rating required"') ?>
                                     <? endfor ?>
                                   </div>
                                 </div>
@@ -216,9 +215,9 @@
                   <? else: ?>
                     <div class="span-22 last">
                       <ol>
-                        <? foreach( $project->winningFiles($winner->prize_rank) as $file ): ?>
+                        <? foreach( $project->winningFiles($winner->prize_rank) as $file ): $file = $fileObj->load( $file ) ?>
                           <li>
-                            <a href="<?= get_link($this->config->item('container_bucket'),project::$_WINNING_FILES_BUCKET.'/'.$file->file_name) ?>"><?= $file->file_name ?></a>
+                            <a href="<?= $file->link() ?>"><?= $file->name ?></a>
                           </li>
                         <? endforeach ?>
                       </ol>
@@ -322,6 +321,7 @@
                       <div class="span-5 comment-profile-box">
                         <div class="span-5">
                           <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
+                          <p><?= time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
                         </div>
                         <div class="span-5">
                           <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />

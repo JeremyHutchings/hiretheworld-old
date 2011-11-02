@@ -10,6 +10,7 @@
    *
    * Currently recognized environment names are:
    * - local
+   * - test
    * - dev
    * - stage
    * - prod
@@ -54,6 +55,7 @@
     case 'dev' :
     case 'stage' :
     case 'prod' :
+    case 'local_test' :
       break;
     default :
       $environment = 'local';

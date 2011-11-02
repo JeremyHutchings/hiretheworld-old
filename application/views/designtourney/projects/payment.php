@@ -41,7 +41,7 @@
                 </tr>
               <? endforeach ?>
               <? foreach( $project->features('existing') as $feature ): ?>
-                <? if( $project->is($feature) ): ?>
+                <? if( $project->has($feature) ): ?>
                   <tr>
                     <th class="span-7"><?= $feature['name'] ?></th>
                     <td><em>Included</em></td>
@@ -197,7 +197,7 @@
               <?= form_label('Total') ?>
             </div>
             <div class="span-17 last">
-              <?= money($amount + $tax - $balance_credit) ?>
+              <?=  ( ($amount + $tax - $balance_credit) > 0 ) ? money($amount + $tax - $balance_credit) : money( 0 ) ?>
             </div>
           </div>
         </div>

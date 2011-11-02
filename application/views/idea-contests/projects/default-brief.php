@@ -1,7 +1,7 @@
 <div class="span-24 append-bottom">
   <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
     <div class="span-24 align-right last append-bottom">
-      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit Entry</a>
+      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit an Entry</a>
     </div>
   <? endif ?>
   <div class="span-23 box">
@@ -29,7 +29,7 @@
         <?= $project->_html->name ?>
       </div>
     </div>
-    <? $leftquestions = $project->getBriefQuestions(0); ?>
+    <? $leftquestions = $project->briefQuestions(0); ?>
       <? foreach ($leftquestions as $question): ?>
         <? if ($project->getAnswer($question->id) != null): ?>
           <div class="span-6 box last">
@@ -54,7 +54,7 @@
     <? endif ?>
   </div>
     <div class="span-17 prepend-1 last">
-      <? $rightquestions = $project->getBriefQuestions(1); ?>
+      <? $rightquestions = $project->briefQuestions(1); ?>
       <? foreach ($rightquestions as $question): ?>
       <? if ($project->getAnswer($question->id) != null): ?>
         <div class="span-16 font-dark last">
@@ -89,7 +89,7 @@
     </div>
  <? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
     <div class="span-24 align-right last">
-      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit Entry</a>
+      <a href="<?= HTW.'idea-contests/entries/add/'.$project->id ?>" class="action">Submit an Entry</a>
     </div>
   <? endif ?>
 </div>

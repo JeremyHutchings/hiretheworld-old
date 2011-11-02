@@ -81,10 +81,8 @@
 						</div>
             <div class="hidden reply-form">
               <div class="portalHeaderEdit">
-                <div class="span-3 prepend-1">
+                <div class="portalButtons prepend-1">
                   <a href="#" class="action reply-submitter">Submit</a>
-                </div>
-								<div class="span-3">
 								<a href="#" class="action cancel-reply">Cancel</a>
 								</div>
               </div>

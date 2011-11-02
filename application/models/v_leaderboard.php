@@ -48,7 +48,7 @@ class V_Leaderboard extends BaseModel
       $count++;
       $start_date = date('Y-m-d', add_date(1, 'week', strtotime($start_date)));
     }
-    return $count;;
+    return $count;
   }
 
   function detNumDays($start_date, $end_date)

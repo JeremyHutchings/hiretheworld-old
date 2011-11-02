@@ -7,7 +7,7 @@ This is for auto-generating static content, not dynamic.
 
 """
 
-import sys, MySQLdb, boto, os
+import sys, pymysql, boto, os
 
 # find out where script is called from and prepend to path to images
 image_path = sys.path[0] + '/../../mkt/images/how-it-works/contests/samples/'
@@ -19,7 +19,7 @@ if len(sys.argv) != 2:
 
 contest_ids = sys.argv[1]
 
-conn = MySQLdb.connect (host = "localhost", user = "root", passwd = "", db = "htw_p2p")
+conn = pymysql.connect (host = "localhost", user = "root", passwd = "", db = "htw")
 cursor = conn.cursor ()
 
 # Get winners for contest id list passed in
@@ -55,9 +55,11 @@ for r_winner in r_winners:
     if key:
         key.get_contents_to_filename('%s%s.%s' % (image_path, c_id, filetype))
         if filetype == 'jpg':
-            os.system('convert %s%s.jpg %s%s.png' % (image_path, c_id, image_path, c_id))
-
-        os.system('convert -resize 60 %s%s.png %scontest_%s_thumb.png' % (image_path, c_id, image_path, c_id))
+            os.system('convert "%s%s.jpg" "%s%s.png"' % (image_path, c_id, image_path, c_id))
+        
+        # Resize and add 'view contest' flash
+        os.system('convert -resize 60 "%s%s.png" "%scontest_%s_thumb.png"' % (image_path, c_id, image_path, c_id))
+        # todo: Upload back to Amazon
     else:
         print 'Missing image %d.png|.jpg for contests %d' % (c_winner_id, c_id)
 

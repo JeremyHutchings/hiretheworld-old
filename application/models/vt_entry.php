@@ -696,10 +696,10 @@ class VT_Entry extends BaseModel
       switch($source_name)
       {
         case 'total':
-          $faces = $this->socialPoints($start_date, $end_date, $source='facebook.com');
-          $tweets = $this->socialPoints($start_date, $end_date, $source='linkedin.com');
-          $links = $this->socialPoints($start_date, $end_date, $source='twitter.com');
-          $emails = $this->socialPoints($start_date, $end_date, $source='email');
+          $faces = $this->socialPoints($start_date, $end_date, $source = 'facebook.com');
+          $tweets = $this->socialPoints($start_date, $end_date, $source = 'linkedin.com');
+          $links = $this->socialPoints($start_date, $end_date, $source = 'twitter.com');
+          $emails = $this->socialPoints($start_date, $end_date, $source = 'email');
           $others = $this->db->select('SUM(count) as total', false)->join('vt_entry_url_shares', 'vt_entries_urls.id=vt_entry_url_shares.url_id')->where( array('vt_entry_url_shares.date >='=>$start_date, 'vt_entry_url_shares.date <'=>$end_date, 'vt_entry_url_shares.type'=>self::sourceType('other')->id, 'entry_id'=>$this->id) )->get('vt_entries_urls')->row()->total;
           $this->$index = $faces + $tweets + $links + $emails + $others * self::pointType('social')->multiplier;
           $weekly_bonus_points = $this->db->select('SUM(`points`) as points', false)->where( array('entry_id'=>$this->id, 'date >='=>$start_date, 'date <'=>$end_date, 'type'=>self::$_BONUS_TYPE['social']) )->get('vt_entries_bonuses')->row()->points;
@@ -824,7 +824,7 @@ class VT_Entry extends BaseModel
   {
     foreach( self::$_STATUS as $type )
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if( $type->name == $status )
         return ($this->status == $type->id);
     }
@@ -839,7 +839,7 @@ class VT_Entry extends BaseModel
       $this->_custom_vars[$index] = true;
       foreach( self::$_STATUS as $type )
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if( $type->id == $this->status )
           $this->$index = $type;
       }
@@ -855,7 +855,7 @@ class VT_Entry extends BaseModel
       $this->_custom_vars[$index] = true;
       foreach( self::$_RESPONSE as $type )
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if( $type->id == $this->response_id )
           $this->$index = $type;
       }
@@ -890,7 +890,7 @@ class VT_Entry extends BaseModel
     {
       foreach( self::$_SOURCE_TYPES as $type )
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if( $type->id == $source )
           return $type;
       }
@@ -900,7 +900,7 @@ class VT_Entry extends BaseModel
       $other_type = null;
       foreach( self::$_SOURCE_TYPES as $type )
       {
-        $type = (object) $type;
+        $type = (object)$type;
         if( $type->source == $source )
           return $type;
         elseif( $type->source == 'other' )
@@ -930,7 +930,7 @@ class VT_Entry extends BaseModel
 
     foreach( $referral_types as $type )
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if( $type->code == $code )
         return $type;
     }
@@ -948,7 +948,7 @@ class VT_Entry extends BaseModel
 
     foreach( $view_types as $type )
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if( $type->code == $code )
         return $type;
     }
@@ -959,7 +959,7 @@ class VT_Entry extends BaseModel
   {
     foreach( self::$_POINT_TYPES as $type )
     {
-      $type = (object) $type;
+      $type = (object)$type;
       if( $type->name == $type_name )
         return $type;
     }
@@ -973,7 +973,7 @@ class VT_Entry extends BaseModel
       foreach($source['parents'] as $parent)
       {
         if ( $type == $parent )
-          $return[] = (object) $source;
+          $return[] = (object)$source;
       }
     }
     return $return;

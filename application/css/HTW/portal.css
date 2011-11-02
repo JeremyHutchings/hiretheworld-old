@@ -5,6 +5,7 @@
   margin-bottom: 20px;
 }
 .portalBlock .portalHeader {
+  position: relative;
   background-color: #222222;
   color: #ffffff;
   font-size: 13pt;
@@ -95,6 +96,7 @@
   text-align: left;
   padding-top: 4px;
   padding-bottom: 2px;
+  position: relative;
   border-top-left-radius: 6px;
   border-top-right-radius: 6px;
   -moz-border-radius-topleft: 6px;
@@ -104,14 +106,41 @@
   text-align: left;
   padding: 15px;
 }
+
 .portalHeader .action,
-.portalHeaderEdit .action {
+.portalHeaderEdit .action ,
+.portalHeader .action-right,
+.portalHeaderEdit .action-right {
   font-size: small;
-  margin-right: 15px;
   padding-top: 2px;
   padding-bottom: 2px;
-  float: right;
+  position: absolute;
+  right: 0px;
+  top: 3px;
 }
+
+.portalHeader .action img,
+.portalHeaderEdit .action img ,
+.portalHeader .action-right img,
+.portalHeaderEdit .action-right img {
+  margin-bottom: -2px;
+}
+
+.portalHeader  .portalButtons,
+.portalHeaderEdit  .portalButtons {
+  position: absolute;
+  right: 9px;
+  top: 3px;
+}
+.portalHeader  .portalButtons .action,
+.portalHeaderEdit  .portalButtons .action,
+.portalHeader  .portalButtons .action-right,
+.portalHeaderEdit  .portalButtons .action-right {
+  position: relative;
+  right: auto;
+  top: auto;
+}
+
 .portalBlock .portalHeaderEdit h3 {
   margin-left: 15px;
   padding-top: 3px;

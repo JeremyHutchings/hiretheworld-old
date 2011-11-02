@@ -30,6 +30,12 @@ abstract class BaseProject extends BaseModel
   /** @var integer */
   protected $_project_deleted;
   /** @var integer */
+  protected $_project_featured;
+  /** @var integer */
+  protected $_project_rank;
+  /** @var integer */
+  protected $_project_display;
+  /** @var integer */
   protected $_project_global_status;
   /** @var date */
   protected $_project_modified;
@@ -72,6 +78,35 @@ abstract class BaseProject extends BaseModel
   /** @var string */
   protected $_project_field_name; // must be set by subclass
 
+  static $_TAXES = array(
+    array('state'=>'AB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'BC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'MB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NB', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NL', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NS', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'NU', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'ON', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'PE', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'QC', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'SK', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'YT', 'start_date'=>'2009-01-01', 'end_date'=>'2010-05-31', 'rate'=>0.05),
+    array('state'=>'AB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'BC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.12),
+    array('state'=>'MB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'NB', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'NL', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'NS', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.15),
+    array('state'=>'NT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'NU', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'ON', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.13),
+    array('state'=>'PE', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'QC', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'SK', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05),
+    array('state'=>'YT', 'start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.05)
+  );
+
   /**
    * Passes the save call up to parent::save().  Intercepts data and
    * saves in its own table to keep synchronized with the descendant
@@ -102,12 +137,28 @@ abstract class BaseProject extends BaseModel
       // project_id field to update against.
       if ($exists)
       {
-        $tempSystemProject->read_job($this->_project_type, $this->_project_job_id);
+        if ($tempSystemProject->read_job($this->_project_type, $this->_project_job_id) === false)
+        {
+          // if the projects table doesn't have exactly one match for
+          // (project type, project job id), we have a table constraint
+          // violation.  We should recover by deleting all records with
+          // matching type and job id.  This action should not be
+          // exposed in the model.
+          $this->db->delete($tempSystemProject->_table, array('project_type' => $this->_project_type, 'project_job_id' => $this->_project_job_id));
+        }
+
       }
 
       // Pull data from $this into the SystemProject object before
       // saving.
-      return $tempSystemProject->save_project($this, true);
+      $status = $tempSystemProject->save_project($this, true);
+      if ($status)
+      {
+        // back-synchronize project id (used for logging)
+        $this->_project_id = $tempSystemProject->project_id;
+        return $status;
+      }
+
     }
 
     return false;
@@ -137,6 +188,10 @@ abstract class BaseProject extends BaseModel
     {
       $this->_project_deleted = $this->{$this->_project_field_deleted};
     }
+
+    $this->_project_featured = $this->project_get_featured();
+    $this->_project_rank = $this->project_get_rank();
+    $this->_project_display = $this->project_get_display();
 
     // $this->_project_global_status must be set before
     // self::project_get_visible is called.  See function notes.
@@ -168,6 +223,40 @@ abstract class BaseProject extends BaseModel
 
     // job-specific fields
     $this->_project_fr_workload = $this->project_get_fr_workload();
+  }
+
+  /**
+   * get project id
+   *
+   * Special getter for project id that queries for the current project
+   * type and job id only if the _project_id variable has not already
+   * been set.  Sets the _project_id and returns it.
+   *
+   * Returns null if system project doens't exist.
+   *
+   * This function should NOT be used in method synchronize()
+   *
+   * @return mixed null|integer
+   */
+  public function project_get_project_id()
+  {
+    if (isset($this->_project_id))
+    {
+      return $this->_project_id;
+    }
+
+    $ci = & get_instance();
+    $sytemProject = $ci->load->model_temp('SystemProject', true);
+
+    $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
+    if ($systemProject->exists())
+    {
+      $this->_project_id = $systemProject->project_id;
+    }
+
+    // return whatever _project_id is, even if we don't set it - should
+    // be null in that case
+    return $this->_project_id;
   }
 
   /**
@@ -252,6 +341,57 @@ abstract class BaseProject extends BaseModel
   public function project_get_deleted()
   {
     return ($this->_project_field_deleted !== '') ? $this->{$this->_project_field_deleted} : 0;
+  }
+
+  /**
+   * return featured 'flag'
+   *
+   * The featured 'flag' is sorted descending, so the higher the
+   * featured value, the higher in the sort order it will be.  The
+   * intended range of this flag is 0|1, but this may be extended in the
+   * future (as long as all subclasses can agree on a range of featured
+   * values).
+   *
+   * If a job cannot be featured, fall back to the default of '0' for
+   * 'not featured'.
+   *
+   * @return int
+   */
+  public function project_get_featured()
+  {
+    return 0;
+  }
+
+  /**
+   * return rank value
+   *
+   * Within a 'featured' class, the rank value sorts jobs according to
+   * an arbitrary 'importance' criteria.  Jobs are sorted descending by
+   * 'featured', and then descending by 'rank'.  Higher ranked jobs are
+   * sorted before lower ranked jobs.
+   *
+   * If a job does not define a rank, fall back to the default of '0'.
+   *
+   * @return int
+   */
+  public function project_get_rank()
+  {
+    return 0;
+  }
+
+  /**
+   * return a display options bitfield
+   *
+   * Display options are stored as a bitfield within the project_display
+   * field.
+   *
+   * Display options are defined in SystemProject::$_DISPLAY_OPTIONS.
+   *
+   * @return int
+   */
+  public function project_get_display()
+  {
+    return 0;
   }
 
   /**
@@ -345,6 +485,309 @@ abstract class BaseProject extends BaseModel
   public function project_get_fr_workload()
   {
     return null;
+  }
+
+  /**
+   * see superclass documentation
+   */
+  public function logMessage($type, $text = null, $textOnly = false, $customType = false)
+  {
+    return $this->logMessageEx($this->logGetGlobalClass(), $this->_project_id, $type, $text, $textOnly, $customType);
+  }
+
+  /**
+   * see superclass documentation
+   */
+  public function logGetGlobalClass()
+  {
+    return get_class();
+  }
+
+  /**
+   * Returns the budget type of the project, or the budget type associated with
+   * the name parameter ( if one exists ).
+   * On failure (no budget types match the project) the function returns 'false'.
+   *
+   * @param string $name : if set to null, return the budget type of the current project object
+   *
+   * @return array|boolean : Array will be one of the entries from $_budget_types
+   */
+  public function budgetType( $name = null )
+  {
+    if( is_null( $name ) )
+    {
+      foreach( $this->_budget_types as $type )
+      {
+        if( $this->budget_type_id == $type['id'] )
+          return $type;
+      }
+    }
+    else
+    {
+      foreach( $this->_budget_types as $type )
+        if( strtolower( $type['name'] ) == strtolower( $name ) )
+          return (object)$type;
+    }
+    return false;
+  }
+
+  /**
+   * Returns true if a budget type exists (else false).
+   *
+   * @return boolean
+   */
+  public function budgetTypeExists($typeId)
+  {
+    foreach( $this->_budget_types as $type )
+    {
+      if( $typeId == $type['id'] )
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns the feature array of the project.
+   * On failure (no feature match the project) the function returns 'false'.
+   *
+   * @param {mixed} $feature_param : String (match against feature code) | integer (match against feature id)
+   *
+   * @return array|boolean : Array will be one of the entries from $_features
+   */
+  public function feature($feature_param, $return_object = false)
+  {
+    $return = false;
+    foreach( $this->_features as $feature )
+    {
+      if( is_numeric($feature_param) and $feature_param == $feature['id'] )
+        $return = $feature;
+      elseif( $feature_param == $feature['code'] )
+        $return = $feature;
+    }
+    if( $return and $return_object )
+      return (object)$return;
+    else
+      return $return;
+  }
+
+  /**
+   * For each features present in the $paid_features or $free_features arrays, they are updated.
+   * Update is done by deleting its previous entry, then inserting the feature into projects_features again, with $date.
+   * If both $pair_features and $free_features are empty and $date is set, all of this project's features are updated with $date.
+   *
+   * @param {mixed} $paid_features : Either an array or null
+   * @param {mixed} $free_features : Either an array or null
+   * @param datetime $date : Used to update the date of the features @todo unsure of type
+   */
+  public function saveFeatures($site, $paid_features = null, $free_features = null, $date = null )
+  {
+    if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
+      $this->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>$site));
+    else
+    {
+      if( is_null($paid_features) )
+        $paid_features = array();
+      if( is_null($free_features) )
+        $free_features = array();
+      $combined_features = $free_features + $paid_features;
+      // Delete all the features that are not confirmed yet
+      $this->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>$site));
+      // Delete all the features that are not going to be saved
+      if( is_array( $combined_features ) and count( $combined_features ) > 0)
+      {
+        $this->db->where( array('source_id'=>$this->id, 'site'=>$site) )->where_in('feature_id',$combined_features);
+        $this->db->delete('projects_features');
+      }
+    }
+    if( is_array($paid_features) )
+    {
+      foreach( $paid_features as $feature_id )
+      {
+        $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('paid')->id, 'date'=>$date, 'site'=>$site);
+        $this->db->insert('projects_features', $values);
+      }
+    }
+    if( is_array($free_features) )
+    {
+      foreach( $free_features as $feature_id )
+      {
+        $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('free')->id, 'date'=>$date, 'site'=>$site);
+        $this->db->insert('projects_features', $values);
+      }
+    }
+  }
+
+  /**
+   * Returns the feature type of $type.
+   *
+   * @param string $type : Name of the feature type
+   *
+   * @return object : Object has attributes 'name' and 'id'
+   */
+  public function featureType($type)
+  {
+    foreach( $this->_feature_types as $feature_type )
+    {
+      if( $feature_type['name'] == $type )
+      {
+        return (object)$feature_type;
+      }
+    }
+
+    // NEEDS RETURN
+  }
+
+    /**
+   * Returns the features that match $type. Date can be specified for 'paid' type features if $date is set.
+   *
+   * @param string $type : Name of the feature type
+   * @param $date @todo type (string or datetime object) unsure
+   *
+   * @return array : Returning a array of $_FEATURES entries @todo verify
+   */
+  public function features($type, $site, $date = null)
+  {
+    $index = '_features_'.$type.'_'.$this->id.'_'.$site;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $budgetType = $this->budgetType();
+      $feature_array = array();
+      if( $type == 'paid' )
+      { 
+        if( isset($date) )
+          $this->db->where( array('date'=>$date) );
+        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id, 'site'=>$site) )->get('projects_features')->result();
+        foreach( $features as $feature )
+        {
+          $feature = $this->feature($feature->feature_id);
+          $feature_array[] = $feature;
+        }
+      }
+      elseif( $type == 'free' )
+      { 
+        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id, 'site'=>$site) )->get('projects_features')->result();
+        foreach( $features as $feature )
+        {
+          if( is_numeric( $feature_id ) )
+          {
+            $feature = $this->feature($feature_id);
+            $feature_array[] = $feature;
+          }
+        }
+      }
+      elseif( $type == 'existing' )
+      { // else adding the features from the budget type of this project
+        foreach( $budgetType['features'] as $feature_id )
+        {
+          $feature = $this->feature($feature_id);
+          $feature_array[] = $feature;
+        }
+      }
+      elseif( $type == 'not-existing' )
+      { // else adding the features that are not in the budget type of this project
+        foreach ( $this->_features as $feature )
+        {
+          if( !in_array($feature['id'], $budgetType['features']) )
+            $feature_array[] = $feature;
+        }
+      }
+      $this->$index = $feature_array;
+      $this->_custom_vars[$index] = true;
+    }
+    return $this->$index;
+  }
+
+  /**
+   * Returns true if the job has the feature 
+   *
+   * @param string $code: feature code
+   */
+  public function has( $code, $site )
+  {
+    $budgetType = $this->budgetType();
+    if( is_array($code) )
+      $feature = $code;
+    else
+      $feature = $this->feature( $code );
+    $index = '_has_'.$this->id.'_'.$feature['id'];
+
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $this->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>$site) )->get('projects_features')->num_rows() == 1;
+      elseif( $budgetType and in_array($feature['id'], $budgetType['features']) )
+        $this->_custom_vars[$index] = $feature['default'];
+      else
+        $this->_custom_vars[$index] = false;
+    }
+    return $this->_custom_vars[$index]; 
+  } 
+
+  /**
+   * Returns a boolean indicating whether $feature is in the project's budgetType.
+   *
+   * @param {mixed} $feature : String (match against feature code) | integer
+   *
+   * @return boolean
+   */
+  public function inBudgetType( $feature )
+  {
+    $budgetType = $this->budgetType();
+    if( !is_array($feature) )
+      $feature = $this->feature( $feature );
+    if( $budgetType and in_array($feature['id'], $budgetType['features']) )
+      return true;
+    return false;
+  }
+
+  /**
+   * Returns the tax rate for this project.
+   *
+   * @return float;
+   */
+  public function taxRate( $date, $state = null )
+  {
+    if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
+      $state = $this->owner()->address($date)->state;
+    if( !empty( $state ) )
+    {
+      foreach( self::$_TAXES as $tax )
+      {
+        if( strtotime($tax['start_date']) <= strtotime($date) and ( is_null($tax['end_date']) or strtotime($tax['end_date']) >= strtotime($date) ) and $tax['state'] == $state )
+        {
+          return $tax['rate'];
+          break;
+        }
+      }
+    }
+    else
+      return 0;
+  }
+
+  /**
+   * Returns the admin fee for this job.
+   *
+   * @return integer
+   */
+  public function adminFee()
+  {
+    $budgetType = $this->budgetType();
+    return $budgetType['fee'];
+  }
+
+  /**
+   * Returns the combined features fees from 'paid' features for this job.
+   *
+   * @return integer
+   */
+  public function featuresFee()
+  {
+    $amount = 0;
+    foreach( $this->features('paid') as $feature )
+      $amount += $feature['price'];
+    return $amount;
   }
 
 }

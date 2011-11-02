@@ -8,6 +8,7 @@
 #dashboard .part {
   position: relative;
   margin-bottom: 15px;
+  overflow: auto;
 }
 #dashboard .part .action {
   position: absolute;
@@ -25,16 +26,41 @@
 #dashboard .avatar {
   height: 40px;
   width: 40px;
-}
-#dashboard .profile {
   position: relative;
-  display: block;
-}
-#dashboard .badge {
-  position: absolute;
-  right: 5px;
-  bottom: 0;
 }
 #dashboard ul {
   list-style-type: none;
+}
+
+
+.contract {
+  display: block;
+  padding-left: 30px;
+  clear: both;
+  margin: 0px;
+  font-size: 0.9em;
+  padding-bottom: 2px;
+  height: 41px;
+}
+
+.contract-title {
+  padding-left: 0px;
+  padding-top: 0px;
+  padding-right: 30px;
+}
+
+.contract a {
+  text-decoration: none;
+  font-size: 1em;
+}
+
+.contract .contract-title a:hover {
+  text-decoration: underline;
+}
+
+.contract .approval_badge {
+  position: absolute;
+  left: 27px;
+  top: 23px;
+  z-index: 999;
 }

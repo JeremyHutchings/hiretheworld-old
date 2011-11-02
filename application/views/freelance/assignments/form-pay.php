@@ -9,7 +9,7 @@
   <div class="span-15 last" id="form-header">
     <div class="span-14 prepend-1 last">Make Payment</div>
   </div>
-  <form class="span-15 last" id="form" action="<?= HTW.'freelance/assignments/pay' ?>" method="post">
+  <form class="span-15 last" id="form" action="<?= site_url('freelance/assignments/pay') ?>" method="post">
     <div class="span-14 prepend-1 prepend-top last">
       <div class="span-4 align-right header-sm">
         <?= form_label('Payment Type:','subtype') ?>
@@ -23,7 +23,7 @@
         <?= form_label('Amount Paid:') ?>
       </div>
       <div class="span-8 ast">
-        <?= form_input('amount','','class="required number"') ?>
+        <?= form_input('amount','','class="required number" autocomplete=off') ?>
       </div>
     </div>
     <div class="span-14 prepend-1 prepend-top last">
@@ -52,7 +52,8 @@
         <?= form_label('Description:') ?>
       </div>
       <div class="span-9">
-        <?= form_textarea('note','','class="required span-9"') ?>
+        <?= form_textarea('note','','class="span-9"') ?>
+        <p>A description will make it easier to keep track of your payments</p>
       </div>
     </div>
     <div class="span-14 prepend-1 append-bottom last">

@@ -173,6 +173,10 @@
   cursor: pointer;
   opacity: 1;
 }
+#approve-videos .listFilter a:hover
+{
+  text-decoration: none; 
+}
 #approve-videos .listFilter a.action
 {
   text-decoration: none; 
@@ -180,10 +184,6 @@
 #approve-videos .listFilter a.action:hover
 {
   text-decoration: underline; 
-}
-#approve-videos .listFilter a:hover
-{
-  text-decoration: none; 
 }
 .add-padding-bottom
 {

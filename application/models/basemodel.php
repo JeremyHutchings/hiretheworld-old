@@ -4,8 +4,7 @@
  *
  * This class is the parent class from which classes that manage tables are derived.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
  * @todo verification of documentation
  */
 class BaseModel extends CI_Model
@@ -194,7 +193,8 @@ class BaseModel extends CI_Model
    */
   protected function prepareFilters( $conditions )
   {
-    if ( !isset($conditions) or !is_array($conditions) ) return '';
+    if ( !isset($conditions) or !is_array($conditions) )
+      return array( 'filter' => array(), 'key' => '' );
 
     $key = '';
     $where = array();
@@ -212,7 +212,7 @@ class BaseModel extends CI_Model
         {
           if( is_object($cur) ) $val = $cur->getPK();
           else $val = $cur;
-          
+
           if( isset($val) and $val != '' )
           {
             if( $filterKey === 'min' )
@@ -229,6 +229,11 @@ class BaseModel extends CI_Model
             {
               $where[$field.' like '] = '%'.$val.'%';
               $key .= ':like'.$val;
+            }
+            elseif( $filterKey === 'sql' )
+            {
+              $where[$val] = null;
+              $key .= ':sql'.$filterKey;
             }
             else
             {
@@ -275,6 +280,11 @@ class BaseModel extends CI_Model
         ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
         ->get( $this->_table )->row()->cnt;
     }
+    // Descendant classes could've set some extra joins and/or where conditions
+    // before caling this function, so we need to remove them if we don't perform
+    // the actual database request
+    else $this->db->_reset_select();
+
     return $this->_custom_vars[$index];
   }
 
@@ -315,6 +325,11 @@ class BaseModel extends CI_Model
       else
         $this->_custom_vars[$index] = $query->result();
     }
+    // Descendant classes could've set some extra joins and/or where conditions
+    // before caling this function, so we need to remove them if we don't perform
+    // the actual database request
+    else $this->db->_reset_select();
+
     return $this->_custom_vars[$index];
   }
 
@@ -364,11 +379,21 @@ class BaseModel extends CI_Model
    */
   protected function getRelatedModel($modelClass, $propertyName)
   {
-    $CI= & get_instance();
-    $index = '_'.$modelClass.'_'.$propertyName;
-    $CI->load->model($modelClass, $index, true);
-    $CI->{$index}->read( $this->$propertyName );
-    return $CI->$index;
+    $className = get_class($this);
+    $CI = & get_instance();
+
+    // Generate a unique name for this model so that it could coexist with other models of the same class within CI scope
+    $modelName = '_'.$className.'_'.$modelClass.'_'.$this->$propertyName;
+
+    // Check if this model has been already loaded
+    if ( ! property_exists($CI, $modelName) )
+      $CI->load->model($modelClass, $modelName);
+
+    // Read the mo,del object if it is not read or if it's id has been changed
+    if( !$CI->$modelName->exists() or $CI->$modelName->getPK() !== $this->$propertyName )
+      $CI->$modelName->read( $this->$propertyName );
+
+    return $CI->$modelName;
   }
 
   /**
@@ -572,6 +597,212 @@ class BaseModel extends CI_Model
     return $fields;
   }
 
+  /**
+   * identify class to subscription model
+   *
+   * Each subscription object (client) needs to be able to identify
+   * itself so that it can be given as the reason why a subscription was
+   * run
+   *
+   * $messageType is passed in to allow the object to determine the
+   * class of message it should identify for.
+   *
+   * @param int
+   * @param object $options
+   * @return string
+   */
+  public function subscriptionIdentifyClass($messageType, $options = null)
+  {
+    return get_class($this);
+  }
+
+  /**
+   * get list of log entries to process
+   *
+   * Given the following parameters:
+   * - messageType
+   * - lastProcessed
+   *
+   * Determine which log entries need to be processed, and return the
+   * result as an array.  The returned array may be empty.
+   *
+   * The default implementation returns all matching object and message
+   * types.  The object type is queried from the SystemLog class.
+   *
+   * If lastProcessed is not null, the log should be filtered for
+   * entries >= lastProcessed.
+   *
+   * This method should be overriden for classes like the job filter
+   * which do additional processing according to the object_key.
+   *
+   * @return array (ci db results from SystemLog)
+   */
+  public function logMessageList($messageType, $lastProcessed = null)
+  {
+    $objType = SystemLog::getObjectType(get_class($this));
+    return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
+  }
+
+  /**
+   * log a custom message type to the activity log
+   *
+   * This is the same as logMessage except that it calls
+   * SystemLog::getMessageOffset on $type.
+   *
+   * See documentation for function logMessage
+   */
+  public function logClassMessage($type, $text = null, $textOnly = false)
+  {
+    return $this->logMessage($type, $text, $textOnly, true);
+  }
+
+  /**
+   * log a message to the activty log
+   *
+   * Calls SystemLog::log.  In order to get an optional global key, this
+   * function should be called after a call to 'save'.
+   *
+   * type       - client-defined message type
+   * text       - client-supplied message text
+   * textOnly   - use message text only?
+   * customType - translate type using SystemLog::getMessageOffset?
+   *
+   * @param int
+   * @param string
+   * @param bool
+   * @param bool
+   * @return mixed - result of SystemLog::log
+   */
+  public function logMessage($type, $text = null, $textOnly = false, $customType = false)
+  {
+    return $this->logMessageEx($this->logGetGlobalClass(), 0, $type, $text, $textOnly, $customType);
+  }
+
+  /**
+   * helper for logMessage
+   *
+   * same parameters as logMessage, but also takes global class and key
+   */
+  protected function logMessageEx($globalClass, $globalKey, $type, $text = null, $textOnly = false, $customType = false)
+  {
+    // don't log empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $objClass = get_class($this);
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $textOnly, $customType);
+  }
+
+  /**
+   * set successor for a custom message type to the activity log
+   *
+   * This is the same as setSuccessor except that it calls
+   * SystemLog::getMessageOffset on $type.
+   *
+   * See documentation for function setSuccessor
+   */
+  public function logSetClassSuccessor($successor, $type, $exclude = false)
+  {
+    return $this->logSetSuccessor($successor, $type, $exclude, true);
+  }
+
+  /**
+   * set successor
+   *
+   * $successor should be a valid system log id (this is currently not
+   * enforced).
+   *
+   * $type and $customType are the same as in logMessageEx
+   *
+   * @param int
+   * @param int
+   * @param bool
+   * @param bool
+   * @return mixed - result of SystemLog::setSuccessor
+   */
+  public function logSetSuccessor($successor, $type, $exclude = false, $customType = false)
+  {
+    // don't log empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $objClass = get_class($this);
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return SystemLog::setSuccessor($successor, $objClass, $this->{$this->_pk}, $type, $exclude, $customType);
+  }
+
+  /**
+   * get last log entry for a custom message type
+   *
+   * This is the same as logLastClassMessage except that it calls
+   * SystemLog::getMessageOffset on $type.
+   *
+   * See documentation for function logGetMessage
+   */
+  public function logLastClassMessage($type)
+  {
+    return $this->logLastMessage($type, true);
+  }
+
+  /**
+   * get last log entry for a message type
+   *
+   * $type and $customType are the same as in logMessageEx
+   *
+   * @param int
+   * @param bool
+   * @return mixed - result of SystemLog::getLastMessage
+   */
+  public function logLastMessage($type, $customType = false)
+  {
+    // can't handle empty objects
+    if (!$this->exists())
+    {
+      return false;
+    }
+
+    // the class of the object calling the function
+    // - should not be 'BaseModel'
+    $objClass = get_class($this);
+
+    // need the activity log class only (not a model)
+    $CI = & get_instance();
+    $CI->load->model_only('SystemLog');
+
+    return SystemLog::getLastMessage($objClass, $this->{$this->_pk}, $type, $customType);
+  }
+
+  /**
+   * get what the log expects as as the global class
+   *
+   * All base* models should implement their own version of this method
+   * because we want the get_class() call to be in the context of that
+   * model.  The method should exactly copy the method below.
+   *
+   * @return string
+   */
+  public function logGetGlobalClass()
+  {
+    return get_class();
+  }
+
   public function validate()
   {
     $ci = &get_instance();
@@ -582,8 +813,144 @@ class BaseModel extends CI_Model
     return $this->validateChild();
   }
 
-  function validateChild()
+  public function validateChild()
   {
     return false;
   }
+
+  /**
+   * find the differences between two objects derived from base model
+   *
+   * This is used mainly for unit testing to find the difference between
+   * two objects derived from base model.
+   *
+   * $obj is the object to calculate the difference with
+   *
+   * If $boolmode is true, return if the objects are different as a
+   * boolean.  If $boolmode is false, return an object (described
+   * below).
+   *
+   * If there are no differences between the objects, always return
+   * false.
+   *
+   * If an $ignore* flag is not false, ignore that particular
+   * difference.
+   *
+   * The returned object has 'left', 'right', and 'diff' properties
+   * where 'left' and 'right' are arrays that represent the elements
+   * found only in $this and $obj respectively.  $diff is an array of
+   * objects{'left', 'right'} that hold the contents of the values for
+   * a particular key of $this and $obj respectively.
+   *
+   * @param object $obj
+   * @param bool $boolmode
+   * @param bool $ignoreLeft
+   * @param bool $ignoreRight
+   * @param bool $ignoreDiff
+   * @return mixed object | boolean
+   */
+  function objDiff($obj, $boolmode = true, $ignoreLeft = false, $ignoreRight = false, $ignoreDiff = false)
+  {
+    // check early exit conditions
+    // - $ignore* may all not be false, but if they are, we don't need
+    //   to do anything else
+    if (
+        !is_object($obj) ||
+        (($ignoreLeft !== false) && ($ignoreRight !== false) && ($ignoreDiff !== false))
+       )
+    {
+      return false;
+    }
+
+    // return data arrays
+    $left  = array();
+    $right = array();
+    $diff  = array();
+
+    // scan left/diff
+    if (($ignoreLeft === false) || ($ignoreDiff === false))
+    {
+      foreach ($this as $key => $value)
+      {
+        // check excluded properties
+        if (substr($key, 0, 1) === '_')
+        {
+          continue;
+        }
+
+        // check differences
+        if (!property_exists($obj, $key))
+        {
+          if ($ignoreLeft === false)
+          {
+            if ($boolmode === true)
+            {
+              return true;
+            }
+
+            $left[] = $key;
+          }
+
+        }
+        else if ($value !== $obj->{$key})
+        {
+          if ($ignoreDiff === false)
+          {
+            if ($boolmode === true)
+            {
+              return true;
+            }
+
+            $diff[] =
+              (object)array(
+                'left' => $value,
+                'right' => $obj->{$key}
+              );
+          }
+
+        }
+
+      }
+
+    }
+
+    // scan right only (diff already processed)
+    if ($ignoreRight === false)
+    {
+      foreach ($obj as $key => $value)
+      {
+        // check excluded properties
+        if (substr($key, 0, 1) === '_')
+        {
+          continue;
+        }
+
+        // check differences
+        if (!property_exists($this, $key))
+        {
+          if ($ignoreRight === false)
+          {
+            if ($boolmode === true)
+            {
+              return true;
+            }
+
+            $right[] = $key;
+          }
+
+        }
+
+      }
+
+    }
+
+    // check to see if there are differences
+    if (count($left) || count($right) || count($diff))
+    {
+      return (object)array('left' => $left, 'right' => $right, 'diff' => $diff);
+    }
+
+    return false;
+  }
+
 }

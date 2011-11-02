@@ -84,6 +84,7 @@
     </tr>
     <? $liabilities = 0; ?>
     <? foreach( $financial_summary as $user_summary ) : ?>
+    <? if( $user_summary->liability > 0 ): ?>
     <tr>
       <td style="word-wrap: break-word; max-width: 65px;"><a href="<?= HTW.'admin/loginAs/'.$user_summary->user_id.'/' ?>" target="_blank"><?=_htmltransform($user_summary->user_name)?></a></td>
       <td><?=money($user_summary->total_refunds)?></td>
@@ -102,6 +103,7 @@
       <td><?=money($user_summary->liability)?></td>
     <tr>
     <? $liabilities += $user_summary->liability ?>
+    <? endif ?>
     <? endforeach ?>
   </table>
   <div class="prepend-22">

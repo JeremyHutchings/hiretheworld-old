@@ -4,16 +4,14 @@
 <? endif ?>
 <div id="portfolioView" class="span-24 append-bottom portalBlock">
 <? if( $edit ): ?>
-  <div class="portalHeader span-23 prepend-1">
-    Portfolio Items
-    <div class="profileAdd">
-      <a href="#" class="action small-action" id="add-portfolio-item">
-        <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
-      </a>
-    </div>
+  <div class="portalHeader">
+    <h3>Portfolio Items</h3>
+    <a href="#" class="action" id="add-portfolio-item">
+      <img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add
+    </a>
   </div>
 <? else: ?>
-  <div class="portalHeader span-23 prepend-1">Portfolio Items</div>
+  <div class="portalHeader"><h3>Portfolio Items</h3></div>
 <? endif ?>
   <div class="span-24 portalContent" id="portfolioGrid">
   <? foreach ($portfolio as $cur): ?>
@@ -33,28 +31,28 @@
           </a>
       <? endif ?>
     </div>
-    <div class="tooltip" id="tooltip-<?= $cur->id ?>">
+    <div itemscope="itemscope" itemtype="http://schema.org/CreativeWork" class="tooltip" id="tooltip-<?= $cur->id ?>">
       <? if (!$cur->image): ?>
       <div class="portfolioPlaceholder"></div>
       <? else: ?>
-      <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$cur->image) ?>" />
+      <img itemprop="image" src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$cur->image) ?>" />
       <? endif ?>
       <div class="span-7">
         <p>
           <span class="header-lg">Date:</span>
-          <span class="header-sm"><?= dateShort($cur->ddate) ?></span>
+          <span itemprop="datePublished" class="header-sm"><?= dateShort($cur->ddate) ?></span>
         </p>
         <p>
           <span class="header-lg">Category</span>
-          <span class="header-sm"><?= ($cur->category)?$categories[$cur->category]:'n/a' ?></span>
+          <span itemprop="genre" class="header-sm"><?= ($cur->category)?$categories[$cur->category]:'n/a' ?></span>
         </p>
         <p>
           <span class="header-lg">Project URL</span>
-          <span class="header-sm"><?= ($cur->url)?$cur->url:'n/a' ?></span>
+          <span itemprop="url" class="header-sm"><?= ($cur->url)?$cur->url:'n/a' ?></span>
         </p>
         <p>
           <span class="header-lg">Project Description</span>
-          <?= _htmltransform($cur->description) ?>
+          <span itemprop="description"><?= _htmltransform($cur->description) ?></span>
         </p>
       </div>
       <a class="close-tooltip" href="#">Close</a>

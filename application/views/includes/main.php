@@ -10,6 +10,7 @@
       xmlns:fb="http://www.facebook.com/2008/fbml"
       xml:lang="en" lang="en">
   <head>
+    <?= $assets['head_code'] ?>
     <? include('css.php');?>
     <? if( $page_description == '') $page_description = $page_title.'.'; ?>
 
@@ -25,14 +26,15 @@
 
     <meta property="og:image" content="<?= site_url('application/images/facebook-share.jpg') ?>" />
     <meta property="og:title" content="<?= $page_title ?>" />
-    <meta property="og:type" content="website"/>
-    <meta property="og:url" content="<?= base_url() ?>"/>
-    <meta property="og:site_name" content="HiretheWorld"/>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="<?= base_url() ?>" />
+    <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= $page_description ?>" />
 
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
   </head>
-  <body class="word-wrap">
+  <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
 <!-- Header Ends -->
@@ -80,7 +82,7 @@
 <!-- Middle Content Starts -->
 
     <div id="ajax-loader" class="noprint hidden">
-      <img src="<?= site_url('application/images/ajax.gif') ?>" alt="ajax-loader" />
+      <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
     </div>
     <? $this->load->view($view); ?>
 
@@ -113,30 +115,6 @@
     <script type="text/javascript">
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
     </script>
-    <? // Generates the 'request a consultation widget' when not logged in ?>
-    <? if (!$this->auth_user->loggedIn()): ?>
-        <script type="text/javascript" src="//asset0.zendesk.com/external/zenbox/v2.1/zenbox.js"></script>
-        <style type="text/css" media="screen, projection">
-          @import url(//asset0.zendesk.com/external/zenbox/v2.1/zenbox.css);
-          #zenbox_tab { /* Zendesk consultation widget tab size change */
-            width: 45px !important;
-            height: 108px !important;
-            border: none;
-          }
-        </style>
-        <script type="text/javascript">
-          if (typeof(Zenbox) !== "undefined") {
-            Zenbox.init({
-              dropboxID:   "20005233",
-              url:         "https://hiretheworld.zendesk.com",
-              tabID:       "ask_us",
-              tabImageURL: "<?= site_url('application/images/request-a-consultation-tab.png') ?>",
-              tabColor:    "black",
-              tabPosition: "Right"
-            });
-          }
-        </script>
-    <? endif ?>
     <? if($assets['code'] !='') echo $assets['code']; ?>
   </body>
 </html>
