@@ -120,7 +120,7 @@
                 <?= form_label('Country', 'countryCode') ?>
                 <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info"') ?>
               </div>
-              <div class="span-12 append-bottom hidden" id="province">
+              <div class="span-12 append-bottom hidden province">
                 <?= form_label('State / Province', 'provinceCode') ?>
                 <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
               </div>
