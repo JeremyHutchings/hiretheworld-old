@@ -52,6 +52,7 @@ $(function(){
   $('a.cancel-invitation').live('click',function(ev)
   {
     ev.preventDefault();
+    $(".qtip").hide();
     $(this).parents('.invitation-details').hide().siblings('.invited-message-box').hide().siblings('.invite-button').show();
   });
   
