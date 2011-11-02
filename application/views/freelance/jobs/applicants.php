@@ -74,7 +74,7 @@
                 
               <? elseif( $hired ): ?>
                 <? if( $application->is('hired') ): ?>
-                <div class = "span-3 last hired-sign prepend-quarter">Hired</div>
+                <div class = "span-3 last header-xlg align-right" id = "offer-container">Hired</div>
                 <? elseif( $application->is('completed') or $application->is('finalized') ): ?>
                 <div class = "span-6 last header-xlg align-right" id = "offer-container">Work Completed</div>
                 <? endif ?>
@@ -88,7 +88,7 @@
                   </div>
                 </div>
               <? elseif( $pending ): ?>
-                <div class = "span-3 last header-xlg prepend-quarter" id = "offer-container">Pending</div>
+                <div class = "span-3 last header-xlg align-right" id = "offer-container">Pending</div>
                 <div class = "span-13 align-right" id = "pending-text">
                 Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
                 </div>
