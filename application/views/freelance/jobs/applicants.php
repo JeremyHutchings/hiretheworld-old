@@ -24,8 +24,7 @@
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
             <div class="approval_badge_container">
-              <img src="<?= $badge->url(); ?>" class="approval_badge">              
-<!--               <span class="approval_badge_tooltip"><?= $badge->description ?></span> -->
+              <img src="<?= $badge->url(); ?>" class="approval_badge">
             </div>
           <? endif ?>
         </div>
