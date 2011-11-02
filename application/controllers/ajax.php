@@ -223,13 +223,13 @@ class Ajax extends CI_Controller {
       $temp[$country->id] = $country->name;
 
     $data['countries'] = $temp;
+    $this->load->helper('form');
     if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
     {
       $this->load->model('province', 'province', true);
       $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
-    $this->load->helper('form');
     $this->load->view('users/complete-contact', $data);
   }
 
