@@ -403,11 +403,14 @@ class HTW_User extends BaseModel
    */
   public function primaryPaymentMethod()
   {
-    $index = 'primaryPaymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
-    $CI->$index->readPrimary( $this->id );
-    return $CI->$index;
+    if ( $this->exists() )
+    {
+      $index = 'primaryPaymentMethod_'.$this->id;
+      $CI = &get_instance();
+      $CI->load->model('paymentmethod', $index, true);
+      $CI->$index->readPrimary( $this->id );
+      return $CI->$index;
+    }
   }
 
   /**
@@ -417,6 +420,7 @@ class HTW_User extends BaseModel
    */
   public function hasVerifiedPaymentMethod()
   {
+    if ( !$this->exists() ) return false;
     $index = '_has_verified_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -434,11 +438,14 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-    $index = '_payPal_paymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
-    $CI->$index->makeExternal( $this->id, 'paypal' );
-    return $CI->$index;
+    if ( $this->exists() )
+    {
+      $index = '_payPal_paymentMethod_'.$this->id;
+      $CI = &get_instance();
+      $CI->load->model('paymentmethod', $index, true);
+      $CI->$index->makeExternal( $this->id, 'paypal' );
+      return $CI->$index;
+    }
   }
 
   /**
@@ -449,11 +456,14 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-    $index = '_payPal_paymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
-    $CI->$index->makeExternal( $this->id );
-    return $CI->$index;
+    if ( $this->exists() )
+    {
+      $index = '_payPal_paymentMethod_'.$this->id;
+      $CI = &get_instance();
+      $CI->load->model('paymentmethod', $index, true);
+      $CI->$index->makeExternal( $this->id );
+      return $CI->$index;
+    }
   }
 
   /**
@@ -480,7 +490,8 @@ class HTW_User extends BaseModel
       else
         $add_profile = false;
     }
-    if ( $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
+    if ( !$this->exists() ) return false;
+    elseif ( $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
     else return false;
   }
 
@@ -507,24 +518,27 @@ class HTW_User extends BaseModel
    */
   public function withdraw($amount, $method_id)
   {
-    $index_w = '_withdrawal_'.$this->id.'_'.$method_id;
-    $CI = &get_instance();
-    $CI->load->model('withdrawal', $index_w, true);
+    if ( $this->exists() )
+    {
+      $index_w = '_withdrawal_'.$this->id.'_'.$method_id;
+      $CI = &get_instance();
+      $CI->load->model('withdrawal', $index_w, true);
 
-    $CI->$index_w->user_id = $this->id;
-    $CI->$index_w->amount = $amount;
-    $CI->$index_w->method_id = $method_id;
-    $CI->$index_w->date = date('Y-m-d H:i:s');
-    $CI->$index_w->status = withdrawal::$_STATUS['requested'];
-    $CI->$index_w->save();
+      $CI->$index_w->user_id = $this->id;
+      $CI->$index_w->amount = $amount;
+      $CI->$index_w->method_id = $method_id;
+      $CI->$index_w->date = date('Y-m-d H:i:s');
+      $CI->$index_w->status = withdrawal::$_STATUS['requested'];
+      $CI->$index_w->save();
 
-    $index_p = '_payment_'.$this->id.'_'.$method_id;
-    $CI->load->model('payment', $index_p, true);
-    $CI->$index_p->amount = $amount;
-    $CI->$index_p->date = date('Y-m-d H:i:s');
-    $CI->$index_p->source_id = $CI->$index_w->id;
-    $CI->$index_p->type = payment::$_TYPES['withdrawal'];
-    $CI->$index_p->save();
+      $index_p = '_payment_'.$this->id.'_'.$method_id;
+      $CI->load->model('payment', $index_p, true);
+      $CI->$index_p->amount = $amount;
+      $CI->$index_p->date = date('Y-m-d H:i:s');
+      $CI->$index_p->source_id = $CI->$index_w->id;
+      $CI->$index_p->type = payment::$_TYPES['withdrawal'];
+      $CI->$index_p->save();
+    }
   }
 
   /**
@@ -537,15 +551,18 @@ class HTW_User extends BaseModel
    */
   public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
-    if( !isset($this->_custom_vars[$index]) )
+    if ( $this->exists() )
     {
-      if( is_null($end_date) )
-        $end_date = date('Y-m-d H:i:s');
-      $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
-      $this->_custom_vars[$index] = true;
+      $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
+      if( !isset($this->_custom_vars[$index]) )
+      {
+        if( is_null($end_date) )
+          $end_date = date('Y-m-d H:i:s');
+        $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
+        $this->_custom_vars[$index] = true;
+      }
+      return $this->$index;
     }
-    return $this->$index;
   }
 
   /**
@@ -567,8 +584,11 @@ class HTW_User extends BaseModel
    */
   function saveToken($token, $type)
   {
-    $this->removeToken($type);
-    $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
+    if ( $this->exists() )
+    {
+      $this->removeToken($type);
+      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
+    }
   }
 
   /**
@@ -576,7 +596,10 @@ class HTW_User extends BaseModel
    */
   function removeToken($type)
   {
-    $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
+    if( $this->exists() )
+    {
+      $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
+    }
   }
 
   /**
