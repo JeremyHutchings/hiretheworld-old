@@ -80,6 +80,7 @@ body #tiptip_content {
   background-position: 99% center;
 
   cursor: help;
+  padding-left: 0px;
   padding-right: 24px;
   text-align: right;
 }
