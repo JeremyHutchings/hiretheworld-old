@@ -600,7 +600,7 @@ $(function()
         }
         var label = '<label for="provinceCode">State / Province</label>';
         var select = $('<select name="provinceCode" class="required cc-info account-info"></select>');
-        var select_paypal = $('<select name="provinceCode" class="required account-info"></select>');
+        var select_paypal = $('<select name="paypal-province" class="required account-info"></select>');
         select.append(options);
         select_paypal.append(options);
         $('.province').append(label);

@@ -55,25 +55,41 @@ module PathToHiredFormHelper
       sendKeys $driver[:id => 'confirm_password'], '1234'
     end
     
-    country = $driver[:name => 'countryCode']
-    click country 
-    country.find_elements( :tag_name => 'option' ).find do |option|
-      option.text == 'Canada'
-    end.click 
-    sleep 1
-    
-    province = $driver[:name => 'provinceCode']
-    click province 
-    province.find_elements( :tag_name => 'option' ).find do |option|
-      option.text == 'British Columbia'
-    end.click 
-    sleep 1
+    countryCode = $driver[:name => 'countryCode']
+
+      if type.include? 'Canada'
+        click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'Canada'
+        end.click
+        province = $driver[:name => 'provinceCode']
+        click province
+        province.find_elements( :tag_name => 'option').find do |option|
+          option.text == 'British Columbia'
+        end.click
+      elsif type.include? 'US'
+        click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'United States'
+        end.click
+        province = $driver[:name => 'provinceCode']
+        click province
+        province.find_elements( :tag_name => 'option').find do |option|
+          option.text == 'California'
+        end.click
+      else
+        click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'Bermuda'
+        end.click
+        sendKeys $driver[:name => 'state'], 'Bermudian State'
+      end
 
     sendKeys $driver[:id => 'country_code'], '1'
     sendKeys $driver[:id => 'area_code'], '778'
     sendKeys $driver[:id => 'number'], '1234567'
 
-    if type == 'paid'
+    if type.include? 'paid'
       sendKeys $driver[:id => 'cardNumber'], '4030000010001234'
 
       sendKeys $driver[:id => 'CVDNumber'], '123'
