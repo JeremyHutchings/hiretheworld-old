@@ -159,26 +159,28 @@
                 <span class = "span-2 align-right last" id = "money"><?= money($total) ?></span>
               </div>
             </div>
-            <div class = "span-5 last" id = "term">
-              <?
-                $up_amount = $application->terms()->upfront_payment ;
-                $up_amount = $up_amount == '' ? 0 : $up_amount;
-                $up_tax = $tax * $application->upfrontpaymentPercent() /100;
-                $up_total = $up_amount + $up_tax;
-              ?>
-              <div class = "span-5 last">
-                <span class = "span-3 align-right last">Upfront Payment:</span>
-                <span class = "span-2 align-right" id = "money"><?= money($up_amount) ?></span>
+            <? if($job->isFixed()): ?>
+              <div class = "span-5 last" id = "term">
+                <?
+                  $up_amount = $application->terms()->upfront_payment ;
+                  $up_amount = $up_amount == '' ? 0 : $up_amount;
+                  $up_tax = $tax * $application->upfrontpaymentPercent() /100;
+                  $up_total = $up_amount + $up_tax;
+                ?>
+                <div class = "span-5 last">
+                  <span class = "span-3 align-right last">Upfront Payment:</span>
+                  <span class = "span-2 align-right" id = "money"><?= money($up_amount) ?></span>
+                </div>
+                <div class = "span-5 last">
+                  <span class = "span-3 align-right last">+ Tax:</span>
+                  <span class = "span-2 align-right" id = "money"><?= money($up_tax)?></span>
+                </div>
+                <div class = "span-5 last bold" id = "sub-total">
+                  <span class = "span-3 header-sm align-right last">Upfront Total:</span> 
+                  <span class = "span-2 align-right" id = "money"><?= money($up_total) ?></span>
+                </div>
               </div>
-              <div class = "span-5 last">
-                <span class = "span-3 align-right last">+ Tax:</span>
-                <span class = "span-2 align-right" id = "money"><?= money($up_tax)?></span>
-              </div>
-              <div class = "span-5 last bold" id = "sub-total">
-                <span class = "span-3 header-sm align-right last">Upfront Total:</span> 
-                <span class = "span-2 align-right" id = "money"><?= money($up_total) ?></span>
-              </div>
-            </div>
+            <? endif ?>
           </div>
           <div class = "span-11 prepend-top2">
             <div class = "span-4 last header-sm">

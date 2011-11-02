@@ -7,9 +7,9 @@
         <div class="span-17">
           <a href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
         </div>
-        <div style="padding-bottom:39px">
-          <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action span-1">Yes</a>
-          <a href="<?= site_url('freelance/applications/declineJobOffer/'.$job->id) ?>" class="action span-1 reject-offer reject">No</a>
+        <div class = "append-bottom">
+          <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
+          <a href="<?= site_url('freelance/applications/declineJobOffer/'.$job->id) ?>" class="action reject-offer reject">No</a>
         </div>
       </div>
     </div>
@@ -70,13 +70,11 @@
           <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Private</a></li>
           <? endif ?>
         <? endif ?>
-        <? if( $job->is('open') or $job->is('hired') ): ?>
-          <? if( $job->acceptsApplications() ): ?>
-          <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-close">Close Posting</a></li>
-          <? else: ?>
-          <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
-          <? endif?>
-        <? endif ?>
+        <? if( !$job->is('closed') ): ?>
+        <li><a href="<?= site_url('freelance/jobs/close/'.$job->id) ?>" class="icon-close">Close Posting</a></li>
+        <? else: ?>
+        <li><a href="<?= site_url('freelance/jobs/repost/'.$job->id) ?>" class="icon-repost">Repost</a></li>
+        <? endif?>
       </ul>
     <? endif ?>
 
@@ -86,7 +84,7 @@
           <th><span class="icon-prize">terms
           </span></th>
           <th><span class="icon-entries">applicants</span></th>
-          <th class = "last-child"><span class="icon-time">applications deadline</span></th>
+          <th class = "last-child"><span class="icon-time">application deadline</span></th>
         </tr>
       </thead>    
       <tbody>
