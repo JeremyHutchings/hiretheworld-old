@@ -378,6 +378,16 @@ class Jobs extends CI_Controller {
 
     // Let's setup the features and budget types for this job 
     $this->job->initialize();
+    
+    // If start date is set before current date, set to current date
+    if( isset($this->job->estimated_start_date) ) 
+    {
+      $current_date = strtotime( date('Y-m-d') );
+      if(strtotime( $this->job->estimated_start_date ) < $current_date) 
+      {
+        $this->job->estimated_start_date = date('Y-m-d', $current_date);
+      }
+    }
 
     // If the job doesn't exist yet, set the budget type
     // to basic
