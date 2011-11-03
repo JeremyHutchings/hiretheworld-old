@@ -54,66 +54,58 @@ class Entries extends CI_Controller {
   {
     if ( $this->auth_user->loggedIn() )
     {
-      if ( ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
+      $this->load->model('project', 'project', true);
+      $this->project->read( $project_id );
+
+      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 )
       {
-        $this->load->model('project', 'project', true);
-        $this->project->read( $project_id );
-
-        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 )
-        {
-          $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-          exit;
-        }
-
-        if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
-        {
-          $this->history->push($this->uri->uri_string());
-          redirect('designtourney/code-of-conduct');
-        }
-        
-        if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
-        {
-          $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
-          redirect('designtourney/projects/nda/'.$this->project->id);
-        }
-        elseif( $this->project->ended() )
-        {
-          $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
-          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-        }
-        elseif( $this->auth_user->owns($this->project) )
-        {
-          $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
-          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-        }
-        $this->load->model('comment', 'comment', true);
-        $this->load->model('dt_user', 'designer', true);
-
-        $this->load->model('dt_user', 'author', true);
-        $this->comment->project_id = $this->project->id;
-
-        $data['comments'] = $this->project->comments();
-        $data['author'] = $this->author;
-        $data['entryObject'] = $this->entry;
-        $data['commentObject'] = $this->comment;
-        $data['project'] = $this->project;
-        $data['page'] = 'add';
-        $data['content_file'] = 'entries/form';
-        $data['error'] = $this->upload->display_errors();
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
-        $data['assets'] = get_assets('entries/add');
-        $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
-        $data['page_description'] = '';
-        $data['view'] = 'projects/view';
-
-        $this->load->view('includes/main', $data);
+        $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        exit;
       }
-      else
+
+      if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
       {
-        $this->session->set_usermsg(9, 'Please complete registration before submiting an entry.');
-        redirect('designtourney/projects/mine/provider');
+        $this->history->push($this->uri->uri_string());
+        redirect('designtourney/code-of-conduct');
       }
+      
+      if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
+      {
+        $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
+        redirect('designtourney/projects/nda/'.$this->project->id);
+      }
+      elseif( $this->project->ended() )
+      {
+        $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      }
+      elseif( $this->auth_user->owns($this->project) )
+      {
+        $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      }
+      $this->load->model('comment', 'comment', true);
+      $this->load->model('dt_user', 'designer', true);
+
+      $this->load->model('dt_user', 'author', true);
+      $this->comment->project_id = $this->project->id;
+
+      $data['comments'] = $this->project->comments();
+      $data['author'] = $this->author;
+      $data['entryObject'] = $this->entry;
+      $data['commentObject'] = $this->comment;
+      $data['project'] = $this->project;
+      $data['page'] = 'add';
+      $data['content_file'] = 'entries/form';
+      $data['error'] = $this->upload->display_errors();
+      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
+      $data['assets'] = get_assets('entries/add');
+      $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
+      $data['page_description'] = '';
+      $data['view'] = 'projects/view';
+
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -140,7 +132,7 @@ class Entries extends CI_Controller {
 
       $config['upload_path'] = './application/tmp/';
       $config['allowed_types'] = 'gif|jpg|png';
-      $config['max_size'] = '51200';
+      $config['max_size'] = 51200; // 50 MB
       $config['max_width'] = '20000';
       $config['max_height'] = '20000';
       $config['encrypt_name'] = true;

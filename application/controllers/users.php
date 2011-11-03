@@ -1168,7 +1168,7 @@ class Users extends CI_Controller {
       if( $_FILES['image']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = '51200'; // 50 MB
+        $config['max_size'] = 51200; // 50 MB
         $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
@@ -2115,6 +2115,12 @@ class Users extends CI_Controller {
     // simple enough not to load a view
     echo json_encode($data);
   }
+
+  public function userConfirmed(){
+    $data['data'] = $this->auth_user->confirmed;
+    $this->load->view('ajax-response', $data);
+  }
+
 
   /**********************************************************
     PRIVATE FUNCTIONS

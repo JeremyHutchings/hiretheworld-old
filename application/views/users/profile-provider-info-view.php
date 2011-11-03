@@ -62,7 +62,7 @@
       <? if(!isNull($user->address()->country()->name)): ?>
       <strong>Location:</strong>&nbsp;
       <span itemprop="nationality" itemscope="itemscope" itemtype="Country"><span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
-      <img itemprop="image" class="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" /></span>
+      <img itemprop="image" class="flag" onerror="this.style.display = 'none'" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" /></span>
       <? endif ?>
     </div>
 
@@ -149,11 +149,11 @@
             <a href="#" class="profile-provider-editable-button" id="edit-availability">
              <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
            </a>
-             <?= 
-             
+             <?=
+
               form_input(array('name' => 'availability', 'value' => format_number($user->availability,2), 'id' => 'availability_edit_box')).
               form_label('hrs / week', 'availability_edit_box', array('id' => 'availability_caption'))
-              
+
              ?>
              <a href="#" class="profile-provider-button left" id="save-availability">Save</a>
              <a href="#" class="profile-provider-button left" id="cancel-availability">Cancel</a>
@@ -177,7 +177,7 @@
               <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />
             </a>
               <?=
-              
+
                 form_input(array('name' => 'hourly_rate', 'value' => format_number($user->hourly_rate,2), 'id' => 'hourly_rate_edit_box')).
                 form_label('USD', 'hourly_rate_edit_box', array('id' => 'hourly_rate_caption'))
 

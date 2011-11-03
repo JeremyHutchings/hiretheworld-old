@@ -1,12 +1,12 @@
 <div class="sidebar">
   <div class="profile" itemscope="itemscope" itemtype="http://schema.org/Person">
-    <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>"><img class="avatar" itemprop="image" src="<?= $this->auth_user->avatar() ?>" alt="<?= $this->auth_user->_html->displayName() ?>" /></a>
+    <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>"><img class="avatar" itemprop="image" src="<?= $this->auth_user->avatar() ?>" alt="<?= $this->auth_user->_html->displayName() ?>" /></a>
     <? $badge = $this->auth_user->htwApproved(); ?>
     <? if ($badge): ?>
       <img src="<?= $badge->small_url(); ?>" class="profile-badge" title="<?= $badge->_html->description ?>"/>
     <? endif ?>
     <div class="name">
-      <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>"><span class="profileName" itemprop="name"><?= $this->auth_user->_html->displayName() ?></span></a><br />
+      <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>"><span class="profileName" itemprop="name"><?= $this->auth_user->_html->displayName() ?></span></a><br />
       <a href="<?= site_url('users/profile') ?>">Edit Your Profile</a>
     </div>
 
@@ -16,7 +16,7 @@
           <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
         </div>
         <p>Profile Completeness: <strong><?= $this->auth_user->profileCompleteness() * 100 ?>%</strong><br />
-        <a href="<?= site_url('freelancer-profile/'.$this->auth_user->_html->user_name) ?>">Complete your profile</a>
+        <a href="<?= site_url('freelancer-profile/'.$this->auth_user->_uri->user_name) ?>">Complete your profile</a>
         to improve your chances of getting an interview.</p>
       </div>
     <? endif ?>

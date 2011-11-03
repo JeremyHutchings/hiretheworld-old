@@ -378,6 +378,16 @@ class Jobs extends CI_Controller {
 
     // Let's setup the features and budget types for this job 
     $this->job->initialize();
+    
+    // If start date is set before current date, set to current date
+    if( isset($this->job->estimated_start_date) ) 
+    {
+      $current_date = time();
+      if(strtotime( $this->job->estimated_start_date ) < $current_date) 
+      {
+        $this->job->estimated_start_date = date('Y-m-d', $current_date);
+      }
+    }
 
     // If the job doesn't exist yet, set the budget type
     // to basic
@@ -439,7 +449,7 @@ class Jobs extends CI_Controller {
 
       // Upload the file, if there is one, set the limit to 50MB
       $config['upload_path'] = './application/tmp/';
-      $config['max_size'] = '51200';
+      $config['max_size'] = 51200; // 50 MB
       $config['encrypt_name'] = true;
       $config['allowed_types'] = '*';
       $this->load->library('upload', $config);
@@ -742,7 +752,7 @@ class Jobs extends CI_Controller {
         if( $_FILES['attachment']['name'] != '' )
         {
           $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = '51200'; // 50 MB
+          $config['max_size'] = 51200; // 50 MB
           $config['encrypt_name'] = true;
           $config['allowed_types'] = '*';
           $this->load->library('upload', $config);

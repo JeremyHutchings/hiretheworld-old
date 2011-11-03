@@ -135,6 +135,12 @@ class HTW_User extends BaseModel
       $conditions['subcategories.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
+    elseif ( isset($conditions['promo_code_id']) )
+    {
+      $this->db->join('users_promo_codes', 'users.id = users_promo_codes.user_id');
+      $conditions['users_promo_codes.promo_code_id'] = $conditions['promo_code_id'];
+      unset($conditions['promo_code_id']);
+    }
 
     // Campaign
     if ( isset($conditions['campaign_id']) )
@@ -1518,10 +1524,15 @@ class HTW_User extends BaseModel
    */
   public function address($date = null)
   {
-    $CI = &get_instance();
-    $CI->load->model('address', 'address', true);
-    $CI->address->readForUser($this->id, $date);
-    return $CI->address;
+    $index = '_address_'.$this->id.'_'.$date;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $CI = &get_instance();
+      $address = $CI->load->model_temp('address');
+      $address->readForUser($this->id, $date);
+      $this->_custom_vars[$index] = $address;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2200,12 +2211,10 @@ class HTW_User extends BaseModel
       return $this->confirmed;
       break;
     case 'company':
-      return $this->address()->exists() and $this->address()->country()->exists();
-      break;
     case 'contact':
       // uncommented if statement below since non-freelancers can fill out their preferences too
       //if ($this->isInterestedIn('freelance'))
-      return ( $this->address()->exists() and $this->address()->country()->exists() and !empty($this->address()->phone_number) );
+      return ( !empty( $this->first_name ) and !empty( $this->last_name ) and $this->address()->exists() and $this->address()->country()->exists() and !empty($this->address()->phone_number) );
       break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
@@ -2595,7 +2604,7 @@ class HTW_User extends BaseModel
 
       // Add a number to the user name. Keep trying different numbers until the name becomes unique
       $i = 1;
-      $username = substr( $baseUsername, 0, 25 );
+      $username = substr( $baseUsername, 0, 20 );
       $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
       $username = (empty($username)) ? 'user' : $username;
       while( $this->checkUsernameExists($username) )

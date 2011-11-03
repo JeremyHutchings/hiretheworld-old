@@ -36,6 +36,10 @@
 	border: 1px solid #362e2d;
 	}
 
+#wrap-up-page label[for='approve'] {
+	word-wrap: normal;
+	white-space: nowrap;
+}
 
 #wrap-up-page .section-header {
 	background: #362e2d;

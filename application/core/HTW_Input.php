@@ -19,7 +19,7 @@ class HTW_Input extends CI_Input {
    * @param  bool
    * @return string | array
    */
-  function post($index = '', $xss_clean = FALSE)
+  function post($index = '', $xss_clean = false)
   {
     if ($index == '')
     {
@@ -43,7 +43,7 @@ class HTW_Input extends CI_Input {
    * @param  bool
    * @return array
    */
-  function post_array($xss_clean = FALSE)
+  function post_array($xss_clean = false)
   {
     $array = array();
     foreach( $_POST as $key=>$value )
@@ -67,7 +67,7 @@ class HTW_Input extends CI_Input {
    * @param  bool
    * @return void
    */
-  function set_post($index, $value, $xss_clean = FALSE)
+  function set_post($index, $value, $xss_clean = false)
   {
     $_POST[$index] = $value;
 

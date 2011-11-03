@@ -207,7 +207,7 @@ class Projects extends CI_Controller {
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
         $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200;  // 50MB
+        $config['max_size'] = 51200;  // 50 MB
         $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
@@ -581,11 +581,11 @@ class Projects extends CI_Controller {
         $config['uri_segment'] = 7;
         if( $this->project->winnersSelected() )
         {
-          $config['total_rows'] = floor( $this->project->numberOfEntries($filter, $conditions) / 12 + 1);
+          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
         }
         else
         {
-          $config['total_rows'] = floor( $this->project->numberOfEntries($filter, $conditions) / 40 + 1);
+          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 40);
         }
         $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
@@ -1502,7 +1502,7 @@ class Projects extends CI_Controller {
     $this->load->model('file');
     $config['upload_path'] = './application/tmp/';
     $config['allowed_types'] = '*';
-    $config['max_size'] = '51200';  // 50MB
+    $config['max_size'] = 51200;  // 50 MB
     $config['encrypt_name'] = true;
 
     $this->load->model('entry', 'entry', true);
@@ -1735,9 +1735,9 @@ class Projects extends CI_Controller {
 
       foreach( $this->project->winners() as $winner )
       {
-        
+
         $this->projectWinner->load($winner);
-        if( 
+        if(
            !$this->projectWinner->requiresRating()
            or !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
            or ( count($this->project->prizes(true)) > 0 ) )
