@@ -60,7 +60,7 @@
             <?= form_label('User Name:', 'user_name', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-7 append-bottom last">
-            <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input required', 'id'=>'user_name')) ?>
+            <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input required', 'id'=>'user_name', 'maxlength'=>20)) ?>
           </div>
 
           <div class="span-9 append-bottom">
