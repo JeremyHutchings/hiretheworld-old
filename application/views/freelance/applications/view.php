@@ -106,7 +106,8 @@
             <div class="fakefile span-12 last">
               <span class = "icon-attachment bold span-3 last">
               Attachment
-              </span>
+              </span><br />
+              <span class="hint">File size should be less than 50 MB.</span>
               <span class = "span-1 last hidden" id = "delete-file-icon">
               <img src = "/application/images/icon/list-item-delete.png">
               </span>
