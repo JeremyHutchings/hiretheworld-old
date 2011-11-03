@@ -111,7 +111,7 @@ class Ledger extends BaseModel
    *
    * @return object
    */
-  public function getOtherEntry()
+  public function otherEntry()
   {
     if (!$this->exists() || empty($this->transaction_id))
     {

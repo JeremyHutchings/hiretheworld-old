@@ -57,29 +57,29 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
-   * test getOtherEntry
+   * test otherEntry
    */
-  public function testGetOtherEntry()
+  public function testOtherEntry()
   {
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     global $ledger;
 
     $ledger->clear();
-    $other = $ledger->getOtherEntry();
+    $other = $ledger->otherEntry();
     $this->assertNull($other, "other entry of an empty row should be null");
 
     // rows 1 and 2 are a transaction pair
     $ledger->read(1);
-    $other = $ledger->getOtherEntry();
+    $other = $ledger->otherEntry();
     $this->assertEquals(2, $other->id, "other entry row should be 2");
 
-    $other = $other->getOtherEntry();
+    $other = $other->otherEntry();
     $this->assertEquals(1, $other->id, "other entry row should be 1");
 
     // row 3 is a half transaction
     $ledger->read(3);
-    $other = $ledger->getOtherEntry();
+    $other = $ledger->otherEntry();
     $this->assertNull($other->id, "other entry of a single row should be null");
   }
 
