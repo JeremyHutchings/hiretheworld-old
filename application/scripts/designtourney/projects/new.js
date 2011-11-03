@@ -73,7 +73,7 @@ function saveBrief( onsuccess ) {
     }
   }
 
-  if( save_brief === false && $('input[name="save-brief"]').length === 1 )
+  if( save_brief === false && $('input[name="save-brief"]').length > 1 )
     $('input[name="save-brief"]').remove();
 
   $('#brief-form').ajaxSubmit({
@@ -105,6 +105,16 @@ function updateViews( data ) {
     $('.promo-amount').text( data.project.adjustment );
     $('.contest-name').html( data.project.name );
     $('.contest-summary').text( data.project.public_description );
+  }
+  else {
+    $('input[name="organization_name"]').valid(); 
+    // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
+    setTimeout(function()
+    {
+      var top = $(':input.notok:first').offset().top;
+      $('html,body').animate({scrollTop:top-20}, 'fast');
+    }, 0);
+
   }
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
@@ -705,8 +715,6 @@ $(function()
 
   setup();
   setRequired();
-  if( $('input[name="step"]').val() >= 2 )
-    saveBrief();
 
   // show feature options if any are not in the default state
   // - checkboxes should not be checked
