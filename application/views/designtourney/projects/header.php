@@ -15,7 +15,7 @@
     </div>
     <div class="span-6 last">
       <?= form_upload('attachment') ?><br />
-      <span class="hint">File size should be less than 50 MB</span>
+      <span class="hint">File size should be less than 50 MB.</span>
     </div>
     <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
     <?= form_hidden('receiver_id',$project->owner()->id) ?>
