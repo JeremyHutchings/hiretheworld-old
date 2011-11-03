@@ -44,7 +44,7 @@
           <img src="/mkt/images/contests-vs-freelance/icons-selection.png" alt="" />
         </div>
         <div class="span-7 spacing last">
-          <strong>Selection -</strong> Contests average 125 submissions for your viewing pleasure submitted by hundreds <br />of designers from around the world.
+          <strong>Selection -</strong> Contests average 125 submissions for your viewing pleasure submitted by hundreds of designers from around the world.
         </div>
       </div>
 
