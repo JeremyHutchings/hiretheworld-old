@@ -1602,6 +1602,8 @@ class Admin extends CI_Controller {
       $this->paymentMethod->confidence = 1;
       $this->paymentMethod->status = paymentmethod::$_STATUSES['active'];
       $this->paymentMethod->save();
+      $this->load->model('notification');
+      $this->notification->paymentMethodVerified($this->paymentMethod);
       $this->session->set_usermsg(2, 'The payment method has been verified');
       redirect($_SERVER['HTTP_REFERER']);
     }
