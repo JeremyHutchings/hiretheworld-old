@@ -16,13 +16,4 @@ $(function(ev)
     $('textarea','form#formcomment-form').val('').focus().val(value);
   })
 
-  $('a#message-designer').click(function(ev)
-  {
-    ev.preventDefault();
-    var receiver = $(this).nextAll('input[name="receiver_name"]').first().val();
-    var receiver_id = $(this).nextAll('input[name="receiver_id"]').first().val();
-    $('input[name="receiver_id"]','form#message-form').val(receiver_id);
-    $('#message-box').dialog('option','title','Send '+receiver+' a message');
-    $('#message-box').dialog('open'); 
-  });
 });

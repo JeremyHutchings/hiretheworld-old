@@ -1,5 +1,5 @@
 function checkUser(onSuccess){
-  // check if user has already confirmed
+  // check if user has already confirmed his email
   // somewhere else or during the application process
   var ts = new Date().getTime();   // again, putting a timestamp for IE
   var url = $('#base_url').val() + 'users/userConfirmed';
