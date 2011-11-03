@@ -135,6 +135,12 @@ class HTW_User extends BaseModel
       $conditions['subcategories.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
+    elseif ( isset($conditions['promo_code_id']) )
+    {
+      $this->db->join('users_promo_codes', 'users.id = users_promo_codes.user_id');
+      $conditions['users_promo_codes.promo_code_id'] = $conditions['promo_code_id'];
+      unset($conditions['promo_code_id']);
+    }
 
     // Campaign
     if ( isset($conditions['campaign_id']) )
