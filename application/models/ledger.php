@@ -180,18 +180,20 @@ class Ledger extends BaseModel
    * - balance
    * - currencies
    *
+   * In general, for all parameters, if the parameter is false, do not
+   * filter by that parameter.  If the parameter is an array, filter
+   * using the 'IN' operator.
+   *
    * - If user id is false, include all user ids (useful for getting the
    *   balance on a project).  If user is null, get the account balance
    *   for the system.
-   * - If project id is false, include all project ids, else filter by
-   *   project id.  Project id may be null.
-   * - If type is false, include all types, else filter by type.
+   * - Filter by project id.  Project id may be null.
+   * - Filter by type.
    * - If status is false, include completed transactions only, else
    *   filter by status.
-   * - if currency is false, include all currencies, else use default
-   *   currency if $currency is empty.  The default value for this
-   *   parameter is null (not false), so the default currency is
-   *   normally in use.
+   * - Use default currency if $currency is empty (and not false).  The
+   *   default value for this parameter is null (not false), so the
+   *   default currency is normally in use.
    *
    * Returns code igniter db object that has filters attached.
    *
@@ -206,25 +208,48 @@ class Ledger extends BaseModel
   {
     $ci = &get_instance();
 
-    if ($user_id !== false)
+    if (is_array($user_id))
+    {
+      $ci->db->where_in('user_id', $user_id);
+    }
+    elseif ($user_id !== false)
     {
       $ci->db->where('user_id', $user_id);
     }
 
-    if ($project_id !== false)
+    if (is_array($project_id))
+    {
+      $ci->db->where_in('project_id', $project_id);
+    }
+    elseif ($project_id !== false)
     {
       $ci->db->where('project_id', $project_id);
     }
 
-    if ($type !== false)
+    if (is_array($type))
+    {
+      $ci->db->where_in('type', $type);
+    }
+    elseif ($type !== false)
     {
       $ci->db->where('type', $type);
     }
 
     $status = ($status === false) ? self::$_STATUS['completed'] : $status;
-    $ci->db->where('status', $status);
+    if (is_array($status))
+    {
+      $ci->db->where_in('status', $status);
+    }
+    else
+    {
+      $ci->db->where('status', $status);
+    }
 
-    if ($currency !== false)
+    if (is_array($currency))
+    {
+      $ci->db->where_in('currency', $currency);
+    }
+    elseif ($currency !== false)
     {
       $ci->db->where('currency', self::currency($currency));
     }
@@ -396,6 +421,8 @@ class Ledger extends BaseModel
    * the type to 1.
    *
    * HTW credits come directly from the system credit account.  This
+   * account is tracked like any other account, but no limit should be
+   * enforced.
    *
    * Return the transaction id or null on error.
    *
