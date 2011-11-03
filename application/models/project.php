@@ -194,7 +194,7 @@ class Project extends BaseProject
 
     if ( isset($conditions['provider_id']) )
     {
-      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('dt_projects_winners.id project_winner_id');
+      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('max(dt_projects_winners.id) project_winner_id');
       $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
     }
