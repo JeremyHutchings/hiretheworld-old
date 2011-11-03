@@ -116,6 +116,46 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test summary (and balance)
+   */
+  public function testSummary()
+  {
+    $this->dbfixt(array(
+      'projects' => __CLASS__ . '/projects_' . __FUNCTION__,
+      'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
+    ));
+
+    $tests = array(
+      array(false, false, false, false, null, 8, 7, 7, 0),
+      array(null,  false, false, false, null, 2, 5, 0, -5),
+      array(1,     false, false, false, null, 4, 2, 5, 3),
+      array(2,     false, false, false, null, 1, 0, 1, 1),
+      array(3,     false, false, false, null, 1, 0, 1, 1),
+      array(4,     false, false, false, null, 0, 0, 0, 0),
+      array(4,     false, false, 2,     null, 1, 0, 23, 23),
+      array(false, 1,     false, false, null, 0, 0, 0, 0),
+      array(false, 99,    false, false, null, 2, 3, 3, 0),
+      array(false, false, false, false, 'ca', 2, 34, 34, 0),
+      array(2,     false, false, false, 'ca', 1, 34, 0, -34),
+      array(3,     false, false, false, 'ca', 1, 0, 34, 34),
+    );
+
+    foreach ($tests as $idx => $test)
+    {
+      $summary = Ledger::summary($test[0], $test[1], $test[2], $test[3], $test[4]);
+
+      $this->assertEquals($test[5], $summary->count, "$idx: should be preset count");
+      $this->assertEquals($test[6], $summary->debit, "$idx: should be preset debit");
+      $this->assertEquals($test[7], $summary->credit, "$idx: should be preset credit");
+      $this->assertEquals($test[8], $summary->balance, "$idx: should be preset balance");
+
+      $balance = Ledger::balance($test[0], $test[1], $test[2], $test[3], $test[4]);
+      $this->assertEquals($test[8], $balance, "$idx: should be preset balance");
+    }
+
+  }
+
+  /**
    * test transfer
    *
    * make sure a double entry is created on a transfer

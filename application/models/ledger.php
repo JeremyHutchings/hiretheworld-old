@@ -164,7 +164,7 @@ class Ledger extends BaseModel
         $row = ($first) ? $result[0] : $result[1];
         break;
       default :
-        // invalid transaction id because there not exactly 1 or 2 rows
+        // invalid transaction id because not exactly 1 or 2 rows
         $this->clear();
         return false;
     }
@@ -173,7 +173,7 @@ class Ledger extends BaseModel
   }
 
   /**
-   * get the total account balance for a user
+   * get total credits and debits for an account
    *
    * - If user id is false, include all user ids (useful for getting the
    *   balance on a project).  If user is null, get the account balance
@@ -184,15 +184,19 @@ class Ledger extends BaseModel
    * - If status is false, include completed transactions only, else
    *   filter by status.
    *
-   * Return balance, or false on error.
+   * Always filter by currency.  Use default currency if $currency is
+   * empty.
+   *
+   * Return summary object, or false on error.
    *
    * @param mixed integer|false
    * @param mixed integer|false
    * @param mixed integer|false
    * @param mixed integer|false
-   * @return mixed double|false
+   * @param mixed string|null
+   * @return mixed object|false
    */
-  public static function getBalance($user_id = false, $project_id = false, $type = false, $status = false)
+  public static function summary($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
   {
     $ci = &get_instance();
 
@@ -214,13 +218,33 @@ class Ledger extends BaseModel
     $status = ($status === false) ? self::$_STATUS['completed'] : $status;
     $ci->db->where('status', $status);
 
-    $result = $this->db->select_sum('credit')->select_sum('debit')->get($table);
+    $currency = self::currency($currency);
+    $ci->db->where('currency', $currency);
+
+    $self = new self;
+    $result = $ci->db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get($self->_table)->row();
     if ($result)
     {
-      return $result->credit = $result->debit;
+      $result->count = (int)$result->count;
+      $result->debit = (empty($result->debit)) ? 0 : (double)$result->debit;
+      $result->credit = (empty($result->credit)) ? 0 : (double)$result->credit;
+      $result->balance = $result->credit - $result->debit;
+
+      return $result;
     }
 
     return false;
+  }
+
+  /**
+   * get the total account balance for an account
+   *
+   * Returns the balance part of summary().
+   */
+  public static function balance($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
+  {
+    $summary = self::summary($user_id, $project_id, $type, $status, $currency);
+    return ($summary === false) ? false : $summary->balance;
   }
 
   /**
