@@ -51,7 +51,8 @@
         <?= form_label('Attachment','attachment') ?>
         </div>
         <div class="span-17 last">
-        <?= form_upload('attachment') ?>
+        <?= form_upload('attachment') ?><br />
+        <span class="hint">File size should be less than 50 MB.<span>
         </div>
         <?= form_hidden('subject',$subject) ?>
         <?= form_hidden('receiver_id',set_value('receiver_id',$receiver_id)) ?>

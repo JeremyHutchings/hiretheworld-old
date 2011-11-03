@@ -97,7 +97,8 @@
             <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
             <hr />
           <? endforeach  ?>
-          <?= form_upload('file_1', '', 'class="nosave"') ?>
+          <?= form_upload('file_1', '', 'class="nosave"') ?><br /> 
+          <span class="hint">File size should be less than 50MB.</span>
         </div>
       </div>
 

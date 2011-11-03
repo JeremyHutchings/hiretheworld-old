@@ -3,7 +3,7 @@
 <div id="profileTop" class="span-24 append-bottom container">
 
   <? // LEFT SECTION ?>
-  <div class="span-7 container last"> 
+  <div class="span-7 container last">
     <? // Feedback and Portfolio Display ?>
     <div id="profileLeft" class="span-7 container last">
       <? $this->feedback = $user->feedbackFull('provider'); ?>
@@ -21,28 +21,28 @@
           <? endif ?>
         </div>
         <div class="span-7 last">
-          <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>"><b>View entire Portfolio</b></a>
+          <a href="<?= site_url('freelancer-profile/'.$user->_uri->user_name.'/portfolio') ?>"><b>View entire Portfolio</b></a>
         </div>
       </div>
       <? endif ?>
     <? // ACTIVITY SUMMARY ?>
       <div id="activitySummary" class="span-7 append-bottom prepend-top">
         <div class="span-4 last">Member Since</div>
-        <div class="span-3 last">&nbsp;<?= dateShort($user->registration_date) ?></div>    
+        <div class="span-3 last">&nbsp;<?= dateShort($user->registration_date) ?></div>
         <div class="span-4 last">Last Worked</div>
-        <div class="span-3 last">&nbsp;<?= dateShort($user->last_active) ?></div>    
+        <div class="span-3 last">&nbsp;<?= dateShort($user->last_active) ?></div>
         <div class="span-4 last">Contest Participated In</div>
-        <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysParticipated() ?></div>    
+        <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysParticipated() ?></div>
         <div class="span-4 last">Contests Won</div>
-        <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysWon() ?></div>    
+        <div class="span-3 last">&nbsp;<?= $dt_user->numberOfTourneysWon() ?></div>
         <div class="span-4 last">Completed Assignments</div>
-        <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('completed') ?></div>    
+        <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('completed') ?></div>
         <div class="span-4 last">Active Assignments</div>
-        <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('in progress') ?></div>    
+        <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('in progress') ?></div>
         <div class="span-4 last">Total Earned</div>
-        <div class="span-3 last">&nbsp;<?= money($user->totalEarned()) ?></div>    
+        <div class="span-3 last">&nbsp;<?= money($user->totalEarned()) ?></div>
         <div class="span-4 last">Hours Paid</div>
-        <div class="span-3 last">&nbsp;<?= 0 ?></div>    
+        <div class="span-3 last">&nbsp;<?= 0 ?></div>
       </div>
     </div>
   </div>
@@ -60,7 +60,7 @@
           <div class="span-5 last left font-dark">
             Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "cj"=>"Closed Jobs")) ?>
           </div>
-  
+
           <div class="span-5 last left font-dark">
               By <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First")) ?>
           </div>
@@ -85,15 +85,15 @@
             $activityObject->activity_type = 'job';
             $assignmentObject->read($activity->source_id);
             $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type);
-            
+
             $class = 'job';
             $contest_type = 'Job Assignment';
-            
+
             if( isset($assignmentObject->reason_id) )
               $status = "Closed";
-            else 
+            else
               $status = 'Open';
-              
+
             if ($activityObject->type == 'f' )
               $activityObject->type = 'Fixed Budget';
             else
@@ -102,13 +102,13 @@
             $activityName = $activityObject->_html->title;
           break;
 
-          case 'contest':           
+          case 'contest':
             $projectObject->read($activity->project_id);
             $activityObject = $projectObject;
             $activityObject->type = $activityObject->projectType()->name;
             $activityObject->budget = $activityObject->combinedPrizeAmounts();
             $ratings = rating::feedback($user, $activityObject, $activity->activity_type);
-            
+
             $activityName = $activityObject->_html->name;
             $activityObject->activity_type = $activityObject->getContestType();
             switch($activityObject->activity_type)
@@ -140,7 +140,7 @@
             <meta itemprop="description"  content="<?= $activityObject->type . ' ' . $contest_type ?>"/>
           </div>
           <div class="instance-details span-6">
-          
+
           <? foreach ($ratings as $rating): ?>
             <div class="rating"><?= starRating(round($rating->score)) ?>
             <? if ( $rating->score > 0 ): ?>

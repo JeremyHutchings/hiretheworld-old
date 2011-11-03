@@ -3,15 +3,15 @@
     <? $this->load->view('projects/header') ?>
 
     <h2>
-      <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by 
-      <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_html->user_name) ?>">
+      <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
+      <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_uri->user_name) ?>">
         <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
       </a>
     </h2>
 
-    <? if( $this->auth_user->owns($entry->project()) ): ?>
+    <? if( $this->auth_user->owns($entry->project()) or $this->auth_user->owns($entry) ): ?>
       <div class="span-6 append-1 append-bottom">
-        <a href="#" id="message-designer" class="action">Send Private Message</a>
+        <a href="#formcomment-form" id="message-designer" class="action">Send Private Message</a>
         <?= form_hidden('receiver_id',$entry->designer()->id) ?>
         <?= form_hidden('receiver_name',$entry->designer()->displayName())  ?>
       </div>
