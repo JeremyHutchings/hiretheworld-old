@@ -4,7 +4,6 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div id="page-content" class="span-18 last">  
   <div id="page-content" class="span-18 last">
     <? $cnt = $this->auth_user->numberOfContests($user_type, 'all'); ?>
     <? if( $cnt > 0 ): ?>
