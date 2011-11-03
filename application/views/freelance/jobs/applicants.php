@@ -8,17 +8,17 @@
     </div>
     <? endif; ?>
     <? foreach( $candidates as $candidate ): ?>
-    <? 
-      $application->load($candidate); 
+    <?
+      $application->load($candidate);
       $candidate = $application->provider();
       $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() );
       $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
-      $pending = $application->is('pending');      
+      $pending = $application->is('pending');
     ?>
     <div class="span-24 candidate append-bottom" id = "candidate">
       <div id = "candidate-header" class = "span-24 last grey-background">
         <div class="span-3 last container align-center"  id = "avatar-container">
-          <a href="<?= site_url('profile/'.$candidate->_html->user_name.'/') ?>" class="font-blue">
+          <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
             <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
@@ -32,11 +32,11 @@
           <div class="span-10 last" id = "user-title">
             <div class = "span-10 header-lg last">
             <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-            
+
             <?= $candidate->_html->title ?>
             </div>
             <div class = "span-18">
-              <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_html->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
+              <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_uri->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
               <div class="span-3 header-sm"><?= $candidate->address()->country()->_html->name ?></div>
                 <? if( $application->invited ): ?>
                   <div class = "span-6 last icon-invitation-applied">
@@ -51,29 +51,29 @@
                 <? endif ?>
               </div>
             </div>
-          
-            <div class="span-11 last prepend-top1"> 
-			<? // @todo : normalize spans ?>
+
+            <div class="span-11 last prepend-top1">
+      <? // @todo : normalize spans ?>
               <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
               &nbsp;
-                <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional): 
+                <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional):
                 </div>
                 <div id = "ratings" class = "span-5 last hidden">
                   <? for ( $k = 1; $k <= 5; $k++ ): ?>
                     <?= form_radio('', $k, '', 'class="star"') ?>
                   <? endfor ?>
                 </div>
-              
+
                   <? if( $acceptable and !$pending and !$hired ): ?>
                     <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
                   <? endif ?>
               </div>
-            
+
               <? if( $acceptable and !$pending and !$hired ) : ?>
                 <div class = "span-3 last">
                 <a href="#" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
                 </div>
-                
+
               <? elseif( $hired ): ?>
                 <? if( $application->is('hired') ): ?>
                 <div class = "span-3 last header-xlg align-right" id = "offer-container">Hired</div>
@@ -143,7 +143,7 @@
           <?= form_input('provider_title',$job->_html->title,'class = "span-7" maxlength = "100"') ?>
           </div>
           <div class = "span-11 last">
-          
+
           </div>
           <div class = "span-11 last bold prepend-top2">
           Review the following terms and if they are correct, click Offer Contract to notify <?= $candidate->_html->displayName(true) ?> you wish to begin this job.
@@ -164,7 +164,7 @@
                 <span class = "span-2 align-right last" id = "money"><?= money($tax) ?></span>
               </div>
               <div class = "span-5 last bold" id = "sub-total">
-                <span class = "span-3 header-sm align-right last">Charged to You:</span> 
+                <span class = "span-3 header-sm align-right last">Charged to You:</span>
                 <span class = "span-2 align-right last" id = "money"><?= money($total) ?></span>
               </div>
             </div>
@@ -185,7 +185,7 @@
                   <span class = "span-2 align-right" id = "money"><?= money($up_tax)?></span>
                 </div>
                 <div class = "span-5 last bold" id = "sub-total">
-                  <span class = "span-3 header-sm align-right last">Upfront Total:</span> 
+                  <span class = "span-3 header-sm align-right last">Upfront Total:</span>
                   <span class = "span-2 align-right" id = "money"><?= money($up_total) ?></span>
                 </div>
               </div>
@@ -209,7 +209,7 @@
             <?= form_label('Close job posting', 'job-close'.$candidate->id) ?>
           </div>
           <div class = "span-5 last">
-            
+
           </div>
           <div class = "span-6 prepend-top align-right" id = "hire-action">
             <a class = "cancel-hire-button action small" href = "#">Cancel</a>
@@ -223,7 +223,7 @@
             <? $this->load->view('jobs/interview-thread'); ?>
           </div>
           <? if($acceptable): ?>
-            <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">  
+            <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">
               <?= form_hidden('job_id', $job->id) ?>
               <?= form_hidden('application_id', $application->id) ?>
               <div class="span-12 grey-background message-box" id = "message-iputbox">
