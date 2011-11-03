@@ -191,7 +191,9 @@
               <?= money($proj->obj->budget, true) ?>
               <? if ( $proj->obj->isHourly() ): ?>
                 <span class="hourly">/hr</span>
-              <? endif ?>
+              <? elseif ($proj->obj->isPerUnit() ): ?>
+                <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
+              <? endif ?>  
             </div>
           </div>
           <div class="span-4 v-divider">
