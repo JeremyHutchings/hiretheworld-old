@@ -28,7 +28,7 @@
 
         <div class="span-12 append-bottom">
           <?= form_label('Username', 'user_name') ?>
-          <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name"') ?>
+          <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
         </div>
 
         <div class="span-12 append-bottom">

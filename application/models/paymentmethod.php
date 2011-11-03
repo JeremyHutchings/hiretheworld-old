@@ -451,7 +451,7 @@ class PaymentMethod extends BaseModel
 
       $this->ipValidationHelper($params);
 
-      if( $this->confidenc == 1 )
+      if( $this->confidence == 1 )
         $this->status = self::$_STATUSES['active'];
       else
         $this->status = self::$_STATUSES['inProgress'];
@@ -636,7 +636,9 @@ class PaymentMethod extends BaseModel
   public function type()
   {
     if( is_numeric ( $this->id ) )
-      return (object)self::$_TYPES[ $this->id ];
+      return (object)self::$_TYPES[ $this->type ];
+
+    return (object)self::$_TYPES[ 10 ];
   }
 
   /**
