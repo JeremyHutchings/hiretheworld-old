@@ -67,7 +67,7 @@ class Validate extends CI_Controller {
     //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);
     $user_name = $this->input->get('user_name');
     $permitted_chars = 'a-z0-9';
-    $extra_chars = ' ~.:_-';
+    $extra_chars = '._-';
     if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]+$|i", $user_name) )
     {
       if ( !preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-').preg_quote($extra_chars, '-'))."]*$|i", $user_name) )
@@ -81,7 +81,7 @@ class Validate extends CI_Controller {
       }
     }
     else
-      $data['data'] = 'Some of the characters in this field aren\'t allowed. You can use letters, numbers, spaces and these: '.$extra_chars;
+      $data['data'] = 'Please use letters, numbers, dots, dashes and underscores only.';
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
   }
