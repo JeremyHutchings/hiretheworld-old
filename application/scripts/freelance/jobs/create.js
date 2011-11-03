@@ -97,7 +97,7 @@ $(function() {
   $('#job-form').validate({
     rules: {
       user_name: {
-        remote: $('#base_url').val() + 'validate/unique/user_name' 
+        remote: $('#base_url').val() + 'validate/username' 
       },
       email: {
         remote: $('#base_url').val() + 'validate/unique/email_address/current_user' 

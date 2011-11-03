@@ -2575,7 +2575,7 @@ class HTW_User extends BaseModel
 
       // Add a number to the user name. Keep trying different numbers until the name becomes unique
       $i = 1;
-      $username = substr( $baseUsername, 0, 25 );
+      $username = substr( $baseUsername, 0, 20 );
       $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
       $username = (empty($username)) ? 'user' : $username;
       while( $this->checkUsernameExists($username) )
