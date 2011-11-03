@@ -73,7 +73,8 @@
                     <? endif ?>
                   <? else: ?>
                     <? if( !$projectWinner->confirmed ): ?>
-                      <p>Congratulations! Please include your <strong><?= commaDelimit($project->_html->fileFormats(),'name') ?></strong> files into a <strong>.zip</strong> file and upload them. The sooner you upload the files the faster we can issue payment.</p>
+                      <p>Congratulations! Please include your <strong><?= commaDelimit($project->_html->fileFormats(),'name') ?></strong> files into a <strong>.zip</strong> file and upload them. The sooner you upload the files the faster we can issue payment.<br />
+                      Once you do, please <strong>wait</strong> for the contest holder to accept those files and you can then complete the last step.</p>
                     <? elseif( $project->status != project::$_STATUS['Complete'] && ($projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner)) ): ?>
                       <p>Please fill out the feedback from below to transfer the prize into your account</p>
                     <? else: ?>
