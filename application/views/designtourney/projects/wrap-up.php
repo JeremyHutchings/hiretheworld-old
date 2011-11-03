@@ -118,7 +118,8 @@
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
                           <div class="span-11">
-                            <?= form_upload('file','','class="required zip-file"') ?>
+                            <?= form_upload('file','','class="required zip-file"') ?><br />
+                            <span class="hint">File size should be less than 50 MB.</span>
                           </div>
                           <div class="span-11 prepend-top">
                             <div class="span-1">
