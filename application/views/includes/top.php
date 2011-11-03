@@ -76,7 +76,7 @@
             </li>
           </ul>
         </li>
-        
+
         <? // Notifications section ?>
         <li class="navIcon <?= ($assets['category'] == 'notifications')? 'emptyNav-active' : 'nav-inactive' ?>">
           <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
@@ -109,13 +109,13 @@
         </li>
         <? // Profile section ?>
         <li class="<?= ($assets['category'] == 'settings')? 'nav-active' : 'nav-inactive' ?>" id="profileMenu">
-          <a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>" class="aTop">
+          <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>" class="aTop">
             <?= $this->auth_user->_html->user_name ?>
             <img class="normal" src="<?= site_url('application/images/navigation/nav-profile.png') ?>" />
             <img class="invert hide" src="<?= site_url('application/images/navigation/nav-profile-active.png') ?>" />
           </a>
           <ul>
-            <li><a href="<?= site_url('profile/'.$this->auth_user->_html->user_name.'/') ?>">Profile</a></li>
+            <li><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
             <li><a href="<?= site_url('notifications/settings/') ?>">Settings</a></li>
             <li><a href="<?= site_url('users/logout/') ?>" id="logout">Logout</a></li>
           </ul>
