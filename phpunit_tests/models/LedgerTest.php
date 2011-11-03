@@ -166,6 +166,7 @@ class LedgerTest extends CIUnit_TestCase
       array(1, array('ca', 'us')),
       array(2, array('us')),
       array(3, array('ca')),
+      array(4, false),
     );
 
     foreach ($tests as $idx => $test)
@@ -174,10 +175,18 @@ class LedgerTest extends CIUnit_TestCase
       $currencies = Ledger::currencies($user_id);
 
       $elements = $test[1];
-      $this->assertEquals(count($elements), count($currencies), "$idx: number of currencies should match");
-      foreach ($elements as $element)
+      if ($elements === false)
       {
-        $this->assertTrue(in_array($element, $currencies), "$idx: element should be in currency list");
+        $this->assertFalse($currencies, "$idx: currencies should not be available");
+      }
+      else
+      {
+        $this->assertEquals(count($elements), count($currencies), "$idx: number of currencies should match");
+        foreach ($elements as $element)
+        {
+          $this->assertTrue(in_array($element, $currencies), "$idx: element should be in currency list");
+        }
+
       }
 
     }
