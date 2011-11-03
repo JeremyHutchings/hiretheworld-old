@@ -40,19 +40,19 @@
         switch ($contest_type_string)
         {
           case 'Design Contest' :
-            $icon_src = site_url('application/images/job-type-design.png');
+            $icon_src = site_url('application/images/icon-contests-design.png');
             $icon_alt = $contest_type_string;
             $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/entries/' . $proj->obj->id);
             $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
             break;
           case 'Idea Contest' :
-            $icon_src = site_url('application/images/job-type-idea.png');
+            $icon_src = site_url('application/images/icon-contests-idea.png');
             $icon_alt = $contest_type_string;
             $proj_url = site_url('idea-contests/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
             $submit_url = site_url('idea-contests/entries/add/' . $proj->obj->id);
             break;
           case 'Video Contest' :
-            $icon_src = site_url('application/images/job-type-video.png');
+            $icon_src = site_url('application/images/icon-contests-video.png');
             $icon_alt = $contest_type_string;
             $proj_url = site_url('viral-contests/entries/' . url_title($proj->project_name) . '/' . $proj->obj->id);
             $submit_url = site_url('viral-contests/contests/upload-entry/' . $proj->obj->id);
@@ -65,17 +65,17 @@
         // freelance
         if ($proj->obj->isHourly())
         {
-          $icon_src = site_url('application/images/job-type-hourly.png');
+          $icon_src = site_url('application/images/icon-jobs-hourly.png');
           $icon_alt = 'Hourly Freelance Job';
         }
         elseif ($proj->obj->isFixed())
         {
-          $icon_src = site_url('application/images/job-type-fixed.png');
+          $icon_src = site_url('application/images/icon-jobs-fixed.png');
           $icon_alt = 'Fixed Freelance Job';
         }
         elseif ($proj->obj->isPerUnit())
         {
-          $icon_src = site_url('application/images/job-type-fixed.png');
+          $icon_src = site_url('application/images/icon-jobs-perunit.png');
           $icon_alt = 'Per Unit Freelance Job';
         }
 
