@@ -40,7 +40,7 @@
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_html->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -73,7 +73,8 @@
                     <? endif ?>
                   <? else: ?>
                     <? if( !$projectWinner->confirmed ): ?>
-                      <p>Congratulations! Please include your <strong><?= commaDelimit($project->_html->fileFormats(),'name') ?></strong> files into a <strong>.zip</strong> file and upload them. The sooner you upload the files the faster we can issue payment.</p>
+                      <p>Congratulations! Please include your <strong><?= commaDelimit($project->_html->fileFormats(),'name') ?></strong> files into a <strong>.zip</strong> file and upload them. The sooner you upload the files the faster we can issue payment.<br />
+                      Once you do, please <strong>wait</strong> for the contest holder to accept those files and you can then complete the last step.</p>
                     <? elseif( $project->status != project::$_STATUS['Complete'] && ($projectWinner->requiresRating() and !$this->auth_user->rated($projectWinner)) ): ?>
                       <p>Please fill out the feedback from below to transfer the prize into your account</p>
                     <? else: ?>
@@ -104,7 +105,7 @@
                             <?= form_checkbox(array('name'=>'approve','id'=>'approve','value'=>1,'checked'=>false,'class'=>'required')) ?>
                           </div>
                           <div class="span-4 last">
-                            <?= form_label("I'm happy with these files.", 'approve') ?>
+                            <?= form_label("I'm happy with these files", 'approve') ?>
                           </div>
                           <div class="span-11 align-right prepend-top last">
                             <a href="#" class="action confirm-files">Continue to next step</a>
@@ -117,7 +118,8 @@
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
                           <div class="span-11">
-                            <?= form_upload('file','','class="required zip-file"') ?>
+                            <?= form_upload('file','','class="required zip-file"') ?><br />
+                            <span class="hint">File size should be less than 50 MB.</span>
                           </div>
                           <div class="span-11 prepend-top">
                             <div class="span-1">
@@ -320,11 +322,11 @@
                     <div class="span-21 box comment last">
                       <div class="span-5 comment-profile-box">
                         <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
+                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
                           <p><?= time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
                         </div>
                         <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" class="font-blue">
+                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue">
                             <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
                           </a>
                           <? $badge = $comment->author()->htwApproved(); ?>

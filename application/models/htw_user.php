@@ -135,6 +135,12 @@ class HTW_User extends BaseModel
       $conditions['subcategories.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
+    elseif ( isset($conditions['promo_code_id']) )
+    {
+      $this->db->join('users_promo_codes', 'users.id = users_promo_codes.user_id');
+      $conditions['users_promo_codes.promo_code_id'] = $conditions['promo_code_id'];
+      unset($conditions['promo_code_id']);
+    }
 
     // Campaign
     if ( isset($conditions['campaign_id']) )
@@ -2575,7 +2581,7 @@ class HTW_User extends BaseModel
 
       // Add a number to the user name. Keep trying different numbers until the name becomes unique
       $i = 1;
-      $username = substr( $baseUsername, 0, 25 );
+      $username = substr( $baseUsername, 0, 20 );
       $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
       $username = (empty($username)) ? 'user' : $username;
       while( $this->checkUsernameExists($username) )

@@ -345,17 +345,16 @@ class Applications extends CI_Controller {
 
   protected function saveComment()
   {
-    if( trim($this->input->post('body')) == '' and trim($_FILES['attachment']['name']) == '' ) return array('success' => true);
-
     $jobId = $this->input->post('job_id');
     $applicationId = $this->input->post('application_id');
 
     $this->job->read($jobId);
     $this->application->read($applicationId);
 
+    $this->load->model('comment', 'comment', true);
+
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
-      $this->load->model('comment', 'comment', true);
       $this->load->model('file');
 
       $errors = false;
@@ -388,15 +387,6 @@ class Applications extends CI_Controller {
           $this->file->source_id = $this->comment->id;
           $this->file->save($data, true);
         }
-
-        // Update last activity date of the application object and change application status to 'interviewing' if necessary
-        $this->application->interview();
-
-        $this->load->model('notification', 'notification', true);
-        if( $this->application->is('hired') ) // if the candidate is hired for this job
-          $this->notification->commentOnContract($this->comment, $this->application->assignment());
-        else
-          $this->notification->interview($this->comment, $this->application);
 
         return array('success' => true);
       }
@@ -431,104 +421,129 @@ class Applications extends CI_Controller {
   }
 
   /**
-   * changeBid submit new bid/upfront payment/time estimate information
-   *
-   * @param $job_id integer
-   *
-   * @returns
+   * Handles AJAX form submission when employers send messages to contractors
    */
-  public function changeBid()
-  {
-    $jobId = $this->input->post('job_id');
-    $applicationId = $this->input->post('application_id');
-
-    $this->job->read($jobId);
-    if( $this->auth_user->hasApplied($this->job) )
-    {
-      $this->application->read($applicationId);
-      if( $this->application->allowBidChange() )
-      {
-        // sanitize bid amount
-        $this->form_validation->set_rules('bid', 'Bid', 'abs|clamp_range[0, 1000000]|round[2]');
-        $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs|clamp_range[0, 1000000]|round[2]|parseNumber');
-  
-        if ($this->form_validation->run())
-        {
-          if( isset($this->comment) ) $comment = $this->comment; 
-          else $comment = null;
-
-          $terms = array();
-          if( $this->input->post('upfront_payment') !== '')
-             $terms['upfront_payment'] = $this->input->post('upfront_payment');
-          if( $this->input->post('upfront_percent') !== '' )
-             $terms['upfront_percent'] = $this->input->post('upfront_percent');
-          if( $this->input->post('bid') !== '' )
-             $terms['bid'] = $this->input->post('bid');
-          if( $this->input->post('delivery') !== '' )
-             $terms['delivery'] = $this->input->post('delivery');
-
-          $this->application->changeTerms($terms, $comment);
-          if( $this->application->is('interviewing') )
-          { 
-            $this->load->model('notification', 'notification', true);
-            $this->notification->jobBidChange($this->job, $this->application);
-          }
-          
-          return array(
-            'success' => true, 
-            'bid' => $this->application->bid(), true,
-            'upfront_payment' => $this->application->upfrontPayment(),
-            'delivery' => $this->application->delivery(),
-            'payment' => $this->application->terms()->upfront_payment
-          );
-        }
-        else
-          return array(
-            'success' => false, 
-            'action' => 'error',
-            'message' => 'You have supplied invalid bid amounts.'
-          );
-      }
-      elseif( $this->input->post('bid') != null )
-        return array(
-          'success' => false, 
-          'action' => 'error',
-          'message' => 'Sorry, you may not change your bid after a job offer has been made to you.'
-        );
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as a contractor who applied for this job to continue.');
-      return array(
-        'success' => false, 
-        'action' => 'login'
-      );
-    }
-  }
-
   public function interview()
   {
-    $ret = $this->saveComment();
+    if( trim($this->input->post('body')) != '' and trim($_FILES['attachment']['name']) != '' ) 
+    {
+      $ret = $this->saveComment();
+        
+      if( $ret['success'] === true )
+      {
+        // Update last activity date of the application object and change application status to 'interviewing' if necessary
+        $this->application->interview();
+        $this->load->model('notification', 'notification', true);
+        $this->notification->interview($this->comment, $this->application);
+      }
+    }
+    else 
+      $ret = array('success' => true);
+
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
   }
 
-  public function userConfirmed(){
-    $data['data'] = $this->auth_user->confirmed;
-    $this->load->view('ajax-response', $data);
-  }
-
   public function contractCommentSubmit($id)
   {
-    $ret = $this->saveComment();
+    if( trim($this->input->post('body')) != '' and trim($_FILES['attachment']['name']) != '' ) 
+    {
+      $ret = $this->saveComment();
+        
+      if( $ret['success'] === true )
+      {
+        $this->load->model('notification', 'notification', true);
+        $this->notification->commentOnContract($this->comment, $this->application->assignment());
+      }
+    }
+
     redirect(site_url('freelance/assignments/view/'.$id).'#message-form');
   }
 
+  /**
+   * interviewReply submit contractor's comments along with new bid/upfront payment/time estimate information
+   */
   public function interviewReply()
   {
-    $ret = $this->saveComment();
+    if( trim($this->input->post('body')) != '' and trim($_FILES['attachment']['name']) != '' ) 
+      $ret = $this->saveComment();
+    else
+    {
+      $jobId = $this->input->post('job_id');
+      $applicationId = $this->input->post('application_id');
+
+      $this->job->read($jobId);
+      $this->load->model('comment', 'comment', true);
+
+      $ret = array('success' => true);
+    }
+
     if( $ret['success'] and ($this->input->post('bid') != null or $this->input->post('upfront_payment') != null or $this->input->post('delivery') != '') ) 
-      $ret = $this->changeBid();
+    {
+      if( $this->auth_user->hasApplied($this->job) )
+      {
+        $this->application->read($applicationId);
+        if( $this->application->allowBidChange() )
+        {
+          // sanitize bid amount
+          $this->form_validation->set_rules('bid', 'Bid', 'abs|clamp_range[0, 1000000]|round[2]');
+          $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs|clamp_range[0, 1000000]|round[2]|parseNumber');
+    
+          if ($this->form_validation->run())
+          {
+            $terms = array();
+            if( $this->input->post('upfront_payment') !== '')
+               $terms['upfront_payment'] = $this->input->post('upfront_payment');
+            if( $this->input->post('upfront_percent') !== '' )
+               $terms['upfront_percent'] = $this->input->post('upfront_percent');
+            if( $this->input->post('bid') !== '' )
+               $terms['bid'] = $this->input->post('bid');
+            if( $this->input->post('delivery') !== '' )
+               $terms['delivery'] = $this->input->post('delivery');
+
+            $this->application->changeTerms($terms, $this->comment);
+            
+            $ret = array(
+              'success' => true, 
+              'bid' => $this->application->bid(), true,
+              'upfront_payment' => $this->application->upfrontPayment(),
+              'delivery' => $this->application->delivery(),
+              'payment' => $this->application->terms()->upfront_payment
+            );
+          }
+          else
+            $ret = array(
+              'success' => false, 
+              'action' => 'error',
+              'message' => 'You have supplied invalid bid amounts.'
+            );
+        }
+        elseif( $this->input->post('bid') != null )
+          $ret = array(
+            'success' => false, 
+            'action' => 'error',
+            'message' => 'Sorry, you may not change your bid after a job offer has been made to you.'
+          );
+      }
+      else
+      {
+        $this->session->set_usermsg(9, 'Please log in as a contractor who applied for this job to continue.');
+        $ret = array(
+          'success' => false, 
+          'action' => 'login'
+        );
+      }      
+    }
+    
+    if( $ret['success'] === true )
+    {
+      $this->load->model('notification', 'notification', true);    
+      if( isset($ret['bid']) ) 
+        $this->notification->jobBidChange($this->job, $this->application, $this->comment);
+      elseif( $this->comment->exists() ) 
+        $this->notification->interview($this->comment, $this->application);
+    }
+
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
   }

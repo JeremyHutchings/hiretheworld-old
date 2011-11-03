@@ -42,14 +42,14 @@ class WithdrawalMethod extends BaseModel
       )
     ),
     2 => array(
-      'name'=>'Payoneer', 'fee'=>10, 'type'=>2,
+      'name'=>'Payoneer', 'fee'=>1, 'type'=>2,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered email address:', 'validation' => 'email'),
         array('field' => 'credential2', 'label' => 'Last 4 digits of your Payoneer Card:', 'validation' => 'digits', 'attributes'=>array('maxlength' => 4))
       )
     ),
     3 => array(
-      'name'=>'Western Union', 'fee'=>10, 'type'=>3,
+      'name'=>'Western Union', 'fee'=>5, 'type'=>3,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Full Name:'),
         array('field' => 'credential2', 'label' => 'Registered Country:', 'field_type'=>'dropdown', 'options'=>'countries')

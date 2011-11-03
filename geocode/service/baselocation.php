@@ -33,11 +33,14 @@
      * Return $country if no match in database.  Only run query if
      * length($country) > 2.
      *
+     * Returned country code is in lower case.
+     *
      * @param string
      * @return string
      */
     public function countryToCC($country)
     {
+      $country = strtolower($country);
       if (strlen($country) <= 2)
       {
         return $country;

@@ -2,14 +2,8 @@
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
 <? if( !$auto ): ?>
-  Your payment method was successfully verified:
+  Great News! Your payment method, ending in <?= $paymentMethod->_html->identifier ?>, has been verified. You can now hire contractors from HiretheWorld.
 <? else: ?>
-  Congratulations! Your contest concluded successfully and your payment method has been successfully verified:
+  Congratulations! Your contest concluded successfully and your payment method, ending in <?= $paymentMethod->_html->identifier ?>, has been verified.
 <? endif ?>
-</p>
-<p>
-  <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->_html->identifier ?></strong>
-</p>
-<p>
-  If you don't recognize this activity, please contact us immediately via email ( support@hiretheworld.com ) or phone ( 1-888-771-9675 ).
 </p>

@@ -3,10 +3,12 @@
 <p>
   <?= $sender->_html->displayName() ?> has update his bid for the job "<?= $job->_html->title ?>":
 </p>
+<? if( $comment->exists() ): ?>
 <p><?= nl2br($comment->_html->body) ?></p>
+<? endif ?>
 <hr />
 <p>
   To reply to this message, follow the link below:
   <br />
-  <a href="<?= site_url($redirect_link) ?>"><?= site_url($redirect_link) ?></a>
+  <a href="<?= site_url('freelance/jobs/view/').$job->id ?>"><?= site_url('freelance/jobs/view/').$job->id ?></a>
 </p>

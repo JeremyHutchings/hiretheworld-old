@@ -2116,6 +2116,12 @@ class Users extends CI_Controller {
     echo json_encode($data);
   }
 
+  public function userConfirmed(){
+    $data['data'] = $this->auth_user->confirmed;
+    $this->load->view('ajax-response', $data);
+  }
+
+
   /**********************************************************
     PRIVATE FUNCTIONS
    ***********************************************************/

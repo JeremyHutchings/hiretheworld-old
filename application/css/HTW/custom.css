@@ -224,6 +224,7 @@ a.mdd-top:hover {
 .mdd-message-avatar {
   float: left;
   margin: 2px;
+  width: 74px;
 }
 .mdd-message-avatar img {
   width: 50px;
@@ -236,6 +237,9 @@ a.mdd-top:hover {
 }
 .mdd-message-body a {
   text-decoration: none;
+}
+.mdd-message {
+  height: 59px;
 }
 .mdd-message-sender {
   color: #21a8cf;
