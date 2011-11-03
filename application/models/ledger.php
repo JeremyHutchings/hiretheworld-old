@@ -135,7 +135,8 @@ class Ledger extends BaseModel
    * If $first is true, load the first entry in a transaction pair.
    * Else load the second entry in the transaction pair.  If the second
    * entry of a transaction pair does not exist, and $first is false,
-   * return false to indicate that the read failed.
+   * return false to indicate that the read failed.  If the transaction
+   * row could not be read, the object is cleared.
    *
    * Return object if the read was successful or false if not.
    *
@@ -153,6 +154,7 @@ class Ledger extends BaseModel
       case 1 :
         if (!$first)
         {
+          $this->clear();
           return false;
         }
 
@@ -163,6 +165,7 @@ class Ledger extends BaseModel
         break;
       default :
         // invalid transaction id because there not exactly 1 or 2 rows
+        $this->clear();
         return false;
     }
 
@@ -172,20 +175,52 @@ class Ledger extends BaseModel
   /**
    * get the total account balance for a user
    *
-   * If user is null, get the account balance for the system.  If
-   * project id is specified, filter by project id.  If status is
-   * specified, also filter by status.  Otherwise total completed
-   * transactions only.
+   * - If user id is false, include all user ids (useful for getting the
+   *   balance on a project).  If user is null, get the account balance
+   *   for the system.
+   * - If project id is false, include all project ids, else filter by
+   *   project id.  Project id may be null.
+   * - If type is false, include all types, else filter by type.
+   * - If status is false, include completed transactions only, else
+   *   filter by status.
    *
-   * Return balance, or false on error
+   * Return balance, or false on error.
    *
-   * @param integer
-   * @param mixed integer|null
-   * @param mixed integer|null
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed integer|false
    * @return mixed double|false
    */
-  public static function getBalance($user_id, $project_id = null, $status = null)
+  public static function getBalance($user_id = false, $project_id = false, $type = false, $status = false)
   {
+    $ci = &get_instance();
+
+    if ($user_id !== false)
+    {
+      $ci->db->where('user_id', $user_id);
+    }
+
+    if ($project_id !== false)
+    {
+      $ci->db->where('project_id', $project_id);
+    }
+
+    if ($type !== false)
+    {
+      $ci->db->where('type', $type);
+    }
+
+    $status = ($status === false) ? self::$_STATUS['completed'] : $status;
+    $ci->db->where('status', $status);
+
+    $result = $this->db->select_sum('credit')->select_sum('debit')->get($table);
+    if ($result)
+    {
+      return $result->credit = $result->debit;
+    }
+
+    return false;
   }
 
   /**

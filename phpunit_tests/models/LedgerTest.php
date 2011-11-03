@@ -57,6 +57,65 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test getOtherEntry
+   */
+  public function testGetOtherEntry()
+  {
+    $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
+
+    global $ledger;
+
+    $ledger->clear();
+    $other = $ledger->getOtherEntry();
+    $this->assertNull($other, "other entry of an empty row should be null");
+
+    // rows 1 and 2 are a transaction pair
+    $ledger->read(1);
+    $other = $ledger->getOtherEntry();
+    $this->assertEquals(2, $other->id, "other entry row should be 2");
+
+    $other = $other->getOtherEntry();
+    $this->assertEquals(1, $other->id, "other entry row should be 1");
+
+    // row 3 is a half transaction
+    $ledger->read(3);
+    $other = $ledger->getOtherEntry();
+    $this->assertNull($other->id, "other entry of a single row should be null");
+  }
+
+  /**
+   * test readTransaction
+   */
+  public function testReadTransaction()
+  {
+    $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
+
+    global $ledger;
+    $ledger->clear();
+
+    // rows 1 and 2 are a transaction pair
+    $ledger->readTransaction(1, true);
+    $this->assertEquals(1, $ledger->id, "entry row should be 1");
+
+    $ledger->readTransaction(1, false);
+    $this->assertEquals(2, $ledger->id, "entry row should be 2");
+
+    // row 3 is a half transaction
+    $ledger->readTransaction(3, true);
+    $this->assertEquals(3, $ledger->id, "entry row should be 3");
+
+    $ledger->readTransaction(3, false);
+    $this->assertNull($ledger->id, "entry row doesn't exist");
+
+    // transaction 2 doesn't exist
+    $ledger->readTransaction(2, true);
+    $this->assertNull($ledger->id, "entry row doesn't exist");
+
+    $ledger->readTransaction(2, false);
+    $this->assertNull($ledger->id, "entry row doesn't exist");
+  }
+
+  /**
    * test transfer
    *
    * make sure a double entry is created on a transfer
