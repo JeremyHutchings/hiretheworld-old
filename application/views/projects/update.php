@@ -210,7 +210,7 @@
           <div class="span-2 last">
           <? if( $isOpen ): ?>
             <? if( $this->auth_user->childModel('fr_user')->hasApplied($proj->obj) ): ?>
-              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2 disabled">Applied</a>
+              <a href="<?= site_url('freelance/applications/view') . '/'.$proj->obj->id ?>" class="span-2 action link small prepend-half"><img src = "<?= site_url('/application/images/check.png') ?>" />Applied</a>
             <? else: ?>
               <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action-right span-2">Apply</a>
             <? endif ?>
