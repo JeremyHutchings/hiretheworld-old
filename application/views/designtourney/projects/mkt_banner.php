@@ -24,7 +24,7 @@
       <img src="<?= site_url('application/images/contest-winner-ribbon.png') ?>" id="win-ribbon" alt="<?= $project->projectType()->_html->name ?> Design Contest winner" />
       <img src="<?= get_link($this->config->item('container_bucket'), $project->bucket().'/'.$winning_entry->name()) ?>" class="span-8" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" />
       <div class="span-8 align-right append-bottom">
-        Winning <?= $name ?> design by <a href="<?= site_url('freelancer-profile/'.$winning_entry->designer()->_html->user_name) ?>" class="bold"><?= $winning_entry->designer()->_html->user_name ?></a>
+        Winning <?= $name ?> design by <a href="<?= site_url('freelancer-profile/'.$winning_entry->designer()->_uri->user_name) ?>" class="bold"><?= $winning_entry->designer()->_html->user_name ?></a>
       </div>
       <img src="<?= site_url('application/images/100percent-satisfaction-guarantee-ribbon.png') ?>" alt="100% satisfaction guaranteed in HiretheWorld's <?= $project->projectType()->_html->name ?> Design Contests" />
     </div>

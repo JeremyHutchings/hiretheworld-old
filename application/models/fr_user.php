@@ -286,6 +286,7 @@ class FR_User extends HTW_User
    */
   public function hasApplied($job)
   {
+    if( !$this->exists() ) return false;
     if( is_object($job) ) $jobId = $job->id;
     else $jobId = $job;
 
