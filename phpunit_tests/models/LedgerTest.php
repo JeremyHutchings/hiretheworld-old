@@ -156,6 +156,35 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test currencies
+   */
+  public function testCurrencies()
+  {
+    $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
+
+    $tests = array(
+      array(1, array('ca', 'us')),
+      array(2, array('us')),
+      array(3, array('ca')),
+    );
+
+    foreach ($tests as $idx => $test)
+    {
+      $user_id = $test[0];
+      $currencies = Ledger::currencies($user_id);
+
+      $elements = $test[1];
+      $this->assertEquals(count($elements), count($currencies), "$idx: number of currencies should match");
+      foreach ($elements as $element)
+      {
+        $this->assertTrue(in_array($element, $currencies), "$idx: element should be in currency list");
+      }
+
+    }
+
+  }
+
+  /**
    * test transfer
    *
    * make sure a double entry is created on a transfer

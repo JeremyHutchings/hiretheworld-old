@@ -173,7 +173,12 @@ class Ledger extends BaseModel
   }
 
   /**
-   * get total credits and debits for an account
+   * prepare standard filter
+   *
+   * Used by:
+   * - summary
+   * - balance
+   * - currencies
    *
    * - If user id is false, include all user ids (useful for getting the
    *   balance on a project).  If user is null, get the account balance
@@ -183,20 +188,21 @@ class Ledger extends BaseModel
    * - If type is false, include all types, else filter by type.
    * - If status is false, include completed transactions only, else
    *   filter by status.
+   * - if currency is false, include all currencies, else use default
+   *   currency if $currency is empty.  The default value for this
+   *   parameter is null (not false), so the default currency is
+   *   normally in use.
    *
-   * Always filter by currency.  Use default currency if $currency is
-   * empty.
-   *
-   * Return summary object, or false on error.
+   * Returns code igniter db object that has filters attached.
    *
    * @param mixed integer|false
    * @param mixed integer|false
    * @param mixed integer|false
    * @param mixed integer|false
    * @param mixed string|null
-   * @return mixed object|false
+   * @return object
    */
-  public static function summary($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
+  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
   {
     $ci = &get_instance();
 
@@ -218,11 +224,30 @@ class Ledger extends BaseModel
     $status = ($status === false) ? self::$_STATUS['completed'] : $status;
     $ci->db->where('status', $status);
 
-    $currency = self::currency($currency);
-    $ci->db->where('currency', $currency);
+    if ($currency !== false)
+    {
+      $ci->db->where('currency', self::currency($currency));
+    }
 
     $self = new self;
-    $result = $ci->db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get($self->_table)->row();
+    $ci->db->from($self->_table);
+
+    return $ci->db;
+  }
+
+  /**
+   * get total credits and debits for an account
+   *
+   * See method ledgerFilter for parameter definitions.
+   *
+   * Return summary object, or false on error.
+   *
+   * @return mixed object|false
+   */
+  public static function summary($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
+    $result = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->row();
     if ($result)
     {
       $result->count = (int)$result->count;
@@ -239,12 +264,38 @@ class Ledger extends BaseModel
   /**
    * get the total account balance for an account
    *
-   * Returns the balance part of summary().
+   * See method summary() for parameter definitions.  Returns the
+   * balance part of summary().
    */
   public static function balance($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
   {
     $summary = self::summary($user_id, $project_id, $type, $status, $currency);
     return ($summary === false) ? false : $summary->balance;
+  }
+
+  /**
+   * get currencies in use
+   *
+   * See method ledgerFilter for parameter definitions.
+   *
+   * Return simple array of currencies in use.
+   *
+   * @return mixed array|false
+   */
+  public static function currencies($user_id = false, $project_id = false, $type = false, $status = false)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false);
+    $results = $db->distinct()->select('currency')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      return extract_subelements_from_array($results, 'currency');
+    }
+
+    return false;
   }
 
   /**
