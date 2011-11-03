@@ -334,7 +334,8 @@
   width: 210px;
 }
 
-#start-contest #new-card select {
+#start-contest #new-card select,
+#start-contest #paypal-section select {
   width: 185px;
 }
 
@@ -411,7 +412,8 @@
 }
 
 #post-a-job div#account-info label,
-#new-card label {
+#start-contest #new-card label,
+#start-contest #paypal-section label {
   float: left;
   width: 150px;
   text-align: right;

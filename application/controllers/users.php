@@ -1124,7 +1124,13 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('portfolio', 'portfolio', true);
-      if( is_numeric($id) ) $this->portfolio->read($id);
+      $this->load->model('file');
+      if ( is_numeric($id) ) {
+        $this->portfolio->read($id);  
+      }
+      else {
+        $this->portfolio->file()->id = null;  
+      }  
       $data['portfolio'] = $this->portfolio;
 
       $this->load->model('category', 'category', true);
@@ -1153,6 +1159,7 @@ class Users extends CI_Controller {
     if($this->auth_user->loggedIn())
     {
       $this->load->model('portfolio', 'portfolio', true);
+      $this->load->model('file');
       $this->portfolio->populate($this->input);
       $this->portfolio->user_id = $this->auth_user->id;
       $this->portfolio->save();
@@ -1161,7 +1168,7 @@ class Users extends CI_Controller {
       if( $_FILES['image']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = '51200'; // 50 MB
+        $config['max_size'] = 51200; // 50 MB
         $config['encrypt_name'] = true;
         $config['allowed_types'] = '*';
         $this->load->library('upload', $config);
@@ -1170,7 +1177,14 @@ class Users extends CI_Controller {
         else
         {
           $data = $this->upload->data();
-          if( !$this->portfolio->saveImage($data) )
+          if ( isset($this->portfolio->file()->id) )
+          {
+            $id = $this->portfolio->file()->id;
+            $this->file->read($id);
+          }
+          $this->file->type = $this->file->type('pf')->id;
+          $this->file->source_id = $this->portfolio->id;
+          if( !$this->file->save($data, true) )
             $errors = 'Error uploading file. Please try again.';
         }
       }
@@ -1191,8 +1205,10 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('portfolio', 'portfolio', true);
+      $this->load->model('file');
       $this->portfolio->read($id);
       $this->portfolio->delete();
+      $this->portfolio->file()->delete(false);
       $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your portfolio item.');
       $this->auth_user->searchAcceptance();
@@ -1312,6 +1328,9 @@ class Users extends CI_Controller {
         {
           $this->load->model('category', 'category', true);
           $this->load->model('users_links', 'users_links', true);
+          $this->load->model('file');
+          $data['fileObj'] = $this->file;
+          $data['portfolioObj'] = $this->portfolio;
           $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
           $data['portfolio'] = $this->portfolio->all($this->user->id);
           $data['assets'] = get_assets(($data['edit'])?'provider/portfolioEdit':'provider/portfolio');
@@ -2096,6 +2115,12 @@ class Users extends CI_Controller {
     // simple enough not to load a view
     echo json_encode($data);
   }
+
+  public function userConfirmed(){
+    $data['data'] = $this->auth_user->confirmed;
+    $this->load->view('ajax-response', $data);
+  }
+
 
   /**********************************************************
     PRIVATE FUNCTIONS

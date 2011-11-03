@@ -7,21 +7,23 @@
   <div class="provider-result-box-top-content container">
     <div class="span-3 last container">
       <div class="span-3 last">
-        <img src="<?= $contractor->avatar() ?>" class="profile_avatar" />&nbsp;
-          <? $badge = $contractor->htwApproved(); ?>
-          <? if ($badge): ?>
-            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
-          <? endif ?>
+        <a rel="author" href="<?= site_url('freelancer-profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
+          <img src="<?= $contractor->avatar() ?>" class="profile_avatar" />
+        </a>
+        <? $badge = $contractor->htwApproved(); ?>
+        <? if ($badge): ?>
+          <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+          <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+        <? endif ?>
       </div>
     </div>
     <div class="span-14 last container">
-      <div class="span-14 last"> 
+      <div class="span-14 last">
         <div class="span-11 header-lg">
-          <a rel="author" href="<?= site_url('freelancer-profile/'.$contractor->_html->user_name) ?>" title="view complete profile"><b><?= $contractor->_html->displayName(false) ?></b></a>,
+          <a rel="author" href="<?= site_url('freelancer-profile/'.$contractor->_uri->user_name) ?>" title="view complete profile"><b><?= $contractor->_html->displayName(false) ?></b></a>,
           <b class="header-sm"><?= $contractor->_html->title ?></b>
         </div>
-        <div class="span-3 last align-right">            
+        <div class="span-3 last align-right">
           <a href="#" class="help"><?= starRating(round($contractor->feedbackScore('provider'),0)) ?></a>
           <div class="tooltip">
             Contractor has scored <?= format_number($contractor->feedbackScore('provider'),2) ?> / 5 over <br/><?= $contractor->numberOfAssignments('completed') ?> assignments
@@ -36,7 +38,7 @@
         <div class="span-4 last medium right">Location:<br/><?= $contractor->address()->country()->_html->name ?></div>
       </div>
       <div class="span-1 last">
-        <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_html->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" />
+        <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_uri->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" />
       </div>
       <div class="span-14">
         <strong>Primary Role:&nbsp;</strong><?= $contractor->role()->_html->name ?>
@@ -113,13 +115,13 @@
             </div>
             <div class = "prepend-3 span-10 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
           </div>
-        </div>      
+        </div>
       <? endif ?>
     <? endif ?>
   </div>
-  
+
   <? // Relationship Display ?>
-  <? if ($contractor->hasRelationship()):?>  
+  <? if ($contractor->hasRelationship()):?>
     <? $relationship = $contractor->relationship(); ?>
     <div class="browse-provider-relationship container">
       <div class="provider-relationship-header">Your relationship with <?= $contractor->_html->displayName() ?>:</div>
@@ -191,7 +193,7 @@
       </div>
     </div>
   <? endif ?>
-  
+
 </div>
 
 

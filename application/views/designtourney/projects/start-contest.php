@@ -85,7 +85,7 @@
                 <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
               </div>
               <div class="span-17 last">
-                <?= form_label('Add a new Visa or Master Card', 'payment_method_id'.$count) ?>
+                <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
               </div>
             </div>
 
@@ -121,8 +121,6 @@
                 <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info"') ?>
               </div>
               <div class="span-12 append-bottom hidden province">
-                <?= form_label('State / Province', 'provinceCode') ?>
-                <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
               </div>
               <div class="span-12 append-bottom">
                 <?= form_label('Zip / Postal Code', 'postalCode') ?>
@@ -141,19 +139,13 @@
             </div>
           </div>
 
-          <div id="paypal-section" class="hide prepend-4 span-19">
-            <fieldset>
-              <ul>
-                <li class="fieldrow">
-                  <?= form_label('Country','paypal-country') ?>
-                  <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->_html->code, 'class="nosave"') ?>
-                </li>
-                <li class="fieldrow province hidden">
-                  <?= form_label('State / Province','paypal-province') ?>
-                  <select name="paypal-province" class="nosave provinceCode"></select>
-                </li>
-              </ul>
-            </fieldset>
+          <div id="paypal-section" class="hide span-23">
+            <div class="span-12 append-bottom">
+              <?= form_label('Country','paypal-country') ?>
+              <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->_html->code, 'class="nosave needed"') ?>
+            </div>
+            <div class="span-12 append-bottom province">
+            </div>
           </div>
         </div>
 

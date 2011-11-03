@@ -40,7 +40,7 @@
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_html->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -104,7 +104,7 @@
                             <?= form_checkbox(array('name'=>'approve','id'=>'approve','value'=>1,'checked'=>false,'class'=>'required')) ?>
                           </div>
                           <div class="span-4 last">
-                            <?= form_label("I'm happy with these files.", 'approve') ?>
+                            <?= form_label("I'm happy with these files", 'approve') ?>
                           </div>
                           <div class="span-11 align-right prepend-top last">
                             <a href="#" class="action confirm-files">Continue to next step</a>
@@ -320,11 +320,13 @@
                     <div class="span-21 box comment last">
                       <div class="span-5 comment-profile-box">
                         <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_html->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
+                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
                           <p><?= time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
                         </div>
                         <div class="span-5">
-                          <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
+                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue">
+                            <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
+                          </a>
                           <? $badge = $comment->author()->htwApproved(); ?>
                           <? if ($badge): ?>
                             <img src="<?= $badge->url(); ?>" class="approval_badge"/>

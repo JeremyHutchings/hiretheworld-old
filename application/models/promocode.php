@@ -101,6 +101,20 @@ class PromoCode extends BaseModel
   }
   
   /**
+   * generates an array of promo-codes that were used on the site. Indicates how many users used each promo-code.
+   * This method is used in admin reports
+   *
+   * @return {array}
+   */
+  public function getUsed()
+  {
+    $res = $this->db->select('promo_code_id, count(*) as cnt')->from('users_promo_codes')->group_by('promo_code_id')->get()->result();
+    foreach( $res as $cur ) $ret[$cur->promo_code_id] = $cur->cnt;
+
+    return $ret;
+  }
+  
+  /**
    * returns the percentage, if it is set.
    *
    * @return {mixed} : number | null
@@ -128,7 +142,7 @@ class PromoCode extends BaseModel
    * expire
    * 
    * Expires this promo code
-   * Returns the success mesage that could be used on the front-end
+   * Returns the success message that could be used on the front-end
    *
    * @return {string}
    */
@@ -143,7 +157,7 @@ class PromoCode extends BaseModel
    * delete
    * 
    * Soft-deletes this promo code by expiring it.
-   * Returns the success mesage that could be used on the front-end
+   * Returns the success message that could be used on the front-end
    *
    * @return {string}
    */

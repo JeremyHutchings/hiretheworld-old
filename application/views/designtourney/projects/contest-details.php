@@ -76,32 +76,14 @@
             <tr class="trailer">
               <td class="feature"></td>
               <td class="opt feature-col first">
-                <a class="continue-budget action-tab standalone" href="#">Continue with Budget</a>
+                <a class="continue-budget action-tab standalone" href="#" id="continue-budget">Continue with Budget</a>
               </td>
               <td class="inc feature-col popular">
-                <a class="continue-standard action-tab standalone" href="#">Continue with <span class="larger">Standard</span></a>
+                <a class="continue-standard action-tab standalone" href="#" id="continue-standard">Continue with <span class="larger">Standard</span></a>
               </td>
               <td class="inc feature-col">
-                <a class="continue-pro action-tab standalone" href="#">Continue with Pro</a>
+                <a class="continue-pro action-tab standalone" href="#" id="continue-pro">Continue with Pro</a>
               </td>
-            </tr>
-            <tr>
-              <td class="feature"><span class="tip" title="All of our designers are incredibly talented but our elite designers are in such demand that they have to prioritize contests with the largest prizes.">Quality of Designers</span></td>
-              <td class="opt feature-col first">Good</td>
-              <td class="inc feature-col popular">Great</td>
-              <td class="inc feature-col">Best</td>
-            </tr>
-            <tr>
-              <td class="feature"><span class="tip" title="A bigger prize attracts more designers and more designs.">Average Number of Designs</span></td>
-              <td class="opt feature-col first">70+ designs</td>
-              <td class="inc feature-col popular">100+ designs</td>
-              <td class="inc feature-col">Lots</td>
-            </tr>
-            <tr>
-              <td class="feature"><span class="tip" title="Our communications to designers prioritize contests with larger prizes.">Promotion Priority</span></td>
-              <td class="opt feature-col first">Third</td>
-              <td class="inc feature-col popular">Second</td>
-              <td class="inc feature-col">First</td>
             </tr>
             <tr>
               <td class="feature"><span class="tip" title="Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you.">Legal Contract</span></td>
@@ -126,6 +108,24 @@
               <td class="opt feature-col first">Optional</td>
               <td class="inc feature-col popular">Optional</td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
+            </tr>
+            <tr>
+              <td class="feature"><span class="tip" title="All of our designers are incredibly talented but our elite designers are in such demand that they have to prioritize contests with the largest prizes.">Quality of Designers</span></td>
+              <td class="opt feature-col first">Good</td>
+              <td class="inc feature-col popular">Great</td>
+              <td class="inc feature-col">Best</td>
+            </tr>
+            <tr>
+              <td class="feature"><span class="tip" title="A bigger prize attracts more designers and more designs.">Average Number of Designs</span></td>
+              <td class="opt feature-col first">70+ designs</td>
+              <td class="inc feature-col popular">100+ designs</td>
+              <td class="inc feature-col">Lots</td>
+            </tr>
+            <tr>
+              <td class="feature"><span class="tip" title="Our communications to designers prioritize contests with larger prizes.">Promotion Priority</span></td>
+              <td class="opt feature-col first">Third</td>
+              <td class="inc feature-col popular">Second</td>
+              <td class="inc feature-col">First</td>
             </tr>
             <tr class="trailer">
               <td class="feature"></td>

@@ -194,7 +194,7 @@ class Project extends BaseProject
 
     if ( isset($conditions['provider_id']) )
     {
-      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('dt_projects_winners.id project_winner_id');
+      $this->db->join('dt_entries', 'dt_entries.project_id = dt_projects.id')->join('dt_projects_winners', 'dt_projects_winners.entry_id = dt_entries.id', 'left')->select('max(dt_projects_winners.id) project_winner_id');
       $conditions['dt_entries.designer_id'] = $conditions['provider_id'];
       unset($conditions['provider_id']);
     }
@@ -590,41 +590,8 @@ class Project extends BaseProject
     return $this->$index;
   }
 
-  /**
-   * If $type is 'project_file', all files from dt_projects_files for this project are deleted.
-   * If $type is 'winning_file', the file with $file_id is deleted from dt_files.
-   * The files will also be deleted from the Amazon Simple Storage Service.
-   *
-   * @param $type : Default value 'project_file'
-   * @param integer $file_id
-   *
-   * @return boolean : Always returns 'true'
-   */
-  public function deleteFile( $type = 'project_file', $file_id = null)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    switch( $type )
-    {
-      case 'project_file':
-        if( $this->file() )
-        {
-          $this->s3->deleteObject($this->file()->file, 'dt-projects-files');
-          $this->db->delete('dt_projects_files', array('project_id'=>$this->id));
-        }
-      break;
-      case 'winning_file':
-        if( $this->file($file_id) )
-        {
-          $this->s3->deleteObject($this->file($file_id)->name, 'dt-projects-winning-files');
-          $this->db->delete('dt_files', array('id'=>$file_id));
-        }
-      break;
-    }
-    return true;
-  }
+  /** Get design contest brief files **/
 
-  /** Get project contest brief files **/
   public function files()
   {
     $index = '_project_files_'.$this->id;
@@ -634,6 +601,23 @@ class Project extends BaseProject
       $ci->load->model('file');
       if( $this->exists() )
         $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
+      else
+        $this->_custom_vars[$index] = array();
+    }
+    return $this->_custom_vars[$index];
+  }
+  
+   /** Get idea contest brief files **/
+  
+  public function ideaFiles()
+  {
+    $index = '_project_files_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $ci->load->model('file');
+      if( $this->exists() )
+        $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('icbf')->id, 'deleted'=>0) );
       else
         $this->_custom_vars[$index] = array();
     }
@@ -1579,26 +1563,6 @@ class Project extends BaseProject
       $this->$index = $CI->$name;
     }
     return $this->$index;
-  }
-
-  /**
-   * Uploads the winning file $file to Amazon Simple Storage Service, and associates it with $entry.
-   *
-   * @param {array} $file : file data to be saved
-   * @param dt_entries object $entry : The entry uploading the $file
-   */
-  public function uploadWinningFile($file, $entry)
-  {
-    $CI = & get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    $contents = file_get_contents($file['full_path']);
-    if( $CI->s3->putObject($file['file_name'], $contents, self::$_WINNING_FILES_BUCKET, 'authenticated-read', get_mime_by_extension($file['full_path']), null, true) )
-    {
-      unlink($file['full_path']);
-    }
-    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('entry_id'=>$entry->id))->get()->row();
-    $this->db->insert('dt_files', array('projects_winners_id'=>$result->id, 'name'=>$file['file_name']));
   }
 
   /**

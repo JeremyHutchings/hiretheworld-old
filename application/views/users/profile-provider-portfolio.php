@@ -14,14 +14,14 @@
   <div class="portalHeader"><h3>Portfolio Items</h3></div>
 <? endif ?>
   <div class="span-24 portalContent" id="portfolioGrid">
-  <? foreach ($portfolio as $cur): ?>
+  <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
       <div class="portfolioBox">
 
-      <? if (!$cur->image): ?>
+      <? if (!$cur->file()->exists()): ?>
       <div class="portfolioPlaceholder"></div>
       <? else: ?>
       <div class="portfolioItem">
-        <a href="#" class="enlarge" id="<?= $cur->id ?>"><img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$cur->image) ?>" /></a>
+        <a href="#" class="enlarge" id="<?= $cur->id ?>"><img src="<?= $cur->file()->link() ?>" /></a>
       </div>
       <? endif ?>
       <? if( $edit ): ?>
@@ -32,10 +32,10 @@
       <? endif ?>
     </div>
     <div itemscope="itemscope" itemtype="http://schema.org/CreativeWork" class="tooltip" id="tooltip-<?= $cur->id ?>">
-      <? if (!$cur->image): ?>
+      <? if (!$cur->file()->exists()): ?>
       <div class="portfolioPlaceholder"></div>
       <? else: ?>
-      <img itemprop="image" src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$cur->image) ?>" />
+      <img itemprop="image" src="<?= $cur->file()->link() ?>" />
       <? endif ?>
       <div class="span-7">
         <p>

@@ -31,7 +31,14 @@ class Withdrawal extends BaseModel
   /** @var string table name */
   var $_table;
   /** @var static array */
-  static $_METHODS = array(1=>array('name'=>'PayPal', 'type'=>1, 'fee'=>1), 2=>array('name'=>'Payoneer', 'type'=>2, 'fee'=>10), 3=>array('name'=>'Western Union', 'type'=>3, 'fee'=>10));
+  static $_METHODS = array(
+    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-02'), 
+    array('name'=>'Payoneer', 'type'=>2, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-02'), 
+    array('name'=>'Western Union', 'type'=>3, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-02'),
+    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null), 
+    array('name'=>'Payoneer', 'type'=>2, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null), 
+    array('name'=>'Western Union', 'type'=>3, 'fee'=>5, 'start_date'=>'2011-11-03', 'end_date'=>null)
+  );
   /** @var static array */
   static $_STATUS = array('Requested'=>1, 'Processed'=>2);
 
@@ -50,16 +57,20 @@ class Withdrawal extends BaseModel
    *
    * @return integer
    */
-  public function fee($type)
+  public function fee($type, $date = null)
   {
-    if( isset( self::$_METHODS[$type] ) )
-    {
-      return self::$_METHODS[$type]['fee'];
-    }
+    if( is_null($date) )
+      $date = time();
     else
+      $date = strtotime( $date );
+    foreach( self::$_METHODS as $method )
     {
-      return 0;
+      $start_date = strtotime( $method['start_date'] );
+      $end_date = strtotime( $method['end_date'] );
+      if( $method['type'] == $type and $start_date <= $date and ( is_null($method['end_date']) or $end_date >= $date ) )
+        return $method['fee']; 
     }
+    return 0;
   }
 
   /**
@@ -102,7 +113,7 @@ class Withdrawal extends BaseModel
       foreach( $withdrawals as $withdrawal )
       {
         $ci->$name->load($withdrawal);
-        $fees += $ci->$name->fee( $ci->$name->method()->type );
+        $fees += $ci->$name->fee( $ci->$name->method()->type, $withdrawal->date );
       }
       $this->$index = $fees;
       $this->_custom_vars[$index] = true;
