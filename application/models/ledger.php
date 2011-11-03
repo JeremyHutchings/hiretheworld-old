@@ -146,7 +146,7 @@ class Ledger extends BaseModel
   public function readTransaction($transaction_id, $first = true)
   {
     $ci = &get_instance();
-    $result = $ci->db->where('transaction_id' => $transaction_id)->get($this->_table)->result();
+    $result = $ci->db->where('transaction_id', $transaction_id)->get($this->_table)->result();
 
     switch (count($result))
     {
