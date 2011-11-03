@@ -44,6 +44,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_page_load
   end
 
+  def browse_to_settings
+    $driver.navigate.to $site + "/users/contactInformation"
+    wait_for_page_load
+  end
+
   # teardown is run after every test
   def teardown
     time = Time.new
@@ -206,6 +211,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
 
+    browse_to_settings
+
+    profile_asserts
+
     # add asserts here to check final output
   end
 
@@ -226,6 +235,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts
 
     # add asserts here to check final output
   end
@@ -306,11 +319,15 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_standard
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
-    form_fill_third_page
+    form_fill_third_page 'good Canada'
     click $driver[:id => 'from-start-contest']
 
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts 'Canada'
   end
 
   def test_early_reg_bad_input
@@ -348,7 +365,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_standard
     wait_for_page_load
 
-    form_fill_third_page
+    form_fill_third_page 'good US'
     $driver[:name => 'email'].clear
     sendKeys $driver[:name => 'email'], 'wtf@somedomainthatdoesntexist.com'
     click $driver[:id => 'from-start-contest']
@@ -367,6 +384,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $wait.until { $driver[:id => "notification-messages"].displayed? }
     assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Congratulations"
+
+    browse_to_settings
+
+    profile_asserts 'US'
 
   end
 
@@ -459,8 +480,43 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal 'true', $driver[:id => 'ptd'][:checked]
   end
 
-  def third_page_asserts
-    
+  def profile_asserts type = 'regular'
+    assert_equal 'Magic/More Magic', $driver[:name => 'company_name'].attribute('value')
+    assert_equal 'Han', $driver[:name => 'first_name'].attribute('value')
+    assert_equal 'Solo', $driver[:name => 'last_name'].attribute('value')
+    assert_equal '1', $driver[:name => 'country_code'].attribute('value')
+    assert_equal '778', $driver[:name => 'area_code'].attribute('value')
+    assert_equal '1234567', $driver[:name => 'number'].attribute('value')
+    if type.include? 'regular'
+      assert_equal 'Bermudian State', $driver[:name => 'state'].attribute('value')
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'Bermuda', option.text
+        end
+      end
+    elsif type.include? 'Canada'
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'Canada', option.text
+        end
+      end
+      $driver[:name => 'state'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'British Columbia', option.text
+        end
+      end
+    elsif type.include? 'US'
+      $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'United States', option.text
+        end
+      end
+      $driver[:name => 'state'].find_elements( :tag_name => 'option' ).find do |option|
+        if option.attribute('checked') == 'true'
+          assert_equal 'California', option.text
+        end
+      end
+    end
   end
 
 end

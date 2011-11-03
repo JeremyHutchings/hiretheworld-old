@@ -74,7 +74,7 @@ module PathToPaymentFormHelper
   end
 
   def form_fill_third_page type = 'good'
-    if type == 'good'
+    if type.include? 'good'
       sendKeys $driver[:name => 'cardOwner'], 'Han Solo'
       
       sendKeys $driver[:name => 'cardNumber'], '5100000010001004'
@@ -97,10 +97,34 @@ module PathToPaymentFormHelper
       
 
       countryCode = $driver[:name => 'countryCode']
-      click countryCode
-      countryCode.find_elements( :tag_name => 'option' ).find do |option|
-        option.text == 'Bermuda'
-      end.click
+
+      if type.include? 'Canada'
+        click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'Canada'
+        end.click
+        province = $driver[:name => 'provinceCode']
+        click province
+        province.find_elements( :tag_name => 'option').find do |option|
+          option.text == 'British Columbia'
+        end.click
+      elsif type.include? 'US'
+        click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'United States'
+        end.click
+        province = $driver[:name => 'provinceCode']
+        click province
+        province.find_elements( :tag_name => 'option').find do |option|
+          option.text == 'California'
+        end.click
+      else
+        click countryCode
+        countryCode.find_elements( :tag_name => 'option' ).find do |option|
+          option.text == 'Bermuda'
+        end.click
+        sendKeys $driver[:name => 'state'], 'Bermudian State'
+      end
 
       sendKeys $driver[:name => 'address1'], '123 Somewhere'
       
@@ -117,9 +141,8 @@ module PathToPaymentFormHelper
       
       if( $driver[:name => 'email'].displayed? )
         sendKeys $driver[:name => 'email'], 'han_solo_dude@mailinator.com'
-        
       end
-    elsif type == 'bad_name'
+    elsif type.include? 'bad_name'
       click $driver[:id => 'edit-contest-name']
       $driver[:name => 'name'].clear
       sendKeys $driver[:name => 'name'], 'Something thats not good'
@@ -139,7 +162,7 @@ module PathToPaymentFormHelper
       
       sendKeys $driver[:name => 'email'], 'abc'
       
-    elsif type == 'paypal'
+    elsif type.include? 'paypal'
       countryCode = $driver[:name => 'paypal-country']
       click countryCode
       countryCode.find_elements( :tag_name => 'option' ).find do |option|
