@@ -33,7 +33,7 @@
           </a>
         <? endif ?>
         <ul class="project-info">
-          <li>Held by: <a href="<?= site_url('profile/'.$project->owner()->_html->user_name.'/') ?>"><?= $project->owner()->_html->displayName() ?></a>
+          <li>Held by: <a href="<?= site_url('profile/'.$project->owner()->_uri->user_name.'/') ?>"><?= $project->owner()->_html->displayName() ?></a>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
@@ -51,7 +51,7 @@
           <? if( $project->published() and $this->auth_user->owns($project) ): ?> <!--  and $project->has('gt') -->
             <li><a href="#" id="vote" class="mail" rel="#ask_div">Ask Your Friends</a></li>
             <div id="ask_div" class="tooltip">
-              Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_html->code) ?></a>
+              Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite ideas:<br /><br /><a href="<?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>"><?= site_url('idea-contests/projects/vote/'.$project->id.'/'.$project->_uri->code) ?></a>
             </div>
             <? if( !$project->ended() ): ?>
               <li><a href="#" class="close">End Contest</a></li>

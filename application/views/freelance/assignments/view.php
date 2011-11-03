@@ -24,7 +24,7 @@
     <? // LEFT SECTION ?>
     <div class="span-8 container">
       <div class="span-3 last">
-        <a href="<?= site_url('profile/'.$contractor->_html->user_name.'/') ?>" class="font-blue">
+        <a href="<?= site_url('profile/'.$contractor->_uri->user_name.'/') ?>" class="font-blue">
         <img class="center profile_avatar" src="<?= $contractor->avatar() ?>" alt="<?= $contractor->_html->displayName() ?>" />
         </a>
         <? $badge = $contractor->htwApproved() ?>
@@ -38,20 +38,20 @@
           <?= $contractor->_html->displayName(true) ?>
         </div>
         <div class="span-5 profileLocation last prepend-top">
-          <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_html->flag()) ?>" alt="flag of <?= $contractor->address()->country()->_html->name ?>" title="<?= $contractor->address()->country()->_html->name ?>" />
+          <img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_uri->flag()) ?>" alt="flag of <?= $contractor->address()->country()->_html->name ?>" title="<?= $contractor->address()->country()->_html->name ?>" />
           <span class="header-lg">
             <?= $contractor->address()->country()->_html->name ?>
           </span>
         </div>
         <div class="span-5 last prepend-top">
-          <!-- 
+          <!--
             If the current user is the job owner, then display a link to the freelancer profile.
             Otherwise, display a link to the employer's profile.
            -->
           <? if( $this->auth_user->owns( $assignment->job() ) ): ?>
-            <a href="<?= site_url('freelancer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+            <a href="<?= site_url('freelancer-profile/'.$contractor->_uri->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
           <? else: ?>
-            <a href="<?= site_url('employer-profile/'.$contractor->_html->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
+            <a href="<?= site_url('employer-profile/'.$contractor->_uri->user_name) ?>" class="action" id="viewProfile" title="View Entire Profile">View Entire Profile</a>
           <? endif ?>
         </div>
       </div>
@@ -144,7 +144,7 @@
           <tbody>
           <? foreach( $assignment->payments() as $payment ): $payment = $paymentObject->load($payment); ?>
             <tr>
-              <td><?= $payment->getSubtype() ?></td>     
+              <td><?= $payment->getSubtype() ?></td>
               <td><?= date_format(new DateTime($payment->date), 'Y-m-d, h:i A') ?></td>
               <td colspan=2>
                 <? if ($this->auth_user->owns($assignment)) echo money($payment->amount);
@@ -174,13 +174,13 @@
                 <?= money($assignment->paidToDate()) ?>
               <? endif ?>
               </td>
-              <? if($assignment->job()->isFixed()): ?> 
+              <? if($assignment->job()->isFixed()): ?>
                 <td>
                 <? if( $application->provider_id == $this->auth_user->id ): ?>
                   <?= money($application->terms()->bid * (1-$assignment->feeRate()) - $assignment->receivedToDate()) ?>
                 <? else: ?>
                   <?= money($application->terms()->bid - $assignment->paidToDate()) ?>
-                <? endif ?>      
+                <? endif ?>
                 </td>
               <? endif ?>
             </tr>
@@ -257,11 +257,11 @@
         <? endif ?>
       </div>
       <div class="span-24 last">
-        <? foreach($comments as $comment): 
+        <? foreach($comments as $comment):
           $file = $comment->file;
           $comment = $commentObject->load($comment);
           $comment->file = $file; ?>
-          <div class="comment">          
+          <div class="comment">
             <div class="sender span-3 clickable append-bottom <?= $comment->author()->_html->user_name == $this->auth_user->_html->user_name ? 'black':'' ?> ">
               <?= $comment->author()->_html->displayName() ?>
             </div>
@@ -276,7 +276,7 @@
               <div class="span-24 last">
                 <?= nl2br($comment->_html->body) ?>
               </div>
-            </div> 
+            </div>
             <? if( $comment->file()->exists() ): ?>
             <div class="span-24 last">
               <a href="<?= $comment->file()->link() ?>" title="file"><?= $comment->file()->name ?></a>

@@ -3,7 +3,7 @@
     <h1><?= $page_title ?></h1>
     <div id="sub-tabs">
       <ul>
-        <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= site_url('employer-profile/'.$user->_html->user_name.'/overview') ?>">Overview</a></li>
+        <li class="<?= ($page=='overview')? 'current':'' ?>"><a href="<?= site_url('employer-profile/'.$user->_uri->user_name.'/overview') ?>">Overview</a></li>
       </ul>
     </div>
   </div>
@@ -49,9 +49,9 @@
             <? if( $user->show_name ): ?>
               <a href="<?= site_url('users/toggleName') ?>" class="help" title="Hide your full name from search results, email notifications, profiles etc.">[hide legal name]</a>
             <? else: ?>
-              
+
               <a href="<?= site_url('users/toggleName') ?>" class="help" title="Show your full name in search results, email notifications, profiles etc.">[show legal name]</a>
-              
+
             <? endif ?>
           <? endif ?>
         </div>
@@ -59,7 +59,7 @@
           <? if(!isNull($user->address()->country()->name)): ?>
           <strong>Location:</strong>&nbsp;
           <?= $user->address()->country()->_html->name ?>
-          <img class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_html->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
+          <img class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
           <? endif ?>
         </div>
       </div>
