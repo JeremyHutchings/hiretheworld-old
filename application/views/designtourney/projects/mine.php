@@ -5,6 +5,7 @@
   </div>
 
   <div id="page-content" class="span-18 last">  
+  <div id="page-content" class="span-18 last">
     <? $cnt = $this->auth_user->numberOfContests($user_type, 'all'); ?>
     <? if( $cnt > 0 ): ?>
 
@@ -58,7 +59,7 @@
               $link = site_url('designtourney/projects/new/'.$this->project->id);
             else
               $link = site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id );
-        
+
           elseif( $project->status('Wrap Up') and $project->winnersSelected() and $this->auth_user->mustCompleteWrapUp($project) )
             $link = site_url( contest_uri( $project ) . 'projects/wrap-up/'.$project->id );
 
@@ -66,7 +67,7 @@
           {
               $link = site_url( contest_uri( $project ) . 'entries/rate/'.$project->id );
           }
-          
+
           else
             $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
         ?>
@@ -86,7 +87,7 @@
             <?= $project->status() ?>
             <? if( $project->status('Draft') ) : ?>
             <a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>">[delete]</a>
-            <? endif ?>            
+            <? endif ?>
             </span>
             <table class="statusbar small">
             <thead>
@@ -116,7 +117,7 @@
                   $ret = '';
                   if($user_type == 'client')
                   {
-                    
+
                     if($project->status('Open') and $project->numberOfEntries() > 0)
                     {
                       $ret = 'rate your entries!';

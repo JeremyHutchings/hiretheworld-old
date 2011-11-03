@@ -29,20 +29,6 @@ $(function()
     var this_form = $(this).closest('form.upload-form');
     this_form.validate(
     {
-      rules:
-      {
-        file:
-        {
-          remote: $('#base_url').val()+'designtourney/validate/zipFile/'
-        }
-      },
-      messages:
-      {
-        file:
-        {
-          remote: 'Please upload a zip file'
-        }
-      },
       errorPlacement: function(error, element) {
         console.log(error, element);
         // custom error placement for star rating fields

@@ -216,7 +216,9 @@ class SystemProject extends BaseModel
         switch ((int)$this->project_global_status)
         {
           case self::$_GLOBAL_STATUS['open'] :
-            $this->logClassMessage($this->project_global_status);
+            // succeed any 'open' message after posting a new message
+            $logObj = $this->logClassMessage($this->project_global_status);
+            $this->logSetClassSuccessor($logObj->id, $this->project_global_status);
             break;
         }
 
