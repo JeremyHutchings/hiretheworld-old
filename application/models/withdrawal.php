@@ -33,11 +33,11 @@ class Withdrawal extends BaseModel
   /** @var static array */
   static $_METHODS = array(
     array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-03'), 
-    array('name'=>'Payoneer', 'type'=>2, 'fee'=>10 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-03'), 
-    array('name'=>'Western Union', 'type'=>3, 'fee'=>10 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-03'),
-    array('name'=>'PayPal', 'type'=>4, 'fee'=>1, 'start_date'=>'2011-11-04', 'end_date'=>null), 
-    array('name'=>'Payoneer', 'type'=>5, 'fee'=>10 'start_date'=>'2011-11-04', 'end_date'=>null), 
-    array('name'=>'Western Union', 'type'=>6, 'fee'=>10 'start_date'=>'2011-11-04', 'end_date'=>null)
+    array('name'=>'Payoneer', 'type'=>2, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-03'), 
+    array('name'=>'Western Union', 'type'=>3, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-03'),
+    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2011-11-04', 'end_date'=>null), 
+    array('name'=>'Payoneer', 'type'=>1, 'fee'=>10, 'start_date'=>'2011-11-04', 'end_date'=>null), 
+    array('name'=>'Western Union', 'type'=>1, 'fee'=>10, 'start_date'=>'2011-11-04', 'end_date'=>null)
   );
   /** @var static array */
   static $_STATUS = array('Requested'=>1, 'Processed'=>2);
@@ -63,7 +63,7 @@ class Withdrawal extends BaseModel
       $date = time();
     else
       $date = strtotime( $date );
-    foreach( $self::$_METHODS as $method )
+    foreach( self::$_METHODS as $method )
     {
       $start_date = strtotime( $method['start_date'] );
       $end_date = strtotime( $method['end_date'] );
