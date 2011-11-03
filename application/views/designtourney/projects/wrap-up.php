@@ -104,7 +104,7 @@
                             <?= form_checkbox(array('name'=>'approve','id'=>'approve','value'=>1,'checked'=>false,'class'=>'required')) ?>
                           </div>
                           <div class="span-4 last">
-                            <?= form_label("I'm happy with these files.", 'approve') ?>
+                            <?= form_label("I'm happy with these files", 'approve') ?>
                           </div>
                           <div class="span-11 align-right prepend-top last">
                             <a href="#" class="action confirm-files">Continue to next step</a>

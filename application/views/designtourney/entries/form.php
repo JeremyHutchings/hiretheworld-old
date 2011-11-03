@@ -9,6 +9,8 @@
   </div>
   <div class="span-22 last">
     <form id="entry-form" action="<?= HTW.'designtourney/entries/process' ?>" method="post" enctype="multipart/form-data">
+      <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
+      <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
       <div class="span-22 last append-bottom">
         <div class="span-9">
           <?= form_label('Upload your entry ( Maximum 50MB and 1:1 pixel ratio)') ?>

@@ -1,3 +1,39 @@
+function EntrySubmit(ev){  
+  ev.preventDefault();
+  checkUser(function(){
+    var price = 0;
+    var message = 'I have used Clip Art and Stock images in my design. Source URLs are :\n ';
+    var i = 0;
+    if( $('input[type="radio"]:checked').val() === 'original' )
+    {
+      $('div.source','div#clipart').remove();
+    }
+    ev.preventDefault();
+    if( $('input[name="originality"]:checked').val() === 'clip-stock' && ( $.trim($('input[name="url[]"]').val()) !=='' ) )
+    {
+      for(i=0; i<$('input[name="url[]"]').length; i++)
+      {
+        message += $.trim($('input[name="url[]"]').eq(i).val());
+        if( $('input[name="must_purchase[]"]').eq(i).is(':checked') )
+        {
+          price = $.trim( $('input[name="price[]"]').eq(i).val() );
+          if( price !== '' )
+          {
+            message += ' ( Must be Purchased at $'+price+' )';
+          }
+          else
+          {
+            message += ' ( Must be Purchased - Amount not specified )';
+          }
+        }
+        message += '\n';
+      }
+      $('input[name="disclaimer"]').val(message);
+    }
+    $('form#entry-form').submit();
+  });
+}
+
 function addURLField()
 {
   var url_field = $('div.source:last').clone();
@@ -32,6 +68,8 @@ function addURLField()
 
 $(function()
 {
+  contactForm.email = $('input[name = "email-confirm"]').val();
+  contactForm.contact = $('input[name = "contact-complete"]').val();
   $('form#entry-form').validate();
 	var source = $('div.source:first');
 
@@ -64,39 +102,7 @@ $(function()
     $(this).parents('div.source').remove();
   });
 
-	$('a#submit-entry').click(function(ev)
-	{
-    var price = 0;
-    var message = 'I have used Clip Art and Stock images in my design. Source URLs are :\n ';
-    var i = 0;
-    if( $('input[type="radio"]:checked').val() === 'original' )
-    {
-      $('div.source','div#clipart').remove();
-		}
-    ev.preventDefault();
-		if( $('input[name="originality"]:checked').val() === 'clip-stock' && ( $.trim($('input[name="url[]"]').val()) !=='' ) )
-		{
-			for(i=0; i<$('input[name="url[]"]').length; i++)
-			{
-				message += $.trim($('input[name="url[]"]').eq(i).val());
-				if( $('input[name="must_purchase[]"]').eq(i).is(':checked') )
-				{
-					price = $.trim( $('input[name="price[]"]').eq(i).val() );
-					if( price !== '' )
-          {
-						message += ' ( Must be Purchased at $'+price+' )';
-					}
-          else
-          {
-						message += ' ( Must be Purchased - Amount not specified )';
-					}
-				}
-        message += '\n';
-			}
-			$('input[name="disclaimer"]').val(message);
-		}
-		$('form#entry-form').submit();
-	});
+	$('a#submit-entry').click(EntrySubmit);
 
   $('input.char-count , textarea.char-count','form#entry-form').keyup(function(ev)
   {
