@@ -336,8 +336,10 @@ $(function() {
       var url = $('#step2').attr('href');
     else
       var url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val() + '/';
-    if( $('#job-form').valid() )
-      window.location.href = url;
+    if( $('#job-form').valid() ) {
+      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      saveJob( 'window.location.href = "'+url+'";', true );
+    }
   });
 
 

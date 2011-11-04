@@ -19,13 +19,11 @@
       <div id = "candidate-header" class = "span-24 last grey-background">
         <div class="span-3 last container align-center"  id = "avatar-container">
           <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
-            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
+            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
-            <div class="approval_badge_container">
               <img src="<?= $badge->url(); ?>" class="approval_badge">
-            </div>
           <? endif ?>
         </div>
         <div class="span-22 last container" id = "title-container">
@@ -121,7 +119,7 @@
               <? if( count( $application->files() ) ): ?>
                 <div class="span-11 last header-lg prepend-top">Attachment:</div>
                 <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
-                  <a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a>
+                  <a href="<?= $file->link() ?>" id = "application-attachment" class = "span-11"><?= $file->name ?></a>
                 <? endforeach ?>
               <? endif ?>
               <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
