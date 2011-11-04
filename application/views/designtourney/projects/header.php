@@ -14,7 +14,8 @@
       <?= form_label('Attachment') ?>
     </div>
     <div class="span-6 last">
-      <?= form_upload('attachment') ?>
+      <?= form_upload('attachment') ?><br />
+      <span class="hint">File size should be less than 50 MB.</span>
     </div>
     <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
     <?= form_hidden('receiver_id',$project->owner()->id) ?>
@@ -46,7 +47,7 @@
     <h1 itemprop="name"><?= $project->_html->name ?></h1>
     <div class = "span-16">Held by:
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-      <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_html->user_name) ?>">
+      <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_uri->user_name) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
     </div>
     <!--
@@ -75,9 +76,9 @@
           Want to know how your friends or colleagues feel about the entries? Send them this unique link and ask them to vote for their favourite designs:
           <br /><br />
           <form action = ''>
-          <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>'>
+          <input type = 'text' readonly = 'true' id = 'page_link' value = '<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>'>
           </form>
-          <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_html->code) ?>">
+          <a href="<?= site_url('designtourney/projects/vote/'.$project->id.'/'.$project->_uri->code) ?>">
 
           </a>
         </div>

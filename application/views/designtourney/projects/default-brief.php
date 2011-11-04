@@ -1,6 +1,6 @@
 <div id="brief" class="span-24 last">
   <? // LEFT SECTION ?>
-  <div class="span-6 frame grey">
+  <div class="span-6 frame grey last">
     <h3>Project Type</h3>
     <?
       if( strtolower( $project->projectType()->_html->name ) == 'web page' ) {
@@ -35,7 +35,7 @@
     <? endif ?>
   </div>
   <? // RIGHT SECTION ?>
-  <div class="span-17 last">
+  <div class="span-17 last prepend-quarter">
     <h3>Contest summary</h3>
     <p><?= $project->_html->public_description ?></p>
     <? $rightquestions = $project->briefQuestions(1); ?>

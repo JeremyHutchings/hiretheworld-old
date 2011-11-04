@@ -40,19 +40,19 @@
         switch ($contest_type_string)
         {
           case 'Design Contest' :
-            $icon_src = site_url('application/images/job-type-design.png');
+            $icon_src = site_url('application/images/icon-contests-design.png');
             $icon_alt = $contest_type_string;
             $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/entries/' . $proj->obj->id);
             $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
             break;
           case 'Idea Contest' :
-            $icon_src = site_url('application/images/job-type-idea.png');
+            $icon_src = site_url('application/images/icon-contests-idea.png');
             $icon_alt = $contest_type_string;
             $proj_url = site_url('idea-contests/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
             $submit_url = site_url('idea-contests/entries/add/' . $proj->obj->id);
             break;
           case 'Video Contest' :
-            $icon_src = site_url('application/images/job-type-video.png');
+            $icon_src = site_url('application/images/icon-contests-video.png');
             $icon_alt = $contest_type_string;
             $proj_url = site_url('viral-contests/entries/' . url_title($proj->project_name) . '/' . $proj->obj->id);
             $submit_url = site_url('viral-contests/contests/upload-entry/' . $proj->obj->id);
@@ -65,17 +65,17 @@
         // freelance
         if ($proj->obj->isHourly())
         {
-          $icon_src = site_url('application/images/job-type-hourly.png');
+          $icon_src = site_url('application/images/icon-jobs-hourly.png');
           $icon_alt = 'Hourly Freelance Job';
         }
         elseif ($proj->obj->isFixed())
         {
-          $icon_src = site_url('application/images/job-type-fixed.png');
+          $icon_src = site_url('application/images/icon-jobs-fixed.png');
           $icon_alt = 'Fixed Freelance Job';
         }
         elseif ($proj->obj->isPerUnit())
         {
-          $icon_src = site_url('application/images/job-type-fixed.png');
+          $icon_src = site_url('application/images/icon-jobs-perunit.png');
           $icon_alt = 'Per Unit Freelance Job';
         }
 
@@ -164,9 +164,11 @@
             </div>
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
+          <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">
             <a href="<?= $submit_url ?>" class="small action-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
           </div>
+          <? endif ?>
           <div class="prepend-top span-13 last hidden public-description">
             <?= nl2br($proj->obj->_html->public_description) ?>
           </div>
@@ -189,7 +191,9 @@
               <?= money($proj->obj->budget, true) ?>
               <? if ( $proj->obj->isHourly() ): ?>
                 <span class="hourly">/hr</span>
-              <? endif ?>
+              <? elseif ($proj->obj->isPerUnit() ): ?>
+                <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
+              <? endif ?>  
             </div>
           </div>
           <div class="span-4 v-divider">
@@ -208,14 +212,16 @@
             <div class="giant"><?= $proj->project_entries ?></div>
           </div>
           <div class="span-2 last">
-          <? if( $isOpen ): ?>
-            <? if( $this->auth_user->childModel('fr_user')->hasApplied($proj->obj) ): ?>
-              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2 disabled">Applied</a>
+          <? if( !$this->auth_user->owns($proj->obj) ): ?>
+            <? if( $isOpen ): ?>
+              <? if( $this->auth_user->childModel('fr_user')->hasApplied($proj->obj) ): ?>
+                <a href="<?= site_url('freelance/applications/view') . '/'.$proj->obj->id ?>" class="span-2 action link small prepend-half"><img src = "<?= site_url('/application/images/check.png') ?>" />Applied</a>
+              <? else: ?>
+                <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action-right span-2">Apply</a>
+              <? endif ?>
             <? else: ?>
-              <a href="<?= site_url('freelance/applications/create') . '/'.$proj->obj->id ?>" class="small action-right span-2">Apply</a>
+              <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Job</a>
             <? endif ?>
-          <? else: ?>
-            <a href="<?= site_url('freelance/jobs/view') . '/'.$proj->obj->id ?>" class="small action-right span-2">View Job</a>
           <? endif ?>
           </div>
           <div class="prepend-top span-13 last hidden public-description">
@@ -285,7 +291,7 @@
               </div>
             </div>';
 
-          echo '<span class="span-4 last">' . $sub_icon . '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_html->name) . '" id="' . $user_filter->_html->id . '" current_action="' . $current_action . '" next_action="' . $next_action . '">' . $user_filter->_html->name . '</a></span>';
+          echo '<span class="span-4 last">' . $sub_icon . '<a href="' . site_url('browse/' . $this->auth_user->user_name . '/' . $user_filter->_uri->name) . '" id="' . $user_filter->_html->id . '" current_action="' . $current_action . '" next_action="' . $next_action . '">' . $user_filter->_html->name . '</a></span>';
         }
       ?>
     </div>

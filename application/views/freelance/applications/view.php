@@ -29,7 +29,7 @@
         <? if( count( $application->files() ) ): ?>
           <div class="span-11 last header-lg prepend-top">Files:</div>
           <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
-            <a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a>
+            <a href="<?= $file->link() ?>" id = "application-attachment" class = "span-11"><?= $file->name ?></a>
           <? endforeach ?>
         <? endif ?>
         </div>
@@ -106,7 +106,8 @@
             <div class="fakefile span-12 last">
               <span class = "icon-attachment bold span-3 last">
               Attachment
-              </span>
+              </span><br />
+              <span class="hint">File size should be less than 50 MB.</span>
               <span class = "span-1 last hidden" id = "delete-file-icon">
               <img src = "/application/images/icon/list-item-delete.png">
               </span>

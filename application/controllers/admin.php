@@ -176,6 +176,7 @@ class Admin extends CI_Controller {
       $this->load->model('htw_user', 'user', true);
       $this->load->model('campaign', 'campaign', true);
       $this->load->model('category', 'category', true);
+      $this->load->model('promoCode', 'promoCode', true);
 
       if ( !$this->input->post() )
         $filter = $this->input->get();
@@ -200,23 +201,21 @@ class Admin extends CI_Controller {
       $data['total_pages'] = $this->user->count($filter)/20;
       self::preparePagination($data);
 
-      // Prepare the filter text
+      // @todo: filter text
       $filterText = ''; 
-      $div = '';
-      if( isset($filter['category_id']) and isset($filter['category_id']) != '' )
-      {
-        $this->category->read($filter['category_id']);
-        $filterText = 'category - '.$this->category->description();
-        $div = ', ';
-      }
-      if ( isset($filter['campaign_id']) and isset($filter['campaign_id']) != '' )
-      {
-        $this->campaign->read($filter['campaign_id']);
-        $filterText = $div.'campaign - '.$this->campaign->description();
-      }
 
       $data['campaigns'] = prepare_for_dropdown($this->campaign->all(1), 'description', 'id');
       $data['categories'] = prepare_for_dropdown($this->category->all(1), 'name', 'id');
+
+      // Get the list of used promo_codes
+      $listUsed = $this->promoCode->getUsed();
+      $listAll = $this->promoCode->all();
+
+      foreach( $listAll as $cur ) 
+        if( isset($listUsed[$cur->id]) ) 
+          $promoCodes[] = (object) array('id' => $cur->id, 'name' => $cur->code);
+
+      $data['promo_codes'] = prepare_for_dropdown($promoCodes, 'name', 'id');
 
       $data['page_title'] = 'Users: '.$filterText;
       $data['page_description'] = '';
@@ -526,6 +525,7 @@ class Admin extends CI_Controller {
 
       $now = date('Y-m-d H:i:s');
       $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
+      $data['used_codes'] = $this->promoCode->getUsed();
       $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
 
       $data['codeObject'] = $this->promoCode;

@@ -36,7 +36,7 @@
           <h3>Personal Information</h3>
         </div>
         <div class="portalContent">
-          
+
             <? if ( $this->auth_user->hasRole('Client') ): ?>
             <div class="span-24">
               <div class = "span-10 align-right bold">Company Name: <span class="optional">(Optional)</span></div>
@@ -80,7 +80,7 @@
               <div class="span-2 last " id = "tooltip">(Area Code)</div>
               <div class="span-4" id = "tooltip">(Dialing Number)</div>
             </div>
-           
+
             <div class = "prepend-10 prepend-top append-bottom span-12" id = "privacy">HirediveWorld will not share your personal information. <br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/static/privacy_policy.pdf" target="_blank">Preview Privacy Policy</a>
             <div>
           </div>
@@ -88,7 +88,7 @@
       </div>
     </div>
     <div class="align-right append-bottom span-24">
-      <a class="action" href="<?= site_url('users/profile/'.$this->auth_user->_html->user_name) ?>">Cancel</a>
+      <a class="action" href="<?= site_url('users/profile/'.$this->auth_user->_uri->user_name) ?>">Cancel</a>
       <a class="btn-submit action" href="#">Save</a>
     </div>
     <?= form_hidden('redirect', $redirect) ?>

@@ -32,7 +32,7 @@
       <p>
         <div class="span-2">Location:</div>
         <div class="span-3 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
-        <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_html->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
+        <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_uri->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
         <div class="span-2">Feedback:</div>
         <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
         <div class = "span-6">
@@ -55,7 +55,7 @@
           </strong>
         </div>
         <div class="span-6 last">
-          <a href="<?= site_url('employer-profile/'.$job->owner()->_html->user_name) ?>" class="action link small right" title="View Full Profile">View Full Profile</a>
+          <a href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>" class="action link small right" title="View Full Profile">View Full Profile</a>
         </div>
       </p>
     </div>
