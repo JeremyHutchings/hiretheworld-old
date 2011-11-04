@@ -19,13 +19,11 @@
       <div id = "candidate-header" class = "span-24 last grey-background">
         <div class="span-3 last container align-center"  id = "avatar-container">
           <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
-            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
+            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
-            <div class="approval_badge_container">
               <img src="<?= $badge->url(); ?>" class="approval_badge">
-            </div>
           <? endif ?>
         </div>
         <div class="span-22 last container" id = "title-container">
