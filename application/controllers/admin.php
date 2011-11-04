@@ -186,6 +186,7 @@ class Admin extends CI_Controller {
       $data['filter'] = $filter;
       if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
       if ( isset($filter['category_id']) and empty($filter['category_id']) ) unset($filter['category_id']);
+      if ( isset($filter['promo_code_id']) and empty($filter['promo_code_id']) ) unset($filter['promo_code_id']);
 
       // Sorting order
       $data['sort_by'] = 'user_name';
@@ -224,7 +225,7 @@ class Admin extends CI_Controller {
       $data['page'] = 'listUsers';
       
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
-      
+
       if( $method === 'export' )
       {
         //$this->load->helper('csv');
