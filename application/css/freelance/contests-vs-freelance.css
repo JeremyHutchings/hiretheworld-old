@@ -2,7 +2,7 @@
   float: left;
 }*/
 
-.contests em {
+.contests em { /*This should probably become a site-wide rule*/
   color: #0978be;
   font-style: normal;
 }
@@ -39,6 +39,7 @@
   border: 1px solid #e5e6e6;
   background-color: #f5f7f6;
   margin-right: 20px;  
+  overflow: hidden;
   
   -webkit-border-radius: 5px;
   -moz-border-radius: 5px;
