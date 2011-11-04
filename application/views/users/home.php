@@ -130,7 +130,7 @@
               <? if (strlen($short_name) > 25): ?>
                 <? $short_name = substr($short_name, 0, 25) . '...' ?>
               <? endif ?>
-              <a class="bluelink" href="<?= $link ?>"><?= $short_name ?></a>
+              <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>          
             <td><a class="bluetext number" href = "<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>"><?= $contest->numberOfEntries() ?></a></td>
             <td><a class="bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>
@@ -219,7 +219,7 @@
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href=" <?= $link ?>" title="View Job Summary"><?= $short_name ?></a>
+                <a class="bluelink" href=" <?= $link ?>" title = "View Job Summary For <?= $job->_html->title ?>"><?= $short_name ?></a>
               </td>
               <td><a class="bluetext number" href = "<?= $link ?>"><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $job->lastActivity() ?></span></td>
@@ -349,7 +349,7 @@
               <? if (strlen($short_name) > 25): ?>
                 <? $short_name = substr($short_name, 0, 25) . '...' ?>
               <? endif ?>
-              <a class="bluelink" href="<?= $link ?>"><?= $short_name ?></a>
+              <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>
             <td><a class="bluetext number" href = " <?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?> "><?= $contest->numberOfEntries() ?></span></td>
             <td><a class="bluetext number" href = " <?= $link ?> "><?= $contest->commentsCount() ?></span></td>
@@ -446,7 +446,7 @@
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href="<?= $link ?>" title="View Application"><?= $short_name ?></a><br />
+                <a class="bluelink" href="<?= $link ?>" title = "View Your Contract For <?= $job->_html->title ?>"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
@@ -519,7 +519,7 @@
                   <? if (strlen($short_name) > 25): ?>
                     <? $short_name = substr($short_name, 0, 25) . '...' ?>
                   <? endif ?>
-                <a class="bluelink" href="<?= $link ?>" title="View Your Application"><?= $short_name ?></a><br />
+                <a class="bluelink" href="<?= $link ?>"  title = "View Your Application For <?= $job->_html->title ?>"><?= $short_name ?></a><br />
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
