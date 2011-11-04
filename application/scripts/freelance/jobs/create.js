@@ -176,6 +176,10 @@ $(function() {
     {
       $('#consider-contest').show('fast'); 
     }
+    else
+    {
+      $('#consider-contest').hide();
+    }
 
     var sub_select  = $('select[name="subcategory_id"]');
     sub_select.html('<option value="">Select a category first!</option>');

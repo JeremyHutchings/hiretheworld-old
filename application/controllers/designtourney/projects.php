@@ -112,13 +112,16 @@ class Projects extends CI_Controller {
 
     if( $this->project->exists() )
     {
+      $old_name = '';
+      if( $this->input->post('old_organization_name') )
+        $old_name = $this->input->post('old_organization_name');
 
       $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
       $this->project->populate( $this->input );
       $this->project->saved = date('Y-m-d H:i:s');
       $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name);
         if( trim( $this->project->organization_name ) != '' )
-      $project_name = str_replace('company_name', $this->project->organization_name, $project_name);
+      $project_name = str_replace($old_name === ''?'company_name':$old_name, $this->project->organization_name, $project_name);
       $this->project->name = $project_name;
       $this->project->owner_id = $this->auth_user->id;
       $org_desc = $this->project->getAnswer( $this->project->question('organization_description')->id );
