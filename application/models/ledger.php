@@ -411,6 +411,45 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get matching transaction rows
+   *
+   * Can feed in the output of listTransactionIds to get all matching
+   * transaction rows.  A transaction can have one or two rows.
+   *
+   * Transaction rows are ordered by transaction_id, then by id.
+   *
+   * $transaction_ids may be an array, a single integer, or a comma
+   * separated string.
+   *
+   * @param mixed array|integer
+   * @return mixed array|false
+   */
+  public static function listTransactionRows($transaction_ids)
+  {
+    if (is_numeric($transaction_ids))
+    {
+      $transaction_ids = array($transaction_ids);
+    }
+    elseif (is_string($transaction_ids))
+    {
+      // split out all strings of numbers (also handles comma separated
+      // strings)
+      $transaction_ids = preg_split('/\D+/', $transaction_ids, null, PREG_SPLIT_NO_EMPTY);
+    }
+
+    if ((!is_array($transaction_ids)) || (count($transaction_ids) == 0))
+    {
+      return false;
+    }
+
+    $self = new self;
+    $ci = &get_instance();
+
+    $results = $ci->db->where_in('transaction_id', $transaction_ids)->order_by('transaction_id, id')->get($self->_table)->result();
+    return (count($results)) ? $results : false;
+  }
+
+  /**
    * transfer funds between accounts
    *
    * General transfer function creates a transaction pair and transfers
