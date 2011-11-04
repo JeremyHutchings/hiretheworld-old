@@ -425,7 +425,7 @@ class Applications extends CI_Controller {
    */
   public function interview()
   {
-    if( trim($this->input->post('body')) != '' and trim($_FILES['attachment']['name']) != '' ) 
+    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' ) 
     {
       $ret = $this->saveComment();
         
