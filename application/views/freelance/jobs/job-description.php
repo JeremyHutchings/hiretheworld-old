@@ -166,7 +166,7 @@
         </ul>
       </div>
       <? // job_types ?>
-      <span class="hint"><b>Important: </b>All jobs must be a minimum of $5</span>
+      <span class="hint"><strong>Important: </strong>All jobs must be a minimum of $5</span>
       <hr />
 
       <div class="span-23 append-bottom">
