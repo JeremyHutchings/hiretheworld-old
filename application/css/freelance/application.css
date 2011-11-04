@@ -105,11 +105,11 @@ span.icon-attachment {
   float: left;
 }
 
-div.approval_badge_container{
-  position: relative;
-  left: 25px;
-  top: -25px;
-  height: 0px;
+
+img.approval_badge {
+  position: absolute;
+  left: 55px;
+  top: 37px;
 }
 
 h3#red {
@@ -298,6 +298,7 @@ div#jobs-posted {
 
 .candidate div#avatar-container {
   width: 90px;
+  position: relative;
 }
 
 .candidate div#title-container {
