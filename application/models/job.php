@@ -72,7 +72,8 @@ class Job extends BaseProject
   var $_features;
   static $_TYPES = array(
     'f' => 'Fixed Budget',
-    'h' => 'Hourly'
+    'h' => 'Hourly',
+    'p' => 'Per Unit'
   );
   /** @var static string */
   static $_EXPIRY_PERIOD = 14;
@@ -321,6 +322,8 @@ class Job extends BaseProject
 
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'Fixed Budget';
+    elseif( $this->type == self::$_PER_UNIT_TYPE )
+      return 'Per Unit';
     else
       return 'Hourly Rate';
   }
