@@ -22,7 +22,7 @@
           <?= form_label('Category:', 'category_id') ?>
           <?= form_dropdown('category_id', $categories, $job->subcategory()->category()->id, 'class="required description_field"') ?>
           <? if( $job->published() ): ?>
-            <strong><a href="designtourney/projects/new/?pti=1&step=2" id="consider-contest" >Consider creating a Design Contest!</a></strong>
+            <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
           <? endif ?>
         </div>
 
