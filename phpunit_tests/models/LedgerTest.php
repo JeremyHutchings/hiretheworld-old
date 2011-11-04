@@ -231,6 +231,29 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testListTransactions()
   {
+    $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
+
+    // test listTransactions
+    $results = Ledger::listTransactions(0, null);
+    $this->assertFalse($results, "no transactions for user 0");
+
+    $results = Ledger::listTransactions(1, null);
+    $this->assertEquals(1, $results[0]->transaction_id, "transaction id exists for user 1");
+
+    $results = Ledger::listTransactions(2, null, false, 2);
+    $this->assertEquals(3, $results[0]->transaction_id, "(in progress) transaction id exists for user 1");
+
+    // test listTransactionIds
+    $results = Ledger::listTransactionIds(0, null);
+    $this->assertFalse($results, "no transactions for user 0");
+
+    $results = Ledger::listTransactionIds(1, null);
+    $this->assertEquals(1, count($results));
+    $this->assertEquals(1, $results[0], "transaction id exists for user 1");
+
+    $results = Ledger::listTransactionIds(2, null, false, 2);
+    $this->assertEquals(1, count($results));
+    $this->assertEquals(3, $results[0], "(in progress) transaction id exists for user 1");
   }
 
   /**
