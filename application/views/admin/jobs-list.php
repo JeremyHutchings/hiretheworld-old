@@ -48,9 +48,7 @@
         </td>
         <td>
           <?= $job->type() ?><br />
-          <? if ($job->type() == 'Fixed Budget'): ?>
-            <nobr>( <?=money($job->budget) ?> )</nobr>
-          <? endif ?>
+          <nobr>( <?=money($job->budget) ?> )</nobr>
         </td>      
         <td>
           <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
