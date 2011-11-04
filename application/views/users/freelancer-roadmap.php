@@ -14,7 +14,7 @@
       <h3 class="prepend-top">Look through the 1000s of dollars worth of contracts that are available online right now.<br /> <em>Apply - and start earning</em>.</h3>
     </div>
   </div>
-  <div class="span-9 frame grey align-center">
+  <div class="span-9 frame grey align-center last">
     <h2 class="center"><em>Subscribe &amp; Earn</em></h2>
     <img src="<?= site_url('/application/images/activate-contractor-images-2-short.png') ?>" />
     <div class="text-padding">
