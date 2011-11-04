@@ -26,7 +26,6 @@ class PromoCode extends BaseModel
   /** @var string */
   var $domain;
 
-
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
@@ -112,6 +111,37 @@ class PromoCode extends BaseModel
     foreach( $res as $cur ) $ret[$cur->promo_code_id] = $cur->cnt;
 
     return $ret;
+  }
+  
+  /**
+   * registers this promo-code as used by a given user for a given project
+   * 
+   * @param {mixed} $user 
+   * @param {integer} $site
+   * @param {mixed} $project
+   */
+  public function register($user, $site = 1, $project = null)
+  {
+    if( !$this->exists() ) return;
+
+    if( is_object($user) ) $user_id = $user->getPk();
+    else $user_id = $user;
+
+    if( is_object($project) ) $project_id = $project->getPk();
+    else $project_id = $project;
+
+    if( !empty($project_id) ) $conditions = array('project_id' => $project_id, 'site' => $site));
+    else $conditions = array();
+
+    $conditions['promo_code_id'] = $this->id;
+
+    $cnt = $this->db->select('count(*) as cnt')->from('users_promo_codes')->where($conditions)->get()->row()->cnt;
+    
+    if( $cnt == 0 ) 
+    {
+      $conditions['user_id'] = $user_id;
+      $this->db->insert('users_promo_codes', $conditions);
+    }
   }
   
   /**
