@@ -40,7 +40,18 @@ CREATE  TABLE `mkt_metadata_contest_niches` (
     ON UPDATE NO ACTION)
 COMMENT = 'Join table linking mkt_metadata_contest to niches' ;
 
-
+drop table if exists `mkt_metadata_summary`;
+create view `mkt_metadata_summary` as
+  select
+  mkt_metadata_contest.id,
+  mkt_metadata_contest.contest_id,
+  mkt_metadata_contest.entry_id,
+  dt_entries.rating,
+  dt_projects_winners.prize_rank
+  from mkt_metadata_contest
+  inner join dt_entries on dt_entries.id = mkt_metadata_contest.entry_id
+  left outer join dt_projects_winners on mkt_metadata_contest.entry_id = dt_projects_winners.entry_id
+;
 
 /*
 
@@ -55,9 +66,17 @@ insert into `mkt_metadata_contest`
 from dt_projects
 where mkt_material = 1;
 
--- Drop the old mkt_material column
--- todo: put this back in before go live
--- alter table `dt_projects` drop column `mkt_material`;
+/*
+
+  Change the old mkt_material flag in dt_projects from a flag to say
+  if the contest was good mkt material, to be a flag that says if we've looked
+  at it and decided if it's good mkt material or not.
+
+*/
+ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material` `mkt_material_checked` TINYINT(1) NULL DEFAULT NULL;
+update `dt_projects` set `mkt_material_checked` = 1 where `mkt_material_checked` is not null;
+update `dt_projects` set `mkt_material_checked` = 0 where `mkt_material_checked` is null;
+ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 
 
 /*
