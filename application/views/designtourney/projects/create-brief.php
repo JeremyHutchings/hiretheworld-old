@@ -16,6 +16,7 @@
       <?= form_hidden('project_type_name', $project_type->name ); ?>
       <?= form_hidden('project_generated_name', $project->name); ?>
       <div class="organization_name append-bottom span-10 append-13">
+        <?= form_hidden('old_organization_name', $project->organization_name) ?>
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
         <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field jesusbig', 'maxlength'=>50), $project->organization_name ); ?>
       </div>
