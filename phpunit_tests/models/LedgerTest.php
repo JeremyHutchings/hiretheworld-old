@@ -84,7 +84,9 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
-   * test readTransaction
+   * test readTransaction (and closeDate)
+   *
+   * closeDate tested here because closeDate uses readTransaction.
    */
   public function testReadTransaction()
   {
@@ -113,10 +115,22 @@ class LedgerTest extends CIUnit_TestCase
 
     $ledger->readTransaction(2, false);
     $this->assertNull($ledger->id, "entry row doesn't exist");
+
+    // test closeDate
+    $date = Ledger::closeDate(1);
+    $this->assertFalse(empty($date), "close date should exist");
+
+    $date = Ledger::closeDate(2);
+    $this->assertFalse($date, "close date should be false because transaction does not exist");
+
+    $date = Ledger::closeDate(3);
+    $this->assertNull($date, "close date should be null because transaction exists, but is not complete");
   }
 
   /**
    * test summary (and balance)
+   *
+   * balance tested here because balance uses summary.
    */
   public function testSummary()
   {
@@ -206,6 +220,17 @@ class LedgerTest extends CIUnit_TestCase
 
     }
 
+  }
+
+  /**
+   * test listTransactions and listTransactionIds
+   *
+   * Even though these two functions have different internal
+   * implementations, they are tested together because they should give
+   * the same results (in terms of transaction ids).
+   */
+  public function testListTransactions()
+  {
   }
 
   /**

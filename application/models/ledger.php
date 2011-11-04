@@ -173,6 +173,40 @@ class Ledger extends BaseModel
   }
 
   /**
+   * close date of a transaction
+   *
+   * A transaction is completed only if this function returns a valid
+   * date.
+   *
+   * Returns:
+   * - close date if transaction is complete
+   * - null if transaction is not complete
+   * - false if transaction doesn't exist
+   *
+   * Only consider completed transactions.  A successful refund is
+   * considered a completed transaction.
+   *
+   * @param integer
+   * @return mixed date|false
+   */
+  public static function closeDate($transaction_id)
+  {
+    $obj = new self;
+
+    // read the second transaction to get the close date
+    $obj->readTransaction($transaction_id, false);
+    if ($obj->exists())
+    {
+      return ((int)$obj->status === self::$_STATUS['completed']) ? $obj->modified : null;
+    }
+
+    // if object does not exist, we still need to check if a first
+    // transaction exists
+    $obj->readTransaction($transaction_id, true);
+    return ($obj->exists()) ? null : false;
+  }
+
+  /**
    * prepare standard filter
    *
    * Used by:
@@ -336,16 +370,44 @@ class Ledger extends BaseModel
 
   /**
    * list matching transactions
+   *
+   * See method ledgerFilter for parameter definitions.
+   *
+   * Return query result or false if no results.
+   *
+   * @return mixed array|false
    */
-  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = false)
+  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
   {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
+    $results = $db->get()->result();
+
+    return (count($results)) ? $results : false;
   }
 
   /**
-   * close date of a transaction
+   * list matching transaction ids
+   *
+   * See method ledgerFilter for parameter definitions.
+   *
+   * Like listTransactions, but only returns distinct transaction ids.
+   *
+   * @return mixed array|false
    */
-  public static function closeDate($transaction_id)
+  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
   {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
+    $results = $db->distinct()->select('transaction_id')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      return extract_subelements_from_array($results, 'transaction_id');
+    }
+
+    return false;
   }
 
   /**
