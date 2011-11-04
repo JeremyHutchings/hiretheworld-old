@@ -122,7 +122,7 @@ class PromoCode extends BaseModel
    */
   public function register($user, $site = 1, $project = null)
   {
-    if( !$this->exists() ) return;
+    if( !$this->exists() ) return false;
 
     if( is_object($user) ) $user_id = $user->getPk();
     else $user_id = $user;
@@ -142,6 +142,8 @@ class PromoCode extends BaseModel
       $conditions['user_id'] = $user_id;
       $this->db->insert('users_promo_codes', $conditions);
     }
+
+    return true;
   }
   
   /**

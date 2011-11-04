@@ -587,7 +587,7 @@ class Projects extends CI_Controller
         {
           $this->load->model('promocode', 'promoCode', true);
           $this->promoCode->readByCode($code);
-          if( $this->project->savePromoCode($this->promoCode) )
+          if( $this->promoCode->register($this->auth_user, config_item('sites')->idea_contests, $this->project) )
             $this->session->set_usermsg(2, 'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage().'% off the listing fee!');
         }
         elseif( $this->auth_user->promoCode()->exists() )
