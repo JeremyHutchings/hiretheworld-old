@@ -125,6 +125,7 @@ class LedgerTest extends CIUnit_TestCase
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
     ));
 
+    // test summary and balance
     $tests = array(
       array(false, false, false, false, null, 8, 7, 7, 0),
       array(null,  false, false, false, null, 2, 5, 0, -5),
@@ -151,6 +152,20 @@ class LedgerTest extends CIUnit_TestCase
 
       $balance = Ledger::balance($test[0], $test[1], $test[2], $test[3], $test[4]);
       $this->assertEquals($test[8], $balance, "$idx: should be preset balance");
+    }
+
+    // test userBalance
+    $tests = array(
+      array(1,     null,  null, 0),
+      array(1,     99,    null, 3),
+      array(false, false, null, 0),
+      array(false, null,  null, 0),
+    );
+
+    foreach ($tests as $idx => $test)
+    {
+      $balance = Ledger::userBalance($test[0], $test[1], $test[2]);
+      $this->assertEquals($test[3], $balance, "$idx: should be preset user balance");
     }
 
   }

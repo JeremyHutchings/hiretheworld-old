@@ -193,7 +193,8 @@ class Ledger extends BaseModel
    *   filter by status.
    * - Use default currency if $currency is empty (and not false).  The
    *   default value for this parameter is null (not false), so the
-   *   default currency is normally in use.
+   *   default currency is normally in use.  Currency must be a string
+   *   of length 2 (2 letter country code) and may not be an array.
    *
    * Returns code igniter db object that has filters attached.
    *
@@ -245,11 +246,7 @@ class Ledger extends BaseModel
       $ci->db->where('status', $status);
     }
 
-    if (is_array($currency))
-    {
-      $ci->db->where_in('currency', $currency);
-    }
-    elseif ($currency !== false)
+    if ($currency !== false)
     {
       $ci->db->where('currency', self::currency($currency));
     }
@@ -299,6 +296,20 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get consolidated balance from user's default and credit accounts
+   *
+   * Only completed transactions are considered.
+   *
+   * @param mixed integer|null
+   * @param mixed
+   * @return mixed double|false
+   */
+  public static function userBalance($user_id, $project_id = null, $currency = null)
+  {
+    return self::balance($user_id, $project_id, array(self::$_TYPE['default'], self::$_TYPE['credits']), false, $currency);
+  }
+
+  /**
    * get currencies in use
    *
    * See method ledgerFilter for parameter definitions.
@@ -321,6 +332,20 @@ class Ledger extends BaseModel
     }
 
     return false;
+  }
+
+  /**
+   * list matching transactions
+   */
+  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = false)
+  {
+  }
+
+  /**
+   * close date of a transaction
+   */
+  public static function closeDate($transaction_id)
+  {
   }
 
   /**
