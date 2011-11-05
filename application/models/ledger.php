@@ -477,7 +477,7 @@ class Ledger extends BaseModel
    *
    * Does NOT check to see if funds are available.
    *
-   * Return the transaction id or null on error.
+   * Return the transaction id or false on error.
    *
    * @param double amount
    * @param integer source_user_id
@@ -488,7 +488,7 @@ class Ledger extends BaseModel
    * @param integer target_type
    * @param string currency
    * @param string note
-   * @return integer
+   * @return mixed integer|false
    */
   protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
   {
@@ -516,7 +516,7 @@ class Ledger extends BaseModel
 
     if (!$source->save())
     {
-      return null;
+      return false;
     }
 
     // patch transaction_id into $source
@@ -524,7 +524,7 @@ class Ledger extends BaseModel
 
     if (!$source->save())
     {
-      return null;
+      return false;
     }
 
     // target entry
@@ -543,10 +543,82 @@ class Ledger extends BaseModel
 
     if (!$target->save())
     {
-      return null;
+      return false;
     }
 
     return $source->transaction_id;
+  }
+
+  /**
+   * helper function to transfer between states
+   *
+   * Transfer between states by balancing funds across states in a 3
+   * step process so that the new state has the same balance as the old
+   * state.  The old state is assumed from the $transaction_id, and the
+   * new state is $status.
+   *
+   * If $amount is true, transition the entire amount, else transition
+   * $amount only.
+   *
+   * Return the transaction id of the last balancing transaction or
+   * false on error.
+   *
+   * The form of the transactions is as follows:
+   *
+   * Debits | Credits
+   * -------+--------
+   *   s(1) | t(1)
+   *   s(2) | s(1)
+   *   t(1) | t(2)
+   * -------+--------
+   *   s(2) | t(2)
+   *
+   * @param integer transaction_id
+   * @param integer status
+   * @return mixed integer|false
+   */
+  protected static function transitionHelper($transaction_id, $status, $amount = true)
+  {
+    // read source transaction id
+    $source = new self;
+    if (!$source->readTransaction($transaction_id))
+    {
+      return false;
+    }
+
+    $target = new self;
+    if (!$target->readTransaction($transaction_id, false))
+    {
+      return false;
+    }
+
+    // create records to balance that transaction by modifying the
+    // existing records
+    $temp_status = $source->status;
+
+    $source->id = null;
+    $source->status = $status;
+    $source->save();
+    $source->transaction_id = $source->id;
+    $source->save();
+
+    $source->id = null;
+    $source->status = $temp_status;
+    list($source->debit, $source->credit) = array($source->credit, $source->debit);
+    $source->save();
+
+    $target->id = null;
+    list($target->debit, $target->credit) = array($target->credit, $target->debit);
+    $target->save();
+    $target->transaction_id = $target->id;
+    $target->save();
+
+    $target->id = null;
+    $target->status = $status;
+    list($target->debit, $target->credit) = array($target->credit, $target->debit);
+    $target->save();
+
+    return $target->transaction_id;
   }
 
   /**
@@ -563,13 +635,12 @@ class Ledger extends BaseModel
   public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
   {
     $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id, $target_type, $currency, $note);
-    if (empty($transaction_id))
+    if ($transaction_id === false)
     {
-      return null;
+      return false;
     }
 
-    // both transactions were successful, so patch the status to
-    // completed
+    // patch status to completed
     $self = new self;
     $ci = &get_instance();
     $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $transaction_id)->update($self->_table);
@@ -748,26 +819,15 @@ class Ledger extends BaseModel
   public static function proposeTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
   {
     $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id, $target_type, $currency, $note);
-    if (empty($transaction_id))
+    if ($transaction_id === false)
     {
-      return null;
+      return false;
     }
 
-    // change the modified time of the second half of the transaction to
-    // null
-    $target = new self;
-    if (!$target->readTransaction($transaction_id, false))
-    {
-      return null;
-    }
-
-    $target->modified = null;
-    $target->save();
-
-    // both transactions were successful, so patch the status to
-    // proposed
+    // patch status to proposed
+    $self = new self;
     $ci = &get_instance();
-    $ci->db->set('status', self::$_STATUS['proposed'])->where('transaction_id', $transaction_id)->update($target->_table);
+    $ci->db->set('status', self::$_STATUS['proposed'])->where('transaction_id', $transaction_id)->update($self->_table);
 
     return $transaction_id;
   }
@@ -794,6 +854,30 @@ class Ledger extends BaseModel
    */
   public static function acceptTransfer($transaction_id, $use_credits = true, $autofund = true)
   {
+    // read the transaction id and create records to balance that
+    // transaction
+    $source = new self;
+    if (!$source->readTransaction($transaction_id))
+    {
+      return false;
+    }
+
+    $target = new self;
+    if (!$target->readTransaction($transaction_id))
+    {
+      return false;
+    }
+
+    self::transitionHelper($transaction_id, self::$_STATUS['pending']);
+    self::transitionHelper($transaction_id, self::$_STATUS['completed']);
+
+    // check to see if enough funds are available in the user's main
+    // account, and optionally also check in the credit account
+
+    // if not enough funds are available, create a 'pending' transaction
+    // else if enough funds are available, create a 'completed'
+    // transaction
+
   }
 
   /**
