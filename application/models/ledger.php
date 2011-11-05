@@ -87,12 +87,14 @@ class Ledger extends BaseModel
 
   /** @var static array */
   static $_TYPE = array(
-    'default'   => 0,
-    'credits'   => 1,
-    'external'  => 2,
-    'fees'      => 3,
-    'options'   => 4,
-    'taxes'     => 99,
+    'default'   => 0,     // main account
+    'credits'   => 1,     // htw credits
+    'external'  => 2,     // external withdrawals
+    'prize'     => 16,    // prizes
+    'wage'      => 17,    // payment for jobs
+    'fees'      => 64,    // htw fees
+    'options'   => 65,    // optional fees
+    'taxes'     => 1024,  // taxes
   );
 
   /** @var string */
