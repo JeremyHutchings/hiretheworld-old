@@ -32,6 +32,12 @@
  * definition to decimal(8,2) or less than abs 1e6.  If we ever have
  * million dollar transactions, someone can afford to update this limit.
  *
+ * Employers are allowed to fund projects with credits (transactions in
+ * the proposed or pending states), but freelancers are not allowed to
+ * withdraw credits from project accounts.  Freelancers must wait until
+ * credits are funded (transactions in the completed state) before they
+ * can withdraw credits from project accounts into their main account.
+ *
  * @package Application
  * @subpackage Models
  */
@@ -73,15 +79,20 @@ class Ledger extends BaseModel
   static $_STATUS = array(
     'undefined' => 0,
     'completed' => 1,
-    'proposed'  => 2,
-    'disputed'  => 3,
-    'rejected'  => 4,
+    'pending'   => 2,
+    'proposed'  => 3,
+    'disputed'  => 4,
+    'rejected'  => 5,
   );
 
   /** @var static array */
   static $_TYPE = array(
     'default'   => 0,
     'credits'   => 1,
+    'external'  => 2,
+    'fees'      => 3,
+    'options'   => 4,
+    'taxes'     => 99,
   );
 
   /** @var string */
@@ -450,12 +461,7 @@ class Ledger extends BaseModel
   }
 
   /**
-   * transfer funds between accounts
-   *
-   * General transfer function creates a transaction pair and transfers
-   * funds from the source account to the target account.  The
-   * transaction will be marked complete if the method returns with a
-   * value greater than 0.
+   * helper function for transfer and proposeTransfer
    *
    * Source and target user and project ids are converted to null if
    * they are empty.  Target project id and type default to the same
@@ -476,7 +482,7 @@ class Ledger extends BaseModel
    * @param string note
    * @return integer
    */
-  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
+  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
   {
     // handle empty parameters
     $source_user_id = empty($source_user_id) ? null : $source_user_id;
@@ -502,7 +508,7 @@ class Ledger extends BaseModel
 
     if (!$source->save())
     {
-      return 0;
+      return null;
     }
 
     // patch transaction_id into $source
@@ -510,7 +516,7 @@ class Ledger extends BaseModel
 
     if (!$source->save())
     {
-      return 0;
+      return null;
     }
 
     // target entry
@@ -529,15 +535,38 @@ class Ledger extends BaseModel
 
     if (!$target->save())
     {
-      return 0;
+      return null;
+    }
+
+    return $source->transaction_id;
+  }
+
+  /**
+   * transfer funds between accounts
+   *
+   * General transfer function creates a transaction pair and transfers
+   * funds from the source account to the target account.  The
+   * transaction will be marked complete if the method returns with a
+   * non-null value.
+   *
+   * See method transferHelper for documentation on parameters and
+   * return value.
+   */
+  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
+  {
+    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id, $target_type, $currency, $note);
+    if (empty($transaction_id))
+    {
+      return null;
     }
 
     // both transactions were successful, so patch the status to
     // completed
+    $self = new self;
     $ci = &get_instance();
-    $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $source->transaction_id)->update($source->_table);
+    $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $transaction_id)->update($self->_table);
 
-    return $source->transaction_id;
+    return $transaction_id;
   }
 
   /**
@@ -593,8 +622,18 @@ class Ledger extends BaseModel
    * $use_credits is true, use any amount from the user's credits
    * subaccount first.
    *
-   * This checks the balance of the user's default account first and
-   * returns an error if there are not enough funds.
+   * If $autofund is false, check the balance of the user's default
+   * account first and return false if there are not enough funds.
+   *
+   * If $autofund is true, automatically fund any shortfall in the
+   * account from the source user's default payment method.  If
+   * $autofund is a payment_method object, automatically fund the
+   * project with the specified payment method.  If no (default) payment
+   * method exists, return false.
+   *
+   * autofund does not do anything if the source user is the system user
+   * (the source user is null).  In this case, always return true to
+   * indicate successful funding.
    *
    * Return the transaction id or null on error.
    *
@@ -604,9 +643,10 @@ class Ledger extends BaseModel
    * @param string
    * @param string
    * @param bool
+   * @param bool
    * @return integer
    */
-  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true)
+  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true, $autofund = true)
   {
   }
 
@@ -616,8 +656,7 @@ class Ledger extends BaseModel
    * Transfer funds from one user to another user within the same
    * project.  Any credits are transferred last.
    *
-   * This checks the balance of the user's default account first and
-   * returns an error if there are not enough funds.
+   * See method fundProject for a discussion on $autofund.
    *
    * Return the transaction id or null on error.
    *
@@ -628,9 +667,149 @@ class Ledger extends BaseModel
    * @param string
    * @param string
    * @param bool
+   * @param bool
    * @return integer
    */
-  public static function transferProject($recipient, $amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true)
+  public static function transferProject($recipient, $amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true, $autofund = true)
+  {
+  }
+
+  /**
+   * withdraw from a project
+   *
+   * Transfer funds from a project account to a user's main account.
+   * Only balances from completed transactions may be withdrawn.
+   *
+   * If $amount is true, withdraw the entire amount from the project
+   * account.
+   *
+   * Return the transaction id or null on error.
+   *
+   * @param double
+   * @param integer
+   * @param integer
+   * @param string
+   * @param string
+   * @return integer
+   */
+  public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null)
+  {
+  }
+
+  /**
+   * withdraw from a user
+   *
+   * Withdraw funds from a user's main account.  Only cash may be
+   * withdrawn (HTW credits may not be withdrawn).  A user withdrawal is
+   * implemented as a transfer from the user's main account to the
+   * user's external account.  If a user's withdrawal account has a
+   * positive balance, we should pay the user through his withdrawal
+   * method, and then log that payment to the user by debitting the
+   * external account with the amount paid out.
+   *
+   * If $amount is true, withdraw the entire amount from the user
+   * account.
+   *
+   * Return the transaction id or null on error.
+   *
+   * @param double
+   * @param object
+   * @param string
+   * @param string
+   * @return integer
+   */
+  public static function withdrawUser($amount, $withdrawal_method, $currency = null, $note = null)
+  {
+  }
+
+  /**
+   * propose transfer of funds between accounts
+   *
+   * This function is almost the same as transfer except that the
+   * transaction record is in the 'proposed' state and the close date of
+   * the second part of the transaction is set to null.
+   *
+   * The proposed transfers from a freelancer to an employer should
+   * normally be to:
+   * - transfer funds into a project account
+   * - transfer project account funds into the freelancer's main account
+   *
+   * See method transferHelper for documentation on parameters and
+   * return value.
+   */
+  public static function proposeTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
+  {
+    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id, $target_type, $currency, $note);
+    if (empty($transaction_id))
+    {
+      return null;
+    }
+
+    // change the modifid time of the second half of the transaction to null
+    $target = new self;
+    if (!$target->readTransaction($transaction_id, false))
+    {
+      return null;
+    }
+
+    $target->modified = null;
+    $target->save();
+
+    // both transactions were successful, so patch the status to
+    // completed
+    $ci = &get_instance();
+    $ci->db->set('status', self::$_STATUS['proposed'])->where('transaction_id', $transaction_id)->update($target->_table);
+
+    return $transaction_id;
+  }
+
+  /**
+   * accept a proposed transfer
+   *
+   * Accept proposed transfer with $transaction_id.  If the transaction
+   * is in anything other than the proposed state, return false, else
+   * return true on success.
+   *
+   * After a proposed transfer is accepted, immediately create records
+   * balancing out the proposed transfer and post a pending transfer
+   * matching the proposed transfer if funds are not already available.
+   *
+   * If funds are already available, call completeTransfer and return
+   * the result of completeTransfer (which should be true).
+   *
+   * See method fundProject for a discussion on $autofund.
+   *
+   * @param integer
+   * @param bool
+   * @return bool
+   */
+  public static function acceptTransfer($transaction_id, $use_credits = true, $autofund = true)
+  {
+  }
+
+  /**
+   * complete a proposed or pending transfer
+   *
+   * Complete a proposed or pending transfer by withdrawing from a
+   * payment method (if necessary).  If the transaction is in anything
+   * other than the proposed or pending states, return false, else
+   * return true on success.
+   *
+   * After the pending transfer is successfully completed, immediately
+   * create records balancing out the proposed transfer and post a
+   * completed transfer matching the pending transfer if funds are
+   * already available.
+   *
+   * If funds are not already available, call acceptTransfer and return
+   * false.
+   *
+   * See method fundProject for a discussion on $autofund.
+   *
+   * @param integer
+   * @param bool
+   * @return bool
+   */
+  public static function completeTransfer($transaction_id, $use_credits = true, $autofund = true)
   {
   }
 
