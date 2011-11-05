@@ -11,10 +11,13 @@
  * their HTW credits account.
  *
  * Transaction times are recorded in the 'modified' field.  This value
- * should not be changed once the transaction record is created.  A
- * transaction is in the 'proposed' state if the second entry in a
- * transaction pair has a null 'modified' value.  Completed transactions
- * will always have two valid 'modified' values.
+ * should not be changed once the transaction record is created.  If a
+ * transaction is proposed, it should be accepted or completed.  If a
+ * transaction is accepted, it should be completed.
+ *
+ * Moving from one state to the next creates balancing entries for the
+ * previous state.  This means that when a state is 'completed', the
+ * balance for that state should be 0.
  *
  * The 'transaction_id' field is used to identify transaction pairs.
  * Note that a transaction pair may not necessarily have consecutive
@@ -26,7 +29,10 @@
  * The 'status' field allows us to record more detail on a transaction
  * pair.  The 'status' field should be set to the completed state for
  * all completed transactions, and only rows with the completed state
- * should be scanned for normal summary queries.
+ * should be scanned for normal summary queries.  The status field may
+ * also be scanned for proposed and pending transactions, but as noted
+ * above, transactions in the proposed and pending states should
+ * eventually be moved to the completed state.
  *
  * Debit and credit amounts are currently restricted in the table
  * definition to decimal(8,2) or less than abs 1e6.  If we ever have
@@ -747,7 +753,8 @@ class Ledger extends BaseModel
       return null;
     }
 
-    // change the modifid time of the second half of the transaction to null
+    // change the modified time of the second half of the transaction to
+    // null
     $target = new self;
     if (!$target->readTransaction($transaction_id, false))
     {
@@ -758,7 +765,7 @@ class Ledger extends BaseModel
     $target->save();
 
     // both transactions were successful, so patch the status to
-    // completed
+    // proposed
     $ci = &get_instance();
     $ci->db->set('status', self::$_STATUS['proposed'])->where('transaction_id', $transaction_id)->update($target->_table);
 
