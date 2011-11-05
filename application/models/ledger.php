@@ -157,6 +157,8 @@ class Ledger extends BaseModel
    * return false to indicate that the read failed.  If the transaction
    * row could not be read, the object is cleared.
    *
+   * Enforce the order: debits before credits.
+   *
    * Return object if the read was successful or false if not.
    *
    * @param integer
@@ -166,25 +168,47 @@ class Ledger extends BaseModel
   public function readTransaction($transaction_id, $first = true)
   {
     $ci = &get_instance();
-    $result = $ci->db->where('transaction_id', $transaction_id)->get($this->_table)->result();
+    $result = $ci->db->where('transaction_id', $transaction_id)->order_by('credit')->get($this->_table)->result();
 
+    $this->clear();
     switch (count($result))
     {
       case 1 :
         if (!$first)
         {
-          $this->clear();
           return false;
         }
 
         $row = $result[0];
+        if (($row->debit <= 0) || ($row->credit != 0))
+        {
+          return false;
+        }
+
         break;
       case 2 :
-        $row = ($first) ? $result[0] : $result[1];
+        if ($first)
+        {
+          $row = $result[0];
+          if (($row->debit <= 0) || ($row->credit != 0))
+          {
+            return false;
+          }
+
+        }
+        else
+        {
+          $row = $result[1];
+          if (($row->debit != 0) || ($row->credit <= 0))
+          {
+            return false;
+          }
+
+        }
+
         break;
       default :
         // invalid transaction id because not exactly 1 or 2 rows
-        $this->clear();
         return false;
     }
 
@@ -557,8 +581,11 @@ class Ledger extends BaseModel
    * state.  The old state is assumed from the $transaction_id, and the
    * new state is $status.
    *
-   * If $amount is true, transition the entire amount, else transition
+   * If $amount is null, transition the entire amount, else transition
    * $amount only.
+   *
+   * If $type is null, use the same type as source and target, else use
+   * the specified type.
    *
    * Return the transaction id of the last balancing transaction or
    * false on error.
@@ -575,9 +602,11 @@ class Ledger extends BaseModel
    *
    * @param integer transaction_id
    * @param integer status
+   * @param double amount
+   * @param integer type
    * @return mixed integer|false
    */
-  protected static function transitionHelper($transaction_id, $status, $amount = true)
+  protected static function transitionHelper($transaction_id, $status, $amount = null, $type = null)
   {
     // read source transaction id
     $source = new self;
@@ -592,30 +621,42 @@ class Ledger extends BaseModel
       return false;
     }
 
+    // get amount
+    $amount = (is_null($amount)) ? $source->debit : $amount;
+
     // create records to balance that transaction by modifying the
     // existing records
     $temp_status = $source->status;
+    $temp_type = $source->type;
 
     $source->id = null;
     $source->status = $status;
+    $source->type = (is_null($type)) ? $source->type : $type;
+    $source->debit = $amount;
+    $source->credit = 0;
     $source->save();
     $source->transaction_id = $source->id;
     $source->save();
 
     $source->id = null;
     $source->status = $temp_status;
-    list($source->debit, $source->credit) = array($source->credit, $source->debit);
+    $source->type = $temp_type;
+    $source->debit = 0;
+    $source->credit = $amount;
     $source->save();
 
     $target->id = null;
-    list($target->debit, $target->credit) = array($target->credit, $target->debit);
+    $target->debit = $amount;
+    $target->credit = 0;
     $target->save();
     $target->transaction_id = $target->id;
     $target->save();
 
     $target->id = null;
     $target->status = $status;
-    list($target->debit, $target->credit) = array($target->credit, $target->debit);
+    $target->type = (is_null($type)) ? $target->type : $type;
+    $target->debit = 0;
+    $target->credit = $amount;
     $target->save();
 
     return $target->transaction_id;
@@ -837,20 +878,21 @@ class Ledger extends BaseModel
    *
    * Accept proposed transfer with $transaction_id.  If the transaction
    * is in anything other than the proposed state, return false, else
-   * return true on success.
+   * return the last transaction id on success.
    *
    * After a proposed transfer is accepted, immediately create records
    * balancing out the proposed transfer and post a pending transfer
    * matching the proposed transfer if funds are not already available.
    *
-   * If funds are already available, call completeTransfer and return
-   * the result of completeTransfer (which should be true).
+   * If funds are already available, immediately complete the transfer
+   * instead of making the transfer pending.
    *
    * See method fundProject for a discussion on $autofund.
    *
    * @param integer
    * @param bool
-   * @return bool
+   * @param bool
+   * @return mixed integer|false
    */
   public static function acceptTransfer($transaction_id, $use_credits = true, $autofund = true)
   {
@@ -862,22 +904,31 @@ class Ledger extends BaseModel
       return false;
     }
 
-    $target = new self;
-    if (!$target->readTransaction($transaction_id))
-    {
-      return false;
-    }
-
-    self::transitionHelper($transaction_id, self::$_STATUS['pending']);
-    self::transitionHelper($transaction_id, self::$_STATUS['completed']);
-
     // check to see if enough funds are available in the user's main
     // account, and optionally also check in the credit account
 
-    // if not enough funds are available, create a 'pending' transaction
-    // else if enough funds are available, create a 'completed'
-    // transaction
+    // if enough funds are available, create a 'completed' transaction
+    // - try to fund from credits only first
+    $balance_credits = ($use_credits) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['credits'], self::$_STATUS['completed'], $source->currency) : 0;
+    if ($balance_credits >= $source->debit)
+    {
+      return self::transitionHelper($transaction_id, self::$_STATUS['completed'], null, self::$_TYPE['credits']);
+    }
 
+    // - not enough credits, so fund from the main account (too)
+    $balance_default = self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency);
+    if (($balance_default + $balance_credits) >= $source->debit)
+    {
+      if ($balance_credits > 0)
+      {
+        self::transitionHelper($transaction_id, self::$_STATUS['completed'], $balance_credits, self::$_TYPE['credits']);
+      }
+
+      return self::transitionHelper($transaction_id, self::$_STATUS['completed'], $source->debit - $balance_credits, self::$_TYPE['default']);
+    }
+
+    // if not enough funds are available, create a 'pending' transaction
+    return ($autofund) ? self::transitionHelper($transaction_id, self::$_STATUS['pending']) : false;
   }
 
   /**
@@ -900,10 +951,41 @@ class Ledger extends BaseModel
    *
    * @param integer
    * @param bool
-   * @return bool
+   * @param bool
+   * @return mixed integer|false
    */
   public static function completeTransfer($transaction_id, $use_credits = true, $autofund = true)
   {
+    // read the transaction id and create records to balance that
+    // transaction
+    $source = new self;
+    if (!$source->readTransaction($transaction_id))
+    {
+      return false;
+    }
+
+    $target = new self;
+    if (!$target->readTransaction($transaction_id, false))
+    {
+      return false;
+    }
+
+    self::transitionHelper($transaction_id, self::$_STATUS['completed']);
+
+    // check to see if enough funds are available in the user's main
+    // account, and optionally also check in the credit account
+    $balance_default = self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency);
+    $balance_credits = ($use_credits) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['credits'], self::$_STATUS['completed'], $source->currency) : 0;
+
+    // if not enough funds are available, create a 'pending' transaction
+    // else if enough funds are available, create a 'completed'
+    // transaction
+    if (($balance_default + $balance_credits) >= $source->amount)
+    {
+      return self::completeTransfer($transaction_id, $use_credits, $autofund);
+    }
+
+    return self::transitionHelper($transaction_id, self::$_STATUS['pending']);
   }
 
   /**

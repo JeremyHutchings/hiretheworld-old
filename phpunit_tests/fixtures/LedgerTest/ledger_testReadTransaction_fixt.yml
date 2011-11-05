@@ -7,7 +7,7 @@
   user_id: 0
   project_id: 
   currency: us
-  debit: 0.00
+  debit: 1.00
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
@@ -22,7 +22,7 @@
   project_id: 
   currency: us
   debit: 0.00
-  credit: 0.00
+  credit: 1.00
   payment_method_id: 
   withdrawal_method_id: 
   note: 
@@ -35,7 +35,7 @@
   user_id: 0
   project_id: 
   currency: us
-  debit: 0.00
+  debit: 1.00
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
