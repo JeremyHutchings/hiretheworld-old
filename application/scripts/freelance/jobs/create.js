@@ -59,26 +59,6 @@ function saveJob( next_action, force_next_action ) {
   }
 }
 
-function makeQtip( element ) {
-  // Show tooltip for input fields that need it
-  element.qtip({
-    content: element.next('.help-content').html(),
-    show: {
-      event: 'focusin'
-    },
-    hide: {
-      event: 'blur' 
-    },
-    position: {
-      my: 'left center',
-      at: 'right center'
-    },
-    style: {
-      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
-    }
-  });
-}
-
 function setRequired() {
   $('input.required, select.required, textarea.required').each(function() {
     $(this).prev('label').append('<span style="color: red;"> *</span>');
@@ -175,6 +155,10 @@ $(function() {
     if( category_id == 25 )
     {
       $('#consider-contest').show('fast'); 
+    }
+    else
+    {
+      $('#consider-contest').hide();
     }
 
     var sub_select  = $('select[name="subcategory_id"]');
@@ -518,9 +502,17 @@ $(function() {
     $.fallr('show', { content: content } );
   });
   
-  $('.help').click(function(ev) {
-    makeQtip( $(this) );
-    $(this).trigger('focusin');
+  $('.help').qtip({
+    content: $('.help').next('.help-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+    },
+    position: {
+      my: 'left center',
+      at: 'right center'
+    },
+    show: 'mouseover',
+    hide: 'mouseout'
   });
   // This is only to set up validation on budget fields
   $('input[type="radio"][name="type"]:checked').change();
