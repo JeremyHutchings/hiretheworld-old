@@ -206,6 +206,10 @@ div#jobs-posted {
   height: 205px;
 }
 
+.candidate .interview.tall {
+  height: 340px;
+}
+
 .candidate .left-col {
   height: 340px;
   width: 461px;
