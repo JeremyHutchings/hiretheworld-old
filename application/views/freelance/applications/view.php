@@ -112,7 +112,6 @@
               </span>
               <span class = "span-5 last" id = "upload-file-name"></span>
             </div>
-            <br />
             <? endif ?>
           </div>
         </div>
