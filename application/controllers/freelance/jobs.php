@@ -371,16 +371,10 @@ class Jobs extends CI_Controller {
     $cookie = $this->input->cookie('htw_freelance_job');
     if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
       $this->job->read( $cookie_job->id );
-
-    return $this->job->owner_id;
-      
-    $current_owner = $this->job->owner_id;
       
     $this->job->populate( $this->input );
-    if( $this->auth_user->loggedIn() and !$this->auth_user->isAdministrator())// or ($this->auth_user->isAdministrator and is_null($this->job->owner_id)))
+    if($this->auth_user->loggedIn() and !$this->job->owner()->exists())
       $this->job->owner_id = $this->auth_user->id;
-    else
-      $this->job->owner_id = $current_owner;
       
     // Let's setup the features and budget types for this job 
     $this->job->initialize();
@@ -550,7 +544,8 @@ class Jobs extends CI_Controller {
     // project. Then clear the proejct_id in the session and also the cookie.
     if( $this->auth_user->loggedIn() )
     {
-      $this->job->owner_id = $this->auth_user->id;
+      if(!$this->job->owner()->exists())
+        $this->job->owner_id = $this->auth_user->id;
       $this->job->save();
       $this->session->unset_userdata('job_id');
       $job_cookie_name = 'htw_freelance_job';
@@ -775,7 +770,7 @@ class Jobs extends CI_Controller {
         {
           if( !$this->input->post('private') ) $this->job->private = 0;
           // Bug Fix 1499: If the job already has an id, do not update the owner id. If it is not set, then update the owner id.
-          if ( !isset($this->job->owner_id) ) $this->job->owner_id = $this->auth_user->id;
+          //if( !$this->job->owner()->exists() ) $this->job->owner_id = $this->auth_user->id;
 
           // Set the job status. Direct status change is not allowed
           if( !is_null($prevStatus) and $prevStatus != job::$_STATUS['draft'] )
