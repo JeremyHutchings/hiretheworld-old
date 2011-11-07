@@ -88,6 +88,7 @@ class PromoCode extends BaseModel
   
   /**
    * checks the users_promo_codes table for this user and promo code. Returns true if this user has already used this promo code.
+   *
    * @param object $user
    * @return boolean
    */
@@ -112,7 +113,22 @@ class PromoCode extends BaseModel
 
     return $ret;
   }
-  
+ 
+  /**
+   * reads a promo-code assigned to the given project
+   *
+   * @param {mixed} $project
+   */
+  public function readByProject($project)
+  {
+    if( is_object($project) ) $project_id = $project->getPk();
+    else $project_id = $project;
+
+    $this->clear();
+    $res = $this->db->where('project_id', $project_id)->get('users_promo_codes')->row();
+    if( count($res) > 0 ) $this->read( $res->promo_code_id );
+  }
+ 
   /**
    * registers this promo-code as used by a given user for a given project
    * 
@@ -122,7 +138,12 @@ class PromoCode extends BaseModel
    */
   public function register($user, $site = 1, $project = null)
   {
-    if( !$this->exists() ) return false;
+    if( !$this->exists() or $this->expired() ) 
+    {
+      $ci = &get_instance();
+      $ci->session->set_usermsg(4, 'The promo code you entered is either invalid or expired');
+      return false;
+    }
 
     if( is_object($user) ) $user_id = $user->getPk();
     else $user_id = $user;
@@ -130,7 +151,7 @@ class PromoCode extends BaseModel
     if( is_object($project) ) $project_id = $project->getPk();
     else $project_id = $project;
 
-    if( !empty($project_id) ) $conditions = array('project_id' => $project_id, 'site' => $site));
+    if( !empty($project_id) ) $conditions = array('project_id' => $project_id, 'site_id' => $site);
     else $conditions = array();
 
     $conditions['promo_code_id'] = $this->id;
