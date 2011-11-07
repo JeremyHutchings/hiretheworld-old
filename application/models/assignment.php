@@ -224,7 +224,7 @@ class Assignment extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->_custom_vars[$index] = true;
-      $this->$index = $payment->amount * $this->feeRate();
+      $this->$index = $payment->amount * $this->feeRate( $payment->date );
     }
     return $this->$index;
   }
@@ -268,9 +268,9 @@ class Assignment extends BaseModel
    *
    * @return float
    */
-  public function feeRate()
+  public function feeRate( $date = null )
   {
-    return $this->application()->terms()->feeRate();
+    return $this->application()->terms()->feeRate( $date );
   }
 
   /**

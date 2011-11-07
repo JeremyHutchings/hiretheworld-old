@@ -939,6 +939,11 @@ class Projects extends CI_Controller {
         $this->project->owner_id = $this->auth_user->id;
         $this->project->save();
       }
+      $this->load->model('promocode', 'promoCode');
+      $this->promoCode->readByProject( $this->project );
+      if( $this->promoCode->exists() )
+        $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+
       $this->session->unset_userdata('project_id');
       $contest_cookie_name = 'htw_design_contest';
       $contest_cookie_expire = 0;
