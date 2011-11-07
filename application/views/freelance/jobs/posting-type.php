@@ -82,6 +82,6 @@
 
     </div>
 
-    <p>By posting your job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
+    <!--<p>By posting your job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>-->
   </div>
 </div>
