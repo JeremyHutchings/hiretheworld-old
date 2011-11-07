@@ -41,18 +41,18 @@
             <div class="span-24">
               <div class = "span-10 align-right bold">Company Name: <span class="optional">(Optional)</span></div>
               <div>
-                <?= form_input('company_name', $this->auth_user->company_name, 'class=" help span-7"'); ?>
+                <?= form_input('company_name', $this->auth_user->company_name, 'class=" help span-7" maxlength = "50"'); ?>
                 <div class="tooltip">If you do not have a company, please use your name.</div>
               </div>
             </div>
             <? endif ?>
             <div class="span-24">
               <div class = "span-10 align-right bold">First Name:</div>
-              <div><?= form_input('first_name', $this->auth_user->first_name, 'class="span-7"') ?></div>
+              <div><?= form_input('first_name', $this->auth_user->first_name, 'class="span-7" maxlength ="125"') ?></div>
             </div>
             <div class="span-24">
             <div class = "span-10 align-right bold">Last Name:</div>
-            <div><?= form_input('last_name', $this->auth_user->last_name, 'class="span-7"') ?></div>
+            <div><?= form_input('last_name', $this->auth_user->last_name, 'class="span-7" maxlength = "125"') ?></div>
             </div>
             <div class="span-24">
             <div class = "span-10 align-right bold">Country:</div>
@@ -64,7 +64,7 @@
               <? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
                 <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-7"') ?>
               <? else: ?>
-                <?= form_input('state', $this->auth_user->address()->state, 'class="span-7"') ?>
+                <?= form_input('state', $this->auth_user->address()->state, 'class="span-7" maxlength = "50"') ?>
               <? endif ?>
             </div>
             </div>
