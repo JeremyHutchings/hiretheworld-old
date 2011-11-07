@@ -10,7 +10,7 @@
               echo '<b>There has been no messages sent yet. Ask any questions you have by going to the <a href = "'.site_url('freelance/assignments/view/'.$application->assignment()->id.'/').'">contract page</a></b>';
             else
               echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
-          else
+          elseif( !$job->allowMessage($this->auth_user) )
             echo '<b>If the Employer decides to initiate contact, messages will show here.</b>';
           ?>
         </div>
@@ -20,7 +20,7 @@
     <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
       <div class="comment span-11 append-bottom">
-  		<? $own_message = ($comment->author()-> == $this->auth_user) ?>
+        <? $own_message = ($comment->author()->id == $this->auth_user->id) ?>
 
       <? if($own_message): ?>
         <div class="sender span-11 owner ">
