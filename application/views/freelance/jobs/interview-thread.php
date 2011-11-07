@@ -20,7 +20,7 @@
     <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
       <div class="comment span-11 append-bottom">
-  		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
+  		<? $own_message = ($comment->author()-> == $this->auth_user) ?>
 
       <? if($own_message): ?>
         <div class="sender span-11 owner ">
