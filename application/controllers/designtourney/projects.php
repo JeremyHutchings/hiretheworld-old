@@ -73,7 +73,6 @@ class Projects extends CI_Controller {
     redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
   }
 
-
   public function saveBrief ()
   {
     $data = array();
@@ -136,15 +135,17 @@ class Projects extends CI_Controller {
       // payment page
       if( $this->input->post('step') == 4 )
       {
+        // Promo codes
         if( $code = $this->input->post('promo_code') )
         {
           $this->load->model('promocode', 'promoCode', true);
           $this->promoCode->readByCode($code);
-          if( $this->promoCode->exists() )
-            $this->project->savePromoCode($this->promoCode);
+          $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
         }
         elseif( $this->auth_user->promoCode()->exists() )
-          $this->project->savePromoCode($this->auth_user->promoCode());
+          $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+        
+        // Taxes
         if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
           $tax = $this->project->tax();
         else
@@ -203,7 +204,8 @@ class Projects extends CI_Controller {
       elseif ( $this->input->post('step') == 2 )
       {
         $this->project->saveAnswers();
-        $this->project->saveStyles( $this->input->post('style_id') );
+        if ( $this->input->post('pref') )
+          $this->project->saveStyles( $this->input->post('style_id') );
         $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
         if( is_null( $this->project->prize(1)->amount ) or $this->project->prize(1)->amount < $min_prize )
           $this->project->savePrizes( array( $min_prize  ) );
@@ -858,12 +860,12 @@ class Projects extends CI_Controller {
         {
           $this->load->model('promocode', 'promoCode', true);
           $this->promoCode->readByCode($code);
-          if( $this->project->savePromoCode($this->promoCode) )
+          if( $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project) )
             $this->session->set_usermsg(2, 'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage().'% off the listing fee!');
         }
         elseif( $this->auth_user->promoCode()->exists() )
         {
-          if( $this->project->savePromoCode($this->auth_user->promoCode()) )
+          if( $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project) )
             $this->session->set_usermsg(2, 'Your account qualified for a promo code. You saved '.$this->auth_user->promoCode()->percentage().'% off the listing fee!');
         }
         $amount = $this->project->amount();
