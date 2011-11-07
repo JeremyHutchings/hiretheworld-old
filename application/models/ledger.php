@@ -103,7 +103,7 @@ class Ledger extends BaseModel
   static $_TYPE = array(
     'default'   => 0,     // main account
     'credits'   => 1,     // htw credits
-    'external'  => 2,     // external withdrawals
+    'external'  => 2,     // external deposits or withdrawals
     'prize'     => 16,    // prizes
     'wage'      => 20,    // payment for jobs
     'fees'      => 256,   // htw fees
@@ -832,8 +832,8 @@ class Ledger extends BaseModel
    * same time.
    *
    * After the pending transfer is successfully completed, immediately
-   * create records balancing out the pending transfer and post a
-   * completed transfer matching the pending transfer if funds are
+   * create records balancing out the pending transfers and post a
+   * completed transfer matching the pending transfers if funds are
    * already available.
    *
    * Return false if funds are not already available.
@@ -842,7 +842,7 @@ class Ledger extends BaseModel
    * @param bool
    * @return mixed integer|false
    */
-  public static function completeTransfer(<needs different paramter set>, $use_credits = true)
+  public static function completeTransfer($project_id, $use_credits = true)
   {
   }
 
