@@ -17,7 +17,8 @@
  *
  * Moving from one state to the next creates balancing entries for the
  * previous state.  This means that when a state is 'completed', the
- * balance for that state should be 0.
+ * balance for that state should be 0.  See method transitionHelper for
+ * an example of how we move out of the proposed state.
  *
  * The 'transaction_id' field is used to identify transaction pairs.
  * Note that a transaction pair may not necessarily have consecutive
@@ -56,7 +57,7 @@ class Ledger extends BaseModel
   var $modified;
   /** @var integer each transaction pair has the same transaction id*/
   var $transaction_id;
-  /** @var integer status of the transaction e.g. proposed, completed, disputed, rejected... */
+  /** @var integer status of the transaction e.g. proposed, completed, disputed, cancelled... */
   var $status;
   /** @var integer */
   var $type;
@@ -88,7 +89,7 @@ class Ledger extends BaseModel
     'pending'   => 2,
     'proposed'  => 3,
     'disputed'  => 4,
-    'rejected'  => 5,
+    'cancelled' => 5,
   );
 
   /** @var static array */
@@ -493,176 +494,6 @@ class Ledger extends BaseModel
   }
 
   /**
-   * helper function for transfer and proposeTransfer
-   *
-   * Source and target user and project ids are converted to null if
-   * they are empty.  Target project id and type default to the same
-   * project id and type as the source if they are not specified.
-   *
-   * Does NOT check to see if funds are available.
-   *
-   * Return the transaction id or false on error.
-   *
-   * @param double amount
-   * @param integer source_user_id
-   * @param integer source_project_id
-   * @param integer source_type
-   * @param integer target_user_id
-   * @param integer target_project_id
-   * @param integer target_type
-   * @param string currency
-   * @param string note
-   * @return mixed integer|false
-   */
-  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
-  {
-    // handle empty parameters
-    $source_user_id = empty($source_user_id) ? null : $source_user_id;
-    $source_project_id = empty($source_project_id) ? null : $source_project_id;
-    $source_type = empty($source_type) ? self::$_TYPE : $source_type;
-
-    $target_user_id = empty($target_user_id) ? null : $target_user_id;
-    $target_project_id = empty($target_project_id) ? $source_project_id : $target_project_id;
-    $target_type = empty($target_type) ? $source_type : $target_type;
-
-    // source entry
-    $source = new self;
-
-    $source->setModified();
-    $source->status = self::$_STATUS['undefined'];
-    $source->type = $source_type;
-    $source->user_id = $source_user_id;
-    $source->project_id = $source_project_id;
-    $source->currency = self::currency($currency);
-    $source->debit = $amount;
-    $source->credit = 0;
-    $source->note = $note;
-
-    if (!$source->save())
-    {
-      return false;
-    }
-
-    // patch transaction_id into $source
-    $source->transaction_id = $source->id;
-
-    if (!$source->save())
-    {
-      return false;
-    }
-
-    // target entry
-    $target = new self;
-
-    $target->modified = $source->modified;
-    $target->transaction_id = $source->transaction_id;
-    $target->status = $source->status;
-    $target->type = $target_type;
-    $target->user_id = $target_user_id;
-    $target->project_id = $target_project_id;
-    $target->currency = $source->currency;
-    $target->debit = 0;
-    $target->credit = $amount;
-    $target->note = null;
-
-    if (!$target->save())
-    {
-      return false;
-    }
-
-    return $source->transaction_id;
-  }
-
-  /**
-   * helper function to transfer between states
-   *
-   * Transfer between states by balancing funds across states in a 3
-   * step process so that the new state has the same balance as the old
-   * state.  The old state is assumed from the $transaction_id, and the
-   * new state is $status.
-   *
-   * If $amount is null, transition the entire amount, else transition
-   * $amount only.
-   *
-   * If $type is null, use the same type as source and target, else use
-   * the specified type.
-   *
-   * Return the transaction id of the last balancing transaction or
-   * false on error.
-   *
-   * The form of the transactions is as follows:
-   *
-   * Debits | Credits
-   * -------+--------
-   *   s(1) | t(1)
-   *   s(2) | s(1)
-   *   t(1) | t(2)
-   * -------+--------
-   *   s(2) | t(2)
-   *
-   * @param integer transaction_id
-   * @param integer status
-   * @param double amount
-   * @param integer type
-   * @return mixed integer|false
-   */
-  protected static function transitionHelper($transaction_id, $status, $amount = null, $type = null)
-  {
-    // read source transaction id
-    $source = new self;
-    if (!$source->readTransaction($transaction_id))
-    {
-      return false;
-    }
-
-    $target = new self;
-    if (!$target->readTransaction($transaction_id, false))
-    {
-      return false;
-    }
-
-    // get amount
-    $amount = (is_null($amount)) ? $source->debit : $amount;
-
-    // create records to balance that transaction by modifying the
-    // existing records
-    $temp_status = $source->status;
-    $temp_type = $source->type;
-
-    $source->id = null;
-    $source->status = $status;
-    $source->type = (is_null($type)) ? $source->type : $type;
-    $source->debit = $amount;
-    $source->credit = 0;
-    $source->save();
-    $source->transaction_id = $source->id;
-    $source->save();
-
-    $source->id = null;
-    $source->status = $temp_status;
-    $source->type = $temp_type;
-    $source->debit = 0;
-    $source->credit = $amount;
-    $source->save();
-
-    $target->id = null;
-    $target->debit = $amount;
-    $target->credit = 0;
-    $target->save();
-    $target->transaction_id = $target->id;
-    $target->save();
-
-    $target->id = null;
-    $target->status = $status;
-    $target->type = (is_null($type)) ? $target->type : $type;
-    $target->debit = 0;
-    $target->credit = $amount;
-    $target->save();
-
-    return $target->transaction_id;
-  }
-
-  /**
    * transfer funds between accounts
    *
    * General transfer function creates a transaction pair and transfers
@@ -887,6 +718,9 @@ class Ledger extends BaseModel
    * If funds are already available, immediately complete the transfer
    * instead of making the transfer pending.
    *
+   * See method transitionHelper for documentation on how the proposed
+   * transfer transitions to the accepted state, and for return values.
+   *
    * See method fundProject for a discussion on $autofund.
    *
    * @param integer
@@ -932,29 +766,21 @@ class Ledger extends BaseModel
   }
 
   /**
-   * complete a proposed or pending transfer
+   * reject a proposed transfer
    *
-   * Complete a proposed or pending transfer by withdrawing from a
-   * payment method (if necessary).  If the transaction is in anything
-   * other than the proposed or pending states, return false, else
-   * return true on success.
+   * Reject a proposed transfer by balancing out the proposed transfer
+   * with the inverse transaction.  Rejecting a proposal moves the
+   * proposal through the proposal lifecycle and creates a new
+   * transaction in the cancelled state.
    *
-   * After the pending transfer is successfully completed, immediately
-   * create records balancing out the proposed transfer and post a
-   * completed transfer matching the pending transfer if funds are
-   * already available.
-   *
-   * If funds are not already available, call acceptTransfer and return
-   * false.
-   *
-   * See method fundProject for a discussion on $autofund.
+   * See method transitionHelper for documentation on how the proposed
+   * transfer transitions to the cancelled state, and for return values.
    *
    * @param integer
-   * @param bool
-   * @param bool
+   * @param string
    * @return mixed integer|false
    */
-  public static function completeTransfer($transaction_id, $use_credits = true, $autofund = true)
+  public static function rejectTransfer($transaction_id, $note = null)
   {
     // read the transaction id and create records to balance that
     // transaction
@@ -970,22 +796,47 @@ class Ledger extends BaseModel
       return false;
     }
 
-    self::transitionHelper($transaction_id, self::$_STATUS['completed']);
-
-    // check to see if enough funds are available in the user's main
-    // account, and optionally also check in the credit account
-    $balance_default = self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency);
-    $balance_credits = ($use_credits) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['credits'], self::$_STATUS['completed'], $source->currency) : 0;
-
-    // if not enough funds are available, create a 'pending' transaction
-    // else if enough funds are available, create a 'completed'
-    // transaction
-    if (($balance_default + $balance_credits) >= $source->amount)
+    $transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['cancelled']);
+    if ($transaction_id === false)
     {
-      return self::completeTransfer($transaction_id, $use_credits, $autofund);
+      return false;
     }
 
-    return self::transitionHelper($transaction_id, self::$_STATUS['pending']);
+    // Transaction has moved out of the proposed state, and into the
+    // cancelled state.  Balance the cancelled state to 0.
+    $transaction_id = self::transferHelper($target->credit, $target->user_id, $target->project_id, $target->type, $source->user_id, $source->project_id, $source->type, $source->currency, $note);
+    if ($transaction_id === false)
+    {
+      return false;
+    }
+
+    // patch status to cancelled
+    $ci = &get_instance();
+    $ci->db->set('status', self::$_STATUS['cancelled'])->where('transaction_id', $transaction_id)->update($source->_table);
+
+    return $transaction_id;
+  }
+
+  /**
+   * complete pending transfers
+   *
+   * Complete pending transfers by withdrawing from a payment method (if
+   * necessary).  All matching pending transfers are completed at the
+   * same time.
+   *
+   * After the pending transfer is successfully completed, immediately
+   * create records balancing out the pending transfer and post a
+   * completed transfer matching the pending transfer if funds are
+   * already available.
+   *
+   * Return false if funds are not already available.
+   *
+   * @param integer
+   * @param bool
+   * @return mixed integer|false
+   */
+  public static function completeTransfer(<needs different paramter set>, $use_credits = true)
+  {
   }
 
   /**
@@ -1022,6 +873,176 @@ class Ledger extends BaseModel
     }
 
     return self::$_CURRENCY_DEFAULT;
+  }
+
+  /**
+   * helper function for transfer and proposeTransfer
+   *
+   * Source and target user and project ids are converted to null if
+   * they are empty.  Target project id and type default to the same
+   * project id and type as the source if they are not specified.
+   *
+   * Does NOT check to see if funds are available.
+   *
+   * Return the transaction id or false on error.
+   *
+   * @param double amount
+   * @param integer source_user_id
+   * @param integer source_project_id
+   * @param integer source_type
+   * @param integer target_user_id
+   * @param integer target_project_id
+   * @param integer target_type
+   * @param string currency
+   * @param string note
+   * @return mixed integer|false
+   */
+  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
+  {
+    // handle empty parameters
+    $source_user_id = empty($source_user_id) ? null : $source_user_id;
+    $source_project_id = empty($source_project_id) ? null : $source_project_id;
+    $source_type = empty($source_type) ? self::$_TYPE : $source_type;
+
+    $target_user_id = empty($target_user_id) ? null : $target_user_id;
+    $target_project_id = empty($target_project_id) ? $source_project_id : $target_project_id;
+    $target_type = empty($target_type) ? $source_type : $target_type;
+
+    // source entry
+    $source = new self;
+
+    $source->setModified();
+    $source->status = self::$_STATUS['undefined'];
+    $source->type = $source_type;
+    $source->user_id = $source_user_id;
+    $source->project_id = $source_project_id;
+    $source->currency = self::currency($currency);
+    $source->debit = $amount;
+    $source->credit = 0;
+    $source->note = $note;
+
+    if (!$source->save())
+    {
+      return false;
+    }
+
+    // patch transaction_id into $source
+    $source->transaction_id = $source->id;
+
+    if (!$source->save())
+    {
+      return false;
+    }
+
+    // target entry
+    $target = new self;
+
+    $target->modified = $source->modified;
+    $target->transaction_id = $source->transaction_id;
+    $target->status = $source->status;
+    $target->type = $target_type;
+    $target->user_id = $target_user_id;
+    $target->project_id = $target_project_id;
+    $target->currency = $source->currency;
+    $target->debit = 0;
+    $target->credit = $amount;
+    $target->note = null;
+
+    if (!$target->save())
+    {
+      return false;
+    }
+
+    return $source->transaction_id;
+  }
+
+  /**
+   * helper function to transfer between states
+   *
+   * Transfer between states by balancing funds across states in a 3
+   * step process so that the new state has the same balance as the old
+   * state.  The old state is assumed from the $transaction_id, and the
+   * new state is $status.
+   *
+   * If $amount is null, transition the entire amount, else transition
+   * $amount only.
+   *
+   * If $type is null, use the same type as source and target, else use
+   * the specified type.
+   *
+   * Return the transaction id of the last balancing transaction or
+   * false on error.
+   *
+   * The form of the transactions is as follows:
+   *
+   * Debits | Credits
+   * -------+--------
+   *   s(1) | t(1)
+   *   s(2) | s(1)
+   *   t(1) | t(2)
+   * -------+--------
+   *   s(2) | t(2)
+   *
+   * @param integer transaction_id
+   * @param integer status
+   * @param double amount
+   * @param integer type
+   * @return mixed integer|false
+   */
+  protected static function transitionHelper($transaction_id, $status, $amount = null, $type = null)
+  {
+    // read source transaction id
+    $source = new self;
+    if (!$source->readTransaction($transaction_id))
+    {
+      return false;
+    }
+
+    $target = new self;
+    if (!$target->readTransaction($transaction_id, false))
+    {
+      return false;
+    }
+
+    // get amount
+    $amount = (is_null($amount)) ? $source->debit : $amount;
+
+    // create records to balance that transaction by modifying the
+    // existing records
+    $temp_status = $source->status;
+    $temp_type = $source->type;
+
+    $source->id = null;
+    $source->status = $status;
+    $source->type = (is_null($type)) ? $source->type : $type;
+    $source->debit = $amount;
+    $source->credit = 0;
+    $source->save();
+    $source->transaction_id = $source->id;
+    $source->save();
+
+    $source->id = null;
+    $source->status = $temp_status;
+    $source->type = $temp_type;
+    $source->debit = 0;
+    $source->credit = $amount;
+    $source->save();
+
+    $target->id = null;
+    $target->debit = $amount;
+    $target->credit = 0;
+    $target->save();
+    $target->transaction_id = $target->id;
+    $target->save();
+
+    $target->id = null;
+    $target->status = $status;
+    $target->type = (is_null($type)) ? $target->type : $type;
+    $target->debit = 0;
+    $target->credit = $amount;
+    $target->save();
+
+    return $target->transaction_id;
   }
 
   public function validateChild()
