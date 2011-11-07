@@ -372,10 +372,14 @@ class Jobs extends CI_Controller {
     if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
       $this->job->read( $cookie_job->id );
 
+    $current_owner = $this->job->owner_id;
+      
     $this->job->populate( $this->input );
-    if( $this->auth_user->loggedIn() )
+    if( $this->auth_user->loggedIn() and !$this->auth_user->isAdministrator() or ($this->auth_user->isAdministrator and is_null($this->job->owner_id)))
       $this->job->owner_id = $this->auth_user->id;
-
+    else
+      $this->job->owner_id = $current_owner;
+      
     // Let's setup the features and budget types for this job 
     $this->job->initialize();
     
