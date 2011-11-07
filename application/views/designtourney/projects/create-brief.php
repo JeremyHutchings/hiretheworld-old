@@ -140,8 +140,8 @@
         </div>
       <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">
-        <a href="#" id="from-create-brief" class="action confirm last">Continue</a>
         <a href="#" class="action save silver cancel">Save for Later</a>
+        <a href="#" id="from-create-brief" class="action confirm last">Continue</a>
       </div>
     </div>
     <div class="satisfaction-guaranteed-banner append-bottom">
