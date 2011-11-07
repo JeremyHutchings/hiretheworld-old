@@ -13,7 +13,10 @@
  * Transaction times are recorded in the 'modified' field.  This value
  * should not be changed once the transaction record is created.  If a
  * transaction is proposed, it should be accepted or completed.  If a
- * transaction is accepted, it should be completed.
+ * transaction is accepted, it should be completed.  A proposed (or
+ * accepted) transaction may also be cancelled.
+ *
+ * The two termination states are completed and cancelled.
  *
  * Moving from one state to the next creates balancing entries for the
  * previous state.  This means that when a state is 'completed', the
@@ -82,25 +85,29 @@ class Ledger extends BaseModel
   /** @var string table name */
   var $_table;
 
+  // First two bits are reserved for the termination states.  Any other
+  // states should be a multiple of 4 >= 4.
   /** @var static array */
   static $_STATUS = array(
     'undefined' => 0,
-    'completed' => 1,
-    'pending'   => 2,
-    'proposed'  => 3,
+    'completed' => 1,     // termination state
+    'cancelled' => 2,     // termination state
     'disputed'  => 4,
-    'cancelled' => 5,
+    'pending'   => 8,
+    'proposed'  => 12,
   );
 
+  // First two bits are reserved for credits and external types.  Any
+  // other types should be a multiple of 4 >= 4.
   /** @var static array */
   static $_TYPE = array(
     'default'   => 0,     // main account
     'credits'   => 1,     // htw credits
     'external'  => 2,     // external withdrawals
     'prize'     => 16,    // prizes
-    'wage'      => 17,    // payment for jobs
-    'fees'      => 64,    // htw fees
-    'options'   => 65,    // optional fees
+    'wage'      => 20,    // payment for jobs
+    'fees'      => 256,   // htw fees
+    'options'   => 260,   // optional fees
     'taxes'     => 1024,  // taxes
   );
 
