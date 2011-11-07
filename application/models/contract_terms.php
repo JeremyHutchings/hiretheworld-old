@@ -47,7 +47,7 @@ class contract_terms extends BaseModel
 
   /** @var array */
   static $_FEES = array( 
-    array('start_date'=>'2010-06-01', 'end_date'=>'2011-10-02', 'rate'=>0.15), 
+    array('start_date'=>'2010-06-01', 'end_date'=>'2011-11-02', 'rate'=>0.15), 
     array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.10),
   );
 
