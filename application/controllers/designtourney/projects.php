@@ -204,7 +204,8 @@ class Projects extends CI_Controller {
       elseif ( $this->input->post('step') == 2 )
       {
         $this->project->saveAnswers();
-        $this->project->saveStyles( $this->input->post('style_id') );
+        if ( $this->input->post('pref') )
+          $this->project->saveStyles( $this->input->post('style_id') );
         $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
         if( is_null( $this->project->prize(1)->amount ) or $this->project->prize(1)->amount < $min_prize )
           $this->project->savePrizes( array( $min_prize  ) );
