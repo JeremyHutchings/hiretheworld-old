@@ -1,6 +1,6 @@
-<div id="sub-tabs" class="span-24">
-  <ul>
-    <li <?= ($page == 'users')? 'class="current"' : '' ?>><a href="<?= site_url('admin/users') ?>">Users</a></li>
+<div class="span-24">
+  <ul id="tabs" class="buttons compact dark-grey">
+    <li <?= ($page == 'users')? 'class="first current"' : 'class="first"' ?>><a href="<?= site_url('admin/users') ?>">Users</a></li>
     <li <?= ($page == 'listUsers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listUsers') ?>">Users List</a></li>
     <li <?= ($page == 'listPaymentMethods')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listPaymentMethods') ?>">Payment Methods</a></li>
     <li <?= ($page == 'jobs')? 'class="current"' : '' ?>><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
@@ -11,5 +11,6 @@
     <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
     <li <?= ($page == 'refunds')? 'class="current"' : '' ?>><a href="<?= site_url('admin/refunds') ?>">Refunds</a></li>
     <li <?= ($page == 'financial_summary')? 'class="current"' : '' ?>><a href="<?= site_url('admin/financial_summary') ?>">Financials</a></li>
+    <li <?= ($page == 'mkt')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/mkt') ?>">Mkt</a></li>
   </ul>
 </div>
