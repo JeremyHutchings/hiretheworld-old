@@ -2257,29 +2257,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Checks the database to make sure a valid promo code exists for the given code, and saves it
-   * to the project table.
-   *
-   * @access public
-   * @param string $code
-   */
-
-  public function savePromoCode($code)
-  {
-    if( $code->exists() and !$code->expired() )
-    {
-      $this->promo_code_id = $code->id;
-      return $this->save();
-    }
-    else
-    {
-      $ci = &get_instance();
-      $ci->session->set_usermsg(4, 'The promo code you entered is either invalid or expired');
-      return false;
-    }
-  }
-
-  /**
    * Returns true if this project has a promo code associated with it
    *
    * @access public
@@ -2289,7 +2266,7 @@ class Project extends BaseProject
 
   public function hasPromoCode()
   {
-    return is_numeric( $this->promo_code_id );
+    return $this->promoCode()->exists();
   }
 
   /**
@@ -2299,20 +2276,18 @@ class Project extends BaseProject
    * @param void
    * @return promocode promo_code
   */
-
   public function promoCode()
   {
     $index = '_promo_code_'.$this->id.'_'.$this->promo_code_id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      if( $this->hasPromoCode() )
-      {
-        $name = $index.'_model';
-        $ci = &get_instance();
-        $ci->load->model('promocode', $name, true);
-        $ci->$name->read( $this->promo_code_id );
-        return $ci->$name;
-      }
+      $name = $index.'_model';
+      $ci = &get_instance();
+      $ci->load->model('promocode', $name, true);
+      if( !$this->exists() ) return $ci->$name;
+
+      $ci->$name->readByProject( $this->id );
+      $this->_custom_vars[$index] = $ci->$name;
     }
     return $this->_custom_vars[$index];
   }

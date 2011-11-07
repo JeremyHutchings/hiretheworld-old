@@ -276,8 +276,8 @@
         </div> -->
       </div>
       <div class="span-24 align-left prepend-top append-bottom contest-additional-features">
-        <a href="#" id="from-contest-details" class="action confirm last">Continue</a>
         <a href="#" class="action save silver cancel">Save for Later</a>
+        <a href="#" id="from-contest-details" class="action confirm last">Continue</a>
       </div>
     </div>
     <div class="contest-additional-features satisfaction-guaranteed-banner append-bottom span-24">
