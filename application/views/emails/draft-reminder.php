@@ -12,5 +12,5 @@
   <? endif ?>
 </p>
 <p>
-  If you have any questions, you can <a href="mailto:support@hiretheworld.com">email us</a> or you can take a look at our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries">best practices</a>.
+  If you have any questions, you can <a href="mailto:support@hiretheworld.com">email us</a> or you can take a look at our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide">best practices</a>.
 </p>
