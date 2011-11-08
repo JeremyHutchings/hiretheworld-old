@@ -1,17 +1,19 @@
 module PathToPaymentFormHelper
   def form_fill_first_page type = 'good'
     $driver[:name => 'organization_name'].clear
-    if type == 'good'
+    if type.include? 'good'
       sendKeys $driver[:name => 'organization_name'], 'Magic/More Magic'
       sendKeys $driver[:name => 'question_38'], 'As mentioned above, we make magic and more magic.'
       sendKeys $driver[:name => 'question_39'], 'People who like magic and more magic, as opposed to less magic.'
       click $driver[:id=> 'show-more']
       sendKeys $driver[:name => 'question_41'], 'Im putting shit into question 41'
       sendKeys $driver[:name => 'question_45'], 'Im putting shit into question 45'
-      
+    
+    if !type.include? 'all-styles' 
       click $driver[:id => 'pref']
       click $driver[:id => 'style_id_4']
-    elsif type == 'long'
+    end
+    elsif type.include? 'long'
       long_string = ''
       (1..250).each do |i|
         long_string += 'a ';
@@ -26,7 +28,7 @@ module PathToPaymentFormHelper
       
       sendKeys $driver[:name => 'question_45'], long_string
       
-    elsif type == 'print'
+    elsif type.include? 'print'
       sendKeys $driver[:name => 'organization_name'], 'Magic/More Magic'
       
       sendKeys $driver[:name => 'question_144'], 'As mentioned above, we make magic and more magic.'
