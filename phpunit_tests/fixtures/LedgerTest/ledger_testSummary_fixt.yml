@@ -11,6 +11,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 2
   modified: |
@@ -25,6 +26,7 @@
   credit: 1.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 3
   modified: |
@@ -39,6 +41,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 4
   modified: |
@@ -53,6 +56,7 @@
   credit: 1.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 5
   modified: |
@@ -67,6 +71,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 6
   modified: |
@@ -81,6 +86,7 @@
   credit: 2.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 7
   modified: |
@@ -95,6 +101,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 8
   modified: |
@@ -109,6 +116,7 @@
   credit: 23.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 9
   modified: |
@@ -123,6 +131,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 10
   modified: |
@@ -137,6 +146,7 @@
   credit: 34.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 11
   modified: |
@@ -151,6 +161,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 12
   modified: |
@@ -165,5 +176,6 @@
   credit: 3.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 
