@@ -242,7 +242,12 @@ class Ledger extends BaseModel
    * close date of a transaction
    *
    * A transaction is completed only if this function returns a valid
-   * date.
+   * date.  This method exists to support partial transactions.  If
+   * partial transactions are never used, it is faster to query the
+   * 'modified' field instead of using this method.  Alternatively, any
+   * transactions that are not complete are not considered closed, so
+   * this method may be used to return a valid date only if the
+   * transaction is complete.
    *
    * Returns:
    * - close date if transaction is complete
@@ -1066,6 +1071,9 @@ class Ledger extends BaseModel
    * same project id, type, and attr as the source if they are not
    * specified.
    *
+   * If $amount < 0, transferHelper is called with a positive amount and
+   * he source and target fields are switched.
+   *
    * Does NOT check to see if funds are available.
    *
    * Return the transaction id or false on error.
@@ -1095,6 +1103,12 @@ class Ledger extends BaseModel
     $target_project_id = empty($target_project_id) ? $source_project_id : $target_project_id;
     $target_type = empty($target_type) ? $source_type : $target_type;
     $target_attr = empty($target_attr) ? $source_attr : $target_attr;
+
+    // handle for negative amounts
+    if ($amount < 0)
+    {
+      return self::transferHelper($amount * -1, $target_user_id, $target_project_id, $target_type, $target_attr, $source_user_id, $source_project_id, $source_type, $source_attr, $currency, $note);
+    }
 
     // source entry
     $source = new self;
