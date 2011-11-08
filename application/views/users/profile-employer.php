@@ -226,8 +226,12 @@
 
             if ($activityObject->type == 'f' )
               $activityObject->type = 'Fixed Budget';
-            else
+            elseif ($activityObject->type == 'h')
               $activityObject->type = 'Hourly Wage';
+            elseif ($activityObject->type == 'p')
+              $activityObject->type = 'Per Unit';  
+            else 
+              $activityObject->type = 'Unspecified';
             $url = "/freelance/jobs/view/".$activityObject->id;
             $activityName = $activityObject->_html->title;
 
