@@ -73,7 +73,6 @@ class Projects extends CI_Controller {
     redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
   }
 
-
   public function saveBrief ()
   {
     $data = array();
@@ -136,15 +135,17 @@ class Projects extends CI_Controller {
       // payment page
       if( $this->input->post('step') == 4 )
       {
+        // Promo codes
         if( $code = $this->input->post('promo_code') )
         {
           $this->load->model('promocode', 'promoCode', true);
           $this->promoCode->readByCode($code);
-          if( $this->promoCode->exists() )
-            $this->project->savePromoCode($this->promoCode);
+          $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
         }
         elseif( $this->auth_user->promoCode()->exists() )
-          $this->project->savePromoCode($this->auth_user->promoCode());
+          $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+        
+        // Taxes
         if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
           $tax = $this->project->tax();
         else
@@ -858,12 +859,12 @@ class Projects extends CI_Controller {
         {
           $this->load->model('promocode', 'promoCode', true);
           $this->promoCode->readByCode($code);
-          if( $this->project->savePromoCode($this->promoCode) )
+          if( $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project) )
             $this->session->set_usermsg(2, 'Your promo code has been applied successfully. You saved '.$this->promoCode->percentage().'% off the listing fee!');
         }
         elseif( $this->auth_user->promoCode()->exists() )
         {
-          if( $this->project->savePromoCode($this->auth_user->promoCode()) )
+          if( $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project) )
             $this->session->set_usermsg(2, 'Your account qualified for a promo code. You saved '.$this->auth_user->promoCode()->percentage().'% off the listing fee!');
         }
         $amount = $this->project->amount();
@@ -937,6 +938,11 @@ class Projects extends CI_Controller {
         $this->project->owner_id = $this->auth_user->id;
         $this->project->save();
       }
+      $this->load->model('promocode', 'promoCode');
+      $this->promoCode->readByProject( $this->project );
+      if( $this->promoCode->exists() )
+        $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+
       $this->session->unset_userdata('project_id');
       $contest_cookie_name = 'htw_design_contest';
       $contest_cookie_expire = 0;
@@ -1125,7 +1131,7 @@ class Projects extends CI_Controller {
                 $noTweet = true;
               }
 
-              $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
+              $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           break;
           case 'features':

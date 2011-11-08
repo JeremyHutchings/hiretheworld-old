@@ -37,14 +37,14 @@
       <div class="logo-style span-24 append-bottom">
         <span class="span-24 append-bottom"><h3>What style of logo would you like?</h3></span>
         <div class="span-11">            
-          <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->styles() ); ?>
+          <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->hasStylePrefs() ); ?>
           <?= form_label('I have no preference','no-pref'); ?>
-        </div>  
+        </div>
         <div class="span-11">
-          <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $project->styles() ); ?>
+          <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $project->hasStylePrefs() ); ?>
           <?= form_label('I have a specific style in mind','pref'); ?>
         </div>
-        <div id="all-styles" class="<?= $project->styles()? '' : 'hidden' ?> span-23 last prepend-top">
+        <div id="all-styles" class="<?= $project->hasStylePrefs()? '' : 'hidden' ?> span-23 last prepend-top">
           <h3 class="span-24">Choose the style you would like your logo to be:</h3>
         <? foreach( $styles as $style): ?>
           <div class="span-10 grey-box logo-style-box append-bottom">
@@ -140,8 +140,8 @@
         </div>
       <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">
-        <a href="#" id="from-create-brief" class="action confirm last">Continue</a>
         <a href="#" class="action save silver cancel">Save for Later</a>
+        <a href="#" id="from-create-brief" class="action confirm last">Continue</a>
       </div>
     </div>
     <div class="satisfaction-guaranteed-banner append-bottom">

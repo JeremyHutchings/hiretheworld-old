@@ -21,7 +21,7 @@ function updateView( data ) {
 // if there exists text for at least one required 
 // field
 function saveJob( next_action, force_next_action ) {
-  var url = $('#base_url').val() + 'freelance/jobs/save';
+  var url = $('#job-form').attr('action');
   var save = false;
 
   if( $('input[name="step"]').val() > 1 )
@@ -57,26 +57,6 @@ function saveJob( next_action, force_next_action ) {
   else if( force_next_action ) {
     eval( next_action ); 
   }
-}
-
-function makeQtip( element ) {
-  // Show tooltip for input fields that need it
-  element.qtip({
-    content: element.next('.help-content').html(),
-    show: {
-      event: 'focusin'
-    },
-    hide: {
-      event: 'blur' 
-    },
-    position: {
-      my: 'left center',
-      at: 'right center'
-    },
-    style: {
-      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
-    }
-  });
 }
 
 function setRequired() {
@@ -530,9 +510,17 @@ $(function() {
     $.fallr('show', { content: content } );
   });
   
-  $('.help').click(function(ev) {
-    makeQtip( $(this) );
-    $(this).trigger('focusin');
+  $('.help').qtip({
+    content: $('.help').next('.help-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+    },
+    position: {
+      my: 'left center',
+      at: 'right center'
+    },
+    show: 'mouseover',
+    hide: 'mouseout'
   });
   // This is only to set up validation on budget fields
   $('input[type="radio"][name="type"]:checked').change();

@@ -13,18 +13,14 @@
       <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
       <div class="span-22 last append-bottom">
         <div class="span-9">
-          <?= form_label('Upload your entry') ?>
-        </div>
-        <div class="span-13 last">
+          <?= form_label('Upload your entry') ?><br />
           <?= form_upload('upload','','class="required"') ?><br />
-          <span class="hint">File size should be less than 50MB and a 1:1 pixel ratio.</span>
+          <span class="hint">File size should be less than 50MB and a 1:1 pixel ratio.</span>          
         </div>
       </div>
       <div class="span-22 last append-bottom">
         <div class="span-9">
-          <?= form_label('Description<br />( <span class="char-count">500</span> characters remaining )', 'description') ?>
-        </div>
-        <div class="span-13 last">
+          <?= form_label('Description<br />( <span class="char-count">500</span> characters remaining )', 'description') ?><br />
           <?= form_textarea('description','','class="char-count help" maxlength="500"') ?>
         </div>
       </div>

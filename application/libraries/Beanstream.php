@@ -154,7 +154,7 @@ class Beanstream
       'ordEmailAddress='. urlencode($this->email),
       'ordPhoneNumber='. urlencode($this->phone),
       'ordName='. urlencode($this->cardOwner),
-      'cardValidation='.urlencode(0)
+      'cardValidation='.urlencode(1)
     );
 
     $post_str = implode('&', $pf);

@@ -47,7 +47,7 @@ class contract_terms extends BaseModel
 
   /** @var array */
   static $_FEES = array( 
-    array('start_date'=>'2010-06-01', 'end_date'=>'2011-10-02', 'rate'=>0.15), 
+    array('start_date'=>'2010-06-01', 'end_date'=>'2011-11-02', 'rate'=>0.15), 
     array('start_date'=>'2010-06-01', 'end_date'=>null, 'rate'=>0.10),
   );
 
@@ -183,13 +183,21 @@ class contract_terms extends BaseModel
       case 'short':
         if( $this->job()->isFixed() )
           return 'Fixed - '.money($this->bid);
-        else
+        elseif ($this->job()->isHourly() )
           return 'Hourly - '.money($this->bid).'/hour';
+        elseif ($this->job()->isPerUnit() )
+          return 'Per Unit - '.money($this->bid).'/unit';
+        else
+          return money($this->bid);
       case 'full':
         if( $this->job()->isFixed() )
           return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
-        else
+        elseif ($this->job()->isHourly() )
           return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
+        elseif ($this->job()->isPerUnit() )
+          return 'Per Unit - '.money($this->bid).' USD / unit ( Delivery in '.$this->delivery().')';
+        else
+          return money($this->bid).' USD (Delivery in '.$this->delivery().')';
       default:
         return number_format($this->bid, 2, '.', '');
     }
