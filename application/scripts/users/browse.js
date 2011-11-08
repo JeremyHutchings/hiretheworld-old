@@ -1,7 +1,7 @@
 $(function(){
   var timeOut;
   $('a.help').tooltip({predelay:300});
-  $('a.help').hover(function() { $(this).css('cursor','default'); });
+  // $('a.help').hover(function() { $(this).css('cursor','default'); });
   $('a.help').click(function(ev){ev.preventDefault();});
   
   var submit = function() 
@@ -14,7 +14,7 @@ $(function(){
         $('#browse-results .pagination a').attr('href','#');
         $.modal.close();
         $('a.help').tooltip({predelay:300});
-        $('a.help').hover(function() { $(this).css('cursor','default'); });
+        // $('a.help').hover(function() { $(this).css('cursor','default'); });
         $('a.help').click(function(ev){ev.preventDefault();});
       }
     });
