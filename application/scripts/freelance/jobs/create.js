@@ -21,7 +21,7 @@ function updateView( data ) {
 // if there exists text for at least one required 
 // field
 function saveJob( next_action, force_next_action ) {
-  var url = $('#base_url').val() + 'freelance/jobs/save';
+  var url = $('#job-form').attr('action');
   var save = false;
 
   if( $('input[name="step"]').val() > 1 )

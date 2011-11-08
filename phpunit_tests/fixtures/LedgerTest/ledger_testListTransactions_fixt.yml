@@ -11,6 +11,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 2
   modified: |
@@ -25,6 +26,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 3
   modified: |
@@ -39,6 +41,7 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 - id: 4
   modified: |
@@ -53,5 +56,6 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
+  attr: 0
   note: 
 
