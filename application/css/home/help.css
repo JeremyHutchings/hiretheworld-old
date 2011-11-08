@@ -15,13 +15,13 @@
 }
 #need-help-banner {
   background: url("/application/images/need-help.png");
-  width: 260px;
+  width: 200px;
   height: 28px;
   font: 12px Arial, Helvetica, sans-serif;
   color: #fff;
   position: relative;
   top: -10px;
-  left: 650px;
+  left: 710px;
   padding: 0 0 0 40px;
 }
 #need-help-banner a {
@@ -53,7 +53,7 @@
   text-align: right;
   position: relative;
   top: -19px;
-  left: 128px;
+  left: 78px;
 }
 #need-help-phone-hours {
   font: 9px Arial, Helvetica, sans-serif;
@@ -61,7 +61,7 @@
   width: 100px;
   height: 20px;
   position: relative;
-  left: 157px;
+  left: 103px;
   top: -25px;
   white-space: nowrap;
 }
