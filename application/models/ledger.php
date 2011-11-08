@@ -806,37 +806,59 @@ class Ledger extends BaseModel
     $use_credits = ($use_credits) ? is_null($source->project_id) : false;
 
     // if enough funds are available, create a 'completed' transaction
-    // - try to fund from credits only first
-    $balance_credits = ($use_credits) ? self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
-    if ($balance_credits >= $source->debit)
-    {
-      // convert htw credits to real funds first
-      if (!self::useCredits($source->debit, $source->user_id, null, $source->currency))
-      {
-        return false;
-      }
-
-      // fund the balance with converted htw credits
-      return self::transitionHelper($transaction_id, self::$_STATUS['completed']);
-    }
-
-    // - not enough credits, so fund from the main account (too)
+    // - try to fund from project credits first, the user credits, and
+    //   finally any positive balance in the user's main account
+    $balance_project_credits = ($use_credits && (!is_null($source->project_id))) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
+    $balance_user_credits = ($use_credits) ? self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
     $balance_default = self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency);
-    if (($balance_default + $balance_credits) >= $source->debit)
+
+    if (($balance_project_credits + $balance_user_credits + $balance_default) >= $source->debit)
     {
-      if ($balance_credits > 0)
+      $last_transaction_id = 0;
+      $remaining_amount = $source->debit;
+
+      // use project credits
+      if (($balance_project_credits > 0) && ($remaining_amount > 0))
       {
+        $amount = ($balance_project_credits < $remaining_amount) ? $balance_project_credits : $remaining_amount;
+        $remaining_amount -= $amount;
+
         // convert htw credits to real funds first
-        if (!self::useCredits($balance_credits, $source->user_id, null, $source->currency))
+        if (!self::useCredits($amount, $source->user_id, $source->project_id, $source->currency))
         {
           return false;
         }
 
         // fund the balance with converted htw credits
-        self::transitionHelper($transaction_id, self::$_STATUS['completed'], $balance_credits);
+        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
 
-      return self::transitionHelper($transaction_id, self::$_STATUS['completed'], $source->debit - $balance_credits);
+      // use user credits
+      if (($balance_user_credits > 0) && ($remaining_amount > 0))
+      {
+        $amount = ($balance_user_credits < $remaining_amount) ? $balance_user_credits : $remaining_amount;
+        $remaining_amount -= $amount;
+
+        // convert htw credits to real funds first
+        if (!self::useCredits($amount, $source->user_id, null, $source->currency))
+        {
+          return false;
+        }
+
+        // fund the balance with converted htw credits
+        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
+      }
+
+      // use user balance
+      if (($balance_default > 0) && ($remaining_amount > 0))
+      {
+        $amount = ($balance_default < $remaining_amount) ? $balance_default : $remaining_amount;
+        $remaining_amount -= $amount;
+
+        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
+      }
+
+      return $last_transaction_id;
     }
 
     // if not enough funds are available, create a 'pending' transaction
