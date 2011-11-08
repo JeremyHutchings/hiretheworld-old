@@ -36,19 +36,15 @@
       <? if ( strtolower( $project_type->name ) == 'logo' ): ?>
       <div class="logo-style span-24 append-bottom">
         <span class="span-24 append-bottom"><h3>What style of logo would you like?</h3></span>
-        <?
-          $pref = $project->styles();
-          $pref = empty($pref);
-        ?>  
         <div class="span-11">            
-          <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', $pref ); ?>
+          <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->hasStylePrefs() ); ?>
           <?= form_label('I have no preference','no-pref'); ?>
         </div>
         <div class="span-11">
-          <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', !$pref ); ?>
+          <?= form_radio( array('id'=>'pref','name'=>'pref'), '1', $project->hasStylePrefs() ); ?>
           <?= form_label('I have a specific style in mind','pref'); ?>
         </div>
-        <div id="all-styles" class="<?= $project->styles()? '' : 'hidden' ?> span-23 last prepend-top">
+        <div id="all-styles" class="<?= $project->hasStylePrefs()? '' : 'hidden' ?> span-23 last prepend-top">
           <h3 class="span-24">Choose the style you would like your logo to be:</h3>
         <? foreach( $styles as $style): ?>
           <div class="span-10 grey-box logo-style-box append-bottom">

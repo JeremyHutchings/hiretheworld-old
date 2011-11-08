@@ -453,6 +453,19 @@ class TestDTPathToPayment < Test::Unit::TestCase
     first_page_asserts
 
   end
+
+  def test_all_styles
+    browse_to_new_project
+    click_logo_design
+
+    form_fill_first_page 'good all-styles'
+    first_page_asserts 'all-styles'
+
+    browse_to_new_project
+    click $driver[:link_text => 'Yes']
+
+    assert_equal 'true', $driver[:id => 'no-pref'][:checked]
+  end
   def wait_for_error
     return $wait.until { e = $driver[:class => 'error']; e if e.displayed? }
   end
@@ -463,12 +476,14 @@ class TestDTPathToPayment < Test::Unit::TestCase
     }
   end
 
-  def first_page_asserts
+  def first_page_asserts type = 'regular'
     assert_equal 'Magic/More Magic', $driver[:name => 'organization_name'].attribute('value')
     assert_equal 'As mentioned above, we make magic and more magic.', $driver[:name => 'question_38'].attribute('value')
     assert_equal 'People who like magic and more magic, as opposed to less magic.', $driver[:name => 'question_39'].attribute('value')
     assert_equal 'Im putting shit into question 41', $driver[:name => 'question_41'].attribute('value')
-    assert_true $driver[:id => 'style_id_4'].displayed?
+    if !type.include? 'all-styles'
+      assert_true $driver[:id => 'style_id_4'].displayed?
+    end
   end
 
   def second_page_asserts
