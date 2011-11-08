@@ -117,10 +117,10 @@ img.approval_badge {
   float: left;
   display: none;
   z-index: 999;
-  left: -10px;
-  top: 0px;
+  left: 78px;
+  top: 40px;
   white-space: nowrap;
-  position: relative;
+  position: absolute;
   overflow: visible;
   background: #383230;
   color: white;

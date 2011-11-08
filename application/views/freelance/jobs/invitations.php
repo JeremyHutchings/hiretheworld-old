@@ -23,6 +23,7 @@
           <? if ($badge): ?>
             <div class="approval_badge_container">
               <img src="<?= $badge->url(); ?>" class="approval_badge">
+              <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
             </div>
           <? endif ?>
         </div>
@@ -61,9 +62,6 @@
                 <? endif ?>
               <? endif ?>
               </div>
-              <? if( $badge ): ?>
-                <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
-              <? endif ?>
             </div>
 
         <? if( $application->is('rejected') ): ?>
