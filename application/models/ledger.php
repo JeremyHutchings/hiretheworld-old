@@ -579,11 +579,35 @@ class Ledger extends BaseModel
    * @param double
    * @param integer
    * @param string
+   * @param string
    * @return integer
    */
   public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null)
   {
     return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwcredit'], $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $currency, $note);
+  }
+
+  /**
+   * use htw credits
+   *
+   * Use htw credits to pay for something.  This method should be called
+   * right before a call to transfer funds into a project account so
+   * that the released htw credits can not be withdrawn by the user who
+   * is paying with credits.
+   *
+   * HTW credits can only be used if they are in a user's default
+   * acount.
+   *
+   * Return the transaction id or null on error.
+   *
+   * @param double
+   * @param string
+   * @param string
+   * @return integer
+   */
+  public static function useCredits($amount, $user_id, $currency = null, $note = null)
+  {
+    return self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, null, null, self::$_ATTR['default'], $currency, $note);
   }
 
   /**
@@ -793,7 +817,7 @@ class Ledger extends BaseModel
     if ($balance_credits >= $source->debit)
     {
       // convert htw credits to real funds first
-      if (!self::transfer($source->debit, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $source->user_id, null, null, self::$_ATTR['default']))
+      if (!self::useCredits($source->debit, $source->user_id, $source->currency))
       {
         return false;
       }
@@ -809,7 +833,7 @@ class Ledger extends BaseModel
       if ($balance_credits > 0)
       {
         // convert htw credits to real funds first
-        if (!self::transfer($balance_credits, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $source->user_id, null, null, self::$_ATTR['default']))
+        if (!self::useCredits($balance_credits, $source->user_id, $source->currency))
         {
           return false;
         }
