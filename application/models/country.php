@@ -16,6 +16,8 @@ class Country extends BaseModel
   var $name;
   /** @var string */
   var $code;
+  /** @var string */
+  var $country_code;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
