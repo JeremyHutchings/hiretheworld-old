@@ -190,6 +190,35 @@ class LedgerTest extends CIUnit_TestCase
   public function testTypes()
   {
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
+
+    $tests = array(
+      array(1, array('default' => true,  'htwcredit' => false, 'xdebit' => true,  'xcredit' => false)),
+      array(2, array('default' => false, 'htwcredit' => true,  'xdebit' => false, 'xcredit' => false)),
+      array(3, array('default' => false, 'htwcredit' => false, 'xdebit' => false, 'xcredit' => true)),
+      array(4, false),
+    );
+
+    foreach ($tests as $idx => $test)
+    {
+      $user_id = $test[0];
+      $attributes = Ledger::types($user_id);
+
+      $elements = $test[1];
+      if ($elements === false)
+      {
+        $this->assertFalse($attributes, "$idx: type should not be available");
+      }
+      else
+      {
+        foreach ($elements as $key => $element)
+        {
+          $this->assertEquals($element, $attributes[Ledger::$_TYPE[$key]], "$idx, $key: check element state in list");
+        }
+
+      }
+
+    }
+
   }
 
   /**

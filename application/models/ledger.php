@@ -434,15 +434,17 @@ class Ledger extends BaseModel
   /**
    * get types in use
    *
-   * See method ledgerFilter for parameter definitions.
+   * See method ledgerFilter for parameter definitions.  Note that
+   * $currency defaults to false (instead of null) to indicate that we
+   * intend to include all currencies.
    *
    * Return array of flags of types in use.
    *
    * @return mixed array|false
    */
-  public static function types($user_id = false, $project_id = false, $status = false, $currency = null, $attr = false)
+  public static function types($user_id = false, $project_id = false, $status = false, $currency = false, $attr = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
+    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr);
     $results = $db->distinct()->select('type')->get()->result();
 
     if (count($results))
@@ -499,13 +501,15 @@ class Ledger extends BaseModel
   /**
    * get attributes in use
    *
-   * See method ledgerFilter for parameter definitions.
+   * See method ledgerFilter for parameter definitions.  Note that
+   * $currency defaults to false (instead of null) to indicate that we
+   * intend to include all currencies.
    *
    * Return array of flags of attributes in use.
    *
    * @return mixed array|false
    */
-  public function attributes($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
+  public function attributes($user_id = false, $project_id = false, $type = false, $status = false, $currency = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
     $results = $db->distinct()->select('attr')->get()->result();
