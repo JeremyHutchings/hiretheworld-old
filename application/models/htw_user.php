@@ -409,14 +409,12 @@ class HTW_User extends BaseModel
    */
   public function primaryPaymentMethod()
   {
+    $index = 'primaryPaymentMethod_'.$this->id;
+    $CI = &get_instance();
+    $CI->load->model('paymentmethod', $index, true);
     if ( $this->exists() )
-    {
-      $index = 'primaryPaymentMethod_'.$this->id;
-      $CI = &get_instance();
-      $CI->load->model('paymentmethod', $index, true);
       $CI->$index->readPrimary( $this->id );
-      return $CI->$index;
-    }
+    return $CI->$index;
   }
 
   /**
@@ -444,14 +442,13 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-    if ( $this->exists() )
-    {
+    
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
-      $CI->$index->makeExternal( $this->id, 'paypal' );
+      if ( $this->exists() )
+        $CI->$index->makeExternal( $this->id, 'paypal' );
       return $CI->$index;
-    }
   }
 
   /**
@@ -462,14 +459,13 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-    if ( $this->exists() )
-    {
+    
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
-      $CI->$index->makeExternal( $this->id );
+      if ( $this->exists() )
+        $CI->$index->makeExternal( $this->id );
       return $CI->$index;
-    }
   }
 
   /**
@@ -496,8 +492,7 @@ class HTW_User extends BaseModel
       else
         $add_profile = false;
     }
-    if ( !$this->exists() ) return false;
-    elseif ( $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
+    if ( $this->exists() and $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
     else return false;
   }
 
@@ -557,8 +552,7 @@ class HTW_User extends BaseModel
    */
   public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    if ( $this->exists() )
-    {
+    
       $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
       if( !isset($this->_custom_vars[$index]) )
       {
@@ -568,7 +562,6 @@ class HTW_User extends BaseModel
         $this->_custom_vars[$index] = true;
       }
       return $this->$index;
-    }
   }
 
   /**
