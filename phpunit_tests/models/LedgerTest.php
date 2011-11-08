@@ -307,7 +307,7 @@ class LedgerTest extends CIUnit_TestCase
 
     // transfer an amount from root to root
     $amount = 123.45;
-    $tx_id = Ledger::transfer($amount, null, null, null, null);
+    $tx_id = Ledger::transfer($amount, null, null, null, null, null);
 
     // verify that the transaction id was set properly and that the
     // proper amounts were debitted and creditted

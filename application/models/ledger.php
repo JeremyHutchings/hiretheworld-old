@@ -548,9 +548,9 @@ class Ledger extends BaseModel
    * See method transferHelper for documentation on parameters and
    * return value.
    */
-  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
+  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null)
   {
-    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id, $target_type, $currency, $note);
+    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note);
     if ($transaction_id === false)
     {
       return false;
@@ -583,18 +583,7 @@ class Ledger extends BaseModel
    */
   public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null)
   {
-    $transaction_id = self::transferHelper($amount, null, null, self::$_TYPE['htwcredit'], $user_id, $project_id, self::$_TYPE['default'], $currency, $note);
-    if ($transaction_id === false)
-    {
-      return false;
-    }
-
-    // patch status to completed
-    $self = new self;
-    $ci = &get_instance();
-    $ci->db->set('attr', self::$_ATTR['htwcredit'])->set('status', self::$_STATUS['completed'])->where('transaction_id', $transaction_id)->update($self->_table);
-
-    return $transaction_id;
+    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwcredit'], $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $currency, $note);
   }
 
   /**
@@ -745,7 +734,7 @@ class Ledger extends BaseModel
    */
   public static function proposeTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
   {
-    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id, $target_type, $currency, $note);
+    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note);
     if ($transaction_id === false)
     {
       return false;
@@ -795,13 +784,22 @@ class Ledger extends BaseModel
 
     // check to see if enough funds are available in the user's main
     // account, and optionally also check in the credit account
+    // - can only use credits from the user's main account
+    $use_credits = ($use_credits) ? is_null($source->project_id) : false;
 
     // if enough funds are available, create a 'completed' transaction
     // - try to fund from credits only first
-    $balance_credits = ($use_credits) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['credits'], self::$_STATUS['completed'], $source->currency) : 0;
+    $balance_credits = ($use_credits) ? self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
     if ($balance_credits >= $source->debit)
     {
-      return self::transitionHelper($transaction_id, self::$_STATUS['completed'], null, self::$_TYPE['credits']);
+      // convert htw credits to real funds first
+      if (!self::transfer($source->debit, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $source->user_id, null, null, self::$_ATTR['default']))
+      {
+        return false;
+      }
+
+      // fund the balance with converted htw credits
+      return self::transitionHelper($transaction_id, self::$_STATUS['completed']);
     }
 
     // - not enough credits, so fund from the main account (too)
@@ -810,10 +808,17 @@ class Ledger extends BaseModel
     {
       if ($balance_credits > 0)
       {
-        self::transitionHelper($transaction_id, self::$_STATUS['completed'], $balance_credits, self::$_TYPE['credits']);
+        // convert htw credits to real funds first
+        if (!self::transfer($balance_credits, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $source->user_id, null, null, self::$_ATTR['default']))
+        {
+          return false;
+        }
+
+        // fund the balance with converted htw credits
+        self::transitionHelper($transaction_id, self::$_STATUS['completed'], $balance_credits);
       }
 
-      return self::transitionHelper($transaction_id, self::$_STATUS['completed'], $source->debit - $balance_credits, self::$_TYPE['default']);
+      return self::transitionHelper($transaction_id, self::$_STATUS['completed'], $source->debit - $balance_credits);
     }
 
     // if not enough funds are available, create a 'pending' transaction
@@ -859,7 +864,7 @@ class Ledger extends BaseModel
 
     // Transaction has moved out of the proposed state, and into the
     // cancelled state.  Balance the cancelled state to 0.
-    $transaction_id = self::transferHelper($target->credit, $target->user_id, $target->project_id, $target->type, $source->user_id, $source->project_id, $source->type, $source->currency, $note);
+    $transaction_id = self::transferHelper($target->credit, $target->user_id, $target->project_id, $target->type, $target->attr, $source->user_id, $source->project_id, $source->type, $source->attr, $source->currency, $note);
     if ($transaction_id === false)
     {
       return false;
@@ -934,8 +939,9 @@ class Ledger extends BaseModel
    * helper function for transfer and proposeTransfer
    *
    * Source and target user and project ids are converted to null if
-   * they are empty.  Target project id and type default to the same
-   * project id and type as the source if they are not specified.
+   * they are empty.  Target project id, type, and attr default to the
+   * same project id, type, and attr as the source if they are not
+   * specified.
    *
    * Does NOT check to see if funds are available.
    *
@@ -945,23 +951,27 @@ class Ledger extends BaseModel
    * @param integer source_user_id
    * @param integer source_project_id
    * @param integer source_type
+   * @param integer source_attr
    * @param integer target_user_id
    * @param integer target_project_id
    * @param integer target_type
+   * @param integer target_attr
    * @param string currency
    * @param string note
    * @return mixed integer|false
    */
-  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
+  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null)
   {
     // handle empty parameters
     $source_user_id = empty($source_user_id) ? null : $source_user_id;
     $source_project_id = empty($source_project_id) ? null : $source_project_id;
-    $source_type = empty($source_type) ? self::$_TYPE : $source_type;
+    $source_type = empty($source_type) ? self::$_TYPE['default'] : $source_type;
+    $source_attr = empty($source_attr) ? self::$_ATTR['default'] : $source_attr;
 
     $target_user_id = empty($target_user_id) ? null : $target_user_id;
     $target_project_id = empty($target_project_id) ? $source_project_id : $target_project_id;
     $target_type = empty($target_type) ? $source_type : $target_type;
+    $target_attr = empty($target_attr) ? $source_attr : $target_attr;
 
     // source entry
     $source = new self;
@@ -974,7 +984,7 @@ class Ledger extends BaseModel
     $source->currency = self::currency($currency);
     $source->debit = $amount;
     $source->credit = 0;
-    $source->attr = self::$_TYPE['default'];
+    $source->attr = $source_attr;
     $source->note = $note;
 
     if (!$source->save())
@@ -1002,7 +1012,7 @@ class Ledger extends BaseModel
     $target->currency = $source->currency;
     $target->debit = 0;
     $target->credit = $amount;
-    $source->attr = self::$_TYPE['default'];
+    $target->attr = $target_attr;
     $target->note = null;
 
     if (!$target->save())
