@@ -592,9 +592,6 @@ class Ledger extends BaseModel
    * that the released htw credits can not be withdrawn by the user who
    * is paying with credits.
    *
-   * HTW credits can only be used if they are in a user's default
-   * acount.
-   *
    * Return the transaction id or null on error.
    *
    * @param double
@@ -814,7 +811,7 @@ class Ledger extends BaseModel
     if ($balance_credits >= $source->debit)
     {
       // convert htw credits to real funds first
-      if (!self::useCredits($source->debit, $source->user_id, $source->currency))
+      if (!self::useCredits($source->debit, $source->user_id, null, $source->currency))
       {
         return false;
       }
@@ -830,7 +827,7 @@ class Ledger extends BaseModel
       if ($balance_credits > 0)
       {
         // convert htw credits to real funds first
-        if (!self::useCredits($balance_credits, $source->user_id, $source->currency))
+        if (!self::useCredits($balance_credits, $source->user_id, null, $source->currency))
         {
           return false;
         }
@@ -1101,8 +1098,8 @@ class Ledger extends BaseModel
 
     $target_user_id = empty($target_user_id) ? null : $target_user_id;
     $target_project_id = empty($target_project_id) ? $source_project_id : $target_project_id;
-    $target_type = empty($target_type) ? $source_type : $target_type;
-    $target_attr = empty($target_attr) ? $source_attr : $target_attr;
+    $target_type = is_null($target_type) ? $source_type : $target_type;
+    $target_attr = is_null($target_attr) ? $source_attr : $target_attr;
 
     // handle for negative amounts
     if ($amount < 0)
