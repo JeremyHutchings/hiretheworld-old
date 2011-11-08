@@ -23,7 +23,8 @@
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
-              <img src="<?= $badge->url(); ?>" class="approval_badge">
+            <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
+            <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
           <? endif ?>
         </div>
         <div class="span-22 last container" id = "title-container">
