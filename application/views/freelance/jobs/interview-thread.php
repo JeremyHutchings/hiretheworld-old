@@ -5,7 +5,7 @@
   <? if( count($comments) == 0 ): ?>
         <div class="span-12 prepend-small2 append-small">
         <?
-          if($job->owner()->user_name == $this->auth_user->user_name)
+          if($job->owner()->id == $this->auth_user->id)
             if($application->is('hired'))
               echo '<b>There has been no messages sent yet. Ask any questions you have by going to the <a href = "'.site_url('freelance/assignments/view/'.$application->assignment()->id.'/').'">contract page</a></b>';
             else
