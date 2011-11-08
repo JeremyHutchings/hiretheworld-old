@@ -273,113 +273,6 @@ class Ledger extends BaseModel
   }
 
   /**
-   * prepare standard filter
-   *
-   * Used by:
-   * - summary
-   * - balance
-   * - currencies
-   *
-   * In general, for all parameters, if the parameter is false, do not
-   * filter by that parameter.  If the parameter is an array, filter
-   * using the 'IN' operator.
-   *
-   * - If user id is false, include all user ids (useful for getting the
-   *   balance on a project).  If user is null, get the account balance
-   *   for the system.
-   * - Filter by project id.  Project id may be null.
-   * - Filter by type.
-   * - If status is false, include completed transactions only, else
-   *   filter by status.
-   * - Use default currency if $currency is empty (and not false).  The
-   *   default value for this parameter is null (not false), so the
-   *   default currency is normally in use.  Currency must be a string
-   *   of length 2 (2 letter country code) and may not be an array.
-   * - If attr is false, include all attributes.  Else if attr is a
-   *   numeric value, match all flags, else if attr is an array, match
-   *   any flags.
-   *
-   * Returns code igniter db object that has filters attached.
-   *
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed string|null
-   * @param mixed integer|array|false
-   * @return object
-   */
-  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
-  {
-    $ci = &get_instance();
-
-    if (is_array($user_id))
-    {
-      $ci->db->where_in('user_id', $user_id);
-    }
-    elseif ($user_id !== false)
-    {
-      $ci->db->where('user_id', $user_id);
-    }
-
-    if (is_array($project_id))
-    {
-      $ci->db->where_in('project_id', $project_id);
-    }
-    elseif ($project_id !== false)
-    {
-      $ci->db->where('project_id', $project_id);
-    }
-
-    if (is_array($type))
-    {
-      $ci->db->where_in('type', $type);
-    }
-    elseif ($type !== false)
-    {
-      $ci->db->where('type', $type);
-    }
-
-    $status = ($status === false) ? self::$_STATUS['completed'] : $status;
-    if (is_array($status))
-    {
-      $ci->db->where_in('status', $status);
-    }
-    else
-    {
-      $ci->db->where('status', $status);
-    }
-
-    if ($currency !== false)
-    {
-      $ci->db->where('currency', self::currency($currency));
-    }
-
-    // if $attr is an array, sum up all the attribute flags and see if
-    // any of the attributes are set, else match all attributes
-    if (is_array($attr))
-    {
-      $flags = 0;
-      foreach ($attr as $flag)
-      {
-        $flags += is_numeric($flag) ? $flag : self::$_ATTR[$flag];
-      }
-
-      $ci->db->where("(attr & $flags) > 0");
-    }
-    elseif ($attr !== false)
-    {
-      $attr = (int)$attr;
-      $ci->db->where("(attr & $attr) = $attr");
-    }
-
-    $self = new self;
-    $ci->db->from($self->_table);
-
-    return $ci->db;
-  }
-
-  /**
    * get total credits and debits for an account
    *
    * See method ledgerFilter for parameter definitions.
@@ -432,6 +325,48 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get types in use
+   *
+   * See method ledgerFilter for parameter definitions.  Note that
+   * $currency defaults to false (instead of null) to indicate that we
+   * intend to include all currencies.
+   *
+   * Return array of flags of types in use.
+   *
+   * @return mixed array|false
+   */
+  public static function types($user_id = false, $project_id = false, $status = false, $currency = false, $attr = false)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr);
+    $results = $db->distinct()->select('type')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      $values = extract_subelements_from_array($results, 'type');
+
+      // populate flags from array
+      $arr = array();
+      foreach (self::$_TYPE as $key)
+      {
+        $arr[$key] = false;
+      }
+
+      $arr[self::$_TYPE['default']] = (count($values) == 0);
+      foreach ($values as $key)
+      {
+        $arr[$key] = true;
+      }
+
+      return $arr;
+    }
+
+    return false;
+  }
+
+  /**
    * get currencies in use
    *
    * See method ledgerFilter for parameter definitions.
@@ -451,6 +386,63 @@ class Ledger extends BaseModel
       $ci->load->helper('array');
 
       return extract_subelements_from_array($results, 'currency');
+    }
+
+    return false;
+  }
+
+  /**
+   * get attributes in use
+   *
+   * See method ledgerFilter for parameter definitions.  Note that
+   * $currency defaults to false (instead of null) to indicate that we
+   * intend to include all currencies.
+   *
+   * Return array of flags of attributes in use.
+   *
+   * @return mixed array|false
+   */
+  public function attributes($user_id = false, $project_id = false, $type = false, $status = false, $currency = false)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
+    $results = $db->distinct()->select('attr')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      $values = extract_subelements_from_array($results, 'attr');
+
+      // collapse flags into a single bit array
+      $arr = array();
+      $arr[self::$_ATTR['default']] = false;
+
+      $flags = 0;
+      foreach ($values as $value)
+      {
+        $value = (int)$value;
+        $flags |= $value;
+
+        if ($value == self::$_ATTR['default'])
+        {
+          $arr[self::$_ATTR['default']] = true;
+        }
+
+      }
+
+      // populate flags from bit array (skip default because it has
+      // already been set)
+      foreach (self::$_ATTR as $key)
+      {
+        if ($key != self::$_ATTR['default'])
+        {
+          $arr[$key] = (($flags & $key) > 0);
+        }
+
+      }
+
+      return $arr;
     }
 
     return false;
@@ -957,6 +949,113 @@ class Ledger extends BaseModel
     }
 
     return self::$_CURRENCY_DEFAULT;
+  }
+
+  /**
+   * prepare standard filter
+   *
+   * Used by:
+   * - summary
+   * - balance
+   * - currencies
+   *
+   * In general, for all parameters, if the parameter is false, do not
+   * filter by that parameter.  If the parameter is an array, filter
+   * using the 'IN' operator.
+   *
+   * - If user id is false, include all user ids (useful for getting the
+   *   balance on a project).  If user is null, get the account balance
+   *   for the system.
+   * - Filter by project id.  Project id may be null.
+   * - Filter by type.
+   * - If status is false, include completed transactions only, else
+   *   filter by status.
+   * - Use default currency if $currency is empty (and not false).  The
+   *   default value for this parameter is null (not false), so the
+   *   default currency is normally in use.  Currency must be a string
+   *   of length 2 (2 letter country code) and may not be an array.
+   * - If attr is false, include all attributes.  Else if attr is a
+   *   numeric value, match all flags, else if attr is an array, match
+   *   any flags.
+   *
+   * Returns code igniter db object that has filters attached.
+   *
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed string|null
+   * @param mixed integer|array|false
+   * @return object
+   */
+  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  {
+    $ci = &get_instance();
+
+    if (is_array($user_id))
+    {
+      $ci->db->where_in('user_id', $user_id);
+    }
+    elseif ($user_id !== false)
+    {
+      $ci->db->where('user_id', $user_id);
+    }
+
+    if (is_array($project_id))
+    {
+      $ci->db->where_in('project_id', $project_id);
+    }
+    elseif ($project_id !== false)
+    {
+      $ci->db->where('project_id', $project_id);
+    }
+
+    if (is_array($type))
+    {
+      $ci->db->where_in('type', $type);
+    }
+    elseif ($type !== false)
+    {
+      $ci->db->where('type', $type);
+    }
+
+    $status = ($status === false) ? self::$_STATUS['completed'] : $status;
+    if (is_array($status))
+    {
+      $ci->db->where_in('status', $status);
+    }
+    else
+    {
+      $ci->db->where('status', $status);
+    }
+
+    if ($currency !== false)
+    {
+      $ci->db->where('currency', self::currency($currency));
+    }
+
+    // if $attr is an array, sum up all the attribute flags and see if
+    // any of the attributes are set, else match all attributes
+    if (is_array($attr))
+    {
+      $flags = 0;
+      foreach ($attr as $flag)
+      {
+        $flags += is_numeric($flag) ? $flag : self::$_ATTR[$flag];
+      }
+
+      $ci->db->where("(attr & $flags) > 0");
+    }
+    elseif ($attr !== false)
+    {
+      $attr = (int)$attr;
+      $ci->db->where("(attr & $attr) = $attr");
+    }
+
+    $self = new self;
+    $ci->db->from($self->_table);
+
+    return $ci->db;
   }
 
   /**
