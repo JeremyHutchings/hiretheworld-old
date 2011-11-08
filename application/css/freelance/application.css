@@ -105,12 +105,29 @@ span.icon-attachment {
   float: left;
 }
 
-div.approval_badge_container{
-  position: relative;
-  left: 25px;
-  top: -25px;
-  height: 0px;
+
+img.approval_badge {
+  position: absolute;
+  left: 55px;
+  top: 37px;
 }
+
+.approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 999;
+  left: 78px;
+  top: 40px;
+  white-space: nowrap;
+  position: absolute;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 9pt;
+  padding: 0px 2px 0px 2px;
+}
+
 
 h3#red {
   color: #FD2E09;
@@ -206,6 +223,10 @@ div#jobs-posted {
   height: 205px;
 }
 
+.candidate .interview.tall {
+  height: 340px;
+}
+
 .candidate .left-col {
   height: 340px;
   width: 461px;
@@ -298,6 +319,7 @@ div#jobs-posted {
 
 .candidate div#avatar-container {
   width: 90px;
+  position: relative;
 }
 
 .candidate div#title-container {

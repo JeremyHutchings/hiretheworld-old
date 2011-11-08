@@ -68,6 +68,10 @@
       {
         $proj_type_string = 'Fixed Freelance Job';
       }
+      elseif( $proj->obj->isPerUnit() )
+      {
+        $proj_type_string = 'Per Unit Freelance Job'; 
+      }
 
       $proj_url = site_url('freelance/applications/create/'.$proj->obj->id);
       $proj_end_date = '';

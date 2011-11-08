@@ -347,7 +347,7 @@
 #post-a-job select#expYear,
 #start-contest select#expMonth,
 #start-contest select#expYear {
-  width: 120px;  
+  width: 122px;  
 }
 #post-a-job textarea {
   height: 120px;

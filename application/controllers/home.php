@@ -60,7 +60,7 @@ class Home extends CI_Controller {
       $data['contests'] = array();
 
       $data['now'] = date('Y-m-d H:i:s', now());
-      $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
+      $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Moderation', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
       $data['pr_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up'), 'provider_id' => $this->auth_user->id, 'dt_projects.deleted' => 0), array('end_date' => 'DESC'), 5);
       $data['cl_jobs'] = array_merge($this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'active'), array( 'last_change_date' => 'DESC' ), 5), $this->job->get(array('owner_id' => $this->auth_user->id, 'deleted' => 0, 'status' => 'draft'), array( 'last_change_date' => 'DESC' ), 5));
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );

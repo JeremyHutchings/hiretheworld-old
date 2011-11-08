@@ -29,13 +29,13 @@ function contactForm(){
         'email-cancel' : { text : 'Cancel' }
       }
     });
+    contactValidate();
     $('select[name="country_id"]').change(function(ev) {
       var state_div = $('#state-div');
       var label = '<label for="state" class="span-10">Province/State</label>';
       var url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
       $.getJSON(url, function(data) {
         var options = '<option value="">Select One ...</option>';
-        state_div.append(label);
         if ( data.length > 0 ) {
           for ( i = 0; i < data.length; i++ ) {
             options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
@@ -43,9 +43,10 @@ function contactForm(){
           var select = $('<select name="state" class="required span-7"></select>');
           select.append(options);
         } else {
-          var select = $('<input type="text" name="state" class="span-7" />');
+          var select = $('<input type="text" name="state" class="span-7" maxlength="50"/>');
         }
         state_div.html('');
+        state_div.append(label);
         state_div.append(select);
       });
     });
@@ -57,7 +58,25 @@ function contactForm(){
 }
 
 function submitContactForm() {
-  var contactValidator = $('#complete-contact-form').validate({
+  var contactValidator = contactValidate();
+  if( contactValidator.form() ){
+    $('#ajax-loader').modal({close: false, maxHeight: 70, maxWidth: 120});
+    var url = $('#base_url').val() + 'users/processBasicContact';
+    $('#complete-contact-form').ajaxSubmit({
+      url : url,
+      dataType: 'json',
+      success: function(data) {
+        $.modal.close();
+        $.fallr('hide');
+        contactForm.email = data.email;
+        contactForm.contact = data.contact;
+      }
+    });
+  }
+}
+
+function contactValidate() {
+  return $('#complete-contact-form').validate({
     rules: {
       first_name: {
         required: true,
@@ -124,29 +143,11 @@ function submitContactForm() {
         case 'country_code' :
         case 'area_code' :
         case 'number' :
-        {
           feedbackPlacement(error, $('input[name=number]'));
-        }
         break;
         default :
-        {
           feedbackPlacement(error, element);
-        }
       }
     }
   });
-  if( contactValidator.form() ){
-    $('#ajax-loader').modal({close: false, maxHeight: 70, maxWidth: 120});
-    var url = $('#base_url').val() + 'users/processBasicContact';
-    $('#complete-contact-form').ajaxSubmit({
-      url : url,
-      dataType: 'json',
-      success: function(data) {
-        $.modal.close();
-        $.fallr('hide');
-        contactForm.email = data.email;
-        contactForm.contact = data.contact;
-      }
-    });
-  }
 }

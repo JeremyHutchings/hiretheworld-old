@@ -26,7 +26,6 @@ class PromoCode extends BaseModel
   /** @var string */
   var $domain;
 
-
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
@@ -89,6 +88,7 @@ class PromoCode extends BaseModel
   
   /**
    * checks the users_promo_codes table for this user and promo code. Returns true if this user has already used this promo code.
+   *
    * @param object $user
    * @return boolean
    */
@@ -112,6 +112,63 @@ class PromoCode extends BaseModel
     foreach( $res as $cur ) $ret[$cur->promo_code_id] = $cur->cnt;
 
     return $ret;
+  }
+ 
+  /**
+   * reads a promo-code assigned to the given project
+   *
+   * @param {mixed} $project
+   */
+  public function readByProject($project)
+  {
+    if( is_object($project) ) $project_id = $project->getPk();
+    else $project_id = $project;
+
+    $this->clear();
+    $res = $this->db->where('project_id', $project_id)->get('users_promo_codes')->row();
+    if( count($res) > 0 ) $this->read( $res->promo_code_id );
+  }
+ 
+  /**
+   * registers this promo-code as used by a given user for a given project
+   * 
+   * @param {mixed} $user 
+   * @param {integer} $site
+   * @param {mixed} $project
+   */
+  public function register($user, $site = 1, $project = null)
+  {
+    if( !$this->exists() or $this->expired() ) 
+    {
+      $ci = &get_instance();
+      $ci->session->set_usermsg(4, 'The promo code you entered is either invalid or expired');
+      return false;
+    }
+
+    if( is_object($user) ) $user_id = $user->getPk();
+    else $user_id = $user;
+
+    if( is_object($project) ) $project_id = $project->getPk();
+    else $project_id = $project;
+
+    if( !empty($project_id) ) $conditions = array('project_id' => $project_id, 'site_id' => $site);
+    else $conditions = array();
+
+    $conditions['promo_code_id'] = $this->id;
+
+    $current_promo_code = $this->db->from('users_promo_codes')->where($conditions)->get();
+    
+    if( $current_promo_code->num_rows == 0 ) 
+    {
+      $conditions['user_id'] = $user_id;
+      $this->db->insert('users_promo_codes', $conditions);
+    }
+    elseif( empty( $current_promo_code->row()->user_id ) and is_numeric( $user_id ) )
+    {
+      $this->db->update( 'users_promo_codes', array('user_id'=>$user_id), $conditions );
+    }
+
+    return true;
   }
   
   /**
