@@ -432,6 +432,46 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get types in use
+   *
+   * See method ledgerFilter for parameter definitions.
+   *
+   * Return array of flags of types in use.
+   *
+   * @return mixed array|false
+   */
+  public static function types($user_id = false, $project_id = false, $status = false, $currency = null, $attr = false)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
+    $results = $db->distinct()->select('type')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      $values = extract_subelements_from_array($results, 'type');
+
+      // populate flags from array
+      $arr = array();
+      foreach (self::$_TYPE as $key)
+      {
+        $arr[$key] = false;
+      }
+
+      $arr[self::$_TYPE['default']] = (count($values) == 0);
+      foreach ($values as $key)
+      {
+        $arr[$key] = true;
+      }
+
+      return $arr;
+    }
+
+    return false;
+  }
+
+  /**
    * get currencies in use
    *
    * See method ledgerFilter for parameter definitions.
@@ -451,6 +491,61 @@ class Ledger extends BaseModel
       $ci->load->helper('array');
 
       return extract_subelements_from_array($results, 'currency');
+    }
+
+    return false;
+  }
+
+  /**
+   * get attributes in use
+   *
+   * See method ledgerFilter for parameter definitions.
+   *
+   * Return array of flags of attributes in use.
+   *
+   * @return mixed array|false
+   */
+  public function attributes($user_id = false, $project_id = false, $type = false, $status = false, $currency = null)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
+    $results = $db->distinct()->select('attr')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      $values = extract_subelements_from_array($results, 'attr');
+
+      // collapse flags into a single bit array
+      $arr = array();
+      $arr[self::$_ATTR['default']] = false;
+
+      $flags = 0;
+      foreach ($values as $value)
+      {
+        $value = (int)$value;
+        $flags |= $value;
+
+        if ($value == self::$_ATTR['default'])
+        {
+          $arr[self::$_ATTR['default']] = true;
+        }
+
+      }
+
+      // populate flags from bit array (skip default because it has
+      // already been set)
+      foreach (self::$_ATTR as $key)
+      {
+        if ($key != self::$_ATTR['default'])
+        {
+          $arr[$key] = (($flags & $key) > 0);
+        }
+
+      }
+
+      return $arr;
     }
 
     return false;
