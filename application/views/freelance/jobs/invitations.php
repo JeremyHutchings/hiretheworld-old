@@ -61,6 +61,9 @@
                 <? endif ?>
               <? endif ?>
               </div>
+              <? if( $badge ): ?>
+                <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
+              <? endif ?>
             </div>
 
         <? if( $application->is('rejected') ): ?>

@@ -112,6 +112,23 @@ img.approval_badge {
   top: 37px;
 }
 
+.approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 999;
+  left: -10px;
+  top: 0px;
+  white-space: nowrap;
+  position: relative;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 9pt;
+  padding: 0px 2px 0px 2px;
+}
+
+
 h3#red {
   color: #FD2E09;
 }
