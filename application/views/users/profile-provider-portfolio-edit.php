@@ -53,7 +53,8 @@
               </div>
             </div>
         <? endif ?>
-        <?= form_upload('image') ?>
+        <?= form_upload('image') ?><br />
+        <span class="hint">File size should be less than 50 MB.</span>
         </div>
       </div>
       <div class="span-22 prepend-1 append-1 append-bottom">

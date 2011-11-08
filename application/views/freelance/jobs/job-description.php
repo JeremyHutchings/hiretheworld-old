@@ -21,28 +21,33 @@
         <div class="append-bottom span-13 append-10">
           <?= form_label('Category:', 'category_id') ?>
           <?= form_dropdown('category_id', $categories, $job->subcategory()->category()->id, 'class="required description_field"') ?>
+          <? if( $job->published() ): ?>
+            <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
+          <? endif ?>
         </div>
 
-        <div class="notification-message-container notification-class-general span-21" id="consider-contest">
-          <div class="notification-message-content">
-            <img src="<?= site_url('mkt/images/satisfaction-guarantee.png') ?>" alt="Satisfaction Guaranteed" title="" />
-            <h2>Consider creating a Design Contest!</h2>
-            <p>Have thousands of designers compete to create your perfect design</p>
-            <ul class="ticks">
-              <li>See your design concepts within hours</li>
-              <li>The average contest receives 100+ unique designs</li>
-              <li>Only pay for your favourite design</li>
-              <li>Starting from only $265</li>
-            </ul>
-            <div class="right">
-              <strong>
-                <a href="#" id="close">No, thanks! I wish to continue posting my design job.</a>
-              </strong>
-              <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a> 
-            </div>
+        <? if( !$job->published() ): ?> 
+          <div class="notification-message-container notification-class-general span-21 " id="consider-contest">
+            <div class="notification-message-content">
+              <img src="<?= site_url('mkt/images/satisfaction-guarantee.png') ?>" alt="Satisfaction Guaranteed" title="" />
+              <h2>Consider creating a Design Contest!</h2>
+              <p>Have thousands of designers compete to create your perfect design</p>
+              <ul class="ticks">
+                <li>See your design concepts within hours</li>
+                <li>The average contest receives 100+ unique designs</li>
+                <li>Only pay for your favourite design</li>
+                <li>Starting from only $265</li>
+              </ul>
+              <div class="right">
+                <strong>
+                  <a href="#" id="close">No, thanks! I wish to continue posting my design job.</a>
+                </strong>
+                <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a> 
+              </div>
+            </div> 
           </div>
-        </div>
-
+        <? endif ?> 
+        
         <div class="append-bottom span-13 append-10">
           <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
           <?= form_label('Subcategory:', 'subcategory_id') ?>
@@ -97,7 +102,8 @@
             <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
             <hr />
           <? endforeach  ?>
-          <?= form_upload('file_1', '', 'class="nosave"') ?>
+          <?= form_upload('file_1', '', 'class="nosave"') ?><br /> 
+          <span class="hint">File size should be less than 50MB.</span>
         </div>
       </div>
 
@@ -165,7 +171,7 @@
         </ul>
       </div>
       <? // job_types ?>
-
+      <span class="hint"><strong>Important: </strong>All jobs must be a minimum of $5</span>
       <hr />
 
       <div class="span-23 append-bottom">

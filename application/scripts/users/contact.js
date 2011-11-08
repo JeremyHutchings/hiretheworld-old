@@ -127,7 +127,7 @@ $(function() {
         state_div.html('');
         $('#state-div').append(select);
       } else {
-        var input = $('<input type="text" name="state" class="span-7" />');
+        var input = $('<input type="text" name="state" class="span-7" maxlength = "50" />');
         state_div.html('');
         $('#state-div').append(input);
       }

@@ -1528,7 +1528,7 @@ class HTW_User extends BaseModel
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $CI = &get_instance();
-      $address = $CI->load->model_temp('address');
+      $address = $CI->load->model_temp('address', true);
       $address->readForUser($this->id, $date);
       $this->_custom_vars[$index] = $address;
     }

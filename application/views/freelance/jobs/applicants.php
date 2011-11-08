@@ -19,13 +19,12 @@
       <div id = "candidate-header" class = "span-24 last grey-background">
         <div class="span-3 last container align-center"  id = "avatar-container">
           <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
-            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
+            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
-            <div class="approval_badge_container">
-              <img src="<?= $badge->url(); ?>" class="approval_badge">
-            </div>
+            <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
+            <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
           <? endif ?>
         </div>
         <div class="span-22 last container" id = "title-container">
@@ -121,7 +120,7 @@
               <? if( count( $application->files() ) ): ?>
                 <div class="span-11 last header-lg prepend-top">Attachment:</div>
                 <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
-                  <a href="<?= $file->link() ?>" id = "application-attachment"><?= $file->name ?></a>
+                  <a href="<?= $file->link() ?>" id = "application-attachment" class = "span-11"><?= $file->name ?></a>
                 <? endforeach ?>
               <? endif ?>
               <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
@@ -219,10 +218,10 @@
         </div>
 
         <div class = "right-col span-12 last" id = "right-col">
-          <div class = "span-12 last interview <?= $acceptable ? '':'tall'?>">
+          <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
             <? $this->load->view('jobs/interview-thread'); ?>
           </div>
-          <? if($acceptable): ?>
+          <? if( $acceptable and !$hired ): ?>
             <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">
               <?= form_hidden('job_id', $job->id) ?>
               <?= form_hidden('application_id', $application->id) ?>

@@ -848,7 +848,10 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/browse-by-category/');
         break;
       case '58':
-        return site_url('freelance/applications/view/'. $this->source_id. '#profileRight', true);
+        $ci = &get_instance();
+        $ci->load->model('candidate', 'application', true);
+        $ci->application->read($this->source_id);
+        return site_url('freelance/jobs/view/'. $application->job()->id, true);
       break;
       
     }
@@ -1487,10 +1490,11 @@ class Notification extends BaseModel
     $this->event('53', $project->site(), $data);
   }
 
-  public function jobBidChange($job, $application)
+  public function jobBidChange($job, $application, $comment)
   {
     $data['user'] = $job->owner();
     $data['job'] = $job;
+    $data['comment'] = $comment;
     $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName() . '\'s bid for job '.$job->title.' has been changed';
