@@ -5,7 +5,7 @@
   <? if( count($comments) == 0 ): ?>
         <div class="span-12 prepend-small2 append-small">
         <?
-          if($this->auth_user->owns($job))
+          if($job->owner()->user_name == $this->auth_user->user_name)
             if($application->is('hired'))
               echo '<b>There has been no messages sent yet. Ask any questions you have by going to the <a href = "'.site_url('freelance/assignments/view/'.$application->assignment()->id.'/').'">contract page</a></b>';
             else
@@ -20,7 +20,7 @@
     <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
       <div class="comment span-11 append-bottom">
-  		<? $own_message = ($comment->author()->_html->user_name == $this->auth_user->_html->user_name) ?>
+  		<? $own_message = ($comment->author()->id == $this->auth_user->id) ?>
 
       <? if($own_message): ?>
         <div class="sender span-11 owner ">
@@ -28,7 +28,15 @@
         </div>
       <? else: ?>
         <div class="sender span-11 respondent ">
-          <?= ($job->owner()->user_name == $this->auth_user->user_name)?' Contractor said ' : 'Employer said ' ?>
+          <? if ($job->owner()->id == $comment->author()->id): ?>
+            Employer said 
+          <? elseif($comment->author()->id == $application->provider_id): ?>
+            Contractor said 
+          <? elseif($comment->author()->isAdministrator()): ?>
+            <?= $comment->author()->_html->user_name.'(Administrator) said ' ?>
+          <? else: ?>
+            <?= $comment->author()->_html->user_name.' said ' //If we get here, that means someone who shouldn't see this made a comment, and thus there is a security issue ?>
+          <? endif ?>
           (<?= format($comment->date) ?>):
         </div>
       <? endif ?>
@@ -43,9 +51,13 @@
         <? endif ?>
       </div>
     <? endforeach ?>
-    <? if( !$job->allowMessage($this->auth_user) ): ?>
+    <? if( !$job->allowMessage($this->auth_user) and $this->auth_user->id == $application->provider_id): ?>
         <div class="span-12 prepend-small2 append-small">
           <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
+        </div>
+    <? elseif( !$job->allowMessage($application->provider_id) and $this->auth_user->isAdministrator() and !($this->auth_user->owns($job) or $this->auth_user->id == $application->provider_id)): ?>
+        <div class="span-12 prepend-small2 append-small">
+          <b>The contractor's application status has been changed, and they cannot currently send messages</b>
         </div>
     <? elseif( $this->auth_user->owns($job) and $application->is('hired') ): ?>
         <div class="span-12 align-center append-bottom">
