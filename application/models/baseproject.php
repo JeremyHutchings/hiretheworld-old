@@ -246,7 +246,7 @@ abstract class BaseProject extends BaseModel
     }
 
     $ci = & get_instance();
-    $sytemProject = $ci->load->model_temp('SystemProject', true);
+    $systemProject = $ci->load->model_temp('SystemProject', true);
 
     $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
     if ($systemProject->exists())

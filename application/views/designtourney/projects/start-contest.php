@@ -24,22 +24,22 @@
     <div class="boxContent">
 
       <div class="span-23 prepend-top append-bottom">
-      	<h2> Your Contest is Ready to Start!</h2>
+        <h2> Your Contest is Ready to Start!</h2>
         <span> You may edit the title for your contest but you must have the words '<?= $project->projectType()->name ?> Design' so designers can easily see what your contest is.<br/>  Keep in mind this is the first thing designers will see. </span>
       </div>
 
       <div class="button-container silver span-19 append-bottom">
-      	<label for="name" class="span-10 last append-10">Contest Title:</label>
+        <label for="name" class="span-10 last append-10">Contest Title:</label>
         <span class="contest-name append-1"><?= $project->name ?></span>
-      	<a href="#" id="edit-contest-name" class="edit-contest-name">Edit?</a>
+        <a href="#" id="edit-contest-name" class="edit-contest-name">Edit?</a>
         <br />
         <?= form_input('name',strip_tags( $project->name ),'class="hidden span-15 required" '.$has.' maxlength="100"') ?>
       </div>
 
       <div class="button-container silver span-19 append-bottom">
-      	<label for="public_description" class="span-16 last append-8">Contest Summary (This will be publicly available. Summarize your contest in one or two sentences.)</label>
+        <label for="public_description" class="span-16 last append-8">Contest Summary (This will be publicly available. Summarize your contest in one or two sentences.)</label>
         <span class="contest-summary append-1"><?=  $project->_html->public_description ?></span>
-      	<a href="#" id="edit-contest-summary" class="edit-contest-name">Edit?</a>
+        <a href="#" id="edit-contest-summary" class="edit-contest-name">Edit?</a>
         <br />
         <?= form_textarea('public_description', $project->public_description, 'class="hidden span-15 required" maxlength="300"') ?>
       </div>
@@ -118,7 +118,7 @@
               </div>
               <div class="span-12 append-bottom">
                 <?= form_label('Country', 'countryCode') ?>
-                <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info"') ?>
+                <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
               </div>
               <div class="span-12 append-bottom hidden province">
               </div>
@@ -128,14 +128,14 @@
               </div>
               <div class="span-15 append-bottom">
                 <?= form_label('Phone Number', 'country_code') ?></th>
-                <?= form_input('country_code', '', 'class="needed country-code digits"') ?>
-                <?= form_input('area_code', '', 'class="needed area-code digits"') ?>
-                <?= form_input('number', '', 'class="needed local-number digits"') ?>
+                <?= form_input('country_code', '', 'class="needed country-code digits" id="country_code"') ?>
+                <?= form_input('area_code', '', 'class="needed area-code digits" id="area_code"') ?>
+                <?= form_input('number', '', 'class="needed local-number digits" id="number"') ?>
                 <div class="country-code hint">(Country Code)</div>
                 <div class="area-code hint">(Area Code)</div>
                 <div class="local-number hint">(Dialing Number)</div>
                 <?= form_hidden('phone', '') ?>
-              </div> 
+              </div>
             </div>
           </div>
 
