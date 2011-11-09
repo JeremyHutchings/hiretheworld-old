@@ -1438,7 +1438,7 @@ class UserFilter extends BaseModel
     $username = rawurlencode($user->user_name);
     $filtername = rawurlencode($this->name);
 
-    $options = (is_object($options)) ? $options : new stdClass;
+    $options = (is_object($options)) ? $options : new stdClass();
     if (property_exists($options, 'show_reason'))
     {
       return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";

@@ -185,6 +185,26 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test projectBalances and pendingProjectBalances
+   */
+  public function testProjectBalances()
+  {
+    return;
+    $this->dbfixt(array(
+      'projects' => __CLASS__ . '/projects_' . __FUNCTION__,
+      'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
+    ));
+
+    $results = Ledger::projectBalances(true, 1);
+    print_r($this->CI->db->last_query());
+
+    $results = Ledger::pendingProjectBalances(1);
+    print_r($this->CI->db->last_query());
+        print_r($results);
+    exit;
+  }
+
+  /**
    * test types
    */
   public function testTypes()
@@ -267,9 +287,9 @@ class LedgerTest extends CIUnit_TestCase
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
-      array(1, array('default' => true,  'htwcredit' => true)),
-      array(2, array('default' => true,  'htwcredit' => false)),
-      array(3, array('default' => false, 'htwcredit' => true)),
+      array(1, array('undefined' => false, 'default' => true,  'htwcredit' => true)),
+      array(2, array('undefined' => false, 'default' => true,  'htwcredit' => false)),
+      array(3, array('undefined' => false, 'default' => false, 'htwcredit' => true)),
       array(4, false),
     );
 

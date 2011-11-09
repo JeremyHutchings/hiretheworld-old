@@ -130,8 +130,9 @@ class Ledger extends BaseModel
 
   /** @var static array */
   static $_ATTR = array(
-    'default'   => 0,     // no attributes
-    'htwcredit' => 1,     // htw credit?
+    'undefined' => 0,     // no attributes
+    'default'   => 1,     // normal
+    'htwcredit' => 2,     // htw credit
   );
 
   /** @var ledger constructor */
@@ -327,6 +328,88 @@ class Ledger extends BaseModel
   public static function userBalance($user_id, $project_id = null, $currency = null)
   {
     return self::balance($user_id, $project_id, self::$_TYPE['default'], false, $currency, null);
+  }
+
+  /**
+   * get balances by project
+   *
+   * Get balances for all projects.
+   *
+   * If $zeroBalances is true, include records with zero balances, else
+   * only include records with non-zero blanaces.
+   *
+   * See method summary() for parameter definitions.  Note that since
+   * $status defaults to false, this method will normally return
+   * balances for completed projects, which should always be zero.
+   * Method pendingProjectBalances calls this method with parameters
+   * filtering out pending statues.
+   *
+   * Returns array of (project_id => summary_object)
+   *
+   * @param bool
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed string|null
+   * @param mixed integer|array|false
+   * @return array
+   */
+  public static function projectBalances($zeroBalances = false, $user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr);
+    $results = $db->group_by('project_id')->select('project_id')->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
+    if (count($results))
+    {
+      $arr = array();
+      foreach ($results as $result)
+      {
+        $obj = new stdClass();
+
+        $obj->count = (int)$result->count;
+        $obj->debit = (empty($result->debit)) ? 0 : (double)$result->debit;
+        $obj->credit = (empty($result->credit)) ? 0 : (double)$result->credit;
+        $obj->balance = $result->credit - $result->debit;
+
+        if ($zeroBalances && $obj->balance)
+        {
+          $arr[$result->project_id] = $result;
+        }
+
+      }
+
+      return $arr;
+    }
+
+    return false;
+  }
+
+  /**
+   * get pending balances by project
+   *
+   * See method projectBalances for parameter definitions.
+   */
+  public static function pendingProjectBalances($user_id, $currency = null)
+  {
+    return self::projectBalances(false, $user_id, false, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
+  }
+
+  /**
+   * get consolidated balances by payment method
+   *
+   * Given the output of method projectBalances, consolidate the amounts
+   * of each project subaccount by payment method id.  Look up the
+   * primary payment method id for $user_id to get the primary payment
+   * method id.
+   *
+   * If $project_balances is null, call projectBalances.
+   *
+   * @param integer
+   * @param array
+   * @return mixed array|false
+   */
+  public static function paymentMethodBalances($user_id, $project_balances = null)
+  {
   }
 
   /**
@@ -929,13 +1012,16 @@ class Ledger extends BaseModel
    * completed transfer matching the pending transfers if funds are
    * already available.
    *
+   * If $project_id is empty, try to fund all projects with liabilities.
+   *
    * Return false if funds are not already available.
    *
+   * @param integer
    * @param integer
    * @param bool
    * @return mixed integer|false
    */
-  public static function completeTransfer($project_id, $use_credits = true)
+  public static function completeTransfer($user_id, $project_id = null, $use_credits = true)
   {
   }
 
