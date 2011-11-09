@@ -2157,7 +2157,7 @@ class HTW_User extends BaseModel
       if( $type == self::$_USER_TYPES['Client'] )
         $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('employers')->row()->cnt > 0);
       elseif( $type == self::$_USER_TYPES['Provider'] )
-        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0);
+        $this->_custom_vars[$index] = (($this->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0) or !$this->mustSee('complete_subscription') );
       elseif( $type == self::$_USER_TYPES['Administrator'] )
         $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Administrator']);
       elseif( $type == self::$_USER_TYPES['Moderator'] )
