@@ -191,6 +191,7 @@ class Users extends CI_Controller {
       $this->user->addDefaultSubscription('ALL JOBS AND CONTESTS', 'Open Jobs & Contests');
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
+      $this->user->saveNotifications();
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
 
