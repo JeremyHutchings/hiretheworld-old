@@ -577,7 +577,7 @@ class Projects extends CI_Controller {
         }
 
         // ended contests should not show deleted
-        $conditions = ($this->project->ended()) ? array('dt_entries.deleted' => 0) : null;
+        $conditions = ($this->project->ended() and !$this->auth_user->isAdministrator()) ? array('dt_entries.deleted' => 0) : null;
 
         $this->load->model('paymentmethod', 'paymentMethod', true);
         $this->load->library('pagination');

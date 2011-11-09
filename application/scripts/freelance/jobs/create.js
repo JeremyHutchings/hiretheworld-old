@@ -73,6 +73,14 @@ function unsetRequired() {
   }); 
 }
 
+function fillCountryCode(oSel)
+{
+  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
+  $.getJSON(url, function(country){
+	$('#country_code').val(country.country_code);
+  });
+}
+
 $(function() {
   $('#job-form').validate({
     rules: {
@@ -537,7 +545,11 @@ $(function() {
     }
   });
   
-
+  $('#countryCode').change(function(ev) {
+    ev.preventDefault();
+    fillCountryCode($('#countryCode').val());
+  });
+ 
   // Click handler for closing the consider design contest box
   $('#consider-contest #close').click(function(ev) {
     ev.preventDefault();

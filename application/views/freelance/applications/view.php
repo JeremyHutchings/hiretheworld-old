@@ -104,10 +104,9 @@
             <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
             <? if( $message ): ?>
             <div class="fakefile span-12 last">
-              <span class = "icon-attachment bold span-3 last">
-              Attachment
-              </span><br />
-              <span class="hint">File size should be less than 50 MB.</span>
+              <span class = "icon-attachment span-3 last">
+              <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> 
+              </span>
               <span class = "span-1 last hidden" id = "delete-file-icon">
               <img src = "/application/images/icon/list-item-delete.png">
               </span>
