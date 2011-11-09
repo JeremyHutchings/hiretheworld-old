@@ -9,14 +9,6 @@
       </a>
     </h2>
 
-    <? if( $this->auth_user->owns($entry->project()) or $this->auth_user->owns($entry) ): ?>
-      <div class="span-6 append-1 append-bottom">
-        <a href="#formcomment-form" id="message-designer" class="action">Send Private Message</a>
-        <?= form_hidden('receiver_id',$entry->designer()->id) ?>
-        <?= form_hidden('receiver_name',$entry->designer()->displayName())  ?>
-      </div>
-    <? endif ?>
-
     <? $name = strtolower($project->projectType()->_html->name) ?>
     <? if( $entry->rank() ): ?>
       <? $ratingDescription = 'Best '.$name.' design' ?>
