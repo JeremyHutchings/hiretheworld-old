@@ -10,11 +10,12 @@
 <div id="post-data" class="hidden"><?= $postdata ?></div>
 <div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
-  <div class="span-7">
+  <div class="span-10">
     <a href="#" class="action small expand-all">Expand All</a>
     <a href="#" class="action small collapse-all">Collapse All</a>
+    Returned <?= $system_project->countJobsByFilter($user_filter) ?> Results
   </div>
-  <div class="span-7 align-right last">
+  <div class="span-4 align-right last">
     <div class="pagination right"><?= $links ?></div>
   </div>
   <?= empty($projects) ? '<div>Sorry, returned 0 results</div>' : '' ?>
