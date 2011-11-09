@@ -1536,6 +1536,7 @@ class Users extends CI_Controller {
 
     $data['contractors'] = $this->htw_user->contractors( $conditions, $subcategories, $page_number );
     $data['contractorObject'] = $this->fr_user;
+    $data['resultCount'] = $this->htw_user->numberOfContractors($conditions);
 
     $pagination['uri_segment'] = 5;
     $pagination['total_rows'] = ceil( $this->htw_user->numberOfContractors($conditions) / 20 );
