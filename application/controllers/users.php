@@ -1536,9 +1536,10 @@ class Users extends CI_Controller {
 
     $data['contractors'] = $this->htw_user->contractors( $conditions, $subcategories, $page_number );
     $data['contractorObject'] = $this->fr_user;
+    $data['resultCount'] = $this->htw_user->numberOfContractors($conditions);
 
     $pagination['uri_segment'] = 5;
-    $pagination['total_rows'] = ceil( $this->htw_user->numberOfContractors($conditions) / 20 );
+    $pagination['total_rows'] = ceil( $data['resultCount'] / 20 );
     $pagination['per_page'] = 1;
     $pagination['cur_page'] = $page_number;
     $this->load->library('pagination', $pagination);
@@ -2031,7 +2032,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function updateEmail()
+  public function updateEmail()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -2051,7 +2052,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function myContests($user_type = 'client', $tab = 'all')
+  public function myContests($user_type = 'client', $tab = 'all')
   {
     if( !$this->auth_user->loggedIn() )
     {
@@ -2118,6 +2119,13 @@ class Users extends CI_Controller {
 
   public function userConfirmed(){
     $data['data'] = $this->auth_user->confirmed;
+    $this->load->view('ajax-response', $data);
+  }
+
+  public function closeSystemMessage($message)
+  {
+    $this->auth_user->recordSystemMessageAction($message, 'close');
+    $data['data'] = true;
     $this->load->view('ajax-response', $data);
   }
 
