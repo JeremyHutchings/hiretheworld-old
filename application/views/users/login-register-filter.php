@@ -2,7 +2,6 @@
   <div class="container">
     <div id="need-help-banner">
       <div id="need-help-text">Need Help? </div>
-      <div id="need-help-FAQ"><a href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">FAQ</a></div>
       <div id="need-help-phone">1-888-771-9675</div>
       <div id="need-help-phone-hours">9am-4:30 PST Mon-Fri</div>
     </div>

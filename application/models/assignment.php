@@ -270,6 +270,7 @@ class Assignment extends BaseModel
    */
   public function feeRate( $date = null )
   {
+    if( is_null( $date ) and isset( $this->start_date ) ) $date = $this->start_date;
     return $this->application()->terms()->feeRate( $date );
   }
 

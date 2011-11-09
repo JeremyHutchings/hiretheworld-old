@@ -30,6 +30,14 @@ function unsetRequired() {
   }); 
 }
 
+function fillCountryCode(oSel)
+{
+  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
+  $.getJSON(url, function(country){
+	$('#country_code').val(country.country_code);
+  });
+}
+
 function registerUser( new_location ) {
   if( $.trim( $('input[name="email_address"]').val() ) != '' ) {
     var reg_url = $('#base_url').val()+'ajax/autoRegister/';
@@ -799,6 +807,11 @@ $(function()
       fixed: true,
       delay: 100,
     },
+  });
+
+  $('#countryCode').change(function(ev) {
+    ev.preventDefault();
+    fillCountryCode($('#countryCode').val());
   });
 
   $('.satisfaction-guarantee-ribbon').qtip({

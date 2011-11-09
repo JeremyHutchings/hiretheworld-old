@@ -9,14 +9,6 @@
       </a>
     </h2>
 
-    <? if( $this->auth_user->owns($entry->project()) or $this->auth_user->owns($entry) ): ?>
-      <div class="span-6 append-1 append-bottom">
-        <a href="#formcomment-form" id="message-designer" class="action">Send Private Message</a>
-        <?= form_hidden('receiver_id',$entry->designer()->id) ?>
-        <?= form_hidden('receiver_name',$entry->designer()->displayName())  ?>
-      </div>
-    <? endif ?>
-
     <? $name = strtolower($project->projectType()->_html->name) ?>
     <? if( $entry->rank() ): ?>
       <? $ratingDescription = 'Best '.$name.' design' ?>
@@ -47,13 +39,11 @@
       <p><?= nl2br($entry->_html->disclaimer) ?></p>
     <? endif ?>
 
-    <? if( !$entry->project()->winnersSelected() ): ?>
+    <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
       <div class="discussion-div span-24 last">
         <?= $entry_discussion ?>
       </div>
-    <? endif ?>
-
-    <? if( $entry->project()->winnersSelected() ): ?>
+    <? else: ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">
         <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>

@@ -1,4 +1,4 @@
-<? if( $project->winnersSelected() ): ?>
+<? if( $project->winnersSelected() and !$this->auth_user->isAdministrator() ): ?>
   <?
     $projectTypeName = $project->projectType()->name;
     switch ($projectTypeName)
