@@ -185,22 +185,55 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
-   * test projectBalances and pendingProjectBalances
+   * test projectSummaries and pendingProjectSummaries
    */
-  public function testProjectBalances()
+  public function testProjectSummaries()
   {
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects_' . __FUNCTION__,
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
     ));
 
-    $results = Ledger::projectBalances(true, 1);
-    print_r($this->CI->db->last_query());
+    // no completed transactions (user 1)
+    $results = Ledger::projectSummaries(true, 1);
+    $this->assertEquals(0, count($results), "no completed transactions");
 
-    $results = Ledger::pendingProjectBalances(1);
-    print_r($this->CI->db->last_query());
-        print_r($results);
-    exit;
+    // no completed transactions (user 2)
+    $results = Ledger::projectSummaries(true, 2);
+    $this->assertEquals(0, count($results), "no completed transactions");
+
+    // user 3 does not exist
+    $results = Ledger::projectSummaries(true, 3);
+    $this->assertEquals(0, count($results), "user does not exist");
+
+    // negative balances for user 2, positive balances for user 3
+    $tests = array(
+      1 => array(
+        98 => array(2, 3, 0, -3),
+        99 => array(1, 4, 0, -4),
+      ),
+      2 => array(
+        98 => array(2, 0, 3, 3),
+        99 => array(1, 0, 4, 4),
+      ),
+      3 => array(), // user does not exist
+    );
+
+    foreach ($tests as $user_id => $expected)
+    {
+      $results = Ledger::pendingProjectSummaries($user_id);
+
+      $this->assertEquals(count($expected), count($results), "$user_id: matching expected array");
+      foreach ($expected as $expect_transaction_id => $expect)
+      {
+        $this->assertEquals($expect[0], $results[$expect_transaction_id]->count, "$user_id, $expect_transaction_id: matching expected count");
+        $this->assertEquals($expect[1], $results[$expect_transaction_id]->debit, "$user_id, $expect_transaction_id: matching expected debit");
+        $this->assertEquals($expect[2], $results[$expect_transaction_id]->credit, "$user_id, $expect_transaction_id: matching expected credit");
+        $this->assertEquals($expect[3], $results[$expect_transaction_id]->balance, "$user_id, $expect_transaction_id: matching expected balance");
+      }
+
+    }
+
   }
 
   /**
