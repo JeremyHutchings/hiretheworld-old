@@ -1916,18 +1916,62 @@ class HTW_User extends BaseModel
         // add payment method sticky
         $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
-      /*if( $this->childModel('dt_user')->numberOfTourneysStarted() > 0 )
-      {
-        // add need payment method sticky
-        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-      }*/
     }
 
-    // if ( !$this->minProfileCompleteness() )
-    //   if( $this->isInterestedIn('freelance') )
-    //     $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
+    if( !$this->minProfileCompleteness() and $this->isInterestedIn('freelance') and $this->mustSee('complete_profile') )
+      $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
 
     return $system_msgs;
+  }
+
+  /**
+   * checks if the user has done any action on the given system message
+   */
+  public function mustSee($message)
+  {
+    if( !$this->exists() or $this->isAdministrator() ) return false;
+    
+    if( !is_numeric($message) ) 
+    {
+      $ci = &get_instance();
+      $ci->load->model('SystemMessage');
+      $message_id = SystemMessage::$_TYPES[$message];
+    }
+    else $message_id = $message;
+
+    $cnt = $this->db->select('count(*) cnt')->where(array('user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+
+    return ($cnt > 0);
+  }
+
+  /**
+   * records action that this user did on the specific system message
+   * (i.e. if the user closes the sticky note)
+   */
+  public function recordSystemMessageAction($message, $action)
+  {
+    if( $this->exists() )
+    {
+      if( !is_numeric($action) or !is_numeric($message) )
+      {
+        $ci = &get_instance();
+        $ci->load->model('SystemMessage');
+      }
+
+      if( !is_numeric($action) ) $action_id = SystemMessage::$_ACTIONS[$action];
+      else $action_id = $action;
+
+      if( !is_numeric($message) ) $message_id = SystemMessage::$_TYPES[$message]['id'];
+      else $message_id = $message;
+
+      $record = array(
+        'user_id' => $this->id,
+        'message_id' => $message_id,
+        'action_id' => $action_id,
+        'date' => date('Y-m-d H:i:s')
+      );
+      $this->db->insert('users_system_messages', $record);
+    }
   }
 
   /**

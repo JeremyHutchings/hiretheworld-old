@@ -103,8 +103,8 @@ function displaySystemMessage() {
   $('a.system-notsticky-x').click(function(ev) {
     ev.preventDefault();
     $(this).parent().slideUp();
-    // TODO make an ajax call here so that the notsticky will forever be hidden from this user's view
-
+    var url = $('#base_url').val()+'users/closeSystemMessage/email';
+    $.post(url);
   });
 }
 
