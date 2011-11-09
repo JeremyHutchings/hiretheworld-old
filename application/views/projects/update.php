@@ -10,14 +10,20 @@
 <div id="post-data" class="hidden"><?= $postdata ?></div>
 <div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
-  <div class="span-9">
-    <a href="#" class="action small expand-all">Expand All</a>
-    <a href="#" class="action small collapse-all">Collapse All</a>
-    <?= empty($projects) ? '<span>Sorry, returned 0 results</span>' : '<span class="results">Returned '.$system_project->countJobsByFilter($user_filter).' Results</span>' ?>
-  </div>
-  <div class="span-5 align-right last">
-    <div class="pagination right"><?= $links ?></div>
-  </div>
+  <? if (!empty($projects)): ?>
+    <div class="span-8">
+      <a href="#" class="action small expand-all">Expand All</a>
+      <a href="#" class="action small collapse-all">Collapse All</a>
+      <span class="results"><?= $resultCount ?> Results</span>
+    </div>
+    <div class="span-6 align-right last">
+      <div class="pagination right"><?= $links ?></div>
+    </div>
+  <? else: ?>
+    <div>
+      <span>Sorry, returned 0 results</span>
+    </div>
+  <? endif ?>
   <? foreach ( $projects as $proj ): ?>
     <?
       $proj = $system_project->load($proj);
