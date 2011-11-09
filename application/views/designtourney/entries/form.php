@@ -15,7 +15,7 @@
         <div class="span-9">
           <?= form_label('Upload your entry') ?><br />
           <?= form_upload('upload','','class="required"') ?><br />
-          <span class="hint">File size should be less than 50MB and a 1:1 pixel ratio.</span>          
+          <span class="hint">File size should be less than 50MB and a 1:1 pixel ratio. Files must be .gif, .jpg, or .png format.</span>          
         </div>
       </div>
       <div class="span-22 last append-bottom">
