@@ -504,7 +504,7 @@ class Ledger extends BaseModel
 
       // collapse flags into a single bit array
       $arr = array();
-      $arr[self::$_ATTR['default']] = false;
+      $arr[self::$_ATTR['undefined']] = false;
 
       $flags = 0;
       foreach ($values as $value)
@@ -512,9 +512,9 @@ class Ledger extends BaseModel
         $value = (int)$value;
         $flags |= $value;
 
-        if ($value == self::$_ATTR['default'])
+        if ($value == self::$_ATTR['undefined'])
         {
-          $arr[self::$_ATTR['default']] = true;
+          $arr[self::$_ATTR['undefined']] = true;
         }
 
       }
@@ -523,7 +523,7 @@ class Ledger extends BaseModel
       // already been set)
       foreach (self::$_ATTR as $key)
       {
-        if ($key != self::$_ATTR['default'])
+        if ($key)
         {
           $arr[$key] = (($flags & $key) > 0);
         }
