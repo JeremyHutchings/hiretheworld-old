@@ -190,6 +190,7 @@ class Users extends CI_Controller {
       // Subscribe the user to the jobs and contests
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
+      $this->user->saveNotifications();
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
 

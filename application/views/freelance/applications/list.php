@@ -74,6 +74,9 @@
                     <a class="action yellow tiny" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">accept offer!</a>
                   <? elseif($application->is('finalized') ): ?>
                     <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$application->assignment()->id) ?>">provide feedback!</a>
+                  <? elseif($application->is('invited') ): ?>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
+                    <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
                   <? endif ?>
                 </td>
               </tr>
