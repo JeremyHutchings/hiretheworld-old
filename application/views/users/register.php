@@ -23,8 +23,8 @@
         </div>
          
         <div class="register-header span-19">
-          <h1>Register for Your HiretheWorld Account</h1>
-          <h2>Get ready to change the way you work - sign up for a free account in seconds!</h2>  
+          <h1>Sign Up for a Free Account in Seconds!</h1>
+          <h2>Get ready to change the way you work.</h2>  
         </div>
          
         <div class="register-box ">
@@ -34,7 +34,7 @@
               <?= form_label('Username:', 'user_name', array('class'=>'font-dark')) ?>
             </div>
             <div class="span-6 append-bottom last">
-              <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input required', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"chewbacca")) ?>
+              <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input required', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"Create a username")) ?>
             </div>
           </div>
           
@@ -43,7 +43,7 @@
               <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
             </div>
             <div class="span-6 append-bottom last">
-              <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input required email', 'id'=>'email_address', 'placeholder'=>"you@domain.com")) ?>
+              <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input required email', 'id'=>'email_address', 'placeholder'=>"Enter your email")) ?>
             </div>
           </div>
 
@@ -52,7 +52,7 @@
               <?= form_label('Password:', 'password', array('class'=>'font-dark')) ?>
             </div>
             <div class="span-6 append-bottom last">
-              <?= form_password(array('name'=>'password', 'value'=>'', 'class'=>'register-input required', 'id'=>'password', 'placeholder'=>"not1234")) ?>
+              <?= form_password(array('name'=>'password', 'value'=>'', 'class'=>'register-input required', 'id'=>'password', 'placeholder'=>"Create a password")) ?>
             </div>
           </div>
 
@@ -61,7 +61,7 @@
               <?= form_label('Confirm Password:', 'confirm_password', array('class'=>'font-dark')) ?>
             </div>
             <div class="span-6 append-bottom last">
-              <?= form_password(array('name'=>'confirm_password', 'value'=>'', 'class'=>'register-input required', 'id'=>'confirm_password', 'placeholder'=>"not1234")) ?>
+              <?= form_password(array('name'=>'confirm_password', 'value'=>'', 'class'=>'register-input required', 'id'=>'confirm_password', 'placeholder'=>"Reenter the password")) ?>
             </div>
           </div>
           
@@ -82,7 +82,8 @@
               <label for="user_agreement">I agree to HiretheWorld's User Agreement.<br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a></label>
             </div>
           </div>
-          <div class="span-9 prepend-7 append-bottom ">
+          <div id="social-connect" class="span-8 prepend-7 append-bottom ">
+            <p>Be more socialable, connect to these networks:</p>
             <? if( !$this->facebook->logged_in() ): ?>
               <a href="<?= $this->facebook->login_url() ?>" class="connect">
                 <img src="<?= site_url('application/images/facebook-connect-mini.png') ?>" alt="Connect with Facebook" />
@@ -95,7 +96,7 @@
               </p>
             <? endif ?>
             <? if( !$this->tweet->logged_in() ): ?>
-              <a href="<?= $this->tweet->login_url() ?>" class="connect">
+              <a href="<?= $this->tweet->login_url() ?>" class="connect last">
                 <img src="<?= site_url('application/images/twitter-connect-mini.png') ?>" alt="Connect with Twitter" />
               </a>
             <? else: ?>
@@ -106,8 +107,8 @@
               </p>
             <? endif ?>
           </div>
-          <div id="register-submit" class="span-15 last">
-            <a class="btn-submit action-right right" href="#">Register</a>
+          <div class="span-15 last">
+            <a class="btn-submit action-right medium right" href="#">Register</a>
           </div>
           <div class="login-link span-15 text-align-right">
             <p>Already have an account? <a href="<?= site_url('users/login') ?>">Login here</a></p>

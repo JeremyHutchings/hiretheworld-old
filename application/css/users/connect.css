@@ -16,3 +16,8 @@
   vertical-align: middle; 
   float: right;
 }
+
+#social-connect p {
+  margin-bottom: 0.6em;
+  line-height: 1.2;
+}

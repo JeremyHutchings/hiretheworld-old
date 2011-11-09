@@ -1,7 +1,7 @@
 <div id="content" class="container">
   <div class="span-24 prepend-top append-bottom last">
     <div class="login-header span-12">
-      <h1>Welcome back to HiretheWorld</h1>
+      <h1>Welcome back to HiretheWorld!</h1>
       <span>Think outside the office.</span>
       <div id="businesspeople-image">
         <img src="<?= site_url('application/images/line-of-businesspeople-small.png') ?>" alt="Business people" />
@@ -27,8 +27,8 @@
           </div>
         </div>
         
-        <div id="login-submit" class="login-submit span-10 prepend-third last">
-          <a class="btn-login action-right right" href="#">Login</a>
+        <div class="login-submit span-10 prepend-third last">
+          <a class="btn-login action-right medium right" href="#">Login</a>
         </div>
         
         <div class="span-10 prepend-third align-right">

@@ -38,7 +38,7 @@ a.action.large, a.action-right.large {
 }
 a.action.medium, a.action-right.medium {
   font-size: 180%;
-  font-weight: normal;
+  font-weight: bold;
 }
 a.action.small, a.action-right.small {
   font-size: 100%;

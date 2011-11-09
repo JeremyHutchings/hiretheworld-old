@@ -27,7 +27,7 @@
 
 input[type="checkbox"] {
 	margin: 0;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 label[for="email_address"],
@@ -50,6 +50,15 @@ input[name="password"],
 input[name="confirm_password"] {
   font-size: 1.5em;
   padding: 5px 20px 5px 4px;
+}
+
+input::-webkit-input-placeholder {
+    color: #e5e6e6;
+    font-style: italic;
+}
+input:-moz-placeholder {
+    color: #e5e6e6;
+    font-style: italic;
 }
 
 .text-align-right {
@@ -78,6 +87,7 @@ input[name="confirm_password"] {
 
 .register-header  h2 {  
   color: #777777;
+  margin-top: 0;
   font-size: 1.8em;
   font-weight: normal;
 }
@@ -98,19 +108,10 @@ input[name="confirm_password"] {
   margin-top: 20px;
 }
 
-#login-submit a,
-#register-submit a {
-  font-size: 170%;
-  margin-bottom: 2px;
-}
 
 .header .top ul li.current a span {
   visibility: hidden !important;
 }
-
-
-
-
 
 
 
