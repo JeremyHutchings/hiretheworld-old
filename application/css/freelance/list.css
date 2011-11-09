@@ -34,6 +34,22 @@
   top: 23px;
 }
 
+.contract .approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 20;
+  left: 45px;
+  top: -10px;
+  white-space: nowrap;
+  position: relative;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 9pt;
+  padding: 0px 2px 0px 2px;
+}
+
 #email-confirmation-box ol{
 	margin-left: 1.5em;
 }

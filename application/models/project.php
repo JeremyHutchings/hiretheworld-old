@@ -376,6 +376,24 @@ class Project extends BaseProject
   }
 
   /**
+  * Returns true if the project has specific styles associated with it
+  * If all the possible styles are selected for this project,
+  * then it translates to "I don't have any preferences"
+  *
+  */
+  public function hasStylePrefs()
+  {
+    $index = '_project_has_style_prefs_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $num_project_styles = count( $this->styles() );
+      $num_styles = $this->db->count_all('dt_styles');
+      $this->_custom_vars[$index] = ( $num_project_styles > 0 and $num_project_styles < $num_styles );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * Checks if the project has $style and returns 'true' if it does contain $style.
    *
    * @param style object $style : Using the id of this object to check if project has this style

@@ -204,8 +204,7 @@ class Projects extends CI_Controller {
       elseif ( $this->input->post('step') == 2 )
       {
         $this->project->saveAnswers();
-        if ( $this->input->post('pref') )
-          $this->project->saveStyles( $this->input->post('style_id') );
+        $this->project->saveStyles( $this->input->post('style_id') );
         $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
         if( is_null( $this->project->prize(1)->amount ) or $this->project->prize(1)->amount < $min_prize )
           $this->project->savePrizes( array( $min_prize  ) );
@@ -578,7 +577,7 @@ class Projects extends CI_Controller {
         }
 
         // ended contests should not show deleted
-        $conditions = ($this->project->ended()) ? array('dt_entries.deleted' => 0) : null;
+        $conditions = ($this->project->ended() and !$this->auth_user->isAdministrator()) ? array('dt_entries.deleted' => 0) : null;
 
         $this->load->model('paymentmethod', 'paymentMethod', true);
         $this->load->library('pagination');
@@ -1132,7 +1131,7 @@ class Projects extends CI_Controller {
                 $noTweet = true;
               }
 
-              $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/471447-how-can-i-ensure-that-my-contest-will-receive-a-lot-of-entries" target="_blank">best practices</a>!');
+              $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           break;
           case 'features':

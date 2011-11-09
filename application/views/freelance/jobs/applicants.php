@@ -23,7 +23,8 @@
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
-              <img src="<?= $badge->url(); ?>" class="approval_badge">
+            <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
+            <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
           <? endif ?>
         </div>
         <div class="span-22 last container" id = "title-container">
@@ -217,10 +218,10 @@
         </div>
 
         <div class = "right-col span-12 last" id = "right-col">
-          <div class = "span-12 last interview <?= $acceptable ? '':'tall'?>">
+          <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
             <? $this->load->view('jobs/interview-thread'); ?>
           </div>
-          <? if($acceptable): ?>
+          <? if( $acceptable and !$hired ): ?>
             <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">
               <?= form_hidden('job_id', $job->id) ?>
               <?= form_hidden('application_id', $application->id) ?>
