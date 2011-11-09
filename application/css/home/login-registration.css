@@ -53,11 +53,11 @@ input[name="confirm_password"] {
 }
 
 input::-webkit-input-placeholder {
-    color: #e5e6e6;
+    color: #C8C8C8;
     font-style: italic;
 }
 input:-moz-placeholder {
-    color: #e5e6e6;
+    color: #C8C8C8;
     font-style: italic;
 }
 
