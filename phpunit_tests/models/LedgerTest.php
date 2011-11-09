@@ -189,7 +189,6 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testProjectBalances()
   {
-    return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects_' . __FUNCTION__,
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,

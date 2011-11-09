@@ -218,10 +218,10 @@
         </div>
 
         <div class = "right-col span-12 last" id = "right-col">
-          <div class = "span-12 last interview <?= $acceptable ? '':'tall'?>">
+          <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
             <? $this->load->view('jobs/interview-thread'); ?>
           </div>
-          <? if($acceptable): ?>
+          <? if( $acceptable and !$hired ): ?>
             <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">
               <?= form_hidden('job_id', $job->id) ?>
               <?= form_hidden('application_id', $application->id) ?>
@@ -234,7 +234,7 @@
                 <div class="span-12 last fileinputs">
                   <input name = "attachment" type="file" class="file" />
                   <div class="fakefile span-12 last">
-                    <span class = "icon-attachment bold">Attachment</span>
+                    <span class = "icon-attachment"><span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> </span>
                     <span class = "span-1 last hidden" id = "delete-file-icon">
                       <img src = "/application/images/icon/list-item-delete.png">
                     </span>

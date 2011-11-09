@@ -10,7 +10,7 @@
           <h2>Payment Information</h2>
         <? endif ?>
       </div>
-     
+
       <? if( !$this->auth_user->loggedIn() ) : ?>
         <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
         <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
@@ -59,10 +59,12 @@
             <?= form_input('area_code', '', 'class="area-code digits nosave required" id="area_code"') ?>
             <?= form_input('number', '', 'class="local-number digits nosave required" id="number"') ?>
             <?= form_hidden('phone', '') ?>
+          <div class="span-15 append-bottom">
             <div class="country-code hint">(Country Code)</div>
             <div class="area-code hint">(Area Code)</div>
             <div class="local-number hint">(Dialing Number)</div>
             <p class="hint clear">We will only contact you when needed to make sure your job is successful.</p>
+          </div>
           </div>
         <? endif?>
       <? else: ?>
@@ -83,7 +85,7 @@
           <div class="span-15 append-bottom pmi">
             <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
             <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
-          </div> 
+          </div>
         <? else: $hidden = '' ?>
         <? endif ?>
         <div id="new-card" class="<?= $hidden ?>">
@@ -115,7 +117,7 @@
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Country', 'countryCode') ?>
-            <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info"') ?>
+            <?= form_dropdown( 'countryCode', $countries, '', 'class="needed nosave account-info cc-info" id="countryCode"') ?>
           </div>
           <div class="span-12 append-bottom hidden" id="province">
           </div>
@@ -146,7 +148,7 @@
                   <? if( $job->tax() > 0 ): ?>
                     Tax: <?= money( $job->tax() ) ?>
                     <br />
-                  <? endif ?>  
+                  <? endif ?>
                 </strong>
               <? endif ?>
               <? if( count( $this->auth_user->paymentMethods('active') ) == 0 and $budgetType->deposit > 0 ): ?>
@@ -165,7 +167,6 @@
     </div>
 
     <p>By clicking Post My Job, you agree to the HiretheWorld <a href="#">terms of service</a>.</p>
-
     <div class="span-24 align-left prepend-top append-bottom">
       <a href="#" class="action save silver" id="save-for-later">Save for later</a>
       <a href="#" id="post-job" class="action confirm">Post my Job!</a>
