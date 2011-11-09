@@ -1935,13 +1935,13 @@ class HTW_User extends BaseModel
     {
       $ci = &get_instance();
       $ci->load->model('SystemMessage');
-      $message_id = SystemMessage::$_TYPES[$message];
+      $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
     else $message_id = $message;
 
-    $cnt = $this->db->select('count(*) cnt')->where(array('user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+    $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
 
-    return ($cnt > 0);
+    return ($cnt == 0);
   }
 
   /**

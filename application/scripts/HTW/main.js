@@ -103,8 +103,9 @@ function displaySystemMessage() {
   $('a.system-notsticky-x').click(function(ev) {
     ev.preventDefault();
     $(this).parent().slideUp();
-    var url = $('#base_url').val()+'users/closeSystemMessage/email';
-    $.post(url);
+    var id = $(this).parents('div.system-message-container').attr('id');
+    var url = $('#base_url').val()+'users/closeSystemMessage/';
+    $.post(url + id);
   });
 }
 
