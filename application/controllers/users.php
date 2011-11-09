@@ -2096,7 +2096,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function updateEmail()
+  public function updateEmail()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -2116,7 +2116,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function myContests($user_type = 'client', $tab = 'all')
+  public function myContests($user_type = 'client', $tab = 'all')
   {
     if( !$this->auth_user->loggedIn() )
     {
@@ -2183,6 +2183,13 @@ class Users extends CI_Controller {
 
   public function userConfirmed(){
     $data['data'] = $this->auth_user->confirmed;
+    $this->load->view('ajax-response', $data);
+  }
+
+  public function closeSystemMessage($message)
+  {
+    $this->auth_user->recordSystemMessageAction($message, 'close');
+    $data['data'] = true;
     $this->load->view('ajax-response', $data);
   }
 
