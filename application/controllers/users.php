@@ -305,11 +305,21 @@ class Users extends CI_Controller {
         
         $this->auth_user->subscribe($notifications);
         $this->auth_user->saveNotifications();
+        $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
+        redirect('home/dashboard');
       }
-      redirect('home/dashboard');
+      else{ // if nothing is checked, we assume they skipped the subscription
+        $this->skip();
+      }
     }
   }
 
+  // user clicked skip link or unchecked everything
+  function skip()
+  {
+    $this->auth_user->recordSystemMessageAction('complete_subscription', 'close');
+    redirect('home/dashboard');
+  }
   function changePassword()
   {
     if( $this->auth_user->loggedIn() )
