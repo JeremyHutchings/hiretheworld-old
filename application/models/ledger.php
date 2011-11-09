@@ -130,8 +130,9 @@ class Ledger extends BaseModel
 
   /** @var static array */
   static $_ATTR = array(
-    'default'   => 0,     // no attributes
-    'htwcredit' => 1,     // htw credit?
+    'undefined' => 0,     // no attributes
+    'default'   => 1,     // normal
+    'htwcredit' => 2,     // htw credit
   );
 
   /** @var ledger constructor */
@@ -242,7 +243,12 @@ class Ledger extends BaseModel
    * close date of a transaction
    *
    * A transaction is completed only if this function returns a valid
-   * date.
+   * date.  This method exists to support partial transactions.  If
+   * partial transactions are never used, it is faster to query the
+   * 'modified' field instead of using this method.  Alternatively, any
+   * transactions that are not complete are not considered closed, so
+   * this method may be used to return a valid date only if the
+   * transaction is complete.
    *
    * Returns:
    * - close date if transaction is complete
@@ -322,6 +328,88 @@ class Ledger extends BaseModel
   public static function userBalance($user_id, $project_id = null, $currency = null)
   {
     return self::balance($user_id, $project_id, self::$_TYPE['default'], false, $currency, null);
+  }
+
+  /**
+   * get balances by project
+   *
+   * Get balances for all projects.
+   *
+   * If $zeroBalances is true, include records with zero balances, else
+   * only include records with non-zero blanaces.
+   *
+   * See method summary() for parameter definitions.  Note that since
+   * $status defaults to false, this method will normally return
+   * balances for completed projects, which should always be zero.
+   * Method pendingProjectBalances calls this method with parameters
+   * filtering out pending statues.
+   *
+   * Returns array of (project_id => summary_object)
+   *
+   * @param bool
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed string|null
+   * @param mixed integer|array|false
+   * @return array
+   */
+  public static function projectBalances($zeroBalances = false, $user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  {
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr);
+    $results = $db->group_by('project_id')->select('project_id')->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
+    if (count($results))
+    {
+      $arr = array();
+      foreach ($results as $result)
+      {
+        $obj = new stdClass();
+
+        $obj->count = (int)$result->count;
+        $obj->debit = (empty($result->debit)) ? 0 : (double)$result->debit;
+        $obj->credit = (empty($result->credit)) ? 0 : (double)$result->credit;
+        $obj->balance = $result->credit - $result->debit;
+
+        if ($zeroBalances && $obj->balance)
+        {
+          $arr[$result->project_id] = $result;
+        }
+
+      }
+
+      return $arr;
+    }
+
+    return false;
+  }
+
+  /**
+   * get pending balances by project
+   *
+   * See method projectBalances for parameter definitions.
+   */
+  public static function pendingProjectBalances($user_id, $currency = null)
+  {
+    return self::projectBalances(false, $user_id, false, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
+  }
+
+  /**
+   * get consolidated balances by payment method
+   *
+   * Given the output of method projectBalances, consolidate the amounts
+   * of each project subaccount by payment method id.  Look up the
+   * primary payment method id for $user_id to get the primary payment
+   * method id.
+   *
+   * If $project_balances is null, call projectBalances.
+   *
+   * @param integer
+   * @param array
+   * @return mixed array|false
+   */
+  public static function paymentMethodBalances($user_id, $project_balances = null)
+  {
   }
 
   /**
@@ -587,9 +675,6 @@ class Ledger extends BaseModel
    * that the released htw credits can not be withdrawn by the user who
    * is paying with credits.
    *
-   * HTW credits can only be used if they are in a user's default
-   * acount.
-   *
    * Return the transaction id or null on error.
    *
    * @param double
@@ -804,37 +889,59 @@ class Ledger extends BaseModel
     $use_credits = ($use_credits) ? is_null($source->project_id) : false;
 
     // if enough funds are available, create a 'completed' transaction
-    // - try to fund from credits only first
-    $balance_credits = ($use_credits) ? self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
-    if ($balance_credits >= $source->debit)
-    {
-      // convert htw credits to real funds first
-      if (!self::useCredits($source->debit, $source->user_id, $source->currency))
-      {
-        return false;
-      }
-
-      // fund the balance with converted htw credits
-      return self::transitionHelper($transaction_id, self::$_STATUS['completed']);
-    }
-
-    // - not enough credits, so fund from the main account (too)
+    // - try to fund from project credits first, the user credits, and
+    //   finally any positive balance in the user's main account
+    $balance_project_credits = ($use_credits && (!is_null($source->project_id))) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
+    $balance_user_credits = ($use_credits) ? self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
     $balance_default = self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency);
-    if (($balance_default + $balance_credits) >= $source->debit)
+
+    if (($balance_project_credits + $balance_user_credits + $balance_default) >= $source->debit)
     {
-      if ($balance_credits > 0)
+      $last_transaction_id = 0;
+      $remaining_amount = $source->debit;
+
+      // use project credits
+      if (($balance_project_credits > 0) && ($remaining_amount > 0))
       {
+        $amount = ($balance_project_credits < $remaining_amount) ? $balance_project_credits : $remaining_amount;
+        $remaining_amount -= $amount;
+
         // convert htw credits to real funds first
-        if (!self::useCredits($balance_credits, $source->user_id, $source->currency))
+        if (!self::useCredits($amount, $source->user_id, $source->project_id, $source->currency))
         {
           return false;
         }
 
         // fund the balance with converted htw credits
-        self::transitionHelper($transaction_id, self::$_STATUS['completed'], $balance_credits);
+        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
 
-      return self::transitionHelper($transaction_id, self::$_STATUS['completed'], $source->debit - $balance_credits);
+      // use user credits
+      if (($balance_user_credits > 0) && ($remaining_amount > 0))
+      {
+        $amount = ($balance_user_credits < $remaining_amount) ? $balance_user_credits : $remaining_amount;
+        $remaining_amount -= $amount;
+
+        // convert htw credits to real funds first
+        if (!self::useCredits($amount, $source->user_id, null, $source->currency))
+        {
+          return false;
+        }
+
+        // fund the balance with converted htw credits
+        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
+      }
+
+      // use user balance
+      if (($balance_default > 0) && ($remaining_amount > 0))
+      {
+        $amount = ($balance_default < $remaining_amount) ? $balance_default : $remaining_amount;
+        $remaining_amount -= $amount;
+
+        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
+      }
+
+      return $last_transaction_id;
     }
 
     // if not enough funds are available, create a 'pending' transaction
@@ -905,13 +1012,16 @@ class Ledger extends BaseModel
    * completed transfer matching the pending transfers if funds are
    * already available.
    *
+   * If $project_id is empty, try to fund all projects with liabilities.
+   *
    * Return false if funds are not already available.
    *
+   * @param integer
    * @param integer
    * @param bool
    * @return mixed integer|false
    */
-  public static function completeTransfer($project_id, $use_credits = true)
+  public static function completeTransfer($user_id, $project_id = null, $use_credits = true)
   {
   }
 
@@ -1066,6 +1176,9 @@ class Ledger extends BaseModel
    * same project id, type, and attr as the source if they are not
    * specified.
    *
+   * If $amount < 0, transferHelper is called with a positive amount and
+   * he source and target fields are switched.
+   *
    * Does NOT check to see if funds are available.
    *
    * Return the transaction id or false on error.
@@ -1093,8 +1206,14 @@ class Ledger extends BaseModel
 
     $target_user_id = empty($target_user_id) ? null : $target_user_id;
     $target_project_id = empty($target_project_id) ? $source_project_id : $target_project_id;
-    $target_type = empty($target_type) ? $source_type : $target_type;
-    $target_attr = empty($target_attr) ? $source_attr : $target_attr;
+    $target_type = is_null($target_type) ? $source_type : $target_type;
+    $target_attr = is_null($target_attr) ? $source_attr : $target_attr;
+
+    // handle for negative amounts
+    if ($amount < 0)
+    {
+      return self::transferHelper($amount * -1, $target_user_id, $target_project_id, $target_type, $target_attr, $source_user_id, $source_project_id, $source_type, $source_attr, $currency, $note);
+    }
 
     // source entry
     $source = new self;

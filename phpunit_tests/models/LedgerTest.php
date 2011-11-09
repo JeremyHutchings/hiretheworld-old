@@ -185,6 +185,26 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test projectBalances and pendingProjectBalances
+   */
+  public function testProjectBalances()
+  {
+    return;
+    $this->dbfixt(array(
+      'projects' => __CLASS__ . '/projects_' . __FUNCTION__,
+      'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
+    ));
+
+    $results = Ledger::projectBalances(true, 1);
+    print_r($this->CI->db->last_query());
+
+    $results = Ledger::pendingProjectBalances(1);
+    print_r($this->CI->db->last_query());
+        print_r($results);
+    exit;
+  }
+
+  /**
    * test types
    */
   public function testTypes()
@@ -267,9 +287,9 @@ class LedgerTest extends CIUnit_TestCase
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
-      array(1, array('default' => true,  'htwcredit' => true)),
-      array(2, array('default' => true,  'htwcredit' => false)),
-      array(3, array('default' => false, 'htwcredit' => true)),
+      array(1, array('undefined' => false, 'default' => true,  'htwcredit' => true)),
+      array(2, array('undefined' => false, 'default' => true,  'htwcredit' => false)),
+      array(3, array('undefined' => false, 'default' => false, 'htwcredit' => true)),
       array(4, false),
     );
 
@@ -381,7 +401,7 @@ class LedgerTest extends CIUnit_TestCase
 
     // transfer an amount from root to root
     $amount = 123.45;
-    $tx_id = Ledger::transfer($amount, null, null, null, null, null);
+    $tx_id = Ledger::transfer($amount, null, null, null, null, 1);
 
     // verify that the transaction id was set properly and that the
     // proper amounts were debitted and creditted
@@ -391,6 +411,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals($tx_id, $row->transaction_id, "transaction id should be set to the row id of the first element of the pair");
     $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
     $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(null, $row->user_id, "user id should match");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
     $this->assertEquals($amount, $row->debit, "debit $amount");
     $this->assertEquals(0, $row->credit, "credit 0");
@@ -401,13 +422,42 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals($tx_id, $row->transaction_id, "transaction id should be set to the row id of the first element of the pair");
     $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
     $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(1, $row->user_id, "user id should match");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
     $this->assertEquals(0, $row->debit, "debit 0");
     $this->assertEquals($amount, $row->credit, "credit $amount");
+
+    // transfer a negative amount from root to root
+    $amount = -234.56;
+    $tx_id = Ledger::transfer($amount, null, null, null, null, 1);
+
+    // verify that the transaction id was set properly and that the
+    // proper amounts were debitted and creditted
+
+    $row = $this->CI->db->where('id', $tx_id)->where('transaction_id', $tx_id)->get('ledger')->row();
+    $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $row->modified, "modified time out of range");
+    $this->assertEquals($tx_id, $row->transaction_id, "transaction id should be set to the row id of the first element of the pair");
+    $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(1, $row->user_id, "user id should match");
+    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals($amount * -1, $row->debit, "debit $amount");
+    $this->assertEquals(0, $row->credit, "credit 0");
+
+    // can assume that the next row is the second half of the transaction
+    $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
+    $this->assertGreaterThanOrEqual(date("Y-m-d H:i:s", strtotime("-1 second")), $row->modified, "modified time out of range");
+    $this->assertEquals($tx_id, $row->transaction_id, "transaction id should be set to the row id of the first element of the pair");
+    $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(null, $row->user_id, "user id should match");
+    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals(0, $row->debit, "debit 0");
+    $this->assertEquals($amount * -1, $row->credit, "credit $amount");
   }
 
   /**
-   * test addCredits
+   * test addCredits (and useCredits)
    *
    * Builds on testTransfer and makes sure that a target user is set
    * properly.
@@ -442,13 +492,41 @@ class LedgerTest extends CIUnit_TestCase
     // can assume that the next row is the second half of the transaction
     $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
     $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
-    $this->assertEquals(Ledger::$_TYPE['htwcredit'], $row->type, "type should be credits");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(null, $row->project_id, "project id should be null");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
     $this->assertEquals(0, $row->debit, "debit 0");
     $this->assertEquals($amount, $row->credit, "credit $amount");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
+
+    // use credits from user 1's default account
+    $amount = 23.45;
+    $tx_id = Ledger::useCredits($amount, 1);
+
+    // verify that the transaction id was set properly and that the
+    // proper amounts were debitted and creditted
+
+    $row = $this->CI->db->where('id', $tx_id)->where('transaction_id', $tx_id)->get('ledger')->row();
+    $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(1, $row->user_id, "user id should be 1");
+    $this->assertEquals(null, $row->project_id, "project id should be null");
+    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals($amount, $row->debit, "debit $amount");
+    $this->assertEquals(0, $row->credit, "credit 0");
+    $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
+
+    // can assume that the next row is the second half of the transaction
+    $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
+    $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(1, $row->user_id, "user id should be 1");
+    $this->assertEquals(null, $row->project_id, "project id should be null");
+    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals(0, $row->debit, "debit 0");
+    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertEquals(Ledger::$_ATTR['default'], $row->attr, "htwcredit attr not set");
 
     // transfer credits to user 1's project 2 account in currency 'ca'
     $amount = 234.56;
@@ -470,13 +548,41 @@ class LedgerTest extends CIUnit_TestCase
     // can assume that the next row is the second half of the transaction
     $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
     $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
-    $this->assertEquals(Ledger::$_TYPE['htwcredit'], $row->type, "type should be credits");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(2, $row->project_id, "project id should be 2");
     $this->assertEquals('ca', $row->currency, "currency should be 'ca'");
     $this->assertEquals(0, $row->debit, "debit 0");
     $this->assertEquals($amount, $row->credit, "credit $amount");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
+
+    // use credits from user 1's project 2 account in currency 'ca'
+    $amount = 34.56;
+    $tx_id = Ledger::useCredits($amount, 1, 2, 'ca');
+
+    // verify that the transaction id was set properly and that the
+    // proper amounts were debitted and creditted
+
+    $row = $this->CI->db->where('id', $tx_id)->where('transaction_id', $tx_id)->get('ledger')->row();
+    $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(1, $row->user_id, "user id should be 1");
+    $this->assertEquals(null, $row->project_id, "project id should be null");
+    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals($amount, $row->debit, "debit $amount");
+    $this->assertEquals(0, $row->credit, "credit 0");
+    $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
+
+    // can assume that the next row is the second half of the transaction
+    $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
+    $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(1, $row->user_id, "user id should be 1");
+    $this->assertEquals(null, $row->project_id, "project id should be null");
+    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals(0, $row->debit, "debit 0");
+    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertEquals(Ledger::$_ATTR['default'], $row->attr, "htwcredit attr not set");
   }
 
 }
