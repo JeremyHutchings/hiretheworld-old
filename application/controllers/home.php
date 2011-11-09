@@ -54,6 +54,7 @@ class Home extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('projectWinner', 'projectWinner', true);
+      $this->load->model('Category', 'Category', true);
 
       $data['jobs'] = array();
       $data['applications'] = array();
@@ -74,12 +75,19 @@ class Home extends CI_Controller {
       $data['notificationObject'] = $this->notification;
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
-      $data['view'] = 'users/home';
+      $data['job_categories'] = $this->Category->all(1, true);
+      $data['frequency'] = array('Once a Day', 'Once a Week', 'Once a month');
+
+      if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
+        $data['view'] = 'users/home-freelance';
+      else
+        $data['view'] = 'users/home';
       $data['assets'] = get_assets('users/home');
-      $data['view'] = 'users/home';
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
       $data['sidebar'] = '';
+      
+
       $this->load->view('includes/main', $data);
     }
     else

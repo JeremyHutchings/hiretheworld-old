@@ -188,7 +188,6 @@ class Users extends CI_Controller {
     if( $this->user->save() )
     {
       // Subscribe the user to the jobs and contests
-      $this->user->addDefaultSubscription('ALL JOBS AND CONTESTS', 'Open Jobs & Contests');
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
 
@@ -242,6 +241,70 @@ class Users extends CI_Controller {
       // $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']), 0);
 
       redirect();
+    }
+  }
+
+  function subscribe()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $fr_categories = $this->input->post('jobs');
+      $contest_categories = $this->input->post('contests');
+      if( !empty($fr_categories) or !empty($contest_categories) )
+      {
+        $notifications[0] = '37';
+        $notifications = array();
+        if($this->input->post('freq') == 0){
+          for($i = 1; $i < 8; $i++)
+            $notifications[$i] = '37_'.($i); 
+        }
+        else
+        {
+          $notifications = $this->input->post('notifications');
+        }
+        
+        $filter = $this->load->model_temp('userfilter', true);
+        $subscription = $this->load->model_temp('subscription', true);
+        $category = $this->load->model_temp('category', true);
+        $filter->clear();
+        // Put the default values for a filter into it
+        $filter->defaultFilter( 'ALL' );
+        $contest_categories = array();
+
+        // creates a filter for all design contests
+        if($this->input->post('contests')){
+          $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
+          $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
+        }
+      
+        
+        foreach ($fr_categories as $key => $value)
+           $temp[$value] = $fr_categories[$key];
+        $fr_categories = $temp;
+        unset($temp);
+
+        // if user subscribe anything relates to new job/contest
+        // 37 needs to be there
+        
+        $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
+          
+        $filter->user_id = $this->auth_user->id;
+        $filter->name = 'Open Jobs & Contests';
+        // Set status to open
+        $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
+        $filter->save();
+
+        $objectClass = get_class( $filter );
+        $messageType = 50004; // This is for a new open system project
+
+        // Subscribe to the filter we just created
+        if( $filter->exists() )
+          $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
+        
+        $this->auth_user->subscribe($notifications);
+        $this->auth_user->saveNotifications();
+      }
+      redirect('home/dashboard');
     }
   }
 
