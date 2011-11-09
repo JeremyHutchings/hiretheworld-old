@@ -39,23 +39,24 @@ $(function() {
       $('ul#customized-freq').hide();
   });
 
-  $('ul#nav li:nth-child(4)').qtip({
-    content: 'Click here to browse our jobs and contests!',
-    position: {
-      my: 'top center',
-      at: 'bottom center'
-    },
-    style: {
-      classes: 'ui-tooltip-light',
-      width: 150
-    },
-    hide: {
-      fixed: true
-    },
-    show: {
-      target: $('div#dashboard')
-    }
+  // @todo: add tooltip
+  // $('ul#nav li:nth-child(4)').qtip({
+  //   content: 'Click here to browse our jobs and contests!',
+  //   position: {
+  //     my: 'top center',
+  //     at: 'bottom center'
+  //   },
+  //   style: {
+  //     classes: 'ui-tooltip-light',
+  //     width: 150
+  //   },
+  //   hide: {
+  //     fixed: true
+  //   },
+  //   show: {
+  //     target: $('div#dashboard')
+  //   }
 
-  });
+  // });
 });
 

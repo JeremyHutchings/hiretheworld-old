@@ -6,7 +6,7 @@
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
-  <div class="span-19 last">  
+  <div class="span-14">  
   
   <? /****************** Notifictaions *****************/ ?>
   <? // Should decide what to do with this widget ?>

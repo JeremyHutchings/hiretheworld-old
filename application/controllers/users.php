@@ -250,8 +250,10 @@ class Users extends CI_Controller {
     {
       $fr_categories = $this->input->post('jobs');
       $contest_categories = $this->input->post('contests');
+      // check if use has select anything at all
       if( !empty($fr_categories) or !empty($contest_categories) )
       {
+        // need 37 to be in the notifications column
         $notifications[0] = '37';
         $notifications = array();
         if($this->input->post('freq') == 0){
