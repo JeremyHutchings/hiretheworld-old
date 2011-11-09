@@ -8,7 +8,7 @@
       </div>
     </div>
     <form id="login-form" action="<?= site_url('users/login/process') ?>" method="post">
-      <div class="login-box span-18">
+      <div class="login-box">
         <div class="clear prepend-top">
           <div class="span-4 append-bottom align-right">
             <?= form_label('Username:','user_name', array('class'=>'font-dark')) ?>
