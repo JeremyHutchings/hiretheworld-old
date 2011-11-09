@@ -1918,7 +1918,7 @@ class HTW_User extends BaseModel
       }
     }
 
-    if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') )
+    if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and !$this->isClient() )
       $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
 
     return $system_msgs;
