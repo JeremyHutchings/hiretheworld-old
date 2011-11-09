@@ -88,3 +88,34 @@
   withdrawal_method_id: 
   attr: 1
   note: 
+- id: 7
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 7
+  status: 1
+  type: 0
+  user_id: 1
+  project_id: 98
+  currency: us
+  debit: 1.00
+  credit: 0.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 1
+  note: 
+- id: 8
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 7
+  status: 1
+  type: 0
+  user_id: 2
+  project_id: 98
+  currency: us
+  debit: 0.00
+  credit: 1.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 1
+  note: 
+
