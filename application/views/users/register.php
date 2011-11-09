@@ -65,8 +65,8 @@
             </div>
           </div>
           
-          <div class="span-10 prepend-7" style ="margin-bottom: 5px;">
-            <div class="span-1" style="margin-top: 3px;">
+          <div class="span-10 prepend-7 margin-bottom-small">
+            <div class="span-1">
               <?= form_checkbox(array('name'=>'newsletter', 'id'=>'newsletter', 'checked'=>'checked', 'value'=>'1')); ?>
             </div>
             <div class="span-8">
@@ -75,12 +75,12 @@
           </div>
           
           <div class="span-10 prepend-7 append-bottom">
-          <div class="span-1" style="margin-top: 3px;">
-            <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement', 'value'=>0, 'class'=>'required')); ?>
-          </div>
-          <div class="span-8">
-            <label for="user_agreement">I agree to HiretheWorld's User Agreement<br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a></label>
-          </div>
+            <div class="span-1">
+              <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement', 'value'=>0, 'class'=>'required')); ?>
+            </div>
+            <div class="span-8">
+              <label for="user_agreement">I agree to HiretheWorld's User Agreement<br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a></label>
+            </div>
           </div>
           <div class="span-9 prepend-7 append-bottom ">
             <? if( !$this->facebook->logged_in() ): ?>

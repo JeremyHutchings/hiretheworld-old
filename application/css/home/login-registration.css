@@ -25,56 +25,9 @@
   text-decoration: none;
 }
 
-/* .new-to-hiretheworld a {
-  font: 15px Arial, Helvetica, sans-serif;
-} */
-
 input[type="checkbox"] {
 	margin: 0;
-}
-
-.new-register-CTA {
-	background: url("/application/images/cta-large-background-white.jpg") repeat-x;
-	width: 200px;
-	height: 31px;
-	padding: 7px 0 0 0;
-	border: 1px solid #cccccc;
-	border-radius: 5px;
-	-moz-border-radius: 5px;
-	margin: 10px 0 0 0;
-	position: relative;
-	display: block;
-	text-align: center;
-}
-
-.new-register-CTA a {
-	font: 18px Arial, Helvetica, sans-serif;
-	color: #0e76bc;
-	text-decoration: none;
-	font-weight: bold;
-	width: 200px;
-	height: 38px;
-	display: block;
-}
-
-.new-register-CTA a:visited {
-	font: 18px Arial, Helvetica, sans-serif;
-	color: #0e76bc;
-	text-decoration: none;
-	font-weight: bold;
-	width: 200px;
-	height: 38px;
-	display: block;
-}
-
-.new-register-CTA a:hover {
-	font: 18px Arial, Helvetica, sans-serif;
-	color: #0e76bc;
-	text-decoration: none;
-	font-weight: bold;
-	width: 200px;
-	height: 38px;
-	display: block;
+  margin-top: 3px;
 }
 
 label[for="email_address"],
@@ -99,13 +52,13 @@ input[name="confirm_password"] {
   padding: 5px 20px 5px 4px;
 }
 
-input[placeholder] {
-  font-style: italic;
-}
-
 .text-align-right {
   text-align: right;
 }
+
+.margin-bottom-small {
+  margin-bottom: 5px;
+}  
 
 .login-link {
   margin-top: 5px;
@@ -151,6 +104,9 @@ input[placeholder] {
   margin-bottom: 2px;
 }
 
+.header .top ul li.current a span {
+  visibility: hidden !important;
+}
 
 
 
