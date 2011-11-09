@@ -70,7 +70,7 @@
               <?= form_checkbox(array('name'=>'newsletter', 'id'=>'newsletter', 'checked'=>'checked', 'value'=>'1')); ?>
             </div>
             <div class="span-8">
-              <label for="newsletter">Send me the HireTheWorld Newsletter!</label>
+              <label for="newsletter">Send me the HiretheWorld newsletter!</label>
             </div>
           </div>
           
@@ -79,7 +79,7 @@
               <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement', 'value'=>0, 'class'=>'required')); ?>
             </div>
             <div class="span-8">
-              <label for="user_agreement">I agree to HiretheWorld's User Agreement<br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a></label>
+              <label for="user_agreement">I agree to HiretheWorld's User Agreement.<br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a></label>
             </div>
           </div>
           <div class="span-9 prepend-7 append-bottom ">
