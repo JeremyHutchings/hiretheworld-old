@@ -1,26 +1,33 @@
 /* LOGIN and REGISTRATION */
 
 .login-box {
+  background-color: #fcfcfc;
 	border: 1px #cecece solid;
 	border-radius: 5px;
 	-moz-border-radius: 5px;
 	padding: 10px;
-	width: 570px;
+	width: 430px;
 	float: left
 }
 
 .register-box {
+  background-color: #fcfcfc;
 	border: 1px #cecece solid;
 	border-radius: 5px;
 	-moz-border-radius: 5px;
 	padding: 10px;
-	width: 670px;
+  margin-left: 60px;
+	width: 600px;
 	float: left;
 }
 
-.new-to-hiretheworld a {
-  font: 15px Arial, Helvetica, sans-serif;
+.register-box a {
+  text-decoration: none;
 }
+
+/* .new-to-hiretheworld a {
+  font: 15px Arial, Helvetica, sans-serif;
+} */
 
 input[type="checkbox"] {
 	margin: 0;
@@ -69,3 +76,87 @@ input[type="checkbox"] {
 	height: 38px;
 	display: block;
 }
+
+label[for="email_address"],
+label[for="user_name"],
+label[for="password"],
+label[for="confirm_password"] {
+  font-size: 2em;
+  color: #777777;
+  font-weight: normal;
+}
+
+label[for="newsletter"],
+label[for="user_agreement"] {
+  font-weight: normal;
+}
+
+input[name="email_address"],
+input[name="user_name"],
+input[name="password"],
+input[name="confirm_password"] {
+  font-size: 1.5em;
+  padding: 5px 20px 5px 4px;
+}
+
+input[placeholder] {
+  font-style: italic;
+  color: #E5E6E6;
+}
+
+.text-align-right {
+  text-align: right;
+}
+
+.login-link {
+  margin-top: 5px;
+}
+
+.login-link a {
+  text-decoration: underline;
+}
+
+.register-header {
+  text-align: center;
+}
+
+.register-header h1 {
+  margin-top: 0;
+}
+
+.register-header  h2 {  
+  color: #777777;
+  font-size: 1.8em;
+  font-weight: normal;
+}
+
+.login-header h1 {
+  font-size: 2.5em;
+  margin-top: 0;
+  margin-bottom: -5px;
+}
+
+.login-header span {
+  color: #777777;
+  font-size: 2em;
+  font-style: italic;
+}
+
+#businesspeople-image {
+  margin-top: 20px;
+}
+
+#login-submit a,
+#register-submit a {
+  font-size: 170%;
+  margin-bottom: 2px;
+}
+
+
+
+
+
+
+
+
+
