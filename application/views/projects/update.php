@@ -11,7 +11,7 @@
 <div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
   <? if (!empty($projects)): ?>
-    <div class="span-7">
+    <div class="expand-buttons last">
       <a href="#" class="action small expand-all">Expand All</a>
       <a href="#" class="action small last collapse-all">Collapse All</a>
       <span class="results"><?= $resultCount ?> Results</span>
