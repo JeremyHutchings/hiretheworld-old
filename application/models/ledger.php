@@ -391,10 +391,10 @@ class Ledger extends BaseModel
   /**
    * get consolidated balances by payment method
    *
-   * Given the output of method projectSummaries, consolidate the amounts
-   * of each project subaccount by payment method id.  Look up the
-   * primary payment method id for $user_id to get the primary payment
-   * method id.
+   * Given the output of method projectSummaries, consolidate the
+   * amounts of each project subaccount by payment method id.  Look up
+   * the primary payment method id for $user_id to get the primary
+   * payment method id.
    *
    * If $project_balances is null, call projectSummaries.
    *
