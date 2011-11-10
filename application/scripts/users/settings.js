@@ -1,27 +1,146 @@
 $(function()
 {
-	$('#save').click(function(ev)
-	{
-		ev.preventDefault();
-		$('form').submit();
-	});
+	$('a#btn-setting-save').click(function(ev){
+   ev.preventDefault();
+   $('form#setting-form').submit();
+  });
 
-    //  Display/Hide the form for file upload
-  $('input[type="radio"]:last').click(function(ev)
-	{
-		$('#own_avatar').fadeIn('slow');
-		$('input[name="custom_avatar"]').val('1');
-	});
-	
-	$('input[type="radio"]').not(':last').click(function(ev)
-	{
-		$('input[name="custom_avatar"]').val('0');
-		$('#own_avatar').fadeOut('slow');
-	});
-	
-	if($('input[type="radio"]:last').is(':checked'))
-	{
-		$('input[name="custom_avatar"]').val('1');
-		$('#own_avatar').show();
-	}
+  $('form#password-form').validate({
+    rules:{password:{remote:$('#base_url').val()+'validate/password'},
+    confirm_password:{equalTo:'input[name="new_password"]'}},messages:{password:{remote:'Invalid password'}}
+  });
+
+  $('a#btn-password-save').live('click',function(ev){
+    ev.preventDefault();
+    if ($('form#password-form').valid()){
+      $('form#password-form').submit();
+    }
+  });
+
+  $('select[name="country_id"]').change(function(ev) {
+    var state_div = $('#state-div'),
+    url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
+    label = '<div class = "prepend-third span-5 align-right bold prepend-top1" >State / Province</div>';
+    $.getJSON(url, function(data) {
+      var options = '<option value="">Select One ...</option>';
+      if ( data.length > 0 ) {
+        for ( i = 0; i < data.length; i++ ) {
+          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
+        }
+        var select = $('<select name="state" class="required span-5"></select>');
+        select.append(options);
+      } 
+      else {
+        var select = $('<input type="text" name="state" class="span-5" maxlength = "50" />');
+      }
+      state_div.html('');
+      state_div.append(label);
+      state_div.append(select);
+    });
+  });
+
+  $('#setting-form').validate({
+    rules: {
+      first_name: {
+        required: true,
+        minlength: 2,
+        remote: {
+          url: $('#base_url').val() + 'validate/characters/letter/',
+          data: {
+            value: function() {
+              return $('input[name="first_name"]').val();
+            }
+          }
+        }
+      },
+      last_name: {
+        required: true,
+        minlength: 2,
+        remote: {
+          url: $('#base_url').val() + 'validate/characters/letter/',
+          data: {
+            value: function() {
+              return $('input[name="last_name"]').val();
+            }
+          }
+        }
+      },
+      number: {
+        minlength: 4,
+        maxlength: 15
+      },
+      country_code: {
+        maxlength: 6
+      },
+      area_code: {
+        maxlength: 6
+      }
+    },
+    messages: {
+      country_code: {
+        required: 'Please enter a country code',
+        maxlength: 'Please enter a valid country code'
+      },
+      area_code: {
+        required: 'Please enter an area code',
+        maxlength: 'Please enter a valid area code'
+      },
+      number: {
+        required: 'Please enter a local number',
+        minlength: 'This is not a valid phone number',
+        maxlength: 'This phone number is too long'
+      },
+      first_name: {
+        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
+        remote: 'Please use only letters'
+      },
+      last_name: {
+        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
+        remote: 'Please use only letters'
+      }
+    },
+    errorPlacement: function(error, element) {
+      // custom error placement only for phone number fields
+      switch (element.attr('name'))
+      {
+        case 'country_code' :
+        case 'area_code' :
+        case 'number' :
+        {
+          feedbackPlacement(error, $('input[name=number]'));
+        }
+        break;
+        default :
+        {
+          feedbackPlacement(error, element);
+        }
+      }
+    }
+  });
+
+  $('input[name="country_code"],input[name="area_code"],input[name="number"]').change(function(ev) {
+    var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
+    $('input[name="phone_number"]').val(phone);
+  });
+
+  $('.selectAll').each(function() {
+    $(this).tristate({
+      children: $(this).parent().parent().next().find('input[type="checkbox"]'),
+      classes: { checkbox: 'customcheck', checked: 'customcheckfull', partial: 'customcheckpartial', unchecked: 'customchecknone' }
+    });
+  });
+  $('.selectAll').prev('span.customcheck').click(function() {
+    $(this).parent().next().show();
+    $(this).parent().find('span.expandToggle').text('-');
+  });
+  $('span.customcheck').css('margin-left','5px');
+
+  $('.settings-category').children('span.expandToggle').text('+');
+  $('.settings-category').click(function() {
+    $(this).parent().next().toggle();
+    if( $(this).parent().find('span.expandToggle').text() == '+' )
+      $(this).parent().find('span.expandToggle').text('-');
+    else
+      $(this).parent().find('span.expandToggle').text('+');
+  });
 });

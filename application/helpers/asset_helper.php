@@ -661,6 +661,11 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/profile.js', 'users/activity-list.js', 'jquery/sortElements.js', 'users/relationship.js');
       $assets['category'] = 'settings';
       break;
+    case 'users/settings':
+      $assets['scripts'] = array('jquery/tristatecheck.min.js', 'users/settings.js');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/sidebar.css', 'HTW/tri-state-checkbox.css', 'HTW/completeness-bar.css', 'users/connect.css', 'users/settings.css');
+      $assets['category'] = 'settings';
+      break;
     case 'provider/portfolio':
       $assets['style_sheets'] = array('HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/portfolio.css', 'users/profile-approval.css');
       $assets['scripts'] = array('jquery/tooltip.js', 'users/portfolio.js');

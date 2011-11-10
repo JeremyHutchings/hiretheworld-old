@@ -1,0 +1,248 @@
+<?php
+/**
+ * the settings controller
+ *
+ * Manages user's subscription for system notifications
+ *
+ * @package HTW
+ * @subpackage settings
+ */
+class Settings extends CI_Controller {
+
+  function __construct()
+  {
+    parent::__construct();
+    $this->config->setSite('hiretheworld');
+    $this->load->library('form_validation');
+  }
+
+  protected function checkLogged($errorMsg)
+  {
+    if( ! $this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9, $errorMsg);
+      redirect('users/login');
+      exit;
+    }
+  }
+
+  public function index()
+  {
+    $this->settings();
+  }
+
+  public function settings()
+  {
+    $this->checkLogged('Please log in to change your settings');
+
+    $this->load->model('country', 'country', true);
+    $this->load->library( array('facebook', 'tweet') );
+    $this->auth_user->notifications = $this->auth_user->notifications;
+
+    if( $this->input->get('twitter_logout') )
+    {
+      $this->tweet->logout();
+      $this->auth_user->removeToken('twitter_oauth');
+      $this->auth_user->removeToken('twitter_secret');
+      $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
+    }
+    if( $this->input->get('facebook_logout') )
+    {
+      $this->facebook->logout();
+      $this->auth_user->removeToken('facebook');
+      $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
+    }
+    if( $this->tweet->logged_in() )
+    {
+      $this->auth_user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
+      $this->auth_user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );
+      $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Twitter account.');
+    }
+    if( $this->facebook->logged_in() )
+    {
+      $this->auth_user->saveToken( $this->facebook->access_token(), 'facebook' );
+      $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Facebook account.');
+    }
+
+    $data['filter_tab'] = 'settings';
+    $data['assets'] = get_assets('users/settings');
+    $data['view'] = 'settings/view';
+    $data['page_title'] = 'Settings';
+    $data['page_description'] = '';
+    $data['countries'] = $this->getCountries();
+    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+      {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
+    $this->load->view('includes/main', $data);
+  }
+
+  public function password()
+  {
+    $this->checkLogged('Please log in to change your password');
+    $data['filter_tab'] = 'password';
+    $data['assets'] = get_assets('users/settings');
+    $data['view'] = 'settings/view';
+    $data['page_title'] = 'Password';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
+  }
+
+  public function email()
+  {
+    $this->checkLogged('Please log in to change your email settings');
+    $this->load->model('notification', 'notification', true);
+    $data['notifications'] = array();
+    foreach (notification::$_GROUPS as $code => $name)
+      $data['notifications'][$code] = array('name' => $name, 'content' => array());
+    foreach (notification::$_NOTIFICATIONS as $code => $cur)
+    {
+      if (!array_key_exists('email', $cur) or (key_exists('email_forced', $cur) and $cur['email_forced'])) continue;
+      $data['notifications'][$cur['code']]['content'][$code] = $cur;
+    }
+    $data['filter_tab'] = 'email';
+    $data['assets'] = get_assets('users/settings');
+    $data['view'] = 'settings/view';
+    $data['page_title'] = 'Email Settings';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
+  }
+
+  public function saveSetting()
+  {
+    $this->checkLogged('Please log in to save your settings');
+
+    // since there is no indicator, let's just update the personal
+    // information everytime
+    $email = $this->input->post('email_address');
+    $this->changePersonal();
+    if( trim($_FILES['image']['name']) != '' )
+      $this->changeAvatar();
+    if( !empty($email) )
+      $this->changeEmail();
+
+    redirect('settings');
+  }
+
+  private function changePersonal()
+  {
+    if ( $this->auth_user->prefers('55') )
+    {
+      //MailChimp
+      $this->load->library('MCAPI');
+      //Test List ID
+      $listID = htw_user::$_MAILING_LIST_ID['htw'];
+      $emailAddr = $this->input->post('email_addr');
+      $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
+      $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
+    }
+    if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
+    {
+      $this->auth_user->set_usermsg(4, "Unexpected input parameter");
+      redirect();
+    }
+    $this->load->model('address', 'address', true);
+    $this->input->set_post('date', date('Y-m-d H:i:s'));
+    $this->address->populate($this->input);
+    if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
+    {
+      $this->session->set_usermsg(4, "Unexpected input parameter");
+      redirect();
+    }
+
+    $this->address->save();
+
+    $this->auth_user->populate($this->input);
+    $this->auth_user->save();
+    $this->auth_user->searchAcceptance();
+    $this->session->set_usermsg(2, 'Your personal settings has been saved.');
+
+  }
+
+  private function changeEmail()
+  {
+    $this->load->library('form_validation');
+
+    // Don't let an email change request go through unless we're sure
+    // that the person making the change is actually the currently
+    // logged on user.
+    $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password'));
+
+    // New email addresses are only valid if they do not already exist.
+    $new_email = $this->input->post('email_address');
+    $valid_email = ( $this->form_validation->email($new_email) && !$this->auth_user->checkEmailExists($new_email) );
+
+    if ( $authenticated and $valid_email )
+    {
+      $old_email_addr = $this->auth_user->email_address;
+
+      // temporarily store the posted email into the auth_user object so
+      // that sendEmail can use it
+      // this email will not be saved
+      $this->auth_user->email_address = $new_email;
+
+      // create encyrpted object for confirmNewEmail
+      $encrypted_items = pre_ci_encode_encrypt_object(
+        array('old_email_address'=>$old_email_addr,
+              'email_address'=>$new_email,
+              'id'=>$this->auth_user->id));
+      $email['url'] = site_url('users/confirmNewEmail/'.$encrypted_items);
+      $email['user'] = $this->auth_user;
+
+      // parameter used to differentiate between the registration email and the change email request
+      $email['changing'] = true;
+      $email['subject'] = 'HiretheWorld Confirmation Email';
+      $email['view'] = 'emails/confirmation';
+      $this->load->helper('email');
+      sendEmail($email);
+      $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
+    }
+    elseif( !$authenticated )
+      $this->session->set_usermsg(4, 'Invalid password');
+    else
+      $this->session->set_usermsg(4, 'Invalid email address.');
+  }
+
+  private function changeAvatar()
+  {
+    $this->load->library('upload');
+    $config['upload_path'] = './application/tmp/';
+    $config['allowed_types'] = 'gif|jpg|png';
+    $config['encrypt_name'] = true;
+
+    $this->upload->initialize($config) ;
+    if( $this->upload->do_upload('image') )
+    {
+      $data = $this->upload->data();
+      $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
+      $this->auth_user->createAvatar($data['full_path']);
+      $this->auth_user->save();
+    }
+    else
+    {
+      $this->session->set_usermsg(4, $this->upload->display_errors('', ''));
+      redirect('profile/'.$this->auth_user->user_name);
+    }
+  }
+
+  private function changeConnect()
+  {
+    
+  }
+
+  private function getCountries()
+  {
+    $this->load->model('country', 'country', 'true');
+    $countries = $this->country->all('object', array('name'=>'ASC'));
+    $temp[''] = 'Select One';
+
+    foreach($countries as $country)
+      $temp[$country->id] = $country->name;
+
+    return $temp;
+  }
+}
+
+?>
