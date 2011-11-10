@@ -1200,7 +1200,7 @@ class Ledger extends BaseModel
   {
     if (!empty($group_by))
     {
-      $db->group_by($group_by)->select($group_by);
+      $db->group_by($group_by)->select($group_by)->where($group_by . ' IS NOT NULL');
     }
 
     $results = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
@@ -1221,7 +1221,7 @@ class Ledger extends BaseModel
         {
           $arr[] = $obj;
         }
-        else
+        elseif (!empty($result->$group_by))
         {
           $arr[$result->$group_by] = $obj;
         }
