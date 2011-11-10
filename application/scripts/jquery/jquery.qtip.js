@@ -67,6 +67,7 @@ function sanitizeOptions(opts)
 	var content;
 
 	if(!opts || 'object' !== typeof opts) { return FALSE; }
+	if(opts.content === NULL) { return FALSE; }
 
 	if('object' !== typeof opts.metadata) {
 		opts.metadata = {
