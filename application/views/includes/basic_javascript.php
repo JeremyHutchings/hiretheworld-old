@@ -1,10 +1,10 @@
 <script type="text/javascript">var switchTo5x=false;</script>
 <?
   $base_external_scripts = array(
-    '//ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js'
+    '//ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js',
+    '//ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.js'
   );
   $base_scripts = array(
-    'jquery/ui.js',
     'jquery/dialog.js',
     'jquery/validate.js',
     'jquery/qtip.js',
