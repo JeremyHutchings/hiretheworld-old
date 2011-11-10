@@ -1,4 +1,4 @@
-<?
+<?php
 /**
  * the ledger model
  *
@@ -405,7 +405,7 @@ class Ledger extends BaseModel
    * @param array
    * @return mixed array|false
    */
-  public static function paymentMethodBalances($user_id, $project_balances = null)
+  public static function paymentMethodBalances($user_id, $project_summaries = null)
   {
   }
 
