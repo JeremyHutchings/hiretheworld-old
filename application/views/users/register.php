@@ -27,44 +27,27 @@
           <h2>Get ready to change the way you work.</h2>  
         </div>
          
-        <div class="register-box ">
-          
-          <div class="clear prepend-top">
-            <div class="span-5 prepend-2 append-bottom text-align-right">
-              <?= form_label('Username:', 'user_name', array('class'=>'font-dark')) ?>
-            </div>
-            <div class="span-6 append-bottom last">
-              <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input jesusbig required', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"Create a username")) ?>
-            </div>
-          </div>
-          
-          <div class="clear">
-            <div class="span-5 prepend-2 append-bottom text-align-right">
-              <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
-            </div>
-            <div class="span-6 append-bottom last">
-              <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input jesusbig required email', 'id'=>'email_address', 'placeholder'=>"Enter your email")) ?>
-            </div>
-          </div>
-
-          <div class="clear">
-            <div class="span-5 prepend-2 append-bottom text-align-right">
-              <?= form_label('Password:', 'password', array('class'=>'font-dark')) ?>
-            </div>
-            <div class="span-6 append-bottom last">
-              <?= form_password(array('name'=>'password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'password', 'placeholder'=>"Create a password")) ?>
-            </div>
-          </div>
-
-          <div class="clear">
-            <div class="span-6 prepend-1 append-bottom text-align-right">
-              <?= form_label('Confirm Password:', 'confirm_password', array('class'=>'font-dark')) ?>
-            </div>
-            <div class="span-6 append-bottom last">
-              <?= form_password(array('name'=>'confirm_password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'confirm_password', 'placeholder'=>"Reenter the password")) ?>
-            </div>
-          </div>
-          
+        <div class="register-box">
+          <fieldset>
+            <ul>
+              <li class="fieldrow">
+                <?= form_label('Username:', 'user_name', array('class'=>'font-dark')) ?>
+                <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input jesusbig required', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"Create a username")) ?>
+              </li>  
+              <li class="fieldrow">
+                <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
+                <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input jesusbig required email', 'id'=>'email_address', 'placeholder'=>"Enter your email")) ?>
+              </li>
+              <li class="fieldrow">
+                <?= form_label('Password:', 'password', array('class'=>'font-dark')) ?>
+                <?= form_password(array('name'=>'password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'password', 'placeholder'=>"Create a password")) ?>
+              </li>
+              <li class="fieldrow">
+                <?= form_label('Confirm Password:', 'confirm_password', array('class'=>'font-dark')) ?>
+                <?= form_password(array('name'=>'confirm_password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'confirm_password', 'placeholder'=>"Reenter the password")) ?>
+              </li>
+            </ul>
+          </fieldset>  
           <div class="span-10 prepend-7 margin-bottom-small">
             <div class="span-1">
               <?= form_checkbox(array('name'=>'newsletter', 'id'=>'newsletter', 'checked'=>'checked', 'value'=>'1')); ?>
