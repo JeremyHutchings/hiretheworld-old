@@ -109,15 +109,16 @@ class Ledger extends BaseModel
   // multiple of 16 >= 16.
   /** @var static array */
   static $_TYPE = array(
-    'default'   => 0,     // main account
-    'htwcredit' => 1,     // used by the htw credit account only
-    'xdebit'    => 2,     // external debits (charged from payment methods)
-    'xcredit'   => 4,     // external credits (paid to withdrawal methods)
-    'prize'     => 16,    // prizes
-    'wage'      => 32,    // payment for jobs
-    'fees'      => 1024,  // htw fees
-    'options'   => 1040,  // optional fees
-    'taxes'     => 16384, // taxes
+    'default'     => 0,     // main account
+    'htwcredit'   => 1,     // used by the htw credit account only
+    'xdebit'      => 2,     // external debits (charged from payment methods)
+    'xcredit'     => 4,     // external credits (paid to withdrawal methods)
+    'prize'       => 16,    // prizes
+    'wage'        => 32,    // payment for jobs
+    'fees'        => 1024,  // htw listing and posting fees
+    'options'     => 1040,  // optional fees
+    'commission'  => 1056, // htw commission on contracts and contests 
+    'taxes'       => 16384, // taxes
   );
 
   /** @var string */
