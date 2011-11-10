@@ -87,6 +87,8 @@ class Ledger extends BaseModel
   var $attr;
   /** @var string */
   var $note;
+  /** @var integer */
+  var $invoice_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -287,9 +289,9 @@ class Ledger extends BaseModel
    *
    * @return mixed object|false
    */
-  public static function summary($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  public static function summary($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     $result = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->row();
     if ($result)
     {
@@ -310,9 +312,9 @@ class Ledger extends BaseModel
    * See method summary() for parameter definitions.  Returns the
    * balance part of summary().
    */
-  public static function balance($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  public static function balance($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
   {
-    $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr);
+    $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     return ($summary === false) ? false : $summary->balance;
   }
 
@@ -351,11 +353,12 @@ class Ledger extends BaseModel
    * @param mixed integer|false
    * @param mixed string|null
    * @param mixed integer|array|false
+   * @param mixed integer|false
    * @return array
    */
-  public static function projectSummaries($zeroBalances = false, $user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  public static function projectSummaries($zeroBalances = false, $user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     $results = $db->group_by('project_id')->select('project_id')->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
 
     $arr = array();
@@ -417,9 +420,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function types($user_id = false, $project_id = false, $status = false, $currency = false, $attr = false)
+  public static function types($user_id = false, $project_id = false, $status = false, $currency = false, $attr = false, $invoice_id = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr);
+    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr, $invoice_id);
     $results = $db->distinct()->select('type')->get()->result();
 
     if (count($results))
@@ -457,9 +460,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function currencies($user_id = false, $project_id = false, $type = false, $status = false, $attr = false)
+  public static function currencies($user_id = false, $project_id = false, $type = false, $status = false, $attr = false, $invoice_id = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id);
     $results = $db->distinct()->select('currency')->get()->result();
 
     if (count($results))
@@ -484,9 +487,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public function attributes($user_id = false, $project_id = false, $type = false, $status = false, $currency = false)
+  public function attributes($user_id = false, $project_id = false, $type = false, $status = false, $currency = false, $invoice_id = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $invoice_id);
     $results = $db->distinct()->select('attr')->get()->result();
 
     if (count($results))
@@ -539,9 +542,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     $results = $db->get()->result();
 
     return (count($results)) ? $results : false;
@@ -556,9 +559,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     $results = $db->distinct()->select('transaction_id')->get()->result();
 
     if (count($results))
@@ -622,9 +625,9 @@ class Ledger extends BaseModel
    * See method transferHelper for documentation on parameters and
    * return value.
    */
-  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null)
+  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null)
   {
-    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note);
+    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note, $invoice_id);
     if ($transaction_id === false)
     {
       return false;
@@ -654,11 +657,12 @@ class Ledger extends BaseModel
    * @param integer
    * @param string
    * @param string
+   * @param integer
    * @return integer
    */
-  public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null)
+  public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
-    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwcredit'], $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $currency, $note);
+    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwcredit'], $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $currency, $note, $invoice_id);
   }
 
   /**
@@ -674,11 +678,12 @@ class Ledger extends BaseModel
    * @param double
    * @param string
    * @param string
+   * @param integer
    * @return integer
    */
-  public static function useCredits($amount, $user_id, $currency = null, $note = null)
+  public static function useCredits($amount, $user_id, $currency = null, $note = null, $invoice_id = null)
   {
-    return self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, null, null, self::$_ATTR['default'], $currency, $note);
+    return self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, null, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
   }
 
   /**
@@ -698,9 +703,10 @@ class Ledger extends BaseModel
    * @param object
    * @param string
    * @param string
+   * @param integer
    * @return integer
    */
-  public static function fundUser($amount, $payment_method, $currency = null, $note = null)
+  public static function fundUser($amount, $payment_method, $currency = null, $note = null, $invoice_id = null)
   {
     $currency = self::currency($currency);
   }
@@ -732,11 +738,12 @@ class Ledger extends BaseModel
    * @param integer
    * @param string
    * @param string
+   * @param integer
    * @param bool
    * @param bool
    * @return integer
    */
-  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true, $autofund = true)
+  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
   {
   }
 
@@ -756,11 +763,12 @@ class Ledger extends BaseModel
    * @param integer
    * @param string
    * @param string
+   * @param integer
    * @param bool
    * @param bool
    * @return integer
    */
-  public static function transferProject($recipient, $amount, $user_id, $project_id, $currency = null, $note = null, $use_credits = true, $autofund = true)
+  public static function transferProject($recipient, $amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
   {
   }
 
@@ -780,9 +788,10 @@ class Ledger extends BaseModel
    * @param integer
    * @param string
    * @param string
+   * @param integer
    * @return integer
    */
-  public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null)
+  public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
   {
   }
 
@@ -806,9 +815,10 @@ class Ledger extends BaseModel
    * @param object
    * @param string
    * @param string
+   * @param integer
    * @return integer
    */
-  public static function withdrawUser($amount, $withdrawal_method, $currency = null, $note = null)
+  public static function withdrawUser($amount, $withdrawal_method, $currency = null, $note = null, $invoice_id = null)
   {
   }
 
@@ -827,9 +837,9 @@ class Ledger extends BaseModel
    * See method transferHelper for documentation on parameters and
    * return value.
    */
-  public static function proposeTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null)
+  public static function proposeTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null)
   {
-    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note);
+    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note, $invoice_id);
     if ($transaction_id === false)
     {
       return false;
@@ -1090,9 +1100,10 @@ class Ledger extends BaseModel
    * @param mixed integer|false
    * @param mixed string|null
    * @param mixed integer|array|false
+   * @param mixed integer|false
    * @return object
    */
-  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false)
+  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
   {
     $ci = &get_instance();
 
@@ -1156,6 +1167,11 @@ class Ledger extends BaseModel
       $ci->db->where("(attr & $attr) = $attr");
     }
 
+    if ($invoice_id !== false)
+    {
+      $ci->db->where('invoice_id', $invoice_id);
+    }
+
     $self = new self;
     $ci->db->from($self->_table);
 
@@ -1188,9 +1204,10 @@ class Ledger extends BaseModel
    * @param integer target_attr
    * @param string currency
    * @param string note
+   * @param integer invoice_id
    * @return mixed integer|false
    */
-  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null)
+  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null)
   {
     // handle empty parameters
     $source_user_id = empty($source_user_id) ? null : $source_user_id;
@@ -1222,6 +1239,7 @@ class Ledger extends BaseModel
     $source->credit = 0;
     $source->attr = $source_attr;
     $source->note = $note;
+    $source->invoice_id = $invoice_id;
 
     if (!$source->save())
     {
@@ -1250,6 +1268,7 @@ class Ledger extends BaseModel
     $target->credit = $amount;
     $target->attr = $target_attr;
     $target->note = null;
+    $target->invoice_id = $invoice_id;
 
     if (!$target->save())
     {
