@@ -34,7 +34,7 @@
               <?= form_label('Username:', 'user_name', array('class'=>'font-dark')) ?>
             </div>
             <div class="span-6 append-bottom last">
-              <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input required', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"Create a username")) ?>
+              <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name',$user_name), 'class'=>'register-input jesusbig required', 'id'=>'user_name', 'maxlength'=>20, 'placeholder'=>"Create a username")) ?>
             </div>
           </div>
           
@@ -43,7 +43,7 @@
               <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
             </div>
             <div class="span-6 append-bottom last">
-              <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input required email', 'id'=>'email_address', 'placeholder'=>"Enter your email")) ?>
+              <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address',$email_address), 'class'=>'register-input jesusbig required email', 'id'=>'email_address', 'placeholder'=>"Enter your email")) ?>
             </div>
           </div>
 
@@ -52,7 +52,7 @@
               <?= form_label('Password:', 'password', array('class'=>'font-dark')) ?>
             </div>
             <div class="span-6 append-bottom last">
-              <?= form_password(array('name'=>'password', 'value'=>'', 'class'=>'register-input required', 'id'=>'password', 'placeholder'=>"Create a password")) ?>
+              <?= form_password(array('name'=>'password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'password', 'placeholder'=>"Create a password")) ?>
             </div>
           </div>
 
@@ -61,7 +61,7 @@
               <?= form_label('Confirm Password:', 'confirm_password', array('class'=>'font-dark')) ?>
             </div>
             <div class="span-6 append-bottom last">
-              <?= form_password(array('name'=>'confirm_password', 'value'=>'', 'class'=>'register-input required', 'id'=>'confirm_password', 'placeholder'=>"Reenter the password")) ?>
+              <?= form_password(array('name'=>'confirm_password', 'value'=>'', 'class'=>'register-input jesusbig required', 'id'=>'confirm_password', 'placeholder'=>"Reenter the password")) ?>
             </div>
           </div>
           
