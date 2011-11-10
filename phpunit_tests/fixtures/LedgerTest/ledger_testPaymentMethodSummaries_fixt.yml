@@ -11,8 +11,9 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
-  attr: 0
+  attr: 1
   note: 
+  invoice_id: 
 - id: 2
   modified: |
     0000-00-00 00:00:00
@@ -26,8 +27,9 @@
   credit: 1.00
   payment_method_id: 
   withdrawal_method_id: 
-  attr: 0
+  attr: 1
   note: 
+  invoice_id: 
 - id: 3
   modified: |
     0000-00-00 00:00:00
@@ -41,8 +43,9 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
-  attr: 0
+  attr: 1
   note: 
+  invoice_id: 
 - id: 4
   modified: |
     0000-00-00 00:00:00
@@ -56,8 +59,9 @@
   credit: 2.00
   payment_method_id: 
   withdrawal_method_id: 
-  attr: 0
+  attr: 1
   note: 
+  invoice_id: 
 - id: 5
   modified: |
     0000-00-00 00:00:00
@@ -71,8 +75,9 @@
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
-  attr: 0
+  attr: 1
   note: 
+  invoice_id: 
 - id: 6
   modified: |
     0000-00-00 00:00:00
@@ -86,5 +91,39 @@
   credit: 4.00
   payment_method_id: 
   withdrawal_method_id: 
-  attr: 0
+  attr: 1
   note: 
+  invoice_id: 
+- id: 7
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 7
+  status: 1
+  type: 0
+  user_id: 1
+  project_id: 98
+  currency: us
+  debit: 1.00
+  credit: 0.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 1
+  note: 
+  invoice_id: 
+- id: 8
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 7
+  status: 1
+  type: 0
+  user_id: 2
+  project_id: 98
+  currency: us
+  debit: 0.00
+  credit: 1.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 1
+  note: 
+  invoice_id: 
+

@@ -1,11 +1,11 @@
 <?
 /**
- * the campaign model
+ * the promo-code model
  *
- * This class manages the table of campaigns.
+ * This class manages the table of promo-codes.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage Financials
  * @todo verification of documentation
  */
 class PromoCode extends BaseModel

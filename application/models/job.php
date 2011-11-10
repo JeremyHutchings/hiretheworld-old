@@ -209,7 +209,7 @@ class Job extends BaseProject
     }
     if ( isset($conditions['active']) )
     {
-      $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null))');
+      $conditions['active_jobs'] = array('sql' => '(exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7))');
       unset($conditions['active']);
     }
     if ( isset($conditions['hired']) )
@@ -226,9 +226,9 @@ class Job extends BaseProject
     if ( isset($conditions['status']) )
     {
       if( $conditions['status'] == 'active' )
-        $conditions['active_jobs'] = array('sql' => '((exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null)) or fr_jobs.status in ('.self::$_STATUS['open'].','.self::$_STATUS['pending'].'))');
+        $conditions['active_jobs'] = array('sql' => '((exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7)) or fr_jobs.status in ('.self::$_STATUS['open'].','.self::$_STATUS['pending'].'))');
       elseif( $conditions['status'] == 'archive' )
-        $conditions['(not exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.start_date IS NOT null and fr_assignments.end_date IS null)) and fr_jobs.status = '] = self::$_STATUS['closed'];
+        $conditions['(not exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7)) and fr_jobs.status = '] = self::$_STATUS['closed'];
       else
         $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
       
@@ -614,6 +614,11 @@ class Job extends BaseProject
       elseif( $this->numberOfAssignments('completed') > 0 )
       {
         return 'Completed';
+      }
+      elseif( $this->numberOfCandidates('pending') > 0 )
+      {
+        $diff = diffToString(diff($now, $this->last_change_date));
+        return 'Job offer sent '.$diff;
       }
       elseif( $this->status == self::$_STATUS['open'] )
       {

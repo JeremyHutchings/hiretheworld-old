@@ -13,6 +13,7 @@
   withdrawal_method_id: 
   attr: 0
   note: 
+  invoice_id: 
 - id: 2
   modified: |
     0000-00-00 00:00:00
@@ -28,6 +29,7 @@
   withdrawal_method_id: 
   attr: 0
   note: 
+  invoice_id: 
 - id: 3
   modified: |
     0000-00-00 00:00:00
@@ -43,4 +45,5 @@
   withdrawal_method_id: 
   attr: 0
   note: 
+  invoice_id: 
 

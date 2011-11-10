@@ -10,14 +10,20 @@
 <div id="post-data" class="hidden"><?= $postdata ?></div>
 <div id="this-page" class="hidden"><?= $thispage ?></div>
 <div class="span-14 append-bottom" id="results">
-  <div class="span-7">
-    <a href="#" class="action small expand-all">Expand All</a>
-    <a href="#" class="action small collapse-all">Collapse All</a>
-  </div>
-  <div class="span-7 align-right last">
-    <div class="pagination right"><?= $links ?></div>
-  </div>
-  <?= empty($projects) ? '<div>Sorry, returned 0 results</div>' : '' ?>
+  <? if (!empty($projects)): ?>
+    <div class="expand-buttons last">
+      <a href="#" class="action small expand-all">Expand All</a>
+      <a href="#" class="action small last collapse-all">Collapse All</a>
+      <span class="results"><?= $resultCount ?> Results</span>
+    </div>
+    <div class="span-7 align-right last">
+      <div class="pagination right"><?= $links ?></div>
+    </div>
+  <? else: ?>
+    <div>
+      <span>Sorry, returned 0 results</span>
+    </div>
+  <? endif ?>
   <? foreach ( $projects as $proj ): ?>
     <?
       $proj = $system_project->load($proj);
@@ -193,7 +199,7 @@
                 <span class="hourly">/hr</span>
               <? elseif ($proj->obj->isPerUnit() ): ?>
                 <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
-              <? endif ?>  
+              <? endif ?>
             </div>
           </div>
           <div class="span-4 v-divider">
