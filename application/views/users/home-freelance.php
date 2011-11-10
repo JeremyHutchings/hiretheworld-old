@@ -14,8 +14,8 @@
         <?= form_hidden('contests', ''); ?>
         <hr class="space" />
         
-        <span class ="bold description">These are the default settings, customize them here or go to your <a href = "<?= site_url('notifications/settings/') ?>">Account Settings</a> for more advanced options.</span>
-        
+<!--         <span class ="bold description">These are the default settings, customize them here or go to your <a href = "<?= site_url('notifications/settings/') ?>">Account Settings</a> for more advanced options.</span>
+ -->        
         <hr class="space" />
         <div class = "span-8" id = "contests-jobs">
           <div class = "span-8 last" id = "contest-section">
