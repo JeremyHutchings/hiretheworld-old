@@ -1364,44 +1364,11 @@ class Admin extends CI_Controller {
     {
       $this->load->model('project', 'project', true);
 
-      if ( !$this->input->post() )
-        $filter = $this->input->get();
-      else
-        $filter = $this->input->post();
-
-      // Save filters to the view data variable before we make any changes
-      $data['filter'] = $filter;
-      if ( isset($filter['campaign_id']) and empty($filter['campaign_id']) ) unset($filter['campaign_id']);
-
-      // Parse 'deleted and/or live' filter
-      $deleted = '';
-      if( isset($filter['deleted']) and !isset($filter['live']) ) $deleted = 1;
-      elseif( !isset($filter['deleted']) and isset($filter['live']) ) $deleted = 0;
-
-      unset($filter['deleted']);
-      unset($filter['live']);
-
-      if( is_numeric($deleted) ) $filter['deleted'] = $deleted;
-
-      // For status filters we need only keys
-      if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
-
-      // Sorting order
-      $data['sort_by'] = 'start_date';
-      $data['sort_order'] = 'DESC';
-      $sortBy = self::prepareSortOrder($filter, $data);
-
-      // Pagination
-      if( isset($filter['page_number']) )
-      {
-        $data['page_number'] = $filter['page_number'];
-        unset( $filter['page_number'] );
-      }
-      $data['total_pages'] = $this->project->count($filter)/20;
-      self::preparePagination($data);
-
       // Get the list
-      $data['projects'] = $this->project->get($filter, $sortBy, 20, ($data['page_number']-1)*20);
+      $filter['mkt_material_checked'] = 0;
+      $filter['status'] = 4;
+      $filter['deleted'] = 0;
+      $data['projects'] = $this->project->get($filter);
       $data['projectObject'] = $this->project;
 
       $data['assets'] = get_assets('admin/jobs');

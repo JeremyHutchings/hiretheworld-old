@@ -40,8 +40,7 @@ CREATE  TABLE `mkt_metadata_contest_niches` (
     ON UPDATE NO ACTION)
 COMMENT = 'Join table linking mkt_metadata_contest to niches' ;
 
-drop table if exists `mkt_metadata_summary`;
-create view `mkt_metadata_summary` as
+create or replace view `mkt_metadata_summary` as
   select
   mkt_metadata_contest.id,
   mkt_metadata_contest.contest_id,
@@ -73,10 +72,11 @@ where mkt_material = 1;
   at it and decided if it's good mkt material or not.
 
 */
-ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material` `mkt_material_checked` TINYINT(1) NULL DEFAULT NULL;
-update `dt_projects` set `mkt_material_checked` = 1 where `mkt_material_checked` is not null;
-update `dt_projects` set `mkt_material_checked` = 0 where `mkt_material_checked` is null;
-ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
+update `dt_projects` set `mkt_material` = 1 where `mkt_material` is not null;
+update `dt_projects` set `mkt_material` = 0 where `mkt_material` is null;
+ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material` `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
+
+
 
 
 /*

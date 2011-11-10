@@ -33,7 +33,7 @@
           <? else: ?>
           <?= $project->status() ?>
           <? endif ?>
-        </td>      
+        </td>
         <td><? if( $project->saved ) echo format($project->saved, 'm/d/y g:ia') ?></td>
         <td><?= money($project->combinedPrizeAmounts()) ?></td>
         <td>
