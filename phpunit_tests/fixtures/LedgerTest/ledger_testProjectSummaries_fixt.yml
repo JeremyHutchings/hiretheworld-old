@@ -1,6 +1,7 @@
 - id: 1
   modified: |
     0000-00-00 00:00:00
+  invoice_id: 
   transaction_id: 1
   status: 8
   type: 0
@@ -16,6 +17,7 @@
 - id: 2
   modified: |
     0000-00-00 00:00:00
+  invoice_id: 
   transaction_id: 1
   status: 8
   type: 0
@@ -31,6 +33,7 @@
 - id: 3
   modified: |
     0000-00-00 00:00:00
+  invoice_id: 
   transaction_id: 3
   status: 8
   type: 0
@@ -46,6 +49,7 @@
 - id: 4
   modified: |
     0000-00-00 00:00:00
+  invoice_id: 
   transaction_id: 3
   status: 8
   type: 0
@@ -61,6 +65,7 @@
 - id: 5
   modified: |
     0000-00-00 00:00:00
+  invoice_id: 
   transaction_id: 5
   status: 8
   type: 0
@@ -76,6 +81,7 @@
 - id: 6
   modified: |
     0000-00-00 00:00:00
+  invoice_id: 
   transaction_id: 5
   status: 8
   type: 0
@@ -91,6 +97,7 @@
 - id: 7
   modified: |
     0000-00-00 00:00:00
+  invoice_id: 
   transaction_id: 7
   status: 1
   type: 0
@@ -106,6 +113,7 @@
 - id: 8
   modified: |
     0000-00-00 00:00:00
+  invoice_id: 
   transaction_id: 7
   status: 1
   type: 0

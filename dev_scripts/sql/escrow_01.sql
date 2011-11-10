@@ -1,7 +1,23 @@
 DROP TABLE IF EXISTS `ledger`;
+DROP TABLE IF EXISTS `invoices`;
+
+CREATE TABLE `invoices` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'invoice row id',
+  `modified` datetime NOT NULL COMMENT 'row modification time',
+  `user_id` int(11) NOT NULL COMMENT 'user the invoice is for',
+  `project_id` bigint(20) DEFAULT NULL COMMENT 'system project id the invoice is for',
+  `note` text COMMENT 'invoice comment',
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  KEY `project_id` (`project_id`),
+  CONSTRAINT `invoices_project_id` FOREIGN KEY (`project_id`) REFERENCES `projects` (`project_id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='system generated invoices (for users)';
+
+
 CREATE TABLE `ledger` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'ledger row id',
   `modified` datetime NOT NULL COMMENT 'row modification time',
+  `invoice_id` bigint(20) DEFAULT NULL COMMENT 'invoice id',
   `transaction_id` bigint(20) DEFAULT 0 NOT NULL COMMENT 'ledger row id of the first half the transaction',
   `status` int(11) NOT NULL DEFAULT 0 COMMENT 'transaction status (e.g. proposed, completed, cancelled, disputed)',
   `type` int(11) NOT NULL DEFAULT 0 COMMENT 'account type',
@@ -15,8 +31,10 @@ CREATE TABLE `ledger` (
   `withdrawal_method_id` int(11) DEFAULT NULL COMMENT 'withdrawal method used to withdraw from a user\'s default account',
   `note` text COMMENT 'transaction comment',
   PRIMARY KEY (`id`),
+  KEY `invoice_id` (`invoice_id`),
   KEY `transaction_id` (`transaction_id`),
-  KEY `project_id` (`project_id`),
   KEY `user_id` (`user_id`),
-  CONSTRAINT `project_id` FOREIGN KEY (`project_id`) REFERENCES `projects` (`project_id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='ledger for recording transactions'
+  KEY `project_id` (`project_id`),
+  CONSTRAINT `ledger_invoice_id` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `ledger_project_id` FOREIGN KEY (`project_id`) REFERENCES `projects` (`project_id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='ledger for recording transactions';
