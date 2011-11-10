@@ -22,7 +22,8 @@
   if( ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
   {
     foreach( $external_scripts as $script )
-      $this->carabiner->js( $script, true );
+      // $this->carabiner->js( $script, true );
+      echo '<script type="text/javascript" src="'.$script.'"></script>';
     foreach( $scripts as $script )
       $this->carabiner->js( site_url('application/scripts/'.$script, true) );
     $this->carabiner->display('js');
