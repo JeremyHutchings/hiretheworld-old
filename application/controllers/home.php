@@ -115,7 +115,7 @@ class Home extends CI_Controller {
         $data['job_categories'] = $this->Category->all(1, true);
         $data['frequency'] = array('Once a Day', 'Once a Week', 'Once a month');
         $data['view'] = 'users/home-freelance';
-        $data['assets'] = get_assets('users/home');
+        $data['assets'] = get_assets('users/home-freelance');
         $data['page_title'] ='My Home';
         $data['page_description'] = '';
         $data['sidebar'] = '';      
