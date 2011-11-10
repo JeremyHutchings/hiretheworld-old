@@ -134,7 +134,7 @@ class LedgerTest extends CIUnit_TestCase
   public function testSummary()
   {
     $this->dbfixt(array(
-      'projects' => __CLASS__ . '/projects_' . __FUNCTION__,
+      'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
     ));
 
@@ -189,7 +189,7 @@ class LedgerTest extends CIUnit_TestCase
   public function testProjectSummaries()
   {
     $this->dbfixt(array(
-      'projects' => __CLASS__ . '/projects_' . __FUNCTION__,
+      'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
     ));
 
@@ -247,6 +247,17 @@ class LedgerTest extends CIUnit_TestCase
 
     }
 
+  }
+
+  /**
+   * test paymentMethodSummaries
+   */
+  public function testPaymentMethodSummaries()
+  {
+    $this->dbfixt(array(
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
+    ));
   }
 
   /**
