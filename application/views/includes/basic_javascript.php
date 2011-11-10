@@ -1,8 +1,8 @@
 <script type="text/javascript">var switchTo5x=false;</script>
 <?
   $base_external_scripts = array(
-    '//ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js',
-    '//ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.js'
+    'https://ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js',
+    'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.js'
   );
   $base_scripts = array(
     'jquery/jquery.ui.widget.js',
@@ -22,7 +22,7 @@
   if( ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
   {
     foreach( $external_scripts as $script )
-      $this->carabiner->js( $script,true );
+      $this->carabiner->js( $script, true );
     foreach( $scripts as $script )
       $this->carabiner->js( site_url('application/scripts/'.$script, true) );
     $this->carabiner->display('js');
