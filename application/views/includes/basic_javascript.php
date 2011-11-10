@@ -17,22 +17,26 @@
     'HTW/main.js',
     'HTW/validate.js'
   );
-  $external_scripts = array_merge($base_external_scripts, $assets['external_scripts']);
+
   $scripts = array_merge($base_scripts, $assets['scripts']);
-  if( ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
+  if(ENVIRONMENT == 'production' || ENVIRONMENT == 'development')
   {
-    foreach( $external_scripts as $script )
-      // $this->carabiner->js( $script, true );
+    foreach($base_external_scripts as $script)
       echo '<script type="text/javascript" src="'.$script.'"></script>';
-    foreach( $scripts as $script )
-      $this->carabiner->js( site_url('application/scripts/'.$script, true) );
+    foreach($assets['external_scripts'] as $script)
+      $this->carabiner->js($script, true);
+    foreach($scripts as $script)
+      $this->carabiner->js(site_url('application/scripts/'.$script, true));
+
     $this->carabiner->display('js');
   }
   else
   {
-    foreach( $external_scripts as $script )
+    foreach($base_external_scripts as $script)
       echo '<script type="text/javascript" src="'.$script.'"></script>';
-    foreach( $scripts as $script )
+    foreach($assets['external_scripts'] as $script)
+      echo '<script type="text/javascript" src="'.$script.'"></script>';
+    foreach($scripts as $script)
       echo '<script type="text/javascript" src="'.site_url('application/scripts/'.$script.'?vers='.$this->config->item('version'), true).'"></script>';
   }
 ?>
