@@ -14,7 +14,7 @@
             <?= form_label('Username:','user_name', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-6 append-bottom last">
-            <?= form_input('user_name', set_value('user_name'),'class="login-input required"') ?>
+            <?= form_input('user_name', set_value('user_name'),'class="login-input jesusbig required"') ?>
           </div>
         </div>
         
@@ -23,7 +23,7 @@
             <?= form_label('Password:','password', array('class'=>'font-dark')) ?>
           </div>
           <div class="span-6 append-bottom last">
-            <?= form_password('password','','class="login-input required"') ?>
+            <?= form_password('password','','class="login-input jesusbig required"') ?>
           </div>
         </div>
         
