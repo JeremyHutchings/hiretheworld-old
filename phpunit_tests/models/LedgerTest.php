@@ -20,8 +20,7 @@ class LedgerTest extends CIUnit_TestCase
    * @return void
    */
   public function __construct()
-   {
-
+  {
     // Name this test bundle
     parent::__construct('Ledger model');
 
@@ -207,7 +206,7 @@ class LedgerTest extends CIUnit_TestCase
 
     foreach ($tests as $user_id => $expected)
     {
-      $results = Ledger::projectSummaries(true, $user_id);
+      $results = Ledger::projectSummaries($user_id, false, false, false, null, false, false, true);
 
       $this->assertEquals(count($expected), count($results), "$user_id: matching expected array");
       foreach ($expected as $expect_transaction_id => $expect)

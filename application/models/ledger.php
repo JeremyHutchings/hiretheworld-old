@@ -292,18 +292,9 @@ class Ledger extends BaseModel
   public static function summary($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
-    $result = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->row();
-    if ($result)
-    {
-      $result->count = (int)$result->count;
-      $result->debit = (empty($result->debit)) ? 0 : (double)$result->debit;
-      $result->credit = (empty($result->credit)) ? 0 : (double)$result->credit;
-      $result->balance = $result->credit - $result->debit;
+    $summary = self::groupBySummaryHelper($db, null, true);
 
-      return $result;
-    }
-
-    return false;
+    return (count($summary)) ? $summary[0] : false;
   }
 
   /**
@@ -344,9 +335,8 @@ class Ledger extends BaseModel
    * Method pendingProjectSummaries calls this method with parameters
    * filtering out pending statues.
    *
-   * Returns array of (project_id => summary_object)
+   * See groupBySummaryHelper for return value.
    *
-   * @param bool
    * @param mixed integer|false
    * @param mixed integer|false
    * @param mixed integer|false
@@ -354,59 +344,55 @@ class Ledger extends BaseModel
    * @param mixed string|null
    * @param mixed integer|array|false
    * @param mixed integer|false
+   * @param bool
    * @return array
    */
-  public static function projectSummaries($zeroBalances = false, $user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
+  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false, $zeroBalances = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
-    $results = $db->group_by('project_id')->select('project_id')->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
-
-    $arr = array();
-    foreach ($results as $result)
-    {
-      $obj = new stdClass();
-
-      $obj->count = (int)$result->count;
-      $obj->debit = (empty($result->debit)) ? 0 : (double)$result->debit;
-      $obj->credit = (empty($result->credit)) ? 0 : (double)$result->credit;
-      $obj->balance = $result->credit - $result->debit;
-
-      if ($zeroBalances || $obj->balance)
-      {
-        $arr[$result->project_id] = $obj;
-      }
-
-    }
-
-    return $arr;
+    return self::groupBySummaryHelper($db, 'project_id', $zeroBalances);
   }
 
   /**
    * get pending summaries by project
    *
    * See method projectSummaries for parameter definitions.
+   *
+   * @param bool
+   * @param integer
+   * @param string
+   * @return array
    */
   public static function pendingProjectSummaries($user_id, $currency = null)
   {
-    return self::projectSummaries(false, $user_id, false, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
+    return self::projectSummaries($user_id, false, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
   }
 
   /**
-   * get consolidated balances by payment method
+   * get consolidated summaries by payment method
    *
-   * Given the output of method projectSummaries, consolidate the
-   * amounts of each project subaccount by payment method id.  Look up
-   * the primary payment method id for $user_id to get the primary
-   * payment method id.
+   * Pass $user_id and $project_id into the ledger filter and group by
+   * payment_method.  This will ignore any rows with a null payment
+   * method id.
    *
-   * If $project_balances is null, call projectSummaries.
+   * The actual query is by user_id and project_id grouped by
+   * payment_method_id.  Because payment_method_id's are balanced when
+   * the payment method is charged, users will not get double billed.
    *
-   * @param integer
-   * @param array
+   * See method ledgerFilter for parameter definitions.
+   *
+   * See groupBySummaryHelper for return value.
+   *
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed string|null
+   * @param bool
    * @return mixed array|false
    */
-  public static function paymentMethodBalances($user_id, $project_summaries = null)
+  public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $zeroBalances = false)
   {
+    $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency);
+    return self::groupBySummaryHelper($db, 'payment_method_id', $zeroBalances);
   }
 
   /**
@@ -695,7 +681,7 @@ class Ledger extends BaseModel
    * be funded.
    *
    * Add $amount in $currency into default account of the user
-   * associated with $payment_method.  Set the type to 0.
+   * associated with $payment_method.  Set the type to 'default'.
    *
    * Return the transaction id or null on error.
    *
@@ -724,8 +710,10 @@ class Ledger extends BaseModel
    * If $autofund is true, automatically fund any shortfall in the
    * account from the source user's default payment method.  If
    * $autofund is a payment_method object, automatically fund the
-   * project with the specified payment method.  If no (default) payment
-   * method exists, return false.
+   * project with the specified payment method.  If $autofund is an
+   * integer, assume that it is a payment method id and load a payment
+   * method object.  If no (default) payment method exists, return
+   * false.
    *
    * autofund does not do anything if the source user is the system user
    * (the source user is null).  In this case, always return true to
@@ -858,7 +846,9 @@ class Ledger extends BaseModel
    *
    * Accept proposed transfer with $transaction_id.  If the transaction
    * is in anything other than the proposed state, return false, else
-   * return the last transaction id on success.
+   * return the last transaction id on success.  The transaction id must
+   * refer to an 'original' transaction proposal (i.e. not a
+   * transition transaction).
    *
    * After a proposed transfer is accepted, immediately create records
    * balancing out the proposed transfer and post a pending transfer
@@ -874,7 +864,7 @@ class Ledger extends BaseModel
    *
    * @param integer
    * @param bool
-   * @param bool
+   * @param mixed
    * @return mixed integer|false
    */
   public static function acceptTransfer($transaction_id, $use_credits = true, $autofund = true)
@@ -883,6 +873,19 @@ class Ledger extends BaseModel
     // transaction
     $source = new self;
     if (!$source->readTransaction($transaction_id))
+    {
+      return false;
+    }
+
+    $target = $source->otherEntry();
+    if (!$target)
+    {
+      return false;
+    }
+
+    // make sure that this transaction is an 'original' transaction in
+    // the proposed state.
+    if (($source->status != self::$_STATUS['proposed']) || ($target->status != $source->status))
     {
       return false;
     }
@@ -949,7 +952,8 @@ class Ledger extends BaseModel
     }
 
     // if not enough funds are available, create a 'pending' transaction
-    return ($autofund) ? self::transitionHelper($transaction_id, self::$_STATUS['pending']) : false;
+    $payment_method_id = self::payment_method_id($source->user_id, $payment_method);
+    return ($autofund) ? self::transitionHelper($transaction_id, self::$_STATUS['pending'], null, $payment_method_id) : false;
   }
 
   /**
@@ -1179,6 +1183,57 @@ class Ledger extends BaseModel
   }
 
   /**
+   * helper method used by *Summaries methods that need to group by
+   * $group_by
+   *
+   * $db is a database object returned by self::ledgerFilter.  Do not
+   * group if $group_by is null.
+   *
+   * Returns array of (group_by_field => summary_object).
+   *
+   * @param object
+   * @param string
+   * @param bool
+   * @return array
+   */
+  protected static function groupBySummaryHelper($db, $group_by = null, $zeroBalances = false)
+  {
+    if (!empty($group_by))
+    {
+      $db->group_by($group_by)->select($group_by);
+    }
+
+    $results = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
+
+    $arr = array();
+    foreach ($results as $result)
+    {
+      $obj = new stdClass();
+
+      $obj->count = (int)$result->count;
+      $obj->debit = (empty($result->debit)) ? 0 : (double)$result->debit;
+      $obj->credit = (empty($result->credit)) ? 0 : (double)$result->credit;
+      $obj->balance = $result->credit - $result->debit;
+
+      if ($zeroBalances || $obj->balance)
+      {
+        if (empty($group_by))
+        {
+          $arr[] = $obj;
+        }
+        else
+        {
+          $arr[$result->$group_by] = $obj;
+        }
+
+      }
+
+    }
+
+    return $arr;
+  }
+
+  /**
    * helper function for transfer and proposeTransfer
    *
    * Source and target user and project ids are converted to null if
@@ -1292,18 +1347,22 @@ class Ledger extends BaseModel
    * If $type is null, use the same type as source and target, else use
    * the specified type.
    *
+   * $payment_method_id is attached to "*s(2)".  This is useful if the
+   * type being transitioned to is 'pending'.
+   *
    * Return the transaction id of the last balancing transaction or
    * false on error.
    *
    * The form of the transactions is as follows:
    *
    * Debits | Credits
-   * -------+--------
-   *   s(1) | t(1)
-   *   s(2) | s(1)
-   *   t(1) | t(2)
-   * -------+--------
-   *   s(2) | t(2)
+   * -------+--------+
+   *   s(1) | t(1)   | starting state
+   * -------+--------+
+   *  *s(2) | s(1)   | new transaction records
+   *   t(1) | t(2)   |
+   * -------+--------+
+   *   s(2) | t(2)   | effective end state
    *
    * @param integer transaction_id
    * @param integer status
@@ -1311,7 +1370,7 @@ class Ledger extends BaseModel
    * @param integer type
    * @return mixed integer|false
    */
-  protected static function transitionHelper($transaction_id, $status, $amount = null, $type = null)
+  protected static function transitionHelper($transaction_id, $status, $amount = null, $type = null, $payment_method_id = null)
   {
     // read source transaction id
     $source = new self;
@@ -1339,6 +1398,7 @@ class Ledger extends BaseModel
     $source->type = (is_null($type)) ? $source->type : $type;
     $source->debit = $amount;
     $source->credit = 0;
+    $source->payment_method_id;
     $source->save();
     $source->transaction_id = $source->id;
     $source->save();
@@ -1348,6 +1408,7 @@ class Ledger extends BaseModel
     $source->type = $temp_type;
     $source->debit = 0;
     $source->credit = $amount;
+    $source->payment_method_id = null;
     $source->save();
 
     $target->id = null;
@@ -1365,6 +1426,42 @@ class Ledger extends BaseModel
     $target->save();
 
     return $target->transaction_id;
+  }
+
+  /**
+   * get payment method id
+   *
+   * Get payment method from $payment_method.  $payment_method may be
+   * an integer, object, or true.
+   *
+   * @param integer
+   * @param mixed true|object|integer
+   * @return mixed integer|false
+   */
+  protected static function payment_method_id($user_id, $payment_method = true)
+  {
+    if (is_numeric($payment_method))
+    {
+      return $payment_method;
+    }
+    elseif (is_object($payment_method))
+    {
+      return $payment_method->id;
+    }
+
+    // get default payment method
+    $ci = &get_instance();
+    $user = $ci->load->model_temp('HTW_User', true);
+
+    $user->read($user_id);
+    if ($user->exists())
+    {
+      $payment_method = $user->primaryPaymentMethod();
+      return ($payment_method->exists()) ? $payment_method->id : false;
+    }
+
+    // error...
+    return false;
   }
 
   public function validateChild()
