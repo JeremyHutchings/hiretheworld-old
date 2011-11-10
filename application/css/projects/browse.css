@@ -150,6 +150,16 @@
   margin-left: 5px;
   vertical-align: middle;
 }
+#results .results
+{
+  padding-left: 5px;
+}
+#results .expand-buttons
+{
+  width: 280px;
+  float: left;
+}
+
 label[for="filter_name"]
 {
   float: left;

@@ -15,17 +15,25 @@ class SystemMessage extends BaseModel
   var $_table;
   static $_TYPES = array(
     'email' => array(
+      'id' => 1,
       'sticky'  => true,
       'message' => 'You haven\'t confirmed your email yet! <a href="#" id="confirm-email">Remedy this now!</a>'
     ),
     'payment_method' => array(
+      'id' => 2,
       'sticky'  => true,
-      'message' => 'You don\'t have a verified payment method yet! <a href="/financials/payments">Verify your credit card.</a>'
+      'message' => 'You don\'t have a verified payment method yet! <a href="/financials/payments">Add a payment method</a>.'
     ),
     'complete_profile' => array(
+      'id' => 3,
       'sticky' => false,
       'message' => 'Increase the chance of getting an interview by <a href = "/freelancer-profile">Completing your profile</a>'
     )
+  );
+  static $_ACTIONS = array(
+    'none' => 0,
+    'close' => 1,
+    'confirm' => 2
   );
 
   function __construct()

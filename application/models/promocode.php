@@ -1,11 +1,11 @@
 <?
 /**
- * the campaign model
+ * the promo-code model
  *
- * This class manages the table of campaigns.
+ * This class manages the table of promo-codes.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage Financials
  * @todo verification of documentation
  */
 class PromoCode extends BaseModel
@@ -156,12 +156,16 @@ class PromoCode extends BaseModel
 
     $conditions['promo_code_id'] = $this->id;
 
-    $cnt = $this->db->select('count(*) as cnt')->from('users_promo_codes')->where($conditions)->get()->row()->cnt;
+    $current_promo_code = $this->db->from('users_promo_codes')->where($conditions)->get();
     
-    if( $cnt == 0 ) 
+    if( $current_promo_code->num_rows == 0 ) 
     {
       $conditions['user_id'] = $user_id;
       $this->db->insert('users_promo_codes', $conditions);
+    }
+    elseif( empty( $current_promo_code->row()->user_id ) and is_numeric( $user_id ) )
+    {
+      $this->db->update( 'users_promo_codes', array('user_id'=>$user_id), $conditions );
     }
 
     return true;

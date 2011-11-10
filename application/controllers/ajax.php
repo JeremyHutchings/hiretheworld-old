@@ -8,18 +8,18 @@
  */
 class Ajax extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();	
+  function __construct()
+  {
+    parent::__construct();
     $this->config->setSite('hiretheworld');
-	}
-  
+  }
+
   function withdrawalFee($type = null)
   {
     if( isset($type) )
     {
       $this->load->model('withdrawal', 'withdrawal', true);
-      $data['data'] = $this->withdrawal->fee($type); 
+      $data['data'] = $this->withdrawal->fee($type);
     }
     else
       $data['data'] = json_encode(false);
@@ -58,17 +58,17 @@ class Ajax extends CI_Controller {
   {
     $this->load->model('entry', 'entry', true);
     $this->load->helper('s3_auth');
-		if( $ajax )
+    if( $ajax )
     {
-			$container = $this->config->item('container_bucket');
+      $container = $this->config->item('container_bucket');
       $entries = $this->entry->featured($start, $end);
       $featured_entries = array();
       foreach($entries as $entry)
       {
         $this->entry = $this->entry->load($entry);
         $bucket = $this->entry->project()->thumbsBucket();
-				$rel = get_link($container, $bucket.'/'.$this->entry->name());
-        $featured_entry = new stdClass(); 
+        $rel = get_link($container, $bucket.'/'.$this->entry->name());
+        $featured_entry = new stdClass();
         $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project()->id;
         $featured_entry->image = $rel;
         $featured_entry->num_entries = $this->entry->project()->numberOfEntries();
@@ -78,21 +78,21 @@ class Ajax extends CI_Controller {
       $data['data'] = json_encode($featured_entries);
       $this->load->view('ajax-response', $data);
     }
-	}
+  }
   function mailChimpSubscribe()
   {
     $this->load->library('MCAPI');
     $listID = htw_user::$_MAILING_LIST_ID['htw'];
     $email_address = $this->input->post('MERGE0');
-    
+
     $this->mcapi->listSubscribe( $listID, $email_address, array( 'SOURCELOC' => $this->input->post('SOURCELOC') ), true);
-    
+
     if ( $this->mcapi->errorCode )
       $data['response'] = false;
      else
       $data['response'] = true;
      $data['data'] = json_encode($data);
-     
+
      $this->output->set_header('Access-Control-Allow-Origin: *');
      $this->output->set_header('Access-Control-Allow-Methods: POST');
      $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
@@ -121,10 +121,10 @@ class Ajax extends CI_Controller {
           $data['message'] = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login/').'"><strong>log in</strong></a> to continue';
       }
       else
-        $data['message'] = 'Invalid email address. Make sure the spelling is correct'; 
+        $data['message'] = 'Invalid email address. Make sure the spelling is correct';
     }
 
-    // If the user has not completed his contact information, 
+    // If the user has not completed his contact information,
     // but they've submitted a credit card, let's get that info
     // from their credit card and fill the database with it
     if( $this->auth_user->loggedIn() )
@@ -146,7 +146,7 @@ class Ajax extends CI_Controller {
           if( $this->input->post('state') )
             $this->auth_user->address()->state = $this->input->post('state');
           elseif( $this->input->post('provinceCode') )
-            $this->auth_user->address()->state = $this->input->post('provinceCode'); 
+            $this->auth_user->address()->state = $this->input->post('provinceCode');
         }
         $this->auth_user->save();
         if( !$this->auth_user->address()->country()->exists() )
@@ -155,7 +155,7 @@ class Ajax extends CI_Controller {
         $this->auth_user->address()->user_id = $this->auth_user->id;
         if( $this->country->exists() )
           $this->auth_user->address()->save();
-      } 
+      }
       elseif( !$this->auth_user->hasCompleted('company') and $source == 'paypal' )
       {
         $this->load->model('country');
@@ -171,7 +171,7 @@ class Ajax extends CI_Controller {
           $this->auth_user->address()->save();
       }
     }
-    
+
     $data['response'] = $this->auth_user->exists();
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
@@ -185,7 +185,7 @@ class Ajax extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $balance_credit = $this->auth_user->balance(null, true, true);
-      if ( $balance_credit <= 0 ) 
+      if ( $balance_credit <= 0 )
         $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
     }
     else
@@ -208,7 +208,7 @@ class Ajax extends CI_Controller {
     $this->paypal_lib->add_field('nonote', '1');
 
     $data['response'] = true;
-    $data['paypal_form'] = $this->paypal_lib->paypal_form(); 
+    $data['paypal_form'] = $this->paypal_lib->paypal_form();
     $data['data'] = json_encode( $data );
     $this->load->view('ajax-response', $data);
 
@@ -254,5 +254,14 @@ class Ajax extends CI_Controller {
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
-}	
+
+  // Returns the country code for a country and feeds it to javascript
+  public function countryCode($code)
+  {
+    $this->load->model('country');
+    $this->country->readByCode($code);
+    $data['data'] = json_encode($this->country);
+    $this->load->view('ajax-response', $data);
+  }
+}
 ?>

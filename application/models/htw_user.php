@@ -412,7 +412,8 @@ class HTW_User extends BaseModel
     $index = 'primaryPaymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
-    $CI->$index->readPrimary( $this->id );
+    if ( $this->exists() )
+      $CI->$index->readPrimary( $this->id );
     return $CI->$index;
   }
 
@@ -423,6 +424,7 @@ class HTW_User extends BaseModel
    */
   public function hasVerifiedPaymentMethod()
   {
+    if ( !$this->exists() ) return false;
     $index = '_has_verified_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -440,11 +442,13 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-    $index = '_payPal_paymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
-    $CI->$index->makeExternal( $this->id, 'paypal' );
-    return $CI->$index;
+    
+      $index = '_payPal_paymentMethod_'.$this->id;
+      $CI = &get_instance();
+      $CI->load->model('paymentmethod', $index, true);
+      if ( $this->exists() )
+        $CI->$index->makeExternal( $this->id, 'paypal' );
+      return $CI->$index;
   }
 
   /**
@@ -455,11 +459,13 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-    $index = '_payPal_paymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
-    $CI->$index->makeExternal( $this->id );
-    return $CI->$index;
+    
+      $index = '_payPal_paymentMethod_'.$this->id;
+      $CI = &get_instance();
+      $CI->load->model('paymentmethod', $index, true);
+      if ( $this->exists() )
+        $CI->$index->makeExternal( $this->id );
+      return $CI->$index;
   }
 
   /**
@@ -486,7 +492,7 @@ class HTW_User extends BaseModel
       else
         $add_profile = false;
     }
-    if ( $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
+    if ( $this->exists() and $add_profile and $paymentmethod->add($this->id, $params) !== false ) return $paymentmethod;
     else return false;
   }
 
@@ -513,24 +519,27 @@ class HTW_User extends BaseModel
    */
   public function withdraw($amount, $method_id)
   {
-    $index_w = '_withdrawal_'.$this->id.'_'.$method_id;
-    $CI = &get_instance();
-    $CI->load->model('withdrawal', $index_w, true);
+    if ( $this->exists() )
+    {
+      $index_w = '_withdrawal_'.$this->id.'_'.$method_id;
+      $CI = &get_instance();
+      $CI->load->model('withdrawal', $index_w, true);
 
-    $CI->$index_w->user_id = $this->id;
-    $CI->$index_w->amount = $amount;
-    $CI->$index_w->method_id = $method_id;
-    $CI->$index_w->date = date('Y-m-d H:i:s');
-    $CI->$index_w->status = withdrawal::$_STATUS['requested'];
-    $CI->$index_w->save();
+      $CI->$index_w->user_id = $this->id;
+      $CI->$index_w->amount = $amount;
+      $CI->$index_w->method_id = $method_id;
+      $CI->$index_w->date = date('Y-m-d H:i:s');
+      $CI->$index_w->status = withdrawal::$_STATUS['requested'];
+      $CI->$index_w->save();
 
-    $index_p = '_payment_'.$this->id.'_'.$method_id;
-    $CI->load->model('payment', $index_p, true);
-    $CI->$index_p->amount = $amount;
-    $CI->$index_p->date = date('Y-m-d H:i:s');
-    $CI->$index_p->source_id = $CI->$index_w->id;
-    $CI->$index_p->type = payment::$_TYPES['withdrawal'];
-    $CI->$index_p->save();
+      $index_p = '_payment_'.$this->id.'_'.$method_id;
+      $CI->load->model('payment', $index_p, true);
+      $CI->$index_p->amount = $amount;
+      $CI->$index_p->date = date('Y-m-d H:i:s');
+      $CI->$index_p->source_id = $CI->$index_w->id;
+      $CI->$index_p->type = payment::$_TYPES['withdrawal'];
+      $CI->$index_p->save();
+    }
   }
 
   /**
@@ -543,15 +552,16 @@ class HTW_User extends BaseModel
    */
   public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      if( is_null($end_date) )
-        $end_date = date('Y-m-d H:i:s');
-      $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    
+      $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
+      if( !isset($this->_custom_vars[$index]) )
+      {
+        if( is_null($end_date) )
+          $end_date = date('Y-m-d H:i:s');
+        $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
+        $this->_custom_vars[$index] = true;
+      }
+      return $this->$index;
   }
 
   /**
@@ -573,8 +583,11 @@ class HTW_User extends BaseModel
    */
   function saveToken($token, $type)
   {
-    $this->removeToken($type);
-    $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
+    if ( $this->exists() )
+    {
+      $this->removeToken($type);
+      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
+    }
   }
 
   /**
@@ -582,7 +595,10 @@ class HTW_User extends BaseModel
    */
   function removeToken($type)
   {
-    $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
+    if( $this->exists() )
+    {
+      $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
+    }
   }
 
   /**
@@ -1900,18 +1916,62 @@ class HTW_User extends BaseModel
         // add payment method sticky
         $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
       }
-      /*if( $this->childModel('dt_user')->numberOfTourneysStarted() > 0 )
-      {
-        // add need payment method sticky
-        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-      }*/
     }
 
-    // if ( !$this->minProfileCompleteness() )
-    //   if( $this->isInterestedIn('freelance') )
-    //     $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
+    if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
+      $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
 
     return $system_msgs;
+  }
+
+  /**
+   * checks if the user has done any action on the given system message
+   */
+  public function mustSee($message)
+  {
+    if( !$this->exists() or $this->isAdministrator() ) return false;
+    
+    if( !is_numeric($message) ) 
+    {
+      $ci = &get_instance();
+      $ci->load->model('SystemMessage');
+      $message_id = SystemMessage::$_TYPES[$message]['id'];
+    }
+    else $message_id = $message;
+
+    $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+
+    return ($cnt == 0);
+  }
+
+  /**
+   * records action that this user did on the specific system message
+   * (i.e. if the user closes the sticky note)
+   */
+  public function recordSystemMessageAction($message, $action)
+  {
+    if( $this->exists() )
+    {
+      if( !is_numeric($action) or !is_numeric($message) )
+      {
+        $ci = &get_instance();
+        $ci->load->model('SystemMessage');
+      }
+
+      if( !is_numeric($action) ) $action_id = SystemMessage::$_ACTIONS[$action];
+      else $action_id = $action;
+
+      if( !is_numeric($message) ) $message_id = SystemMessage::$_TYPES[$message]['id'];
+      else $message_id = $message;
+
+      $record = array(
+        'user_id' => $this->id,
+        'message_id' => $message_id,
+        'action_id' => $action_id,
+        'date' => date('Y-m-d H:i:s')
+      );
+      $this->db->insert('users_system_messages', $record);
+    }
   }
 
   /**

@@ -21,7 +21,7 @@ function updateView( data ) {
 // if there exists text for at least one required 
 // field
 function saveJob( next_action, force_next_action ) {
-  var url = $('#base_url').val() + 'freelance/jobs/save';
+  var url = $('#job-form').attr('action');
   var save = false;
 
   if( $('input[name="step"]').val() > 1 )
@@ -71,6 +71,14 @@ function unsetRequired() {
     $('span', $(this).prev('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   }); 
+}
+
+function fillCountryCode(oSel)
+{
+  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
+  $.getJSON(url, function(country){
+	$('#country_code').val(country.country_code);
+  });
 }
 
 $(function() {
@@ -537,7 +545,11 @@ $(function() {
     }
   });
   
-
+  $('#countryCode').change(function(ev) {
+    ev.preventDefault();
+    fillCountryCode($('#countryCode').val());
+  });
+ 
   // Click handler for closing the consider design contest box
   $('#consider-contest #close').click(function(ev) {
     ev.preventDefault();

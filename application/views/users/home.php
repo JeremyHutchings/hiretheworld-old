@@ -239,7 +239,8 @@
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                     <img src="<?= $person->avatar() ?>" class="avatar" alt="" />
                     <? if( $badge ): ?>
-                        <img src="<?= $badge->small_url(); ?>"  class = "approval_badge"alt="" />
+                      <img src="<?= $badge->small_url(); ?>"  class = "approval_badge"alt="" />
+                      <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
                     <? endif ?>
                   </a>
                 </div>
@@ -504,10 +505,10 @@
           <tbody>
             <? $counter = 0 ?>
             <? foreach ($pr_applications as $job) :
-            $job = $jobObject->load($job);
-            $candidate = $job->candidate($this->auth_user);
+              $job = $jobObject->load($job);
+              $candidate = $job->candidate($this->auth_user);
+              $counter++ 
             ?>
-            <? $counter++ ?>
               <? if($counter == count($pr_applications)): ?>
               <tr class="last-child">
               <? else: ?>
@@ -523,8 +524,11 @@
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
-              <? if($candidate->is('pending')): ?>
+              <? if( $candidate->is('pending') ): ?>
                 <a class="action yellow tiny" href="<?= site_url('freelance/applications/hireConfirm/'.$job->id)?>">accept offer!</a>
+              <? elseif( $candidate->is('invited') ): ?>
+                <a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
+                <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
               <? endif ?>
               </td>
               <td><span class="<?= $candidate->job()->getStatusIcon() ?> icon-left status status-icon"><?= $candidate->job()->status() ?></span></td>

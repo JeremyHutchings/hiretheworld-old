@@ -11,7 +11,7 @@
       echo "<div id=\"system-messages\">";
       foreach ($system_messages as $msg)
       {
-        echo "<div class=\"hidden system-message-container span-24 system-" . ($msg['sticky']?"":"not") . "sticky\"><div class=\"system-message-content\">" . $msg['message'] . "</div></div>";
+        echo "<div id=\"".$msg['id']."\" class=\"hidden system-message-container span-24 system-" . ($msg['sticky']?"":"not") . "sticky\"><div class=\"system-message-content\">" . $msg['message'] . "</div></div>";
       }
       echo "</div>";
     }
@@ -67,7 +67,6 @@
           </a>
           <ul>
             <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
-            <li><a href="http://hiretheworld.zendesk.com/entries/481729-frequently-asked-questions" target="_blank">FAQ</a></li>
             <li><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
             <li id ="searchRow">
               <img id="searchLeft" src="<?= site_url('application/images/search-left.png') ?>" />

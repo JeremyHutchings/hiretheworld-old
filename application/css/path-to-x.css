@@ -26,6 +26,14 @@
   font-size: 1.4em;
 }
 
+#post-a-job #tabs.steps li #nostep,
+#start-a-contest #tabs.steps li #nostep {
+  color: #06c;
+  font-weight: none;	
+  font-size: 0.7em;
+  		
+}
+
 #start-a-contest #tabs.steps li.hidden,
 #post-a-job #tabs.steps li.hidden {
   display:none;
