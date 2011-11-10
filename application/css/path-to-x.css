@@ -396,9 +396,8 @@
   margin-left: 5px;
 }
 
-#post-a-job a#advanced_options_toggle h2 {
+#post-a-job h2 a#advanced_options_toggle {
   font-size: 12px;
-  color: inherit;
   display: inline;
 }
 

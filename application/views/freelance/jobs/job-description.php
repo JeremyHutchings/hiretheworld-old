@@ -12,7 +12,7 @@
             'class' => 'required help description_field jesusbig',
             'maxlength' => 60
           ), $job->title ) ?>
-          
+
           <div class="hidden help-content">
             <p>The job title is the first thing that contractors see when looking at your job posting. Try to be as specific as possible.</p>
           </div>
@@ -20,13 +20,13 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Category:', 'category_id') ?>
-          <?= form_dropdown('category_id', $categories, $job->subcategory()->category()->id, 'class="required description_field"') ?>
+          <?= form_dropdown('category_id', $categories, $job->subcategory()->category()->id, 'id="category_id" class="required description_field"') ?>
           <? if( $job->published() ): ?>
             <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
           <? endif ?>
         </div>
 
-        <? if( !$job->published() ): ?> 
+        <? if( !$job->published() ): ?>
           <div class="notification-message-container notification-class-general span-21 " id="consider-contest">
             <div class="notification-message-content">
               <img src="<?= site_url('mkt/images/satisfaction-guarantee.png') ?>" alt="Satisfaction Guaranteed" title="" />
@@ -42,16 +42,16 @@
                 <strong>
                   <a href="#" id="close">No, thanks! I wish to continue posting my design job.</a>
                 </strong>
-                <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a> 
+                <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a>
               </div>
-            </div> 
+            </div>
           </div>
-        <? endif ?> 
-        
+        <? endif ?>
+
         <div class="append-bottom span-13 append-10">
           <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
           <?= form_label('Subcategory:', 'subcategory_id') ?>
-          <select name="subcategory_id" class="required description_field">
+          <select id="subcategory_id" name="subcategory_id" class="required description_field">
             <option>Select One</option>
           </select>
         </div>
@@ -102,7 +102,7 @@
             <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
             <hr />
           <? endforeach  ?>
-          <?= form_upload('file_1', '', 'class="nosave"') ?><br /> 
+          <?= form_upload('file_1', '', 'class="nosave"') ?><br />
           <span class="hint">File size should be less than 50MB.</span>
         </div>
       </div>
@@ -121,20 +121,20 @@
               'id' => 'hourly',
               'name'=>'type',
               'checked' => $job->isHourly(),
-              'value' =>job::$_HOURLY_TYPE 
+              'value' =>job::$_HOURLY_TYPE
             ) ); ?>
             <?= form_label('Hourly Pricing', 'hourly') ?>
             <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
             <?= form_label('How long will your job last?', 'duration', array('class'=>'lite')) ?>
-            <?= form_dropdown('duration', $duration_types, $job->duration) ?>
+            <?= form_dropdown('duration', $duration_types, $job->duration, 'id="duration"') ?>
 
             <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workload_types, $job->workload) ?>
+            <?= form_dropdown('workload', $workload_types, $job->workload, 'id="workload"') ?>
 
             <div class="align-left">
-              <?= form_label('What is the rate per hour?', 'budget_input', array('class'=>'lite')) ?>
+              <?= form_label('What is the rate per hour?', 'budget_hourly', array('class'=>'lite')) ?>
               <? ( $job->isHourly() )? $budget = $job->budget : $budget = null; ?>
-              <span class="dollar">$</span>&nbsp;<?= form_input('budget_hourly', format_number($budget, 2), 'id="hourly_budget" class="currency price"') ?> <span>USD</span>
+              <span class="dollar">$</span>&nbsp;<?= form_input('budget_hourly', format_number($budget, 2), 'id="budget_hourly" class="currency price"') ?> <span>USD</span>
               <? // TODO rating bar ?>
             </div>
           </li>
@@ -144,14 +144,14 @@
               'id' => 'fixed',
               'name'=>'type',
               'checked' => $job->isFixed(),
-              'value' =>job::$_FIXED_BUDGET_TYPE 
+              'value' =>job::$_FIXED_BUDGET_TYPE
             ) ); ?>
             <?= form_label('Fixed Budget', 'fixed') ?>
             <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
 
-            <?= form_label('What is your total budget?', 'budget_input', array('class'=>'lite')) ?>
+            <?= form_label('What is your total budget?', 'budget_fixed', array('class'=>'lite')) ?>
             <? ( $job->isFixed() )? $budget = $job->budget : $budget = null; ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="fixed_budget" class="currency price"') ?> <span>USD</span>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="budget_fixed" class="currency price"') ?> <span>USD</span>
           </li>
 
           <li class="job_type span-7 last">
@@ -164,9 +164,9 @@
             <?= form_label('Per Unit', 'per_unit') ?>
             <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
 
-            <?= form_label('What is your per-unit price?', 'budget_input', array('class'=>'lite')) ?>
+            <?= form_label('What is your per-unit price?', 'budget_per_unit', array('class'=>'lite')) ?>
             <? ( $job->isPerUnit() )? $budget = $job->budget : $budget = null; ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_per_unit', format_number($budget, 2), 'id="per_unit_budget" class="currency price"') ?> <span>USD</span>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_per_unit', format_number($budget, 2), 'id="budget_per_unit" class="currency price"') ?> <span>USD</span>
           </li>
         </ul>
       </div>
@@ -176,7 +176,7 @@
 
       <div class="span-23 append-bottom">
 
-        <a href="#" id="advanced_options_toggle"><h2>Advanced Options</h2></a><? // TODO show/hide triangle ?>
+        <h2><a href="#" id="advanced_options_toggle">Advanced Options</a></h2><? // TODO show/hide triangle ?>
 
         <div id="advanced_options" class="hidden">
 
