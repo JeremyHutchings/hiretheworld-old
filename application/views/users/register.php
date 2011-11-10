@@ -83,7 +83,7 @@
             </div>
           </div>
           <div id="social-connect" class="span-8 prepend-7 append-bottom ">
-            <p>Be more socialable, connect to these networks:</p>
+            <p>Be more sociable, connect to these networks:</p>
             <? if( !$this->facebook->logged_in() ): ?>
               <a href="<?= $this->facebook->login_url() ?>" class="connect">
                 <img src="<?= site_url('application/images/facebook-connect-mini.png') ?>" alt="Connect with Facebook" />
