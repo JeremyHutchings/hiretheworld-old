@@ -44,13 +44,19 @@ label[for="user_agreement"] {
   font-weight: normal;
 }
 
-input[name="email_address"],
-input[name="user_name"],
-input[name="password"],
-input[name="confirm_password"] {
+#register-form input[name="user_name"],
+#register-form input[name="email_address"],
+#register-form input[name="password"],
+#register-form input[name="confirm_password"],
+#login-form input[name="user_name"],
+#login-form input[name="password"],
+ login-form input[name="confirm_password"]
+{
   font-size: 1.5em;
   padding: 5px 20px 5px 4px;
 }
+
+
 
 input::-webkit-input-placeholder {
     color: #C8C8C8;
