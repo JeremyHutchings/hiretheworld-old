@@ -5,7 +5,9 @@
     '//ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.js'
   );
   $base_scripts = array(
-    'jquery/dialog.js',
+    'jquery/jquery.ui.widget.js',
+    'jquery/jquery.ui.position.js',
+    'jquery/jquery.ui.dialog.js',
     'jquery/validate.js',
     'jquery/qtip.js',
     'jquery/dropdown.js',
