@@ -471,6 +471,7 @@ class Applications extends CI_Controller {
     {
       $jobId = $this->input->post('job_id');
       $applicationId = $this->input->post('application_id');
+      $this->application->read($applicationId);
 
       $this->job->read($jobId);
       $this->load->model('comment', 'comment', true);
@@ -482,7 +483,6 @@ class Applications extends CI_Controller {
     {
       if( $this->auth_user->hasApplied($this->job) )
       {
-        $this->application->read($applicationId);
         if( $this->application->allowBidChange() )
         {
           // sanitize bid amount
