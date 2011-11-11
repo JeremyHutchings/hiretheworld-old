@@ -1,4 +1,4 @@
-<p>Before you can apply for a job, please fill out your contact information so the employer can know who you are.</p>
+<p>Before applying to a job or competing in a contest, please fill out your contact information so the employer can know who you are.<p />
 
 <?= form_open(site_url('users/processBasicContact'), array('id'=>'complete-contact-form'), array('user_id'=>$this->auth_user->id)) ?>
   <?= form_label('First Name', 'first_name', array('class' => 'span-10')) ?>
