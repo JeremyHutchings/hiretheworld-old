@@ -1,6 +1,5 @@
 <form class = "span-19 last" id = "setting-form" action = "<?= site_url('settings/saveSetting') ?>" method="post" enctype="multipart/form-data">
 <?= form_hidden('user_id', $this->auth_user->id) ?>
-<div id="page-content" class="span-19 last">
  <div class="span-19 header-xlg">Personal Information</div>
  <div class = "span-19">
  	HiretheWorld will not share your personal information. Read our <a href = "#">Privacy Policy.</a>
@@ -34,9 +33,8 @@
 			State / Province
 		</div>
 		<? if ( $this->auth_user->address()->country()->exists() ): ?>
-			
 			<? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
-	   	<?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-5"') ?>
+      <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-5"') ?>
 		  <? else: ?>
 		   <?= form_input('state', $this->auth_user->address()->state, 'class="span-5"') ?>
 		  <? endif ?>
@@ -49,14 +47,14 @@
 		<div class = "prepend-third span-5 align-right bold prepend-top1">Phone Number:
 		</div>
 		<?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code required digits"') ?>
-   <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code required digits"') ?>
-   <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
-   <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
+    <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code required digits"') ?>
+    <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
+    <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
 	</div>
 	<div class = "span-14 last prepend-5">
 		<div class="span-3 last hint prepend-third" id = "tooltip">(Country Code)</div>
-   <div class="span-2 last hint" id = "tooltip">(Area Code)</div>
-   <div class="span-4 hint" id = "tooltip">(Dialing Number)</div>
+    <div class="span-2 last hint" id = "tooltip">(Area Code)</div>
+    <div class="span-4 hint" id = "tooltip">(Dialing Number)</div>
 	</div>
 
 	<hr class="span-14 prepend-1 prepend-top" />
@@ -139,5 +137,4 @@
 	<hr class="span-14 prepend-1 prepend-top" />
 
 	<a href="#" class="action-tab medium first span-4" id = "btn-setting-save">Save Settings</a>
-</div>
 </form>

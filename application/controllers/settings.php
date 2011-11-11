@@ -95,12 +95,12 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to change your email settings');
     $this->load->model('notification', 'notification', true);
     $data['notifications'] = array();
-    foreach (notification::$_GROUPS as $code => $name)
-      $data['notifications'][$code] = array('name' => $name, 'content' => array());
-    foreach (notification::$_NOTIFICATIONS as $code => $cur)
+    foreach (notification::$_GROUPS as $group => $name)
+      $data['notifications'][$group] = array('name' => $name, 'content' => array());
+    foreach (notification::$_SUB_GROUPS as $group => $cur)
     {
-      if (!array_key_exists('email', $cur) or (key_exists('email_forced', $cur) and $cur['email_forced'])) continue;
-      $data['notifications'][$cur['code']]['content'][$code] = $cur;
+      if (!key_exists('display', $cur)) continue;
+      $data['notifications'][$cur['group']]['content'][$group] = $cur;
     }
     $data['filter_tab'] = 'email';
     $data['assets'] = get_assets('users/settings');
@@ -126,6 +126,41 @@ class Settings extends CI_Controller {
     redirect('settings');
   }
 
+  public function savePreference()
+  {
+    $this->checkLogged('Please log in to save your email preferences');
+    $this->load->model('htw_user', 'htw_user', true);
+    $this->htw_user->read( $this->auth_user->id );
+    $this->htw_user->notifications = '';
+    if( $this->input->post('notifications') and in_array ( '24', $this->input->post('notifications') ) )
+    {
+      if ( !$this->auth_user->prefers('24') )
+      {
+        $this->load->library('MCAPI');
+        $listID = htw_user::$_MAILING_LIST_ID['htw'];
+        $emailAddr = $this->input->post('email_addr');
+        $this->mcapi->listSubscribe( $listID, $emailAddr, $mergevars, 'html', false );
+      }
+    }
+    else
+    {
+      if ( $this->auth_user->prefers('24') )
+      {
+        $this->load->library('MCAPI');
+        $listID = htw_user::$_MAILING_LIST_ID['htw'];
+        $emailAddr = $this->input->post('email_addr');
+        $this->mcapi->listUnsubscribe( $listID, $emailAddr );
+      }
+    }
+
+    if( $this->input->post('notifications') )
+      foreach ($this->input->post('notifications') as $notification)
+        $this->htw_user->notifications .= $notification.'|';
+
+    $this->htw_user->saveNotifications();
+    $this->session->set_usermsg(2, 'Your notifications settings have been saved.');
+    redirect('settings/email');
+  }
   private function changePersonal()
   {
     if ( $this->auth_user->prefers('55') )
@@ -158,7 +193,6 @@ class Settings extends CI_Controller {
     $this->auth_user->save();
     $this->auth_user->searchAcceptance();
     $this->session->set_usermsg(2, 'Your personal settings has been saved.');
-
   }
 
   private function changeEmail()

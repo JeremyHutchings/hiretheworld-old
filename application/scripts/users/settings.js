@@ -17,6 +17,19 @@ $(function()
     }
   });
 
+  $('a#btn-pref-save').click(function(ev){
+    ev.preventDefault();
+    $('form#preferences-form').submit();
+  });
+
+  $('input[type="checkbox"]').click(function(ev){
+    if($(this).hasClass('mand') && !$(this).is(':checked')){
+      $(this).removeAttr('checked');
+      $(this).attr('checked', 'checked');
+      alert('Sorry, but you can not unsubscribe this option.')
+    }
+  });
+
   $('select[name="country_id"]').change(function(ev) {
     var state_div = $('#state-div'),
     url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';

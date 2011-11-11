@@ -24,3 +24,15 @@ div#setting .prepend-top1{
 #setting #connect label {
   font-weight: normal;
 }
+
+#setting .header-lg {
+  color: black;
+}
+
+#setting .days label {
+	font-weight: normal;
+}
+
+#setting #sub_group input[type="checkbox"]{
+	margin-left: 3px;
+}
