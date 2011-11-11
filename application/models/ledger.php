@@ -618,6 +618,7 @@ class Ledger extends BaseModel
   public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
   {
     $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $transaction_rows = self::listTransactionRows($transaction_ids);
   }
 
   /**
@@ -1246,12 +1247,15 @@ class Ledger extends BaseModel
    * $group_by
    *
    * $db is a database object returned by self::ledgerFilter.  Do not
-   * group if $group_by is null.
+   * group if $group_by is null.  If $group_by is an array, group by
+   * multiple fields and return an array with the same number of
+   * dimensions as the number of elements in the group by field.  A
+   * string group by is converted into an array.
    *
    * Returns array of (group_by_field => summary_object).
    *
    * @param object
-   * @param string
+   * @param mixed string|array
    * @param bool
    * @return array
    */
@@ -1259,7 +1263,16 @@ class Ledger extends BaseModel
   {
     if (!empty($group_by))
     {
-      $db->group_by($group_by)->select($group_by)->where($group_by . ' IS NOT NULL');
+      if (is_string($group_by))
+      {
+        $group_by = preg_split('/[\s,]/', $group_by, -1, PREG_SPLIT_NO_EMPTY);
+      }
+
+      foreach ($group_by as $group)
+      {
+        $db->group_by($group)->select($group)->where($group . ' IS NOT NULL');
+      }
+
     }
 
     $results = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
@@ -1280,9 +1293,40 @@ class Ledger extends BaseModel
         {
           $arr[] = $obj;
         }
-        elseif (!empty($result->$group_by))
+        else
         {
-          $arr[$result->$group_by] = $obj;
+          // iterate through the list of group-by's to get to the leaf
+          // of the multi-dimensional array
+          $count = count($group_by);
+
+          $temp = &$arr;
+          foreach ($group_by as $group)
+          {
+            // ignore nulls
+            if (empty($result->$group))
+            {
+              break;
+            }
+
+            $count--;
+            if ($count == 0)
+            {
+              // set the current leaf node
+              $temp[$result->$group] = $obj;
+            }
+            else
+            {
+              // iterate to get to the next node, but don't clobber the
+              // next node if it already exists
+              if (!array_key_exists($group, $temp))
+              {
+                $temp[$group] = array();
+              }
+              $temp = &$temp[$group];
+            }
+
+          }
+
         }
 
       }

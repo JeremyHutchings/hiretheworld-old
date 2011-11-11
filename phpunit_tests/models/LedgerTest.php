@@ -254,6 +254,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testPaymentMethodSummaries()
   {
+    return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
