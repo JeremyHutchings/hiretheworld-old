@@ -258,6 +258,14 @@ class LedgerTest extends CIUnit_TestCase
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
     ));
+
+    $results = Ledger::paymentMethodSummaries(1);
+    echo $this->CI->db->last_query();
+    print_r($results);
+    $results = Ledger::paymentMethodSummaries(2);
+    echo $this->CI->db->last_query();
+    print_r($results);
+    exit;
   }
 
   /**

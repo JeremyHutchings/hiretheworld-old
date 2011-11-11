@@ -136,6 +136,8 @@ class Ledger extends BaseModel
     'undefined' => 0,     // no attributes
     'default'   => 1,     // normal
     'htwcredit' => 2,     // htw credit
+
+    'reversed'  => 32768  // set if a transaction has been reversed
   );
 
   /** @var ledger constructor */
@@ -529,9 +531,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
+  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     $results = $db->get()->result();
 
     return (count($results)) ? $results : false;
@@ -546,9 +548,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
+  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     $results = $db->distinct()->select('transaction_id')->get()->result();
 
     if (count($results))
@@ -599,6 +601,34 @@ class Ledger extends BaseModel
 
     $results = $ci->db->where_in('transaction_id', $transaction_ids)->order_by('transaction_id, id')->get($self->_table)->result();
     return (count($results)) ? $results : false;
+  }
+
+  /**
+   * reverse matching transactions
+   *
+   * Calls listTransactionRows and listTransactionIds to get the list of
+   * rows to reverse.  After all rows are reversed, update all matching
+   * rows with an attribute bit for invalid transaction.
+   *
+   * See listTransactionIds for documentation on parameters.
+   *
+   * Return the number of transactions successfully reversed.
+   *
+   * @return bool
+   */
+  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
+  {
+    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+  }
+
+  /**
+   * reverse a project
+   *
+   * Reverse a project by calling reverseTransactions with project_id.
+   */
+  public static function reverseProjectTransactions($project_id)
+  {
+    return self::reverseTransactions(false, $project_id, false, false, false);
   }
 
   /**
@@ -1096,6 +1126,10 @@ class Ledger extends BaseModel
    * - If attr is false, include all attributes.  Else if attr is a
    *   numeric value, match all flags, else if attr is an array, match
    *   any flags.
+   *   - if exclude_attr is null, only include non-reversed rows.
+   *   - if exclude_attr is false, include all atributes.  Else if
+   *     exclude_attr is a numeric value, exclude all flag, else if
+   *     exclude_attr is an array, match if any flags are excluded.
    *
    * Returns code igniter db object that has filters attached.
    *
@@ -1106,9 +1140,10 @@ class Ledger extends BaseModel
    * @param mixed string|null
    * @param mixed integer|array|false
    * @param mixed integer|false
+   * @param mixed integer|array|false|null
    * @return object
    */
-  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
+  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
     $ci = &get_instance();
 
@@ -1177,6 +1212,30 @@ class Ledger extends BaseModel
       $ci->db->where('invoice_id', $invoice_id);
     }
 
+    // if $exclude_attr is an array, sum up all the attribute flags and
+    // see if any of the attributes are not set, else check to see if
+    // all attributes are cleared
+    if (is_null($exclude_attr))
+    {
+      $exclude_attr = self::$_ATTR['reversed'];
+      $ci->db->where("(attr & $exclude_attr) = 0");
+    }
+    elseif (is_array($exclude_attr))
+    {
+      $flags = 0;
+      foreach ($attr as $flag)
+      {
+        $flags += is_numeric($flag) ? $flag : self::$_ATTR[$flag];
+      }
+
+      $ci->db->where("(attr & $flags) <> $flags");
+    }
+    elseif ($exclude_attr !== false)
+    {
+      $exclude_attr = (int)$exclude_attr;
+      $ci->db->where("(attr & $exclude_attr) = 0");
+    }
+
     $self = new self;
     $ci->db->from($self->_table);
 
@@ -1201,7 +1260,7 @@ class Ledger extends BaseModel
   {
     if (!empty($group_by))
     {
-      $db->group_by($group_by)->select($group_by);
+      $db->group_by($group_by)->select($group_by)->where($group_by . ' IS NOT NULL');
     }
 
     $results = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
@@ -1222,7 +1281,7 @@ class Ledger extends BaseModel
         {
           $arr[] = $obj;
         }
-        else
+        elseif (!empty($result->$group_by))
         {
           $arr[$result->$group_by] = $obj;
         }

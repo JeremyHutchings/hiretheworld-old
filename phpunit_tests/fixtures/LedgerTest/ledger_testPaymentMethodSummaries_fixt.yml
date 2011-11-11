@@ -9,7 +9,7 @@
   currency: us
   debit: 1.00
   credit: 0.00
-  payment_method_id: 
+  payment_method_id: 51
   withdrawal_method_id: 
   attr: 1
   note: 
@@ -41,7 +41,7 @@
   currency: us
   debit: 2.00
   credit: 0.00
-  payment_method_id: 
+  payment_method_id: 51
   withdrawal_method_id: 
   attr: 1
   note: 
@@ -69,7 +69,7 @@
   status: 8
   type: 0
   user_id: 1
-  project_id: 99
+  project_id: 
   currency: us
   debit: 4.00
   credit: 0.00
@@ -84,12 +84,12 @@
   transaction_id: 5
   status: 8
   type: 0
-  user_id: 2
-  project_id: 99
+  user_id: 1
+  project_id: 98
   currency: us
   debit: 0.00
   credit: 4.00
-  payment_method_id: 
+  payment_method_id: 51
   withdrawal_method_id: 
   attr: 1
   note: 
@@ -98,10 +98,10 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 7
-  status: 1
+  status: 8
   type: 0
   user_id: 1
-  project_id: 98
+  project_id: 
   currency: us
   debit: 1.00
   credit: 0.00
@@ -114,14 +114,14 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 7
-  status: 1
+  status: 8
   type: 0
-  user_id: 2
+  user_id: 1
   project_id: 98
   currency: us
   debit: 0.00
   credit: 1.00
-  payment_method_id: 
+  payment_method_id: 52
   withdrawal_method_id: 
   attr: 1
   note: 
