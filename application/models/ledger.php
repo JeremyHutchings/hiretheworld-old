@@ -603,6 +603,24 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get matching transaction rows and batch them into pairs
+   *
+   * See listTransactionRows for parameter definitions.
+   *
+   * Return array(transaction_id => array(first part, second part)).
+   *
+   * @return mixed array|false
+   */
+  public static function listTransactionPairs($transaction_ids)
+  {
+    $rows = self::listTransactionRows($transaction_ids);
+    foreach ($rows as $row)
+    {
+    }
+
+  }
+
+  /**
    * reverse matching transactions
    *
    * Calls listTransactionRows and listTransactionIds to get the list of
