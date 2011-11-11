@@ -232,7 +232,7 @@
           <a href="#" class="action save silver" id="save-for-later">Save for later</a>
         <? endif ?>
         <a href="#" id="from-job-description" class="action confirm">Continue</a>
-        <span>Note: You can always edit all this stuff later.</span>
+        <span>Don't worry: You can always edit this stuff later.</span>
       </div>
 
     </div>
