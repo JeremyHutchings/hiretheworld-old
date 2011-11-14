@@ -225,13 +225,25 @@
               $status = "Closed";
 
             if ($activityObject->type == 'f' )
+            {
               $activityObject->type = 'Fixed Budget';
+              $budget = "fixed";
+            }
             elseif ($activityObject->type == 'h')
+            {
               $activityObject->type = 'Hourly Wage';
+              $budget = "hourly";
+            }
             elseif ($activityObject->type == 'p')
+            {
               $activityObject->type = 'Per Unit';  
+              $budget = "perunit";
+            }
             else 
+            {
               $activityObject->type = 'Unspecified';
+              $budget = '';
+            }
             $url = "/freelance/jobs/view/".$activityObject->id;
             $activityName = $activityObject->_html->title;
 
@@ -239,6 +251,7 @@
           break;
 
           case 'contest':
+            $budget = '';
             $projectObject->read($activity->project_id);
             if ( empty($projectObject->project_type_id) )
             {
@@ -271,7 +284,7 @@
           break;
         }
         ?>
-        <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
+        <div class="<?=$class?>-activity <?=$budget?> activity-instance span-15 append-bottom" status="<?=$status?>" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
             <hr class="span-16 activity-separator"/>
           <div class="instance-info span-8">
             <div class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
