@@ -45,6 +45,11 @@
   margin-left: 7px;
 }
 
+#message-box input, 
+#message-box textarea {
+  margin-bottom: 3px;
+}
+
 .signs {
   width: 40px;
   float: left;
