@@ -693,11 +693,13 @@ class Ledger extends BaseModel
 
       // write into new rows
       $source->id = null;
+      $source->setModified();
       $source->save();
       $source->transaction_id = $source->id;
       $source->save();
 
       $target->id = null;
+      $target->modified = $source->modified;
       $target->transaction_id = $source->transaction_id;
       $target->save();
 
@@ -1592,6 +1594,7 @@ class Ledger extends BaseModel
     $temp_type = $source->type;
 
     $source->id = null;
+    $source->setModified();
     $source->status = $status;
     $source->type = (is_null($type)) ? $source->type : $type;
     $source->debit = $amount;
@@ -1610,6 +1613,7 @@ class Ledger extends BaseModel
     $source->save();
 
     $target->id = null;
+    $target->modified = $source->modified;
     $target->debit = $amount;
     $target->credit = 0;
     $target->save();
