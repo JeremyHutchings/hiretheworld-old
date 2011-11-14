@@ -309,6 +309,14 @@
   margin: 0;
 }
 
+#start-a-contest #email_address {
+  width: 242px;
+}
+
+#start-a-contest #start-contest fieldset {
+  padding: 0;
+}
+
 /**
  * tiptip p override
  */
@@ -482,7 +490,7 @@
 }
 
 #start-a-contest input.project_field {
-  width: 400px;
+  width: 375px;
 }
 
 /**

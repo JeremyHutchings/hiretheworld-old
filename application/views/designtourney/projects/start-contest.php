@@ -213,13 +213,13 @@
         <fieldset class="span-23">
           <legend class="large">Contact Information</legend>
           <?= form_label('Email:', 'email', 'class="forget nosave"') ?>
-          <?= form_input('email', '', 'id="email" class="jesusbig"') ?>
+          <?= form_input('email', '', 'id="email_address" class="jesusbig"') ?>
         </fieldset>
       <? else: ?>
         <?= form_hidden('email',$this->auth_user->email_address) ?>
       <? endif ?>
 
-      <div class="span-24 align-left prepend-top append-bottom">
+      <div class="span-24 align-left append-bottom">
         <a href="#" class="action save silver cancel">Save for Later</a>
         <? if( $balance_credit < $project->amount() ): ?>
           <a href="#" id="from-start-contest" class="action confirm last">Pay and Start Your Contest!</a>
