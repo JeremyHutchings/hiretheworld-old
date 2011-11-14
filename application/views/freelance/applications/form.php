@@ -29,11 +29,11 @@
       </div>
     </div>
     <div class="span-24 last">
-      <strong class="span-6 align-right header-sm">- HiretheWorld fee:</strong>
+      <strong class="span-6 align-right header-sm">- 10% HiretheWorld fee:</strong>
       <div class="span-3" id="htw-fee"><?= money(0) ?></div>
     </div>
-    <div class="span-20 prepend-3">
-      <hr class="span-8"/>
+    <div class="span-20 prepend-2">
+      <hr class="span-9"/>
     </div>
     <div class="span-24 last append-bottom">
       <strong class="span-6 align-right header-sm">Paid to you:</strong>

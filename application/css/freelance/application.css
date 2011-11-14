@@ -25,12 +25,13 @@
 .message-box label{
   vertical-align: middle;
   font-weight: normal;
+  margin-top: 5px;
 }
 
 .message-box textarea{
-  width: 390px;
+  width: 375px;
   height: 80px;
-  padding: 0;
+  padding: 0 22px 0 0;
 }
 
 .message-box input[name = "upfront_payment"],
@@ -38,6 +39,15 @@
   width: 52px;
   margin-right: 2px;
   padding-right: 2px;
+}
+
+#message-box .btn-submit {
+  margin-left: 7px;
+}
+
+#message-box input, 
+#message-box textarea {
+  margin-bottom: 3px;
 }
 
 .signs {
