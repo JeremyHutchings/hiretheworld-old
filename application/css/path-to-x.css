@@ -443,15 +443,15 @@
 
 #post-a-job div#account-info .country-code,
 #new-card .country-code {
-  width: 63px;
+  width: 43px;
 }
 #post-a-job div#account-info .area-code,
 #new-card .area-code {
-  width: 63px;
+  width: 43px;
 }
 #post-a-job div#account-info .local-number,
 #new-card .local-number {
-  width: 130px;
+  width: 118px;
 }
 
 #post-a-job div#account-info div.country-code,
