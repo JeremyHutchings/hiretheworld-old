@@ -103,7 +103,7 @@
   user_id: 1
   project_id: 
   currency: us
-  debit: 1.00
+  debit: 8.00
   credit: 0.00
   payment_method_id: 
   withdrawal_method_id: 
@@ -120,8 +120,40 @@
   project_id: 98
   currency: us
   debit: 0.00
-  credit: 1.00
+  credit: 8.00
   payment_method_id: 52
+  withdrawal_method_id: 
+  attr: 1
+  note: 
+  invoice_id: 
+- id: 9
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 7
+  status: 9
+  type: 0
+  user_id: 1
+  project_id: 
+  currency: us
+  debit: 16.00
+  credit: 0.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 1
+  note: 
+  invoice_id: 
+- id: 10
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 9
+  status: 8
+  type: 0
+  user_id: 1
+  project_id: 99
+  currency: us
+  debit: 0.00
+  credit: 16.00
+  payment_method_id: 51
   withdrawal_method_id: 
   attr: 1
   note: 
