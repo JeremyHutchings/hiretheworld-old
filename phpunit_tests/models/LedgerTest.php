@@ -254,19 +254,55 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testPaymentMethodSummaries()
   {
-    return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
     ));
 
-    $results = Ledger::paymentMethodSummaries(1);
-    echo $this->CI->db->last_query();
-    print_r($results);
-    $results = Ledger::paymentMethodSummaries(2);
-    echo $this->CI->db->last_query();
-    print_r($results);
-    exit;
+    $tests = array(
+      1 => array(
+        51 => array(
+          98 => array(3, 3, 4,  1),
+          99 => array(1, 0, 16, 16),
+        ),
+        52 => array(
+          98 => array(1, 0, 8,  8),
+        ),
+      ),
+      2 => false
+    );
+
+    foreach ($tests as $user_id => $test)
+    {
+      $results = Ledger::paymentMethodSummaries($user_id);
+
+      $expected = $test;
+      if ($expected === false)
+      {
+        $this->assertTrue(empty($results), "$user_id: no results expected");
+      }
+      else
+      {
+        $this->assertEquals(count($test), count($results), "$user_id: expected preset count");
+        foreach ($expected as $payment_id => $project_data)
+        {
+          $this->assertEquals(count($project_data), count($results[$payment_id]), "$user_id, $payment_id: expected preset count");
+          foreach ($project_data as $project_id => $summary_data)
+          {
+            $result = $results[$payment_id][$project_id];
+
+            $this->assertEquals($summary_data[0], $result->count, "$user_id, $payment_id, $project_id: expected preset count");
+            $this->assertEquals($summary_data[1], $result->debit, "$user_id, $payment_id, $project_id: expected preset debit");
+            $this->assertEquals($summary_data[2], $result->credit, "$user_id, $payment_id, $project_id: expected preset credit");
+            $this->assertEquals($summary_data[3], $result->balance, "$user_id, $payment_id, $project_id: expected preset balance");
+          }
+
+        }
+
+      }
+
+    }
+
   }
 
   /**

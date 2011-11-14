@@ -378,8 +378,9 @@ class Ledger extends BaseModel
    * method id.
    *
    * The actual query is by user_id and project_id grouped by
-   * payment_method_id.  Because payment_method_id's are balanced when
-   * the payment method is charged, users will not get double billed.
+   * payment_method_id and project_id.  Because payment_method_id's are
+   * balanced when the payment method is charged, users will not get
+   * double billed.
    *
    * See method ledgerFilter for parameter definitions.
    *
@@ -394,7 +395,7 @@ class Ledger extends BaseModel
   public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $zeroBalances = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency);
-    return self::groupBySummaryHelper($db, 'payment_method_id', $zeroBalances);
+    return self::groupBySummaryHelper($db, 'payment_method_id, project_id', $zeroBalances);
   }
 
   /**
@@ -1352,6 +1353,7 @@ class Ledger extends BaseModel
    */
   protected static function groupBySummaryHelper($db, $group_by = null, $zeroBalances = false)
   {
+    // group fields and include grouped fields in query
     if (!empty($group_by))
     {
       if (is_string($group_by))
@@ -1368,6 +1370,7 @@ class Ledger extends BaseModel
 
     $results = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
 
+    // construct multi-dimensional return array
     $arr = array();
     foreach ($results as $result)
     {
@@ -1409,11 +1412,12 @@ class Ledger extends BaseModel
             {
               // iterate to get to the next node, but don't clobber the
               // next node if it already exists
-              if (!array_key_exists($group, $temp))
+              if (!array_key_exists($result->$group, $temp))
               {
-                $temp[$group] = array();
+                $temp[$result->$group] = array();
               }
-              $temp = &$temp[$group];
+
+              $temp = &$temp[$result->$group];
             }
 
           }
