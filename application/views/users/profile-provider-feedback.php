@@ -77,6 +77,7 @@
     <div class="no-activity-message no-jobs hidden"><?=$user->_html->user_name?> has not done any jobs.</div>
     <div class="no-activity-message no-closed-jobs hidden"><?=$user->_html->user_name?> has no closed job assignments.</div>
       <? foreach( $activities as $activity ): ?>
+        $budget = '';
         <? switch($activity->activity_type)
         {
           case 'job':
@@ -119,7 +120,6 @@
           break;
 
           case 'contest':
-            $budget = '';
             $projectObject->read($activity->project_id);
             $activityObject = $projectObject;
             $activityObject->type = $activityObject->projectType()->name;

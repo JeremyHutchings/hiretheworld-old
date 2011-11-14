@@ -209,6 +209,7 @@
       <div class="no-activity-message no-closed-jobs hidden"><?=$user->_html->user_name?> has no closed job postings.</div>
       <? foreach( $activities as $activity ): ?>
         <? $status = 'Open'; ?>
+        $budget = '';
         <? switch($activity->activity_type)
         {
           case 'job':
@@ -251,7 +252,6 @@
           break;
 
           case 'contest':
-            $budget = '';
             $projectObject->read($activity->project_id);
             if ( empty($projectObject->project_type_id) )
             {
