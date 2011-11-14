@@ -350,8 +350,13 @@
               <td><?= $contest->remainingTime() ?></td>
               <td class=" status-icon"><span class="icon-status-green icon-left status">Open</span></td>
             <? elseif( $contest->status('Wrap Up') ): ?> 
+              <td>
+              <? if( $dt_user->wins($contest) ):  ?>
+                You Won!
+              <? else: ?>
+                Contest Ended
+              <? endif ?>
               <? if( $dt_user->mustCompleteWrapUp($contest) ):  ?>
-                <td>You Won!
                 <? if( !$winnerObject->fileUploaded() ): ?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
@@ -360,18 +365,7 @@
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
                   </a>
-                <? elseif( !$this->auth_user->rated($contest) ): ?>
-                  <? if($contest->getContestType() == category::$_TYPES['dt_project']) :?>
-                  <? //show something ?>
-                    </a>
-                  <? else: ?>
-                    <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
-                      click here!
-                    </a>
-                  <? endif ?>
                 <? endif ?>
-              <? else: ?>
-                <td>Contest Ended
               <? endif ?>
               </td>
               <td class="status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
