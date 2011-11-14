@@ -212,11 +212,11 @@
         <hr class="span-23 prepend-top append-bottom"/>
         <fieldset class="span-23">
           <legend class="large">Contact Information</legend>
-          <?= form_label('Email:', 'email', 'class="forget nosave"') ?>
-          <?= form_input('email', '', 'id="email_address" class="jesusbig"') ?>
+          <?= form_label('Email:', 'email_address', 'class="forget nosave"') ?>
+          <?= form_input('email_address', '', 'id="email_address" class="jesusbig"') ?>
         </fieldset>
       <? else: ?>
-        <?= form_hidden('email',$this->auth_user->email_address) ?>
+        <?= form_hidden('email_address',$this->auth_user->email_address) ?>
       <? endif ?>
 
       <div class="span-24 align-left append-bottom">
