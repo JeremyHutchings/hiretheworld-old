@@ -134,7 +134,7 @@
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id. '/invited') ?>">Invitations<? $cnt = $job->numberOfInvitations(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
       <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
-        <a href = "<?= site_url('freelance/jobs/lists/'.$job->id.'/archive') ?>">Archive<? $cnt = $job->numberOfCandidates('archive'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
+        <a href = "<?= site_url('freelance/jobs/lists/'.$job->id.'/rejected') ?>">Declined<? $cnt = $job->numberOfCandidates('rejected'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
     <? endif ?>
   </ul>
@@ -144,7 +144,7 @@
     $job_approved = !$job->is('pending');
    ?>
     <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
-    <? if(!$job_approved): ?>
+    <? if( !$job_approved ): ?>
     <div class = "prepend-small span-6 red">You can only invite contractors once the job has been approved.</div>
     <? endif ?>
   <? endif ?>
