@@ -14,6 +14,7 @@
   </div>
 
   <form id="application" name="application" action="<?= site_url('freelance/applications/add/'.$job->id) ?>" method="post" enctype="multipart/form-data">
+    <?= form_hidden('draft', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
@@ -95,8 +96,15 @@
         </span>
       </div>
     </div>
-    <div class="span-17 align-left last prepend-top append-5">
-      <a class="btn-submit action right" href="#">Apply to this Job</a>
+
+    <? if( $application->is('draft') ): ?>
+    <div class="prepend-5 span-12 align-left prepend-top append-bottom">
+      <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>
+    <? else: ?>
+    <div class="prepend-8 span-9 align-left prepend-top append-bottom">
+    <? endif ?>
+      <a href="#" class="action save silver" id="save-for-later">Save for later</a>
+      <a href="#" class="btn-submit action right confirm" id="submit">Apply to this Job</a>
     </div>
   </form>
 </div>

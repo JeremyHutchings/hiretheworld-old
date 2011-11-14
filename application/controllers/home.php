@@ -79,11 +79,11 @@ class Home extends CI_Controller {
         $data['view'] = 'users/home-choose';
       else
         $data['view'] = 'users/home';
+
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $data['sidebar'] = '';
-      
+      $data['sidebar'] = '';      
 
       $this->load->view('includes/main', $data);
     }

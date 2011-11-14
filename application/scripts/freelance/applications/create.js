@@ -39,6 +39,12 @@ $(function(){
   });
 
   $('a.btn-submit').click(ApplicationSubmit);
+  $('a#save-for-later').click(function(ev){
+    ev.preventDefault();
+    $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
+    $('input[name="draft"]').val(1);
+    $('form#application').submit();  
+  });
 
   $('input[name="bid"]').keyup(function(ev)
   {

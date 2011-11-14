@@ -58,11 +58,15 @@ class Applications extends CI_Controller {
   {
     $this->job->read($job_id);
     $this->application = $this->job->candidate($this->auth_user);
+    
     // Redirect invited contractors to the job view page
     if( $this->application->is('invited') ) return redirect('freelance/jobs/'.$job_id);
 
     if( $this->application->exists() )
     {
+      // Redirect draft applications to the application form
+      if( $this->application->is('draft') ) return redirect('freelance/applications/create/'.$job_id);
+
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('contract_terms');
@@ -127,11 +131,18 @@ class Applications extends CI_Controller {
         $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
         redirect('freelance/jobs/view/'.$jobID);
       }
-      elseif( $this->job->acceptsApplications() )
+      elseif( !$this->job->acceptsApplications() )
+      {
+        $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
+        redirect('freelance/jobs/view/'.$jobID);
+      }
+      else
       {
         $this->application = $this->job->candidate( $this->auth_user->id );
+
         // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
-        if( !$this->application->status or $this->application->is('withdrawn') or $this->application->is('invited') ) 
+        if( !$this->application->status or $this->application->is('withdrawn') 
+          or $this->application->is('draft') or $this->application->is('invited') ) 
         {
           $this->load->model('contract_terms');
 
@@ -151,11 +162,6 @@ class Applications extends CI_Controller {
           $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
           redirect('freelance/jobs/view/'.$jobID);
         }
-      }
-      else
-      {
-        $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
-        redirect('freelance/jobs/view/'.$jobID);
       }
     }
     else
@@ -185,8 +191,6 @@ class Applications extends CI_Controller {
       redirect('freelance/jobs/view/'.$this->input->post('job_id'));
       return;
     }
-
-    $errors = false;
 
     $msg_addendum = '';
     
@@ -233,14 +237,14 @@ class Applications extends CI_Controller {
         if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
         $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
-        $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
+        $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, $this->input->post('draft') );
         
         if( $_FILES['attachment']['name'] != '' )
           $this->application->saveFile( $this->upload->data() );
 
         $this->load->model('notification', 'notification', true);
 
-        if ($invited)
+        if( $invited )
           $this->notification->invitationAccepted($this->application);
         else
         {
@@ -248,11 +252,10 @@ class Applications extends CI_Controller {
             $this->notification->newCandidate($this->application);
         }
 
-        $msg = 'Success! You have submitted your application.'.$msg_addendum;
         if ( $this->application->is('draft') )
-          $this->session->set_usermsg(3, $msg);
+          $this->session->set_usermsg(2, 'Your application draft has been saved.');
         else
-          $this->session->set_usermsg(2, $msg);
+          $this->session->set_usermsg(2, 'Success! You have submitted your application.');
 
         $this->history->push('freelance/applications/view/'.$this->job->id.'/');
       }
