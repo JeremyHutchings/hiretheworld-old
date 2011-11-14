@@ -523,6 +523,7 @@ class LedgerTest extends CIUnit_TestCase
       8  => array(7, 0, 1, 32769),
       9  => array(9, 2, 0, 32768),
       10 => array(9, 0, 2, 32768),
+      11 => false,
     );
 
     global $ledger;
@@ -530,10 +531,18 @@ class LedgerTest extends CIUnit_TestCase
     {
       $ledger->read($row_id);
 
-      $this->assertEquals($test[0], $ledger->transaction_id, "transaction id should match preset");
-      $this->assertEquals($test[1], $ledger->debit, "debit should match preset");
-      $this->assertEquals($test[2], $ledger->credit, "credit id should match preset");
-      $this->assertEquals($test[3], $ledger->attr, "attr id should match preset");
+      if ($test === false)
+      {
+        $this->assertFalse($ledger->exists(), "row should not exist");
+      }
+      else
+      {
+        $this->assertEquals($test[0], $ledger->transaction_id, "transaction id should match preset");
+        $this->assertEquals($test[1], $ledger->debit, "debit should match preset");
+        $this->assertEquals($test[2], $ledger->credit, "credit id should match preset");
+        $this->assertEquals($test[3], $ledger->attr, "attr id should match preset");
+      }
+
     }
 
   }
