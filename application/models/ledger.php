@@ -291,7 +291,7 @@ class Ledger extends BaseModel
    *
    * @return mixed object|false
    */
-  public static function summary($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
+  public static function summary($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     $summary = self::groupBySummaryHelper($db, null, true);
@@ -305,7 +305,7 @@ class Ledger extends BaseModel
    * See method summary() for parameter definitions.  Returns the
    * balance part of summary().
    */
-  public static function balance($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
+  public static function balance($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
   {
     $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     return ($summary === false) ? false : $summary->balance;
@@ -332,10 +332,10 @@ class Ledger extends BaseModel
    * only include records with non-zero blanaces.
    *
    * See method summary() for parameter definitions.  Note that since
-   * $status defaults to false, this method will normally return
-   * balances for completed projects, which should always be zero.
-   * Method pendingProjectSummaries calls this method with parameters
-   * filtering out pending statues.
+   * $status defaults to null, this method will normally return balances
+   * for completed projects, which should always be zero. Method
+   * pendingProjectSummaries calls this method with parameters filtering
+   * out pending statuses.
    *
    * See groupBySummaryHelper for return value.
    *
@@ -349,7 +349,7 @@ class Ledger extends BaseModel
    * @param bool
    * @return array
    */
-  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false, $zeroBalances = false)
+  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $zeroBalances = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     return self::groupBySummaryHelper($db, 'project_id', $zeroBalances);
@@ -408,7 +408,7 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function types($user_id = false, $project_id = false, $status = false, $currency = false, $attr = false, $invoice_id = false)
+  public static function types($user_id = false, $project_id = false, $status = null, $currency = false, $attr = false, $invoice_id = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr, $invoice_id);
     $results = $db->distinct()->select('type')->get()->result();
@@ -448,7 +448,7 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function currencies($user_id = false, $project_id = false, $type = false, $status = false, $attr = false, $invoice_id = false)
+  public static function currencies($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id);
     $results = $db->distinct()->select('currency')->get()->result();
@@ -475,7 +475,7 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public function attributes($user_id = false, $project_id = false, $type = false, $status = false, $currency = false, $invoice_id = false)
+  public function attributes($user_id = false, $project_id = false, $type = false, $status = null, $currency = false, $invoice_id = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $invoice_id);
     $results = $db->distinct()->select('attr')->get()->result();
@@ -530,7 +530,7 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     $results = $db->get()->result();
@@ -547,7 +547,7 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     $results = $db->distinct()->select('transaction_id')->get()->result();
@@ -655,16 +655,61 @@ class Ledger extends BaseModel
    * rows to reverse.  After all rows are reversed, update all matching
    * rows with an attribute bit for invalid transaction.
    *
+   * $exclude_attr is not available because we must not reverse any
+   * transactions with the 'reversed' attribute bit set, so use the
+   * $exclude_attr filter internally to filter out that attribute before
+   * transaction_ids gets passed through to listTransactionIds.
+   *
    * See listTransactionIds for documentation on parameters.
    *
    * Return the number of transactions successfully reversed.
    *
-   * @return bool
+   * @return mixed integer|false
    */
-  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false)
+  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
   {
+    // listTransactionIds excludes the reversed attribute by default so
+    // the $exclude_attr parameter is not passed in
     $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
-    $transaction_rows = self::listTransactionRows($transaction_ids);
+    $transaction_pairs = self::listTransactionPairs($transaction_ids);
+    if (empty($transaction_pairs))
+    {
+      return false;
+    }
+
+    foreach ($transaction_pairs as $transaction_id => $transaction_pair)
+    {
+      $source = new self;
+      $target = new self;
+
+      // source and target are swapped so that the debit row is first
+      $source->load($transaction_pair[1]);
+      $target->load($transaction_pair[0]);
+
+      // swap debits and credits for each row
+      list($source->debit, $source->credit) = array($source->credit, $source->debit);
+      list($target->debit, $target->credit) = array($target->credit, $target->debit);
+
+      // write into new rows
+      $source->id = null;
+      $source->save();
+      $source->transaction_id = $source->id;
+      $source->save();
+
+      $target->id = null;
+      $target->transaction_id = $source->transaction_id;
+      $target->save();
+
+      // store new transaction ids in list to update
+      $transaction_ids[] = $source->transaction_id;
+    }
+
+    // set 'reversed' attribute bit to indicate that we don't want to
+    // see these transactions in invoices
+    $ci = &get_instance();
+    $ci->db->set('attr', 'attr|' . self::$_ATTR['reversed'], false)->where_in('transaction_id', $transaction_ids)->update($source->_table);
+
+    return count($transaction_pairs);
   }
 
   /**
@@ -1163,7 +1208,7 @@ class Ledger extends BaseModel
    *   for the system.
    * - Filter by project id.  Project id may be null.
    * - Filter by type.
-   * - If status is false, include completed transactions only, else
+   * - If status is null, include completed transactions only, else
    *   filter by status.
    * - Use default currency if $currency is empty (and not false).  The
    *   default value for this parameter is null (not false), so the
@@ -1189,7 +1234,7 @@ class Ledger extends BaseModel
    * @param mixed integer|array|false|null
    * @return object
    */
-  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
     $ci = &get_instance();
 
@@ -1220,12 +1265,12 @@ class Ledger extends BaseModel
       $ci->db->where('type', $type);
     }
 
-    $status = ($status === false) ? self::$_STATUS['completed'] : $status;
+    $status = (is_null($status)) ? self::$_STATUS['completed'] : $status;
     if (is_array($status))
     {
       $ci->db->where_in('status', $status);
     }
-    else
+    elseif ($status !== false)
     {
       $ci->db->where('status', $status);
     }

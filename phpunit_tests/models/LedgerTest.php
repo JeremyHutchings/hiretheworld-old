@@ -140,18 +140,18 @@ class LedgerTest extends CIUnit_TestCase
 
     // test summary and balance
     $tests = array(
-      array(false, false, false, false, null, 8, 7, 7, 0),
-      array(null,  false, false, false, null, 2, 5, 0, -5),
-      array(1,     false, false, false, null, 4, 2, 5, 3),
-      array(2,     false, false, false, null, 1, 0, 1, 1),
-      array(3,     false, false, false, null, 1, 0, 1, 1),
-      array(4,     false, false, false, null, 0, 0, 0, 0),
-      array(4,     false, false, 2,     null, 1, 0, 23, 23),
-      array(false, 1,     false, false, null, 0, 0, 0, 0),
-      array(false, 99,    false, false, null, 2, 3, 3, 0),
-      array(false, false, false, false, 'ca', 2, 34, 34, 0),
-      array(2,     false, false, false, 'ca', 1, 34, 0, -34),
-      array(3,     false, false, false, 'ca', 1, 0, 34, 34),
+      array(false, false, false, null, null, 8, 7, 7, 0),
+      array(null,  false, false, null, null, 2, 5, 0, -5),
+      array(1,     false, false, null, null, 4, 2, 5, 3),
+      array(2,     false, false, null, null, 1, 0, 1, 1),
+      array(3,     false, false, null, null, 1, 0, 1, 1),
+      array(4,     false, false, null, null, 0, 0, 0, 0),
+      array(4,     false, false, 2,    null, 1, 0, 23, 23),
+      array(false, 1,     false, null, null, 0, 0, 0, 0),
+      array(false, 99,    false, null, null, 2, 3, 3, 0),
+      array(false, false, false, null, 'ca', 2, 34, 34, 0),
+      array(2,     false, false, null, 'ca', 1, 34, 0, -34),
+      array(3,     false, false, null, 'ca', 1, 0, 34, 34),
     );
 
     foreach ($tests as $idx => $test)
@@ -206,7 +206,7 @@ class LedgerTest extends CIUnit_TestCase
 
     foreach ($tests as $user_id => $expected)
     {
-      $results = Ledger::projectSummaries($user_id, false, false, false, null, false, false, true);
+      $results = Ledger::projectSummaries($user_id, false, false, null, null, false, false, true);
 
       $this->assertEquals(count($expected), count($results), "$user_id: matching expected array");
       foreach ($expected as $expect_transaction_id => $expect)
@@ -496,6 +496,44 @@ class LedgerTest extends CIUnit_TestCase
 
       }
 
+    }
+
+  }
+
+  /**
+   * test reverseTransactions
+   *
+   * Should be sufficient to only test reverseProjectTransactions for
+   * now because reversal code is generic to any list of transaction
+   * ids.
+   */
+  public function testReverseTransactions()
+  {
+    $this->dbfixt(array(
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
+    ));
+
+    $count = Ledger::reverseProjectTransactions(99);
+    $this->assertEquals(2, $count, "expected to reverse 2 transactions");
+
+    // read database to verify new transactions
+    $tests = array(
+      7  => array(7, 1, 0, 32769),
+      8  => array(7, 0, 1, 32769),
+      9  => array(9, 2, 0, 32768),
+      10 => array(9, 0, 2, 32768),
+    );
+
+    global $ledger;
+    foreach ($tests as $row_id => $test)
+    {
+      $ledger->read($row_id);
+
+      $this->assertEquals($test[0], $ledger->transaction_id, "transaction id should match preset");
+      $this->assertEquals($test[1], $ledger->debit, "debit should match preset");
+      $this->assertEquals($test[2], $ledger->credit, "credit id should match preset");
+      $this->assertEquals($test[3], $ledger->attr, "attr id should match preset");
     }
 
   }
