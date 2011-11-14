@@ -569,6 +569,8 @@ class Ledger extends BaseModel
    * Can feed in the output of listTransactionIds to get all matching
    * transaction rows.  A transaction can have one or two rows.
    *
+   * Does NOT check that all matching transaction_ids are returned.
+   *
    * Transaction rows are ordered by transaction_id, then by id.
    *
    * $transaction_ids may be an array, a single integer, or a comma
@@ -607,17 +609,43 @@ class Ledger extends BaseModel
    *
    * See listTransactionRows for parameter definitions.
    *
-   * Return array(transaction_id => array(first part, second part)).
+   * Return array(transaction_id => array(first part, second part)).  If
+   * an unmatched pair is found, return false.
    *
    * @return mixed array|false
    */
   public static function listTransactionPairs($transaction_ids)
   {
     $rows = self::listTransactionRows($transaction_ids);
-    foreach ($rows as $row)
+    if (empty($rows))
     {
+      return false;
     }
 
+    // batch transaction pairs into $arr
+    $arr = array();
+
+    $last_transaction_id = false;
+    $transaction_count = 1;  // pre-initialized value to make unmatched check easier
+    foreach ($rows as $row)
+    {
+      // check for unmatched pairs
+      $transaction_count++;
+      if ($row->transaction_id !== $last_transaction_id)
+      {
+        if ($transaction_count != 2)
+        {
+          return false;
+        }
+
+        $last_transaction_id = $row->transaction_id;
+        $transaction_count = 0;
+      }
+
+      $arr[$row->transaction_id][] = $row;
+    }
+
+    return (count($arr[$last_transaction_id]) == 2) ? $arr : false;
   }
 
   /**

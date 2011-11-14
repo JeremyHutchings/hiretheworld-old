@@ -456,6 +456,51 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test listTransactionPairs
+   */
+  public function testListTransactionPairs()
+  {
+    $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
+
+    $tests = array(
+      array("1,3", array(1 => "1,2", 3 => "3,4")),
+      array("3,5", false),
+      array("3,7", array(3 => "3,4")),
+      array("5",   false),
+      array("7",   false),
+    );
+
+    foreach ($tests as $idx => $test)
+    {
+      $results = Ledger::listTransactionPairs($test[0]);
+
+      $expected = $test[1];
+      if ($expected === false)
+      {
+        $this->assertFalse($results, "$idx: no transaction ids");
+      }
+      else
+      {
+        foreach ($expected as $transaction_id => $row_ids)
+        {
+          $row_ids = preg_split('/,/', $row_ids);
+
+          // compare arrays
+          $this->assertEquals(count($row_ids), count($results[$transaction_id]), "$idx, $transaction_id: unexpected count");
+          foreach ($row_ids as $key => $row_id)
+          {
+            $this->assertEquals($row_id, $results[$transaction_id][$key]->id, "$idx, $transaction_id, $key: expected $row_id");
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+  /**
    * test transfer
    *
    * make sure a double entry is created on a transfer
