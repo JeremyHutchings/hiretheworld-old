@@ -144,7 +144,7 @@ class Projects extends CI_Controller {
         }
         elseif( $this->auth_user->promoCode()->exists() )
           $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project);
-        
+
         // Taxes
         if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
           $tax = $this->project->tax();
@@ -1946,7 +1946,7 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('step') == 4 )
     {
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
       for( $i = 0; $i <= 10; $i++ )
