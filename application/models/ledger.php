@@ -399,6 +399,94 @@ class Ledger extends BaseModel
   }
 
   /**
+   * order result of paymentMethodSummaries by balance
+   *
+   * See method paymentMethodSummaries.  Return array is almost the same
+   * as paymentMethodSummaries, except that we also include the balance
+   * of each payment method in the 'balance' key.
+   *
+   * The default payment method is last in order (by default) only if
+   * $user_id is set.
+   *
+   * @param mixed integer|false
+   * @param mixed integer|false
+   * @param mixed string|null
+   * @param bool
+   * @param bool
+   * @param bool
+   * @return mixed array|false
+   */
+  public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $zeroBalances = false, $defaultLast = true, $includeBalances = true)
+  {
+    $data = self::paymentMethodSummaries($user_id, $project_id, $currency, $zeroBalances);
+    if (empty($data))
+    {
+      return false;
+    }
+
+    // calculate aggregate balance of each payment method
+    $total = 0;
+    $arr = array();
+    foreach ($data as $payment_method_id => $project_data)
+    {
+      $arr[$payment_method_id] = 0;
+      foreach ($project_data as $project_id => $balance_data)
+      {
+        $arr[$payment_method_id] += $balance_data->balance;
+        $total += $balance_data->balance;
+      }
+
+    }
+
+    asort($arr);
+
+    // move the default payment method to the end of the list
+    $primaryPaymentMethod = null;
+    if ($defaultLast)
+    {
+      $ci = &get_instance();
+      $user = $ci->load->model_temp('HTW_User', true);
+
+      // get primary payment method id
+      $user->read($user_id);
+      if ($user->exists())
+      {
+        $primaryPaymentMethod = $user->primaryPaymentMethod();
+        $primaryPaymentMethod = ($primaryPaymentMethod->exists()) ? $primaryPaymentMethod->id : null;
+      }
+
+      // move primary payment method id to the end of the list
+      if (array_key_exists($primaryPaymentMethod, $arr))
+      {
+        $temp = $arr[$primaryPaymentMethod];
+        unset($arr[$primaryPaymentMethod]);
+        $arr[$primaryPaymentMethod] = $temp;
+      }
+
+    }
+
+    // populate $ordered by key order of $arr
+    $ordered = array();
+    foreach ($arr as $key => $value)
+    {
+      $ordered[$key] = $data[$key];
+
+      if ($includeBalances)
+      {
+        $ordered[$key]['balance'] = $value;
+      }
+
+    }
+
+    if ($includeBalances)
+    {
+      $ordered['balance'] = $total;
+    }
+
+    return $ordered;
+  }
+
+  /**
    * get types in use
    *
    * See method ledgerFilter for parameter definitions.  Note that
@@ -650,28 +738,16 @@ class Ledger extends BaseModel
   }
 
   /**
-   * reverse matching transactions
+   * reverse transactions by id
    *
-   * Calls listTransactionRows and listTransactionIds to get the list of
-   * rows to reverse.  After all rows are reversed, update all matching
-   * rows with an attribute bit for invalid transaction.
-   *
-   * $exclude_attr is not available because we must not reverse any
-   * transactions with the 'reversed' attribute bit set, so use the
-   * $exclude_attr filter internally to filter out that attribute before
-   * transaction_ids gets passed through to listTransactionIds.
-   *
-   * See listTransactionIds for documentation on parameters.
-   *
+   * See method listTransactionRows for parameter definitions.
    * Return the number of transactions successfully reversed.
    *
+   * @param mixed integer|string|array
    * @return mixed integer|false
    */
-  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
+  public static function reverseTransactionIds($transaction_ids)
   {
-    // listTransactionIds excludes the reversed attribute by default so
-    // the $exclude_attr parameter is not passed in
-    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
     $transaction_pairs = self::listTransactionPairs($transaction_ids);
     if (empty($transaction_pairs))
     {
@@ -713,6 +789,32 @@ class Ledger extends BaseModel
     $ci->db->set('attr', 'attr|' . self::$_ATTR['reversed'], false)->where_in('transaction_id', $transaction_ids)->update($source->_table);
 
     return count($transaction_pairs);
+  }
+
+  /**
+   * reverse matching transactions
+   *
+   * Calls listTransactionRows and listTransactionIds to get the list of
+   * rows to reverse.  After all rows are reversed, update all matching
+   * rows with an attribute bit for invalid transaction.
+   *
+   * $exclude_attr is not available because we must not reverse any
+   * transactions with the 'reversed' attribute bit set, so use the
+   * $exclude_attr filter internally to filter out that attribute before
+   * transaction_ids gets passed through to listTransactionIds.
+   *
+   * See listTransactionIds for documentation on parameters.
+   *
+   * Return the number of transactions successfully reversed.
+   *
+   * @return mixed integer|false
+   */
+  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
+  {
+    // listTransactionIds excludes the reversed attribute by default so
+    // the $exclude_attr parameter is not passed in
+    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    return self::reverseTransactionIds($transaction_ids);
   }
 
   /**
@@ -1137,13 +1239,23 @@ class Ledger extends BaseModel
    * complete pending transfers
    *
    * Complete pending transfers by withdrawing from a payment method (if
-   * necessary).  All matching pending transfers are completed at the
-   * same time.
+   * necessary).  Payment methods are always charged through the user's
+   * default account.  All matching pending transfers are completed at
+   * the same time.
    *
-   * After the pending transfer is successfully completed, immediately
-   * create records balancing out the pending transfers and post a
-   * completed transfer matching the pending transfers if funds are
-   * already available.
+   * Charging order is: existing funds and credits, non-default payment
+   * methods by payment method id order, default payment method.
+   *
+   * Existing funds and credits are always transferred.  If there is any
+   * overage, the default payment method takes the overage amount.  If
+   * the accepted charge amount is greater than the required amount,
+   * reduce the charges to the non-default payment methods equally
+   * (instead of by percentage of the accepted amounts of each payment
+   * method).
+   *
+   * After the pending transfers are successfully completed, immediately
+   * create records balancing them out and post completed transfers
+   * matching the pending transfers (if funds are already available).
    *
    * If $project_id is empty, try to fund all projects with liabilities.
    *
@@ -1155,6 +1267,20 @@ class Ledger extends BaseModel
    * @return mixed integer|false
    */
   public static function completeTransfer($user_id, $project_id = null, $use_credits = true)
+  {
+  }
+
+  /**
+   * complete pending transfers by currency
+   *
+   * See completeTransfer for behaviour
+   *
+   * @param integer
+   * @param integer
+   * @param bool
+   * @return mixed integer|false
+   */
+  protected static function completeTransferHelper($user_id, $project_id, $currency, $use_credits)
   {
   }
 
