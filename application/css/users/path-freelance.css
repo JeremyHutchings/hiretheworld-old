@@ -1,7 +1,3 @@
-/*#content .contests .button-container .numbered-frame {
-  float: left;
-}*/
-
 .contests em { /*This should probably become a site-wide rule*/
   color: #0978be;
   font-style: normal;
@@ -34,6 +30,10 @@
 
 .contests .text-padding {
   padding: 0 1em .3em 1em;
+}
+
+.contests .decline a {
+  padding-right: 25px;
 }
 
 .contests div.span-24.prepend-top{
