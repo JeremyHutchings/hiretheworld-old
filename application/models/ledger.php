@@ -1181,8 +1181,6 @@ class Ledger extends BaseModel
           return false;
         }
 
-        // fund the balance with converted htw credits
-        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
 
       // use project default (type 2 transfer only)
@@ -1190,8 +1188,6 @@ class Ledger extends BaseModel
       {
         $amount = ($balance_project_default < $remaining_amount) ? $balance_project_default : $remaining_amount;
         $remaining_amount -= $amount;
-
-        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
 
       // use user credits (type 2 if $use_project_balance)
@@ -1210,11 +1206,13 @@ class Ledger extends BaseModel
         // project account
         if ($use_project_balance)
         {
-          $last_transaction_id = self::transfer($amount, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source->user_id, $source->project_id, null, null, $source->currency);
+          if (!self::transfer($amount, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source->user_id, $source->project_id, null, null, $source->currency))
+          {
+            return false;
+          }
+
         }
 
-        // fund the balance with converted htw credits
-        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
 
       // use user default (type 2 if $use_project_balance)
@@ -1227,13 +1225,16 @@ class Ledger extends BaseModel
         // project account
         if ($use_project_balance)
         {
-          $last_transaction_id = self::transfer($amount, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source->user_id, $source->project_id, null, null, $source->currency);
+          if (!self::transfer($amount, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source->user_id, $source->project_id, null, null, $source->currency))
+          {
+            return false;
+          }
+
         }
 
-        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
 
-      return $last_transaction_id;
+      return self::transitionHelper($transaction_id, self::$_STATUS['completed'], $source->debit);
     }
 
     // if not enough funds are available, create a 'pending' transaction
