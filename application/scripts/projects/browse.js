@@ -66,7 +66,7 @@ function browse_save_state_shim()
 {
   var loc = $(location);
   var protocol_host = loc.attr('protocol') + '//' + loc.attr('host');
-  $('a:not([href^=#],[href^=' + protocol_host + '/browse/],[href^=' + protocol_host + '/projects/])', $('#results')).click(function(ev) {
+  $('a:not([href^="#"],[href^="' + protocol_host + '/browse/"],[href^="' + protocol_host + '/projects/"])', $('#results')).click(function(ev) {
     var url = $(this).attr('href');
     $.post(protocol_host + '/projects/flagFilter', function(data) {
       window.location = url;
