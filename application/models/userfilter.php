@@ -304,6 +304,15 @@ class UserFilter extends BaseModel
         $this->subcategory_list_contest = json_encode(array($type => $type));
       };
       break;
+      case "ALL-DESIGN" :
+      {
+        $this->name = $name;
+        $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
+
+        $type = Category::$_TYPES['dt_project'];
+        $this->subcategory_list_contest = json_encode(array($type => $type));
+      };
+      break;
       case "IDEA" :
       {
         $this->name = $name;
