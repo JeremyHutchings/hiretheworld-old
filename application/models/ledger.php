@@ -1375,16 +1375,84 @@ class Ledger extends BaseModel
   /**
    * convert pending to completed transfers
    *
-   * Do not need to balance anything in this method, but create
-   * analogous 'completed' rows for all 'pending' rows that have not
-   * been marked 'completed'.  Other functions will take care of
-   * balacing the 'pending' records.
+   * Balance 'pending' rows and create analogous 'completed' rows.
    *
    * @param integer
    * @return bool
    */
-  protected static function completeTransferConvertPending($project_id)
+  protected static function completeTransferConvertPending($project_id, $currency = null)
   {
+    $transaction_ids = self::listTransactionIds(false, $project_id, false, self::$_STATUS['pending'], $currency, false, false, self::$_ATTR['completed'] | self::$_ATTR['reversed']);
+    $transaction_pairs = self::listTransactionPairs($transaction_ids);
+    if (empty($transaction_pairs))
+    {
+      return false;
+    }
+
+    foreach ($transaction_pairs as $transaction_id => $transaction_pair)
+    {
+      // only handle the special situation where the row is a status
+      // change
+      if (($transaction_pair[0]->user_id !== $transaction_pair[1]->user_id) ||
+          ($transaction_pair[0]->project_id !== $transaction_pair[1]->project_id) ||
+          ($transaction_pair[0]->type !== $transaction_pair[1]->type) ||
+          ($transaction_pair[0]->attr !== $transaction_pair[1]->attr))
+      {
+        continue;
+      }
+
+      // move from pending to completed, so initialize on the half that
+      // contains the pending state
+      $source = new self;
+      $target = new self;
+
+      $idx = ($transaction_pair[0]->status == self::$_STATUS['pending']) ? 0 : 1;
+
+      $source->load($transaction_pair[$idx]);
+      $target->load($transaction_pair[$idx]);
+
+      // clear ids so that we can rewrite
+      $source->id = null;
+      $target->id = null;
+
+      $source->setModified();
+      $target->modified = $source->modified;
+
+      if ($idx == 0)
+      {
+        $source->status = self::$_STATUS['completed'];
+        $source->save();
+        $source->transaction_id = $source->id;
+        $source->save();
+
+        $target->transaction_id = $source->transaction_id;
+        list($target->debit, $target->credit) = array($target->credit, $target->debit);
+        $target->payment_method_id = null;
+        $target->note = null;
+        $target->save();
+      }
+      else
+      {
+        list($source->debit, $source->credit) = array($source->credit, $source->debit);
+        $source->save();
+        $source->transaction_id = $source->id;
+        $source->save();
+
+        $target->transaction_id = $source->transaction_id;
+        $target->status = self::$_STATUS['completed'];
+        $target->save();
+      }
+
+      // store new transaction ids in list to update
+      $transaction_ids[] = $source->transaction_id;
+    }
+
+    // set 'completed' attribute bit to indicate that we don't want to
+    // process these transactions again
+    $ci = &get_instance();
+    $ci->db->set('attr', 'attr|' . self::$_ATTR['completed'], false)->where_in('transaction_id', $transaction_ids)->update($source->_table);
+
+    return true;
   }
 
   /**
