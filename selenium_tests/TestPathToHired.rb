@@ -429,6 +429,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_jobs
     click $driver[:xpath => "//div[@id='results']/div[3]/div[1]/a"]
+    wait_for_page_load
     assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? "Please login"
   end
 
@@ -468,7 +469,6 @@ class TestPathToHired < Test::Unit::TestCase
     if( !logged_in )
       assert_equal '1234', $driver[:id => 'confirm_password'].attribute('value')
     end
-    assert_equal '1', $driver[:id => 'country_code'].attribute('value')
     assert_equal '778', $driver[:id => 'area_code'].attribute('value')
     assert_equal '1234567', $driver[:id => 'number'].attribute('value')
 

@@ -21,7 +21,7 @@ module PathToHiredFormHelper
 
     sendKeys $driver[:id => 'skills'], 'Photoshop, Adobe Illustrator'
 
-    sendKeys $driver[:id => 'fixed_budget'], '300'
+    sendKeys $driver[:id => 'budget_fixed'], '300'
     if type.include? 'private'
       if !$driver[:id => 'private'].displayed?
         click $driver[:id => 'advanced_options_toggle']
