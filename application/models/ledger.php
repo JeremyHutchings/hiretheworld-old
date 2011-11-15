@@ -1751,7 +1751,15 @@ class Ledger extends BaseModel
    * the specified type.
    *
    * $payment_method_id is attached to "*s(2)".  This is useful if the
-   * type being transitioned to is 'pending'.
+   * type being transitioned to is 'pending'.  To propagate a note
+   * between states, the source note is attached to the "*s(2)" state.
+   * This takes care of moving from 'proposed' to 'completed' because
+   * the final debit contains the appropriate note.  Moving from
+   * 'proposed' to 'pending' puts the note in the 'pending's debit so
+   * the note will need to be further propagated to the completed state
+   * by method completeTransfer.  The easiest way to do this is to rely
+   * on the fact that 'pending' "*s(2)" rows will have an attached
+   * transaction id.
    *
    * Return the transaction id of the last balancing transaction or
    * false on error.
@@ -1802,7 +1810,7 @@ class Ledger extends BaseModel
     $source->type = (is_null($type)) ? $source->type : $type;
     $source->debit = $amount;
     $source->credit = 0;
-    $source->payment_method_id;
+    $source->payment_method_id = $payment_method_id;
     $source->save();
     $source->transaction_id = $source->id;
     $source->save();
@@ -1813,6 +1821,7 @@ class Ledger extends BaseModel
     $source->debit = 0;
     $source->credit = $amount;
     $source->payment_method_id = null;
+    $source->note = null;
     $source->save();
 
     $target->id = null;
