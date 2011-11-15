@@ -621,6 +621,11 @@ class Jobs extends CI_Controller {
       else
         $paymentReceived = true;
     }
+    else
+    {
+      $this->session->set_usermsg(4, 'You must be the owner of this job to edit it');
+      redirect( 'home', true); 
+    }
     if( $paymentReceived )
     {
       $this->load->model('payment', 'payment', true);

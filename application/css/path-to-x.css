@@ -29,9 +29,8 @@
 #post-a-job #tabs.steps li #nostep,
 #start-a-contest #tabs.steps li #nostep {
   color: #06c;
-  font-weight: none;	
+  font-weight: none;
   font-size: 0.7em;
-  		
 }
 
 #start-a-contest #tabs.steps li.hidden,
@@ -309,6 +308,14 @@
   margin: 0;
 }
 
+#start-a-contest #email_address {
+  width: 375px;
+}
+
+#start-a-contest #start-contest fieldset {
+  padding: 0;
+}
+
 /**
  * tiptip p override
  */
@@ -347,7 +354,7 @@
 #post-a-job select#expYear,
 #start-contest select#expMonth,
 #start-contest select#expYear {
-  width: 122px;  
+  width: 122px;
 }
 #post-a-job textarea {
   height: 120px;
@@ -396,9 +403,8 @@
   margin-left: 5px;
 }
 
-#post-a-job a#advanced_options_toggle h2 {
+#post-a-job h2 a#advanced_options_toggle {
   font-size: 12px;
-  color: inherit;
   display: inline;
 }
 
@@ -435,22 +441,22 @@
 
 #post-a-job div#account-info .country-code,
 #new-card .country-code {
-  width: 63px;
+  width: 43px;
 }
 #post-a-job div#account-info .area-code,
 #new-card .area-code {
-  width: 63px;
+  width: 43px;
 }
 #post-a-job div#account-info .local-number,
 #new-card .local-number {
-  width: 130px;
+  width: 118px;
 }
 
 #post-a-job div#account-info div.country-code,
 #post-a-job div#account-info div.area-code,
 #post-a-job div#account-info div.local-number,
 #new-card div.country-code,
-#new-card div.area-code, 
+#new-card div.area-code,
 #new-card div.local-number {
   font-size: 9px;
   margin: 1px 5px 1px 30px;
@@ -482,7 +488,7 @@
 }
 
 #start-a-contest input.project_field {
-  width: 400px;
+  width: 375px;
 }
 
 /**
@@ -581,5 +587,5 @@
 #post-a-job #price-breakdown-link {
   font-size: 18px;
   margin-left: 20px;
-  
+
 }

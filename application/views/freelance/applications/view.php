@@ -77,7 +77,7 @@
             </div>
           <? endif ?>
 
-          <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
+          <div class = "span-2 last float-right"><a class="btn-submit action small last" href="#" >Send</a></div>
 
           <? if( $bidChange ): ?>
             <div class = "span-11">
