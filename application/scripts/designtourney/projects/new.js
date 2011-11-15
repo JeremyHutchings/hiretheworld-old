@@ -164,6 +164,46 @@ function setup()
   }
 
   validator = $('#brief-form').validate({
+    rules: {
+     number: {
+        minlength: 4,
+        maxlength: 15
+      },
+      country_code: {
+        maxlength: 6
+      },
+      area_code: {
+        maxlength: 6
+      }
+   } ,
+    messages: {
+      country_code: {
+        required: 'Please enter a country code',
+        maxlength: 'Please enter a valid country code'
+      },
+      area_code: {
+        required: 'Please enter an area code',
+        maxlength: 'Please enter a valid area code'
+      },
+      number: {
+        required: 'Please enter a local number',
+        minlength: 'This is not a valid phone number',
+        maxlength: 'This phone number is too long'
+      }
+    },
+    errorPlacement: function(error, element) {
+      // custom error placement only for phone number fields
+      switch (element.attr('name'))
+      {
+        case 'country_code' :
+        case 'area_code' :
+        case 'number' :
+          feedbackPlacement(error, $('input[name=number]'));
+        break;
+        default :
+          feedbackPlacement(error, element);
+      }
+    },
     invalidHandler: function(form)
     {
       // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
@@ -483,6 +523,7 @@ $(function()
         $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
 
         email_address = $('input[name="email_address"]').clone(true);
+        email_address.attr('name', 'email');
         payment_form.append(email_address);
 
         email_address = $('input[name="email_address"]').clone(true);
@@ -605,50 +646,6 @@ $(function()
   });
 
   
-  $('form#brief-form').validate(
-  {
-   rules: {
-     number: {
-        minlength: 4,
-        maxlength: 15
-      },
-      country_code: {
-        maxlength: 6
-      },
-      area_code: {
-        maxlength: 6
-      }
-   } ,
-    messages: {
-      country_code: {
-        required: 'Please enter a country code',
-        maxlength: 'Please enter a valid country code'
-      },
-      area_code: {
-        required: 'Please enter an area code',
-        maxlength: 'Please enter a valid area code'
-      },
-      number: {
-        required: 'Please enter a local number',
-        minlength: 'This is not a valid phone number',
-        maxlength: 'This phone number is too long'
-      }
-    },
-    errorPlacement: function(error, element) {
-      // custom error placement only for phone number fields
-      switch (element.attr('name'))
-      {
-        case 'country_code' :
-        case 'area_code' :
-        case 'number' :
-          feedbackPlacement(error, $('input[name=number]'));
-        break;
-        default :
-          feedbackPlacement(error, element);
-      }
-    }
-  });
-
   // Event handler for getting province / state details
   // if the country is canada or US
   $('select[name="countryCode"], select[name="paypal-country"]').change(function(ev) {

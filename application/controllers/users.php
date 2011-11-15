@@ -292,7 +292,7 @@ class Users extends CI_Controller {
         $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
           
         $filter->user_id = $this->auth_user->id;
-        $filter->name = 'Open Jobs & Contests';
+        $filter->name = 'My Personalized Filter';
         // Set status to open
         $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
         $filter->save();

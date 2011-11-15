@@ -280,7 +280,7 @@ class Subscription extends BaseModel
    * load a subscription by object class
    *
    * calls readByObjectType
-
+   *
    * @param int
    * @param string
    * @param int

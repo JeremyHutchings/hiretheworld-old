@@ -54,7 +54,6 @@ class Home extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('projectWinner', 'projectWinner', true);
-      $this->load->model('Category', 'Category', true);
 
       $data['jobs'] = array();
       $data['applications'] = array();
@@ -75,20 +74,56 @@ class Home extends CI_Controller {
       $data['notificationObject'] = $this->notification;
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
-      $data['job_categories'] = $this->Category->all(1, true);
-      $data['frequency'] = array('Once a Day', 'Once a Week', 'Once a month');
 
       if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
-        $data['view'] = 'users/home-freelance';
+        $data['view'] = 'users/home-choose';
       else
         $data['view'] = 'users/home';
+
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $data['sidebar'] = '';
-      
+      $data['sidebar'] = '';      
 
       $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      // to support the marketing wrapper, if we're logged out, we
+      // should go to '/' if we're currently at /home
+      if( preg_match('/\/home\/?$/', $this->uri->uri_string) or preg_match('/\/home\/dashboard\/?$/', $this->uri->uri_string) )
+      {
+        redirect('/');
+      }
+    }
+  }
+
+  function freelance()
+  {
+    $this->history->clear();
+    $this->history->push('home');
+    if ( $this->auth_user->loggedIn() )
+    {
+      if ( $this->auth_user->isAdministrator() )
+      {
+        redirect('/admin');
+        exit;
+      }
+      if( $this->auth_user->mustSee('complete_subscription') )
+      {
+        $this->load->model('Category', 'Category', true);
+        $data['job_categories'] = $this->Category->all(1, true);
+        $data['frequency'] = array('Once a Day', 'Once a Week', 'Once a month');
+        $data['view'] = 'users/home-freelance';
+        $data['assets'] = get_assets('users/home-freelance');
+        $data['page_title'] ='My Home';
+        $data['page_description'] = '';
+        $data['sidebar'] = '';      
+
+        $this->load->view('includes/main', $data);
+      }
+      else 
+        $this->dashboard();
     }
     else
     {
