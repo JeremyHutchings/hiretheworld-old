@@ -62,11 +62,13 @@
           <? endforeach ?>
           </ul>
         </div>
-        <div class = "span-3 prepend-10 append-bottom"> 
-          <a href = "#" class = "action small btn-save">Save</a>
+        <div class = "span-12 append-bottom"> 
+          <a href = "#" class = "action small btn-save span-5 last">Email me projects like these</a>
         </div>
-      </form>  
+      </form> 
     </div>
-    <a href = "<?= site_url('users/skip') ?>" class = "span-16 align-right">I don't want any subscriptions</a>
+    <div class="prepend-11 span-5">
+      <a href = "<?= site_url('users/skip') ?>" class = "span-5 align-right">I don't want any subscriptions</a>
+    </div>
   </div>
 </div>

@@ -13,8 +13,9 @@
     <? endif ?>
   </div>
 
-  <form id="application" name="application" action="<?= site_url('freelance/applications/add/'.$job->id) ?>" method="post" enctype="multipart/form-data">
+  <form id="application" name="application" action="" method="post" enctype="multipart/form-data">
     <?= form_hidden('draft', 0) ?>
+    <?= form_hidden('silent', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>

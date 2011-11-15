@@ -1,9 +1,21 @@
-function ApplicationSubmit(ev){
-  ev.preventDefault();
-  checkUser(function(){
+function save(draft, silent, onSuccess){
+  var submitURL = $('#base_url').val() + 'freelance/applications/ajaxSave';
+  return function(ev){
+    ev.preventDefault();
+
+    $('input[name="draft"]').val(draft);
+    $('input[name="silent"]').val(silent);
     $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
-    $('form#application').submit();
-  });
+
+    $('form#application').ajaxSubmit({
+      url : submitURL,
+      dataType: 'json',
+      success: function(data) {
+        if( silent && data.success ) checkUser(onSuccess);
+        else document.location.href = $('#base_url').val() + data.redirect;
+      }
+    });
+  }
 }
 
 $(function(){
@@ -38,13 +50,8 @@ $(function(){
     }
   });
 
-  $('a.btn-submit').click(ApplicationSubmit);
-  $('a#save-for-later').click(function(ev){
-    ev.preventDefault();
-    $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
-    $('input[name="draft"]').val(1);
-    $('form#application').submit();  
-  });
+  $('a.btn-submit').click(save(1,1,save(0,0)));
+  $('a#save-for-later').click(save(1,0));
 
   $('input[name="bid"]').keyup(function(ev)
   {
