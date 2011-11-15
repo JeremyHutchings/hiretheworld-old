@@ -209,7 +209,7 @@
       <div class="no-activity-message no-closed-jobs hidden"><?=$user->_html->user_name?> has no closed job postings.</div>
       <? foreach( $activities as $activity ): ?>
         <? $status = 'Open'; ?>
-        $budget = '';
+        <? $budget = ''; ?>
         <? switch($activity->activity_type)
         {
           case 'job':
