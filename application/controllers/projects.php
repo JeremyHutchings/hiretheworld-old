@@ -71,10 +71,11 @@ class Projects extends CI_Controller
 
     $data['system_project'] = $this->SystemProject;
     $data['user_filter'] = $this->UserFilter;
+    $data['resultCount'] = $this->SystemProject->countJobsByFilter($this->UserFilter);
 
     $this->load->library('pagination');
     $config['base_url'] = site_url('projects/update');
-    $config['total_rows'] = ceil( $this->SystemProject->countJobsByFilter($this->UserFilter) / 10 );
+    $config['total_rows'] = ceil( $data['resultCount'] / 10 );
     $config['num_links'] = 3;
     $config['per_page'] = 1;
     $config['cur_page'] = $per_page;
