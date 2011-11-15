@@ -29,9 +29,8 @@
 #post-a-job #tabs.steps li #nostep,
 #start-a-contest #tabs.steps li #nostep {
   color: #06c;
-  font-weight: none;	
+  font-weight: none;
   font-size: 0.7em;
-  		
 }
 
 #start-a-contest #tabs.steps li.hidden,
@@ -355,7 +354,7 @@
 #post-a-job select#expYear,
 #start-contest select#expMonth,
 #start-contest select#expYear {
-  width: 122px;  
+  width: 122px;
 }
 #post-a-job textarea {
   height: 120px;
@@ -457,7 +456,7 @@
 #post-a-job div#account-info div.area-code,
 #post-a-job div#account-info div.local-number,
 #new-card div.country-code,
-#new-card div.area-code, 
+#new-card div.area-code,
 #new-card div.local-number {
   font-size: 9px;
   margin: 1px 5px 1px 30px;
@@ -588,5 +587,5 @@
 #post-a-job #price-breakdown-link {
   font-size: 18px;
   margin-left: 20px;
-  
+
 }
