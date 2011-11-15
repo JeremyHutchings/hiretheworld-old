@@ -46,9 +46,6 @@ class Operation
 
     $global_project_id = $contest->project_get_project_id();
 
-    if( is_numeric( $payment_info ) )
-      $paymentMethod->read( $payment_info );
-
     // There is going to be an invoice for this operation, so lets
     // create that invoice
     $invoice->modified = date('Y-m-d H:i:s');
@@ -105,6 +102,10 @@ class Operation
       // This will not happen in any normal circumstance. This will be use for importing existing projects in the ledger table
       if( $force_write )
         return true;
+
+      if( is_numeric( $payment_info ) )
+        $paymentMethod->read( $payment_info );
+
       if( !$paymentMethod->exists() )
         $paymentMethod = $contest->owner()->addPaymentMethod( $payment_info, $htw_balance );
 
@@ -288,7 +289,96 @@ class Operation
         ledger::reverseTransactionIds( $transaction_ids );
     }
     return $return;
+  }
 
+  /**
+  * newJobPosting
+  * This function takes in a job object and start
+  * recording the transactions in the table that are
+  * required for a job to get posted.
+  *
+  * @param job $job : a fully populated and existing job
+  * @param mixed $payment_info: if this parameter is a number, then it's the payment_method_id, otherwise if it's an array, it's the parameters for a new payment method.
+  */
+  public function newJobPosting( $job, $payment_info = null, $force_write = false )
+  {
+    $return = true;
+    $transaction_ids = array();
+
+    $ledger = $this->ci->load->model_temp('ledger');
+    $paymentMethod = $this->ci->load->model_temp('paymentmethod');
+    $invoice = $this->ci->load->model_temp('invoice');
+    $ledger->clear();
+    $paymentMethod->clear();
+    $invoice->clear();
+
+    $global_project_id = $job->project_get_project_id();
+
+    // There is going to be an invoice for this operation, so lets
+    // create that invoice
+    $invoice->modified = date('Y-m-d H:i:s');
+    $invoice->user_id = $contest->owner_id;
+    $invoice->project_id = $global_project_id;
+    $invoice->note = 'Job Posting fee for "'.$contest->name.'"';
+    $invoice->save();
+
+
+    // Transfer the admin fee from the project account to HTW
+    if( $job->adminFee() > 0 )
+      $transaction_ids[] = ledger::transfer( $job->adminFee(), $job->owner_id, $global_project_id, ledger::$_TYPE['fees'], null, null, null, null, null, null, 'Listing fee for '.$job->title, $invoice->id );
+    
+    // Transfer the tax from the project account to HTW
+    if( $job->tax() > 0 )
+        $transaction_ids[] = ledger::transfer( $job->tax(), $job->owner_id, $global_project_id, ledger::$_TYPE['taxes'], null, null, null, null, null, null, 'Tax for '.$job->title, $invoice->id );
+
+    // Transfer each paid feature from the project account to HTW
+    foreach( $job->features('paid') as $feature )
+      $transaction_ids[] = ledger::transfer( $feature['price'], $job->owner_id, $global_project_id, ledger::$_TYPE['options'], null, null, null, null, null, null, $feature['name'].' for '.$job->name, $invoice->id );
+    
+    // Now Make a transfer from the user's HTW account into their project account
+    if( $job->amount() > 0 )
+      $transaction_ids[] = ledger::transfer( $job->amount(), $job->owner_id, null, ledger::$_TYPE['default'], $job->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, 'Credit transfer to the project account' );
+
+    // If the job's budget type requires a deposit, 
+    // make sure to take that into consideration for charging
+    // their payment method
+    $htw_balance = ledger::userBalance( $job->owner_id );
+    if( $job->budgetType()->amount() > $job->adminFee() )
+      $htw_balance -= $job->budgetType()->deposit;
+
+    // If the balance of the user's HTW account has now dropped below zero
+    // Take it from their payment method
+    if( $htw_balance < 0 )
+    {
+      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xcredit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
+      $transaction_ids[] = $transaction_id;
+
+      // This will not happen in any normal circumstance. This will be use for importing existing projects in the ledger table
+      if( $force_write )
+        return true;
+
+      if( is_numeric( $payment_info ) )
+        $paymentMethod->read( $payment_info );
+
+      if( !$paymentMethod->exists() )
+        $paymentMethod = $contest->owner()->addPaymentMethod( $payment_info, $htw_balance );
+
+      if( $paymentMethod and $paymentMethod->exists() )
+      {
+        // Append the Payment method to the xcredit transfer
+        $ledger->readTransaction( $transaction_id );
+        $ledger->payment_method_id = $paymentMethod->id;
+        $ledger->save();
+        $return = true;
+      }
+      else
+        $return = false;
+
+      // If the payment is not successfull, then reverse the transactions
+      if( !$return )
+        ledger::reverseTransactionIds( $transaction_ids );
+    }
+    return $return;
   }
 	
 }
