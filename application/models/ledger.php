@@ -1392,11 +1392,17 @@ class Ledger extends BaseModel
     foreach ($transaction_pairs as $transaction_id => $transaction_pair)
     {
       // only handle the special situation where the row is a status
-      // change
-      if (($transaction_pair[0]->user_id !== $transaction_pair[1]->user_id) ||
-          ($transaction_pair[0]->project_id !== $transaction_pair[1]->project_id) ||
-          ($transaction_pair[0]->type !== $transaction_pair[1]->type) ||
-          ($transaction_pair[0]->attr !== $transaction_pair[1]->attr))
+      // change (from proposed into pending)
+      if (
+           (
+             ($transaction_pair[0]->status != self::$_STATUS['proposed']) &&
+             ($transaction_pair[1]->status != self::$_STATUS['proposed'])
+           ) ||
+           ($transaction_pair[0]->user_id !== $transaction_pair[1]->user_id) ||
+           ($transaction_pair[0]->project_id !== $transaction_pair[1]->project_id) ||
+           ($transaction_pair[0]->type !== $transaction_pair[1]->type) ||
+           ($transaction_pair[0]->attr !== $transaction_pair[1]->attr)
+         )
       {
         continue;
       }
