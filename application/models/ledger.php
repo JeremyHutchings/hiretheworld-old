@@ -1391,8 +1391,6 @@ class Ledger extends BaseModel
 
     foreach ($transaction_pairs as $transaction_id => $transaction_pair)
     {
-      // move from pending to completed, so initialize on the half that
-      // contains the pending state
       $source = new self;
       $target = new self;
 
@@ -1412,6 +1410,8 @@ class Ledger extends BaseModel
         // proposed into pending)
         $idx = ($transaction_pair[0]->status == self::$_STATUS['pending']) ? 0 : 1;
 
+        // move from pending to completed, so initialize on the half that
+        // contains the pending state
         $source->load($transaction_pair[$idx]);
         $target->load($transaction_pair[$idx]);
 
