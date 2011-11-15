@@ -2,12 +2,9 @@
 <?
   $base_external_scripts = array(
     'https://ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js',
-    'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.js'
+    'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.min.js'
   );
   $base_scripts = array(
-    'jquery/jquery.ui.widget.js',
-    'jquery/jquery.ui.position.js',
-    'jquery/jquery.ui.dialog.js',
     'jquery/jquery.validate.js',
     'jquery/jquery.qtip.js',
     'jquery/dropdown.js',
