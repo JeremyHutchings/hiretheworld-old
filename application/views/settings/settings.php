@@ -62,19 +62,21 @@
 	<div class="span-19 header-xlg">Account Settings</div>
   <? if ( $this->auth_user->confirmed ): ?>
   	<div class = "span-19 last prepend-top">
-			<div class = "prepend-third span-5 align-right bold prepend-top1">Verified Email Address:
+			<div class = "prepend-third span-5 align-right bold">Your Email Address:
 			</div>
-			<?= form_input(null, $this->auth_user->email_address, 'class="span-8" readonly') ?>
+			<div class = "span-8">
+			<?= $this->auth_user->email_address?>
+			</div>
 		</div>
 		<div class = "span-19 last prepend-top">
 			<div class = "prepend-third span-5 align-right bold prepend-top1">Change Email Address to:
 			</div>
-			<?= form_input('email_address', null, 'class="span-8"') ?>
+			<?= form_input('email_addr', null, 'class="span-8"') ?>
 		</div>
 		<div class = "span-19 last prepend-top">
 			<div class = "prepend-third span-5 align-right bold prepend-top1">Your HiretheWorld password:
 			</div>
-			<?= form_password('password', null, 'class="span-8"') ?>
+			<?= form_password('passw', null, 'class="span-8"') ?>
 		</div>
 		<hr class = "span-11 push-4 prepend-top">
 	<? endif ?>
@@ -95,8 +97,9 @@
 		<div class = "prepend-third span-5 align-right bold">Private Setting:
 		</div>
 		<div class = "span-13">
-		<?= form_checkbox(array('id' => 'privacy', 'name' => 'privacy', 'checked' => '')) ?>
-		Don't show my profile in Browse
+		<?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
+
+		<?= form_label('Don\'t show my profile in Browse','private',array('class'=>'normal')) ?>
 		</div>
 	</div>
 
@@ -105,10 +108,26 @@
 	<div class="span-19 header-xlg">Twitter and Facebook Accounts</div>
 	<div class="span-19 prepend-top">
 		<span class = "span-7">
-			<img src="<?= site_url('/application/images/facebook-connect.png')?>">
+		<? if( $this->auth_user->isConnected('facebook') ): ?>
+      Connected as <?= $this->facebook->user( $this->auth_user )->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+      <br />
+      <a href="<?= site_url('notifications/settings/?facebook_logout=1') ?>">Disconnect from Facebook</a>
+	  <? else: ?>
+	  	<a href="<?= $this->facebook->login_url() ?>">
+				<img src="<?= site_url('/application/images/facebook-connect.png')?>">
+			</a>
+		<? endif ?>
 		</span>
 		<span class = "span-7">
-			<img src="<?= site_url('/application/images/twitter-connect.png')?>">
+		<? if( $this->auth_user->isConnected('twitter') ): ?>
+      Connected as <?= $this->tweet->user( $this->auth_user )->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
+      <br />
+      <a href="<?= site_url('notifications/settings/?twitter_logout=1') ?>">Disconnect from Twitter</a>
+	  <? else: ?>
+	    <a href="<?= $this->tweet->login_url() ?>">
+	      <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect to Twitter" />
+	    </a>
+	  <? endif ?>
 		</span>
 	</div>
 	<div class = "span-19 last prepend-top">

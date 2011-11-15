@@ -1,4 +1,4 @@
-<form class = "span-19 last" id = "password-form" action = "<?= site_url('users/updatePassword') ?>" method="post" enctype="multipart/form-data">
+<form class = "span-19 last" id = "password-form" action = "<?= site_url('settings/changePassword') ?>" method="post" enctype="multipart/form-data">
 <?= form_hidden('user_id', $this->auth_user->id) ?>
   <div id="page-content" class="span-19 last">
    	<div class="span-19 header-xlg">Change your password</div>

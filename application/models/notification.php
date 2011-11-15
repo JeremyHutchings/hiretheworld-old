@@ -248,20 +248,13 @@ class Notification extends BaseModel
 
          'email_forced'=> true
       ),
+      
       '26' => array(
-        'label'         => 'I want to hear about new contests',
-        'group'         => '8',
-        'user'          => 'c',
-        'default'       => true,
-        'display'       => true,
-      ),
-      '27' => array(
-        'label'         => 'I want to hear about new jobs',
-        'group'         => '8',
-        'user'          => 'c',
-        'default'       => true,
-        'display'       => true,
-        'jobs'          => true
+      //   'label'         => 'new jobs and contests',
+      //   'group'         => '8',
+      //   'user'          => 'c',
+      //   'default'       => true,
+      //   'display'       => true,
       ),
       '28' => array(
         'label'         => 'New message on wrap up',

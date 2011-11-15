@@ -1,13 +1,10 @@
 $(function()
 {
 	$('a#btn-setting-save').click(function(ev){
-   ev.preventDefault();
-   $('form#setting-form').submit();
-  });
-
-  $('form#password-form').validate({
-    rules:{password:{remote:$('#base_url').val()+'validate/password'},
-    confirm_password:{equalTo:'input[name="new_password"]'}},messages:{password:{remote:'Invalid password'}}
+    ev.preventDefault();
+    if($('input[name="email_addr"]').val().replace(/ /g, '') != '')
+      $('input[name="passw"]').addClass('required');
+    $('form#setting-form').submit();
   });
 
   $('a#btn-password-save').live('click',function(ev){
@@ -22,9 +19,8 @@ $(function()
     $('form#preferences-form').submit();
   });
 
-  $('input[type="checkbox"]').click(function(ev){
-    if($(this).hasClass('mand') && !$(this).is(':checked')){
-      $(this).removeAttr('checked');
+  $('input[type="checkbox"].mand').change(function(ev){
+    if(!$(this).is(':checked')){
       $(this).attr('checked', 'checked');
       alert('Sorry, but you can not unsubscribe this option.')
     }
@@ -52,7 +48,7 @@ $(function()
     });
   });
 
-  $('#setting-form').validate({
+  $('form#setting-form').validate({
     rules: {
       first_name: {
         required: true,
@@ -87,6 +83,12 @@ $(function()
       },
       area_code: {
         maxlength: 6
+      },
+      email_address: {
+        remote: $('#base_url').val()+'validate/unique/email_address/'
+      },
+      password: {
+        remote: $('#base_url').val()+'validate/password'
       }
     },
     messages: {
@@ -110,6 +112,13 @@ $(function()
       last_name: {
         minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
         remote: 'Please use only letters'
+      },
+      email_address: {
+        remote: 'This email address is already in use'
+      },
+      password: {
+        remote: 'Invalid password',
+        required: 'Please enter your password'
       }
     },
     errorPlacement: function(error, element) {
@@ -131,24 +140,57 @@ $(function()
     }
   });
 
+  $('form#password-form').validate({
+    rules:{
+      password:{remote:$('#base_url').val()+'validate/password'},
+      confirm_password:{equalTo:'input[name="new_password"]'}
+      },
+    messages:{
+      password:{remote:'Invalid password'},
+      confirm_password:{equalTo: 'Please enter the same password'}
+    }
+  });
+
   $('input[name="country_code"],input[name="area_code"],input[name="number"]').change(function(ev) {
     var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
     $('input[name="phone_number"]').val(phone);
   });
 
-  $('.selectAll').each(function() {
+  $('#preferences-form .selectAll').each(function() {
     $(this).tristate({
       children: $(this).parent().parent().next().find('input[type="checkbox"]'),
       classes: { checkbox: 'customcheck', checked: 'customcheckfull', partial: 'customcheckpartial', unchecked: 'customchecknone' }
     });
   });
-  $('.selectAll').prev('span.customcheck').click(function() {
+
+  $('#preferences-form #everyday-select').each(function() {
+    $(this).tristate({
+      children: $(this).parent().next().next().find('input[type="checkbox"]'),
+      classes: { checkbox: 'customcheck', checked: 'customcheckfull', partial: 'customchecknone', unchecked: 'customchecknone' }
+    });
+  });
+
+  $('#preferences-form .customcheck').click(function(ev){
+    if($(this).hasClass('customchecknone')){
+      $(this).parent().parent().next().find('input[type="checkbox"].mand').attr('checked', 'checked');
+      if($(this).parent().parent().next().find('input[type="checkbox"].mand').length > 0){ 
+        $(this).removeClass('customchecknone');
+        $(this).addClass('customcheckpartial');
+      }
+    }
+    
+      
+  });
+
+  $('#preferences-form .selectAll').prev('span.customcheck').click(function() {
     $(this).parent().next().show();
     $(this).parent().find('span.expandToggle').text('-');
   });
+
   $('span.customcheck').css('margin-left','5px');
 
   $('.settings-category').children('span.expandToggle').text('+');
+
   $('.settings-category').click(function() {
     $(this).parent().next().toggle();
     if( $(this).parent().find('span.expandToggle').text() == '+' )

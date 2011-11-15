@@ -29,10 +29,19 @@ div#setting .prepend-top1{
   color: black;
 }
 
-#setting .days label {
+#setting label.normal {
 	font-weight: normal;
 }
 
 #setting #sub_group input[type="checkbox"]{
 	margin-left: 3px;
+}
+
+#setting a#email {
+  font-size: 11px;
+  text-decoration: none;
+}
+
+#setting a#email:hover{
+  text-decoration: underline;
 }

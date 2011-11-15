@@ -1,10 +1,11 @@
 <form id="preferences-form" action="<?= site_url('settings/savePreference') ?>" method="post">
   <div class = "span-18 append-bottom"> Choose when you would like HiretheWorld to send you emails</div>
   <? foreach($notifications as $groupCode => $group): ?>
-    <? if (empty($group['content'])) continue; ?>
     <div class="span-19 last groupHeader">
       <strong class="settings-category span-7 notification-settings-pointer-cursor header-lg"><span class="expandToggle"></span> <?= ucfirst( $group['name'] ) ?></strong>
-      <div class="span-10 last"><?= form_checkbox('','',false,'class="selectAll"') ?></div>
+      <? if( $groupCode != 8): ?>
+        <div class="span-10 last"><?= form_checkbox('','',false,'class="selectAll"') ?></div>
+      <? endif ?>
     </div>
     <div class="span-19 last hidden">
       <? foreach( $group['content'] as $key => $value ): ?>
@@ -18,21 +19,42 @@
           <div class = "span-4 hint">(not optional)</div>
           <? endif ?>
         </div>
-        
       <? endforeach ?>
-      <? if( $groupCode == 8 ):?>
-        <div class="span-19 last days" id="<?= '_'.$key?>">
+      <? if( $groupCode == 8 ): ?>  
+        <div class="span-19 last prepend-top1">
+          <div class = "span-7 bold align-right">Here are your saved customized filters. Check the ones you would like to be emailed about:</div>
+          <div class = "span-11 last">
+            <? if( empty($filters) ): ?>
+              You have no customized filters.
+            <? endif ?>
+            <? foreach($filters as $filter): ?>
+              <? $filter = $filterObj->load($filter) ?>
+              <div class="span-11 last">
+              <?= form_checkbox('filters[]',$filter->id,$this->auth_user->hasSubscribed($filter, 50004),'class = "span-1" id="filter_'.$filter->id.'"') ?>
+              <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work"><?= $filter->_html->name ?></a>
+              </div>
+            <? endforeach ?>
+            
+          </div>
+          <div class="span-11 last prepend-7 prepend-top">
+              <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
+          </div>
+          <hr class = "span-11 push-4 prepend-top">
+        </div>
+        <div class="span-19 last days" id="<?= '_26'?>">
+          <div class = "span-7 bold align-right">What day(s) of the week:</div>
+          <div class="span-11 last"><?= form_checkbox('','',false,'id = "everyday-select"') ?><?= form_label('Everyday', 'everyday-select', array('class'=>'normal'))?></div>
           <div class = "span-7">&nbsp</div>
           <div class = "span-11">
-            <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = $key.'_'.$dayValue; ?>
+            <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
               <div class="span-9">
-                <?= form_checkbox('notifications[]',$k,$this->auth_user->prefers($k),'id="'.$k.'_days"') ?>
-                <?= form_label($dayKey, $k.'_days')?>
+                <?= form_checkbox('notifications[]',$k,$this->auth_user->prefers('26_'.$dayValue),'id="26_'.$dayValue.'"') ?>
+                <?= form_label($dayKey, '26_'.$dayValue, array('class'=>'normal'))?>
               </div>
             <? endforeach ?>
           </div>
         </div>
-        <? endif ?>
+      <? endif ?>
     </div>
     <div class="span-19 last"><hr /></div>
   <? endforeach ?>
@@ -40,36 +62,8 @@
   <div class="span-19 last">
     <a class="action-tab first" href="#" id = "btn-pref-save">Save</a>
   </div>
-
+  </div>
 	<?= form_hidden('email_addr', $this->auth_user->email_address) ?>
 </form>
 
-<!-- facebook and twitter connect -->
-<? /* ?>
-<div class="span-24">
-  <? if( $this->auth_user->isConnected('facebook') ): ?>
-    <p class="connect">
-      Connected as <?= $this->facebook->user( $this->auth_user )->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
-      <br />
-      <a href="<?= site_url('notifications/settings/?facebook_logout=1') ?>">Disconnect from Facebook</a>
-    </p>
-  <? else: ?>
-    <a href="<?= $this->facebook->login_url() ?>" class="connect">
-      <img src="<?= site_url('application/images/facebook-connect.png') ?>" alt="Connect to Facebook" />
-    </a>
-  <? endif ?>
-  <? if( $this->auth_user->isConnected('twitter') ): ?>
-    <p class="connect">
-      Connected as <?= $this->tweet->user( $this->auth_user )->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
-      <br />
-      <a href="<?= site_url('notifications/settings/?twitter_logout=1') ?>">Disconnect from Twitter</a>
-    </p>
-  <? else: ?>
-    <a href="<?= $this->tweet->login_url() ?>" class="connect">
-      <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect to Twitter" />
-    </a>
-  <? endif ?>
-  <div class="note span-24 prepend-top">We do not publish anything to your Facebook or Twitter feeds yet. You will be able to select your Facebook and Twitter settings in the near future!</div>
-<? */ ?>
-</div>
 

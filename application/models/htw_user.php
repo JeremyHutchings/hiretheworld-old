@@ -66,6 +66,8 @@ class HTW_User extends BaseModel
   var $forum_flag;
   /** @var integer */
   var $reset_password;
+  /** $var bool */
+  var $private;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -1435,7 +1437,6 @@ class HTW_User extends BaseModel
           $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
     }
-
     return false;
   }
 
@@ -1687,10 +1688,15 @@ class HTW_User extends BaseModel
    */
   public function searchAcceptance()
   {
+    if( $this->isPrivate() ) 
+      $accepted = 0;
+    else
+    {
     if( $this->minProfileCompleteness() and $this->preferencesCompleteness() )
       $accepted = 1;
     else
       $accepted = 0;
+    }
     $profile = $this->profileCompleteness() * 100; // Also saving profile completeness index for the search/sort
 
     $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
@@ -1722,6 +1728,32 @@ class HTW_User extends BaseModel
     $this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
     $this->_custom_vars['_skills'] = true;
     return $this->_skills;
+  }
+
+  /**
+   * returns to see if the user wants to show up in the browse list
+   *
+   * @return bool
+   */
+  public function isPrivate()
+  {
+    if( !isset($this->_custom_vars['_private']))
+    {
+      $this->_private = $this->db->select()->get_where('users', array('id'=>$this->id))->row()->private;
+      $this->_custom_vars['_private'] = true;
+    }
+    return $this->_private;
+  }
+
+  /**
+   * change the 
+   *
+   * @return bool
+   */
+  public function changePrivacy($private)
+  {
+    $this->private = $private;
+    $this->save();
   }
 
   /**

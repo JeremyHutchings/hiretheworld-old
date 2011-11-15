@@ -113,11 +113,11 @@ class Subscription extends BaseModel
       //If this subscription is for new jobs and contests 
       case 50004:
         // If user wants email notification for new jobs and contests
-        if($user->prefers(37))
+        if($user->prefers(26))
         {
           // get the preferred notification days for new projects for
           // this specific user
-          $preferred_days = $user->preferredNotificationDays(37);
+          $preferred_days = $user->preferredNotificationDays(26);
 
           // preference will be the sum of 2^x
           // where x is the day the user wants notifications

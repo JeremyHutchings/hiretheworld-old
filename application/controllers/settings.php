@@ -94,6 +94,8 @@ class Settings extends CI_Controller {
   {
     $this->checkLogged('Please log in to change your email settings');
     $this->load->model('notification', 'notification', true);
+    $this->load->model('userfilter', 'userfilter', true);
+
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $group => $name)
       $data['notifications'][$group] = array('name' => $name, 'content' => array());
@@ -107,16 +109,17 @@ class Settings extends CI_Controller {
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Email Settings';
     $data['page_description'] = '';
+    $data['filters'] = $this->auth_user->filters();
+    $data['filterObj'] = $this->userfilter;
     $this->load->view('includes/main', $data);
   }
 
   public function saveSetting()
   {
     $this->checkLogged('Please log in to save your settings');
-
     // since there is no indicator, let's just update the personal
     // information everytime
-    $email = $this->input->post('email_address');
+    $email = $this->input->post('email_addr');
     $this->changePersonal();
     if( trim($_FILES['image']['name']) != '' )
       $this->changeAvatar();
@@ -130,8 +133,18 @@ class Settings extends CI_Controller {
   {
     $this->checkLogged('Please log in to save your email preferences');
     $this->load->model('htw_user', 'htw_user', true);
+    $this->load->model('userfilter', 'userfilter', true);
+    $this->load->model('subscription', 'subscription', true);
+
+    // @todo: if any of the filters is checked to be emailed,
+    // need to make sure one of the days is checked as well
+    // $filters = $this->input->post('filters');
+    // $notifications = $this->input->post('notifications');
+    
     $this->htw_user->read( $this->auth_user->id );
     $this->htw_user->notifications = '';
+
+    // newsletter
     if( $this->input->post('notifications') and in_array ( '24', $this->input->post('notifications') ) )
     {
       if ( !$this->auth_user->prefers('24') )
@@ -152,7 +165,17 @@ class Settings extends CI_Controller {
         $this->mcapi->listUnsubscribe( $listID, $emailAddr );
       }
     }
-
+    foreach ($this->auth_user->filters() as $filter){
+      $filter = $this->userfilter->load($filter);
+      if( in_array($filter->id, $this->input->post('filters')) and !$this->auth_user->hasSubscribed($filter, 50004) )
+        $this->subscription->add($this->auth_user->id, 'UserFilter', '50004', $filter->id);
+      elseif ( !in_array($filter->id, $this->input->post('filters')) and $this->auth_user->hasSubscribed($filter, 50004) )
+      {
+        $this->subscription->readByObjectClass($this->auth_user->id, 'UserFilter', 50004, $filter->id);
+        $this->subscription->delete();
+      } 
+    }
+   
     if( $this->input->post('notifications') )
       foreach ($this->input->post('notifications') as $notification)
         $this->htw_user->notifications .= $notification.'|';
@@ -163,7 +186,7 @@ class Settings extends CI_Controller {
   }
   private function changePersonal()
   {
-    if ( $this->auth_user->prefers('55') )
+    if ( $this->auth_user->prefers('24') )
     {
       //MailChimp
       $this->load->library('MCAPI');
@@ -188,8 +211,8 @@ class Settings extends CI_Controller {
     }
 
     $this->address->save();
-
     $this->auth_user->populate($this->input);
+    $this->auth_user->changePrivacy($this->input->post('private'));
     $this->auth_user->save();
     $this->auth_user->searchAcceptance();
     $this->session->set_usermsg(2, 'Your personal settings has been saved.');
@@ -202,10 +225,9 @@ class Settings extends CI_Controller {
     // Don't let an email change request go through unless we're sure
     // that the person making the change is actually the currently
     // logged on user.
-    $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('password'));
-
+    $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('passw'));
     // New email addresses are only valid if they do not already exist.
-    $new_email = $this->input->post('email_address');
+    $new_email = $this->input->post('email_addr');
     $valid_email = ( $this->form_validation->email($new_email) && !$this->auth_user->checkEmailExists($new_email) );
 
     if ( $authenticated and $valid_email )
@@ -261,9 +283,21 @@ class Settings extends CI_Controller {
     }
   }
 
-  private function changeConnect()
+  function changePassword()
   {
-    
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->auth_user->changePassword( $this->input->post('new_password') );
+      $this->session->set_usermsg(2, 'Success! You have changed your password.');
+      $this->load->model('notification', 'notification', true);
+      $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));
+      redirect('settings');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before changing your password.');
+      redirect('users/login');
+    }
   }
 
   private function getCountries()

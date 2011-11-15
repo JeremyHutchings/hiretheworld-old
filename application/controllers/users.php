@@ -253,12 +253,14 @@ class Users extends CI_Controller {
       // check if use has select anything at all
       if( !empty($fr_categories) or !empty($contest_categories) )
       {
-        // need 37 to be in the notifications column
-        $notifications[0] = '37';
+        // if user subscribe anything relates to new job/contest
+        // need 26 to be in the notifications column
+        // for getGlobalDeliveryOptions in subscription model
+        $notifications[0] = '26';
         $notifications = array();
         if($this->input->post('freq') == 0){
           for($i = 1; $i < 8; $i++)
-            $notifications[$i] = '37_'.($i); 
+            $notifications[$i] = '26_'.($i); 
         }
         else
         {
@@ -279,14 +281,10 @@ class Users extends CI_Controller {
           $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         }
       
-        
         foreach ($fr_categories as $key => $value)
            $temp[$value] = $fr_categories[$key];
         $fr_categories = $temp;
         unset($temp);
-
-        // if user subscribe anything relates to new job/contest
-        // 37 needs to be there
         
         $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
           
@@ -358,7 +356,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));
-      redirect('profile/'.$this->auth_user->user_name);
+      redirect('settings');
     }
     else
     {
