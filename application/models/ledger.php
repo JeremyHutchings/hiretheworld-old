@@ -740,6 +740,8 @@ class Ledger extends BaseModel
   /**
    * reverse transactions by id
    *
+   * Do not try to reverse any rows that have the 'reversed' attribute.
+   *
    * See method listTransactionRows for parameter definitions.
    * Return the number of transactions successfully reversed.
    *
@@ -754,6 +756,7 @@ class Ledger extends BaseModel
       return false;
     }
 
+    $count = 0;
     foreach ($transaction_pairs as $transaction_id => $transaction_pair)
     {
       $source = new self;
@@ -762,6 +765,13 @@ class Ledger extends BaseModel
       // source and target are swapped so that the debit row is first
       $source->load($transaction_pair[1]);
       $target->load($transaction_pair[0]);
+
+      // next iteration if the reversed flag is detected in either
+      // $source or $target
+      if (($source->attr & self::$_ATTR['reversed']) || ($target->attr & self::$_ATTR['reversed']))
+      {
+        continue;
+      }
 
       // swap debits and credits for each row
       list($source->debit, $source->credit) = array($source->credit, $source->debit);
@@ -781,6 +791,7 @@ class Ledger extends BaseModel
 
       // store new transaction ids in list to update
       $transaction_ids[] = $source->transaction_id;
+      $count++;
     }
 
     // set 'reversed' attribute bit to indicate that we don't want to
@@ -788,7 +799,7 @@ class Ledger extends BaseModel
     $ci = &get_instance();
     $ci->db->set('attr', 'attr|' . self::$_ATTR['reversed'], false)->where_in('transaction_id', $transaction_ids)->update($source->_table);
 
-    return count($transaction_pairs);
+    return $count;
   }
 
   /**
