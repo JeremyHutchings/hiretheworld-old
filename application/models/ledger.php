@@ -1094,6 +1094,20 @@ class Ledger extends BaseModel
    * refer to an 'original' transaction proposal (i.e. not a
    * transition transaction).
    *
+   * There are two types of proposed transfers:
+   *
+   * 1) source default --> source project
+   * - use user credits
+   * - use user cash
+   * - fund from payment method
+   *
+   * 2) source project --> target default
+   * - use project credits
+   * - use project cash
+   * - use user credits
+   * - use user cash
+   * - fund from payment method
+   *
    * After a proposed transfer is accepted, immediately create records
    * balancing out the proposed transfer and post a pending transfer
    * matching the proposed transfer if funds are not already available.
@@ -1136,22 +1150,26 @@ class Ledger extends BaseModel
 
     // check to see if enough funds are available in the user's main
     // account, and optionally also check in the credit account
-    // - can only use credits from the user's main account
-    $use_credits = ($use_credits) ? is_null($source->project_id) : false;
+    // - can only use credits from the user's project account if the
+    //   source is transferring to a different user id
+    $use_project_balance = (($source->user_id != $target->user_id) && (!is_null($source->project_id)));
+    $use_project_credits = ($use_credits && $use_project_balance);
 
     // if enough funds are available, create a 'completed' transaction
-    // - try to fund from project credits first, the user credits, and
+    // - try to fund from project credits first, then user credits, and
     //   finally any positive balance in the user's main account
-    $balance_project_credits = ($use_credits && (!is_null($source->project_id))) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
-    $balance_user_credits = ($use_credits) ? self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
-    $balance_default = self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency);
+    $balance_project_credits = ($use_project_credits) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
+    $balance_project_default = ($use_project_balance) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['default']) : 0;
 
-    if (($balance_project_credits + $balance_user_credits + $balance_default) >= $source->debit)
+    $balance_user_credits = ($use_credits) ? self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
+    $balance_user_default = self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['default']);
+
+    if (($balance_project_credits + $balance_project_default + $balance_user_credits + $balance_user_default) >= $source->debit)
     {
       $last_transaction_id = 0;
       $remaining_amount = $source->debit;
 
-      // use project credits
+      // use project credits (type 2 transfer only)
       if (($balance_project_credits > 0) && ($remaining_amount > 0))
       {
         $amount = ($balance_project_credits < $remaining_amount) ? $balance_project_credits : $remaining_amount;
@@ -1167,7 +1185,16 @@ class Ledger extends BaseModel
         $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
 
-      // use user credits
+      // use project default (type 2 transfer only)
+      if (($balance_project_default > 0) && ($remaining_amount > 0))
+      {
+        $amount = ($balance_project_default < $remaining_amount) ? $balance_project_default : $remaining_amount;
+        $remaining_amount -= $amount;
+
+        $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
+      }
+
+      // use user credits (type 2 if $use_project_balance)
       if (($balance_user_credits > 0) && ($remaining_amount > 0))
       {
         $amount = ($balance_user_credits < $remaining_amount) ? $balance_user_credits : $remaining_amount;
@@ -1179,15 +1206,29 @@ class Ledger extends BaseModel
           return false;
         }
 
+        // if type 2, transfer from source default account to source
+        // project account
+        if ($use_project_balance)
+        {
+          $last_transaction_id = self::transfer($amount, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source->user_id, $source->project_id, null, null, $source->currency);
+        }
+
         // fund the balance with converted htw credits
         $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
 
-      // use user balance
+      // use user default (type 2 if $use_project_balance)
       if (($balance_default > 0) && ($remaining_amount > 0))
       {
         $amount = ($balance_default < $remaining_amount) ? $balance_default : $remaining_amount;
         $remaining_amount -= $amount;
+
+        // if type 2, transfer from source default account to source
+        // project account
+        if ($use_project_balance)
+        {
+          $last_transaction_id = self::transfer($amount, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source->user_id, $source->project_id, null, null, $source->currency);
+        }
 
         $last_transaction_id = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount);
       }
@@ -1290,12 +1331,31 @@ class Ledger extends BaseModel
   /**
    * complete pending transfers by currency
    *
-   * See completeTransfer for behaviour
+   * See completeTransfer for behaviour.  Get appropriate project ids
+   * and reconcile payment method lines if necessary.  This acts to
+   * revise payment methods downwards (except for possibly the default
+   * payment method).
+   *
+   * After the helper is run, method completeTransfer can charge payment
+   * methods according to the amounts in the return array.  Return array
+   * format is:
+   *
+   * project_id => object(
+   *   project_credit,
+   *   project_default,
+   *   payment_methods => array(
+   *     payment_method_id => object(
+   *       cancellation amount
+   *       charge_amount
+   *     )
+   *   )
+   * )
    *
    * @param integer
    * @param integer
+   * @param string
    * @param bool
-   * @return mixed integer|false
+   * @return array
    */
   protected static function completeTransferHelper($user_id, $project_id, $currency, $use_credits)
   {
