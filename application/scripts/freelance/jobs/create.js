@@ -284,9 +284,9 @@ $(function() {
   });
 
   // selecting options under job types clicks on appropriate job type radio
-  $('div#job_types').find('input.price').click(function() {
+  $('div#job_types').find('input.price').focus(function() {
     $(this).parents('li.job_type').children('input[type="radio"]').click().change();
-    $('.price').not($(this)).val('');
+    $('.price').not($(this)).val('').removeClass('ok notok').prev('label').removeClass('ok notok');
   });
 
   // selecting options under job types clicks on appropriate job type radio
