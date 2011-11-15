@@ -1249,7 +1249,7 @@ class Ledger extends BaseModel
 
     // if not enough funds are available, create a 'pending' transaction
     $payment_method_id = self::payment_method_id($source->user_id, $payment_method);
-    return ($autofund) ? self::transitionHelper($transaction_id, self::$_STATUS['pending'], null, $payment_method_id) : false;
+    return ($autofund) ? self::transitionHelper($transaction_id, self::$_STATUS['pending'], null, null, $payment_method_id) : false;
   }
 
   /**
@@ -1391,66 +1391,83 @@ class Ledger extends BaseModel
 
     foreach ($transaction_pairs as $transaction_id => $transaction_pair)
     {
-      // only handle the special situation where the row is a status
-      // change (from proposed into pending)
-      if (
-           (
-             ($transaction_pair[0]->status != self::$_STATUS['proposed']) &&
-             ($transaction_pair[1]->status != self::$_STATUS['proposed'])
-           ) ||
-           ($transaction_pair[0]->user_id !== $transaction_pair[1]->user_id) ||
-           ($transaction_pair[0]->project_id !== $transaction_pair[1]->project_id) ||
-           ($transaction_pair[0]->type !== $transaction_pair[1]->type) ||
-           ($transaction_pair[0]->attr !== $transaction_pair[1]->attr)
-         )
-      {
-        continue;
-      }
-
       // move from pending to completed, so initialize on the half that
       // contains the pending state
       $source = new self;
       $target = new self;
 
-      $idx = ($transaction_pair[0]->status == self::$_STATUS['pending']) ? 0 : 1;
-
-      $source->load($transaction_pair[$idx]);
-      $target->load($transaction_pair[$idx]);
-
-      // clear ids so that we can rewrite
-      $source->id = null;
-      $target->id = null;
-
-      $source->setModified();
-      $target->modified = $source->modified;
-
-      if ($idx == 0)
+      if
+        (
+          (
+            ($transaction_pair[0]->status == self::$_STATUS['proposed']) ||
+            ($transaction_pair[1]->status == self::$_STATUS['proposed'])
+          ) &&
+          ($transaction_pair[0]->user_id === $transaction_pair[1]->user_id) &&
+          ($transaction_pair[0]->project_id === $transaction_pair[1]->project_id) &&
+          ($transaction_pair[0]->type === $transaction_pair[1]->type) &&
+          ($transaction_pair[0]->attr === $transaction_pair[1]->attr)
+        )
       {
-        $source->status = self::$_STATUS['completed'];
-        $source->save();
-        $source->transaction_id = $source->id;
-        $source->save();
+        // handle the case where the row is a status change (from
+        // proposed into pending)
+        $idx = ($transaction_pair[0]->status == self::$_STATUS['pending']) ? 0 : 1;
 
-        $target->transaction_id = $source->transaction_id;
-        list($target->debit, $target->credit) = array($target->credit, $target->debit);
-        $target->payment_method_id = null;
-        $target->note = null;
-        $target->save();
+        $source->load($transaction_pair[$idx]);
+        $target->load($transaction_pair[$idx]);
+
+        // clear ids so that we can rewrite
+        $source->id = null;
+        $target->id = null;
+
+        $source->setModified();
+        $target->modified = $source->modified;
+
+        if ($idx == 0)
+        {
+          $source->status = self::$_STATUS['completed'];
+          $source->save();
+          $source->transaction_id = $source->id;
+          $source->save();
+
+          $target->transaction_id = $source->transaction_id;
+          list($target->debit, $target->credit) = array($target->credit, $target->debit);
+          $target->payment_method_id = null;
+          $target->note = null;
+          $target->save();
+        }
+        else
+        {
+          list($source->debit, $source->credit) = array($source->credit, $source->debit);
+          $source->save();
+          $source->transaction_id = $source->id;
+          $source->save();
+
+          $target->transaction_id = $source->transaction_id;
+          $target->status = self::$_STATUS['completed'];
+          $target->save();
+        }
+
+        // store new transaction ids in list to update
+        $transaction_ids[] = $source->transaction_id;
       }
-      else
+      elseif
+        (
+          ($transaction_pair[0]->status == self::$_STATUS['proposed']) &&
+          ($transaction_pair[1]->status == self::$_STATUS['proposed']) &&
+          (
+            ($transaction_pair[0]->user_id !== $transaction_pair[1]->user_id) ||
+            ($transaction_pair[0]->project_id !== $transaction_pair[1]->project_id) ||
+            ($transaction_pair[0]->type !== $transaction_pair[1]->type) ||
+            ($transaction_pair[0]->attr !== $transaction_pair[1]->attr)
+          )
+        )
       {
-        list($source->debit, $source->credit) = array($source->credit, $source->debit);
-        $source->save();
-        $source->transaction_id = $source->id;
-        $source->save();
-
-        $target->transaction_id = $source->transaction_id;
-        $target->status = self::$_STATUS['completed'];
-        $target->save();
+        // handle the case where the row is a transfer (from one
+        // user/project account to another)
+        $new_transaction_ids = self::transitionHelper($transaction_pair[0]->transaction_id, self::$_STATUS['completed'], null, null, null, true);
+        $transaction_ids = array_merge($transaction_ids, $new_transaction_ids);
       }
 
-      // store new transaction ids in list to update
-      $transaction_ids[] = $source->transaction_id;
     }
 
     // set 'completed' attribute bit to indicate that we don't want to
@@ -1864,6 +1881,8 @@ class Ledger extends BaseModel
    * Return the transaction id of the last balancing transaction or
    * false on error.
    *
+   * If $want_all_ids is true, return an array of all transaction ids.
+   *
    * The form of the transactions is as follows:
    *
    * Debits | Credits
@@ -1879,9 +1898,9 @@ class Ledger extends BaseModel
    * @param integer status
    * @param double amount
    * @param integer type
-   * @return mixed integer|false
+   * @return mixed integer|array|false
    */
-  protected static function transitionHelper($transaction_id, $status, $amount = null, $type = null, $payment_method_id = null)
+  protected static function transitionHelper($transaction_id, $status, $amount = null, $type = null, $payment_method_id = null, $want_all_ids = false)
   {
     // read source transaction id
     $source = new self;
@@ -1895,6 +1914,9 @@ class Ledger extends BaseModel
     {
       return false;
     }
+
+    // holds all transaction ids
+    $transaction_ids = array();
 
     // get amount
     $amount = (is_null($amount)) ? $source->debit : $amount;
@@ -1910,7 +1932,7 @@ class Ledger extends BaseModel
     $source->type = (is_null($type)) ? $source->type : $type;
     $source->debit = $amount;
     $source->credit = 0;
-    $source->payment_method_id = $payment_method_id;
+    $source->payment_method_id = (is_null($payment_method_id)) ? $source->payment_method_id : $payment_method_id;
     $source->save();
     $source->transaction_id = $source->id;
     $source->save();
@@ -1923,6 +1945,8 @@ class Ledger extends BaseModel
     $source->payment_method_id = null;
     $source->note = null;
     $source->save();
+
+    $transaction_ids[] = $source->transaction_id;
 
     $target->id = null;
     $target->modified = $source->modified;
@@ -1939,7 +1963,9 @@ class Ledger extends BaseModel
     $target->credit = $amount;
     $target->save();
 
-    return $target->transaction_id;
+    $transaction_ids[] = $target->transaction_id;
+
+    return ($want_all_ids) ? $transaction_ids : array_pop($transaction_ids);
   }
 
   /**
