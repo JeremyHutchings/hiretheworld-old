@@ -421,7 +421,6 @@ class Candidate extends BaseModel
   public function allowWithdraw()
   {
     return ($this->exists()
-        and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']

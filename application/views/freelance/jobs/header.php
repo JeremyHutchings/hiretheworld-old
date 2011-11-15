@@ -154,7 +154,7 @@
   <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Job</a>
 <? endif ?>
 
-<? if( $job->candidate($this->auth_user)->allowWithdraw() ): ?>
+<? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
   <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
 <? endif ?>
 </div>
