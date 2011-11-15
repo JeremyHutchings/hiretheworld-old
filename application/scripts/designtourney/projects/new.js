@@ -44,7 +44,7 @@ function registerUser( new_location ) {
     var type = 'email';
     var registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>');
     var email_address = $('input[name="email_address"]').clone(true);
-    email_address.attr('name', 'email');
+    email_address.attr('name', 'email_address');
 
     registration_form.append(email_address);
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
@@ -224,8 +224,8 @@ function setup()
           });
         }
       }
-      if( $('input[type="text"][name="email"]').length > 0) {
-        $('input[type="text"][name="email"]').rules('add', {
+      if( $('input[type="text"][name="email_address"]').length > 0) {
+        $('input[type="text"][name="email_address"]').rules('add', {
           required : true,
           email: true,
           remote: $('#base_url').val()+'validate/unique/email_address',
@@ -482,10 +482,10 @@ $(function()
         $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
         $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
 
-        email_address = $('input[name="email"]').clone(true);
+        email_address = $('input[name="email_address"]').clone(true);
         payment_form.append(email_address);
 
-        email_address = $('input[name="email"]').clone(true);
+        email_address = $('input[name="email_address"]').clone(true);
         registration_form.append(email_address);
         company = $('input[name="organization_name"]','#brief-form').clone(true);
         registration_form.append(company);
@@ -507,7 +507,7 @@ $(function()
             }
             else {
               $.modal.close();
-              validator.showErrors({'email' : 'Invalid email address. Make sure the spelling is correct!'});
+              validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
             }
           }
         });
@@ -533,7 +533,7 @@ $(function()
             }
             else {
               $.modal.close();
-              validator.showErrors({'email' : 'Invalid email address. Make sure the spelling is correct!'});
+              validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
             }
           }
         });
