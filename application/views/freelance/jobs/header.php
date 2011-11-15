@@ -46,7 +46,13 @@
        &nbsp; in &nbsp;
        <?= $breadcrumbStr ?>
     </div>
-    <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is <?= $job->status() ?></span>
+    <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is
+    <? if( $job->status() == 'Pending' ): ?>
+      Nothing
+    <? else: ?>
+      <?= $job->status();?>
+    <?endif?>
+    </span>
   </div>
 
   <? if ($job->deleted): ?>
@@ -143,9 +149,9 @@
    <?
     $job_approved = !$job->is('pending');
    ?>
-    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
+    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
     <? if( !$job_approved ): ?>
-    <div class = "prepend-small span-6 red">You can only invite contractors once the job has been approved.</div>
+    <div class = "prepend-small span-6 hidden invite-content">You can only invite contractors once the job has been approved.</div>
     <? endif ?>
   <? endif ?>
 

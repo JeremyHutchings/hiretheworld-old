@@ -66,6 +66,19 @@ $(function(){
     }
   });
 
+  $('.invite').qtip({
+    content: $('.invite').next('.invite-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+    },
+    position: {
+      my: 'left center',
+      at: 'right center'
+    },
+    show: 'mouseover',
+    hide: 'mouseout'
+  });
+
   $('input[name="provider_title"]').qtip({
     content: 'Ex. Art Director, Junior Writer, Data Entry Assistant',
     style: {
