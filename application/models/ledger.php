@@ -1098,11 +1098,11 @@ class Ledger extends BaseModel
   /**
    * accept a proposed transfer
    *
-   * Accept proposed transfer with $transaction_id.  If the transaction
-   * is in anything other than the proposed state, return false, else
-   * return the last transaction id on success.  The transaction id must
-   * refer to an 'original' transaction proposal (i.e. not a
-   * transition transaction).
+   * Accept proposed (or pending) transfer with $transaction_id.  If the
+   * transaction is in any other state, return false, else return the
+   * last transaction id on success.  The transaction id must refer to
+   * an 'original' transaction proposal (i.e. not a transition
+   * transaction).
    *
    * There are two types of proposed transfers:
    *
@@ -1118,12 +1118,15 @@ class Ledger extends BaseModel
    * - use user cash
    * - fund from payment method
    *
-   * After a proposed transfer is accepted, immediately create records
-   * balancing out the proposed transfer and post a pending transfer
-   * matching the proposed transfer if funds are not already available.
+   * For both proposed or pendind transfers, if funds are already
+   * available, immediately complete the transfer instead of making the
+   * transfer pending.
    *
-   * If funds are already available, immediately complete the transfer
-   * instead of making the transfer pending.
+   * If funds are not already available, after a proposed transfer is
+   * accepted, immediately create records balancing out the proposed
+   * transfer and post a pending transfer matching the proposed
+   * transfer.  If the transfer is already pending, rewrite the payment
+   * method.
    *
    * See method transitionHelper for documentation on how the proposed
    * transfer transitions to the accepted state, and for return values.
@@ -1151,9 +1154,16 @@ class Ledger extends BaseModel
       return false;
     }
 
-    // make sure that this transaction is an 'original' transaction in
-    // the proposed state.
-    if (($source->status != self::$_STATUS['proposed']) || ($target->status != $source->status))
+    // Make sure that this transaction is an 'original' transaction in
+    // the proposed or pending states.
+    if
+      (
+        (
+          ($source->status != self::$_STATUS['proposed']) &&
+          ($source->status != self::$_STATUS['pending'])
+        ) ||
+        ($target->status != $source->status)
+      )
     {
       return false;
     }
@@ -1176,7 +1186,6 @@ class Ledger extends BaseModel
 
     if (($balance_project_credits + $balance_project_default + $balance_user_credits + $balance_user_default) >= $source->debit)
     {
-      $last_transaction_id = 0;
       $remaining_amount = $source->debit;
 
       // use project credits (type 2 transfer only)
@@ -1247,9 +1256,27 @@ class Ledger extends BaseModel
       return self::transitionHelper($transaction_id, self::$_STATUS['completed'], $source->debit);
     }
 
-    // if not enough funds are available, create a 'pending' transaction
-    $payment_method_id = self::payment_method_id($source->user_id, $payment_method);
-    return ($autofund) ? self::transitionHelper($transaction_id, self::$_STATUS['pending'], null, null, $payment_method_id) : false;
+    // if there are not enough funds available:
+    $payment_method_id = (empty($autofund)) ? null : self::payment_method_id($source->user_id, $autofund);
+    switch ($source->status)
+    {
+      case self::$_STATUS['proposed'] :
+        // if the transaction is proposed, create a pending transaction
+        return ($autofund) ? self::transitionHelper($transaction_id, self::$_STATUS['pending'], null, null, $payment_method_id) : false;
+      case self::$_STATUS['pending'] :
+        // if the transaction is already pending, set the payment method
+        // if it doesn't already exist
+        if (empty($source->payment_method_id))
+        {
+          $source->payment_method_id = $payment_method_id;
+          $source->save();
+        }
+
+        return $source->transaction_id;
+    }
+
+    // unhandled status (shouldn't get here)
+    return false;
   }
 
   /**
