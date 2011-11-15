@@ -1,13 +1,14 @@
 function save(draft, silent, onSuccess){
   var submitURL = $('#base_url').val() + 'freelance/applications/ajaxSave';
+  
   return function(ev){
-    ev.preventDefault();
+    if( typeof ev !== 'undefined' ) ev.preventDefault();
 
     $('input[name="draft"]').val(draft);
     $('input[name="silent"]').val(silent);
     $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
 
-    $('form#application').ajaxSubmit({
+    if( (draft == 1) || $('form#application').valid() ) $('form#application').ajaxSubmit({
       url : submitURL,
       dataType: 'json',
       success: function(data) {
