@@ -1,0 +1,209 @@
+<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+/**
+ *  Operation library 
+ *
+ *  This library handles multiple financial transactions
+ *  that need to happen for certain operations, such as
+ *  when a contest starts, a job is paid for, an assignment
+ *  receives a payment etc. 
+ *
+ */ 
+
+ 
+class Operation
+{
+  /**
+	 * Constructor
+	 *
+	 * Loads the calendar language file and sets the default time reference
+	 */
+	public function __construct($config = array())
+	{
+    $this->ci = & get_instance();
+    //$this->initialize($config);
+	} 
+
+  /**
+  * newDesignContest
+  * This function takes in a project object and start
+  * recording the transactions in the table that are
+  * required for a contest to start.
+  *
+  * @param project $contest : a fully populated and existing project
+  * @param mixed $payment_info: if this parameter is a number, then it's the payment_method_id, otherwise if it's an array, it's the parameters for a new payment method.
+  */
+  public function newDesignContest( $contest, $payment_info = null, $force_write = false )
+  {
+    $return = true;
+    $transaction_ids = array();
+
+    $ledger = $this->ci->load->model_temp('ledger');
+    $paymentMethod = $this->ci->load->model_temp('paymentmethod');
+    $invoice = $this->ci->load->model_temp('invoice');
+    $ledger->clear();
+    $paymentMethod->clear();
+    $invoice->clear();
+
+    $global_project_id = $contest->project_get_project_id();
+
+    if( is_numeric( $payment_info ) )
+      $paymentMethod->read( $payment_info );
+
+    // There is going to be an invoice for this operation, so lets
+    // create that invoice
+    $invoice->modified = date('Y-m-d H:i:s');
+    $invoice->user_id = $contest->owner_id;
+    $invoice->project_id = $global_project_id;
+    $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->save();
+
+
+    // Transfer the admin fee from the project account to HTW
+    $transaction_ids[] = ledger::transfer( $contest->adminFee(), $contest->owner_id, $global_project_id, ledger::$_TYPE['fees'], null, null, null, null, null, null, 'Listing fee for '.$contest->name, $invoice->id );
+    
+    // Transfer the commision from the project to HTW
+    $transaction_ids[] = ledger::transfer( $contest->tourneyCharge(), $contest->owner_id, $global_project_id, ledger::$_TYPE['commission'], null, null, null, null, null, null, 'Commission for '.$contest->name, $invoice->id );
+
+    // Transfer each prize amount from the project account to HTW
+    foreach( $contest->prizes() as $prize )
+    {
+      $amount = $prize->amount - $prize->amount * project::$_TOURNEY_PERCENT;
+      $transaction_ids[] = ledger::transfer( $amount , $contest->owner_id, $global_project_id, ledger::$_TYPE['prize'], null, null, null, null, null, null, 'Prize for '.$contest->name, $invoice->id );
+    }
+
+    // Transfer each paid feature from the project account to HTW
+    foreach( $contest->features('paid') as $feature )
+      $transaction_ids[] = ledger::transfer( $feature['price'], $contest->owner_id, $global_project_id, ledger::$_TYPE['options'], null, null, null, null, null, null, $feature['name'].' for '.$contest->name, $invoice->id );
+
+    // Transfer the extension fee from the project account to HTW
+    if( $contest->extended )
+      $transaction_ids[] = ledger::transfer( $contest->extensionFee(), $contest->owner_id, $global_project_id, ledger::$_TYPE['options'], null, null, null, null, null, null, 'Extension fee for '.$contest->name, $invoice->id );
+
+    // Credit the project account the discount
+    $adjustment = abs( $contest->adjustment() );
+    if( $adjustment > 0 )
+      $transaction_ids[] = ledger::transfer( $adjustment, null, $global_project_id, ledger::$_TYPE['htwcredit'], null, $contest->owner_id, $global_project_id, ledger::$_TYPE['htwcredit'], null, null, 'Discount for promo code '.$contest->promoCode()->code, $invoice->id );
+
+    // Transfer the tax from the project account to HTW
+    if( $contest->tax() > 0 )
+        $transaction_ids[] = ledger::transfer( $contest->tax(), $contest->owner_id, $global_project_id, ledger::$_TYPE['taxes'], null, null, null, null, null, null, 'Tax for '.$contest->name, $invoice->id );
+
+    // Now Make a transfer from the user's HTW account into their project account
+    $transaction_ids[] = ledger::transfer( $contest->amount(), $contest->owner_id, null, ledger::$_TYPE['default'], $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, 'Credit transfer to the project account' );
+
+    // And put the prize amounts back in the project account
+    $amount = $contest->combinedPrizeAmounts() - $contest->combinedPrizeAmounts() * project::$_TOURNEY_PERCENT;
+    $transaction_ids[] = ledger::transfer( $amount, null, $global_project_id, ledger::$_TYPE['default'], $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, 'Transfering prizes to the project account' );
+
+    // If the balance of the user's HTW account has now dropped below zero
+    // Take it from their payment method
+    if( ($htw_balance = ledger::userBalance( $contest->owner_id )) < 0 )
+    {
+      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xcredit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
+      $transaction_ids[] = $transaction_id;
+
+      // This will not happen in any normal circumstance. This will be use for importing existing projects in the ledger table
+      if( $force_write )
+        return true;
+      if( !$paymentMethod->exists() )
+        $paymentMethod = $contest->owner()->addPaymentMethod( $payment_info, $htw_balance );
+
+      if( $paymentMethod and $paymentMethod->exists() )
+      {
+        // Append the Payment method to the xcredit transfer
+        $ledger->readTransaction( $transaction_id );
+        $ledger->payment_method_id = $paymentMethod->id;
+        $ledger->save();
+        $return = true;
+      }
+      else
+        $return = false;
+
+      // If the payment is not successfull, then reverse the transactions
+      if( !$return )
+        ledger::reverseTransactionIds( $transaction_ids );
+    }
+    return $return;
+  }
+
+  /**
+  * extendDesignContest
+  * This function takes in a project object
+  * and records all the transactions in the table
+  * that are required for the project to be extended
+  *
+  * @param project $contest
+  * @param mixed $payment_info
+  */
+  public function extendDesignContest( $contest, $payment_info = null, $force_write = false )
+  {
+    $return = true;
+    $transaction_ids = array();
+
+    $ledger = $this->ci->load->model_temp('ledger');
+    $paymentMethod = $this->ci->load->model_temp('paymentmethod');
+    $invoice = $this->ci->load->model_temp('invoice');
+    $ledger->clear();
+    $paymentMethod->clear();
+    $invoice->clear();
+
+    $global_project_id = $contest->project_get_project_id();
+
+
+    // There is going to be an invoice for this operation, so lets
+    // create that invoice
+    $invoice->modified = date('Y-m-d H:i:s');
+    $invoice->user_id = $contest->owner_id;
+    $invoice->project_id = $global_project_id;
+    $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->save(); 
+
+    // Transfer the extension fee from the project account to HTW
+    $transaction_ids[] = ledger::transfer( $contest->extensionFee(), $contest->owner_id, $global_project_id, ledger::$_TYPE['fees'], null, null, null, null, null, null, 'Extension fee for '.$contest->name, $invoice->id );
+
+    // Transfer the extension tax from the project account to HTW
+    if( $contest->tax('extension_tax') > 0 )
+        $transaction_ids[] = ledger::transfer( $contest->tax('extension_tax'), $contest->owner_id, $global_project_id, ledger::$_TYPE['taxes'], null, null, null, null, null, null, 'Extension tax for '.$contest->name, $invoice->id );
+
+    // Now transfer the total from the user's HTW to the project account
+    $transaction_ids[] = ledger::transfer( $contest->extensionFee() + $contest->tax('extension_tax'), $contest->owner_id, null, ledger::$_TYPE['default'], $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, 'Credit transfer to the project account' );
+
+    // If the balance of the user's HTW account has now dropped below zero
+    // Take it from their payment method
+    if( ($htw_balance = ledger::userBalance( $contest->owner_id )) < 0 )
+    {
+      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xcredit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
+      $transaction_ids[] = $transaction_id;
+
+    if( is_numeric( $payment_info ) )
+      $paymentMethod->read( $payment_info );
+
+      // This will not happen in any normal circumstance. This will be use for importing existing projects in the ledger table
+      if( $force_write )
+        return true;
+      if( !$paymentMethod->exists() )
+        $paymentMethod = $contest->owner()->addPaymentMethod( $payment_info, $htw_balance );
+
+      if( $paymentMethod and $paymentMethod->exists() )
+      {
+        // Append the Payment method to the xcredit transfer
+        $ledger->readTransaction( $transaction_id );
+        $ledger->payment_method_id = $paymentMethod->id;
+        $ledger->save();
+        $return = true;
+      }
+      else
+        $return = false;
+
+      // If the payment is not successfull, then reverse the transactions
+      if( !$return )
+        ledger::reverseTransactionIds( $transaction_ids );
+ 
+    }
+
+
+  }
+	
+}
+
+?>
