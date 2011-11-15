@@ -21,7 +21,7 @@ module PathToHiredFormHelper
 
     sendKeys $driver[:id => 'skills'], 'Photoshop, Adobe Illustrator'
 
-    sendKeys $driver[:id => 'fixed_budget'], '300'
+    sendKeys $driver[:id => 'budget_fixed'], '300'
     if type.include? 'private'
       if !$driver[:id => 'private'].displayed?
         click $driver[:id => 'advanced_options_toggle']
@@ -85,7 +85,6 @@ module PathToHiredFormHelper
         sendKeys $driver[:name => 'state'], 'Bermudian State'
       end
 
-    sendKeys $driver[:id => 'country_code'], '1'
     sendKeys $driver[:id => 'area_code'], '778'
     sendKeys $driver[:id => 'number'], '1234567'
 
