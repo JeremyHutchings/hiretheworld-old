@@ -57,12 +57,16 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read( $project_id );
 
-      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 )
+      if( !$this->auth_user->isProjectInLastDay($this->project) && 
+          $this->project->extended == NULL)
       {
-        $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-        exit;
-      }
+        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
+        {
+          $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+          exit;
+        }
+       } 
 
       if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
       {
@@ -106,7 +110,7 @@ class Entries extends CI_Controller {
       $data['view'] = 'projects/view';
 
       $this->load->view('includes/main', $data);
-    }
+    10
     else
     {
       $this->session->set_usermsg(9, 'Please log in to submit an entry.');
@@ -122,11 +126,15 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read($this->input->post('project_id'));
 
-      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 5 )
+      if( !$this->auth_user->isProjectInLastDay($this->project) &&
+          $this->project->extended == NULL)
       {
-        $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 5 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-        exit;
+        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
+        {
+          $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+          exit;
+        }
       }
       $this->entry->populate( $this->input );
 
