@@ -484,10 +484,10 @@ class TestPathToHired < Test::Unit::TestCase
   def profile_asserts type = 'regular'
     assert_equal 'Han', $driver[:name => 'first_name'].attribute('value')
     assert_equal 'Solo', $driver[:name => 'last_name'].attribute('value')
-    assert_equal '1', $driver[:name => 'country_code'].attribute('value')
     assert_equal '778', $driver[:name => 'area_code'].attribute('value')
     assert_equal '1234567', $driver[:name => 'number'].attribute('value')
     if type.include? 'regular'
+      assert_equal '1441', $driver[:name => 'country_code'].attribute('value')
       assert_equal 'Bermudian State', $driver[:name => 'state'].attribute('value')
       $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
         if option.attribute('checked') == 'true'
@@ -495,6 +495,7 @@ class TestPathToHired < Test::Unit::TestCase
         end
       end
     elsif type.include? 'Canada'
+      assert_equal '1', $driver[:name => 'country_code'].attribute('value')
       $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
         if option.attribute('checked') == 'true'
           assert_equal 'Canada', option.text
@@ -506,6 +507,7 @@ class TestPathToHired < Test::Unit::TestCase
         end
       end
     elsif type.include? 'US'
+      assert_equal '1', $driver[:name => 'country_code'].attribute('value')
       $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
         if option.attribute('checked') == 'true'
           assert_equal 'United States', option.text

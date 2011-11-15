@@ -85,7 +85,6 @@ module PathToHiredFormHelper
         sendKeys $driver[:name => 'state'], 'Bermudian State'
       end
 
-    sendKeys $driver[:id => 'country_code'], '1'
     sendKeys $driver[:id => 'area_code'], '778'
     sendKeys $driver[:id => 'number'], '1234567'
 
