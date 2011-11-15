@@ -405,14 +405,16 @@ class Ledger extends BaseModel
    * as paymentMethodSummaries, except that we also include the balance
    * of each payment method in the 'balance' key.
    *
-   * The default payment method is last in order (by default) only if
-   * $user_id is set.
+   * If $defaultLast is an integer, use that as the default payment id
+   * value, and make that key value last in order.  If $defaultLast is
+   * true, the default payment method (look up from user model) is last
+   * only if $user_id is set.
    *
    * @param mixed integer|false
    * @param mixed integer|false
    * @param mixed string|null
    * @param bool
-   * @param bool
+   * @param mixed bool|integer
    * @param bool
    * @return mixed array|false
    */
@@ -441,18 +443,22 @@ class Ledger extends BaseModel
     asort($arr);
 
     // move the default payment method to the end of the list
-    $primaryPaymentMethod = null;
-    if ($defaultLast)
+    if (!empty($defaultLast))
     {
-      $ci = &get_instance();
-      $user = $ci->load->model_temp('HTW_User', true);
-
-      // get primary payment method id
-      $user->read($user_id);
-      if ($user->exists())
+      $primaryPaymentMethod = $defaultLast;
+      if ($defaultLast === true)
       {
-        $primaryPaymentMethod = $user->primaryPaymentMethod();
-        $primaryPaymentMethod = ($primaryPaymentMethod->exists()) ? $primaryPaymentMethod->id : null;
+        $ci = &get_instance();
+        $user = $ci->load->model_temp('HTW_User', true);
+
+        // get primary payment method id
+        $user->read($user_id);
+        if ($user->exists())
+        {
+          $primaryPaymentMethod = $user->primaryPaymentMethod();
+          $primaryPaymentMethod = ($primaryPaymentMethod->exists()) ? $primaryPaymentMethod->id : null;
+        }
+
       }
 
       // move primary payment method id to the end of the list

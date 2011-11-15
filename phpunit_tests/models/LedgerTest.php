@@ -250,7 +250,7 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
-   * test paymentMethodSummaries
+   * test paymentMethodSummaries and paymentMethodSummariesByBalance
    */
   public function testPaymentMethodSummaries()
   {
@@ -259,6 +259,7 @@ class LedgerTest extends CIUnit_TestCase
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
     ));
 
+    // test paymentMethodSummaries
     $tests = array(
       1 => array(
         51 => array(
@@ -303,6 +304,11 @@ class LedgerTest extends CIUnit_TestCase
 
     }
 
+    // test paymentMethodSummariesByBalance
+    $results = Ledger::paymentMethodSummariesByBalance(1, false, null, false, false);
+    $this->assertEquals(25, $results['balance'], "expected preset overall balance");
+    $this->assertEquals(8, $results[52]['balance'], "expected preset balance");
+    $this->assertEquals(17, $results[51]['balance'], "expected preset balance");
   }
 
   /**
