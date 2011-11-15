@@ -2,7 +2,7 @@ $(function()
 {
 	$('a#btn-setting-save').click(function(ev){
     ev.preventDefault();
-    if($('input[name="email_addr"]').val().replace(/ /g, '') != '')
+    if($('input[name="email_addr"]').length == 1 && $('input[name="email_addr"]').val().replace(/ /g, '') != '')
       $('input[name="passw"]').addClass('required');
     $('form#setting-form').submit();
   });

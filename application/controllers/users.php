@@ -184,12 +184,14 @@ class Users extends CI_Controller {
     $this->user->password = md5( $this->input->post('password') );
     $this->user->last_active = date('Y-m-d H:i:s');
 
-    $this->user->notifications = $this->user->defaultNotifications('all');
+    // create records for all notification sub groups into database
+    
     if( $this->user->save() )
     {
       // Subscribe the user to the jobs and contests
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
+      $this->user->defaultSettings();
       $this->user->saveNotifications();
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
@@ -257,7 +259,7 @@ class Users extends CI_Controller {
         // if user subscribe anything relates to new job/contest
         // need 26 to be in the notifications column
         // for getGlobalDeliveryOptions in subscription model
-        $notifications[0] = '26';
+        $this->auth_user->subscribe('26');
         $notifications = array();
         if($this->input->post('freq') == 0){
           for($i = 1; $i < 8; $i++)

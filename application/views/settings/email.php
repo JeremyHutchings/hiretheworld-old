@@ -48,7 +48,7 @@
           <div class = "span-11">
             <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
               <div class="span-9">
-                <?= form_checkbox('notifications[]',$k,$this->auth_user->prefers('26_'.$dayValue),'id="26_'.$dayValue.'"') ?>
+                <?= form_checkbox('notification_days[]',$k,$this->auth_user->prefers('26_'.$dayValue),'id="26_'.$dayValue.'"') ?>
                 <?= form_label($dayKey, '26_'.$dayValue, array('class'=>'normal'))?>
               </div>
             <? endforeach ?>

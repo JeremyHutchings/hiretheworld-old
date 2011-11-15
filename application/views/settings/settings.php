@@ -4,6 +4,9 @@
  <div class = "span-19">
  	HiretheWorld will not share your personal information. Read our <a href = "#">Privacy Policy.</a>
 	</div>
+	<?
+		
+	?>
 	<? if ( $this->auth_user->hasRole('Client') ): ?>
 	<div class = "span-19 last prepend-top ">
 		<div class = "prepend-third span-5 align-right prepend-top1">
@@ -134,22 +137,12 @@
 		<div class = "prepend-third span-5 align-right bold">Auto-share the following actions:
 		</div>
 		<div class = "span-13" id = "connect">
-			<div class = "span-13">
-			<?= form_checkbox(array('id' => 'pick_winner', 'name' => 'connect[]', 'checked' => 'checked')) ?>
-			<?= form_label('I picked a winner for my contest', 'pick_winner') ?>
-			</div>
-			<div class = "span-13">
-			<?= form_checkbox(array('id' => 'hire', 'name' => 'connect[]', 'checked' => 'checked')) ?>
-			<?= form_label('I hired somebody', 'hire') ?>
-			</div>
-			<div class = "span-13">
-			<?= form_checkbox(array('id' => 'won', 'name' => 'connect[]', 'checked' => 'checked')) ?>
-			<?= form_label('My entry won a contest', 'won') ?>
-			</div>
-			<div class = "span-13">
-			<?= form_checkbox(array('id' => 'hired', 'name' => 'connect[]', 'checked' => 'checked')) ?>
-			<?= form_label('I got hired for a job', 'hired') ?>
-			</div>
+			<? foreach($notifications as $key => $value): ?>
+				<div class = "span-13">
+					<?= form_checkbox(array('id' => 'sharing_'.$key, 'name' => 'sharings[]', 'value'=>$key, 'checked' => $this->auth_user->shares($key))) ?>
+					<?= form_label($value['shareable'], 'sharing_'.$key) ?>
+				</div>
+			<? endforeach ?>
 		</div>
 	</div>
 

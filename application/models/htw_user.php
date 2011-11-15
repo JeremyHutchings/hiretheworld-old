@@ -593,7 +593,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Saves the connect token ( facebook, twitter , etc ) for the user
+   * Removes the connect token ( facebook, twitter , etc ) for the user
    */
   function removeToken($type)
   {
@@ -603,24 +603,37 @@ class HTW_User extends BaseModel
     }
   }
 
+
   /**
-   * Returns default notifications settings for a new user
+   * Create a default setting in users_settings for a new user
    */
-  function defaultNotifications($role = null)
+  function defaultSettings()
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( is_null($role) )
-    {
-      if( $this->hasRole('provider') )
-        $role = 'p';
-      else
-        $role = 'c';
-    }
-    if( $role === 'all' )
-      return $CI->notification->defaultFor(null, 'c').$CI->notification->defaultFor(null, 'p');
+    $CI->notification->createDefaultSetting($this->id);
+  }
+
+  /**
+   * returns all the records for this user in users_settings
+   */
+  function getUserSettings()
+  {
+    return $this->db->where('user_id', $this->id)->get('users_settings')->result();
+  }
+
+  /**
+   * @param {string} $column_name: which column to update -> wants_email, wants_sharing
+   * update the user setting of $column_name(wants_email, wants_sharing) column in the datebase
+   */
+  function updateSetting($notifications, $column_name)
+  {
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if($column_name == 'wants_email')
+      $CI->notification->updateEmailSetting($this->id, $notifications);
     else
-      return $CI->notification->defaultFor(null, $role);
+      $CI->notification->updateSharingSetting($this->id, $notifications);
   }
 
   /**
@@ -633,10 +646,14 @@ class HTW_User extends BaseModel
    */
   public function subscribe($notifications)
   {
-    $currentSubscription = explode('|', $this->notifications);
-    if( !is_array($notifications) ) $notifications = explode('|', $notifications);
-    foreach( $notifications as $cur ) if( !in_array($cur, $currentSubscription) ) $currentSubscription[] = $cur;
-    $this->notifications = implode( '|', $currentSubscription );
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if( !is_array($notifications) ) $notifications = array($notifications);
+
+    foreach( $notifications as $key=>$value )
+    {
+      $this->db->update('users_settings', array('wants_email'=>'1'), array('user_id'=>$this->id, 'event_id'=>$value));
+    }
   } // subscribe
 
   /**
@@ -649,10 +666,14 @@ class HTW_User extends BaseModel
    */
   public function unsubscribe($notifications)
   {
-    $currentSubscription = explode('|', $this->notifications);
-    if( !is_array($notifications) ) $notifications = explode('|', $notifications);
-    foreach( $notifications as $key => $value ) if( in_array($value, $notifications) ) unset($currentSubscription[$key]);
-    $this->notifications = implode( '|', $currentSubscription );
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if( !is_array($notifications) ) $notifications = array($notifications);
+
+    foreach( $notifications as $key=>$value )
+    {
+      $this->db->update('users_settings', array('wants_email'=>'0'), array('user_id'=>$this->id, 'event_id'=>$value));
+    }
   } // unsubscribe
 
   /**
@@ -667,6 +688,13 @@ class HTW_User extends BaseModel
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
     return $CI->notification->userWantsEmail($this->id, $preference);
+  }
+
+  public function shares($preference)
+  {
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    return $CI->notification->userWantsShare($this->id, $preference);
   }
 
   /**
@@ -690,7 +718,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Saves the notifications subscription for the user
+   * Saves the notifications subscription days for the user
    */
   function saveNotifications()
   {
@@ -2584,7 +2612,7 @@ class HTW_User extends BaseModel
     if( $subscription === true )
     {
       //adds the newsletter notification (55) if the user wants them
-      $this->subscribe('55');
+      $this->subscribe('24');
       if( empty( $subscribed ) )
       {
         //set up notification and subscribe the user to our $listID list (from mailchimp account)
@@ -2598,7 +2626,7 @@ class HTW_User extends BaseModel
     }
     else
     {
-      $this->unsubscribe('55');
+      $this->unsubscribe('24');
       if( !empty( $subscribed ) )
         $ci->mcapi->listUnsubscribe( $listID, $this->email_address );
     }

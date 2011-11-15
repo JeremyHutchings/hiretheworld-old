@@ -76,6 +76,14 @@ class Settings extends CI_Controller {
       $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
+    $this->load->model('notification', 'notification', true);
+
+    $data['notifications'] = array();
+    foreach (notification::$_SUB_GROUPS as $key => $value)
+    {
+      if (!key_exists('shareable', $value)) continue;
+      $data['notifications'][$key] = $value;
+    }
     $this->load->view('includes/main', $data);
   }
 
@@ -125,6 +133,8 @@ class Settings extends CI_Controller {
       $this->changeAvatar();
     if( !empty($email) )
       $this->changeEmail();
+    $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');
+    
 
     redirect('settings');
   }
@@ -132,6 +142,7 @@ class Settings extends CI_Controller {
   public function savePreference()
   {
     $this->checkLogged('Please log in to save your email preferences');
+
     $this->load->model('htw_user', 'htw_user', true);
     $this->load->model('userfilter', 'userfilter', true);
     $this->load->model('subscription', 'subscription', true);
@@ -175,10 +186,12 @@ class Settings extends CI_Controller {
         $this->subscription->delete();
       } 
     }
+
+    if( $this->input->post('notification_days') )
+      foreach( $this->input->post('notification_days') as $key => $value)
+        $this->htw_user->notifications .= $value.'|';
    
-    if( $this->input->post('notifications') )
-      foreach ($this->input->post('notifications') as $notification)
-        $this->htw_user->notifications .= $notification.'|';
+    $this->auth_user->updateSetting($this->input->post('notifications'), 'wants_email');
 
     $this->htw_user->saveNotifications();
     $this->session->set_usermsg(2, 'Your notifications settings have been saved.');

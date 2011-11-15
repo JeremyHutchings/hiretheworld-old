@@ -56,7 +56,7 @@ class Notification extends BaseModel
         'group'         => '1',
         'user'         => 'p|c',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '2' => array(
@@ -88,7 +88,7 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '6' => array(
@@ -96,7 +96,7 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '7' => array(
@@ -104,7 +104,7 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '8' => array(
@@ -113,14 +113,14 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        
+        'shareable'    => 'I got hired for a job'
       ),
       '9' => array(
         'label'        => 'Job Ended',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '10' => array(
@@ -136,7 +136,7 @@ class Notification extends BaseModel
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '12' => array(
@@ -144,7 +144,7 @@ class Notification extends BaseModel
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '13' => array(
@@ -152,7 +152,7 @@ class Notification extends BaseModel
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '14' => array(
@@ -160,7 +160,7 @@ class Notification extends BaseModel
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        
+        'shareable'    => 'I hired somebody',
         'email_forced' => true
       ),
       '15' => array(
@@ -176,7 +176,7 @@ class Notification extends BaseModel
         'group'         => '4',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '17' => array(
@@ -184,7 +184,7 @@ class Notification extends BaseModel
         'group'         => '4',
         'user'         => 'p',
         'default'      => true,
-        
+        'shareable'    => 'My entry won a contest',
         'email_forced' => true
       ),
       '18' => array(
@@ -192,7 +192,7 @@ class Notification extends BaseModel
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '19' => array(
@@ -223,14 +223,14 @@ class Notification extends BaseModel
         'label'        => 'New Topics',
         'group'         => '6',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '23' => array(
         'label'        => 'My Topics',
         'group'        => '6',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '24' => array(
@@ -238,15 +238,15 @@ class Notification extends BaseModel
         'group'        => '7',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true,
+        'display'      => true
         
       ),
       '25' => array(
         'label'        => 'Admin',
-         'user'        => 'p|c',
-         'default'     => true,
+        'user'        => 'p|c',
+        'default'     => true,
 
-         'email_forced'=> true
+        'email_forced'=> true
       ),
       
       '26' => array(
@@ -269,6 +269,12 @@ class Notification extends BaseModel
         'user'          => 'c',
         'default'       => true,
         'email_forced'  => true
+      ),
+      '30' => array(
+        'label'         => 'I picked a winner for my contest',
+        'user'          => 'c',
+        'default'       => true,
+        'shareable'     => 'I picked a winner for my contest'
       )
     );
   /** @var static array Notification events description */
@@ -570,33 +576,44 @@ class Notification extends BaseModel
   }
 
   /**
-   * Gets codes of all the notifications assigned to the given group
-   *
-   * @param string $groupCode - 1 character group code
-   */
-  function allInGroup($groupCode = null, $user = null, $default = null)
+  * Create a default setting
+  * We want everything but new job and contests to be default
+  */
+  function createDefaultSetting($user_id)
   {
-    $ret = "";
-    foreach (self::$_NOTIFICATIONS as $id => $cur)
-    {
-      if (is_null($groupCode) or $cur['code'] == $groupCode)
-      {
-        if( isset($user) and strpos($cur['user'], $user) === false )
-          continue;
-        elseif( ($default === true and $cur['default'] === true) or is_null($default) )
-          $ret .= $id.'|';
-      }
-    }
-    return $ret;
+    foreach (self::$_SUB_GROUPS as $id => $val)
+        $this->db->insert('users_settings', array( 'user_id'=>$user_id, 'event_id'=>$id, 'wants_email'=>array_key_exists('default', $val), 'wants_sharing'=>'0' ));
   }
 
   /**
-  *
-  *
+  * update the users_setting table wants_email field
+  @param {array}  $notification: the new notifications
   */
-  function defaultFor($groupCode = null, $user = null)
+  function updateEmailSetting($user_id, $notifications)
   {
-    return $this->allInGroup($groupCode, $user, true);
+    foreach( self::$_SUB_GROUPS as $id => $val )
+    {
+      if( array_key_exists('email_forced', $val) ) continue;
+      if( in_array($id, $notifications) )
+        $this->db->update('users_settings', array('wants_email'=>'1'), array('user_id'=>$user_id, 'event_id'=>$id));
+      else
+        $this->db->update('users_settings', array('wants_email'=>'0'), array('user_id'=>$user_id, 'event_id'=>$id));
+    } 
+  }
+
+  /**
+  * update the users_setting table wants_email field
+  @param {array}  $notification: the new notifications
+  */
+  function updateSharingSetting($user_id, $sharings)
+  {
+    foreach( self::$_SUB_GROUPS as $id => $val )
+    {
+      if( in_array($id, $sharings) )
+        $this->db->update('users_settings', array('wants_sharing'=>'1'), array('user_id'=>$user_id, 'event_id'=>$id));
+      else
+        $this->db->update('users_settings', array('wants_sharing'=>'0'), array('user_id'=>$user_id, 'event_id'=>$id));
+    } 
   }
 
   /**
@@ -661,11 +678,11 @@ class Notification extends BaseModel
    * Returns 'true' if the user wants to be notified about the event by e-mail
    *
    * @param user object $user
-   * @param string $preference : The event code referencing to the array $_NOTIFICATIONS
+   * @param string $preference : The event code referencing to the array $_SUB_GROUPS
    *
    * @return boolean
    */
-  public function userWantsEmail($user, $preference)
+  public function userWantsEmail($user_id, $preference)
   {
     $preferenceCode = explode('_', $preference);
     $preferenceCode = $preferenceCode[0];
@@ -675,20 +692,20 @@ class Notification extends BaseModel
 
     $return = false;
 
-    if (is_object($user)) $notifications = $user->notifications;
-    else
-    {
-      $name = '_htw_user_'.$user;
-      $ci = &get_instance();
-      $ci->load->model('htw_user', $name);
-      $ci->$name->clear();
-      $ci->$name->read($user);
-      $notifications = $ci->$name->notifications;
-    }
+    $return = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->row()->wants_email == 1;
+    if ($return !== false) $return = true;
 
-    $notifications = explode('|', $notifications);
-    $return = in_array($preference, $notifications);
+    return $return;
+  }
 
+  public function userWantsShare($user_id, $preferenceCode)
+  {
+   // if the code does not exist in the array or the item is not shareable, return false
+    if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) or !array_key_exists('shareable', self::$_SUB_GROUPS[$preferenceCode]) ) return false;
+
+    $return = false;
+
+    $return = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->row()->wants_sharing == 1;
     if ($return !== false) $return = true;
 
     return $return;
