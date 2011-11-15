@@ -130,12 +130,20 @@ class Ledger extends BaseModel
     'ca',
   );
 
+  // The 'reversed' attribute only affects how records are displayed:
+  // 'reversed' transactions should not be displayed.  'completed'
+  // transactions are balanced in the ledger as normal, but then the
+  // 'completed' attribute is set to make finding un'completed' rows
+  // easier.  The ledger's math does not require the 'completed'
+  // attribute, but the attribute is used to help propagate the 'note'
+  // field.
   /** @var static array */
   static $_ATTR = array(
     'undefined' => 0,     // no attributes
     'default'   => 1,     // normal
     'htwcredit' => 2,     // htw credit
 
+    'completed' => 16384, // set if a pending transaction has been completed
     'reversed'  => 32768  // set if a transaction has been reversed
   );
 
@@ -906,14 +914,16 @@ class Ledger extends BaseModel
    * Return the transaction id or null on error.
    *
    * @param double
+   * @param integer
+   * @param integer
    * @param string
    * @param string
    * @param integer
    * @return integer
    */
-  public static function useCredits($amount, $user_id, $currency = null, $note = null, $invoice_id = null)
+  public static function useCredits($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
-    return self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, null, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
+    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, null, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
   }
 
   /**
@@ -1359,6 +1369,21 @@ class Ledger extends BaseModel
    * @return array
    */
   protected static function completeTransferHelper($user_id, $project_id, $currency, $use_credits)
+  {
+  }
+
+  /**
+   * convert pending to completed transfers
+   *
+   * Do not need to balance anything in this method, but create
+   * analogous 'completed' rows for all 'pending' rows that have not
+   * been marked 'completed'.  Other functions will take care of
+   * balacing the 'pending' records.
+   *
+   * @param integer
+   * @return bool
+   */
+  protected static function completeTransferConvertPending($project_id)
   {
   }
 

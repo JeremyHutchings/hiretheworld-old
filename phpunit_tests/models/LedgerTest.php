@@ -766,8 +766,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
     $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(1, $row->user_id, "user id should be 1");
-    $this->assertEquals(null, $row->project_id, "project id should be null");
-    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals(2, $row->project_id, "project id should be 2");
+    $this->assertEquals('ca', $row->currency, "currency should be 'ca'");
     $this->assertEquals($amount, $row->debit, "debit $amount");
     $this->assertEquals(0, $row->credit, "credit 0");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
@@ -777,8 +777,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_STATUS['completed'], $row->status, "status should be completed");
     $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(1, $row->user_id, "user id should be 1");
-    $this->assertEquals(null, $row->project_id, "project id should be null");
-    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals(2, $row->project_id, "project id should be 2");
+    $this->assertEquals('ca', $row->currency, "currency should be 'ca'");
     $this->assertEquals(0, $row->debit, "debit 0");
     $this->assertEquals($amount, $row->credit, "credit $amount");
     $this->assertEquals(Ledger::$_ATTR['default'], $row->attr, "htwcredit attr not set");
