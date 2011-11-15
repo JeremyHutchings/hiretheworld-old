@@ -2462,8 +2462,8 @@ class HTW_User extends BaseModel
       SELECT 'job' AS activity_type, fr_assignments.id AS `source_id`, fr_jobs.id AS `project_id`, 0 AS `entry_id`, fr_jobs.owner_id AS `user_id`, IFNULL(fr_assignments.start_date, fr_jobs.estimated_start_date) AS `start_date`, IFNULL( IFNULL(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) AS `end_date`, IFNULL(DATEDIFF(fr_assignments.end_date, fr_assignments.start_date), fr_jobs.duration) AS `duration_days`
       FROM fr_jobs
       LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
-      WHERE STATUS > 2 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
-      WHERE user_id = $this->id
+      WHERE (STATUS = 2 OR STATUS = 4) AND fr_jobs.deleted = 0 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
+      WHERE user_id = $this->id 
       GROUP BY project_id
 
       UNION
