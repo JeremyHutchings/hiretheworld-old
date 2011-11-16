@@ -311,7 +311,9 @@ class Projects extends CI_Controller
    */
   private function cleanEmptyTags($str)
   {
-    return preg_replace('/\s*<\s*(\S+).*>\s*<\/\1>\s*/', '', $str);
+    $str = preg_replace('/<!\[CDATA\[\s*\]\]>/', '', $str);
+    $str = preg_replace('/\s*<(\S+)>\s*<\/\1>\s*/', '', $str);
+    return $str;
   }
 
 }

@@ -23,37 +23,37 @@
     ?>
     <job>
     <? if ($proj->project_type == $this->config->item('sites')->freelance): ?>
-      <title><![CDATA[<?= $proj->obj->title ?>]]></title>
+      <title><![CDATA[<?= $proj->obj->_xml->title ?>]]></title>
       <date><![CDATA[<?= format_GMT($proj->obj->publish_date, 'r') ?>]]></date>
       <referencenumber><![CDATA[<?= $proj->project_id ?>]]></referencenumber>
       <url><![CDATA[<?= site_url('freelance/jobs/view/' . $proj->obj->id) ?>]]></url>
-      <company><![CDATA[<?= $owner->displayName() ?>]]></company>
-      <city><![CDATA[<?= $owner->address()->city ?>]]></city>
-      <state><![CDATA[<?= $owner->address()->state ?>]]></state>
-      <country><![CDATA[<?= $owner->address()->country()->name ?>]]></country>
-      <postalcode><![CDATA[<?= $owner->address()->zip_code ?>]]></postalcode>
+      <company><![CDATA[<?= $owner->_xml->displayName() ?>]]></company>
+      <city><![CDATA[<?= $owner->address()->_xml->city ?>]]></city>
+      <state><![CDATA[<?= $owner->address()->_xml->state ?>]]></state>
+      <country><![CDATA[<?= $owner->address()->country()->_xml->name ?>]]></country>
+      <postalcode><![CDATA[<?= $owner->address()->_xml->zip_code ?>]]></postalcode>
       <description><![CDATA[
-        <?= nl2br($proj->obj->description) ?>
+        <?= nl2br($proj->obj->_xml->description) ?>
       ]]></description>
       <jobtype><![CDATA[freelance job]]></jobtype>
-      <salary><![CDATA[<?= $proj->obj->terms() ?>]]></salary>
-      <category><![CDATA[<?= $proj->obj->subcategory()->category()->name . ', ' . $proj->obj->subcategory()->name ?>]]></category>
+      <salary><![CDATA[<?= $proj->obj->_xml->terms() ?>]]></salary>
+      <category><![CDATA[<?= $proj->obj->subcategory()->category()->_xml->name . ', ' . $proj->obj->subcategory()->_xml->name ?>]]></category>
     <? else: ?>
-      <title><![CDATA[<?= $proj->obj->name ?>]]></title>
+      <title><![CDATA[<?= $proj->obj->_xml->name ?>]]></title>
       <date><![CDATA[<?= format_GMT($proj->obj->start_date, 'r') ?>]]></date>
       <referencenumber><![CDATA[<?= $proj->project_id ?>]]></referencenumber>
       <url><![CDATA[<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?>]]></url>
-      <company><![CDATA[<?= $owner->displayName() ?>]]></company>
-      <city><![CDATA[<?= $owner->address()->city ?>]]></city>
-      <state><![CDATA[<?= $owner->address()->state ?>]]></state>
-      <country><![CDATA[<?= $owner->address()->country()->name ?>]]></country>
-      <postalcode><![CDATA[<?= $owner->address()->zip_code ?>]]></postalcode>
+      <company><![CDATA[<?= $owner->_xml->displayName() ?>]]></company>
+      <city><![CDATA[<?= $owner->address()->_xml->city ?>]]></city>
+      <state><![CDATA[<?= $owner->address()->_xml->state ?>]]></state>
+      <country><![CDATA[<?= $owner->address()->country()->_xml->name ?>]]></country>
+      <postalcode><![CDATA[<?= $owner->address()->_xml->zip_code ?>]]></postalcode>
       <description><![CDATA[
-        <?= $proj->obj->public_description ?>
+        <?= $proj->obj->_xml->public_description ?>
       ]]></description>
-      <jobtype><![CDATA[<?= $proj->obj->projectType()->description; ?>]]></jobtype>
+      <jobtype><![CDATA[<?= $proj->obj->projectType()->_xml->description; ?>]]></jobtype>
       <salary><![CDATA[total prizes: $<?= number_format($proj->obj->combinedPrizeAmounts(), 2, '.', '') ?>]]></salary>
-      <category><![CDATA[<?= $proj->obj->getContestTypeString() . ', ' . $proj->obj->projectType()->name . ' Design' ?>]]></category>
+      <category><![CDATA[<?= $proj->obj->_xml->getContestTypeString() . ', ' . $proj->obj->projectType()->_xml->name . ' Design' ?>]]></category>
     <? endif ?>
     </job>
   <? endforeach ?>
