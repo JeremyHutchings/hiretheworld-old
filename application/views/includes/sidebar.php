@@ -65,7 +65,7 @@
     <div class="section">
       <div class="header">
         <h4>Contractor Account</h4>
-        <a class="white" href="<?= site_url('freelance/applications/mine/open') ?>">Want to start working?</a>
+        <a class="white" href="<?= site_url('home/freelance') ?>">Want to start working?</a>
       </div>
     </div>
   <? endif ?>

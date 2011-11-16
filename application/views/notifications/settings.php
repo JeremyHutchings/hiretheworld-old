@@ -13,7 +13,7 @@
           <?= form_checkbox('notifications[]',$key,$user->prefers($key),'id="'.$key.'" '.$class) ?>
         </div>
         <? if( array_key_exists('days', $value) and $value['days'] ): ?>
-        <div class="span-10 prepend-2 last days hidden" id="<?= '_'.$key?>">
+        <div class="span-10 prepend-2 last days" id="<?= '_'.$key?>">
           <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = $key.'_'.$dayValue; ?>
             <div class="span-7">
               <?= $dayKey ?>

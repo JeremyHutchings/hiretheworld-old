@@ -1,0 +1,123 @@
+.contests em { /*This should probably become a site-wide rule*/
+  color: #0978be;
+  font-style: normal;
+}
+
+.contests h1 {
+  font-size: 32px;
+  color: #3e3e3e;
+  text-align: center;
+}
+
+.contests h2 {
+  font-size: 26px;
+}
+
+.contests h3 {
+  font-size: 18px;
+  color: #0c0c0c;
+  font-weight: normal;
+}
+
+.contests h4 {
+  font-size: 18px;
+  color: #0c0c0c;
+}
+
+.contests h5 {
+  font-weight: normal;
+}
+
+.contests .text-padding {
+  padding: 0 1em .3em 1em;
+}
+
+.contests .decline a {
+  padding-right: 25px;
+}
+
+.contests div.span-24.prepend-top{
+  margin-top: 3.5em;
+}
+
+.contests div.frame {
+  /*padding: 1.2em 1.2em 0 1.2em;*/
+  border: 1px solid #e5e6e6;
+  background-color: #f5f7f6;
+  overflow: hidden;
+  
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+
+.contests div.frame h2{
+  padding-top: .3em;
+  padding-bottom: .3em;
+}
+
+.contests div.frame h3{
+  padding-top: .4em;
+}
+
+
+.contests .spacing-image {
+  height: 60px;
+}
+
+.contests .spacing {
+  text-align: left;
+  height: 60px;
+}
+
+.contests p.small {
+  font-size: 11px;
+  font-weight: bold;
+  color: #757575;
+}
+
+.contests li a {
+  font-size: 15px;
+}
+
+.contests .span-2 {
+  width: 55px;
+  margin-left: 0px;
+  margin-right: 10px;
+  padding: 0;
+}
+
+.contests .prepend-left {
+  margin-left: 15px;
+}
+
+.contests label {
+  font-size: 13px;
+}
+
+.contests ul {
+  padding-left: 30px;
+}
+
+.contests span.description {
+  font-size: 15px;
+}
+
+.contests ul#customized-freq label{
+  font-weight: normal;
+}
+
+.contests .center
+{
+  margin-left:auto;
+  margin-right:auto;
+  width: 510px;
+  text-align:left;
+}
+
+.contests span.description {
+  font-size: 15px;
+}
+#dashboard ul {
+  list-style-type: none;
+}
