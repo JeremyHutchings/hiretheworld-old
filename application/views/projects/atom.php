@@ -57,5 +57,5 @@
       </summary>
     <? endif ?>
     </entry>
-  <? endforeach;?>
+  <? endforeach ?>
 </feed>

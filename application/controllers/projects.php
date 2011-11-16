@@ -250,6 +250,7 @@ class Projects extends CI_Controller
     {
       case 'atom' :
       case 'rss2' :
+      case 'indeed' :
         break;
       case 'rss' :
       default :
@@ -275,7 +276,10 @@ class Projects extends CI_Controller
     $data['system_project'] = $this->SystemProject;
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
 
-    $data['feed_name'] = "HiretheWorld.com feed for $username/$filter";
+    $feed_name = "HiretheWorld.com feed for $username";
+    $feed_name = (empty($filter)) ? '' : "/$filter";
+
+    $data['feed_name'] = $feed_name;
     $data['feed_url'] = site_url("projects/browse/$username/$filter");
     $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
