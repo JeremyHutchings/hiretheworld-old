@@ -51,7 +51,15 @@
         <?= form_textarea('body', '', 'class="span-24"') ?>
         <?= form_hidden('project_id',$project->id) ?>
         <?= form_hidden('user_id',$this->auth_user->id) ?>
-      <div class="span-24 prepend-top last">
+      <div id="discussion_rules" class="span-20">  
+        <? if( $this->auth_user->owns($project) ): ?>
+          <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a design, or about a specific design, click on an entry to find a private chat box.</p>  
+        <? else: ?>
+          <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
+          title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>  
+        <? endif ?>
+      </div>
+      <div class="prepend-1 span-3 align-right prepend-top last">
         <a class="btn-post-comment action" href="#">Submit</a>
       </div>
       </form>
