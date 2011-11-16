@@ -129,9 +129,21 @@ class Facebook extends BaseFacebook
     return $fb_data['loginUrl'];
   }
 
+  public function logout_url()
+  {
+    $fb_data = $this->ci->session->userdata('fb_data');
+    return $fb_data['logoutUrl'];
+  }
+
   public function name()
   {
     $fb_data = $this->ci->session->userdata('fb_data');
     return $fb_data['me']['first_name'].' '.$fb_data['me']['last_name']; 
+  }
+
+  public function picture()
+  {
+    $fb_data = $this->ci->session->userdata('fb_data');
+    return "https://graph.facebook.com/".$fb_data['me']['id']."/picture";
   }
 }

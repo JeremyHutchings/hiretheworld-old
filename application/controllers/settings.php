@@ -138,7 +138,8 @@ class Settings extends CI_Controller {
       $this->changeAvatar();
     if( !empty($email) )
       $this->changeEmail();
-    $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');
+    if($this->input->post('sharings'))
+      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');
     
 
     redirect('settings');

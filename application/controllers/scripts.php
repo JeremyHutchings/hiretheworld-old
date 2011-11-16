@@ -132,6 +132,38 @@ class Scripts extends CI_Controller {
     }
   }
   
+
+  public function addUserSettings()
+  {
+    set_time_limit(30000000000000000);
+    $this->load->model('notification', 'notification', true);
+    $notifications = $this->db->select('notifications')->from('users')->group_by('notifications')->get()->result();
+    
+    $temp = array();
+    foreach(notification::$_NOTIFICATIONS as $id => $cur)
+    {
+      $temp[$cur['parent']][] = $id;
+    }
+
+    foreach($notifications as $noti)
+    {
+      $sets = explode('|', $noti->notifications);
+      foreach(notification::$_SUB_GROUPS as $id => $event)
+      {
+        if( !array_key_exists($id, $temp) )
+          $wants_email = 0;
+        else
+        {
+          $intersects = array_intersect($temp[$id], $sets);
+          $wants_email = (empty($intersects))? 0 : 1;
+        }
+        $this->db->query(
+          "INSERT INTO users_settings (user_id, event_id, wants_email, wants_sharing) SELECT id, $id, $wants_email, 0 from users where notifications = '{$noti->notifications}'"
+        );
+      }
+    }
+    echo 'done';
+  }
   /*function sendMail()
   {
     $this->load->helper('email');

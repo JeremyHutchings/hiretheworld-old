@@ -522,7 +522,7 @@ class Notification extends BaseModel
     ),
     '51' => array(
       'label' => 'Contest Draft Saved',
-      'code'  => 'd',
+      'parent'  => '0',
       'email' => 'emails/draft-reminder',
       'user'  => 'c',
       'default' => true
@@ -594,10 +594,7 @@ class Notification extends BaseModel
     foreach( self::$_SUB_GROUPS as $id => $val )
     {
       if( array_key_exists('email_forced', $val) ) continue;
-      if( in_array($id, $notifications) )
-        $this->db->update('users_settings', array('wants_email'=>'1'), array('user_id'=>$user_id, 'event_id'=>$id));
-      else
-        $this->db->update('users_settings', array('wants_email'=>'0'), array('user_id'=>$user_id, 'event_id'=>$id));
+      $this->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
     } 
   }
 
@@ -607,12 +604,11 @@ class Notification extends BaseModel
   */
   function updateSharingSetting($user_id, $sharings)
   {
+    
     foreach( self::$_SUB_GROUPS as $id => $val )
     {
-      if( in_array($id, $sharings) )
-        $this->db->update('users_settings', array('wants_sharing'=>'1'), array('user_id'=>$user_id, 'event_id'=>$id));
-      else
-        $this->db->update('users_settings', array('wants_sharing'=>'0'), array('user_id'=>$user_id, 'event_id'=>$id));
+      if( !array_key_exists('shareable', $val) ) continue;
+      $this->db->update('users_settings', array('wants_sharing'=>in_array($id, $sharings)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
     } 
   }
 

@@ -112,11 +112,11 @@
 	<div class="span-19 prepend-top">
 		<span class = "span-7">
 		<? if( $this->auth_user->isConnected('facebook') ): ?>
-      Connected as <?= $this->facebook->name() ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+      Connected as <?= $this->facebook->name() ?><img src="<?= $this->facebook->picture() ?>" alt="avatar" />
       <br />
-      <a href="<?= site_url('notifications/settings/?facebook_logout=1') ?>">Disconnect from Facebook</a>
+      <a href="<?= $this->facebook->getLogoutUrl() ?>">Disconnect from Facebook</a>
 	  <? else: ?>
-	  	<a href="<?= $this->facebook->login_url() ?>">
+	  	<a href="<?= $this->facebook->getLoginUrl() ?>">
 				<img src="<?= site_url('/application/images/facebook-connect.png')?>">
 			</a>
 		<? endif ?>
