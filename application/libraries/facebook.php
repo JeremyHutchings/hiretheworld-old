@@ -42,10 +42,13 @@ class Facebook extends BaseFacebook
     parent::__construct($config);
     $user = $this->getUser();
     $profile = null;
-    if($user)
+    if($user or $this->ci->auth_user->isConnected('facebook'))
     {
         try {
             // Proceed knowing you have a logged in user who's authenticated.
+          if( $this->ci->auth_user->isConnected('facebook') )
+            $profile = $this->api('/me?fields=id,first_name,last_name,email', array('access_token'=>$this->ci->auth_user->token('facebook')->token));
+          else
             $profile = $this->api('/me?fields=id,first_name,last_name,email');
         } catch (FacebookApiException $e) {
             error_log($e);
@@ -78,7 +81,7 @@ class Facebook extends BaseFacebook
     }
 
     $session_var_name = $this->constructSessionVariableName($key);
-    $_SESSION[$session_var_name] = $value;
+    $this->ci->session->set_userdata($session_var_name, $value);
   }
 
   protected function getPersistentData($key, $default = false) {
@@ -88,8 +91,8 @@ class Facebook extends BaseFacebook
     }
 
     $session_var_name = $this->constructSessionVariableName($key);
-    return isset($_SESSION[$session_var_name]) ?
-      $_SESSION[$session_var_name] : $default;
+    return $this->ci->session->userdata($session_var_name) ?
+      $this->ci->session->userdata($session_var_name) : $default;
   }
 
   protected function clearPersistentData($key) {
@@ -99,7 +102,7 @@ class Facebook extends BaseFacebook
     }
 
     $session_var_name = $this->constructSessionVariableName($key);
-    unset($_SESSION[$session_var_name]);
+    $this->ci->session->unset_userdata( $session_var_name );
   }
 
   protected function clearAllPersistentData() {
@@ -117,12 +120,18 @@ class Facebook extends BaseFacebook
   public function logged_in()
   {
     $fb_data = $this->ci->session->userdata('fb_data');
-    return $fb_data and !empty( $fb_dta['me'] );
+    return $fb_data and !empty( $fb_data['me'] );
   }
   
   public function login_url()
   {
     $fb_data = $this->ci->session->userdata('fb_data');
     return $fb_data['loginUrl'];
+  }
+
+  public function name()
+  {
+    $fb_data = $this->ci->session->userdata('fb_data');
+    return $fb_data['me']['first_name'].' '.$fb_data['me']['last_name']; 
   }
 }

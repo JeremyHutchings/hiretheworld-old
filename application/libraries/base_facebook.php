@@ -478,6 +478,7 @@ abstract class BaseFacebook
   public function getLoginUrl($params=array()) {
     $this->establishCSRFTokenState();
     $currentUrl = $this->getCurrentUrl();
+    $currentUrl .='?save_token=true';
 
     // if 'scope' is passed as an array, convert to comma separated list
     $scopeParams = isset($params['scope']) ? $params['scope'] : null;
@@ -957,7 +958,6 @@ abstract class BaseFacebook
     if ($params) {
       $url .= '?' . http_build_query($params, null, '&');
     }
-
     return $url;
   }
 

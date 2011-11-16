@@ -56,11 +56,18 @@ class Settings extends CI_Controller {
       $this->auth_user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );
       $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Twitter account.');
     }
-    if( $this->facebook->logged_in() )
+    if( $this->input->get('save_token') and !$this->auth_user->isConnected('facebook') and $this->facebook->logged_in() )
     {
-      $this->auth_user->saveToken( $this->facebook->access_token(), 'facebook' );
+      $this->auth_user->saveToken( $this->facebook->getAccessToken(), 'facebook' );
       $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Facebook account.');
     }
+
+    if( $this->input->get('save_token') )
+    {
+      redirect('settings');
+      exit;
+    }
+
 
     $data['filter_tab'] = 'settings';
     $data['assets'] = get_assets('users/settings');
