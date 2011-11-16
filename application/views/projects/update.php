@@ -204,10 +204,7 @@
           </div>
           <div class="span-4 v-divider">
             <div class="small">
-              <?
-                $date_label = ($proj->obj->close_date) ? 'Close Date' : 'Publish Date';
-              ?>
-              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" /><?= $date_label ?>
+              <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />Publish Date
             </div>
             <div class="giant"><?= date('M j, Y', strtotime($proj->project_date)) ?></div>
           </div>
