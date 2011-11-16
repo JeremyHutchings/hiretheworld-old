@@ -57,8 +57,8 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read( $project_id );
 
-      if( !$this->auth_user->isProjectInLastDay($this->project) && 
-          $this->project->extended == NULL)
+      if( !$this->project->inLastDay() && 
+          !$this->project->extended)
       {
         if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
         {
@@ -126,8 +126,8 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read($this->input->post('project_id'));
 
-      if( !$this->auth_user->isProjectInLastDay($this->project) &&
-          $this->project->extended == NULL)
+      if( !$this->project->inLastDay() &&
+          !$this->project->extended)
       {
         if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
         {

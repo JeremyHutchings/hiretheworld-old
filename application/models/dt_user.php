@@ -529,24 +529,6 @@ class DT_User extends HTW_User {
    
     return $this->db->count_all_results('dt_entries');
   }
-
-  /**
-  * Checks to see if the project is in it's last day before it ends.
-  * @params object $project
-  * @return bool 
-  */
-  public function isProjectInLastDay($project) 
-  {
-    $this->load->helper('HTW_date_helper');
-    $end_date = $project->end_date();
-    $date = diff($end_date);
-
-    if( $date->days == 0 && $date->hours < 24) 
-    {
-      return true;
-    }
-    return false;
-  }
   
    /**
    * returns an array of design projects that the user must be notified about
