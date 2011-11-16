@@ -43,8 +43,8 @@
       </summary>
     <? else: ?>
       <title><?= $proj->obj->_html->name ?></title>
-      <link href="<?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?>" />
-      <id><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></id>
+      <link href="<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?>" />
+      <id><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></id>
       <updated><?= format($proj->obj->start_date) ?></updated>
       <summary type="xhtml" xml:lang="en">
         <div class="article" xmlns="http://www.w3.org/1999/xhtml">

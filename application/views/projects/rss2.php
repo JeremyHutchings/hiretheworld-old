@@ -45,8 +45,8 @@
       <pubDate><?= format_GMT($proj->obj->publish_date, 'r') ?></pubDate>
     <? else: ?>
       <title><?= $proj->obj->_html->name ?></title>
-      <link><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></link>
-      <guid><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></guid>
+      <link><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></link>
+      <guid><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></guid>
       <description><![CDATA[
         <strong>Contest Prize</strong>: $<?= number_format($proj->obj->combinedPrizeAmounts(), 2, '.', '') ?><br />
         <strong>Contest Type</strong>: <?= $proj->obj->getContestTypeString() ?><br />

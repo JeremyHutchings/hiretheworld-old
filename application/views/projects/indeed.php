@@ -42,7 +42,7 @@
       <title><![CDATA[<?= $proj->obj->name ?>]]></title>
       <date><![CDATA[<?= date('r', strtotime($proj->obj->start_date)) ?>]]></date>
       <referencenumber><![CDATA[<?= $proj->project_id ?>]]></referencenumber>
-      <url><![CDATA[<?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?>]]></url>
+      <url><![CDATA[<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?>]]></url>
       <company><![CDATA[<?= $owner->displayName() ?>]]></company>
       <city><![CDATA[<?= $owner->address()->city ?>]]></city>
       <state><![CDATA[<?= $owner->address()->state ?>]]></state>
@@ -51,7 +51,7 @@
       <description><![CDATA[
         <?= $proj->obj->public_description ?><br /><br />
       ]]></description>
-      <jobtype><![CDATA[design contest]]></jobtype>
+      <jobtype><![CDATA[<?= $proj->obj->projectType()->description; ?>]]></jobtype>
       <salary><![CDATA[total prizes: $<?= number_format($proj->obj->combinedPrizeAmounts(), 2, '.', '') ?>]]></salary>
       <category><![CDATA[<?= $proj->obj->getContestTypeString() . ', ' . $proj->obj->projectType()->name . ' Design' ?>]]></category>
     <? endif ?>
