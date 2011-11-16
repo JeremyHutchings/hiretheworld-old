@@ -1,9 +1,22 @@
-function ApplicationSubmit(ev){
-  ev.preventDefault();
-  checkUser(function(){
+function save(draft, silent, onSuccess){
+  var submitURL = $('#base_url').val() + 'freelance/applications/ajaxSave';
+  
+  return function(ev){
+    if( typeof ev !== 'undefined' ) ev.preventDefault();
+
+    $('input[name="draft"]').val(draft);
+    $('input[name="silent"]').val(silent);
     $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
-    $('form#application').submit();
-  });
+
+    if( (draft == 1) || $('form#application').valid() ) $('form#application').ajaxSubmit({
+      url : submitURL,
+      dataType: 'json',
+      success: function(data) {
+        if( silent && data.success ) checkUser(onSuccess);
+        else document.location.href = $('#base_url').val() + data.redirect;
+      }
+    });
+  }
 }
 
 $(function(){
@@ -38,7 +51,8 @@ $(function(){
     }
   });
 
-  $('a.btn-submit').click(ApplicationSubmit);
+  $('a.btn-submit').click(save(1,1,save(0,0)));
+  $('a#save-for-later').click(save(1,0));
 
   $('input[name="bid"]').keyup(function(ev)
   {
@@ -46,8 +60,9 @@ $(function(){
     var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
     var paid = bid * ( 1 - fee_rate );
     var htw_fee = bid *  fee_rate;
-    $('div#htw-fee').html('$'+htw_fee.toFixed(2));
-    $('div#paid-to-contractor').html('$'+paid.toFixed(2));
+    var paymentTail = $('input[name="job-payment-tail"]').val();
+    $('div#htw-fee').html('$'+htw_fee.toFixed(2)+paymentTail);
+    $('div#paid-to-contractor').html('$'+paid.toFixed(2)+paymentTail);
     var prc = $('input[name="upfront_percent"]').val();
     if( prc>0 ) 
       $('input[name="upfront_percent"]').keyup();

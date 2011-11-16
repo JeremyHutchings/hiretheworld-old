@@ -134,15 +134,14 @@ module PathToPaymentFormHelper
       
       sendKeys $driver[:name => 'postalCode'], 'V7H 9J9'
       
-      sendKeys $driver[:name => 'country_code'], '1'
       sendKeys $driver[:name => 'area_code'], '778'
       sendKeys $driver[:name => 'number'], '1234567'
       
       click $driver[:id => 'add-promo-code']
       sendKeys $driver[:name => 'promo_code'], 'cr001'
       
-      if( $driver[:name => 'email'].displayed? )
-        sendKeys $driver[:name => 'email'], 'han_solo_dude@mailinator.com'
+      if( $driver[:name => 'email_address'].displayed? )
+        sendKeys $driver[:name => 'email_address'], 'han_solo_dude@mailinator.com'
       end
     elsif type.include? 'bad_name'
       click $driver[:id => 'edit-contest-name']
@@ -162,7 +161,7 @@ module PathToPaymentFormHelper
       click $driver[:id => 'add-promo-code']
       sendKeys $driver[:name => 'promo_code'], 'abc'
       
-      sendKeys $driver[:name => 'email'], 'abc'
+      sendKeys $driver[:name => 'email_address'], 'abc'
       
     elsif type.include? 'paypal'
       countryCode = $driver[:name => 'paypal-country']
@@ -176,10 +175,10 @@ module PathToPaymentFormHelper
       province.find_elements( :tag_name => 'option' ).find do |option|
         option.text == 'British Columbia'
       end.click
-      if( $driver[:name => 'email'].displayed? )
-        sendKeys $driver[:name => 'email'], 'han_solo_dude@mailinator.com'
+      if( $driver[:name => 'email_address'].displayed? )
+        sendKeys $driver[:name => 'email_address'], 'han_solo_dude@mailinator.com'
       end
     end
-    # $driver[:name => 'email'], 'htw+hansolo@mailinator.com' # don't think this is required yet
+    # $driver[:name => 'email_address'], 'htw+hansolo@mailinator.com' # don't think this is required yet
   end
 end

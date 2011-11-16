@@ -374,9 +374,9 @@ class Ledger extends BaseModel
    * @param string
    * @return array
    */
-  public static function pendingProjectSummaries($user_id, $currency = null)
+  public static function pendingProjectSummaries($user_id, $project_id = false, $currency = null)
   {
-    return self::projectSummaries($user_id, false, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
+    return self::projectSummaries($user_id, $project_id, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
   }
 
   /**
@@ -499,6 +499,80 @@ class Ledger extends BaseModel
     }
 
     return $ordered;
+  }
+
+  /**
+   * get balances to complete transfers by currency
+   *
+   * Used by method completeTransfer to determine how much to charge
+   * each project, and how many credits and project balance amounts to
+   * use.
+   *
+   * Return array format is:
+   *
+   * project_id => object(
+   *   pending (total pending charges because balance is negative)
+   *   credits (available to debit),
+   *   default (available to debit),
+   *   payment_methods => array(
+   *     payment_method_id => charge_amount (available amount to charge payment method)
+   *   )
+   * )
+   *
+   * 'balance' should be less than 'credits' + 'default' + all the
+   * payment_method_id 'charge_amounts'.  Method completeTransfer
+   * may not charge each payment_method_id up to the charge_amount, but
+   * it should normally completely charge 'credits' and 'default'.
+   * The total charges will be 'balance' and that value should be posted
+   * to the project account as a credit.
+   *
+   * @param integer
+   * @param integer|array|null
+   * @param string
+   * @param bool
+   * @return array
+   */
+  public static function projectBalances($user_id, $project_id = false, $currency = null, $use_credits = true)
+  {
+    // pending charges
+    $pending_balances = self::pendingProjectSummaries($user_id, $project_id, $currency);
+
+    // available credits by project
+    $credit_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : array();
+
+    // available default by project
+    $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default']);
+
+    // payment method summaries
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency);
+
+    // Loop through pending_balances and populate the return data
+    // structure.  If a credit or default balance, or a payment method
+    // does not exist, record a value of 0.
+    $data = array();
+    foreach ($pending_balances as $project_id => $pending_balance)
+    {
+      // balances and credits
+      $obj = new stdClass;
+
+      $obj->pending = $pending_balance->balance;
+      $obj->credits = (array_key_exists($project_id, $credit_balances)) ? $credit_balances[$project_id]->balance : 0;
+      $obj->default = (array_key_exists($project_id, $default_balances)) ? $default_balances[$project_id]->balance : 0;
+
+      // payment methods
+      foreach ($payment_method_summaries as $payment_method_id => $project_summaries)
+      {
+        if (array_key_exists($project_id, $project_summaries))
+        {
+          $obj->payment_methods[$payment_method_id] = $project_summaries[$project_id]->balance;
+        }
+
+      }
+
+      $data[$project_id] = $obj;
+    }
+
+    return $data;
   }
 
   /**
@@ -1365,45 +1439,122 @@ class Ledger extends BaseModel
    */
   public static function completeTransfer($user_id, $project_id = null, $use_credits = true)
   {
+    return self::completeTransferByCurrency($user_id, $project_id, null, $use_credits);
   }
 
   /**
-   * complete pending transfers by currency
+   * complete transfer by currency
    *
-   * See completeTransfer for behaviour.  Get appropriate project ids
-   * and reconcile payment method lines if necessary.  This acts to
-   * revise payment methods downwards (except for possibly the default
-   * payment method).
-   *
-   * After the helper is run, method completeTransfer can charge payment
-   * methods according to the amounts in the return array.  Return array
-   * format is:
-   *
-   * project_id => object(
-   *   project_credit,
-   *   project_default,
-   *   payment_methods => array(
-   *     payment_method_id => object(
-   *       cancellation amount
-   *       charge_amount
-   *     )
-   *   )
-   * )
-   *
-   * @param integer
-   * @param integer
-   * @param string
-   * @param bool
-   * @return array
+   * Helper function for completeTransfer
    */
-  protected static function completeTransferHelper($user_id, $project_id, $currency, $use_credits)
+  protected static function completeTransferByCurrency($user_id, $project_id = null, $currency = null, $use_credits = true)
   {
+    // get default and credit account balance to subtract from the total
+    // charge amounts
+    $default_balance = self::userBalance($user_id, null, $currency);
+    $credits_balance = ($use_credits) ? self::balance($user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
+
+    // initialize payment_amounts array
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, true);
+    $payment_amounts = array();
+    foreach ($payment_method_summaries as $payment_method_id => $payment_method_data)
+    {
+      $payment_amounts[$payment_method_id] = 0;
+    }
+
+    // go through the list of project balances and add up the charge
+    // amounts for each project
+    $project_balances = self::projectBalances($user_id, $project_id, $currency, $use_credits);
+
+    $default_payment_method = self::payment_method_id($user_id);
+
+    foreach ($project_balances as $project_id => $project_data)
+    {
+      // handle negative project default and credit amounts: these are
+      // charged to the default payment method
+      if ($project_data->credits < 0)
+      {
+        $payment_amounts[$default_payment_method] += $project_data->credits;
+        $project_data->credits = 0;
+      }
+
+      if ($project_data->default < 0)
+      {
+        $payment_amounts[$default_payment_method] += $project_data->default;
+        $project_data->default = 0;
+      }
+
+      // use project default and credit amounts
+      $amount = $project_data->pending * -1;
+      if ($amount <= $project_data->credits)
+      {
+        $project_data->credits = $amount;
+        $project_data->default = 0;
+      }
+      elseif ($amount <= $project_data->credits + $project_data->default)
+      {
+        $project_data->default = $amount - $project_data->credits;
+      }
+      else
+      {
+        // decrease the payment method overall charge by the offset
+        // amount
+        $offset_amount = $project_data->credits + $project_data->default;
+
+        // re-order payment_methods so that the default payment method
+        // is first so that we can use it to absorb any project default
+        // or credit amounts
+        if (array_key_exists($default_payment_method, $project_data->payment_methods))
+        {
+          $temp = $project_data->payment_methods[$default_payment_method];
+          unset($project_data->payment_methods[$default_payment_method];
+
+          arsort($project_data->payment_methods);
+          $project_data->payment_methods[$default_payment_method] = $temp;
+          $project_data->payment_methods = array_reverse($project_data->payment_methods, true);
+        }
+        else
+        {
+          asort($project_data->payment_methods);
+        }
+
+        // add up amounts for each payment method id
+        foreach ($project_data->payment_methods as $payment_method_id => $payment_method_amount)
+        {
+          if ($payment_method_amount + $offset_amount >= 0)
+          {
+            $payment_method_amount = 0;
+            $offset_amount += $payment_method_amount;
+          }
+          else
+          {
+            $payment_method += $offset_amount;
+            $offset_amount = 0;
+          }
+
+          $payment_amounts[$payment_method_id] += $payment_method_amount;
+        }
+
+      }
+
+    }
+
+    // sort $payment_amount so that the default payment amount is first
+    // to absorb any user default or credit amounts
+
+    // charge each payment method: these amounts go into the user's
+    // default account
+
+    // post amounts from the user's account into project accounts
+
+    // convert pending transactions into completed transactions
   }
 
   /**
    * convert pending to completed transfers
    *
    * Balance 'pending' rows and create analogous 'completed' rows.
+   * Payment method ids and notes are copied for the source debit row.
    *
    * @param integer
    * @return bool

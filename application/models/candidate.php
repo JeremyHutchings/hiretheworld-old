@@ -363,7 +363,7 @@ class Candidate extends BaseModel
         return 'Withdrawn '.$diff;
 
       elseif( $this->status == self::$_STATUS['draft'] )
-        return 'Created '.$diff;
+        return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
         return 'Applied '.$diff;
@@ -421,7 +421,6 @@ class Candidate extends BaseModel
   public function allowWithdraw()
   {
     return ($this->exists()
-        and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']
@@ -551,7 +550,7 @@ class Candidate extends BaseModel
    *
    * @return {object}
    */
-  public function createNew($jobId, $user, $coverLetter, $terms)
+  public function createNew($jobId, $user, $coverLetter, $terms, $draft = false)
   {
     if( is_object($user) ) $userId = $user->getPK();
     $userId = $user;
@@ -570,7 +569,10 @@ class Candidate extends BaseModel
 
     // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
     // so we don't check here if this applicant has been rejected before.
-    $this->status = self::$_STATUS['applied'];
+    if( !$draft )
+      $this->status = self::$_STATUS['applied'];
+    else
+      $this->status = self::$_STATUS['draft'];
 
     // Save the record here to get an id if it is new
     $this->save();
