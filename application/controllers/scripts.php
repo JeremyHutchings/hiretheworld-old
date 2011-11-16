@@ -33,10 +33,10 @@ class Scripts extends CI_Controller {
   * for every item
   *
   */
-  function p2l()
+  function c2l()
   {
     $this->load->model('project');
-    $this->load->model('ledger');
+    $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
     $contests = $this->project->db->where('start_date IS NOT NULL', null)->get('dt_projects')->result();
     $index = 1; 
@@ -44,8 +44,24 @@ class Scripts extends CI_Controller {
     {
       $this->project->load( $contest );
       $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
-      $this->operation->newDesignContest( $this->project, null, true );  
+      $this->operation->startNewDC( $this->project, null, true ); 
+      foreach( $this->project->winners() as $winner )
+      {
+        $this->winner->load($winner); 
+        if( $this->db->where('source_id', $this->winner->id)->where('type',5)->where('funded',1)->get('payments')->num_rows == 1 )
+          $this->operation->payDCWinner( $this->winner );
+      }
     }
+  }
+
+  /*
+  * Read all the job postings and make records in the 
+  * ledger table
+  */
+  function j2l()
+  {
+    $this->load->model('job');
+    $this->load 
   }
 
 }

@@ -24,7 +24,7 @@ class Operation
 	} 
 
   /**
-  * newDesignContest
+  * startNewDC
   * This function takes in a project object and start
   * recording the transactions in the table that are
   * required for a contest to start.
@@ -32,7 +32,7 @@ class Operation
   * @param project $contest : a fully populated and existing project
   * @param mixed $payment_info: if this parameter is a number, then it's the payment_method_id, otherwise if it's an array, it's the parameters for a new payment method.
   */
-  public function newDesignContest( $contest, $payment_info = null, $force_write = false )
+  public function startNewDC( $contest, $payment_info = null, $force_write = false )
   {
     $return = true;
     $transaction_ids = array();
@@ -128,7 +128,7 @@ class Operation
   }
 
   /**
-  * extendDesignContest
+  * extendDC
   * This function takes in a project object
   * and records all the transactions in the table
   * that are required for the project to be extended
@@ -136,7 +136,7 @@ class Operation
   * @param project $contest
   * @param mixed $payment_info
   */
-  public function extendDesignContest( $contest, $payment_info = null, $force_write = false )
+  public function extendDC( $contest, $payment_info = null, $force_write = false )
   {
     $return = true;
     $transaction_ids = array();
@@ -205,7 +205,7 @@ class Operation
   }
 
   /**
-  * designContestFeatures
+  * addDCFeatures
   * This function takes in a project object and
   * the features array that needs to be paid for
   * and records all the transactions in the table
@@ -214,7 +214,7 @@ class Operation
   * @param array $features
   * @param mixed $payment_info
   */
-  public function designContestFeatures( $contest, $features, $payment_info = null, $force_write = false )
+  public function addDCFeatures( $contest, $features, $payment_info = null, $force_write = false )
   {
     $return = true;
     $transaction_ids = array();
@@ -292,7 +292,31 @@ class Operation
   }
 
   /**
-  * newJobPosting
+  * payDCWinner
+  * This function takes in a projectWinner object
+  * and records all the transactions necessary for
+  * the money to be transferred to the designer
+  *
+  * @param projectwinner $projectWinner
+  */
+  public function payDCWinner( $projectWinner )
+  {
+    $ledger = $this->ci->load->model_temp('ledger');
+    $prize = $projectWinner->project()->prize( $projectWinner->prize_rank )->amount;
+    // Deduct the commision from the prize
+    $prize = $prize - $prize * project::$_TOURNEY_PERCENT;
+    $designer_id = $projectWinner->entry()->designer_id;
+    $global_project_id = $projectWinner->project()->project_get_project_id();
+
+    //Transfer the prize amount from the project account to the freelancers HTW account
+    ledger::transfer( $prize, $projectWinner->project()->owner_id, $global_project_id, ledger::$_TYPE['prize'], null, $designer_id, null, ledger::$_TYPE['default'], null, null, 'Prize for '.$projectWinner->project()->name );
+    
+    return true;
+
+  }
+
+  /**
+  * postNewJob
   * This function takes in a job object and start
   * recording the transactions in the table that are
   * required for a job to get posted.
@@ -300,7 +324,7 @@ class Operation
   * @param job $job : a fully populated and existing job
   * @param mixed $payment_info: if this parameter is a number, then it's the payment_method_id, otherwise if it's an array, it's the parameters for a new payment method.
   */
-  public function newJobPosting( $job, $payment_info = null, $force_write = false )
+  public function postNewJob( $job, $payment_info = null, $force_write = false )
   {
     $return = true;
     $transaction_ids = array();
