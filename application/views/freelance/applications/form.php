@@ -19,25 +19,26 @@
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
     <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
+    <?= form_hidden('job-is-hourly', $job->isHourly()) ?>
 
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
-        <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?><span style = "color: red;"> *</span>
+        <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 last required number"') ?><?= $job->isHourly() ? '<span style="position: relative; top: 5px;">/hr</span>' : '' ?><span style = "color: red;"> *</span>
       </div>
     </div>
     <div class="span-24 last">
       <strong class="span-6 align-right header-sm">- 10% HiretheWorld fee:</strong>
-      <div class="span-3" id="htw-fee"><?= money(0) ?></div>
+      <div class="span-3" id="htw-fee"><?= money(0)?></div>
     </div>
     <div class="span-20 prepend-2">
       <hr class="span-9"/>
     </div>
     <div class="span-24 last append-bottom">
       <strong class="span-6 align-right header-sm">Paid to you:</strong>
-      <div class="span-3" id="paid-to-contractor"><?= money(0) ?></div>
+      <div class="span-3" id="paid-to-contractor"><?= money(0)?></div>
     </div>
     <? if( $job->isFixed() ): ?>
       <div class="span-24 last prepend-top append-bottom">

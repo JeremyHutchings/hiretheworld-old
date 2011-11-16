@@ -46,8 +46,13 @@ $(function(){
     var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
     var paid = bid * ( 1 - fee_rate );
     var htw_fee = bid *  fee_rate;
+    var isHourly = $('input[name="job-is-hourly"]').val();
     $('div#htw-fee').html('$'+htw_fee.toFixed(2));
     $('div#paid-to-contractor').html('$'+paid.toFixed(2));
+    if (isHourly) {
+      $('div#htw-fee').append('/hr');
+      $('div#paid-to-contractor').append('/hr');
+    }
     var prc = $('input[name="upfront_percent"]').val();
     if( prc>0 ) 
       $('input[name="upfront_percent"]').keyup();

@@ -108,7 +108,7 @@
               <div class = "title span-4 last">Upfront Payment:</div>
               <? endif ?>
               <div class = "header span-5 last"><?= $application->delivery() ?></div>
-              <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
+              <div class = "header span-2 last"><?= money($application->bid(), true) ?><?= $job->isHourly() ? '/hr' : '' ?></div>
               <? if( $job->isFixed() ): ?>
               <div class = "title span-4 last"><?= $application->upfrontPayment() ?></div>
               <? endif ?>

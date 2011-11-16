@@ -12,7 +12,7 @@
         <? endif ?>
         </div>
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
-        <div class = "header span-2 last" id="view-bid"><?= money($application->bid(), true) ?></div>
+        <div class = "header span-2 last" id="view-bid"><?= money($application->bid(), true) ?><?= $job->isHourly() ? '/hr' : '' ?></div>
         <? if($job->isFixed()): ?>
         <div class = "header span-4 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         <? endif ?>
