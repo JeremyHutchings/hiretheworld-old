@@ -373,9 +373,9 @@ class Ledger extends BaseModel
    * @param string
    * @return array
    */
-  public static function pendingProjectSummaries($user_id, $currency = null)
+  public static function pendingProjectSummaries($user_id, $project_id = false, $currency = null)
   {
-    return self::projectSummaries($user_id, false, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
+    return self::projectSummaries($user_id, $project_id, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
   }
 
   /**
@@ -526,24 +526,23 @@ class Ledger extends BaseModel
    * to the project account as a credit.
    *
    * @param integer
-   * @param integer
+   * @param integer|array|null
    * @param string
-   * @param bool
    * @return array
    */
-  public static function projectBalances($user_id, $currency = null)
+  public static function projectBalances($user_id, $project_id = false, $currency = null)
   {
     // pending charges
-    $pending_balances = self::pendingProjectSummaries($user_id, $currency);
+    $pending_balances = self::pendingProjectSummaries($user_id, $project_id, $currency);
 
     // available credits by project
-    $credit_balances = self::projectSummaries($user_id, false, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']);
+    $credit_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']);
 
     // available default by project
-    $default_balances = self::projectSummaries($user_id, false, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default']);
+    $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default']);
 
     // payment method summaries
-    $payment_method_summaries = self::paymentMethodSummaries($user_id, false, $currency);
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency);
 
     // Loop through pending_balances and populate the return data
     // structure.  If a credit or default balance, or a payment method
@@ -1438,6 +1437,29 @@ class Ledger extends BaseModel
    */
   public static function completeTransfer($user_id, $project_id = null, $use_credits = true)
   {
+    return self::completeTransferByCurrency($user_id, $project_id, null, $use_credits);
+  }
+
+  /**
+   * complete transfer by currency
+   *
+   * Helper function for completeTransfer
+   */
+  protected static function completeTransferByCurrency($user_id, $project_id = null, $currency = null, $use_credits = true)
+  {
+    // go through the list of project balances and add up the charge
+    // amounts for each project
+    $project_balances = self::projectBalances($user_id, $project_id, $currency);
+
+    // get default and credit account balance to subtract from the total
+    // charge amounts
+
+    // charge each payment method: these amounts go into the user's
+    // default account
+
+    // post amounts from the user's account into project accounts
+
+    // convert pending transactions into completed transactions
   }
 
   /**
