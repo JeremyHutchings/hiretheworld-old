@@ -528,15 +528,16 @@ class Ledger extends BaseModel
    * @param integer
    * @param integer|array|null
    * @param string
+   * @param bool
    * @return array
    */
-  public static function projectBalances($user_id, $project_id = false, $currency = null)
+  public static function projectBalances($user_id, $project_id = false, $currency = null, $use_credits = true)
   {
     // pending charges
     $pending_balances = self::pendingProjectSummaries($user_id, $project_id, $currency);
 
     // available credits by project
-    $credit_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']);
+    $credit_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : array();
 
     // available default by project
     $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default']);
@@ -1447,12 +1448,98 @@ class Ledger extends BaseModel
    */
   protected static function completeTransferByCurrency($user_id, $project_id = null, $currency = null, $use_credits = true)
   {
-    // go through the list of project balances and add up the charge
-    // amounts for each project
-    $project_balances = self::projectBalances($user_id, $project_id, $currency);
-
     // get default and credit account balance to subtract from the total
     // charge amounts
+    $default_balance = self::userBalance($user_id, null, $currency);
+    $credits_balance = ($use_credits) ? self::balance($user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
+
+    // initialize payment_amounts array
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, true);
+    $payment_amounts = array();
+    foreach ($payment_method_summaries as $payment_method_id => $payment_method_data)
+    {
+      $payment_amounts[$payment_method_id] = 0;
+    }
+
+    // go through the list of project balances and add up the charge
+    // amounts for each project
+    $project_balances = self::projectBalances($user_id, $project_id, $currency, $use_credits);
+
+    $default_payment_method = self::payment_method_id($user_id);
+
+    foreach ($project_balances as $project_id => $project_data)
+    {
+      // handle negative project default and credit amounts: these are
+      // charged to the default payment method
+      if ($project_data->credits < 0)
+      {
+        $payment_amounts[$default_payment_method] += $project_data->credits;
+        $project_data->credits = 0;
+      }
+
+      if ($project_data->default < 0)
+      {
+        $payment_amounts[$default_payment_method] += $project_data->default;
+        $project_data->default = 0;
+      }
+
+      // use project default and credit amounts
+      $amount = $project_data->pending * -1;
+      if ($amount <= $project_data->credits)
+      {
+        $project_data->credits = $amount;
+        $project_data->default = 0;
+      }
+      elseif ($amount <= $project_data->credits + $project_data->default)
+      {
+        $project_data->default = $amount - $project_data->credits;
+      }
+      else
+      {
+        // decrease the payment method overall charge by the offset
+        // amount
+        $offset_amount = $project_data->credits + $project_data->default;
+
+        // re-order payment_methods so that the default payment method
+        // is first so that we can use it to absorb any project default
+        // or credit amounts
+        if (array_key_exists($default_payment_method, $project_data->payment_methods))
+        {
+          $temp = $project_data->payment_methods[$default_payment_method];
+          unset($project_data->payment_methods[$default_payment_method];
+
+          arsort($project_data->payment_methods);
+          $project_data->payment_methods[$default_payment_method] = $temp;
+          $project_data->payment_methods = array_reverse($project_data->payment_methods, true);
+        }
+        else
+        {
+          asort($project_data->payment_methods);
+        }
+
+        // add up amounts for each payment method id
+        foreach ($project_data->payment_methods as $payment_method_id => $payment_method_amount)
+        {
+          if ($payment_method_amount + $offset_amount >= 0)
+          {
+            $payment_method_amount = 0;
+            $offset_amount += $payment_method_amount;
+          }
+          else
+          {
+            $payment_method += $offset_amount;
+            $offset_amount = 0;
+          }
+
+          $payment_amounts[$payment_method_id] += $payment_method_amount;
+        }
+
+      }
+
+    }
+
+    // sort $payment_amount so that the default payment amount is first
+    // to absorb any user default or credit amounts
 
     // charge each payment method: these amounts go into the user's
     // default account
