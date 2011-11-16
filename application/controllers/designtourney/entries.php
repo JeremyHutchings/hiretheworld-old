@@ -60,7 +60,7 @@ class Entries extends CI_Controller {
       if( !$this->auth_user->isProjectInLastDay($this->project) && 
           $this->project->extended == NULL)
       {
-        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 1 )
+        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
         {
           $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
           redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
@@ -129,7 +129,7 @@ class Entries extends CI_Controller {
       if( !$this->auth_user->isProjectInLastDay($this->project) &&
           $this->project->extended == NULL)
       {
-        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 1 )
+        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
         {
           $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
           redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
