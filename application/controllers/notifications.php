@@ -106,7 +106,8 @@ class Notifications extends CI_Controller {
 
     $this->load->library( array('facebook', 'tweet') );
     $this->auth_user->notifications = $this->auth_user->notifications;
-
+    var_dump($this->input->get());
+    exit;
     if( $this->input->get('twitter_logout') )
     {
       $this->tweet->logout();

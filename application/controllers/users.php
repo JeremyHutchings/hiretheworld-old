@@ -259,20 +259,23 @@ class Users extends CI_Controller {
         // if user subscribe anything relates to new job/contest
         // need 26 to be in the notifications column
         // for getGlobalDeliveryOptions in subscription model
-        $this->auth_user->subscribe('26');
-        $notifications = array();
+        $notifications = array('26');
         if($this->input->post('freq') == 0){
           for($i = 1; $i < 8; $i++)
             $notifications[$i] = '26_'.($i); 
         }
         else
         {
-          $notifications = $this->input->post('notifications');
+          $notifications = array_merge($notifications, $this->input->post('notifications'));
         }
         
         $filter = $this->load->model_temp('userfilter', true);
         $subscription = $this->load->model_temp('subscription', true);
         $category = $this->load->model_temp('category', true);
+        $this->load->model('htw_user', 'htw_user', true);
+        $this->htw_user->read( $this->auth_user->id );
+        $this->htw_user->notifications = '';
+
         $filter->clear();
         // Put the default values for a filter into it
         $filter->defaultFilter( 'ALL' );
@@ -304,8 +307,10 @@ class Users extends CI_Controller {
         if( $filter->exists() )
           $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
         
-        $this->auth_user->subscribe($notifications);
-        $this->auth_user->saveNotifications();
+        foreach($notifications as $key => $value)
+          $this->htw_user->notifications .= $value.'|';
+        $this->htw_user->saveNotifications();
+
         $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
         redirect('home/dashboard');
       }

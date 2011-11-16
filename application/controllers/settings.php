@@ -34,11 +34,9 @@ class Settings extends CI_Controller {
   public function settings()
   {
     $this->checkLogged('Please log in to change your settings');
-
+    
     $this->load->model('country', 'country', true);
     $this->load->library( array('facebook', 'tweet') );
-    $this->auth_user->notifications = $this->auth_user->notifications;
-
     if( $this->input->get('twitter_logout') )
     {
       $this->tweet->logout();
