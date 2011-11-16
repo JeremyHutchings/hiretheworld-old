@@ -2423,6 +2423,22 @@ class Project extends BaseProject
     return parent::features($type, config_item('sites')->designtourney, $date);
   }
 
+ /**
+  * Checks to see if the project is in it's last day before it ends.
+  * @return bool 
+  */
+  public function inLastDay() 
+  {
+    $end_date = $this->end_date();
+    $date = diff($end_date);
+
+    if( $date->days == 0 && $date->hours < 24) 
+    {
+      return true;
+    }
+    return false;
+  }
+
   public function validateChild()
   {
     $valid = true;
