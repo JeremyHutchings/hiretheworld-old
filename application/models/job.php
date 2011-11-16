@@ -1218,15 +1218,7 @@ class Job extends BaseProject
    */
   public function project_get_date()
   {
-    if ($this->close_date)
-    {
-      return $this->close_date;
-    }
-    //elseif ($this->expiry_date)
-    //{
-    //  return $this->expiry_date;
-    //}
-    elseif ($this->publish_date)
+    if ($this->publish_date)
     {
       return $this->publish_date;
     }
