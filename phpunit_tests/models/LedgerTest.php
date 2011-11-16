@@ -312,6 +312,55 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test completeTransferBalances
+   */
+  public function testProjectBalances()
+  {
+    $this->dbfixt(array(
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
+    ));
+
+    $expected = array(
+      98 => (object)array(
+        'pending' => -192,
+        'credits' => 4,
+        'default' => 8,
+        'payment_methods' => array(
+          51 => -64,
+          52 => -128,
+        ),
+      ),
+      99 => (object)array(
+        'pending' => -256,
+        'credits' => 512,
+        'default' => 0,
+        'payment_methods' => array(
+          51 => -256,
+        ),
+      ),
+    );
+
+    $data = Ledger::projectBalances(1);
+
+    $this->assertEquals(count($expected), count($data), "structure match");
+    foreach ($expected as $project_id => $project_data)
+    {
+      $this->assertEquals($project_data->pending, $data[$project_id]->pending, "structure match");
+      $this->assertEquals($project_data->credits, $data[$project_id]->credits, "structure match");
+      $this->assertEquals($project_data->default, $data[$project_id]->default, "structure match");
+
+      $this->assertEquals(count($project_data->payment_methods), count($data[$project_id]->payment_methods), "structure match");
+      foreach ($project_data->payment_methods as $payment_method_id => $payment_amount)
+      {
+        $this->assertEquals($payment_amount, $data[$project_id]->payment_methods[$payment_method_id], "structure match");
+      }
+
+    }
+
+  }
+
+  /**
    * test types
    */
   public function testTypes()

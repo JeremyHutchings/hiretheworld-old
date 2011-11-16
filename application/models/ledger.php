@@ -501,6 +501,80 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get balances to complete transfers by currency
+   *
+   * Used by method completeTransfer to determine how much to charge
+   * each project, and how many credits and project balance amounts to
+   * use.
+   *
+   * Return array format is:
+   *
+   * project_id => object(
+   *   pending (total pending charges because balance is negative)
+   *   credits (available to debit),
+   *   default (available to debit),
+   *   payment_methods => array(
+   *     payment_method_id => charge_amount (available amount to charge payment method)
+   *   )
+   * )
+   *
+   * 'balance' should be less than 'credits' + 'default' + all the
+   * payment_method_id 'charge_amounts'.  Method completeTransfer
+   * may not charge each payment_method_id up to the charge_amount, but
+   * it should normally completely charge 'credits' and 'default'.
+   * The total charges will be 'balance' and that value should be posted
+   * to the project account as a credit.
+   *
+   * @param integer
+   * @param integer
+   * @param string
+   * @param bool
+   * @return array
+   */
+  public static function projectBalances($user_id, $currency = null)
+  {
+    // pending charges
+    $pending_balances = self::pendingProjectSummaries($user_id, $currency);
+
+    // available credits by project
+    $credit_balances = self::projectSummaries($user_id, false, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']);
+
+    // available default by project
+    $default_balances = self::projectSummaries($user_id, false, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default']);
+
+    // payment method summaries
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, false, $currency);
+
+    // Loop through pending_balances and populate the return data
+    // structure.  If a credit or default balance, or a payment method
+    // does not exist, record a value of 0.
+    $data = array();
+    foreach ($pending_balances as $project_id => $pending_balance)
+    {
+      // balances and credits
+      $obj = new stdClass;
+
+      $obj->pending = $pending_balance->balance;
+      $obj->credits = (array_key_exists($project_id, $credit_balances)) ? $credit_balances[$project_id]->balance : 0;
+      $obj->default = (array_key_exists($project_id, $default_balances)) ? $default_balances[$project_id]->balance : 0;
+
+      // payment methods
+      foreach ($payment_method_summaries as $payment_method_id => $project_summaries)
+      {
+        if (array_key_exists($project_id, $project_summaries))
+        {
+          $obj->payment_methods[$payment_method_id] = $project_summaries[$project_id]->balance;
+        }
+
+      }
+
+      $data[$project_id] = $obj;
+    }
+
+    return $data;
+  }
+
+  /**
    * get types in use
    *
    * See method ledgerFilter for parameter definitions.  Note that
@@ -1367,42 +1441,10 @@ class Ledger extends BaseModel
   }
 
   /**
-   * complete pending transfers by currency
-   *
-   * See completeTransfer for behaviour.  Get appropriate project ids
-   * and reconcile payment method lines if necessary.  This acts to
-   * revise payment methods downwards (except for possibly the default
-   * payment method).
-   *
-   * After the helper is run, method completeTransfer can charge payment
-   * methods according to the amounts in the return array.  Return array
-   * format is:
-   *
-   * project_id => object(
-   *   project_credit,
-   *   project_default,
-   *   payment_methods => array(
-   *     payment_method_id => object(
-   *       cancellation amount
-   *       charge_amount
-   *     )
-   *   )
-   * )
-   *
-   * @param integer
-   * @param integer
-   * @param string
-   * @param bool
-   * @return array
-   */
-  protected static function completeTransferHelper($user_id, $project_id, $currency, $use_credits)
-  {
-  }
-
-  /**
    * convert pending to completed transfers
    *
    * Balance 'pending' rows and create analogous 'completed' rows.
+   * Payment method ids and notes are copied for the source debit row.
    *
    * @param integer
    * @return bool
