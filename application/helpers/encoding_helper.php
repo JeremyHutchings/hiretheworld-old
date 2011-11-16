@@ -381,7 +381,6 @@
     protected function transform($value)
     {
       return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-      return htmlspecialchars(html_entity_decode($value, ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8');
     }
 
   } // class Readonly_xmlentities
