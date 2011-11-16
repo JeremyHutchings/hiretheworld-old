@@ -11,7 +11,7 @@
       <hr />
       <div class="span-24 last">
         <div class="span-12">
-          <strong class="font-dark">Entry Discussion</strong>
+          <strong class="font-dark">Private Discussion with Contest Holder</strong>
         </div>
         <div class="span-5 prepend-7 last font-dark">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
@@ -57,10 +57,10 @@
             <?= form_hidden('user_id',$this->auth_user->id) ?>
             <?= form_hidden('designer_id',$designer->id) ?>
             <?= form_hidden('entry_id',$entry->id) ?>
-            <div class="span-22 align-left last prepend-top">
+            <div class="span-24 prepend-top align-right last">
               <a class="btn-post-comment action" href="#">Submit</a>
             </div>
-          </form>
+            </form>
         </div>
       <? endif ?>
     </div>
