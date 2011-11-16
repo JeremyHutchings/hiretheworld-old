@@ -244,6 +244,16 @@ class Projects extends CI_Controller
    */
   public function feed($type = 'rss', $username = null, $filter = null)
   {
+    // feeds need more memory, especially if we're trying to output all
+    // available records
+    $memory_limit = ini_get('memory_limit');
+    if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+    {
+      $memory_limit = $matches[1] * 1024 * 1024;
+    }
+
+    ini_set('memory_limit', '128M');
+
     // validate type and default to rss 2
     // - rss is currenly an alias to rss 2
     switch ($type)
@@ -284,8 +294,24 @@ class Projects extends CI_Controller
     $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';
-    $data['creator_email'] = 'Support(at)hiretheworld.com';
+    $data['creator_email'] = 'support@hiretheworld.com';
 
-    $this->load->view("projects/$type", $data);
+    $view_data = $this->load->view("projects/$type", $data, true);
+    echo $this->cleanEmptyTags($view_data);
+
+    // restore memory limit
+    ini_set('memory_limit', $memory_limit);
   }
+
+  /**
+   * clean up generated xml code to remove empty tags
+   *
+   * @param string
+   * @return string
+   */
+  private function cleanEmptyTags($str)
+  {
+    return preg_replace('/\s*<\s*(\S+).*>\s*<\/\1>\s*/', '', $str);
+  }
+
 }
