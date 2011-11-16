@@ -1137,6 +1137,23 @@ class Ledger extends BaseModel
    */
   public static function withdrawUser($amount, $withdrawal_method, $currency = null, $note = null, $invoice_id = null)
   {
+    $transaction_id = self::transferHelper($amount, $withdrawal_method->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $withdrawal_method->user_id, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id);
+    if ($transaction_id === false)
+    {
+      return false;
+    }
+
+    // Set the status to completed
+    $self = new self;
+    $ci = &get_instance();
+    $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $transaction_id)->update($self->_table);
+
+    // Attach the withdrawal_method_id to the transaction
+    $self->readTransaction( $transaction_id );
+    $self->withdrawal_method_id = $withdrawal_method->id;
+    $self->save();
+
+    return $transaction_id;
   }
 
   /**

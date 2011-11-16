@@ -61,7 +61,31 @@ class Scripts extends CI_Controller {
   function j2l()
   {
     $this->load->model('job');
-    $this->load 
+    $this->load->library('operation');
+    $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->get('fr_jobs')->result();
+    $index = 1;
+    foreach( $jobs as $job )
+    {
+      $this->job->load( $job );
+      $this->job->initialize( $this->job->budget_type_id ); 
+      $this->operation->postNewJob( $this->job, null, true );
+    }
+  }
+
+  /*
+  * Transfer all withdrawals to the ledger model
+  * 
+  */
+  function w2l()
+  {
+    $this->load->model('withdrawal');
+    $this->load->library('operation');
+    $withdrawals = $this->withdrawal->db->get('withdrawals')->result();
+    foreach( $withdrawals as $withdrawal )
+    {
+      $this->withdrawal->load( $withdrawal );
+      $this->operation->requestWithdrawal( $this->withdrawal ); 
+    }
   }
 
 }

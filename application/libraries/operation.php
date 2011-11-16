@@ -96,7 +96,7 @@ class Operation
     // Take it from their payment method
     if( ($htw_balance = ledger::userBalance( $contest->owner_id )) < 0 )
     {
-      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xcredit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
+      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xdebit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
       $transaction_ids[] = $transaction_id;
 
       // This will not happen in any normal circumstance. This will be use for importing existing projects in the ledger table
@@ -111,7 +111,7 @@ class Operation
 
       if( $paymentMethod and $paymentMethod->exists() )
       {
-        // Append the Payment method to the xcredit transfer
+        // Append the Payment method to the xdebit transfer
         $ledger->readTransaction( $transaction_id );
         $ledger->payment_method_id = $paymentMethod->id;
         $ledger->save();
@@ -173,7 +173,7 @@ class Operation
     // Take it from their payment method
     if( ($htw_balance = ledger::userBalance( $contest->owner_id )) < 0 )
     {
-      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xcredit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
+      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xdebit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
       $transaction_ids[] = $transaction_id;
 
     if( is_numeric( $payment_info ) )
@@ -187,7 +187,7 @@ class Operation
 
       if( $paymentMethod and $paymentMethod->exists() )
       {
-        // Append the Payment method to the xcredit transfer
+        // Append the Payment method to the xdebit transfer
         $ledger->readTransaction( $transaction_id );
         $ledger->payment_method_id = $paymentMethod->id;
         $ledger->save();
@@ -261,7 +261,7 @@ class Operation
     // Take it from their payment method
     if( ($htw_balance = ledger::userBalance( $contest->owner_id )) < 0 )
     {
-      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xcredit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
+      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xdebit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
       $transaction_ids[] = $transaction_id;
 
     if( is_numeric( $payment_info ) )
@@ -275,7 +275,7 @@ class Operation
 
       if( $paymentMethod and $paymentMethod->exists() )
       {
-        // Append the Payment method to the xcredit transfer
+        // Append the Payment method to the xdebit transfer
         $ledger->readTransaction( $transaction_id );
         $ledger->payment_method_id = $paymentMethod->id;
         $ledger->save();
@@ -332,24 +332,25 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
+    $budgetType = $this->ci->load->model_temp('budget_types');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
 
     $global_project_id = $job->project_get_project_id();
 
-    // There is going to be an invoice for this operation, so lets
-    // create that invoice
-    $invoice->modified = date('Y-m-d H:i:s');
-    $invoice->user_id = $contest->owner_id;
-    $invoice->project_id = $global_project_id;
-    $invoice->note = 'Job Posting fee for "'.$contest->name.'"';
-    $invoice->save();
-
-
     // Transfer the admin fee from the project account to HTW
     if( $job->adminFee() > 0 )
+    {
+      // There is going to be an invoice for this operation, so lets
+      // create that invoice
+      $invoice->modified = date('Y-m-d H:i:s');
+      $invoice->user_id = $job->owner_id;
+      $invoice->project_id = $global_project_id;
+      $invoice->note = 'Job Posting fee for "'.$job->title.'"';
+      $invoice->save();
       $transaction_ids[] = ledger::transfer( $job->adminFee(), $job->owner_id, $global_project_id, ledger::$_TYPE['fees'], null, null, null, null, null, null, 'Listing fee for '.$job->title, $invoice->id );
+    }
     
     // Transfer the tax from the project account to HTW
     if( $job->tax() > 0 )
@@ -357,7 +358,7 @@ class Operation
 
     // Transfer each paid feature from the project account to HTW
     foreach( $job->features('paid') as $feature )
-      $transaction_ids[] = ledger::transfer( $feature['price'], $job->owner_id, $global_project_id, ledger::$_TYPE['options'], null, null, null, null, null, null, $feature['name'].' for '.$job->name, $invoice->id );
+      $transaction_ids[] = ledger::transfer( $feature['price'], $job->owner_id, $global_project_id, ledger::$_TYPE['options'], null, null, null, null, null, null, $feature['name'].' for '.$job->title, $invoice->id );
     
     // Now Make a transfer from the user's HTW account into their project account
     if( $job->amount() > 0 )
@@ -367,14 +368,14 @@ class Operation
     // make sure to take that into consideration for charging
     // their payment method
     $htw_balance = ledger::userBalance( $job->owner_id );
-    if( $job->budgetType()->amount() > $job->adminFee() )
-      $htw_balance -= $job->budgetType()->deposit;
+    if( $budgetType->amount() > $job->adminFee() )
+      $htw_balance -= $budgetType->deposit;
 
     // If the balance of the user's HTW account has now dropped below zero
     // Take it from their payment method
     if( $htw_balance < 0 )
     {
-      $transaction_id = ledger::transfer( $htw_balance, $contest->owner_id, null, ledger::$_TYPE['xcredit'], $contest->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
+      $transaction_id = ledger::transfer( $htw_balance, $job->owner_id, null, ledger::$_TYPE['xdebit'], $job->owner_id, null, ledger::$_TYPE['default'], null, null, 'Payment to balance the HTW account' );
       $transaction_ids[] = $transaction_id;
 
       // This will not happen in any normal circumstance. This will be use for importing existing projects in the ledger table
@@ -385,11 +386,11 @@ class Operation
         $paymentMethod->read( $payment_info );
 
       if( !$paymentMethod->exists() )
-        $paymentMethod = $contest->owner()->addPaymentMethod( $payment_info, $htw_balance );
+        $paymentMethod = $job->owner()->addPaymentMethod( $payment_info, $htw_balance );
 
       if( $paymentMethod and $paymentMethod->exists() )
       {
-        // Append the Payment method to the xcredit transfer
+        // Append the Payment method to the xdebit transfer
         $ledger->readTransaction( $transaction_id );
         $ledger->payment_method_id = $paymentMethod->id;
         $ledger->save();
@@ -403,6 +404,27 @@ class Operation
         ledger::reverseTransactionIds( $transaction_ids );
     }
     return $return;
+  }
+
+  /**
+  * requestWithdrawal
+  * This function takes in a withdrawal object
+  * and records the transactions in the ledger table
+  *
+  */
+  function requestWithdrawal( $withdrawal )
+  {
+    $ledger = $this->ci->load->model_temp('ledger');
+    $method = $withdrawal->method();
+    $fee = $withdrawal->fee( $method->type, $withdrawal->date );
+    $total = $withdrawal->amount + $fee;
+    
+    // Transfer the withdrawal fee from user's HTW acccount to HTW
+    ledger::transfer( $fee, $withdrawal->user_id, null, ledger::$_TYPE['fees'], null, null, null, null, null, 'Withdrawal fee for '.$method->name() ); 
+
+    // Record the withdrawal for the user
+    ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials() );
+    return true;
   }
 	
 }
