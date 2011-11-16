@@ -148,13 +148,13 @@
     <div class = "prepend-small span-6 red">You can only invite contractors once the job has been approved.</div>
     <? endif ?>
   <? endif ?>
+  <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
+    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
+  <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
-  <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Job</a>
-  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Job</a>
+  <a class="action-tab right" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Job</a>
+  <a class="action link small right" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Job</a>
 <? endif ?>
 
-<? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
-  <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
-<? endif ?>
 </div>
