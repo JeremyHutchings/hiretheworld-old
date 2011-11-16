@@ -1506,7 +1506,7 @@ class Ledger extends BaseModel
         if (array_key_exists($default_payment_method, $project_data->payment_methods))
         {
           $temp = $project_data->payment_methods[$default_payment_method];
-          unset($project_data->payment_methods[$default_payment_method];
+          unset($project_data->payment_methods[$default_payment_method]);
 
           arsort($project_data->payment_methods);
           $project_data->payment_methods[$default_payment_method] = $temp;
