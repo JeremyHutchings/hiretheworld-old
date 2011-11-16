@@ -933,6 +933,11 @@ a.extra-large {
   width: 288px;
 }
 
+#fallr form#complete-contact-form p {
+  text-align: center;
+  width: 310px;
+}
+
 #fallr form#complete-contact-form input[name = "country_code"] {
   width: 60px;
 }
