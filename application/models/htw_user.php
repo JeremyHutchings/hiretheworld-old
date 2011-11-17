@@ -442,7 +442,7 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -459,7 +459,7 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -473,7 +473,9 @@ class HTW_User extends BaseModel
    *
    * @param mixed $params : Can be string or array
    *
-   * @return boolean
+   * Returns payment method object on success or false on failure.
+   *
+   * @return mixed object|boolean
    */
   public function addPaymentMethod($params, $amount = null)
   {
@@ -552,7 +554,7 @@ class HTW_User extends BaseModel
    */
   public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    
+
       $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
       if( !isset($this->_custom_vars[$index]) )
       {
@@ -1930,8 +1932,8 @@ class HTW_User extends BaseModel
   public function mustSee($message)
   {
     if( !$this->exists() or $this->isAdministrator() ) return false;
-    
-    if( !is_numeric($message) ) 
+
+    if( !is_numeric($message) )
     {
       $ci = &get_instance();
       $ci->load->model('SystemMessage');
@@ -2463,7 +2465,7 @@ class HTW_User extends BaseModel
       FROM fr_jobs
       LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
       WHERE (STATUS = 2 OR STATUS = 4) AND fr_jobs.deleted = 0 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
-      WHERE user_id = $this->id 
+      WHERE user_id = $this->id
       GROUP BY project_id
 
       UNION
