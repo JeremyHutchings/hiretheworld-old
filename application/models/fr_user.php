@@ -326,7 +326,7 @@ class FR_User extends HTW_User
       if( $status == 'archive' )
         $this->_custom_vars[$index] = array_merge(
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 1), $sort ),
-          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' => 'open'), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'open')), $sort ),
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive'), $sort )
         );
       elseif( $status == 'hired' )
@@ -380,7 +380,7 @@ class FR_User extends HTW_User
       if( $status == 'archive' )
         $this->_custom_vars[$index] =
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 1) ) +
-          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' => 'open') ) +
+          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'open')) ) +
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive') );
       elseif( $status == 'hired' )
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => array('hired', 'completed')) );
