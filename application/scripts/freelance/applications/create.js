@@ -60,8 +60,9 @@ $(function(){
     var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
     var paid = bid * ( 1 - fee_rate );
     var htw_fee = bid *  fee_rate;
-    $('div#htw-fee').html('$'+htw_fee.toFixed(2));
-    $('div#paid-to-contractor').html('$'+paid.toFixed(2));
+    var paymentTail = $('input[name="job-payment-tail"]').val();
+    $('div#htw-fee').html('$'+htw_fee.toFixed(2)+paymentTail);
+    $('div#paid-to-contractor').html('$'+paid.toFixed(2)+paymentTail);
     var prc = $('input[name="upfront_percent"]').val();
     if( prc>0 ) 
       $('input[name="upfront_percent"]').keyup();
@@ -107,7 +108,7 @@ $(function(){
       $(this).val() = field.val().substring(0,maxlen);
     else if( length_remaining > 10 )
       span.removeClass('error');
-  });
+  }).keyup();
 });
 
 

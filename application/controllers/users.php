@@ -107,7 +107,7 @@ class Users extends CI_Controller {
     }
     elseif ($this->input->get('register_action') == 'find-work')
     {
-      $this->history->push('browse');
+      $this->history->push('home/freelance');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }

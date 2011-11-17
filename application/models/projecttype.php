@@ -17,6 +17,8 @@ class ProjectType extends BaseModel
   /** @var string */
   var $name;
   /** @var string */
+  var $hash_tag;
+  /** @var string */
   var $description;
   /** @var float */
   var $minimum_price;

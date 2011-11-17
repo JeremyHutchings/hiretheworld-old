@@ -32,29 +32,29 @@
     ?>
     <item>
     <? if ($proj->project_type == $this->config->item('sites')->freelance): ?>
-      <title><?= $proj->obj->_html->title ?></title>
+      <title><?= $proj->obj->_xml->title ?></title>
       <link><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></link>
       <guid><?= site_url('freelance/jobs/view/' . $proj->obj->id) ?></guid>
       <description><![CDATA[
-        <strong>Job Terms</strong>: <?= $proj->obj->_html->terms() ?><br />
-        <strong>Job Category</strong>: <?= $proj->obj->subcategory()->category()->_html->name ?><br />
-        <strong>Job Subcategory</strong>: <?= $proj->obj->subcategory()->_html->name ?><br />
-        <strong>Job Description</strong>: <?= nl2br($proj->obj->_html->description) ?><br /><br />
+        <strong>Job Terms</strong>: <?= $proj->obj->_xml->terms() ?><br />
+        <strong>Job Category</strong>: <?= $proj->obj->subcategory()->category()->_xml->name ?><br />
+        <strong>Job Subcategory</strong>: <?= $proj->obj->subcategory()->_xml->name ?><br />
+        <strong>Job Description</strong>: <?= nl2br($proj->obj->_xml->description) ?><br /><br />
         <?= $breadcrumbStr ?>
       ]]></description>
       <pubDate><?= format_GMT($proj->obj->publish_date, 'r') ?></pubDate>
     <? else: ?>
-      <title><?= $proj->obj->_html->name ?></title>
-      <link><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></link>
-      <guid><?= site_url('designtourney/projects/viewEntries/' . $proj->obj->id) ?></guid>
+      <title><?= $proj->obj->_xml->name ?></title>
+      <link><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></link>
+      <guid><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></guid>
       <description><![CDATA[
         <strong>Contest Prize</strong>: $<?= number_format($proj->obj->combinedPrizeAmounts(), 2, '.', '') ?><br />
-        <strong>Contest Type</strong>: <?= $proj->obj->getContestTypeString() ?><br />
-        <strong>Contest Subcategory</strong>: <?= $proj->obj->projectType()->name . ' Design' ?><br />
-        <strong>Contest Description</strong>: <?= $proj->obj->public_description ?>
+        <strong>Contest Type</strong>: <?= $proj->obj->_xml->getContestTypeString() ?><br />
+        <strong>Contest Subcategory</strong>: <?= $proj->obj->projectType()->_xml->name . ' Design' ?><br />
+        <strong>Contest Description</strong>: <?= $proj->obj->_xml->public_description ?><br /><br />
         <?= $breadcrumbStr ?>
       ]]></description>
-      <pubDate><?= format($proj->obj->start_date) ?></pubDate>
+      <pubDate><?= format_GMT($proj->obj->start_date, 'r') ?></pubDate>
     <? endif ?>
     </item>
   <? endforeach ?>

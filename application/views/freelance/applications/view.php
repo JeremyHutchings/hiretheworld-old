@@ -6,15 +6,16 @@
       <div class = "span-12 last" id = "application-header">
         <div class = "span-12 last">
         <div class = "title span-5 last">Estimated End Date:</div>
-        <div class = "title span-2 last">Bid:</div>
+        <div class = "title span-3 last">Bid:</div>
         <? if($job->isFixed()): ?>
-        <div class = "title span-4 last">Upfront Payment:</div>
+        <div class = "title span-3 last">Upfront Payment:</div>
         <? endif ?>
         </div>
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
-        <div class = "header span-2 last" id="view-bid"><?= money($application->bid(), true) ?></div>
+        <? $increment = $job->isHourly() ? '/hr' : ($job->isPerUnit() ? '/unit' : '') ?>
+        <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), true).$increment ?></div>
         <? if($job->isFixed()): ?>
-        <div class = "header span-4 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
+        <div class = "header span-3 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         <? endif ?>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
         <?= form_hidden('view-bid', $application->terms()->bid()) ?>
@@ -36,7 +37,7 @@
 
         <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
       </div>
-      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
+      <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter)) ?></div>
       
       <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
     </div>
