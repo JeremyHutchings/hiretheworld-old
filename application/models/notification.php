@@ -563,6 +563,13 @@ class Notification extends BaseModel
     '59' => array(
       'parent' => '6',
       'email' => 'emails/application-restored',
+    ),
+    '60' => array(
+      'parent' => '30'
+    ),
+    '61' => array(
+      'parent' => '14',
+      'email'  => 'emails/assignment-started'
     )
   );
   /** @var static array */
@@ -720,6 +727,7 @@ class Notification extends BaseModel
    */
   function event($type, $site, $data, $reuseId = false)
   {
+
     $this->clear();
     $this->type = $type;
     $this->read = 0;
@@ -736,8 +744,35 @@ class Notification extends BaseModel
     }
     $this->save();
 
+    $parent = self::$_NOTIFICATIONS[$type]['parent'];
+    // @todo: need to store the messages somewhere
+    // Post a news on the user facebook or/and twitter if the user wants to share this event
+    if( array_key_exists('shareable', self::$_SUB_GROUPS[$parent]) and $this->userWantsShare($this->user_id, $parent) )
+    {
+      $this->load->library( array('facebook', 'tweet') );
+      if($data['user']->isConnected('facebook'))
+      {
+        $attachment = array
+        (
+          'message' => $this->postSharing($parent, $data),
+          'access_token' => $data['user']->token('facebook')->token
+        );
+      $result = $this->facebook->api('/me/feed/', 'post', $attachment);
+      }
+      // if($data['user']->isConnected('twitter'))
+      // {
+      //   $attachment = array
+      //   (
+      //     'status' => $this->postSharing($parent, $data),
+      //     'oAuthToken' => $data['user']->token('twitter_oauth')->token,
+      //     'oAuthSecret' => $data['user']->token('twitter_secret')->token
+      //   );
+      // $result = $this->tweet->post('statuses/update', $attachment);
+      // }
+      
+    }
     // Sending an email to the user if hf is wants to get email notifications about this event
-    if ($this->userWantsEmail($data['user'], $type['parent']))
+    if ($this->userWantsEmail($this->user_id, $parent) )
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
       $this->loadEmailHelper();
@@ -808,7 +843,8 @@ class Notification extends BaseModel
         $ci->$name->read( $this->source_id );
         return site_url('freelance/jobs/applicants/'.$ci->$name->job_id);
       break;
-      case '13':  // Assignment Started
+      case '13':
+      case '61':  // Assignment Started
         return site_url('freelance/assignments/view/'.$this->source_id);
       break;
       case '14':  // Assignment Ended and feedback wanted
@@ -1205,15 +1241,23 @@ class Notification extends BaseModel
 
   public function assignmentStarted($assignment)
   {
-    $data['user'] = $assignment->client();
+    $data['user'] = $assignment->provider();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Assigment Started';
     $this->event('13', 'freelance', $data);
+  }
 
-    $data['user'] = $assignment->provider();
-    $this->event('13', 'freelance', $data);
+  // notify the job owner the assignment has started
+  public function assignmentStartedOwner($assignment)
+  {
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
+    $data['subject'] = 'Assigment Started';
+    $data['user'] = $assignment->client();
+    $this->event('61', 'freelance', $data);
   }
 
   public function assignmentEnded($assignment, $commentText)
@@ -1585,6 +1629,37 @@ class Notification extends BaseModel
     $data['body'] = $author->displayName() . ' has restored your application for job ' . $application->job->title;
     $data['subject'] = 'Application Restored';
     $this->event('59', 'freelance', $data);
+  }
+
+  // this function is only for sharing
+  public function pickWinner($project)
+  {
+    $data['user'] = $application->provider();
+    $data['project'] = $project;
+    $data['source_id'] = $project->id;
+    $this->event('60', $project->site(), $data);
+  }
+
+  private function postSharing($parent, $data)
+  {
+    $message = '';
+    switch($parent)
+    {
+      case '8':
+      case '14':
+        if( !$data['user']->owns($data['assignment']->job()) )
+          $message = 'I just got hired as '.$data['assignment']->application()->_html->provider_title.' @HiretheWorld. Check out my profile: '.site_url('profile/'.$data['user']->_html->user_name);
+        else
+          $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.site_url('profile/'.$data['assignment']->provider()->_html->user_name);
+        break;
+      case '17':
+        $message = 'I just won '.$data['project']->_html->name.' @HiretheWorld. Check out my winning design: '.site_url('designtourney/'.$data['project']->id);
+        break;
+      case '30':
+        $message = 'I just picked a winner for my '.$data['project']->_html->name. ' @HiretheWorld; tkae a look and let me know what you think!'.site_url('designtourney/'.$data['project']->id);
+        break;
+    }
+    return $message;
   }
 
   public function validateChild()

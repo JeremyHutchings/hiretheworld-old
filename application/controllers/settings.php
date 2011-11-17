@@ -46,11 +46,10 @@ class Settings extends CI_Controller {
     }
     if( $this->input->get('facebook_logout') )
     {
-      $this->facebook->logout();
       $this->auth_user->removeToken('facebook');
       $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
     }
-    if( $this->tweet->logged_in() )
+    if( $this->input->get('save_token') and $this->tweet->logged_in() )
     {
       $this->auth_user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
       $this->auth_user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );
@@ -62,12 +61,11 @@ class Settings extends CI_Controller {
       $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Facebook account.');
     }
 
-    if( $this->input->get('save_token') )
+    if( $this->input->get('save_token') or $this->input->get('facebook_logout') or $this->input->get('twitter_logout') )
     {
       redirect('settings');
       exit;
     }
-
 
     $data['filter_tab'] = 'settings';
     $data['assets'] = get_assets('users/settings');

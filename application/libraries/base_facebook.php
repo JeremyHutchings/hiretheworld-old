@@ -510,7 +510,7 @@ abstract class BaseFacebook
       'www',
       'logout.php',
       array_merge(array(
-        'next' => $this->getCurrentUrl() . '?fb_logout=1',
+        'next' => $this->getCurrentUrl() . '?facebook_logout=1',
         'access_token' => $this->getAccessToken(),
       ), $params)
     );

@@ -645,7 +645,7 @@ class Applications extends CI_Controller {
 
         $this->load->model('notification', 'notification', true);
         $this->notification->assignmentStarted($this->application->assignment());
-        
+        $this->notification->assignmentStartedOwner($this->application->assignment());
         if( $this->application->terms()->upfront_payment > 0 )
         {
           $this->load->model('payment', 'payment', true);
