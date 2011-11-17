@@ -119,7 +119,7 @@ class Ledger extends BaseModel
     'wage'        => 32,    // payment for jobs
     'fees'        => 1024,  // htw listing and posting fees
     'options'     => 1040,  // optional fees
-    'commission'  => 1056, // htw commission on contracts and contests 
+    'commission'  => 1056, // htw commission on contracts and contests
     'taxes'       => 16384, // taxes
   );
 
@@ -1012,18 +1012,61 @@ class Ledger extends BaseModel
    * Add $amount in $currency into default account of the user
    * associated with $payment_method.  Set the type to 'default'.
    *
-   * Return the transaction id or null on error.
+   * Return the last transaction id or false on error.
    *
    * @param double
-   * @param object
+   * @param mixed object|integer
    * @param string
    * @param string
    * @param integer
-   * @return integer
+   * @return mixed integer|false
    */
   public static function fundUser($amount, $payment_method, $currency = null, $note = null, $invoice_id = null)
   {
-    $currency = self::currency($currency);
+    if (is_numeric($payment_method))
+    {
+      $ci = &get_instance();
+      $payment_method = $ci->load->model_temp('PaymentMethod', true);
+
+      $payment_method->read($payment_method_id);
+    }
+
+    if (!$payment_method->exists())
+    {
+      return false;
+    }
+
+    // charge profile
+    $status = $payment_method->chargeProfile($amount);
+    if (!$status)
+    {
+      return false;
+    }
+
+    // post the amount charged as a credit to the user's default
+    // account
+    // - this is recorded as a credit from htw to the user's xdebit
+    //   type, and from the user's xdebit type to the user's default
+    //   type
+    $transaction_id = self::transfer($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
+    if ($transaction_id === false)
+    {
+      // @TODO: need to do special handling here if the transfer fails
+      // because we've alrady withdrawn something from the payment
+      // method
+      return false;
+    }
+
+    $transaction_id = self::transfer($amount, $payment_method->user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
+    if ($transaction_id === false)
+    {
+      // @TODO: need to do special handling here if the transfer fails
+      // because we've alrady withdrawn something from the payment
+      // method.  It's not as bad here because there was already an
+      // initial credit to the user's xdebit type.
+    }
+
+    return $transaction_id;
   }
 
   /**
@@ -1559,8 +1602,57 @@ class Ledger extends BaseModel
     // sort $payment_amount so that the default payment amount is first
     // to absorb any user default or credit amounts
 
+    // decrease the payment method overall charge by the offset
+    // amount
+    $offset_amount = $credits_balance + $default_balance;
+
+    // re-order payment_methods so that the default payment method
+    // is first so that we can use it to absorb any project default
+    // or credit amounts
+    if (array_key_exists($default_payment_method, $payment_amounts))
+    {
+      $temp = $payment_amounts[$default_payment_method];
+      unset($payment_amounts[$default_payment_method]);
+
+      arsort($payment_amounts);
+      $payment_amounts[$default_payment_method] = $temp;
+      $payment_amounts = array_reverse($payment_amounts, true);
+    }
+    else
+    {
+      asort($payment_amounts);
+    }
+
+    // use the global offset amount
+    foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
+    {
+      if ($payment_method_amount + $offset_amount >= 0)
+      {
+        $payment_method_amount = 0;
+        $offset_amount += $payment_method_amount;
+      }
+      else
+      {
+        $payment_method += $offset_amount;
+        $offset_amount = 0;
+      }
+
+      $payment_amounts[$payment_method_id] = $payment_method_amount;
+    }
+
     // charge each payment method: these amounts go into the user's
     // default account
+    $charge_ok = true;
+    foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
+    {
+      $status = self::fundUser($payment_method_amount, $payment_method_id, $currency);
+      if ($status === false)
+      {
+        $charge_ok = false;
+        break;
+      }
+
+    }
 
     // post amounts from the user's account into project accounts
 
