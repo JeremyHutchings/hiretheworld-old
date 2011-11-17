@@ -1043,12 +1043,17 @@ class Ledger extends BaseModel
       return false;
     }
 
+    // queue up transaction ids for atomic completion
+    $self = new self;
+    $ci = &get_instance();
+    $transaction_ids = array();
+
     // post the amount charged as a credit to the user's default
     // account
     // - this is recorded as a credit from htw to the user's xdebit
     //   type, and from the user's xdebit type to the user's default
     //   type
-    $transaction_id = self::transfer($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelper($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -1056,8 +1061,9 @@ class Ledger extends BaseModel
       // method
       return false;
     }
+    $transaction_ids[] = $transaction_id;
 
-    $transaction_id = self::transfer($amount, $payment_method->user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
+    $transaction_id = self::transferHelper($amount, $payment_method->user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -1065,8 +1071,14 @@ class Ledger extends BaseModel
       // method.  It's not as bad here because there was already an
       // initial credit to the user's xdebit type.
     }
+    else
+    {
+      $transaction_ids[] = $transaction_id;
+    }
 
-    return $transaction_id;
+    // patch status to completed
+    $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->update($self->_table);
+    return array_pop($transaction_ids);
   }
 
   /**
