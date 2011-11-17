@@ -204,9 +204,9 @@
           </div>
           <div class = "span-5 last">
             <?= form_radio(array('name'=>'accept_applications', 'id'=>'job-open'.$candidate->id, 'value'=>'1')) ?>
-            <?= form_label('Keep job posting open', 'job-open'.$candidate->id) ?><br />
+            <?= form_label('I want more applicants', 'job-open'.$candidate->id) ?><br />
             <?= form_radio( array('id'=>'job-close'.$candidate->id,'name'=>'accept_applications'), '0', true); ?>
-            <?= form_label('Close job posting', 'job-close'.$candidate->id) ?>
+            <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
           </div>
           <div class = "span-5 last">
 
