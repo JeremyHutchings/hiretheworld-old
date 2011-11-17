@@ -16,6 +16,7 @@ class Candidate extends BaseModel
   var $job_id;
   /** @var {integer} freelancer id */
   var $provider_id;
+  var $file;
   /** @var {integer} id of the latest proposed contract terms. Use this variable to avoid range scans when read contract terms from the database */
   var $terms_id;
   /** @var {string} freelancer's cover letter */
@@ -363,7 +364,7 @@ class Candidate extends BaseModel
         return 'Withdrawn '.$diff;
 
       elseif( $this->status == self::$_STATUS['draft'] )
-        return 'Created '.$diff;
+        return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
         return 'Applied '.$diff;
@@ -421,7 +422,6 @@ class Candidate extends BaseModel
   public function allowWithdraw()
   {
     return ($this->exists()
-        and $this->status != self::$_STATUS['draft']
         and $this->status != self::$_STATUS['hired']
         and $this->status != self::$_STATUS['withdrawn']
         and $this->status != self::$_STATUS['rejected']
@@ -515,10 +515,19 @@ class Candidate extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('file');
+
+    if( !empty($this->file) )
+    {
+      $CI->file->read($this->file);
+      $CI->file->delete();
+    }
+
     $CI->file->clear();
     $CI->file->type = $CI->file->type('fjaf')->id;
     $CI->file->source_id = $this->id;
     $CI->file->save( $file_data );
+    $this->file = $CI->file->id;
+    $this->save();
   }
 
   /**
@@ -551,7 +560,7 @@ class Candidate extends BaseModel
    *
    * @return {object}
    */
-  public function createNew($jobId, $user, $coverLetter, $terms)
+  public function createNew($jobId, $user, $coverLetter, $terms, $draft = false)
   {
     if( is_object($user) ) $userId = $user->getPK();
     $userId = $user;
@@ -570,7 +579,10 @@ class Candidate extends BaseModel
 
     // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
     // so we don't check here if this applicant has been rejected before.
-    $this->status = self::$_STATUS['applied'];
+    if( !$draft )
+      $this->status = self::$_STATUS['applied'];
+    else
+      $this->status = self::$_STATUS['draft'];
 
     // Save the record here to get an id if it is new
     $this->save();

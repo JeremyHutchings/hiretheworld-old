@@ -169,7 +169,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'area_code'].attribute('class').include? "notok"
     assert_true $driver[:name => 'country_code'].attribute('class').include? "notok"
     assert_true $driver[:name => 'number'].attribute('class').include? "notok"
-    assert_true $driver[:name => 'email'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
 
     form_fill_third_page 'bad_name'
     click $driver[:id => 'from-start-contest']
@@ -182,7 +182,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $driver[:name => 'country_code'].attribute('class').include? "notok"
     assert_true $driver[:name => 'number'].attribute('class').include? "notok"
     assert_true $driver[:name => 'promo_code'].attribute('class').include? "notok"
-    assert_true $driver[:name => 'email'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
   end
 
   def test_delayed_save
@@ -301,7 +301,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click_standard
     $wait.until { $driver[:name => 'cardOwner'].displayed? }
 
-    assert_false $driver[:name => 'email'].displayed?
+    assert_false $driver[:name => 'email_address'].displayed?
     
   end
 
@@ -353,7 +353,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_bad_email_last_step
+  def test_bad_email_address_last_step
     browse_to_new_project
 
     click_logo_design
@@ -366,20 +366,20 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_page_load
 
     form_fill_third_page 'good US'
-    $driver[:name => 'email'].clear
-    sendKeys $driver[:name => 'email'], 'wtf@somedomainthatdoesntexist.com'
+    $driver[:name => 'email_address'].clear
+    sendKeys $driver[:name => 'email_address'], 'wtf@somedomainthatdoesntexist.com'
     click $driver[:id => 'from-start-contest']
     sleep 2 
-    assert_true $driver[:name => 'email'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
 
-    $driver[:name => 'email'].clear
-    sendKeys $driver[:name => 'email'], 'wtf'
+    $driver[:name => 'email_address'].clear
+    sendKeys $driver[:name => 'email_address'], 'wtf'
     click $driver[:id => 'from-start-contest']
     sleep 1
-    assert_true $driver[:name => 'email'].attribute('class').include? "notok"
+    assert_true $driver[:name => 'email_address'].attribute('class').include? "notok"
     
-    $driver[:name => 'email'].clear
-    sendKeys $driver[:name => 'email'], 'han_solo@mailinator.com'
+    $driver[:name => 'email_address'].clear
+    sendKeys $driver[:name => 'email_address'], 'han_solo@mailinator.com'
     click $driver[:id => 'from-start-contest']
 
     $wait.until { $driver[:id => "notification-messages"].displayed? }
@@ -499,10 +499,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal 'Magic/More Magic', $driver[:name => 'company_name'].attribute('value')
     assert_equal 'Han', $driver[:name => 'first_name'].attribute('value')
     assert_equal 'Solo', $driver[:name => 'last_name'].attribute('value')
-    assert_equal '1', $driver[:name => 'country_code'].attribute('value')
     assert_equal '778', $driver[:name => 'area_code'].attribute('value')
     assert_equal '1234567', $driver[:name => 'number'].attribute('value')
     if type.include? 'regular'
+      assert_equal '1441', $driver[:name => 'country_code'].attribute('value')
       assert_equal 'Bermudian State', $driver[:name => 'state'].attribute('value')
       $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
         if option.attribute('checked') == 'true'
@@ -510,6 +510,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
         end
       end
     elsif type.include? 'Canada'
+      assert_equal '1', $driver[:name => 'country_code'].attribute('value')
       $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
         if option.attribute('checked') == 'true'
           assert_equal 'Canada', option.text
@@ -521,6 +522,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
         end
       end
     elsif type.include? 'US'
+      assert_equal '1', $driver[:name => 'country_code'].attribute('value')
       $driver[:name => 'country_id'].find_elements( :tag_name => 'option' ).find do |option|
         if option.attribute('checked') == 'true'
           assert_equal 'United States', option.text

@@ -4,8 +4,8 @@
  *
  * This class manages the table for users.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage users
  */
 class HTW_User extends BaseModel
 {
@@ -2157,7 +2157,7 @@ class HTW_User extends BaseModel
       if( $type == self::$_USER_TYPES['Client'] )
         $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('employers')->row()->cnt > 0);
       elseif( $type == self::$_USER_TYPES['Provider'] )
-        $this->_custom_vars[$index] = ($this->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0);
+        $this->_custom_vars[$index] = (($this->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0) or !$this->mustSee('complete_subscription') );
       elseif( $type == self::$_USER_TYPES['Administrator'] )
         $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Administrator']);
       elseif( $type == self::$_USER_TYPES['Moderator'] )
@@ -2462,8 +2462,8 @@ class HTW_User extends BaseModel
       SELECT 'job' AS activity_type, fr_assignments.id AS `source_id`, fr_jobs.id AS `project_id`, 0 AS `entry_id`, fr_jobs.owner_id AS `user_id`, IFNULL(fr_assignments.start_date, fr_jobs.estimated_start_date) AS `start_date`, IFNULL( IFNULL(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) AS `end_date`, IFNULL(DATEDIFF(fr_assignments.end_date, fr_assignments.start_date), fr_jobs.duration) AS `duration_days`
       FROM fr_jobs
       LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
-      WHERE STATUS > 2 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
-      WHERE user_id = $this->id
+      WHERE (STATUS = 2 OR STATUS = 4) AND fr_jobs.deleted = 0 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
+      WHERE user_id = $this->id 
       GROUP BY project_id
 
       UNION
@@ -2792,80 +2792,6 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $subscription->exists();
     }
     return $this->_custom_vars[$index];
-  }
-
-  /**
-  * Creates a default filter for a user based on their categories of
-  * interest and subscribes to it to receive emails about it.
-  *
-  * @param string $filter_type : The type of the filter as described in userfilter's defaultFilter function
-  * @param strgin $filter_name : The name that would show up for users
-  *
-  */
-
-  public function addDefaultSubscription( $filter_type, $filter_name )
-  {
-    $ci = &get_instance();
-    $filter = $ci->load->model_temp('userfilter', true);
-    $subscription = $ci->load->model_temp('subscription', true);
-    $category = $ci->load->model_temp('category', true);
-    $filter->clear();
-    // Put the default values for a filter into it
-    $filter->defaultFilter( $filter_type );
-
-    $fr_categories = array();
-    $contest_categories = array();
-
-    // Remind users of all contests
-    switch( $filter_type )
-    {
-      case 'DESIGN':
-        // creates a filter for all design contests
-        $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
-        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-      break ;
-      case 'IDEA':
-        // creates a filter for all idea contests
-        $contest_categories[ $category :: $_TYPES['idea_contest'] ] = $category :: $_TYPES['idea_contest'];
-        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-      break;
-      case 'VIDEO':
-        // creates a filter for all video contests
-        $contest_categories[ $category :: $_TYPES['video_contest'] ] = $category :: $_TYPES['video_contest'];
-        $contest_categories[ $category :: $_TYPES['viral_contest'] ] = $category :: $_TYPES['viral_contest'];
-        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-      break;
-      case 'FREELANCE':
-        // creates a filter for all freelance jobs
-        $fr_categories['0'] = 0;
-        $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
-      break;
-      case 'ALL CONTESTS':
-        // creates a filter for all contests
-        $contest_categories['0'] = 0;
-        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-      break;
-      case 'ALL JOBS AND CONTESTS':
-        // create s a filter for all jobs and contests
-        $contest_categories['0'] = 0;
-        $fr_categories['0'] = 0;
-        $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        $filter->subcategory_list_freelance = json_encode( (object)$fr_categories );
-      break;
-    }
-
-    $filter->user_id = $this->id;
-    $filter->name = $filter_name;
-    // Set status to open
-    $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
-    $filter->save();
-
-    $objectClass = get_class( $filter );
-    $messageType = 50004; // This is for a new open system project
-
-    // Subscribe to the filter we just created
-    if( $filter->exists() )
-      $subscription->add($this->id, $objectClass, $messageType, $filter->id);
   }
 
   /**********************************************

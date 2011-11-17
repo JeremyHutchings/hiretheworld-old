@@ -44,7 +44,7 @@ function registerUser( new_location ) {
     var type = 'email';
     var registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>');
     var email_address = $('input[name="email_address"]').clone(true);
-    email_address.attr('name', 'email');
+    email_address.attr('name', 'email_address');
 
     registration_form.append(email_address);
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
@@ -164,6 +164,46 @@ function setup()
   }
 
   validator = $('#brief-form').validate({
+    rules: {
+     number: {
+        minlength: 4,
+        maxlength: 15
+      },
+      country_code: {
+        maxlength: 6
+      },
+      area_code: {
+        maxlength: 6
+      }
+   } ,
+    messages: {
+      country_code: {
+        required: 'Please enter a country code',
+        maxlength: 'Please enter a valid country code'
+      },
+      area_code: {
+        required: 'Please enter an area code',
+        maxlength: 'Please enter a valid area code'
+      },
+      number: {
+        required: 'Please enter a local number',
+        minlength: 'This is not a valid phone number',
+        maxlength: 'This phone number is too long'
+      }
+    },
+    errorPlacement: function(error, element) {
+      // custom error placement only for phone number fields
+      switch (element.attr('name'))
+      {
+        case 'country_code' :
+        case 'area_code' :
+        case 'number' :
+          feedbackPlacement(error, $('input[name=number]'));
+        break;
+        default :
+          feedbackPlacement(error, element);
+      }
+    },
     invalidHandler: function(form)
     {
       // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
@@ -224,8 +264,8 @@ function setup()
           });
         }
       }
-      if( $('input[type="text"][name="email"]').length > 0) {
-        $('input[type="text"][name="email"]').rules('add', {
+      if( $('input[type="text"][name="email_address"]').length > 0) {
+        $('input[type="text"][name="email_address"]').rules('add', {
           required : true,
           email: true,
           remote: $('#base_url').val()+'validate/unique/email_address',
@@ -482,10 +522,11 @@ $(function()
         $('select[name="countryCode"]', registration_form ).val ( $('select[name="countryCode"]', 'div.payment-details').val() );
         $('select[name="provinceCode"]', registration_form ).val ( $('select[name="provinceCode"]', 'div.payment-details').val() );
 
-        email_address = $('input[name="email"]').clone(true);
+        email_address = $('input[name="email_address"]').clone(true);
+        email_address.attr('name', 'email');
         payment_form.append(email_address);
 
-        email_address = $('input[name="email"]').clone(true);
+        email_address = $('input[name="email_address"]').clone(true);
         registration_form.append(email_address);
         company = $('input[name="organization_name"]','#brief-form').clone(true);
         registration_form.append(company);
@@ -507,7 +548,7 @@ $(function()
             }
             else {
               $.modal.close();
-              validator.showErrors({'email' : 'Invalid email address. Make sure the spelling is correct!'});
+              validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
             }
           }
         });
@@ -533,7 +574,7 @@ $(function()
             }
             else {
               $.modal.close();
-              validator.showErrors({'email' : 'Invalid email address. Make sure the spelling is correct!'});
+              validator.showErrors({'email_address' : 'Invalid email address. Make sure the spelling is correct!'});
             }
           }
         });
@@ -605,50 +646,6 @@ $(function()
   });
 
   
-  $('form#brief-form').validate(
-  {
-   rules: {
-     number: {
-        minlength: 4,
-        maxlength: 15
-      },
-      country_code: {
-        maxlength: 6
-      },
-      area_code: {
-        maxlength: 6
-      }
-   } ,
-    messages: {
-      country_code: {
-        required: 'Please enter a country code',
-        maxlength: 'Please enter a valid country code'
-      },
-      area_code: {
-        required: 'Please enter an area code',
-        maxlength: 'Please enter a valid area code'
-      },
-      number: {
-        required: 'Please enter a local number',
-        minlength: 'This is not a valid phone number',
-        maxlength: 'This phone number is too long'
-      }
-    },
-    errorPlacement: function(error, element) {
-      // custom error placement only for phone number fields
-      switch (element.attr('name'))
-      {
-        case 'country_code' :
-        case 'area_code' :
-        case 'number' :
-          feedbackPlacement(error, $('input[name=number]'));
-        break;
-        default :
-          feedbackPlacement(error, element);
-      }
-    }
-  });
-
   // Event handler for getting province / state details
   // if the country is canada or US
   $('select[name="countryCode"], select[name="paypal-country"]').change(function(ev) {

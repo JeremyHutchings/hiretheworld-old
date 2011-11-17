@@ -7,14 +7,14 @@ function checkUser(onSuccess){
     contactForm.email = data;
     if(contactForm.email == '1' && contactForm.contact == '1')
       onSuccess();
-    else if(contactForm.contact != 1)
-      contactForm();
     else if(contactForm.email != 1)
       confirmEmail();
+    else if(contactForm.contact != 1 )
+      contactForm(onSuccess);
   })  
 }
 
-function contactForm(){
+function contactForm(onSuccess){
   var email;
   var contact;
 
@@ -25,7 +25,7 @@ function contactForm(){
       content : data,
       width: '450px',
       buttons : {
-        'email-resend' : { text : 'Save', onclick : submitContactForm },
+        'email-resend' : { text : 'Save', onclick : function(){submitContactForm(onSuccess);} },
         'email-cancel' : { text : 'Cancel' }
       }
     });
@@ -57,7 +57,7 @@ function contactForm(){
   });
 }
 
-function submitContactForm() {
+function submitContactForm(onSuccess) {
   var contactValidator = contactValidate();
   if( contactValidator.form() ){
     $('#ajax-loader').modal({close: false, maxHeight: 70, maxWidth: 120});
@@ -70,6 +70,7 @@ function submitContactForm() {
         $.fallr('hide');
         contactForm.email = data.email;
         contactForm.contact = data.contact;
+        if( typeof onSuccess != 'undefined' ) onSuccess();
       }
     });
   }

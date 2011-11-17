@@ -28,6 +28,12 @@ class SystemMessage extends BaseModel
       'id' => 3,
       'sticky' => false,
       'message' => 'Increase the chance of getting an interview by <a href = "/freelancer-profile">Completing your profile</a>'
+    ),
+    // check if user has completed the path to freelance on dashboard
+    // 4 is a bad number, skip it!
+    'complete_subscription' => array(
+      'id' => 5,
+      'sticky' => false
     )
   );
   static $_ACTIONS = array(

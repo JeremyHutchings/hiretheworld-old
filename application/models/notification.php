@@ -324,7 +324,7 @@ class Notification extends BaseModel
       'email' => 'emails/batch-projects',
       'days'  => true,
       'user'  => 'p',
-      'default' => true
+      'default' => false
     ),
     '38' => array(
       'label' => 'Tips and Tricks',
@@ -509,21 +509,6 @@ class Notification extends BaseModel
       {
         if( isset($user) and strpos($cur['user'], $user) === false )
           continue;
-        if( array_key_exists('days', $cur) and $cur['days'] )
-        {
-          $ci = &get_instance();
-          $ci->load->model('htw_user', 'htw_user');
-          if( ($default === true and $cur['default'] === true) or is_null($default) )
-          {
-            $ret .= $id.'|';
-            foreach( htw_user::$_DAYS_OF_WEEK as $day_text=>$day_value )
-            {
-              // Only Add Tuesday, Thursday and Saturday by default
-              if( $day_value == 2 or $day_value == 4 or $day_value == 6 )
-                $ret .= $id.'_'.$day_value.'|';
-            }
-          }
-        }
         elseif( ($default === true and $cur['default'] === true) or is_null($default) )
           $ret .= $id.'|';
       }
@@ -611,8 +596,8 @@ class Notification extends BaseModel
     $preferenceCode = explode('_', $preference);
     $preferenceCode = $preferenceCode[0];
 
-    if (!isset(self::$_NOTIFICATIONS[$preferenceCode]) || !array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode])) return false;
-    if (array_key_exists('email_forced', self::$_NOTIFICATIONS[$preferenceCode]) && self::$_NOTIFICATIONS[$preferenceCode]['email_forced']) return true;
+    if( !isset(self::$_NOTIFICATIONS[$preferenceCode]) || !array_key_exists('email', self::$_NOTIFICATIONS[$preferenceCode]) ) return false;
+    if( array_key_exists('email_forced', self::$_NOTIFICATIONS[$preferenceCode]) && self::$_NOTIFICATIONS[$preferenceCode]['email_forced'] ) return true;
 
     $return = false;
 

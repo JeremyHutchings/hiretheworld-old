@@ -106,12 +106,15 @@ class Ajax extends CI_Controller {
     {
       $this->load->library('form_validation');
 
-      $email = $this->input->post('email');
+      if( $this->input->post('email') )
+        $email = $this->input->post('email');
+      else
+        $email = $this->input->post('email_address');
       if( $this->form_validation->email( $email ) )
       {
         if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
         {
-          $this->auth_user->email_address = $this->input->post('email');
+          $this->auth_user->email_address = $email;
           if( $this->input->post('organization_name') )
             $this->auth_user->company_name = $this->input->post('organization_name');
 
@@ -260,6 +263,7 @@ class Ajax extends CI_Controller {
   {
     $this->load->model('country');
     $this->country->readByCode($code);
+    $this->country->country_code = preg_replace( "/\D/", "", $this->country->country_code );
     $data['data'] = json_encode($this->country);
     $this->load->view('ajax-response', $data);
   }

@@ -9,24 +9,18 @@
     </div>
     <form id="login-form" action="<?= site_url('users/login/process') ?>" method="post">
       <div class="login-box">
-        <div class="clear prepend-top">
-          <div class="span-4 append-bottom align-right">
-            <?= form_label('Username:','user_name', array('class'=>'font-dark')) ?>
-          </div>
-          <div class="span-6 append-bottom last">
-            <?= form_input('user_name', set_value('user_name'),'class="login-input required"') ?>
-          </div>
-        </div>
-        
-        <div class="clear">
-          <div class="span-4 append-bottom align-right">
-            <?= form_label('Password:','password', array('class'=>'font-dark')) ?>
-          </div>
-          <div class="span-6 append-bottom last">
-            <?= form_password('password','','class="login-input required"') ?>
-          </div>
-        </div>
-        
+        <fieldset>
+          <ul>
+            <li class="fieldrow">
+              <?= form_label('Username:','user_name', array('class'=>'font-dark')) ?>
+              <?= form_input('user_name', set_value('user_name'),'class="login-input jesusbig required"') ?>
+            </li>  
+            <li class="fieldrow">
+              <?= form_label('Password:','password', array('class'=>'font-dark')) ?>
+              <?= form_password('password','','class="login-input jesusbig required"') ?>
+            </li>
+          </ul>  
+        </fieldset>  
         <div class="login-submit span-10 prepend-third last">
           <a class="btn-login action-right medium right" href="#">Login</a>
         </div>

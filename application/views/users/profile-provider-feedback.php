@@ -77,6 +77,7 @@
     <div class="no-activity-message no-jobs hidden"><?=$user->_html->user_name?> has not done any jobs.</div>
     <div class="no-activity-message no-closed-jobs hidden"><?=$user->_html->user_name?> has no closed job assignments.</div>
       <? foreach( $activities as $activity ): ?>
+        <? $budget = ''; ?>
         <? switch($activity->activity_type)
         {
           case 'job':
@@ -95,13 +96,25 @@
               $status = 'Open';
 
             if ($activityObject->type == 'f' )
+            {
               $activityObject->type = 'Fixed Budget';
+              $budget = "fixed";
+            }
             elseif ($activityObject->type == 'h')
+            {
               $activityObject->type = 'Hourly Wage';
+              $budget = "hourly";
+            }
             elseif ($activityObject->type == 'p')
+            {
               $activityObject->type = 'Per Unit';  
+              $budget = "perunit";
+            }
             else 
+            {
               $activityObject->type = 'Unspecified';
+              $budget = '';
+            }
             $url = "/freelance/assignments/view/".$assignmentObject->id;
             $activityName = $activityObject->_html->title;
           break;
@@ -131,7 +144,7 @@
           break;
         }
         ?>
-        <div class="<?=$class?>-activity activity-instance span-15 append-bottom" status="Closed" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
+        <div class="<?=$class?>-activity <?=$budget?> activity-instance span-15 append-bottom" status="Closed" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
             <hr class="span-16 activity-separator"/>
           <div itemscope="itemscope" itemtype="http://schema.org/Event" class=       "instance-info span-8">
             <div itemprop="name" class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>

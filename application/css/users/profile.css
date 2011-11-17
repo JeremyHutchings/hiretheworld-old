@@ -469,7 +469,7 @@ div.activity-instance
 }
 div.design-activity
 {
-  background: url(/application/images/employers-profile-icons-design.png) no-repeat;
+  background: url(/application/images/icon-contests-design.png) no-repeat;
   background-position: 10px 15px;
 }
 div.idea-activity
@@ -477,9 +477,19 @@ div.idea-activity
   background: url(/application/images/employers-profile-icons-idea.png) no-repeat;
   background-position: 10px 15px;
 }
-div.job-activity
+div.job-activity.perunit
 {
-  background: url(/application/images/employers-profile-icons-freelance.png) no-repeat;
+  background: url(/application/images/icon-jobs-perunit.png) no-repeat;
+  background-position: 10px 15px;
+}
+div.job-activity.hourly
+{
+  background: url(/application/images/icon-jobs-hourly.png) no-repeat;
+  background-position: 10px 15px;
+}
+div.job-activity.fixed
+{
+  background: url(/application/images/icon-jobs-fixed.png) no-repeat;
   background-position: 10px 15px;
 }
 div.instance-title a

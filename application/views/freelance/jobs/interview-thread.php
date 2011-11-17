@@ -19,8 +19,10 @@
     
     <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
+      <? $author = $comment->author(); ?>
+    
       <div class="comment span-11 append-bottom">
-  		<? $own_message = ($comment->author()->id == $this->auth_user->id) ?>
+  		<? $own_message = ($author->id == $this->auth_user->id) ?>
 
       <? if($own_message): ?>
         <div class="sender span-11 owner ">
@@ -28,14 +30,12 @@
         </div>
       <? else: ?>
         <div class="sender span-11 respondent ">
-          <? if ($job->owner()->id == $comment->author()->id): ?>
-            Employer said 
-          <? elseif($comment->author()->id == $application->provider_id): ?>
-            Contractor said 
-          <? elseif($comment->author()->isAdministrator()): ?>
-            <?= $comment->author()->_html->user_name.'(Administrator) said ' ?>
+          <? if ($job->owner()->id == $author->id or $author->id == $application->provider_id): ?>
+            <?= $author->_html->displayName(false) ?> said 
+          <? elseif($author->isAdministrator()): ?>
+            <?= $author->_html->user_name.'(Administrator) said ' ?>
           <? else: ?>
-            <?= $comment->author()->_html->user_name.' said ' //If we get here, that means someone who shouldn't see this made a comment, and thus there is a security issue ?>
+            <?= $author->_html->user_name.' said ' //If we get here, that means someone who shouldn't see this made a comment, and thus there is a security issue ?>
           <? endif ?>
           (<?= format($comment->date) ?>):
         </div>

@@ -1,9 +1,6 @@
 
 <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
 <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
-<? $dashboard_placeholder = false; ?>
-
-<? $dashboard_placeholder = 0 ?>
 
 <div id="dashboard" class="container prepend-top">
   <div class="span-5">
@@ -318,70 +315,58 @@
             <tr><th colspan='5'><hr /></th></tr>
           </tfoot>
           <tbody>
-          <? $counter = 0 ?>
           <? 
-            foreach($pr_contests as $contest): 
+          $counter = 0;
+          foreach($pr_contests as $contest): 
             $winnerObject->read($contest->project_winner_id);
-            $contest = $contestObject->load($contest) 
+            $contest = $contestObject->load($contest);
+            $contest->initializeProject( $contest->project_type_id, $contest->budget_type_id );
+
+            if( ($contest->status('Wrap Up') and $contest->winnersSelected() and $this->dt_user->mustCompleteWrapUp($contest)) )
+              $link = site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id );
+            else
+              $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
+
+            $short_name = $contest->_html->name;
+            if (strlen($short_name) > 25) $short_name = substr($short_name, 0, 25) . '...';
+
+            $counter++
           ?>
-            <? 
-              $contest->initializeProject( $contest->project_type_id, $contest->budget_type_id );
-              $timeRemaining = $contest->remainingTime();
-              if( $contest->status('Draft') )
-                if( $contest->isType('dt_project') )
-                  $link = site_url('designtourney/projects/new/'.$this->$contest->id);
-                else
-                  $link = site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
-            
-              elseif( ($contest->status('Wrap Up') and $contest->winnersSelected() and $this->dt_user->mustCompleteWrapUp($contest)) )
-                $link = site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id );
-              else
-                $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
-            ?>
-            <? $counter++ ?>
-            <? if($counter == count($pr_contests)): ?>
-            <tr class="last-child">
-            <? else: ?>
-            <tr>
-            <? endif ?>
+            <tr<?= ( $counter == count($pr_contests) ) ? ' class="last-child"' : '' ?>>
             
             <td>
-              <? $short_name = $contest->_html->name ?>
-              <? if (strlen($short_name) > 25): ?>
-                <? $short_name = substr($short_name, 0, 25) . '...' ?>
-              <? endif ?>
               <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>
-            <td><a class="bluetext number" href = " <?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?> "><?= $contest->numberOfEntries() ?></span></td>
-            <td><a class="bluetext number" href = " <?= $link ?> "><?= $contest->commentsCount() ?></span></td>
-            <? if ( $contest->status('Open') ): ?>
-              <td><?= $timeRemaining ?></td>
+            <td>
+              <a class="bluetext number" href = " <?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?> "><?= $contest->numberOfEntries() ?></a>
+            </td>
+            <td>
+              <a class="bluetext number" href = " <?= $link ?> "><?= $contest->commentsCount() ?></a>
+            </td>
+            <? if( $contest->status('Open') ): ?>
+              <td><?= $contest->remainingTime() ?></td>
               <td class=" status-icon"><span class="icon-status-green icon-left status">Open</span></td>
-            <? elseif ($contest->status('Wrap Up')): ?> 
-              <td> <?= $timeRemaining ?> 
-              <? if ($dt_user->mustCompleteWrapUp($contest) ):  ?>
-                <? if(!$winnerObject->fileUploaded()) :?>
+            <? elseif( $contest->status('Wrap Up') ): ?> 
+              <td>
+              <? if( $dt_user->wins($contest) ):  ?>
+                You Won!
+              <? else: ?>
+                Contest Ended
+              <? endif ?>
+              <? if( $dt_user->mustCompleteWrapUp($contest) ):  ?>
+                <? if( !$winnerObject->fileUploaded() ): ?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
                   </a>
-                <? elseif(!$this->auth_user->rated($contest) and $contest->requiresRating()) : ?>
+                <? elseif( !$this->auth_user->rated($contest) and $contest->requiresRating() ): ?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
                   </a>
-                <? elseif(!$this->auth_user->rated($contest)): ?>
-                  <? if($contest->getContestType() == category::$_TYPES['dt_project']) :?>
-                  <? //show something ?>
-                    </a>
-                  <? else: ?>
-                    <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
-                      click here!
-                    </a>
-                  <? endif ?>
                 <? endif ?>
               <? endif ?>
               </td>
               <td class="status-icon"><span class="icon-status-yellow icon-left status">Wrap-up</span></td>
-            <? elseif ($contest->status('Complete')): ?>
+            <? elseif( $contest->status('Complete') ): ?>
               <td> <?= dateShort($contest->end_date()) ?></td>
               <td class="status-icon"><span class="icon-status-red icon-left status">Closed</span></td>
             <? endif ?>
@@ -538,7 +523,6 @@
         </table>
       </div>
       <? endif ?>
-      
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
@@ -546,38 +530,7 @@
       </div>
     </div>
     <? endif ?>
-
-    <? if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') ):
-        // nothing else on the dashboard, no prior activity - new user 
-        $dashboard_placeholder = true;
-      ?>
-      <div class="span-19 contests last">
-        <h2 class="center last">Welcome to HiretheWorld</h2>
-          <hr class="space" />
-        <h3 class="align-center last">Your shiny new HiretheWorld account lets you work <em>or</em> get work done - <strong>when</strong> you want, <strong>where</strong> you want and <strong>how</strong> you want.</h3>
-        <hr class="space">
-        <div class="span-19 frame grey align-center append-bottom last">
-          <hr class="space" />
-          <div class="text-padding">
-            <h4 class="prepend-top">We have two innovative ways to get your work done online: A Creative Contest, where hundreds of talented professionals strive to submit work that best meets your needs - or you can hire an individual contractor to complete any task that can be done online.</h3>
-          </div>
-          <a class="action large center" href="<?= site_url('freelance/jobs/mine/active') ?>" title="Get Work Done">Get Your Work Done Now</a>
-          <hr class="space" />
-        </div>
-        <div class="span-19 frame grey align-center last">
-          <hr class="space" />
-          <div class="text-padding">
-            <h4 class="prepend-top">We also have two great ways to find work: look through $1000s of dollars worth of contracts available online right now, then just <em>apply and start earning</em>. Don’t see a job that fits you? Use our job filter to subscribe to your ideal contract and <em>we’ll alert you</em> when your perfect jobs get posted.</h3>
-          </div>
-          <a class="action large center" href="<?= site_url('freelance/applications/mine/open') ?>" title="Browse Jobs and Contests">Start Working &amp; Earning Money</a>
-          <hr class="space" />
-        </div>
-      </div>
-
-    <? endif; ?>
   </div>
-
-  <? if( !$dashboard_placeholder ): ?>
     <div class="span-4 last">
       <div class="widget help">
         <h4>Welcome to Your New Dashboard and Navigation System</h4>
@@ -589,5 +542,5 @@
         <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
       </div>
     </div>
-  <? endif; ?>
+  
 </div>
