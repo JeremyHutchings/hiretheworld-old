@@ -1651,6 +1651,7 @@ class Ledger extends BaseModel
    */
   public static function completeTransfer($user_id, $project_id = null, $use_credits = true)
   {
+    // TODO: need to deal with all currencies later...
     return self::completeTransferByCurrency($user_id, $project_id, null, $use_credits);
   }
 
@@ -1751,9 +1752,6 @@ class Ledger extends BaseModel
 
     }
 
-    // sort $payment_amount so that the default payment amount is first
-    // to absorb any user default or credit amounts
-
     // decrease the payment method overall charge by the offset
     // amount
     $offset_amount = $credits_balance + $default_balance;
@@ -1794,21 +1792,34 @@ class Ledger extends BaseModel
 
     // charge each payment method: these amounts go into the user's
     // default account
-    $charge_ok = true;
     foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
     {
-      $status = self::fundUser($payment_method_amount, $payment_method_id, $currency);
-      if ($status === false)
+      if ($payment_method_amount > 0)
       {
-        $charge_ok = false;
-        break;
+        $status = self::fundUser($payment_method_amount, $payment_method_id, $currency);
+        if ($status === false)
+        {
+          return false;
+        }
+
       }
 
     }
 
     // post amounts from the user's account into project accounts
+    foreach ($project_balances as $project_id => $project_data)
+    {
+      $amount = $project_data->pending * -1;
+      $status = self::fundProject($amount, $user_id, $project_id, $currency);
+      if ($status === false)
+      {
+        return false;
+      }
+
+    }
 
     // convert pending transactions into completed transactions
+    return self::completeTransferConvertPending($project_id, $currency);
   }
 
   /**
