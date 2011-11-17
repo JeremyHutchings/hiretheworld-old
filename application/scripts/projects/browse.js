@@ -518,8 +518,6 @@ $(function(){
     setTimeout(update, 100);
   }
 
-  //Error below here
-
   // handle browse save state
   browse_save_state_shim();
 
