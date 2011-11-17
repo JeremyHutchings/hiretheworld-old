@@ -1187,12 +1187,68 @@ class Ledger extends BaseModel
    * @param string
    * @param string
    * @param integer
-   * @param bool
-   * @param bool
-   * @return integer
+   * @param mixed double|bool
+   * @param mixed integer|object|bool
+   * @return mixed integer|false
    */
   public static function transferProject($recipient, $amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
   {
+    $default_balance = self::userBalance($user_id, $project_id, $currency);
+    $credits_balance = ($use_credits) ? self::balance($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
+    $credits_balance = (is_numeric($use_credits) && ($use_credits < $credits_balance)) ? $use_credits : $credits_balance;
+
+    // transfer credits, debits, then fund any remainder from a payment
+    // method
+    $remaining_amount = $amount;
+
+    // check to see if enough funds are available
+    if (($default_balance + $credits_balance) < $amount)
+    {
+      // if not enough funds are available
+      if (empty($autofund))
+      {
+        return false;
+      }
+
+      // try to fund project first
+      $charge_amount = $amount - ($default_balance + $credits_balance);
+      $status = self::fundProject($charge_amount, $user_id, $project_id, $currency, $note, $invoice_id);
+      if ($status === false)
+      {
+        return false;
+      }
+
+      // payment method charged successfully, so there is enough in the
+      // default account to fund the project account now
+      $remaining_amount -= $charge_amount;
+    }
+
+    // use user credits
+    if (($credits_balance > 0) && ($remaining_amount > 0))
+    {
+      $amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
+      $remaining_amount -= $amount;
+
+      // convert htw credits to real funds first
+      if (!self::useCredits($amount, $user_id, $project_id, $currency))
+      {
+        return false;
+      }
+
+    }
+
+    // use user default
+    if (($default_balance > 0) && ($remaining_amount > 0))
+    {
+      // nothing is happening here, but $remaining_amount should be zero
+      // after this
+      $amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
+      $remaining_amount -= $amount;
+    }
+
+    // transfer the requested amount from the user's project account to
+    // the recipient's project account
+    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $recipient, $project_id, null, null, $currency, $note, $invoice_id);
   }
 
   /**
