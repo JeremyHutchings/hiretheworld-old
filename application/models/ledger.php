@@ -1165,6 +1165,12 @@ class Ledger extends BaseModel
       $remaining_amount -= $amount;
     }
 
+    // sanity check on remaining amount
+    if ($remaining_amount > 0)
+    {
+      return false;
+    }
+
     // transfer the requested amount from the user's default account to
     // the project account
     return self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
@@ -1219,7 +1225,8 @@ class Ledger extends BaseModel
       }
 
       // payment method charged successfully, so there is enough in the
-      // default account to fund the project account now
+      // default account to transfer to the recipient's project account
+      // now
       $remaining_amount -= $charge_amount;
     }
 
@@ -1244,6 +1251,12 @@ class Ledger extends BaseModel
       // after this
       $amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
       $remaining_amount -= $amount;
+    }
+
+    // sanity check on remaining amount
+    if ($remaining_amount > 0)
+    {
+      return false;
     }
 
     // transfer the requested amount from the user's project account to
