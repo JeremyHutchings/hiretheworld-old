@@ -2106,9 +2106,15 @@ class Projects extends CI_Controller {
    * @param object (contest object)
    */
   private function tweet($project, $type)
-  {
+  {    
+    if (ENVIRONMENT == 'production')
+    {
       $this->load->library('bitly');
-    //OUTSIDE ENVIRONMENT CHECK FOR TESTING PURPOSES
+      $this->load->library('tweet');
+
+      $this->config->item('tweet_access_token');
+      $this->tweet->set_tokens(array('oauth_token' => $this->config->item('tweet_access_token'), 'oauth_token_secret' => $this->config->item('tweet_token_secret')));
+       
       if( $type == 'publish' )
       {
         $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) . $project->projectType()->hash_tag;
@@ -2121,15 +2127,6 @@ class Projects extends CI_Controller {
       {
         $message = $project->name . ' Upgraded! Now ' . money($project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) . $project->projectType()->hash_tag;
       }
-      
-    $this->session->set_usermsg(2, $message);
-    if (ENVIRONMENT == 'production')
-    {
-      $this->load->library('tweet');
-
-      $this->config->item('tweet_access_token');
-      $this->tweet->set_tokens(array('oauth_token' => $this->config->item('tweet_access_token'), 'oauth_token_secret' => $this->config->item('tweet_token_secret')));
-
      
       $this->tweet->call('post', 'statuses/update', array('status' => $message));
       $this->tweet->logout();
