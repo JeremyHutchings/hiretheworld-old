@@ -31,7 +31,7 @@
 
     <? if(!empty($entry->description)): ?>
       <h5><?= $entry->project()->projectType()->_html->name ?> Description:</h5>
-      <p><span itemprop="dsecription"><?= $entry->_html->description ?></span></p>
+      <p><span itemprop="description"><?= $entry->_html->description ?></span></p>
     <? endif ?>
 
     <? if(!empty($entry->disclaimer)): ?>

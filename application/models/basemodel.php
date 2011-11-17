@@ -21,6 +21,7 @@ class BaseModel extends CI_Model
    */
   //var $_raw;
   //var $_html;
+  //var $_xml;
   //var $_uri;
   //var $_js;
 
@@ -61,6 +62,10 @@ class BaseModel extends CI_Model
       case '_html' :
         $this->load->helper('encoding');
         $this->$name = new Readonly_htmlentities($this, null, true, ENT_QUOTES, $this->config->item('charset'));
+        break;
+      case '_xml' :
+        $this->load->helper('encoding');
+        $this->$name = new Readonly_xmlentities($this, null, true);
         break;
       case '_uri' :
         $this->load->helper('encoding');
