@@ -1269,6 +1269,8 @@ class Ledger extends BaseModel
    *
    * Transfer funds from a project account to a user's main account.
    * Only balances from completed transactions may be withdrawn.
+   * Only default attribute funds may be withdrawn.  Credits may not be
+   * withdrawn.
    *
    * If $amount is true, withdraw the entire amount from the project
    * account.
@@ -1281,10 +1283,28 @@ class Ledger extends BaseModel
    * @param string
    * @param string
    * @param integer
-   * @return integer
+   * @return mixed integer|false
    */
   public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
   {
+    $default_balance = self::userBalance($user_id, $project_id, $currency);
+
+    if ($amount === true)
+    {
+      // withdraw entire amount
+    }
+    if (is_numeric($amount))
+    {
+      // can't withdraw more than the balance
+      if ($amount > $default_balance)
+      {
+        return false;
+      }
+
+    }
+
+    // transfer from project account to user account
+    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, null, null, null, $currency, $note, $invoice_id);
   }
 
   /**
