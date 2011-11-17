@@ -1012,7 +1012,8 @@ class Ledger extends BaseModel
    * Add $amount in $currency into default account of the user
    * associated with $payment_method.  Set the type to 'default'.
    *
-   * Return the last transaction id or false on error.
+   * Return the last transaction id or false on error.  Return false if
+   * $amount <= 0 or empty($payment_method)
    *
    * @param double
    * @param mixed object|integer
@@ -1023,6 +1024,12 @@ class Ledger extends BaseModel
    */
   public static function fundUser($amount, $payment_method, $currency = null, $note = null, $invoice_id = null)
   {
+    if (($amount <= 0) || empty($payment_method))
+    {
+      return false;
+    }
+
+    // load payment method if payment_method is an id
     if (is_numeric($payment_method))
     {
       $ci = &get_instance();
@@ -1031,7 +1038,7 @@ class Ledger extends BaseModel
       $payment_method->read($payment_method_id);
     }
 
-    if (!$payment_method->exists())
+    if ((!is_object($payment_method)) || (!$payment_method->exists()))
     {
       return false;
     }
