@@ -108,7 +108,7 @@ $(function(){
       $(this).val() = field.val().substring(0,maxlen);
     else if( length_remaining > 10 )
       span.removeClass('error');
-  });
+  }).keyup();
 });
 
 
