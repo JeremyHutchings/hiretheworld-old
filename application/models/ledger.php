@@ -1102,10 +1102,72 @@ class Ledger extends BaseModel
    * @param integer
    * @param mixed double|bool
    * @param mixed integer|object|bool
-   * @return integer
+   * @return mixed integer|false
    */
   public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
   {
+    if (is_null($user_id))
+    {
+      return true;
+    }
+
+    $default_balance = self::userBalance($user_id, null, $currency);
+    $credits_balance = ($use_credits) ? self::balance($user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
+    $credits_balance = (is_numeric($use_credits) && ($use_credits < $credits_balance)) ? $use_credits : $credits_balance;
+
+    // transfer credits, debits, then fund any remainder from a payment
+    // method
+    $remaining_amount = $amount;
+
+    // check to see if enough funds are available
+    if (($default_balance + $credits_balance) < $amount)
+    {
+      // if not enough funds are available
+      if (empty($autofund))
+      {
+        return false;
+      }
+
+      // try to charge payment method
+      $payment_method_id = self::payment_method_id($user_id, $autofund);
+      $charge_amount = $amount - ($default_balance + $credits_balance);
+      $status = self::fundUser($charge_amount, $payment_method_id, $currency);
+      if ($status === false)
+      {
+        return false;
+      }
+
+      // payment method charged successfully, so there is enough in the
+      // default account to fund the project account now
+      $remaining_amount -= $charge_amount;
+    }
+
+    // use user credits
+    if (($credits_balance > 0) && ($remaining_amount > 0))
+    {
+      $amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
+      $remaining_amount -= $amount;
+
+      // convert htw credits to real funds first
+      if (!self::useCredits($amount, $user_id, null, $currency))
+      {
+        return false;
+      }
+
+    }
+
+    // use user default
+    if (($default_balance > 0) && ($remaining_amount > 0))
+    {
+      // nothing is happening here, but $remaining_amount should be zero
+      // after this
+      $amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
+      $remaining_amount -= $amount;
+    }
+
+    // transfer the requested amount from the user's default account to
+    // the project account
+    return self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency);
   }
 
   /**
@@ -1393,7 +1455,7 @@ class Ledger extends BaseModel
     }
 
     // if there are not enough funds available:
-    $payment_method_id = (empty($autofund)) ? null : self::payment_method_id($source->user_id, $autofund);
+    $payment_method_id = self::payment_method_id($source->user_id, $autofund);
     switch ($source->status)
     {
       case self::$_STATUS['proposed'] :
@@ -2263,19 +2325,28 @@ class Ledger extends BaseModel
    * Get payment method from $payment_method.  $payment_method may be
    * an integer, object, or true.
    *
+   * If payment_method doesn't match ther user_id, return null.  For
+   * efficiency, only check for a user id match if payment_method is
+   * an object (and the data is already available).  Return null on
+   * error to indicate that there is no payment method.
+   *
    * @param integer
    * @param mixed true|object|integer
-   * @return mixed integer|false
+   * @return mixed integer|null
    */
   protected static function payment_method_id($user_id, $payment_method = true)
   {
-    if (is_numeric($payment_method))
+    if (empty($payment_method))
+    {
+      return null;
+    }
+    elseif (is_numeric($payment_method))
     {
       return $payment_method;
     }
     elseif (is_object($payment_method))
     {
-      return $payment_method->id;
+      return ($payment_method->user_id == $user_id) ? $payment_method->id : null;
     }
 
     // get default payment method
@@ -2286,11 +2357,11 @@ class Ledger extends BaseModel
     if ($user->exists())
     {
       $payment_method = $user->primaryPaymentMethod();
-      return ($payment_method->exists()) ? $payment_method->id : false;
+      return ($payment_method->exists()) ? $payment_method->id : null;
     }
 
     // error...
-    return false;
+    return null;
   }
 
   public function validateChild()
