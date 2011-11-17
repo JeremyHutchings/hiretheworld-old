@@ -1131,7 +1131,7 @@ class Ledger extends BaseModel
       // try to charge payment method
       $payment_method_id = self::payment_method_id($user_id, $autofund);
       $charge_amount = $amount - ($default_balance + $credits_balance);
-      $status = self::fundUser($charge_amount, $payment_method_id, $currency);
+      $status = self::fundUser($charge_amount, $payment_method_id, $currency, $note, $invoice_id);
       if ($status === false)
       {
         return false;
@@ -1167,7 +1167,7 @@ class Ledger extends BaseModel
 
     // transfer the requested amount from the user's default account to
     // the project account
-    return self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency);
+    return self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
   }
 
   /**
