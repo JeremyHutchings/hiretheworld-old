@@ -964,7 +964,7 @@ class Ledger extends BaseModel
    * account is tracked like any other account, but no limit should be
    * enforced.
    *
-   * Return the transaction id or null on error.
+   * Return the transaction id or false on error.
    *
    * @param double
    * @param integer
@@ -986,7 +986,7 @@ class Ledger extends BaseModel
    * that the released htw credits can not be withdrawn by the user who
    * is paying with credits.
    *
-   * Return the transaction id or null on error.
+   * Return the transaction id or false on error.
    *
    * @param double
    * @param integer
@@ -1074,7 +1074,8 @@ class Ledger extends BaseModel
    *
    * Fund a project sub-account from the default account.  If
    * $use_credits is true, use any amount from the user's credits
-   * subaccount first.
+   * subaccount first.  If $use_credits is a number, use that value
+   * as the credit amount.
    *
    * If $autofund is false, check the balance of the user's default
    * account first and return false if there are not enough funds.
@@ -1091,7 +1092,7 @@ class Ledger extends BaseModel
    * (the source user is null).  In this case, always return true to
    * indicate successful funding.
    *
-   * Return the transaction id or null on error.
+   * Return the transaction id or false on error.
    *
    * @param double
    * @param integer
@@ -1099,8 +1100,8 @@ class Ledger extends BaseModel
    * @param string
    * @param string
    * @param integer
-   * @param bool
-   * @param bool
+   * @param mixed double|bool
+   * @param mixed integer|object|bool
    * @return integer
    */
   public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
@@ -1115,7 +1116,7 @@ class Ledger extends BaseModel
    *
    * See method fundProject for a discussion on $autofund.
    *
-   * Return the transaction id or null on error.
+   * Return the transaction id or false on error.
    *
    * @param integer
    * @param double
@@ -1141,7 +1142,7 @@ class Ledger extends BaseModel
    * If $amount is true, withdraw the entire amount from the project
    * account.
    *
-   * Return the transaction id or null on error.
+   * Return the transaction id or false on error.
    *
    * @param double
    * @param integer
@@ -1169,7 +1170,7 @@ class Ledger extends BaseModel
    * If $amount is true, withdraw the entire amount from the user
    * account.
    *
-   * Return the transaction id or null on error.
+   * Return the transaction id or false on error.
    *
    * @param double
    * @param object
