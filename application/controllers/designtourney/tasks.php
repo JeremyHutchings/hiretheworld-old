@@ -1,7 +1,7 @@
 <?
 /**
- * Tasks 
- * 
+ * Tasks
+ *
  * @uses CI_Controller
  * @package Designtourney
  */
@@ -9,9 +9,9 @@ class Tasks extends CI_Controller {
 
 	function __construct()
 	{
-		parent::__construct();	
-    $this->config->setSite('designtourney');	
-		$this->load->helper('email');	
+		parent::__construct();
+    $this->config->setSite('designtourney');
+		$this->load->helper('email');
 	}
 
   function contestEnded( $verification = null )
@@ -46,7 +46,7 @@ class Tasks extends CI_Controller {
     $data['subject'] = 'Contest Ended Cron Complete';
     sendEmail($data, false);
   }
-  	
+
 	function projectsStartedLastDay($verification = null)
 	{
     // UPC code of crystal light.
@@ -91,5 +91,73 @@ class Tasks extends CI_Controller {
     $data['subject'] = 'New Projects Cron Complete';
     sendEmail($data, false);
 	}
+
+
+  /**
+   * Process subscriptions for contest upgrades
+   */
+  function processSubscriptions($verification = null, $user_id = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->helper('email');
+    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
+
+    $number_of_users = 0;
+
+    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
+    foreach ($user_ids as $user_id)
+    {
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2101); //This is the object_type and message_type for contest extension upgrade subscriptions
+
+      if (count($logEntries))
+      {
+        // load each user individually
+        $this->HTW_User->read($user_id);
+
+        // emit email through expiry email view
+        $data['subject'] = 'A contest you are competing in has been extended!';
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['reply-to'] = 'evan@hiretheworld.com';
+
+        $data['pending'] = true;
+
+        $data['logEntries'] = $logEntries;
+        $data['user'] = $this->HTW_User;
+
+        sendMassEmail('emails/batch-paid-extension', $data);
+        $number_of_users++;
+      }
+
+      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2102); //This is the object_type and message_type for contest prize upgrade subscriptions
+
+      if (count($logEntries))
+      {
+        // load each user individually
+        $this->HTW_User->read($user_id);
+
+        // emit email through expiry email view
+        $data['subject'] = 'A contest you are competing in has better prizes!';
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['reply-to'] = 'evan@hiretheworld.com';
+
+        $data['pending'] = true;
+
+        $data['logEntries'] = $logEntries;
+        $data['user'] = $this->HTW_User;
+
+        sendMassEmail('emails/batch-more-prizes', $data);
+        $number_of_users++;
+      }
+    }
+
+    $data['processed_objects'] = $number_of_users;
+    $data['user']->email_address = 'crons@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Batch Subscriptions Cron Complete';
+    sendEmail($data, false);
+  }
 }
 ?>
