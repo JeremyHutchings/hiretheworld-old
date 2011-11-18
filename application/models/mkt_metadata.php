@@ -7,10 +7,10 @@
  * @package HTW
  * @subpackage mkt
  */
-class Address extends BaseModel
+class MktMetadata extends BaseModel
 {
   // db attributes
-  /** @var integer address id */
+  /** @var integer mkt_metatdata_id */
   var $id;
   /** @var integer */
   var $contest_id;

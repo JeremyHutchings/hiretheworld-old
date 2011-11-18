@@ -68,7 +68,7 @@ where mkt_material = 1;
 /*
 
   Change the old mkt_material flag in dt_projects from a flag to say
-  if the contest was good mkt material, to be a flag that says if we've looked
+  if the contest was good mkt material, to be a flag that just says if we've looked
   at it and decided if it's good mkt material or not.
 
 */

@@ -2,7 +2,7 @@
   <ul id="tabs" class="buttons compact dark-grey">
     <li <?= ($page == 'users')? 'class="first current"' : 'class="first"' ?>><a href="<?= site_url('admin/users') ?>">Users</a></li>
     <li <?= ($page == 'listUsers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listUsers') ?>">Users List</a></li>
-    <li <?= ($page == 'listPaymentMethods')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listPaymentMethods') ?>">Payment Methods</a></li>
+    <li <?= ($page == 'listPaymentMethods')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listPaymentMethods') ?>">Paymnt Mthds</a></li>
     <li <?= ($page == 'jobs')? 'class="current"' : '' ?>><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
     <li <?= ($page == 'design-contests')? 'class="current"' : '' ?>><a href="<?=site_url('admin/designContests') ?>">Contests</a></li>
     <li <?= ($page == 'withdrawals')? 'class="current"' : '' ?>><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
