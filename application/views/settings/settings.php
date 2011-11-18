@@ -125,7 +125,7 @@
     <? if( $this->auth_user->isConnected('twitter') ): ?>
       Connected as <?= $this->tweet->user( $this->auth_user )->name ?><img src="<?= $this->tweet->user( $this->auth_user )->profile_image_url_https ?>" alt="avatar" />
       <br />
-      <a href="<?= site_url('notifications/settings/?twitter_logout=1') ?>">Disconnect from Twitter</a>
+      <a href="<?= site_url('settings/?twitter_logout=1') ?>">Disconnect from Twitter</a>
     <? else: ?>
       <a href="<?= $this->tweet->login_url() ?>">
         <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect to Twitter" />

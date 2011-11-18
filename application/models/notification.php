@@ -759,16 +759,11 @@ class Notification extends BaseModel
         );
       $result = $this->facebook->api('/me/feed/', 'post', $attachment);
       }
-      // if($data['user']->isConnected('twitter'))
-      // {
-      //   $attachment = array
-      //   (
-      //     'status' => $this->postSharing($parent, $data),
-      //     'oAuthToken' => $data['user']->token('twitter_oauth')->token,
-      //     'oAuthSecret' => $data['user']->token('twitter_secret')->token
-      //   );
-      // $result = $this->tweet->post('statuses/update', $attachment);
-      // }
+      if($data['user']->isConnected('twitter'))
+      {
+        $this->tweet->set_tokens( array('oauth_token' => $data['user']->token('twitter_oauth')->token, 'oauth_token_secret' => $data['user']->token('twitter_secret')->token) );
+        $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
+      }
       
     }
     // Sending an email to the user if hf is wants to get email notifications about this event
@@ -1642,21 +1637,22 @@ class Notification extends BaseModel
 
   private function postSharing($parent, $data)
   {
+    $this->load->library('bitly');
     $message = '';
     switch($parent)
     {
       case '8':
       case '14':
         if( !$data['user']->owns($data['assignment']->job()) )
-          $message = 'I just got hired as '.$data['assignment']->application()->_html->provider_title.' @HiretheWorld. Check out my profile: '.site_url('profile/'.$data['user']->_html->user_name);
+          $message = 'I just got hired as '.$data['assignment']->application()->_html->provider_title.' @HiretheWorld. Check out my profile: '.$this->bitly->shorten(site_url('profile/'.$data['user']->_html->user_name));
         else
-          $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.site_url('profile/'.$data['assignment']->provider()->_html->user_name);
+          $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
         break;
       case '17':
-        $message = 'I just won '.$data['project']->_html->name.' @HiretheWorld. Check out my winning design: '.site_url('designtourney/'.$data['project']->id);
+        $message = 'I just won '.$data['project']->_html->name.' @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/'.$data['project']->id));
         break;
       case '30':
-        $message = 'I just picked a winner for my '.$data['project']->_html->name. ' @HiretheWorld; tkae a look and let me know what you think!'.site_url('designtourney/'.$data['project']->id);
+        $message = 'I just picked a winner for my '.$data['project']->_html->name. ' @HiretheWorld; tkae a look and let me know what you think!'.shorten(site_url('designtourney/'.$data['project']->id));
         break;
     }
     return $message;
