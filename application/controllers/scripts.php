@@ -164,6 +164,27 @@ class Scripts extends CI_Controller {
     }
     echo 'done';
   }
+
+  public function fixNotifications()
+  {
+    $notifications = $this->db->select('notifications')->from('users')->group_by('notifications')->get()->result();
+
+    foreach($notifications as $noti)
+    {
+      $notis = explode('|', $noti->notifications);
+      $temp = '';
+      foreach($notis as $cur)
+      {
+        $pos = strpos($cur, '_');
+        if($pos !== false)
+        {
+          $day = explode('_', $cur);
+          $temp .= '26_'.$day[1].'|';
+        }  
+      }
+      $this->db->update('users', array('notifications'=>$temp), array('notifications'=>$noti->notifications) );
+    }
+  }
   /*function sendMail()
   {
     $this->load->helper('email');
