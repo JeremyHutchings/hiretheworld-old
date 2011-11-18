@@ -203,16 +203,6 @@ class Settings extends CI_Controller {
   }
   private function changePersonal()
   {
-    if ( $this->auth_user->prefers('24') )
-    {
-      //MailChimp
-      $this->load->library('MCAPI');
-      //Test List ID
-      $listID = htw_user::$_MAILING_LIST_ID['htw'];
-      $emailAddr = $this->input->post('email_addr');
-      $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
-      $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
-    }
     if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
     {
       $this->auth_user->set_usermsg(4, "Unexpected input parameter");
@@ -270,6 +260,18 @@ class Settings extends CI_Controller {
       $email['view'] = 'emails/confirmation';
       $this->load->helper('email');
       sendEmail($email);
+
+      // Update the user's email on mailchimp
+      if ( $this->auth_user->prefers('24') )
+      {
+        //MailChimp
+        $this->load->library('MCAPI');
+        //Test List ID
+        $listID = htw_user::$_MAILING_LIST_ID['htw'];
+        $emailAddr = $this->input->post('email_addr');
+        $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
+        $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
+      }
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
     elseif( !$authenticated )

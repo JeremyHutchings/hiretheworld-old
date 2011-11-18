@@ -8,4 +8,6 @@ CREATE TABLE users_settings
 	PRIMARY KEY (id)
 )
 
+UPDATE users SET user_name = REPLACE(user_name,' ', '-');
+
 -- create a new table which stores the user's notification settings

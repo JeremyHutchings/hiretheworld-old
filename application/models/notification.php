@@ -1653,10 +1653,10 @@ class Notification extends BaseModel
           $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
         break;
       case '17':
-        $message = 'I just won '.$data['project']->_html->name.' @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/'.$data['project']->id));
+        $message = 'I just won "'.$data['project']->_html->name.'" @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/'.$data['project']->id));
         break;
       case '30':
-        $message = 'I just picked a winner for my '.$data['project']->_html->name. ' @HiretheWorld; tkae a look and let me know what you think!'.shorten(site_url('designtourney/'.$data['project']->id));
+        $message = 'I just picked a winner for my "'.$data['project']->_html->name. '" @HiretheWorld; take a look and let me know what you think!'.shorten(site_url('designtourney/'.$data['project']->id));
         break;
     }
     return $message;

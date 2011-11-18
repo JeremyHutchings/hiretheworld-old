@@ -532,6 +532,7 @@ class Users extends CI_Controller {
   function processLogin()
   {
     $user_name = $this->input->post('user_name');
+    $user_name = trim( str_replace(' ', '-', $user_name) );
     $password = $this->input->post('password');
 
     // need to set validation rules or else login.php view calling
