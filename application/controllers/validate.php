@@ -32,7 +32,7 @@ class Validate extends CI_Controller {
     $data['data'] = false;
     if( is_numeric( $current_value ) )
       $this->db->where( "id !=", $current_value);
-    elseif( $current_value = 'current_user' and $this->auth_user->loggedIn() )
+    elseif( $current_value == 'current_user' and $this->auth_user->loggedIn() )
       $this->db->where('id !=', $this->auth_user->id );
 
     switch($type)

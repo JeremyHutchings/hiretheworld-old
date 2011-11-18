@@ -1765,12 +1765,7 @@ class HTW_User extends BaseModel
    */
   public function isPrivate()
   {
-    if( !isset($this->_custom_vars['_private']))
-    {
-      $this->_private = $this->db->select()->get_where('users', array('id'=>$this->id))->row()->private;
-      $this->_custom_vars['_private'] = true;
-    }
-    return $this->_private;
+    return $this->private === 1;
   }
 
   /**

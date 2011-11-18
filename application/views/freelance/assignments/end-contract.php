@@ -28,8 +28,8 @@
             <?= form_label('Reason for closing the contract:') ?>
           </div>
           <div class="span-13 last">
-            <? foreach ( $reasons as $reason ): ?>
-              <? if ($reason->id != 4): // 4 stands for rejected by freelancer ?>
+            <? foreach( $reasons as $reason ): ?>
+              <? if( $reason->id != 4 ): // 4 stands for rejected by freelancer ?>
               <div class="span-13 last">
                 <div class="span-1">
                   <?= form_radio(array('name'=>'reason_id','id'=>$reason->id, 'value'=>$reason->id,'checked'=>false,'class'=>'required')) ?>

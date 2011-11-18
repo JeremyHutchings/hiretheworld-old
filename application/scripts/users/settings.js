@@ -11,9 +11,7 @@ $(function()
 
   $('a#btn-password-save').live('click',function(ev){
     ev.preventDefault();
-    if ($('form#password-form').valid()){
-      $('form#password-form').submit();
-    }
+    $('form#password-form').submit();
   });
 
   $('a#btn-pref-save').click(function(ev){
@@ -21,12 +19,7 @@ $(function()
     $('form#preferences-form').submit();
   });
 
-  $('input[type="checkbox"].mand').change(function(ev){
-    if(!$(this).is(':checked')){
-      $(this).attr('checked', 'checked');
-      alert('Sorry, but you can not unsubscribe this option.')
-    }
-  });
+  $('input[type="checkbox"].mand').attr('disabled', 'disabled');
 
   $('select[name="country_id"]').change(function(ev) {
     var state_div = $('#state-div'),
@@ -86,11 +79,28 @@ $(function()
       area_code: {
         maxlength: 6
       },
-      email_address: {
-        remote: $('#base_url').val()+'validate/unique/email_address/'
+      email_addr: {
+        email: true,
+        remote: {
+          url: $('#base_url').val()+'validate/unique/email_address/current_user/',
+          type: "get",
+          data: {
+            email_address: function() {
+               return $('input[name="email_addr"]').val();
+            }
+          }
+        }
       },
-      password: {
-        remote: $('#base_url').val()+'validate/password'
+      passw: {
+        remote: {
+          url: $('#base_url').val()+'validate/password',
+          type: "get",
+          data: {
+            password: function() {
+              return $('input[name="passw"]').val(); 
+            }
+          }
+        }
       }
     },
     messages: {
@@ -118,7 +128,7 @@ $(function()
       email_address: {
         remote: 'This email address is already in use'
       },
-      password: {
+      passw: {
         remote: 'Invalid password',
         required: 'Please enter your password'
       }
