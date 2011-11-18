@@ -214,19 +214,26 @@ class Applications extends CI_Controller {
       {
         $invited = $this->job->candidate($this->auth_user->id)->is('invited');
 
-        //TODO: Make the file upload section correspond to P2P logic
-        $this->load->model('file');
         $errors = false;
-        if( $_FILES['attachment']['name'] != '' )
+        $this->load->model('file');
+        if( !empty( $_FILES ) and $_FILES['file_1']['name'] != '' )
         {
-          $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = 51200; // 50 MB
-          $config['encrypt_name'] = true;
-          $config['allowed_types'] = '*';
-          $this->load->library('upload', $config);
-          if( !$this->upload->do_upload('attachment') )
-            $errors = $this->upload->display_errors();
-        }
+          if( !$this->upload->do_upload('file_1') )
+          {
+            $errors = $this->upload->display_errors(); // this gets the standard display error
+          }
+          else
+          {
+            $this->load->model('file');
+            $this->file->clear();
+            $this->file->type = $this->file->type('fjaf')->id;
+            $this->file->source_id = $this->job->id;
+            $this->file->save( $this->upload->data() );
+            $data['file']['link'] = $this->file->link();
+            $data['file']['id'] = $this->file->id;
+            $data['file']['name'] = $this->file->name;
+          }
+        } 
 
         if( !$errors )
         { 
@@ -579,7 +586,8 @@ class Applications extends CI_Controller {
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
-      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->terms()->bid, 2)) )
+      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->terms()->bid, 2))
+        or (ENVIRONMENT == 'local') )
       {
         $title = $this->input->post('provider_title');
 
