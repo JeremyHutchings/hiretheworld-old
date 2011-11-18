@@ -17,6 +17,8 @@ class Api extends CI_Controller
     $this->load->model( 'htw_user', 'user', true );
   }
 
+/* DO NOT REFORMAT text output of this function
+refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
   function vanillaSSO()
   {
     if( $this->auth_user->loggedIn() ) {  
