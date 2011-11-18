@@ -103,53 +103,57 @@ class Tasks extends CI_Controller {
       return;
 
     $this->load->helper('email');
-    $this->load->model(array('HTW_User', 'Subscription', 'SystemLog'));
+    $this->load->model(array('DT_User', 'Subscription', 'SystemLog', 'Project'));
 
     $number_of_users = 0;
 
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
+    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(array(2101, 2102)) : array((int)$user_id);
     foreach ($user_ids as $user_id)
     {
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2101); //This is the object_type and message_type for contest extension upgrade subscriptions
 
-      if (count($logEntries))
+      foreach($logEntries as $logEntry)
       {
         // load each user individually
-        $this->HTW_User->read($user_id);
+        $this->DT_User->read($user_id);
+        $this->project->read($logEntry->object_key);
 
-        // emit email through expiry email view
-        $data['subject'] = 'A contest you are competing in has been extended!';
-        $data['recipients'] = $this->HTW_User->email_address;
-        $data['reply-to'] = 'evan@hiretheworld.com';
+        if($this->DT_User->designedFor($this->project))
+        {
+          // emit email through paid extension email view
+          $data['subject'] = 'A contest you are competing in has been extended!';
+          $data['recipients'] = $this->DT_User->email_address;
+          $data['reply-to'] = 'evan@hiretheworld.com';
 
-        $data['pending'] = true;
+          $data['contest_name'] = $logEntry->name;
+          $data['user'] = $this->DT_User;
 
-        $data['logEntries'] = $logEntries;
-        $data['user'] = $this->HTW_User;
-
-        sendMassEmail('emails/batch-paid-extension', $data);
-        $number_of_users++;
+          sendMassEmail('emails/batch-paid-extension', $data);
+          $number_of_users++;
+        }
       }
 
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2102); //This is the object_type and message_type for contest prize upgrade subscriptions
 
-      if (count($logEntries))
+      foreach($logEntries as $logEntry)
       {
         // load each user individually
-        $this->HTW_User->read($user_id);
+        $this->DT_User->read($user_id);
+        $this->project->read($logEntry->object_key);
 
-        // emit email through expiry email view
-        $data['subject'] = 'A contest you are competing in has better prizes!';
-        $data['recipients'] = $this->HTW_User->email_address;
-        $data['reply-to'] = 'evan@hiretheworld.com';
+        if($this->DT_User->designedFor($this->project))
+        {
+          // emit email through more prizes email view
+          $data['subject'] = 'A contest you are competing in has better prizes!';
+          $data['recipients'] = $this->DT_User->email_address;
+          $data['reply-to'] = 'evan@hiretheworld.com';
 
-        $data['pending'] = true;
+          $data['contest_name'] = $logEntry->name;
+          $data['user'] = $this->DT_User;
 
-        $data['logEntries'] = $logEntries;
-        $data['user'] = $this->HTW_User;
-
-        sendMassEmail('emails/batch-more-prizes', $data);
-        $number_of_users++;
+          sendMassEmail('emails/batch-more-prizes', $data);
+          $number_of_users++;
+        }
       }
     }
 
