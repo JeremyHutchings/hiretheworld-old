@@ -147,12 +147,13 @@ class Ledger extends BaseModel
   // field.
   /** @var static array */
   static $_ATTR = array(
-    'undefined' => 0,     // no attributes
-    'default'   => 1,     // normal
-    'htwcredit' => 2,     // htw credit
+    'undefined'   => 0,     // no attributes
+    'default'     => 1,     // normal
+    'htwcredit'   => 2,     // htw credit
+    'htwdiscount' => 4,     // htw discount
 
-    'completed' => 16384, // set if a pending transaction has been completed
-    'reversed'  => 32768  // set if a transaction has been reversed
+    'completed'   => 16384, // set if a pending transaction has been completed
+    'reversed'    => 32768  // set if a transaction has been reversed
   );
 
   /** @var ledger constructor */
@@ -975,7 +976,7 @@ class Ledger extends BaseModel
    * add funds into an account from htw credits
    *
    * Add $amount in $currency into the credit account of $user_id.  Set
-   * the attr to 1.
+   * the attr to 'htwcredit' (and don't set the 'default' flag).
    *
    * HTW credits come directly from the system credit account.  This
    * account is tracked like any other account, but no limit should be
@@ -1016,6 +1017,24 @@ class Ledger extends BaseModel
   public static function useCredits($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
     return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, null, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
+  }
+
+  /**
+   * add funds into an account to create a discount
+   *
+   * Add $amount in $currency into $user_id's $project_id account.  Set
+   * the 'discount' attribute flag (in addition to the 'default' flag).
+   *
+   * @param double
+   * @param integer
+   * @param string
+   * @param string
+   * @param integer
+   * @return mixed array|false
+   */
+  public static function addDiscount($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
+  {
+    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['default'] | self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id);
   }
 
   /**
