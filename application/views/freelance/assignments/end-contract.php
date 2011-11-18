@@ -82,9 +82,11 @@
           <div class="span-7 header-lg align-right">
             <?= form_label('Password:') ?>
           </div>
+          <? if( !$this->auth_user->isHacked() ): ?>
           <div class="span-7">
             <?= form_password('password','','class="forget required"') ?>
           </div>
+          <? endif ?>
           <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
           <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
         </div>
