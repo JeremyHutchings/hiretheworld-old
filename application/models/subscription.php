@@ -401,7 +401,7 @@ class Subscription extends BaseModel
       $ci->db->where_in('message_type', $message_types);
     }
 
-    return $ci->db->get($table)->result(), 'user_id')
+    return extract_subelements_from_array($ci->db->get($table)->result(), 'user_id');
   }
 
   /**

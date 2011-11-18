@@ -1179,22 +1179,22 @@ class Projects extends CI_Controller {
           $this->notification->paymentReceived($this->payment);
 
           // Set appropriate system logs
-          if ($purpose = 'publish')
+          if ($purpose == 'publish')
           {
-            $this->project->logClassMessage(project::$_LOG_TYPES['new_project']);
+            $this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
           }
-          elseif ($purpose = 'features')
+          elseif ($purpose == 'features')
           {
-            $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']);
+            $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']); //2100
             if ($prizes)
             {
-              $prizes_log = $this->project->logClassMessage(project::$_LOG_TYPES['higher_total_prizes']);
-              $this->project->logSetClassSuccessor($prizes_log, project::$_LOG_TYPES['feature_upgrade']);
+              $prizes_log = $this->project->logClassMessage(project::$_LOG_TYPES['higher_total_prizes']); //2102
+              $this->project->logSetClassSuccessor($prizes_log->id, project::$_LOG_TYPES['feature_upgrade']);
             }
             if ($extend)
             {
-              $entend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']);
-              $this->project->logSetClassSuccessor($extend_log, project::$_LOG_TYPES['feature_upgrade']);
+              $entend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']); //2101
+              $this->project->logSetClassSuccessor($extend_log->id, project::$_LOG_TYPES['feature_upgrade']);
             }
           }
         }

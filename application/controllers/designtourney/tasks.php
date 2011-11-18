@@ -115,17 +115,19 @@ class Tasks extends CI_Controller {
       foreach($logEntries as $logEntry)
       {
         // load each user individually
+        $this->SystemLog->load($logEntry->data, true, true);
+        $proj = $this->SystemLog->_logged_object;
         $this->DT_User->read($user_id);
-        $this->project->read($logEntry->object_key);
 
-        if($this->DT_User->designedFor($this->project))
+        if($this->DT_User->designedFor($proj))
         {
           // emit email through paid extension email view
           $data['subject'] = 'A contest you are competing in has been extended!';
           $data['recipients'] = $this->DT_User->email_address;
           $data['reply-to'] = 'evan@hiretheworld.com';
 
-          $data['contest_name'] = $logEntry->name;
+          $data['contest_name'] = $proj->name;
+          $data['extension_length'] = $Project::$_EXTENSION_LENGTH;
           $data['user'] = $this->DT_User;
 
           sendMassEmail('emails/batch-paid-extension', $data);
@@ -138,17 +140,19 @@ class Tasks extends CI_Controller {
       foreach($logEntries as $logEntry)
       {
         // load each user individually
+        $this->SystemLog->load($logEntry->data, true, true);
+        $proj = $this->SystemLog->_logged_object;
         $this->DT_User->read($user_id);
-        $this->project->read($logEntry->object_key);
 
-        if($this->DT_User->designedFor($this->project))
+        if($this->DT_User->designedFor($proj))
         {
           // emit email through more prizes email view
           $data['subject'] = 'A contest you are competing in has better prizes!';
           $data['recipients'] = $this->DT_User->email_address;
           $data['reply-to'] = 'evan@hiretheworld.com';
 
-          $data['contest_name'] = $logEntry->name;
+          $data['contest_name'] = $proj->name;
+          $data['prize_amount'] = $proj->combinedPrizeAmounts();
           $data['user'] = $this->DT_User;
 
           sendMassEmail('emails/batch-more-prizes', $data);

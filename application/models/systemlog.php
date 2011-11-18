@@ -291,6 +291,8 @@ class SystemLog extends BaseModel
     $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
     $objectType = self::getObjectType($objectClass);
 
+    $successor = (is_object($successor) and $successor->is(SystemLog)) ? $successor->id : $successor;
+
     $exclude = (is_array($exclude)) ? $exclude : array();
     $exclude[] = $successor;
 
