@@ -17,16 +17,17 @@ class Api extends CI_Controller
     $this->load->model( 'htw_user', 'user', true );
   }
 
-  function session_data()
+  function vanillaSSO()
   {
-    if( $this->auth_user->loggedIn() )
-    {
-      echo "UniqueID={$this->auth_user->id}
-      Name={$this->auth_user->user_name}
-      Email={$this->auth_user->email_address}
-      Access={$this->auth_user->forum_flag}";
+    if( $this->auth_user->loggedIn() ) {  
+    $data['data'] = 'UniqueID='.$this->auth_user->id.'
+Name='.$this->auth_user->user_name.'
+Email='.$this->auth_user->email_address;
     }
-
+    else {
+      $data['data'] = '';
+    }
+    $this->load->view('ajax-response', $data);
   }
 
   /**
