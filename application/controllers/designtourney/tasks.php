@@ -135,30 +135,27 @@ class Tasks extends CI_Controller {
         }
       }
 
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2102); //This is the object_type and message_type for contest prize upgrade subscriptions
+      // $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2102); //This is the object_type and message_type for contest prize upgrade subscriptions
 
-      foreach($logEntries as $logEntry)
-      {
-        // load each user individually
-        $this->SystemLog->load($logEntry->data, true, true);
-        $proj = $this->SystemLog->_logged_object;
-        $this->DT_User->read($user_id);
+      // foreach($logEntries as $logEntry)
+      // {
+      //   // load each user individually
+      //   $this->SystemLog->load($logEntry->data, true, true);
+      //   $proj = $this->SystemLog->_logged_object;
+      //   $this->DT_User->read($user_id);
 
-        if($this->DT_User->designedFor($proj))
-        {
-          // emit email through more prizes email view
-          $data['subject'] = 'A contest you are competing in has better prizes!';
-          $data['recipients'] = $this->DT_User->email_address;
-          $data['reply-to'] = 'evan@hiretheworld.com';
+      //   // emit email through more prizes email view
+      //   $data['subject'] = 'A contest you are competing in has better prizes!';
+      //   $data['recipients'] = $this->DT_User->email_address;
+      //   $data['reply-to'] = 'evan@hiretheworld.com';
 
-          $data['contest_name'] = $proj->name;
-          $data['prize_amount'] = $proj->combinedPrizeAmounts();
-          $data['user'] = $this->DT_User;
+      //   $data['contest_name'] = $proj->name;
+      //   $data['prize_amount'] = $proj->combinedPrizeAmounts();
+      //   $data['user'] = $this->DT_User;
 
-          sendMassEmail('emails/batch-more-prizes', $data);
-          $number_of_users++;
-        }
-      }
+      //   sendMassEmail('emails/batch-more-prizes', $data);
+      //   $number_of_users++;
+      // }
     }
 
     $data['processed_objects'] = $number_of_users;

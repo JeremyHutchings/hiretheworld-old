@@ -84,6 +84,7 @@ class Tasks extends CI_Controller {
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
       if (count($logEntries))
       {
+        $prizeUpgradeLogEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 2102); //This is the object_type and message_type for new jobs/contests subscriptions
         // load each user individually
         $this->HTW_User->read($user_id);
 
@@ -92,9 +93,10 @@ class Tasks extends CI_Controller {
         $data['recipients'] = $this->HTW_User->email_address;
 
         $data['logEntries'] = $logEntries;
+        $data['prizeUpgradeLogEntries'] = $prizeUpgradeLogEntries;
         $data['user'] = $this->HTW_User;
 
-        sendMassEmail('emails/batch-projects', $data);
+        $this->load->view('emails/batch-projects', $data);
         $number_of_users++;
       }
 
