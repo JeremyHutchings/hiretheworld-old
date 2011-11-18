@@ -523,7 +523,7 @@
       if( !$this->_getCallback() )
         $this->setCallback( $this->_strip_query() );
 			$token = $this->_getRequestToken();
-			return $this->_authorizationUrl.'?oauth_token=' . $token->oauth_token.'?save_token=true';
+			return $this->_authorizationUrl.'?oauth_token=' . $token->oauth_token;
 		}
 		
 		private function _getRequestToken()
