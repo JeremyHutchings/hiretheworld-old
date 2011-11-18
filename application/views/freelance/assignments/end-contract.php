@@ -28,8 +28,8 @@
             <?= form_label('Reason for closing the contract:') ?>
           </div>
           <div class="span-13 last">
-            <? foreach ( $reasons as $reason ): ?>
-              <? if ($reason->id != 4): // 4 stands for rejected by freelancer ?>
+            <? foreach( $reasons as $reason ): ?>
+              <? if( $reason->id != 4 ): // 4 stands for rejected by freelancer ?>
               <div class="span-13 last">
                 <div class="span-1">
                   <?= form_radio(array('name'=>'reason_id','id'=>$reason->id, 'value'=>$reason->id,'checked'=>false,'class'=>'required')) ?>
@@ -82,9 +82,11 @@
           <div class="span-7 header-lg align-right">
             <?= form_label('Password:') ?>
           </div>
+          <? if( !$this->auth_user->isHacked() ): ?>
           <div class="span-7">
             <?= form_password('password','','class="forget required"') ?>
           </div>
+          <? endif ?>
           <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
           <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
         </div>
