@@ -165,6 +165,7 @@ class Scripts extends CI_Controller {
     echo 'done';
   }
 
+  // make sure addUserSettings is run before this
   public function fixNotifications()
   {
     $notifications = $this->db->select('notifications')->from('users')->group_by('notifications')->get()->result();
