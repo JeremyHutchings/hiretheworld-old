@@ -49,7 +49,7 @@ class Settings extends CI_Controller {
       $this->auth_user->removeToken('facebook');
       $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
     }
-    if( $this->tweet->logged_in() )
+    if( $this->tweet->logged_in() and !$this->auth_user->isConnected('twitter'))
     {
       $this->auth_user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
       $this->auth_user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );

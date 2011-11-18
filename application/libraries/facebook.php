@@ -146,4 +146,17 @@ class Facebook extends BaseFacebook
     $fb_data = $this->ci->session->userdata('fb_data');
     return "https://graph.facebook.com/".$fb_data['me']['id']."/picture";
   }
+
+  public function postNewsFeed($action, $method, $message)
+  {
+    try
+    {
+      $this->api($action, $method, $message);
+    }
+    catch(Exception $e)
+    {
+      return false;
+    }
+    return true;
+  }
 }

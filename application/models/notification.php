@@ -750,6 +750,14 @@ class Notification extends BaseModel
     if( array_key_exists('shareable', self::$_SUB_GROUPS[$parent]) and $this->userWantsShare($this->user_id, $parent) )
     {
       $this->load->library( array('facebook', 'tweet') );
+
+      if($data['user']->isConnected('twitter'))
+      {
+        $this->tweet->set_tokens( array('oauth_token' => $data['user']->token('twitter_oauth')->token, 'oauth_token_secret' => $data['user']->token('twitter_secret')->token) );
+        $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
+        $this->tweet->logout();
+      }
+      
       if($data['user']->isConnected('facebook'))
       {
         $attachment = array
@@ -757,14 +765,10 @@ class Notification extends BaseModel
           'message' => $this->postSharing($parent, $data),
           'access_token' => $data['user']->token('facebook')->token
         );
-      $result = $this->facebook->api('/me/feed/', 'post', $attachment);
+      $result = $this->facebook->postNewsFeed('/me/feed/', 'post', $attachment);
+
+      // @todo: do something if $result is false
       }
-      if($data['user']->isConnected('twitter'))
-      {
-        $this->tweet->set_tokens( array('oauth_token' => $data['user']->token('twitter_oauth')->token, 'oauth_token_secret' => $data['user']->token('twitter_secret')->token) );
-        $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
-      }
-      
     }
     // Sending an email to the user if hf is wants to get email notifications about this event
     if ($this->userWantsEmail($this->user_id, $parent) )
