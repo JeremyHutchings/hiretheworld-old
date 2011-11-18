@@ -22,17 +22,17 @@
   text-align: center;
   color: #fff;
   font-weight: bold;
-  padding: 0.75em;
+  padding: 0.75em 0.75em 0.6em 0.75em;
   text-decoration: none;
   font-size: 115%;
-  text-shadow:1px 1px 2px #333333;
+  text-shadow: 1px 1px 2px #333333;
 
      -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
   -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
           box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
 }
 #tabs.buttons li a:hover {
-  text-decoration: underline;
+  /*text-decoration: underline;*/
   color: #fff;
 }
 
@@ -69,14 +69,15 @@
 
 /* Blue */
 #tabs.buttons.blue li a {
-  background: #00A6E7 url('/elements/buttons/call-to-action-1/images/cta-blue-button-bg.png') repeat-x 50% 0; /* Old browsers */
-  background: -moz-linear-gradient(top, #86d8f7 0%, #00adee 2%, #0080c4 86%, #0a78be 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#86d8f7), color-stop(2%,#00adee), color-stop(86%,#0080c4), color-stop(100%,#0a78be)); /* Chrome, Safari4+ */
-  background: -webkit-linear-gradient(top, #86d8f7 0%,#00adee 2%,#0080c4 86%,#0a78be 100%); /* Chrome10+, Safari5.1+ */
-  background: -o-linear-gradient(top, #86d8f7 0%,#00adee 2%,#0080c4 86%,#0a78be 100%); /* Opera11.10+ */
-  background: -ms-linear-gradient(top, #86d8f7 0%,#00adee 2%,#0080c4 86%,#0a78be 100%); /* IE10+ */
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#86d8f7', endColorstr='#0a78be',GradientType=0 ); /* IE6-9 */
-  background: linear-gradient(top, #86d8f7 0%,#00adee 2%,#0080c4 86%,#0a78be 100%); /* W3C */
+  background: #86d8f7 url('/elements/buttons/call-to-action-1/images/cta-blue-button-bg.png') repeat-x 50% 0; /* Old browsers */
+  background: #86d8f7; /* Old browsers */
+  background: -moz-linear-gradient(top, #86d8f7 1%, #2dbbf1 7%, #0784c9 73%, #0978be 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(1%,#86d8f7), color-stop(7%,#2dbbf1), color-stop(73%,#0784c9), color-stop(100%,#0978be)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #86d8f7 1%,#2dbbf1 7%,#0784c9 73%,#0978be 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #86d8f7 1%,#2dbbf1 7%,#0784c9 73%,#0978be 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #86d8f7 1%,#2dbbf1 7%,#0784c9 73%,#0978be 100%); /* IE10+ */
+  background: linear-gradient(top, #86d8f7 1%,#2dbbf1 7%,#0784c9 73%,#0978be 100%); /* W3C */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#86d8f7', endColorstr='#0978be',GradientType=0 ); /* IE6-9 */
 
   border: 1px solid #0978BE;
   border-bottom: 1px solid #4B4B4B;
@@ -96,19 +97,21 @@
 /* Dark Grey */
 #tabs.buttons.dark-grey li a {
   background: #a9a9a9; /* Old browsers */
-  background: -moz-linear-gradient(top, #a9a9a9 0%, #6b6b6b 2%, #3a3231 73%, #3a3231 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#a9a9a9), color-stop(2%,#6b6b6b), color-stop(73%,#3a3231), color-stop(100%,#3a3231)); /* Chrome,Safari4+ */
-  background: -webkit-linear-gradient(top, #a9a9a9 0%,#6b6b6b 2%,#3a3231 73%,#3a3231 100%); /* Chrome10+,Safari5.1+ */
-  background: -o-linear-gradient(top, #a9a9a9 0%,#6b6b6b 2%,#3a3231 73%,#3a3231 100%); /* Opera11.10+ */
-  background: -ms-linear-gradient(top, #a9a9a9 0%,#6b6b6b 2%,#3a3231 73%,#3a3231 100%); /* IE10+ */
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#a9a9a9', endColorstr='#3a3231',GradientType=0 ); /* IE6-9 */
-  background: linear-gradient(top, #a9a9a9 0%,#6b6b6b 2%,#3a3231 73%,#3a3231 100%); /* W3C */
+  background: -moz-linear-gradient(top, #a9a9a9 1%, #6b6b6b 7%, #3c3a3a 73%, #3c3a3a 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(1%,#a9a9a9), color-stop(7%,#6b6b6b), color-stop(73%,#3c3a3a), color-stop(100%,#3c3a3a)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #a9a9a9 1%,#6b6b6b 7%,#3c3a3a 73%,#3c3a3a 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #a9a9a9 1%,#6b6b6b 7%,#3c3a3a 73%,#3c3a3a 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #a9a9a9 1%,#6b6b6b 7%,#3c3a3a 73%,#3c3a3a 100%); /* IE10+ */
+  background: linear-gradient(top, #a9a9a9 1%,#6b6b6b 7%,#3c3a3a 73%,#3c3a3a 100%); /* W3C */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#a9a9a9', endColorstr='#3c3a3a',GradientType=0 ); /* IE6-9 */
 
+  text-shadow: 1px 1px 2px #000;
 
   border: 1px solid #3A3130;
   border-bottom: 1px solid #4B4B4B;
 }
-#tabs.buttons.dark-grey li.current a {
+#tabs.buttons.dark-grey li.current a,
+#tabs.buttons.dark-grey li.current a:hover {
   background: #3b3231; /* Old browsers */
   background: -moz-linear-gradient(top, #3b3231 0%, #333333 44%, #494848 100%); /* FF3.6+ */
   background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#3b3231), color-stop(44%,#333333), color-stop(100%,#494848)); /* Chrome,Safari4+ */
@@ -118,77 +121,57 @@
   filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#3b3231', endColorstr='#494848',GradientType=0 ); /* IE6-9 */
   background: linear-gradient(top, #3b3231 0%,#333333 44%,#494848 100%); /* W3C */
 }
-
-/* Light Grey */
-#tabs.buttons.light-grey li a {
-  background: #ffffff; /* Old browsers */
-  background: -moz-linear-gradient(top, #ffffff 0%, #fbfbfb 2%, #e5e6e6 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#ffffff), color-stop(2%,#fbfbfb), color-stop(100%,#e5e6e6)); /* Chrome,Safari4+ */
-  background: -webkit-linear-gradient(top, #ffffff 0%,#fbfbfb 2%,#e5e6e6 100%); /* Chrome10+,Safari5.1+ */
-  background: -o-linear-gradient(top, #ffffff 0%,#fbfbfb 2%,#e5e6e6 100%); /* Opera11.10+ */
-  background: -ms-linear-gradient(top, #ffffff 0%,#fbfbfb 2%,#e5e6e6 100%); /* IE10+ */
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ffffff', endColorstr='#e5e6e6',GradientType=0 ); /* IE6-9 */
-  background: linear-gradient(top, #ffffff 0%,#fbfbfb 2%,#e5e6e6 100%); /* W3C */
-
-  border: 1px solid #E5E6E6;
-  border-bottom: 1px solid #888;
-
-  color: #000;
-  text-shadow: none;
-}
-#tabs.buttons.light-grey li.current a {
-  background: #e5e6e6; /* Old browsers */
-  background: -moz-linear-gradient(top, #e5e6e6 0%, #ffffff 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#e5e6e6), color-stop(100%,#ffffff)); /* Chrome,Safari4+ */
-  background: -webkit-linear-gradient(top, #e5e6e6 0%,#ffffff 100%); /* Chrome10+,Safari5.1+ */
-  background: -o-linear-gradient(top, #e5e6e6 0%,#ffffff 100%); /* Opera11.10+ */
-  background: -ms-linear-gradient(top, #e5e6e6 0%,#ffffff 100%); /* IE10+ */
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#e5e6e6', endColorstr='#ffffff',GradientType=0 ); /* IE6-9 */
-  background: linear-gradient(top, #e5e6e6 0%,#ffffff 100%); /* W3C */
-}
-#tabs.buttons.light-grey li a:hover {
-  color: #000;
+#tabs.buttons.dark-grey li a:hover {
+  background: #a9a9a9; /* Old browsers */
+  background: -moz-linear-gradient(top, #a9a9a9 1%, #6b6b6b 7%, #232222 73%, #1a1a1a 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(1%,#a9a9a9), color-stop(7%,#6b6b6b), color-stop(73%,#232222), color-stop(100%,#1a1a1a)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #a9a9a9 1%,#6b6b6b 7%,#232222 73%,#1a1a1a 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #a9a9a9 1%,#6b6b6b 7%,#232222 73%,#1a1a1a 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #a9a9a9 1%,#6b6b6b 7%,#232222 73%,#1a1a1a 100%); /* IE10+ */
+  background: linear-gradient(top, #a9a9a9 1%,#6b6b6b 7%,#232222 73%,#1a1a1a 100%); /* W3C */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#a9a9a9', endColorstr='#1a1a1a',GradientType=0 ); /* IE6-9 */
 }
 
+
+/*----------------------------------------
+ *
+ * Tab Button style Action Buttons
+ *
+ ----------------------------------------*/
 a.action-tab, a.action-tab:visited {
-  background: #00A6E7 url('/elements/buttons/call-to-action-1/images/cta-blue-button-bg.png') repeat-x 50% 0; /* Old browsers */
-  background: -moz-linear-gradient(top, #86d8f7 0%, #00adee 2%, #0080c4 86%, #0a78be 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#86d8f7), color-stop(2%,#00adee), color-stop(86%,#0080c4), color-stop(100%,#0a78be)); /* Chrome, Safari4+ */
-  background: -webkit-linear-gradient(top, #86d8f7 0%,#00adee 2%,#0080c4 86%,#0a78be 100%); /* Chrome10+, Safari5.1+ */
-  background: -o-linear-gradient(top, #86d8f7 0%,#00adee 2%,#0080c4 86%,#0a78be 100%); /* Opera11.10+ */
-  background: -ms-linear-gradient(top, #86d8f7 0%,#00adee 2%,#0080c4 86%,#0a78be 100%); /* IE10+ */
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#86d8f7', endColorstr='#0a78be',GradientType=0 ); /* IE6-9 */
-  background: linear-gradient(top, #86d8f7 0%,#00adee 2%,#0080c4 86%,#0a78be 100%); /* W3C */
+  background: #86d8f7; /* Old browsers */
+  background: -moz-linear-gradient(top, #86d8f7 1%, #2dbbf1 7%, #0784c9 73%, #0978be 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(1%,#86d8f7), color-stop(7%,#2dbbf1), color-stop(73%,#0784c9), color-stop(100%,#0978be)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #86d8f7 1%,#2dbbf1 7%,#0784c9 73%,#0978be 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #86d8f7 1%,#2dbbf1 7%,#0784c9 73%,#0978be 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #86d8f7 1%,#2dbbf1 7%,#0784c9 73%,#0978be 100%); /* IE10+ */
+  background: linear-gradient(top, #86d8f7 1%,#2dbbf1 7%,#0784c9 73%,#0978be 100%); /* W3C */
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#86d8f7', endColorstr='#0978be',GradientType=0 ); /* IE6-9 */
 
   border: 1px solid #0978BE;
   border-bottom: 1px solid #4B4B4B;
 
-  box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
-  -webkit-border-top-left-radius: 5px;
-  -webkit-border-bottom-left-radius: 5px;
-  -moz-border-radius-topleft: 5px;
-  -moz-border-radius-bottomleft: 5px;
-  border-top-left-radius: 5px;
-  border-bottom-left-radius: 5px;
-  -webkit-border-top-right-radius: 5px;
-  -webkit-border-bottom-right-radius: 5px;
-  -moz-border-radius-topright: 5px;
-  -moz-border-radius-bottomright: 5px;
-  border-top-right-radius: 5px;
-  border-bottom-right-radius: 5px;
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
 
   display: block;
   float: left;
-  padding: 0.75em;
+  padding: 0.75em 0.75em 0.6em 0.75em;
   margin-left: 35px;
 
   color: #FFF;
   font-weight: bold;
   text-decoration: none;
   font-size: 115%;
-  text-shadow:1px 1px 2px #333333;
-  min-width: 150px;
+  text-shadow: 1px 1px 2px #333333;
   text-align: center;
+
+  min-width: 150px;
 }
 
 a.action-tab:hover {
@@ -196,39 +179,41 @@ a.action-tab:hover {
   color: #fff;
 }
 
+
+/* Disabled button styles */
 a.action-tab.disabled {
   background: #7f7f7f;
   color: #bfbfbf;
   border: none;
-  filter:;
 }
+a.action-tab.disabled:hover {
+  cursor: default;
+  text-decoration: none;
+}
+
 
 a.action-tab.standalone
 {
   margin-left: 0px;
 }
 
-a.action-tab.disabled:hover {
-  cursor: default;
-  text-decoration: none;
-}
-
-a.action-tab.current {
-  background: #0A78BE url('/elements/buttons/call-to-action-1/images/cta-blue-button-bg-flipped.png') repeat-x 50% 0; /* Old browsers */
-  background: -moz-linear-gradient(top, #0a78be 0%, #0080c4 14%, #00adee 100%); /* FF3.6+ */
-  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#0a78be), color-stop(14%,#0080c4), color-stop(100%,#00adee)); /* Chrome,Safari4+ */
-  background: -webkit-linear-gradient(top, #0a78be 0%,#0080c4 14%,#00adee 100%); /* Chrome10+,Safari5.1+ */
-  background: -o-linear-gradient(top, #0a78be 0%,#0080c4 14%,#00adee 100%); /* Opera11.10+ */
-  background: -ms-linear-gradient(top, #0a78be 0%,#0080c4 14%,#00adee 100%); /* IE10+ */
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0a78be', endColorstr='#00adee',GradientType=0 ); /* IE6-9 */
-  background: linear-gradient(top, #0a78be 0%,#0080c4 14%,#00adee 100%); /* W3C */
-  box-shadow: inset 0px 4px 8px 0px rgba(0, 0, 0, 0.5), 0px 1px 1px 0px rgba(0, 0, 0, 0.5);
-}
-
 a.action-tab.first {
   margin-left: 0;
   margin-right: 35px;
 }
+
+/*----------------------------------------
+ *
+ * Size variants
+ *
+ ----------------------------------------*/
+#tabs.buttons.compact li a {
+  min-width: inherit;
+  padding: 0.3em 0.5em;
+  font-size: 115%;
+  /*font-weight: normal;*/
+}
+
 
 /* Tab pane content styles */
 #tabs.buttons .tabContent {
