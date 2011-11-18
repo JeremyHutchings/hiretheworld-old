@@ -496,6 +496,7 @@ class Users extends CI_Controller {
     {
       $this->history->push($redirect);
     }
+    $data['login_action'] = $this->input->get('login_action');
     $data['view'] = 'users/login';
     $data['assets'] = get_assets('users/login');
     $data['page_title'] = 'Login &raquo; Users';
@@ -528,7 +529,7 @@ class Users extends CI_Controller {
   {
     $user_name = $this->input->post('user_name');
     $password = $this->input->post('password');
-
+    $login_action = $this->input->post('login_action');
     // need to set validation rules or else login.php view calling
     // setValue will fail because it doesn't expect the form validation
     // object to have been loaded
@@ -570,6 +571,11 @@ class Users extends CI_Controller {
         if ($prelogin_request_uri)
         {
           redirect($prelogin_request_uri);
+          exit;
+        }
+        if ($login_action == 'vanilla')
+        {
+          redirect('forum');
           exit;
         }
         redirect();
