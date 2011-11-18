@@ -103,9 +103,8 @@ class Subscription extends BaseModel
     $preference = 0;
     switch($this->message_type)
     {
-      //If this subscription is for contest extension(2101) or added prizes(2102) make sure the message is sent
+      //If this subscription is for contest extension(2101) make sure the message is sent
       case 2101:
-      case 2102:
       //If this subscription is for pending job expiry (3011) or that a job has expired (3012) make sure the message is sent
       case 3011:
       case 3012:

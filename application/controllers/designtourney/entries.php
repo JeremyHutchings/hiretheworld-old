@@ -57,7 +57,7 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read( $project_id );
 
-      if( !$this->project->inLastDay() &&
+      if( !$this->project->inLastDay() && 
           !$this->project->extended)
       {
         if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
@@ -66,14 +66,14 @@ class Entries extends CI_Controller {
           redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
           exit;
         }
-       }
+       } 
 
       if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
       {
         $this->history->push($this->uri->uri_string());
         redirect('designtourney/code-of-conduct');
       }
-
+      
       if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
       {
         $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
@@ -202,7 +202,7 @@ class Entries extends CI_Controller {
         {
           unlink($original);
           $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
-          $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id;
+          $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
         }
         // restore old memory limit to make sure we don't leak
         ini_set('memory_limit', $old_memory_limit);

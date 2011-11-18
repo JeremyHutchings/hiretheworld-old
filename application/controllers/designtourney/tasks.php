@@ -107,7 +107,7 @@ class Tasks extends CI_Controller {
 
     $number_of_users = 0;
 
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(array(2101, 2102)) : array((int)$user_id);
+    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(2101) : array((int)$user_id);
     foreach ($user_ids as $user_id)
     {
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2101); //This is the object_type and message_type for contest extension upgrade subscriptions
@@ -134,28 +134,6 @@ class Tasks extends CI_Controller {
           $number_of_users++;
         }
       }
-
-      // $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2102); //This is the object_type and message_type for contest prize upgrade subscriptions
-
-      // foreach($logEntries as $logEntry)
-      // {
-      //   // load each user individually
-      //   $this->SystemLog->load($logEntry->data, true, true);
-      //   $proj = $this->SystemLog->_logged_object;
-      //   $this->DT_User->read($user_id);
-
-      //   // emit email through more prizes email view
-      //   $data['subject'] = 'A contest you are competing in has better prizes!';
-      //   $data['recipients'] = $this->DT_User->email_address;
-      //   $data['reply-to'] = 'evan@hiretheworld.com';
-
-      //   $data['contest_name'] = $proj->name;
-      //   $data['prize_amount'] = $proj->combinedPrizeAmounts();
-      //   $data['user'] = $this->DT_User;
-
-      //   sendMassEmail('emails/batch-more-prizes', $data);
-      //   $number_of_users++;
-      // }
     }
 
     $data['processed_objects'] = $number_of_users;

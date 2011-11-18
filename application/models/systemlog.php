@@ -275,7 +275,7 @@ class SystemLog extends BaseModel
    *
    * Returns if the update was successful.
    *
-   * @param int
+   * @param mixed object|int
    * @param string
    * @param int
    * @param int
