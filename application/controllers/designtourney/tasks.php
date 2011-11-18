@@ -127,7 +127,8 @@ class Tasks extends CI_Controller {
           $data['reply-to'] = 'evan@hiretheworld.com';
 
           $data['contest_name'] = $proj->name;
-          $data['extension_length'] = $Project::$_EXTENSION_LENGTH;
+          $data['contest_url'] = site_url('designtourney/project/' . url_title($proj->name) . '/entries/' . $proj->id);
+          $data['extension_length'] = Project::$_EXTENSION_LENGTH;
           $data['user'] = $this->DT_User;
 
           sendMassEmail('emails/batch-paid-extension', $data);

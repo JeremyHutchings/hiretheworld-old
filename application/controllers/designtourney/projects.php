@@ -1087,6 +1087,8 @@ class Projects extends CI_Controller {
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
 
+              $this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
+
               // additional processing if we're not confident in the
               // payment - do this first so that this message is at the
               // bottom of the stack
@@ -1102,6 +1104,7 @@ class Projects extends CI_Controller {
                 // succeed the 'open' message on moderation
                 $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
+                $this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
@@ -1169,6 +1172,18 @@ class Projects extends CI_Controller {
             }
             $this->project->save();
 
+            $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']); //2100
+            if ($prizes)
+            {
+              $prizes_log = $this->project->logClassMessage(project::$_LOG_TYPES['higher_total_prizes']); //2102
+              $this->project->logSetClassSuccessor($prizes_log->id, project::$_LOG_TYPES['feature_upgrade']);
+            }
+            if ($extended)
+            {
+              $entend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']); //2101
+              $this->project->logSetClassSuccessor($extend_log->id, project::$_LOG_TYPES['feature_upgrade']);
+            }
+
             $this->session->set_usermsg(2, 'Thank you. Your payment of ' .money($this->payment->amount($this->auth_user) ). ' has been received and the changes have been applied to your contest.');
           break;
         }
@@ -1177,26 +1192,6 @@ class Projects extends CI_Controller {
         {
           $this->payment->save();
           $this->notification->paymentReceived($this->payment);
-
-          // Set appropriate system logs
-          if ($purpose == 'publish')
-          {
-            $this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
-          }
-          elseif ($purpose == 'features')
-          {
-            $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']); //2100
-            if ($prizes)
-            {
-              $prizes_log = $this->project->logClassMessage(project::$_LOG_TYPES['higher_total_prizes']); //2102
-              $this->project->logSetClassSuccessor($prizes_log->id, project::$_LOG_TYPES['feature_upgrade']);
-            }
-            if ($extend)
-            {
-              $entend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']); //2101
-              $this->project->logSetClassSuccessor($extend_log->id, project::$_LOG_TYPES['feature_upgrade']);
-            }
-          }
         }
 
         if ($this->project->has('tp') && (!$this->project->has('nda')) && (!isset($noTweet)))
