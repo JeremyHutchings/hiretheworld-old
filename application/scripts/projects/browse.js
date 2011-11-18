@@ -67,13 +67,16 @@ function browse_save_state_shim()
   var loc = $(location);
   var protocol_host = loc.attr('protocol') + '//' + loc.attr('host');
   $('a:not([href^="#"],[href^="' + protocol_host + '/browse/"],[href^="' + protocol_host + '/projects/"])', $('#results')).click(function(ev) {
-    var url = $(this).attr('href');
-    $.post(protocol_host + '/projects/flagFilter', function(data) {
-      window.location = url;
-    });
+    if(ev.button!=1) //Only run this if middle-click(button 1) wasn't used
+    {
+      var url = $(this).attr('href');
+      $.post(protocol_host + '/projects/flagFilter', function(data) {
+        window.location = url;
+      });
 
-    // don't allow the original click to go through
-    return false;
+      // don't allow the original click to go through
+      return false;
+    }
   });
 }
 
@@ -285,7 +288,7 @@ $(function(){
 
     update(href);
   });
-
+  
   $('h1', '.portalContent').click(function(ev){
     $(this).closest('.options').children().not($(this)).slideToggle('fast');
     $(this).toggleClass('up');
