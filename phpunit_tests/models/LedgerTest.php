@@ -650,6 +650,7 @@ class LedgerTest extends CIUnit_TestCase
     // transfer an amount from root to root
     $amount = 123.45;
     $tx_id = Ledger::transfer($amount, null, null, null, null, 1);
+    $tx_id = $tx_id[0];
 
     // verify that the transaction id was set properly and that the
     // proper amounts were debitted and creditted
@@ -678,6 +679,7 @@ class LedgerTest extends CIUnit_TestCase
     // transfer a negative amount from root to root
     $amount = -234.56;
     $tx_id = Ledger::transfer($amount, null, null, null, null, 1);
+    $tx_id = $tx_id[0];
 
     // verify that the transaction id was set properly and that the
     // proper amounts were debitted and creditted
@@ -723,6 +725,7 @@ class LedgerTest extends CIUnit_TestCase
     // transfer credits to user 1's default account
     $amount = 123.45;
     $tx_id = Ledger::addCredits($amount, 1);
+    $tx_id = $tx_id[0];
 
     // verify that the transaction id was set properly and that the
     // proper amounts were debitted and creditted
@@ -751,6 +754,7 @@ class LedgerTest extends CIUnit_TestCase
     // use credits from user 1's default account
     $amount = 23.45;
     $tx_id = Ledger::useCredits($amount, 1);
+    $tx_id = $tx_id[0];
 
     // verify that the transaction id was set properly and that the
     // proper amounts were debitted and creditted
@@ -779,6 +783,7 @@ class LedgerTest extends CIUnit_TestCase
     // transfer credits to user 1's project 2 account in currency 'ca'
     $amount = 234.56;
     $tx_id = Ledger::addCredits($amount, 1, 2, 'ca');
+    $tx_id = $tx_id[0];
 
     // verify that the transaction id was set properly and that the
     // proper amounts were debitted and creditted
@@ -807,6 +812,7 @@ class LedgerTest extends CIUnit_TestCase
     // use credits from user 1's project 2 account in currency 'ca'
     $amount = 34.56;
     $tx_id = Ledger::useCredits($amount, 1, 2, 'ca');
+    $tx_id = $tx_id[0];
 
     // verify that the transaction id was set properly and that the
     // proper amounts were debitted and creditted
