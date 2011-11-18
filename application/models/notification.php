@@ -765,7 +765,7 @@ class Notification extends BaseModel
           'message' => $this->postSharing($parent, $data),
           'access_token' => $data['user']->token('facebook')->token
         );
-      $result = $this->facebook->postNewsFeed('/me/feed/', 'post', $attachment);
+        $result = $this->facebook->postNewsFeed('/me/feed/', 'post', $attachment);
 
       // @todo: do something if $result is false
       }
@@ -1648,7 +1648,7 @@ class Notification extends BaseModel
       case '8':
       case '14':
         if( !$data['user']->owns($data['assignment']->job()) )
-          $message = 'I just got hired as '.$data['assignment']->application()->_html->provider_title.' @HiretheWorld. Check out my profile: '.$this->bitly->shorten(site_url('profile/'.$data['user']->_html->user_name));
+          $message = 'I just got hired for "'.$data['assignment']->job()->_html->title.'" @HiretheWorld. Check out my profile: '.$this->bitly->shorten(site_url('profile/'.$data['user']->_html->user_name));
         else
           $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
         break;

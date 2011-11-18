@@ -4,6 +4,8 @@ $(function()
     ev.preventDefault();
     if($('input[name="email_addr"]').length == 1 && $('input[name="email_addr"]').val().replace(/ /g, '') != '')
       $('input[name="passw"]').addClass('required');
+    else
+      $('input[name="passw"]').removeClass('required');
     $('form#setting-form').submit();
   });
 
