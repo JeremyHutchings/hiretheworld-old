@@ -49,7 +49,10 @@ class Scripts extends CI_Controller {
       {
         $this->winner->load($winner); 
         if( $this->db->where('source_id', $this->winner->id)->where('type',5)->where('funded',1)->get('payments')->num_rows == 1 )
+        {
           $this->operation->payDCWinner( $this->winner );
+          $this->operation->payDCWinner( $this->winner, false );
+        }
       }
     }
   }
