@@ -81,7 +81,7 @@
               <div class="span-4" id = "tooltip">(Dialing Number)</div>
             </div>
 
-            <div class = "prepend-10 prepend-top append-bottom span-12" id = "privacy">HirediveWorld will not share your personal information. <br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/static/privacy_policy.pdf" target="_blank">Preview Privacy Policy</a>
+            <div class = "prepend-10 prepend-top append-bottom span-12" id = "privacy">HiretheWorld will not share your personal information. <br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/static/privacy_policy.pdf" target="_blank">Preview Privacy Policy</a>
             <div>
           </div>
         </div>
