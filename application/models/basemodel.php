@@ -26,8 +26,6 @@ class BaseModel extends CI_Model
   //var $_js;
 
   /** @var array */
-  static $_FILTERS = array();
-  /** @var array */
   var $_custom_vars = array();
   /** @var array */
   var $_retain = array();
@@ -38,7 +36,8 @@ class BaseModel extends CI_Model
   // string - most tables have 'id' as the primary key
   /** @var string */
   var $_pk = 'id';
-
+  protected $_table;
+ 
   /**
    * calls parent constructor and initializes encoding helpers
    */

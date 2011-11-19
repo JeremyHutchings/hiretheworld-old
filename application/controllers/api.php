@@ -14,7 +14,6 @@ class Api extends CI_Controller
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->model( 'htw_user', 'user', true );
   }
 
   function session_data()
@@ -45,6 +44,14 @@ class Api extends CI_Controller
 
   function avatar($username)
   {
+    $this->load->model( 'htw_user', 'user', true );
+    $this->user->readFromUsername($username);
+    echo $this->user->avatar();
+  }
+
+  function getFile($fileName)
+  {
+    $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
     echo $this->user->avatar();
   }

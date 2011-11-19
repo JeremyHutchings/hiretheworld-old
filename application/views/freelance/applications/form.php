@@ -17,7 +17,7 @@
     <?= form_hidden('draft', 0) ?>
     <?= form_hidden('silent', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
-    <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
+    <?= form_hidden('application_id', $application->id) ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
     <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
@@ -74,32 +74,27 @@
       </div>
       <div class="span-11 last">
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
-        
-      </div>
-
-      <div class="tooltip">
-        <ul>
-          <li>Answer any specific questions given by the employer</li>
-          <li>Be professional and concise. There is no room for spelling mistakes.</li>
-          <li>Do not use a template cover letter this usually will not lead to an interview.</li>
-          <li>Do not include your contact information (email address, chat ID etc.) This violates HiretheWorld's user policy and you can transfer contact info during the interview phase</li>
-        </ul>
+        <div class="hidden help-content">
+          <ul>
+            <li>Answer any specific questions given by the employer</li>
+            <li>Be professional and concise. There is no room for spelling mistakes.</li>
+            <li>Do not use a template cover letter this usually will not lead to an interview.</li>
+            <li>Do not include your contact information (email address, chat ID etc.) This violates HiretheWorld's user policy and you can transfer contact info during the interview phase</li>
+          </ul>
+        </div>
       </div>
       <span style = "color: red;"> *</span>
     </div>
 
     <div class="span-24 last prepend-top">
-      <div class="span-6 align-right header-xlg">
-        <?= form_label('Attachment:', 'attachment') ?>
-      </div>
-      <div class="files span-10 last">
-        <?= form_label('Upload File(s)') ?>
-        <? foreach($job->files() as $file): $file = $fileObj->load($file) ?>
-          <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->name ?></a>
-          <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
+      <div class="files prepend-6 span-10 last">
+        <?= form_label('Attached File(s):') ?><br/>
+        <? foreach($application->files() as $file): ?>
+          <a href="<?= site_url('files/get/').$file->id ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->name ?></a>&nbsp;
+          <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
           <hr />
         <? endforeach  ?>
-        <?= form_upload('file_1', '', 'class="nosave"') ?><br />
+        <?= form_upload('attachment', '', 'class="nosave"') ?><br />
         <span class="hint span-11">
           File size should be less than 50MB. Include any documents of samples that will support your application. Do not attach your resume as your profile is automatically forwarded to your potential employer.
         </span>

@@ -145,10 +145,12 @@ class Applications extends CI_Controller {
           or $this->application->is('draft') or $this->application->is('invited') ) 
         {
           $this->load->model('contract_terms');
+          $this->load->model('file');
 
           $data['job'] = $this->job;
-          $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
+          $data['fileObj'] = $this->file;
           $data['application'] = $this->application;
+          $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
 
           $data['assets'] = get_assets('freelance/applications/form');
           $data['page_title'] ='Apply for '.$this->job->title;
@@ -170,7 +172,6 @@ class Applications extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in or register a HiretheWorld account to apply to a job.');
       redirect('users/login');
     }
-
   }
 
   /**
@@ -214,42 +215,26 @@ class Applications extends CI_Controller {
       {
         $invited = $this->job->candidate($this->auth_user->id)->is('invited');
 
-        $errors = false;
-        $this->load->model('file');
-        if( !empty( $_FILES ) and $_FILES['file_1']['name'] != '' )
+        $terms = array('upfront_payment' => 0);
+        if( $this->input->post('upfront_payment') != '') $terms['upfront_payment'] = $this->input->post('upfront_payment');
+        if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
+        if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
+        if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
+        $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+
+        // Save application
+        $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, $saveDraft );
+        $ret = array('success' => true);
+
+        // Save file if necessary
+        if( !empty( $_FILES ) and $_FILES['attachment']['name'] != '' )
         {
-          if( !$this->upload->do_upload('file_1') )
-          {
-            $errors = $this->upload->display_errors(); // this gets the standard display error
-          }
-          else
-          {
-            $this->load->model('file');
-            $this->file->clear();
-            $this->file->type = $this->file->type('fjaf')->id;
-            $this->file->source_id = $this->job->id;
-            $this->file->save( $this->upload->data() );
-            $data['file']['link'] = $this->file->link();
-            $data['file']['id'] = $this->file->id;
-            $data['file']['name'] = $this->file->name;
-          }
-        } 
+          $this->load->model('file');
+          $ret = $this->file->upload('attachment', $this->application, 'fjaf');
+        }
 
-        if( !$errors )
-        { 
-          $terms = array('upfront_payment' => 0);
-          if( $this->input->post('upfront_payment') != '') $terms['upfront_payment'] = $this->input->post('upfront_payment');
-          if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
-          if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
-          if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
-          $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
-
-          // Save application
-          $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, $saveDraft );
-          
-          // Save file if necessary
-          if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
-
+        if( $ret['success'] )
+        {
           // Send out a proper notification
           $this->load->model('notification', 'notification', true);
           if( !$saveDraft )
@@ -261,7 +246,6 @@ class Applications extends CI_Controller {
           }
 
           // Prepare result array
-          $ret = array('success' => true);
           if( !$this->input->post('silent') )
           {
             if( $saveDraft )
@@ -275,14 +259,6 @@ class Applications extends CI_Controller {
               $ret['redirect'] = 'freelance/applications/view/'.$this->job->id;
             }
           }
-        }
-        else
-        {
-          $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors))); //@todo
-          $ret = array(
-            'success' => false, 
-            'redirect' => 'freelance/applications/create/'.$this->job->id
-          );
         }
       }
       else
