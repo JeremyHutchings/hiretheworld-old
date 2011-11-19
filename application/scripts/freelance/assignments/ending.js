@@ -68,13 +68,14 @@ $(function(){
 
   $('input[name="reason_id"]').change(function(ev)
   {
+	var t = $('input[name="amount_number"]');
     if ($(this).val() != 1) //Assignment not completed or cancelled
     {
-      $('input[name="amount_number"]').val(0.00).keyup();
+      t.val(0.00).keyup();
     }
     else
     {
-      $('input[name="amount_number"]').val($('input[name=initial-remaining]').val()+'.00').keyup();
+      t.val($('input[name=initial-remaining]').val()+'.00').keyup();
     }
   });
 
