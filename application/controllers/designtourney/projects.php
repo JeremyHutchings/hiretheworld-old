@@ -1087,7 +1087,9 @@ class Projects extends CI_Controller {
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
 
-              $this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
+			  //More specific contest start message. Not meaningful yet, but if we want
+			  //A designtourney specific creation message, the type is here already.
+              //$this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
 
               // additional processing if we're not confident in the
               // payment - do this first so that this message is at the
@@ -1104,7 +1106,11 @@ class Projects extends CI_Controller {
                 // succeed the 'open' message on moderation
                 $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
-                $this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
+               
+
+			    //More specific contest start message. Not meaningful yet, but if we want
+			    //A designtourney specific creation message, the type is here already.
+			    //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
@@ -1172,6 +1178,9 @@ class Projects extends CI_Controller {
             }
             $this->project->save();
 
+			//This will be useful for marking when a feature upgrade happens. If we log every
+			//Feature type separately, this will be useful to mark the beginning of a set
+			//of features.
             $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']); //2100
             if ($prizes)
             {
@@ -1202,7 +1211,7 @@ class Projects extends CI_Controller {
           {
             if ($prizes)
               $this->tweet($this->project, 'prizes');
-            else
+            elseif ($extended)
               $this->tweet($this->project, 'extend');
           }
         }
