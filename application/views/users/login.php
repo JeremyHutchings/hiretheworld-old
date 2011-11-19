@@ -14,6 +14,7 @@
             <li class="fieldrow">
               <?= form_label('Username:','user_name', array('class'=>'font-dark')) ?>
               <?= form_input('user_name', set_value('user_name'),'class="login-input jesusbig required"') ?>
+              <?= form_hidden('login_action', $login_action) ?>
             </li>  
             <li class="fieldrow">
               <?= form_label('Password:','password', array('class'=>'font-dark')) ?>

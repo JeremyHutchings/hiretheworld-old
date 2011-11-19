@@ -227,3 +227,8 @@ body.Profile ul.PanelInfo {
   background: transparent;
   border: 0;
 }
+
+#Menu li.NonTab.SignOut
+{
+  display: none;
+}
