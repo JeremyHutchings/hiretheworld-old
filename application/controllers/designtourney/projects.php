@@ -1106,7 +1106,7 @@ class Projects extends CI_Controller {
                 // succeed the 'open' message on moderation
                 $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
-               
+
 
 			    //More specific contest start message. Not meaningful yet, but if we want
 			    //A designtourney specific creation message, the type is here already.
@@ -1178,9 +1178,9 @@ class Projects extends CI_Controller {
             }
             $this->project->save();
 
-			//This will be useful for marking when a feature upgrade happens. If we log every
-			//Feature type separately, this will be useful to mark the beginning of a set
-			//of features.
+            //This will be useful for marking when a feature upgrade happens. If we log every
+            //Feature type separately, this will be useful to mark the beginning of a set
+            //of features.
             $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']); //2100
             if ($prizes)
             {
@@ -1189,7 +1189,7 @@ class Projects extends CI_Controller {
             }
             if ($extended)
             {
-              $entend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']); //2101
+              $extend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']); //2101
               $this->project->logSetClassSuccessor($extend_log->id, project::$_LOG_TYPES['feature_upgrade']);
             }
 
