@@ -241,6 +241,11 @@ class Users extends CI_Controller {
       //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this line may need uncommenting
       // $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']), 0);
 
+      //When the user is registered, add a subscription for "Contest extended" emails
+      $this->load->model('project', 'project', true);
+      $project_class = get_class($this->project);
+      $this->subscription->add($this->user->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
+
       redirect();
     }
   }
@@ -259,13 +264,13 @@ class Users extends CI_Controller {
         $notifications = array();
         if($this->input->post('freq') == 0){
           for($i = 1; $i < 8; $i++)
-            $notifications[$i] = '37_'.($i); 
+            $notifications[$i] = '37_'.($i);
         }
         else
         {
           $notifications = $this->input->post('notifications');
         }
-        
+
         $filter = $this->load->model_temp('userfilter', true);
         $subscription = $this->load->model_temp('subscription', true);
         $category = $this->load->model_temp('category', true);
@@ -279,8 +284,8 @@ class Users extends CI_Controller {
           $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
           $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         }
-      
-        
+
+
         foreach ($fr_categories as $key => $value)
            $temp[$value] = $fr_categories[$key];
         $fr_categories = $temp;
@@ -288,9 +293,9 @@ class Users extends CI_Controller {
 
         // if user subscribe anything relates to new job/contest
         // 37 needs to be there
-        
+
         $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
-          
+
         $filter->user_id = $this->auth_user->id;
         $filter->name = 'My Personalized Filter';
         // Set status to open
@@ -303,7 +308,7 @@ class Users extends CI_Controller {
         // Subscribe to the filter we just created
         if( $filter->exists() )
           $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
-        
+
         $this->auth_user->subscribe($notifications);
         $this->auth_user->saveNotifications();
         $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
@@ -1214,11 +1219,11 @@ class Users extends CI_Controller {
       $this->load->model('portfolio', 'portfolio', true);
       $this->load->model('file');
       if ( is_numeric($id) ) {
-        $this->portfolio->read($id);  
+        $this->portfolio->read($id);
       }
       else {
-        $this->portfolio->file()->id = null;  
-      }  
+        $this->portfolio->file()->id = null;
+      }
       $data['portfolio'] = $this->portfolio;
 
       $this->load->model('category', 'category', true);
