@@ -107,6 +107,7 @@ class Scripts extends CI_Controller {
     }
   }
 
+  //Has been run on live. Remove once we confirm it worked
   function subscribeUsersJobExpiry()
   {
     $this->load->model('subscription','subscription',true);
