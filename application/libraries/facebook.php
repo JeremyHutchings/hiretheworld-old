@@ -97,7 +97,24 @@ class Facebook extends BaseFacebook
   // checks if we have valid user
   public function logged_in($token=null)
   {
-    return $this->connected($token);
+    $profile = null;
+    try {
+      if( $token != null )
+        $profile = $this->api('/me?fields=id,first_name,last_name,email', array('access_token'=>$token));
+      else
+        $profile = $this->api('/me?fields=id,first_name,last_name,email');
+    } catch (FacebookApiException $e) {
+      error_log($e);
+      return false;
+    }
+
+    // if we successfully connect to facebook, stick the user info 
+    $fb_data = array(
+      'me' => $profile,
+    );
+
+    $this->ci->session->set_userdata('fb_data', $fb_data);
+    return true;
   }
   
   public function validUser()
@@ -136,28 +153,6 @@ class Facebook extends BaseFacebook
     {
       return false;
     }
-    return true;
-  }
-
-  public function connected($token)
-  {
-    $profile = null;
-    try {
-      if( $token != null )
-        $profile = $this->api('/me?fields=id,first_name,last_name,email', array('access_token'=>$this->ci->auth_user->token('facebook')->token));
-      else
-        $profile = $this->api('/me?fields=id,first_name,last_name,email');
-    } catch (FacebookApiException $e) {
-      error_log($e);
-      return false;
-    }
-
-    // if we successfully connect to facebook, stick the user info 
-    $fb_data = array(
-      'me' => $profile,
-    );
-
-    $this->ci->session->set_userdata('fb_data', $fb_data);
     return true;
   }
 }

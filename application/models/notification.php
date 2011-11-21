@@ -753,7 +753,7 @@ class Notification extends BaseModel
 
       if($data['user']->isConnected('twitter'))
       {
-        $this->tweet->set_tokens( array('oauth_token' => $data['user']->token('twitter_oauth')->token, 'oauth_token_secret' => $data['user']->token('twitter_secret')->token) );
+        $this->tweet->set_tokens( array('oauth_token' => $data['user']->token('twitter_oauth'), 'oauth_token_secret' => $data['user']->token('twitter_secret')) );
         $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
         $this->tweet->logout();
       }
@@ -763,7 +763,7 @@ class Notification extends BaseModel
         $attachment = array
         (
           'message' => $this->postSharing($parent, $data),
-          'access_token' => $data['user']->token('facebook')->token
+          'access_token' => $data['user']->token('facebook')
         );
         $result = $this->facebook->postNewsFeed('/me/feed/', 'post', $attachment);
 

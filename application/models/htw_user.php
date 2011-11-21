@@ -2471,11 +2471,15 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $type = self::$_TOKEN_TYPES[$type];
-      $this->_custom_vars[$index] = $this->db->select('*')
+      $ret = $this->db->select('*')
         ->where( 'user_id', $this->id )
         ->where( 'type', $type )
         ->get('users_tokens')
-        ->row();
+        ->result();
+      if( count($ret) > 0 )
+        $this->_custom_vars[$index] = $ret[0]->token;
+      else
+        $this->_custom_vars[$index] = '';
     }
     return $this->_custom_vars[$index];
   }
@@ -2484,14 +2488,14 @@ class HTW_User extends BaseModel
     * @param string $type
     * @return boolean
     */
-
   function hasToken($type)
   {
     if( $type == 'twitter' )
     {
       $type = 'twitter_oauth';
     }
-    return count( $this->token($type) ) > 0;
+    $token = $this->token($type);
+    return !empty( $token );
   }
 
   /** Returns true if the user is connected to facebook or twitter
@@ -2503,22 +2507,21 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     if( $type == 'twitter')
     {
-      $ci->load->library( 'tweet' );
-
-      if ($ci->tweet->logged_in() == false)
-      {
-        $this->removeToken('twitter_oauth');
-        $this->removeToken('twitter_secret');
-        //unset($ci->session->userdata['twitter_oauth_tokens']);
-        return false;
+      $ci->load->library( 'twitter' );
+      if ($ci->twitter->isConnected($this->token('twitter_oauth'), $this->token('twitter_secret')))
+      { 
+        return true;
       }
-      return true;
+      $this->removeToken('twitter_oauth');
+      $this->removeToken('twitter_secret');
+      unset($ci->session->userdata['twitter_oauth_tokens']);
+      return false;
     }
     else
     {
       $ci->load->library( 'facebook' );
       $token = $this->token('facebook');
-      if ($ci->facebook->logged_in(empty($token)?'':$this->token('facebook')) === false)
+      if( !$ci->facebook->logged_in($token) )
       {
         $this->removeToken('facebook');
         return false;

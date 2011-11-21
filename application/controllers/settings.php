@@ -36,12 +36,13 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to change your settings');
     
     $this->load->model('country', 'country', true);
-    $this->load->library( array('facebook', 'tweet') );
+    $this->load->library( array('facebook', 'twitter') );
     if( $this->input->get('twitter_logout') )
     {
-      $this->tweet->logout();
+      $this->twitter->logout();
       $this->auth_user->removeToken('twitter_oauth');
       $this->auth_user->removeToken('twitter_secret');
+      unset($this->session->userdata['twitter_oauth_tokens']);
       $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
     }
     if( $this->input->get('facebook_logout') )
@@ -49,13 +50,13 @@ class Settings extends CI_Controller {
       $this->auth_user->removeToken('facebook');
       $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
     }
-    if( $this->tweet->logged_in() and !$this->auth_user->isConnected('twitter'))
+    if( $this->twitter->isConnected() and !$this->auth_user->hasToken('twitter'))
     {
-      $this->auth_user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
-      $this->auth_user->saveToken( $this->tweet->oauth_secret(), 'twitter_secret' );
+      $this->auth_user->saveToken( $this->twitter->oauth_token(), 'twitter_oauth' );
+      $this->auth_user->saveToken( $this->twitter->oauth_secret(), 'twitter_secret' );
       $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Twitter account.');
     }
-    if( $this->input->get('save_token') and !$this->auth_user->isConnected('facebook') and $this->facebook->logged_in() )
+    if( $this->input->get('save_token') and !$this->auth_user->hasToken('facebook') and $this->facebook->logged_in() )
     {
       $this->auth_user->saveToken( $this->facebook->getAccessToken(), 'facebook' );
       $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Facebook account.');

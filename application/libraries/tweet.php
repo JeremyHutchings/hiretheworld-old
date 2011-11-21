@@ -29,10 +29,7 @@
 		
 		function logged_in( $user = null )
 		{
-      if( $user )
-        return $user->isConnected('twitter');
-      else
-  			return $this->_oauth->loggedIn();
+			return $this->_oauth->loggedIn();
 		}
 		
 		function set_callback($url)
@@ -366,8 +363,8 @@
 		{
       if( $user )
       {
-        $tokens['oauth_token'] = $user->token('twitter_oauth')->token;
-        $tokens['oauth_token_secret'] = $user->token('twitter_secret')->token;
+        $tokens['oauth_token'] = $user->token('twitter_oauth');
+        $tokens['oauth_token_secret'] = $user->token('twitter_secret');
         $this->setAccessTokens( $tokens ); 
       }
 			$response = $this->_httpRequest(strtoupper($method), $this->_apiUrl.'/'.$path.'.json', $args);
@@ -389,15 +386,24 @@
 		{
 			$access_key = $this->_getAccessKey();
 			$access_secret = $this->_getAccessSecret();
-			
 			$loggedIn = FALSE;
-			
 			if ( $this->_getAccessKey() !== NULL && $this->_getAccessSecret() !== NULL )
 			{
 				$loggedIn = TRUE;
 			}
-			
-			$this->_obj->unit->run($loggedIn, TRUE, 'Logged In');
+			else
+			{
+				$tokens['oauth_token'] = $user->token('twitter_oauth');
+        		$tokens['oauth_token_secret'] = $user->token('twitter_secret');
+				if ( $tokens['oauth_token'] !== NULL && $tokens['oauth_token_secret'] !== NULL ) 
+				{
+        			$this->setAccessTokens( $tokens ); 
+        			$loggedIn = TRUE;
+        		}
+
+			}
+			//$this->_obj->unit->run($loggedIn, TRUE, 'Logged In');
+
 			return $loggedIn;
 		}
 		
@@ -542,7 +548,6 @@
 			if ( empty($params['oauth_signature']) ) $params = $this->_prepareParameters($method, $url, $params);
 			
 			$this->_connection = new tweetConnection();
-			
 			try {
 				switch ( $method )
 				{
