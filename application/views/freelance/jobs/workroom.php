@@ -57,7 +57,7 @@
       <? endif ?>
       </div>
       <div class="span-12 prepend-top last">
-        <?= form_label('Cover Letter') ?>: <?= nl2br($application->previewCoverLetter()) ?>
+        <?= form_label('Cover Letter') ?>: <?= nl2br($application->_html->previewCoverLetter()) ?>
         <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id) ?>" title="view candidate">more</a>
       </div>
     </div>
