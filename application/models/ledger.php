@@ -1048,39 +1048,71 @@ class Ledger extends BaseModel
    * Add $amount in $currency into default account of the user
    * associated with $payment_method.  Set the type to 'default'.
    *
+   * If $payment_method is:
+   * - object: assume that the object is a valid payment method
+   * - integer: load the payment method with that id
+   * - array: call addPaymentMethod for $user_id with $payment_method as
+   *     $params (and $amount as the amount)
+   *
    * Return a list of transaction ids or false on error.  Return false
    * if $amount <= 0 or empty($payment_method)
    *
    * @param double
-   * @param mixed object|integer
+   * @param mixed object|integer|array
    * @param string
    * @param string
    * @param integer
    * @return mixed array|false
    */
-  public static function fundUser($amount, $payment_method, $currency = null, $note = null, $invoice_id = null)
+  public static function fundUser($amount, $user_id, $payment_method, $currency = null, $note = null, $invoice_id = null)
   {
     if (($amount <= 0) || empty($payment_method))
     {
       return false;
     }
 
-    // load payment method if payment_method is an id
-    if (is_numeric($payment_method))
-    {
-      $ci = &get_instance();
-      $payment_method = $ci->load->model_temp('PaymentMethod', true);
+    $ci = &get_instance();
 
-      $payment_method->read($payment_method_id);
+    // if $payment_method is an array, load the user with $user_id to
+    // add a new payment method, and automatically charge that profile.
+    if (is_array($payment_method))
+    {
+      $user = $ci->load->model_temp('htw_user', true);
+
+      $user->read($user_id);
+      if (!$user->exists())
+      {
+        return false;
+      }
+
+      $status = $user->addPaymentMethod($payment_method, $amount);
+    }
+    else
+    {
+      // load payment method if payment_method is an id
+      if (is_numeric($payment_method))
+      {
+        $payment_method = $ci->load->model_temp('PaymentMethod', true);
+
+        $payment_method->read($payment_method_id);
+      }
+
+      if ((!is_object($payment_method)) || (!$payment_method->exists()))
+      {
+        return false;
+      }
+
+      // check for mismatched users
+      if ($user_id != $payment_method->user_id)
+      {
+        return false;
+      }
+
+      // charge profile
+      $status = $payment_method->chargeProfile($amount);
     }
 
-    if ((!is_object($payment_method)) || (!$payment_method->exists()))
-    {
-      return false;
-    }
-
-    // charge profile
-    $status = $payment_method->chargeProfile($amount);
+    // addPaymentMethod or chargeProfile must succeed
     if (!$status)
     {
       return false;
@@ -1088,7 +1120,6 @@ class Ledger extends BaseModel
 
     // queue up transaction ids for atomic completion
     $self = new self;
-    $ci = &get_instance();
     $transaction_ids = array();
 
     // post the amount charged as a credit to the user's default
@@ -1096,7 +1127,7 @@ class Ledger extends BaseModel
     // - this is recorded as a credit from htw to the user's xdebit
     //   type, and from the user's xdebit type to the user's default
     //   type
-    $transaction_id = self::transferHelper($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelper($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -1106,7 +1137,7 @@ class Ledger extends BaseModel
     }
     $transaction_ids[] = $transaction_id;
 
-    $transaction_id = self::transferHelper($amount, $payment_method->user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
+    $transaction_id = self::transferHelper($amount, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -1195,7 +1226,7 @@ class Ledger extends BaseModel
       // try to charge payment method
       $payment_method_id = self::payment_method_id($user_id, $autofund);
       $charge_amount = $amount - ($default_balance + $credits_balance);
-      $last_transaction_id = self::fundUser($charge_amount, $payment_method_id, $currency, $note, $invoice_id);
+      $last_transaction_id = self::fundUser($charge_amount, $user_id, $payment_method_id, $currency, $note, $invoice_id);
       if ($last_transaction_ids === false)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1930,7 +1961,7 @@ class Ledger extends BaseModel
     {
       if ($payment_method_amount > 0)
       {
-        $last_transaction_ids = self::fundUser($payment_method_amount, $payment_method_id, $currency);
+        $last_transaction_ids = self::fundUser($payment_method_amount, $user_id, $payment_method_id, $currency);
         if (!$last_transaction_ids)
         {
           self::reverseTransactionIds($transaction_ids);
