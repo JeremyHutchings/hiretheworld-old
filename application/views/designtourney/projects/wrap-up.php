@@ -19,10 +19,6 @@
             </div>
           <? endforeach ?>
         </div>
-        <!--<div class="important prepend-top append-bottom span-24">
-          <h1>Important</h1>
-          <p>Now that you have awarded your prizes you will be notified when the applicants uploads your requested files. We suggest that wrap up should be completed within 1-2 days for most design contests (longer for websites). Make sure to send your winning applicant a message if you require the files quickly. </p>
-        </div>-->
       <? endif ?>
       <? foreach( $winners as $winner ): ?>
         <?
