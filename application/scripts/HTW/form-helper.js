@@ -12,9 +12,32 @@ function countChars(ev) {
     span.removeClass('error');
 }
 
+// Wrapper function for error pop-ups
 function showError(message) {
   $.fallr('show', { content: message } );
 }
+
+// Event handler for the AJAX file remover links
+function fileRemover(ev){
+  var link = $(this);
+  ev.preventDefault();
+  var url = $('#base_url').val() + 'files/delete/' + $(this).attr('id');
+  var ts = new Date().getTime();
+  $.getJSON(url, {NoCache: ts}, function(data) {
+    if( data.success ) link.parent().remove();
+    else showError(data.message);
+  });
+}
+
+// Adds a div for a given file description. Is used for multiple files upload
+function fileAdder(data){
+  $('input[name="attachment"]').val('');
+  $('div#files-container').append(
+     '<div class="span-11 last file">'
+    +'<a href="'+data.file.link+'" class="file" target="_blank">'+data.file.name+'</a>&nbsp;'
+    +'<a href="#" class="file-remover" id="'+data.file.id+'">(-) Remove file</a><hr />'
+    +'</div>');
+  }
 
 // Display help tooltips on hover for controls that have the .help class
 // Fetch tooltip content from the next element with a .help-content class
@@ -31,15 +54,4 @@ $('.help').each(function(index){
     show: 'mouseover',
     hide: 'mouseout'
   });
-});
-
-// AJAX file remover
-$('a.file-remover').live('click', function(ev){
-  ev.preventDefault();
-  var url = $('#base_url').val() + 'files/delete/' + $(this).attr('id');
-  var ts = new Date().getTime();
-  $.getJSON(url, {NoCache: ts}, function(data) {
-    if( data.success ) $(this).parent().remove();
-    else showError(data.message);
-  })  
 });

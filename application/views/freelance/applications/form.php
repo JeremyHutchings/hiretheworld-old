@@ -87,13 +87,17 @@
     </div>
 
     <div class="span-24 last prepend-top">
-      <div class="files prepend-6 span-10 last">
+      <div class="files prepend-6 span-11 last">
         <?= form_label('Attached File(s):') ?><br/>
+        <div id="files-container">
         <? foreach($application->files() as $file): ?>
-          <a href="<?= site_url('files/get/').$file->id ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->name ?></a>&nbsp;
-          <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
-          <hr />
+          <div class="span-11 last file">
+            <a href="<?= site_url('files/get/').$file->id ?>" class="file" target="_blank"><?= $file->name ?></a>&nbsp;
+            <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
+            <hr />
+          </div>
         <? endforeach  ?>
+        </div>
         <?= form_upload('attachment', '', 'class="nosave"') ?><br />
         <span class="hint span-11">
           File size should be less than 50MB. Include any documents of samples that will support your application. Do not attach your resume as your profile is automatically forwarded to your potential employer.

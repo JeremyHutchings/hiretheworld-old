@@ -2,7 +2,8 @@ function save(draft, silent, onSuccess){
   var submitURL = $('#base_url').val() + 'freelance/applications/ajaxSave';
   
   return function(ev){
-    if( typeof ev !== 'undefined' ) ev.preventDefault();
+    if( (typeof ev !== 'undefined') && (typeof ev.preventDefault === "function") ) ev.preventDefault();
+    $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
 
     $('input[name="draft"]').val(draft);
     $('input[name="silent"]').val(silent);
@@ -12,10 +13,12 @@ function save(draft, silent, onSuccess){
       url : submitURL,
       dataType: 'json',
       success: function(data) {
-        if( silent && data.success ) checkUser(onSuccess);
+        $.modal.close();
+        if( data.success && (typeof onSuccess === "function") ) onSuccess(data);
         else document.location.href = $('#base_url').val() + data.redirect;
       }
     });
+    else $.modal.close();
   }
 }
 
@@ -51,7 +54,7 @@ $(function(){
     }
   });
 
-  $('a.btn-submit').click(save(1,1,save(0,0)));
+  $('a.btn-submit').click(save(1,1,function(){checkUser(save(0,0));}));
   $('a#save-for-later').click(save(1,0));
 
   $('input[name="bid"]').keyup(function(ev)
@@ -88,12 +91,13 @@ $(function(){
     else
     {
       // infinity -> we should always set the upfront payment to 0
-      $('input[name="upfront_percent"]').val(0);
-      $('input[name="upfront_percent"]').keyup();
+      $('input[name="upfront_percent"]').val(0).keyup();
     }
   });
 
   $('input.char-count , textarea.char-count').keyup(countChars).keyup();
+  $('a.file-remover').live('click', fileRemover);
+  $('input[name="attachment"]').live('change', save(1, 1, fileAdder));
 });
 
 
