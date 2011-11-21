@@ -1217,16 +1217,9 @@ class Ledger extends BaseModel
     // check to see if enough funds are available
     if (($default_balance + $credits_balance) < $amount)
     {
-      // if not enough funds are available
-      if (empty($autofund))
-      {
-        return false;
-      }
-
       // try to charge payment method
-      $payment_method_id = self::payment_method_id($user_id, $autofund);
       $charge_amount = $amount - ($default_balance + $credits_balance);
-      $last_transaction_id = self::fundUser($charge_amount, $user_id, $payment_method_id, $currency, $note, $invoice_id);
+      $last_transaction_id = self::fundUser($charge_amount, $user_id, $autofund, $currency, $note, $invoice_id);
       if ($last_transaction_ids === false)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1321,15 +1314,9 @@ class Ledger extends BaseModel
     // check to see if enough funds are available
     if (($default_balance + $credits_balance) < $amount)
     {
-      // if not enough funds are available
-      if (empty($autofund))
-      {
-        return false;
-      }
-
       // try to fund project first
       $charge_amount = $amount - ($default_balance + $credits_balance);
-      $last_transaction_ids = self::fundProject($charge_amount, $user_id, $project_id, $currency, $note, $invoice_id);
+      $last_transaction_ids = self::fundProject($charge_amount, $user_id, $project_id, $currency, $note, $invoice_id, $use_credits, $autofund);
       if (!$last_transaction_ids)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1548,7 +1535,9 @@ class Ledger extends BaseModel
    * See method transitionHelper for documentation on how the proposed
    * transfer transitions to the accepted state, and for return values.
    *
-   * See method fundProject for a discussion on $autofund.
+   * See method fundProject for a discussion on $autofund, except for
+   * this function, $autofund MUST be either an integer, or a payment
+   * method object.
    *
    * @param integer
    * @param bool
