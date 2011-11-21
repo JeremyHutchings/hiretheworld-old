@@ -90,7 +90,7 @@
                 <div class="prepend-1">
                   <? foreach( pitch::$_RESPONSE as $reply ): $reply = (object)$reply ?>
                     <?= form_radio(array('name'=>'response_id','id'=>'response_id', 'value'=>$reply->id,'checked'=>false,'class'=>'span-1 radio{'.$reply->id.'}')) ?>
-                    <?= form_label($reply->_html->body,'response_id',array('class'=>"span-22 last")) ?>
+                    <?= form_label($reply->body,'response_id',array('class'=>"span-22 last")) ?>
                   <? endforeach ?>
                   <?= form_textarea(array('name'=>'reason', 'placeholder'=>'Please briefly explain why.', 'class'=>'required')) ?>
                   <?= form_hidden('id', $pitch->id) ?>

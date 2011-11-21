@@ -17,7 +17,7 @@
       <?= form_upload('attachment') ?><br />
       <span class="hint">File size should be less than 50 MB.</span>
     </div>
-    <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
+    <?= form_hidden('receiver_name',$project->owner()->displayName()) ?>
     <?= form_hidden('receiver_id',$project->owner()->id) ?>
     <?= form_hidden('ajax','1') ?>
   </form>

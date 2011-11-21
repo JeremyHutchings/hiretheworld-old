@@ -1,7 +1,7 @@
 <? // POSTING OWNER ONLY ?>
 <? if( $this->auth_user->isAdministrator() or $job->allowInterview($this->auth_user) ): ?>
 	<div class="span-24 listFilter prepend-top append-bottom" name="applicants">
-	  	
+
 			<div class="span-4">
 	    	<a href="<?= site_url('freelance/jobs/view/'.$job->id.'/hired') . '#applicants' ?>" <?= ($tab == 'hired')? 'class="current"' : '' ?>>
 	      Hired<? $cnt = $job->numberOfCandidates('hired'); if ($cnt>0) echo ' ('.$cnt.')'; ?>
@@ -57,7 +57,7 @@
       <? endif ?>
       </div>
       <div class="span-12 prepend-top last">
-        <?= form_label('Cover Letter') ?>: <?= nl2br($application->_html->previewCoverLetter()) ?>
+        <?= form_label('Cover Letter') ?>: <?= nl2br($application->previewCoverLetter()) ?>
         <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id) ?>" title="view candidate">more</a>
       </div>
     </div>
