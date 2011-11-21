@@ -15,7 +15,7 @@ ChangeLog
 $PluginInfo['embedvanilla'] = array(
    'Name' => '&lt;Embed&gt; Vanilla',
    'Description' => "Embed Vanilla allows you to embed your Vanilla forum within another application like WordPress, Drupal, or some custom website you've created.",
-   'Version' => '1.0.4',
+   'Version' => '1.0.6',
    'Author' => "Mark O'Sullivan",
    'AuthorEmail' => 'mark@vanillaforums.com',
    'AuthorUrl' => 'http://markosullivan.ca',
@@ -26,6 +26,9 @@ $PluginInfo['embedvanilla'] = array(
 class EmbedVanillaPlugin extends Gdn_Plugin {
    
 	public function Base_Render_Before($Sender) {
+      // Set P3P header because IE won't allow cookies thru the iFrame without it
+      $Sender->SetHeader('P3P', 'CP="CAO PSA OUR"');
+      
 		$InDashboard = !($Sender->MasterView == 'default' || $Sender->MasterView == '');
 		$Sender->AddJsFile('plugins/embedvanilla/local.js');
 

@@ -43,3 +43,15 @@
 {
   padding-top: 5px;
 }
+
+#formcomment-form .btn-post-comment {
+  margin-left: -1px;
+}
+
+#discussion_rules {
+  margin-top: 1.2em;
+}
+
+#discussion_rules p {
+  margin-bottom: 0;
+}

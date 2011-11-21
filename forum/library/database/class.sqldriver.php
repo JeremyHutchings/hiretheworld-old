@@ -251,7 +251,10 @@ abstract class Gdn_SQLDriver {
       return $this;
    }
 
-   public function ApplyParameters($Sql, $Parameters) {
+   public function ApplyParameters($Sql, $Parameters = NULL) {
+      if (!is_array($Parameters)) 
+         $Parameters = $this->_NamedParameters;
+         
       // Sort the parameters so that we don't have clashes.
       krsort($Parameters);
       foreach ($Parameters as $Key => $Value) {
@@ -1152,7 +1155,7 @@ abstract class Gdn_SQLDriver {
                unset($Set[$Key]);
                $Key = trim($Key, '`');
                
-               if (!$this->CaptureModifications && !isset($Row[$Key]))
+               if (!$this->CaptureModifications && !array_key_exists($Key,$Row))
                   continue;
 
                if (in_array($Key, array('DateInserted', 'InsertUserID', 'DateUpdated', 'UpdateUserID')))
@@ -1627,7 +1630,6 @@ abstract class Gdn_SQLDriver {
 
       $QueryOptions = array('ReturnType' => $ReturnType);
       if (!is_null($this->_CacheKey)) {
-         $Foo = 'bar';
          $QueryOptions['Cache'] = $this->_CacheKey;
       }
       
