@@ -1066,66 +1066,7 @@ class Ledger extends BaseModel
    */
   public static function fundUser($amount, $user_id, $payment_method, $currency = null, $note = null, $invoice_id = null)
   {
-    if (($amount <= 0) || empty($payment_method))
-    {
-      return false;
-    }
-
-    $ci = &get_instance();
-
-    // if $payment_method is an array, load the user with $user_id to
-    // add a new payment method, and automatically charge that profile.
-    if (is_array($payment_method))
-    {
-      $user = $ci->load->model_temp('htw_user', true);
-
-      $user->read($user_id);
-      if (!$user->exists())
-      {
-        return false;
-      }
-
-      $status = $user->addPaymentMethod($payment_method, $amount);
-    }
-    else
-    {
-      // load payment method if payment_method is an id
-      if ($payment_method === true)
-      {
-        // get default payment method
-        $user = $ci->load->model_temp('HTW_User', true);
-
-        $user->read($user_id);
-        if (!$user->exists())
-        {
-          return false;
-        }
-
-        $payment_method = $user->primaryPaymentMethod();
-      }
-      elseif (is_numeric($payment_method))
-      {
-        $payment_method = $ci->load->model_temp('PaymentMethod', true);
-        $payment_method->read($payment_method_id);
-      }
-
-      if ((!is_object($payment_method)) || (!$payment_method->exists()))
-      {
-        return false;
-      }
-
-      // check for mismatched users
-      if ($user_id != $payment_method->user_id)
-      {
-        return false;
-      }
-
-      // charge profile
-      $status = $payment_method->chargeProfile($amount);
-    }
-
-    // addPaymentMethod or chargeProfile must succeed
-    if (!$status)
+    if (!self::chargePaymentMethod($amount, $user_id, $payment_method))
     {
       return false;
     }
@@ -1163,6 +1104,7 @@ class Ledger extends BaseModel
     }
 
     // patch status to completed
+    $ci = &get_instance();
     $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->update($self->_table);
     if (!$status)
     {
@@ -1695,7 +1637,7 @@ class Ledger extends BaseModel
     }
 
     // if there are not enough funds available:
-    $payment_method_id = self::payment_method_id($source->user_id, $autofund);
+    $payment_method_id = self::paymentMethodId($source->user_id, $autofund);
     switch ($source->status)
     {
       case self::$_STATUS['proposed'] :
@@ -1842,7 +1784,7 @@ class Ledger extends BaseModel
     // amounts for each project
     $project_balances = self::projectBalances($user_id, $project_id, $currency, $use_credits);
 
-    $default_payment_method = self::payment_method_id($user_id);
+    $default_payment_method = self::paymentMethodId($user_id);
 
     foreach ($project_balances as $project_id => $project_data)
     {
@@ -2629,7 +2571,7 @@ class Ledger extends BaseModel
    * @param mixed true|object|integer
    * @return mixed integer|null
    */
-  protected static function payment_method_id($user_id, $payment_method = true)
+  protected static function paymentMethodId($user_id, $payment_method = true)
   {
     if (empty($payment_method))
     {
@@ -2657,6 +2599,86 @@ class Ledger extends BaseModel
 
     // error...
     return null;
+  }
+
+  /**
+   * charge a payment method
+   *
+   * Charge a payment method for $amount (where $amount must be a
+   * positive integer.
+   *
+   * $payment_method may be an integer payment method id, a payment
+   * method object, an array to pass into addPaymentMethod, or a boolean
+   * value.
+   *
+   * Return true if the payment method was successfully charged.
+   *
+   * @param double
+   * @param integer
+   * @param bool|integer|object|array
+   * @return bool
+   */
+  protected static function chargePaymentMethod($amount, $user_id, $payment_method = true)
+  {
+    if (($amount <= 0) || empty($payment_method))
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+
+    // if $payment_method is an array, load the user with $user_id to
+    // add a new payment method, and automatically charge that profile.
+    if (is_array($payment_method))
+    {
+      $user = $ci->load->model_temp('htw_user', true);
+
+      $user->read($user_id);
+      if (!$user->exists())
+      {
+        return false;
+      }
+
+      $status = $user->addPaymentMethod($payment_method, $amount);
+    }
+    else
+    {
+      // load payment method if payment_method is an id
+      if ($payment_method === true)
+      {
+        // get default payment method
+        $user = $ci->load->model_temp('HTW_User', true);
+
+        $user->read($user_id);
+        if (!$user->exists())
+        {
+          return false;
+        }
+
+        $payment_method = $user->primaryPaymentMethod();
+      }
+      elseif (is_numeric($payment_method))
+      {
+        $payment_method = $ci->load->model_temp('PaymentMethod', true);
+        $payment_method->read($payment_method_id);
+      }
+
+      if ((!is_object($payment_method)) || (!$payment_method->exists()))
+      {
+        return false;
+      }
+
+      // check for mismatched users
+      if ($user_id != $payment_method->user_id)
+      {
+        return false;
+      }
+
+      // charge profile
+      $status = $payment_method->chargeProfile($amount);
+    }
+
+    return (bool)$status;
   }
 
   public function validateChild()
