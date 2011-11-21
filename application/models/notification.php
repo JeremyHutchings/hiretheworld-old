@@ -260,7 +260,7 @@ class Notification extends BaseModel
     '28' => array(
       'label' => 'Contest Started',
       'code'  => 'd',
-      'email' => 'emails/project-published',
+      'email' => 'emails/contest-published',
       'email_forced' => true,
       'user'  => 'c',
       'default' => true
@@ -838,7 +838,7 @@ class Notification extends BaseModel
         $ci->application->read($this->source_id);
         return site_url('freelance/jobs/view/'. $application->job()->id, true);
       break;
-      
+
     }
   }
 
