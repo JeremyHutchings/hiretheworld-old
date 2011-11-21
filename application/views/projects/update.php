@@ -168,7 +168,7 @@
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
             </div>
-            <div class="giant"><?= $proj->project_entries ?></div>
+            <div class="giant"><?= $proj->obj->winnersSelected() ? $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $proj->obj->numberOfEntries() ?></div>
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">

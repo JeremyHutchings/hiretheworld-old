@@ -17,7 +17,7 @@
       <?= form_upload('attachment') ?><br />
       <span class="hint">File size should be less than 50 MB.</span>
     </div>
-    <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
+    <?= form_hidden('receiver_name',$project->owner()->displayName()) ?>
     <?= form_hidden('receiver_id',$project->owner()->id) ?>
     <?= form_hidden('ajax','1') ?>
   </form>
@@ -114,7 +114,7 @@
           <td>
             <?= money( $project->combinedPrizeAmounts(),true) ?>
           </td>
-          <td><?= $project->numberOfEntries() ?></td>
+          <td><?= $project->winnersSelected() ? $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $project->numberOfEntries() ?></td>
           <? if( $project->ended() ): ?>
           <td><?= dateShort($project->end_date()) ?></td>
           <? else: ?>
