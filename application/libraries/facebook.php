@@ -40,29 +40,6 @@ class Facebook extends BaseFacebook
       session_start();
     }
     parent::__construct($config);
-    $user = $this->getUser();
-    $profile = null;
-    if($user or $this->ci->auth_user->isConnected('facebook'))
-    {
-        try {
-            // Proceed knowing you have a logged in user who's authenticated.
-          if( $this->ci->auth_user->isConnected('facebook') )
-            $profile = $this->api('/me?fields=id,first_name,last_name,email', array('access_token'=>$this->ci->auth_user->token('facebook')->token));
-          else
-            $profile = $this->api('/me?fields=id,first_name,last_name,email');
-        } catch (FacebookApiException $e) {
-            error_log($e);
-            $user = null;
-        }
-    }
-    $fb_data = array(
-      'me' => $profile,
-      'uid' => $user,
-      'loginUrl' => $this->getLoginUrl(array('scope'=>'email,publish_stream,offline_access')),
-      'logoutUrl' => $this->getLogoutUrl(),
-    );
-
-    $this->ci->session->set_userdata('fb_data', $fb_data);
   }
   
   protected static $kSupportedKeys =
@@ -117,22 +94,24 @@ class Facebook extends BaseFacebook
                               $key));
   }
   
-  public function logged_in()
+  // checks if we have valid user
+  public function logged_in($token=null)
   {
-    $fb_data = $this->ci->session->userdata('fb_data');
-    return $fb_data and !empty( $fb_data['me'] );
+    return $this->connected($token);
   }
   
+  public function validUser()
+  {
+    
+  }
   public function login_url()
   {
-    $fb_data = $this->ci->session->userdata('fb_data');
-    return $fb_data['loginUrl'];
+    return $this->getLoginUrl(array('scope'=>'email,publish_stream,offline_access'));
   }
 
   public function logout_url()
   {
-    $fb_data = $this->ci->session->userdata('fb_data');
-    return $fb_data['logoutUrl'];
+    return $this->getLogoutUrl();
   }
 
   public function name()
@@ -157,6 +136,28 @@ class Facebook extends BaseFacebook
     {
       return false;
     }
+    return true;
+  }
+
+  public function connected($token)
+  {
+    $profile = null;
+    try {
+      if( $token != null )
+        $profile = $this->api('/me?fields=id,first_name,last_name,email', array('access_token'=>$this->ci->auth_user->token('facebook')->token));
+      else
+        $profile = $this->api('/me?fields=id,first_name,last_name,email');
+    } catch (FacebookApiException $e) {
+      error_log($e);
+      return false;
+    }
+
+    // if we successfully connect to facebook, stick the user info 
+    $fb_data = array(
+      'me' => $profile,
+    );
+
+    $this->ci->session->set_userdata('fb_data', $fb_data);
     return true;
   }
 }
