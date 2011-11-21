@@ -2485,13 +2485,46 @@ class HTW_User extends BaseModel
     * @return boolean
     */
 
-  function isConnected($type)
+  function hasToken($type)
   {
     if( $type == 'twitter' )
     {
       $type = 'twitter_oauth';
     }
     return count( $this->token($type) ) > 0;
+  }
+
+  /** Returns true if the user is connected to facebook or twitter
+    * @param string $type
+    * @return boolean
+    */
+  function isConnected($type)
+  {
+    $ci = &get_instance();
+    if( $type == 'twitter')
+    {
+      $ci->load->library( 'tweet' );
+
+      if ($ci->tweet->logged_in() == false)
+      {
+        $this->removeToken('twitter_oauth');
+        $this->removeToken('twitter_secret');
+        //unset($ci->session->userdata['twitter_oauth_tokens']);
+        return false;
+      }
+      return true;
+    }
+    else
+    {
+      $ci->load->library( 'facebook' );
+      $token = $this->token('facebook');
+      if ($ci->facebook->logged_in(empty($token)?'':$this->token('facebook')) === false)
+      {
+        $this->removeToken('facebook');
+        return false;
+      }
+      return true;
+    }
   }
 
   /**
