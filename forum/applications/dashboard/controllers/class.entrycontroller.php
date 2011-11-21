@@ -126,7 +126,7 @@ class EntryController extends Gdn_Controller {
       // Set up controller
       $this->View = 'auth/'.$Authenticator->GetAuthenticationSchemeAlias();
       $this->Form->SetModel($this->UserModel);
-      $this->Form->AddHidden('ClientHour', date('G', time())); // Use the server's current hour as a default.
+      $this->Form->AddHidden('ClientHour', date('Y-m-d H:00')); // Use the server's current hour as a default.
 
       $Target = $this->Target();
 
@@ -208,6 +208,9 @@ class EntryController extends Gdn_Controller {
                         $UserID = Gdn::Session()->UserID;
                      else
                         $UserID = $AuthenticationResponse;
+                     
+                     header("X-Vanilla-Authenticated: yes");
+                     header("X-Vanilla-TransientKey: ".Gdn::Session()->TransientKey());
                      $Reaction = $Authenticator->SuccessResponse();
                }
             } catch (Exception $Ex) {
@@ -302,6 +305,11 @@ class EntryController extends Gdn_Controller {
             $this->Form->AddError('There was an error fetching the connection data.');
          return $this->Render('ConnectError');
       }
+      
+      if (!$this->Form->GetFormValue('Email')) {
+         $this->Form->SetFormValue('EmailVisible', TRUE);
+         $this->Form->AddHidden('EmailVisible', TRUE);
+      }
 
       $FormData = $this->Form->FormValues(); // debug
 
@@ -329,12 +337,27 @@ class EntryController extends Gdn_Controller {
       if ($UserID) {
          // The user is already connected.
          $this->Form->SetFormValue('UserID', $UserID);
+         
+         $User = Gdn::UserModel()->GetID($UserID, DATASET_TYPE_ARRAY);
+         $Data = $this->Form->FormValues();
+         
+         // Don't overwrite the user photo if the user uploaded a new one.
+         $Photo = GetValue('Photo', $User);
+         if (GetValue('Photo', $Data) && $Photo && !StringBeginsWith($Photo, 'http')) {
+            unset($Data['Photo']);
+         }
+         
          // Synchronize the user's data.
-         $UserModel->Save($this->Data);
+         $UserModel->Save($Data, array('NoConfirmEmail' => TRUE));
+         
+         if ($Attributes = $this->Form->GetFormValue('Attributes')) {
+            $UserModel->SaveAttribute($UserID, $Attributes);
+         }
 
          // Sign the user in.
          Gdn::Session()->Start($UserID);
-         $this->_SetRedirect(TRUE);
+//         $this->_SetRedirect(TRUE);
+         $this->_SetRedirect($this->Request->Get('display') == 'popup');
       } elseif ($this->Form->GetFormValue('Name') || $this->Form->GetFormValue('Email')) {
          // Get the existing users that match the name or email of the connection.
          $Search = FALSE;
@@ -352,6 +375,7 @@ class EntryController extends Gdn_Controller {
          else
             $ExistingUsers = array();
 
+         $NameUnique = C('Garden.Registration.NameUnique', TRUE);
          $EmailUnique = C('Garden.Registration.EmailUnique', TRUE);
          $CurrentUserID = Gdn::Session()->UserID;
 
@@ -360,6 +384,10 @@ class EntryController extends Gdn_Controller {
             if ($EmailUnique && $UserRow['Email'] == $this->Form->GetFormValue('Email')) {
                $EmailFound = $UserRow;
                break;
+            }
+            
+            if ($UserRow['Name'] == $this->Form->GetFormValue('Name')) {
+               $NameFound = $UserRow;
             }
 
             if ($CurrentUserID > 0 && $UserRow['UserID'] == $CurrentUserID) {
@@ -377,16 +405,24 @@ class EntryController extends Gdn_Controller {
                array('UserID' => 'current', 'Name' => sprintf(T('%s (Current)'), Gdn::Session()->User->Name)),
                $ExistingUsers);
          }
+         
+         if (!isset($NameFound) && !$IsPostBack) {
+            $this->Form->SetFormValue('ConnectName', $this->Form->GetFormValue('Name'));
+         }
 
          $this->SetData('ExistingUsers', $ExistingUsers);
 
-         if ($this->Form->GetFormValue('Name') && (!is_array($ExistingUsers) || count($ExistingUsers) == 0)) {
+         if ($this->Form->GetFormValue('Name') && ValidateRequired($this->Form->GetFormValue('Email')) && (!is_array($ExistingUsers) || count($ExistingUsers) == 0)) {
             // There is no existing user with the suggested name so we can just create the user.
             $User = $this->Form->FormValues();
             $User['Password'] = RandomString(50); // some password is required
             $User['HashMethod'] = 'Random';
+            $User['Source'] = $this->Form->GetFormValue('Provider');
+            $User['SourceID'] = $this->Form->GetFormValue('UniqueID');
+            $User['Attributes'] = $this->Form->GetFormValue('Attributes', NULL);
+            $User['Email'] = $this->Form->GetFormValue('ConnectEmail', $this->Form->GetFormValue('Email', NULL));
 
-            $UserID = $UserModel->InsertForBasic($User, FALSE, array('ValidateEmail' => FALSE));
+            $UserID = $UserModel->InsertForBasic($User, FALSE, array('ValidateEmail' => FALSE, 'NoConfirmEmail' => TRUE));
             $User['UserID'] = $UserID;
             $this->Form->SetValidationResults($UserModel->ValidationResults());
 
@@ -395,6 +431,7 @@ class EntryController extends Gdn_Controller {
                       'UserID' => $UserID,
                       'Provider' => $this->Form->GetFormValue('Provider'),
                       'UniqueID' => $this->Form->GetFormValue('UniqueID')));
+               
                $this->Form->SetFormValue('UserID', $UserID);
 
                Gdn::Session()->Start($UserID);
@@ -436,7 +473,8 @@ class EntryController extends Gdn_Controller {
             }
          } else {
             // The user selected an existing user.
-
+            $ConnectNameEntered = FALSE;
+            
             if ($UserSelect == 'current') {
                if (Gdn::Session()->UserID == 0) {
                   // This shouldn't happen, but a use could sign out in another browser and click submit on this form.
@@ -469,7 +507,7 @@ class EntryController extends Gdn_Controller {
             $User['Password'] = RandomString(50); // some password is required
             $User['HashMethod'] = 'Random';
 
-            $UserID = $UserModel->Register($User, array('CheckCaptcha' => FALSE));
+            $UserID = $UserModel->Register($User, array('CheckCaptcha' => FALSE), array('NoConfirmEmail' => TRUE));
             $User['UserID'] = $UserID;
             $this->Form->SetValidationResults($UserModel->ValidationResults());
 
@@ -533,6 +571,7 @@ class EntryController extends Gdn_Controller {
     * @since 2.0.0
     */
    public function Index() {
+      $this->View = 'SignIn';
       $this->SignIn();
    }
    
@@ -570,11 +609,18 @@ class EntryController extends Gdn_Controller {
     * @param string $TransientKey (default: "")
     */
    public function SignOut($TransientKey = "") {
-      $this->FireEvent("SignOut");
-
       if (Gdn::Session()->ValidateTransientKey($TransientKey) || $this->Form->AuthenticatedPostBack()) {
+         $User = Gdn::Session()->User;
+         
+         $this->EventArguments['SignoutUser'] = $User;
+         $this->FireEvent("BeforeSignOut");
+         
          // Sign the user right out.
          Gdn::Session()->End();
+         
+         $this->EventArguments['SignoutUser'] = $User;
+         $this->FireEvent("SignOut");
+         
          $this->_SetRedirect();
       } elseif (!Gdn::Session()->IsValid())
          $this->_SetRedirect();
@@ -597,6 +643,7 @@ class EntryController extends Gdn_Controller {
       $this->AddJsFile('entry.js');
       $this->SetData('Title', T('Sign In'));
 		$this->Form->AddHidden('Target', $this->Target());
+      $this->Form->AddHidden('ClientHour', date('Y-m-d H:00')); // Use the server's current hour as a default.
 
       // Additional signin methods are set up with plugins.
       $Methods = array();
@@ -621,6 +668,10 @@ class EntryController extends Gdn_Controller {
             if (!$User) {
                $this->Form->AddError('ErrorCredentials');
             } else {
+               $ClientHour = $this->Form->GetFormValue('ClientHour');
+               $HourOffset = Gdn_Format::ToTimestamp($ClientHour) - time();
+               $HourOffset = round($HourOffset / 3600);
+
                // Check the password.
                $PasswordHash = new Gdn_PasswordHash();
                if ($PasswordHash->CheckPassword($this->Form->GetFormValue('Password'), GetValue('Password', $User), GetValue('HashMethod', $User))) {
@@ -629,6 +680,10 @@ class EntryController extends Gdn_Controller {
                      $this->Form->AddError('ErrorPermission');
                      Gdn::Session()->End();
                   } else {
+                     if ($HourOffset != Gdn::Session()->User->HourOffset) {
+                        Gdn::UserModel()->SetProperty(Gdn::Session()->UserID, 'HourOffset', $HourOffset);
+                     }
+
                      $this->_SetRedirect();
                   }
                } else {
@@ -774,7 +829,7 @@ class EntryController extends Gdn_Controller {
       $this->View = 'handshake';
       $this->HandshakeScheme = $Authenticator->GetAuthenticationSchemeAlias();
       $this->Form->SetModel($this->UserModel);
-      $this->Form->AddHidden('ClientHour', date('G', time())); // Use the server's current hour as a default
+      $this->Form->AddHidden('ClientHour', date('Y-m-d H:00')); // Use the server's current hour as a default
       $this->Form->AddHidden('Target', $this->Target());
       
       $PreservedKeys = array(
@@ -918,7 +973,7 @@ class EntryController extends Gdn_Controller {
       // Make sure that the hour offset for new users gets defined when their account is created
       $this->AddJsFile('entry.js');
          
-      $this->Form->AddHidden('ClientHour', date('G', time())); // Use the server's current hour as a default
+      $this->Form->AddHidden('ClientHour', date('Y-m-d H:00')); // Use the server's current hour as a default
       $this->Form->AddHidden('Target', $this->Target());
 
       $RegistrationMethod = $this->_RegistrationView();
@@ -1253,11 +1308,14 @@ class EntryController extends Gdn_Controller {
     */
    public function EmailConfirm($UserID, $EmailKey = '') {
       $User = $this->UserModel->GetID($UserID);
+      
+      if (!$User)
+         throw NotFoundException('User');
 
       $EmailConfirmed = $this->UserModel->ConfirmEmail($User, $EmailKey);
       $this->Form->SetValidationResults($this->UserModel->ValidationResults());
 
-      if ($EmailConfirmed && !Gdn::Session()->IsValid()) {
+      if ($EmailConfirmed) {
          $UserID = GetValue('UserID', $User);
          Gdn::Session()->Start($UserID);
       }
@@ -1278,7 +1336,7 @@ class EntryController extends Gdn_Controller {
    public function EmailConfirmRequest($UserID = '') {
       if ($UserID && !Gdn::Session()->CheckPermission('Garden.Users.Edit'))
          $UserID = '';
-
+      
       $this->UserModel->SendEmailConfirmationEmail($UserID);
       $this->Form->SetValidationResults($this->UserModel->ValidationResults());
       $this->Render();

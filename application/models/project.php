@@ -104,6 +104,14 @@ class Project extends BaseProject
     4 => 'New project_type_name Design for company_name',
     5 => 'project_type_name Design Needed for Exciting New Company company_name'
   );
+  // All log types for this model
+  /** @var static array **/
+  static $_LOG_TYPES = array(
+    'new_project' => 0,
+    'feature_upgrade' => 100,
+    'paid_extension' => 101,
+    'higher_total_prizes' => 102
+  );
 
   /** dt_projects constructor */
   function __construct()
@@ -414,7 +422,7 @@ class Project extends BaseProject
 
   public function saveFeatures($paid_features = null, $free_features = null, $date = null )
   {
-    parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date); 
+    parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date);
   }
 
   /**
@@ -624,9 +632,9 @@ class Project extends BaseProject
     }
     return $this->_custom_vars[$index];
   }
-  
+
    /** Get idea contest brief files **/
-  
+
   public function ideaFiles()
   {
     $index = '_project_files_'.$this->id;
@@ -1341,7 +1349,7 @@ class Project extends BaseProject
       $date = $this->start_date;
     else
       $date = date('Y-m-d H:i:s');
-    
+
     return parent::taxRate( $date, $state );
   }
 
@@ -1467,7 +1475,7 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are any files uploaded by any of the contest winners of this project. 
+   * Returns 'true' if there are any files uploaded by any of the contest winners of this project.
    *
    * @return boolean
    */
@@ -1477,8 +1485,8 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
-      
-      if( !is_null($user_id) ) 
+
+      if( !is_null($user_id) )
         $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
       $result = $this->db->get()->row()->cnt;
@@ -2254,7 +2262,7 @@ class Project extends BaseProject
       elseif( $date->days > 0 )
         return $ret;
 
-      else 
+      else
         return '0';
     }
   }
@@ -2415,7 +2423,7 @@ class Project extends BaseProject
 
   public function has( $code )
   {
-    return parent::has( $code, config_item('sites')->designtourney ); 
+    return parent::has( $code, config_item('sites')->designtourney );
   }
 
   public function features($type, $date = null)
@@ -2425,14 +2433,14 @@ class Project extends BaseProject
 
  /**
   * Checks to see if the project is in it's last day before it ends.
-  * @return bool 
+  * @return bool
   */
-  public function inLastDay() 
+  public function inLastDay()
   {
     $end_date = $this->end_date();
     $date = diff($end_date);
 
-    if( $date->days == 0 && $date->hours < 24) 
+    if( $date->days == 0 && $date->hours < 24)
     {
       return true;
     }

@@ -275,7 +275,7 @@ class SystemLog extends BaseModel
    *
    * Returns if the update was successful.
    *
-   * @param int
+   * @param mixed object|int
    * @param string
    * @param int
    * @param int
@@ -290,6 +290,8 @@ class SystemLog extends BaseModel
 
     $type = ($customType) ? self::getMessageOffset($objectClass, $type) : $type;
     $objectType = self::getObjectType($objectClass);
+
+    $successor = (is_object($successor) and is_a($successor,"SystemLog")) ? $successor->id : $successor;
 
     $exclude = (is_array($exclude)) ? $exclude : array();
     $exclude[] = $successor;
