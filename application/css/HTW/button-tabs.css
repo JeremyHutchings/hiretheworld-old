@@ -10,7 +10,7 @@
   float: left;
   display: block;
   font-size: 100%;
-  margin-right: 35px;
+  margin-right: 15px;
 }
 #tabs.buttons li {
   float: left;
@@ -178,15 +178,16 @@ a.action-tab.disabled:hover {
   text-decoration: none;
 }
 
-
-a.action-tab.standalone
-{
+/* Margin variants */
+a.action-tab.standalone {
   margin-left: 0px;
 }
-
 a.action-tab.first {
   margin-left: 0;
   margin-right: 35px;
+}
+a.action-tab.right {
+  margin-right: 0;
 }
 
 /*----------------------------------------
