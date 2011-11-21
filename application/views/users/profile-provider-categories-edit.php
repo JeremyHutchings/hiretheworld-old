@@ -18,12 +18,12 @@
     <div class="span-15 prepend-1 last append-bottom">
       <? foreach($category->subCategories(false) as $subcategory): $subcategory = $subcategoryObject->load($subcategory) ?>
       <div class="span-7 subcategory">
-        <?= form_checkbox('subcategory_id[]',$subcategory->id,$this->auth_user->has($subcategory),'id="subcategory_'.$subcategory->id.'" class="required"') ?>     
+        <?= form_checkbox('subcategory_id[]',$subcategory->id,$this->auth_user->has($subcategory),'id="subcategory_'.$subcategory->id.'" class="required"') ?>
         <?= form_label($subcategory->_html->name,'subcategory_'.$subcategory->id) ?>
       </div>
       <? endforeach ?>
     </div>
-    <? endforeach ?> 
+    <? endforeach ?>
     <div class="span-3 prepend-9 append-1">
       <a class="btn-submit-categories action" href="#">Save</a>
     </div>
