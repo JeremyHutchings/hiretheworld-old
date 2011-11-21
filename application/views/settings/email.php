@@ -9,15 +9,17 @@
     </div>
     <div class="span-19 last hidden">
       <? foreach( $group['content'] as $key => $value ): ?>
-        <div class="span-7 align-right"><?= form_label($value['label'].':',$key) ?></div>
-        <div class="span-10 last" id = "sub_group">
-          
-          <? $mandatory = array_key_exists('email_forced', $value)?'mand':''
-          ?>
-          <?= form_checkbox('notifications[]',$key,$this->auth_user->prefers($key),'class = "span-1 '.$mandatory.'" id="'.$key.'"') ?>
-          <? if($mandatory): ?>
-          <div class = "span-4 hint">(not optional)</div>
-          <? endif ?>
+        <div class = "span-19 last">
+          <div class="span-7 align-right"><?= form_label($value['label'].':',$key) ?></div>
+          <div class="span-10 last" id = "sub_group">
+            
+            <? $mandatory = array_key_exists('email_forced', $value)?'mand hidden':''
+            ?>
+            <?= form_checkbox('notifications[]',$key,$this->auth_user->prefers($key),'class = "span-1 '.$mandatory.'" id="'.$key.$mandatory.'"') ?>
+            <? if($mandatory): ?>
+            <div class = "span-4 hint" id ="check-icon">(not optional)</div>
+            <? endif ?>
+          </div>
         </div>
       <? endforeach ?>
       <? if( $groupCode == 8 ): ?>  
@@ -56,10 +58,11 @@
         </div>
       <? endif ?>
     </div>
-    <div class="span-19 last"><hr /></div>
+    <div class="span-15"><hr /></div>
   <? endforeach ?>
 
   <div class="span-19 last">
+    <div class="span-9 prepend-half">&nbsp</div>
     <a class="action-tab first" href="#" id = "btn-pref-save">Save</a>
   </div>
   </div>

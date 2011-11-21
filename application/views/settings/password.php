@@ -19,7 +19,7 @@
     </div>
 
   	<hr class="span-14 prepend-1 prepend-top" />
-
-  	<a href="#" class="action-tab medium first span-4" id = "btn-password-save">Save Password</a>
+    <div class="span-9 prepend-half">&nbsp</div>
+  	<a href="#" class="action-tab medium span-4" id = "btn-password-save">Save Password</a>
   </div>
 </form>

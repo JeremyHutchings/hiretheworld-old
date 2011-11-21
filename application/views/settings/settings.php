@@ -147,6 +147,7 @@
   </div>
 
   <hr class="span-14 prepend-1 prepend-top" />
-
-  <a href="#" class="action-tab medium first span-4" id = "btn-setting-save">Save Settings</a>
+  <div class="span-9 prepend-half">&nbsp</div>
+    <a href="#" class="action-tab first medium span-4" id = "btn-setting-save">Save Settings</a>
+  
 </form>

@@ -14,11 +14,8 @@
     <div id="profileTop" class="span-24 append-bottom">
       <? if( $edit ): ?>
       <div class="infoEdit append-bottom align-right">
-        <a href="<?= site_url('users/contactInformation') ?>" class="action" id="edit-categories">
+        <a href="<?= site_url('settings') ?>" class="action" id="edit-categories">
           <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;edit your personal information
-        </a>
-        <a href="<?= site_url('users/changePassword') ?>" class="action">
-          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;change your password
         </a>
       </div>
       <? endif; ?>
@@ -26,7 +23,7 @@
       <div class="span-3">
         <div class="span-3 approval-profile-box" id="profile-edit">
           <? if( $edit ): ?>
-            <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
+            <a href="<?= site_url('settings') ?>" id="edit-avatar">
           <? endif ?>
           <img src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
           <? $badge = $user->htwApproved(); ?>

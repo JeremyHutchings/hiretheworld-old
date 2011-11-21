@@ -19,8 +19,6 @@ $(function()
     $('form#preferences-form').submit();
   });
 
-  $('input[type="checkbox"].mand').attr('disabled', 'disabled');
-
   $('select[name="country_id"]').change(function(ev) {
     var state_div = $('#state-div'),
     url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
@@ -190,8 +188,6 @@ $(function()
         $(this).addClass('customcheckpartial');
       }
     }
-    
-      
   });
 
   $('#preferences-form .selectAll').prev('span.customcheck').click(function() {
@@ -210,4 +206,16 @@ $(function()
     else
       $(this).parent().find('span.expandToggle').text('+');
   });
+
+  $('select[name="country_id"]').change(function(ev) {
+    fillCountryCode($(this).val());
+  });
 });
+
+function fillCountryCode(oSel)
+{
+  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
+  $.getJSON(url, function(country){
+  $('input[name="country_code"]').val(country.country_code);
+  });
+}

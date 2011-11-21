@@ -8,11 +8,8 @@
 
   <? if( $edit ): ?>
     <div class="span-24 infoEdit align-right  append-bottom">
-      <a href="<?= site_url('users/contactInformation') ?>" class="action">
+      <a href="<?= site_url('settings') ?>" class="action">
         <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;edit your personal information
-      </a>
-      <a href="<?= site_url('users/changePassword') ?>" class="action">
-        <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;change your password
       </a>
     </div>
   <? endif ?>

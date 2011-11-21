@@ -37,11 +37,9 @@ div#setting .prepend-top1{
 	margin-left: 3px;
 }
 
-#setting a#email {
-  font-size: 11px;
-  text-decoration: none;
-}
 
-#setting a#email:hover{
-  text-decoration: underline;
+#setting #check-icon {
+  background: url("/application/images/check.png") no-repeat;
+  padding-left: 20px;
+  margin-left: 5px;
 }
