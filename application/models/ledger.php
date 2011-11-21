@@ -1090,10 +1090,22 @@ class Ledger extends BaseModel
     else
     {
       // load payment method if payment_method is an id
-      if (is_numeric($payment_method))
+      if ($payment_method === true)
+      {
+        // get default payment method
+        $user = $ci->load->model_temp('HTW_User', true);
+
+        $user->read($user_id);
+        if (!$user->exists())
+        {
+          return false;
+        }
+
+        $payment_method = $user->primaryPaymentMethod();
+      }
+      elseif (is_numeric($payment_method))
       {
         $payment_method = $ci->load->model_temp('PaymentMethod', true);
-
         $payment_method->read($payment_method_id);
       }
 
