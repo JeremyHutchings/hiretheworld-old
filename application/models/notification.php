@@ -402,7 +402,7 @@ class Notification extends BaseModel
     ),
     '28' => array(
       'parent'  => '2',
-      'email' => 'emails/project-published'
+      'email' => 'emails/contest-published',
     ),
     '29' => array(
       'parent'  => '17',
@@ -962,7 +962,7 @@ class Notification extends BaseModel
         $ci->application->read($this->source_id);
         return site_url('freelance/jobs/view/'. $application->job()->id, true);
       break;
-      
+
     }
   }
 

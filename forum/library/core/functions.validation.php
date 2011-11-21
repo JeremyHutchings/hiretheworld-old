@@ -120,7 +120,7 @@ if (!function_exists('ValidateUsernameRegex')) {
    function ValidateUsernameRegex() {
       static $ValidateUsernameRegex;
       
-      if (is_null($ValidateUsernameRegex) || $Rebuild) {
+      if (is_null($ValidateUsernameRegex)) {
          $ValidateUsernameRegex = sprintf("[%s]%s",
             C("Garden.User.ValidationRegex","\d\w_"),
             C("Garden.User.ValidationLength","{3,20}"));
@@ -222,7 +222,7 @@ if (!function_exists('ValidateBoolean')) {
 
 if (!function_exists('ValidateDecimal')) {
    function ValidateDecimal($Value, $Field) {
-       if (is_object($Field) && $Field->AllowNull && $Value === '') return TRUE;
+       if (is_object($Field) && $Field->AllowNull && $Value === NULL) return TRUE;
        return is_numeric($Value);
    }
 }

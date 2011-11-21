@@ -77,17 +77,17 @@ class Scripts extends CI_Controller {
       $this->db->insert('files', array('name'=>$comment->file, 'hashed_name'=>$comment->file, 'source_id'=>$comment->id, 'date'=>$comment->date, 'type'=>9, 'deleted'=>0));
     }
   }
-  
+
   function copyFilesPortfolio()
   {
     set_time_limit( 300 );
     ini_set('memory_limit', '128M');
 
     $result = $this->db->where('image IS NOT NULL', NULL)->where('image !=', '')->get('portfolio')->result();
-    
+
     foreach ( $result as $portfolio )
     {
-      if ($portfolio->ddate == NULL) 
+      if ($portfolio->ddate == NULL)
       {
         $portfolio->ddate = time();
         $portfolio->ddate = date('Y-m-d H:i:s');
@@ -95,7 +95,7 @@ class Scripts extends CI_Controller {
       $this->db->insert('files', array('name'=>$portfolio->image, 'hashed_name'=>$portfolio->image, 'source_id'=>$portfolio->id, 'date'=>$portfolio->ddate, 'type'=>11, 'deleted'=>0));
     }
   }
-  
+
   function correctProfileCompleteness()
   {
     $this->load->model('htw_user','user',true);
@@ -106,8 +106,9 @@ class Scripts extends CI_Controller {
       $this->user->searchAcceptance();
     }
   }
-  
-    function subscribeUsersJobExpiry()
+
+  //Has been run on live. Remove once we confirm it worked
+  function subscribeUsersJobExpiry()
   {
     $this->load->model('subscription','subscription',true);
     $this->load->model_only('systemlog');
@@ -131,6 +132,7 @@ class Scripts extends CI_Controller {
       $i++;
     }
   }
+<<<<<<< HEAD
   
 
   public function addUserSettings()
@@ -186,6 +188,36 @@ class Scripts extends CI_Controller {
       $this->db->update('users', array('notifications'=>$temp), array('notifications'=>$noti->notifications) );
     }
   }
+=======
+
+  function subscribeUsersContestExtension()
+  {
+    $this->load->model('subscription','subscription',true);
+    $this->load->model_only('systemlog');
+    $this->load->model('project','project',true);
+    $this->load->helper('array');
+    $project_class = get_class($this->project);
+
+    $message_type = SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']);
+
+    $subscribed_users_query_result = $this->db->select('user_id')->from('subscriptions')->where('message_type', $message_type)->get()->result();
+    $subscribed_users = extract_subelements_from_array($subscribed_users_query_result, 'user_id');
+    $users = $this->db->select('id')->from('users')->where_not_in('id', $subscribed_users)->get()->result();
+
+    $i = 0;
+    foreach ($users as $user)
+    {
+      if ($i % 400 == 0)
+      {
+        set_time_limit( 30 );
+      }
+      echo $user->id."<br /><br />";
+      $this->subscription->add($user->id, $project_class, $message_type);
+      $i++;
+    }
+  }
+
+>>>>>>> master
   /*function sendMail()
   {
     $this->load->helper('email');
@@ -224,7 +256,7 @@ class Scripts extends CI_Controller {
       {
         $this->user->notifications .= '37|';
         $this->user->save();
-        $counter++; 
+        $counter++;
       }
     }
     echo $counter;
@@ -240,7 +272,7 @@ class Scripts extends CI_Controller {
     foreach( $subs as $sub )
     {
       $this->db->query( "DELETE FROM users_filters WHERE `name` = 'Open Freelance Jobs' AND display_order = 0 AND sort_order = 'time|amount|total|entries|type' AND global_status_mask = 6 AND modified_low = '-1.00' AND modified_high = '-1.00' AND time_low = '-1.00' AND time_high = '-1.00' AND amount_low = '-1.00' AND amount_high = '-1.00' AND total_low = '-1.00' AND total_high = '-1.00' AND entries_low = '-1.00' AND entries_high = '-1.00' AND user_id = ".$sub->user_id);
-      $counter++; 
+      $counter++;
     }
     echo 'deleted '.$counter;
 
