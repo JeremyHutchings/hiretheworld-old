@@ -113,7 +113,7 @@
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo(format($project->start_date,'M j, Y')); endif ?></td>
                   <td class="span-3"><? if(!$project->published()): echo('-'); else: echo($remaining_time); endif ?></td>
                   <td class="span-2">$<?= number_format($project->combinedPrizeAmounts(),2) ?></td>
-                  <td class="span-2"><?= $project->numberOfEntries() ?></td>
+                  <td class="span-2"><?= $project->winnersSelected() ? $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $project->numberOfEntries() ?></td>
                   <td class="span-3"><? if(!$project->published()): echo('draft'); else: echo($project->status()); endif ?></td>
                   <td class="span-1">
                     <? if(!$project->published()): ?>
