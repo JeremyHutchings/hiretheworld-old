@@ -31,7 +31,7 @@
       <h3 id="facts">Employer Facts</h3>
       <p>
         <div class="span-2">Location:</div>
-        <div class="span-3 header-sm"><?= $job->owner()->address()->country()->_html->name ?></div>
+        <div class="span-3 header-sm"><?= $job->owner()->address()->country()->_html->name ?>&nbsp;</div>
         <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$job->owner()->address()->country()->_uri->flag()) ?>" alt="flag of <?= $job->owner()->address()->country()->_html->name ?>" title="<?= $job->owner()->address()->country()->_html->name ?>" /></div>
         <div class="span-2">Feedback:</div>
         <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>

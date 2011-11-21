@@ -51,6 +51,7 @@ $route['start-a-contest'] = "home/startContest";
 $route['browse'] = "projects/browse";
 $route['browse/(:any)'] = "projects/browse/$1";
 
+$route['feed/(:any)'] = "projects/feed/$1";
 $route['rss'] = "projects/feed/rss2";
 $route['rss/(:any)'] = "projects/feed/rss2/$1";
 $route['atom'] = "projects/feed/atom";
