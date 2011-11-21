@@ -2524,6 +2524,9 @@ class HTW_User extends BaseModel
       if( !$ci->facebook->logged_in($token) )
       {
         $this->removeToken('facebook');
+        $token = config_item('facebook');
+        $token = 'fb_'.$token['appId'].'_access_token';
+        unset($this->session->userdata[$token]);
         return false;
       }
       return true;

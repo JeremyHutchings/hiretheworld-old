@@ -48,6 +48,9 @@ class Settings extends CI_Controller {
     if( $this->input->get('facebook_logout') )
     {
       $this->auth_user->removeToken('facebook');
+      $token = config_item('facebook');
+      $token = 'fb_'.$token['appId'].'_access_token';
+      unset($this->session->userdata[$token]);
       $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
     }
     if( $this->twitter->isConnected() and !$this->auth_user->hasToken('twitter'))
@@ -55,6 +58,9 @@ class Settings extends CI_Controller {
       $this->auth_user->saveToken( $this->twitter->oauth_token(), 'twitter_oauth' );
       $this->auth_user->saveToken( $this->twitter->oauth_secret(), 'twitter_secret' );
       $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Twitter account.');
+      redirect('settings');
+      exit;
+      // @todo: add save_token to the redirect uri to allow faster process
     }
     if( $this->input->get('save_token') and !$this->auth_user->hasToken('facebook') and $this->facebook->logged_in() )
     {

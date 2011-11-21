@@ -592,7 +592,6 @@
 			{
 				$oauth['oauth_callback'] = $callback;
 			}
-			
 			$this->setCallback(NULL);
 			
 			$oauth['oauth_consumer_key'] 		= $this->_getConsumerKey();
