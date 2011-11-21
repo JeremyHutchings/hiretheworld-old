@@ -897,8 +897,148 @@ class LedgerTest extends CIUnit_TestCase
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
     ));
 
+    global $ledger;
+
+    // test error handling of protected method chargePaymentMethod
+    $amount = -1;
+    $status = Ledger::fundUser($amount, 1);
+    $this->assertFalse($status, "amount must be >= 0");
+
+    $amount = 0;
+    $status = Ledger::fundUser($amount, 1);
+    $this->assertFalse($status, "amount must be >= 0");
+
+    $amount = 1;
+    $status = Ledger::fundUser($amount, false);
+    $this->assertFalse($status, "payment method must exist");
+
+    $amount = 1;
+    $status = Ledger::fundUser($amount, -1);
+    $this->assertFalse($status, "payment method must exist");
+
+    // use default payment method
     $amount = 123.45;
-    Ledger::fundUser($amount, 1, 1);
+    $status = Ledger::fundUser($amount, 1, true);
+    $this->assertTrue(is_array($status), "expected transaction ids");
+
+    $expected = array(
+      3 => array(
+        'status' => 1,
+        'type' => 2,
+        'user_id' => null,
+        'project_id' => null,
+        'currency' => 'us',
+        'debit' => $amount,
+        'credit' => 0,
+        'attr' => 1,
+        'payment_method_id' => null
+      ),
+      4 => array(
+        'status' => 1,
+        'type' => 2,
+        'user_id' => 1,
+        'project_id' => null,
+        'currency' => 'us',
+        'debit' => 0,
+        'credit' => $amount,
+        'attr' => 1,
+        'payment_method_id' => 2
+      ),
+      5 => array(
+        'status' => 1,
+        'type' => 2,
+        'user_id' => 1,
+        'project_id' => null,
+        'currency' => 'us',
+        'debit' => $amount,
+        'credit' => 0,
+        'attr' => 1,
+        'payment_method_id' => 2
+      ),
+      6 => array(
+        'status' => 1,
+        'type' => 0,
+        'user_id' => 1,
+        'project_id' => null,
+        'currency' => 'us',
+        'debit' => 0,
+        'credit' => $amount,
+        'attr' => 1,
+        'payment_method_id' => null
+      ),
+    );
+
+    foreach ($expected as $row_id => $row_expected)
+    {
+      $ledger->read($row_id);
+      foreach ($row_expected as $key => $value)
+      {
+        $this->assertEquals($value, $ledger->$key, "mismatch on $row_id, $key");
+      }
+
+    }
+
+    // use payment method 1
+    $amount = 234.56;
+    $status = Ledger::fundUser($amount, 1, 1);
+    $this->assertTrue(is_array($status), "expected transaction ids");
+
+    $expected = array(
+      7 => array(
+        'status' => 1,
+        'type' => 2,
+        'user_id' => null,
+        'project_id' => null,
+        'currency' => 'us',
+        'debit' => $amount,
+        'credit' => 0,
+        'attr' => 1,
+        'payment_method_id' => null
+      ),
+      8 => array(
+        'status' => 1,
+        'type' => 2,
+        'user_id' => 1,
+        'project_id' => null,
+        'currency' => 'us',
+        'debit' => 0,
+        'credit' => $amount,
+        'attr' => 1,
+        'payment_method_id' => 1
+      ),
+      9 => array(
+        'status' => 1,
+        'type' => 2,
+        'user_id' => 1,
+        'project_id' => null,
+        'currency' => 'us',
+        'debit' => $amount,
+        'credit' => 0,
+        'attr' => 1,
+        'payment_method_id' => 1
+      ),
+      10 => array(
+        'status' => 1,
+        'type' => 0,
+        'user_id' => 1,
+        'project_id' => null,
+        'currency' => 'us',
+        'debit' => 0,
+        'credit' => $amount,
+        'attr' => 1,
+        'payment_method_id' => null
+      ),
+    );
+
+    foreach ($expected as $row_id => $row_expected)
+    {
+      $ledger->read($row_id);
+      foreach ($row_expected as $key => $value)
+      {
+        $this->assertEquals($value, $ledger->$key, "mismatch on $row_id, $key");
+      }
+
+    }
 
   }
 

@@ -1069,7 +1069,7 @@ class Ledger extends BaseModel
    * @param integer
    * @return mixed array|false
    */
-  public static function fundUser($amount, $user_id, $payment_method, $currency = null, $note = null, $invoice_id = null)
+  public static function fundUser($amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null)
   {
     $payment_method_id = self::chargePaymentMethod($amount, $user_id, $payment_method);
     if ($payment_method_id === false)
