@@ -885,5 +885,22 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_ATTR['default'] | Ledger::$_ATTR['htwdiscount'], $row->attr, "htwdiscount attr set");
   }
 
+  /**
+   * test fundUser
+   */
+  public function testFundUser()
+  {
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
+    ));
+
+    $amount = 123.45;
+    Ledger::fundUser($amount, 1, 1);
+
+  }
+
 }
 

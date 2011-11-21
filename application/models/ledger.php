@@ -1054,6 +1054,11 @@ class Ledger extends BaseModel
    * - array: call addPaymentMethod for $user_id with $payment_method as
    *     $params (and $amount as the amount)
    *
+   * Store the payment method id in the second half of the first
+   * transaction, and the first half of the second transaction to form a
+   * balanced pair (over two transactions) tagged wih the appropriate
+   * payment method id.
+   *
    * Return a list of transaction ids or false on error.  Return false
    * if $amount <= 0 or empty($payment_method)
    *
@@ -1066,7 +1071,8 @@ class Ledger extends BaseModel
    */
   public static function fundUser($amount, $user_id, $payment_method, $currency = null, $note = null, $invoice_id = null)
   {
-    if (!self::chargePaymentMethod($amount, $user_id, $payment_method))
+    $payment_method_id = self::chargePaymentMethod($amount, $user_id, $payment_method);
+    if ($payment_method_id === false)
     {
       return false;
     }
@@ -1090,6 +1096,10 @@ class Ledger extends BaseModel
     }
     $transaction_ids[] = $transaction_id;
 
+    $self->readTransaction($transaction_id, false);
+    $self->payment_method_id = $payment_method_id;
+    $self->save();
+
     $transaction_id = self::transferHelper($amount, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
     if ($transaction_id === false)
     {
@@ -1102,6 +1112,10 @@ class Ledger extends BaseModel
     {
       $transaction_ids[] = $transaction_id;
     }
+
+    $self->readTransaction($transaction_id);
+    $self->payment_method_id = $payment_method_id;
+    $self->save();
 
     // patch status to completed
     $ci = &get_instance();
@@ -2611,7 +2625,8 @@ class Ledger extends BaseModel
    * method object, an array to pass into addPaymentMethod, or a boolean
    * value.
    *
-   * Return true if the payment method was successfully charged.
+   * Return payment method id if the payment method was successfully
+   * charged (else return false).
    *
    * For unit testing, do not try to charge any profiles, but
    * immediately return true.  This means that the payment profiles will
@@ -2621,7 +2636,7 @@ class Ledger extends BaseModel
    * @param double
    * @param integer
    * @param bool|integer|object|array
-   * @return bool
+   * @return integer|false
    */
   protected static function chargePaymentMethod($amount, $user_id, $payment_method = true)
   {
@@ -2647,10 +2662,13 @@ class Ledger extends BaseModel
       // special exception for unit testing
       if (defined('CIUnit_Version'))
       {
-        return true;
+        $payment_method = $ci->load->model_temp('PaymentMethod', true);
+        $payment_method->save();
+        return $payment_method->id;
       }
 
-      $status = $user->addPaymentMethod($payment_method, $amount);
+      $payment_method = $user->addPaymentMethod($payment_method, $amount);
+      $status = $payment_method;
     }
     else
     {
@@ -2670,6 +2688,7 @@ class Ledger extends BaseModel
       }
       elseif (is_numeric($payment_method))
       {
+        $payment_method_id = $payment_method;
         $payment_method = $ci->load->model_temp('PaymentMethod', true);
         $payment_method->read($payment_method_id);
       }
@@ -2688,14 +2707,14 @@ class Ledger extends BaseModel
       // special exception for unit testing
       if (defined('CIUnit_Version'))
       {
-        return true;
+        return $payment_method->id;
       }
 
       // charge profile
       $status = $payment_method->chargeProfile($amount);
     }
 
-    return (bool)$status;
+    return ($status) ? $payment_method->id : false;
   }
 
   public function validateChild()
