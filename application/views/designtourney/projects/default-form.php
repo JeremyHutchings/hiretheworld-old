@@ -181,7 +181,7 @@
               <div class="span-20 last">
                 <? foreach( $project->features('existing') as $feature ): ?>
                   <? $checkboxArray = array(
-                    'name'=>'features['.$feature['id'].']', 
+                    'name'=>'features['.$feature['id'].']',
                     'id'=>'features['.$feature['id'].']',
                     'value'=>$feature['id'],
                     'checked'=>$project->has($feature)
@@ -210,7 +210,7 @@
               <div class="span-20 last">
                 <? foreach( $project->features('not-existing') as $feature ): ?>
                   <? $checkboxArray = array(
-                    'name'=>'features['.$feature['id'].']', 
+                    'name'=>'features['.$feature['id'].']',
                     'id'=>'features['.$feature['id'].']',
                     'value'=>$feature['id'],
                     'checked'=>$project->has($feature)
@@ -251,9 +251,9 @@
             <div class="span-24 prepend-top">
               <div class="span-6 prepend-1">
                 <? if ($question->max_length):?>
-                  <?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+                  <?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
                 <? else:?>
-                  <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+                  <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
                 <? endif ?>
               </div>
               <div class="span-17 last append-bottom">
@@ -277,15 +277,15 @@
               <div class="span-24 prepend-top">
                 <div class="span-6 prepend-1 append-bottom">
                 <? if (_htmltransform($question->question_name) == 'tagline'): ?>
-                      <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+                      <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
                     </div>
                     <div class="span-17 last append-bottom">
                       <?= form_input('question'.'_'.$question->id,$project->getAnswer($question->id),'class="span-8"') ?>
                 <? else: ?>
                     <? if ($question->max_length):?>
-                    <?= form_label(_htmltransform($question->question_text) . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
+                    <?= form_label($question->question_text . '<br />( <span class="char-count">' . $question->max_length . '</span> characters remaining )', 'question'.'_'.$question->id) ?>
                   <? else:?>
-                    <?= form_label(_htmltransform($question->question_text), 'question'.'_'.$question->id) ?>
+                    <?= form_label($question->question_text, 'question'.'_'.$question->id) ?>
                   <? endif ?>
                 </div>
                 <div class="span-17 last append-bottom">

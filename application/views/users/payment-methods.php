@@ -56,7 +56,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code,'class="required popup"') ?>
+            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code,'class="required popup"') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
