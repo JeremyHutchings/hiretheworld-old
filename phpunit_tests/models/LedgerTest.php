@@ -1060,25 +1060,102 @@ class LedgerTest extends CIUnit_TestCase
     global $ledger;
 
     // directly fund project with enough cash in user account
+    $transaction_ids = array();
     $amount = 123.45;
-    //Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1);
-    Ledger::addDiscount($amount, 1, null);
-    Ledger::fundProject($amount, 1, 98);
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
+    $this->assertEquals(0, Ledger::userBalance(1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+
+    Ledger::reverseTransactionIds($transaction_ids);
 
     // directly fund project with htw credits
+    $transaction_ids = array();
     $amount = 234.56;
 
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits($amount, 1));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
+    $this->assertEquals(0, Ledger::userBalance(1, null, 98, Ledger::$_ATTR['default']));
+    $this->assertEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
     // directly fund project with a combination of cash and credits
+    $transaction_ids = array();
+    $amount = 345.67;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 300, 1, null));
+    $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(45.67, Ledger::userBalance(1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(300, 1));
+    $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(300, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(345.67, Ledger::userBalance(1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
+    $this->assertEquals(45.67, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(300, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(345.67, Ledger::userBalance(1, 98));
+
+    Ledger::reverseTransactionIds($transaction_ids);
 
     // partially fund project (that has a discount in it already)
+    $transaction_ids = array();
+    $amount = 456.78;
 
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 400, 1, null));
+    $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(56.78, Ledger::userBalance(1, null));
 
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(401, 1));
+    $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(401, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(457.78, Ledger::userBalance(1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
+    $this->assertEquals(55.78, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(401, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(456.78, Ledger::userBalance(1, 98));
+    $this->assertEquals(1, Ledger::userBalance(1, null));
+
+    Ledger::reverseTransactionIds($transaction_ids);
 
     // fund project through a withdrawal
-//    $amount = 123.45;
-//    Ledger::fundProject($amount, 1, 98);
+    $transaction_ids = array();
+    $amount = 567.89;
 
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(100, 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(200, 1));
+    $this->assertEquals(100, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(200, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(100, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(300, Ledger::userBalance(1, null));
 
+    $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
+    $this->assertEquals(367.89, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(200, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(567.89, Ledger::userBalance(1, 98));
+    $this->assertEquals(0, Ledger::userBalance(1, null));
+
+    Ledger::reverseTransactionIds($transaction_ids);
   }
 
 }

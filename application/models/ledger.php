@@ -1129,7 +1129,8 @@ class Ledger extends BaseModel
    * Fund a project sub-account from the default account.  If
    * $use_credits is true, use any amount from the user's credits
    * subaccount first.  If $use_credits is a number, use that value
-   * as the credit amount.
+   * as the credit amount.  Credits are transferred as credits (not as
+   * cash).
    *
    * If $autofund is false, check the balance of the user's default
    * account first and return false if there are not enough funds.
@@ -1177,11 +1178,15 @@ class Ledger extends BaseModel
     $remaining_amount = $amount;
 
     // check to see if enough funds are available
-    if (($default_balance + $credits_balance) < $amount)
+    if ($default_balance < $amount)
     {
       // try to charge payment method
-      $charge_amount = $amount - ($default_balance + $credits_balance);
-      $last_transaction_ids = self::fundUser($charge_amount, $user_id, $autofund, $currency, $note, $invoice_id);
+      $amount = $amount - $default_balance;
+      $remaining_amount -= $amount;
+
+      // charge payment method so that  there is enough in the default
+      // account to fund the project account
+      $last_transaction_ids = self::fundUser($amount, $user_id, $autofund, $currency, $note, $invoice_id);
       if ($last_transaction_ids === false)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1189,9 +1194,14 @@ class Ledger extends BaseModel
       }
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
 
-      // payment method charged successfully, so there is enough in the
-      // default account to fund the project account now
-      $remaining_amount -= $charge_amount;
+      // transfer user default into project default
+      $last_transaction_ids = self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      if (!$last_transaction_ids)
+      {
+        self::reverseTransactionIds($transaction_ids);
+        return false;
+      }
+      $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
     }
 
     // use user credits
@@ -1200,8 +1210,8 @@ class Ledger extends BaseModel
       $amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
       $remaining_amount -= $amount;
 
-      // convert htw credits to real funds first
-      $last_transaction_ids = self::useCredits($amount, $user_id, null, $currency);
+      // transfer user credits into project credits
+      $last_transaction_ids = self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
       if (!$last_transaction_ids)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1217,6 +1227,16 @@ class Ledger extends BaseModel
       // after this
       $amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
       $remaining_amount -= $amount;
+
+      // transfer the requested amount from the user's default account to
+      // the project account
+      $last_transaction_ids = self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      if (!$last_transaction_ids)
+      {
+        self::reverseTransactionIds($transaction_ids);
+        return false;
+      }
+      $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
     }
 
     // sanity check on remaining amount
@@ -1225,16 +1245,6 @@ class Ledger extends BaseModel
       self::reverseTransactionIds($transaction_ids);
       return false;
     }
-
-    // transfer the requested amount from the user's default account to
-    // the project account
-    $last_transaction_ids = self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
-    if (!$last_transaction_ids)
-    {
-      self::reverseTransactionIds($transaction_ids);
-      return false;
-    }
-    $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
 
     return $transaction_ids;
   }
