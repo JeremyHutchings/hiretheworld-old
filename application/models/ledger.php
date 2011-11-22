@@ -308,9 +308,9 @@ class Ledger extends BaseModel
    *
    * @return mixed object|false
    */
-  public static function summary($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
+  public static function summary($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     $summary = self::groupBySummaryHelper($db, null, true);
 
     return (count($summary)) ? $summary[0] : false;
@@ -322,24 +322,24 @@ class Ledger extends BaseModel
    * See method summary() for parameter definitions.  Returns the
    * balance part of summary().
    */
-  public static function balance($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
+  public static function balance($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     return ($summary === false) ? false : $summary->balance;
   }
 
   /**
    * get consolidated balance from user's default (and credit) accounts
    *
-   * Only completed transactions are considered.
+   * Only completed transactions are considered.  Since $attr defaults
+   * to false, userBalance will normally return all attributes.
    *
-   * @param mixed integer|null
-   * @param mixed
-   * @return mixed double|false
+   * See method summary() for parameter definitions.  Returns the
+   * balance part of summary().
    */
-  public static function userBalance($user_id, $project_id = null, $currency = null)
+  public static function userBalance($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    return self::balance($user_id, $project_id, self::$_TYPE['default'], false, $currency, null);
+    return self::balance($user_id, $project_id, self::$_TYPE['default'], false, $currency, $attr, $invoice_id, $exclude_attr);
   }
 
   /**
@@ -355,20 +355,10 @@ class Ledger extends BaseModel
    * out pending statuses.
    *
    * See groupBySummaryHelper for return value.
-   *
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed string|null
-   * @param mixed integer|array|false
-   * @param mixed integer|false
-   * @param bool
-   * @return array
    */
-  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $zeroBalances = false)
+  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     return self::groupBySummaryHelper($db, 'project_id', $zeroBalances);
   }
 
@@ -402,16 +392,10 @@ class Ledger extends BaseModel
    * See method ledgerFilter for parameter definitions.
    *
    * See groupBySummaryHelper for return value.
-   *
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed string|null
-   * @param bool
-   * @return mixed array|false
    */
-  public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $zeroBalances = false)
+  public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency);
+    $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency, $attr, $invoice_id, $exclude_attr);
     return self::groupBySummaryHelper($db, 'payment_method_id, project_id', $zeroBalances);
   }
 
@@ -427,17 +411,11 @@ class Ledger extends BaseModel
    * true, the default payment method (look up from user model) is last
    * only if $user_id is set.
    *
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed string|null
-   * @param bool
-   * @param mixed bool|integer
-   * @param bool
    * @return mixed array|false
    */
-  public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $zeroBalances = false, $defaultLast = true, $includeBalances = true)
+  public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $defaultLast = true, $includeBalances = true)
   {
-    $data = self::paymentMethodSummaries($user_id, $project_id, $currency, $zeroBalances);
+    $data = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances);
     if (empty($data))
     {
       return false;
@@ -535,12 +513,16 @@ class Ledger extends BaseModel
    * to the project account as a credit.
    *
    * @param integer
-   * @param integer|array|null
+   * @param integer
    * @param string
+   * @param integer|array|null
+   * @param integer
+   * @param integer|array|null
+   * @param bool
    * @param bool
    * @return array
    */
-  public static function projectBalances($user_id, $project_id = false, $currency = null, $use_credits = true)
+  public static function projectBalances($user_id, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $use_credits = true)
   {
     // pending charges
     $pending_balances = self::pendingProjectSummaries($user_id, $project_id, $currency);
@@ -552,7 +534,7 @@ class Ledger extends BaseModel
     $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default']);
 
     // payment method summaries
-    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency);
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances);
 
     // Loop through pending_balances and populate the return data
     // structure.  If a credit or default balance, or a payment method
@@ -594,9 +576,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function types($user_id = false, $project_id = false, $status = null, $currency = false, $attr = false, $invoice_id = false)
+  public static function types($user_id = false, $project_id = false, $status = null, $currency = false, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr, $invoice_id, $exclude_attr);
     $results = $db->distinct()->select('type')->get()->result();
 
     if (count($results))
@@ -634,9 +616,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function currencies($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false)
+  public static function currencies($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id, $exclude_attr);
     $results = $db->distinct()->select('currency')->get()->result();
 
     if (count($results))
@@ -661,9 +643,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public function attributes($user_id = false, $project_id = false, $type = false, $status = null, $currency = false, $invoice_id = false)
+  public function attributes($user_id = false, $project_id = false, $type = false, $status = null, $currency = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $invoice_id, $exclude_attr);
     $results = $db->distinct()->select('attr')->get()->result();
 
     if (count($results))
@@ -923,11 +905,11 @@ class Ledger extends BaseModel
    *
    * @return mixed integer|false
    */
-  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
+  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
     // listTransactionIds excludes the reversed attribute by default so
     // the $exclude_attr parameter is not passed in
-    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     return self::reverseTransactionIds($transaction_ids);
   }
 
@@ -1025,14 +1007,25 @@ class Ledger extends BaseModel
    * Add $amount in $currency into $user_id's $project_id account.  Set
    * the 'discount' attribute flag (in addition to the 'default' flag).
    *
+   * A $project_id is normally specified to apply a discount to a
+   * project account.  A discount is treated as cash - the only
+   * difference is that the 'discount' flag will be set to allow the
+   * discount class to be identified.  If $project_id isn't specified, a
+   * discount into a user's main htw account is treated as cash in that
+   * a discount amount is automatically transferred to fund a project as
+   * necessary.  However, a discount applied to a project may not be
+   * withdrawn from the project by the owner of the discount (see
+   * implementation of withdrawProject).
+   *
    * @param double
+   * @param integer
    * @param integer
    * @param string
    * @param string
    * @param integer
    * @return mixed array|false
    */
-  public static function addDiscount($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
+  public static function addDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
     return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['default'] | self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id);
   }
@@ -1048,47 +1041,38 @@ class Ledger extends BaseModel
    * Add $amount in $currency into default account of the user
    * associated with $payment_method.  Set the type to 'default'.
    *
+   * If $payment_method is:
+   * - object: assume that the object is a valid payment method
+   * - integer: load the payment method with that id
+   * - array: call addPaymentMethod for $user_id with $payment_method as
+   *     $params (and $amount as the amount)
+   *
+   * Store the payment method id in the second half of the first
+   * transaction, and the first half of the second transaction to form a
+   * balanced pair (over two transactions) tagged wih the appropriate
+   * payment method id.
+   *
    * Return a list of transaction ids or false on error.  Return false
    * if $amount <= 0 or empty($payment_method)
    *
    * @param double
-   * @param mixed object|integer
+   * @param integer
+   * @param mixed object|integer|array
    * @param string
    * @param string
    * @param integer
    * @return mixed array|false
    */
-  public static function fundUser($amount, $payment_method, $currency = null, $note = null, $invoice_id = null)
+  public static function fundUser($amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null)
   {
-    if (($amount <= 0) || empty($payment_method))
-    {
-      return false;
-    }
-
-    // load payment method if payment_method is an id
-    if (is_numeric($payment_method))
-    {
-      $ci = &get_instance();
-      $payment_method = $ci->load->model_temp('PaymentMethod', true);
-
-      $payment_method->read($payment_method_id);
-    }
-
-    if ((!is_object($payment_method)) || (!$payment_method->exists()))
-    {
-      return false;
-    }
-
-    // charge profile
-    $status = $payment_method->chargeProfile($amount);
-    if (!$status)
+    $payment_method_id = self::chargePaymentMethod($amount, $user_id, $payment_method);
+    if ($payment_method_id === false)
     {
       return false;
     }
 
     // queue up transaction ids for atomic completion
     $self = new self;
-    $ci = &get_instance();
     $transaction_ids = array();
 
     // post the amount charged as a credit to the user's default
@@ -1096,7 +1080,7 @@ class Ledger extends BaseModel
     // - this is recorded as a credit from htw to the user's xdebit
     //   type, and from the user's xdebit type to the user's default
     //   type
-    $transaction_id = self::transferHelper($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelper($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -1106,7 +1090,11 @@ class Ledger extends BaseModel
     }
     $transaction_ids[] = $transaction_id;
 
-    $transaction_id = self::transferHelper($amount, $payment_method->user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $payment_method->user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
+    $self->readTransaction($transaction_id, false);
+    $self->payment_method_id = $payment_method_id;
+    $self->save();
+
+    $transaction_id = self::transferHelper($amount, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -1119,7 +1107,12 @@ class Ledger extends BaseModel
       $transaction_ids[] = $transaction_id;
     }
 
+    $self->readTransaction($transaction_id);
+    $self->payment_method_id = $payment_method_id;
+    $self->save();
+
     // patch status to completed
+    $ci = &get_instance();
     $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->update($self->_table);
     if (!$status)
     {
@@ -1136,7 +1129,8 @@ class Ledger extends BaseModel
    * Fund a project sub-account from the default account.  If
    * $use_credits is true, use any amount from the user's credits
    * subaccount first.  If $use_credits is a number, use that value
-   * as the credit amount.
+   * as the credit amount.  Credits are transferred as credits (not as
+   * cash).
    *
    * If $autofund is false, check the balance of the user's default
    * account first and return false if there are not enough funds.
@@ -1177,25 +1171,23 @@ class Ledger extends BaseModel
 
     // transfer credits, debits, then fund any remainder from a payment
     // method
-    $default_balance = self::userBalance($user_id, null, $currency);
     $credits_balance = ($use_credits) ? self::balance($user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
     $credits_balance = (is_numeric($use_credits) && ($use_credits < $credits_balance)) ? $use_credits : $credits_balance;
+    $default_balance = self::userBalance($user_id, null, $currency);
+    $default_balance -= $credits_balance;
 
     $remaining_amount = $amount;
 
     // check to see if enough funds are available
-    if (($default_balance + $credits_balance) < $amount)
+    if (($credits_balance + $default_balance) < $remaining_amount)
     {
-      // if not enough funds are available
-      if (empty($autofund))
-      {
-        return false;
-      }
-
       // try to charge payment method
-      $payment_method_id = self::payment_method_id($user_id, $autofund);
-      $charge_amount = $amount - ($default_balance + $credits_balance);
-      $last_transaction_id = self::fundUser($charge_amount, $payment_method_id, $currency, $note, $invoice_id);
+      $segment_amount = $amount - ($credits_balance + $default_balance);
+      $remaining_amount -= $segment_amount;
+
+      // charge payment method so that there is enough in the default
+      // account to fund the project account
+      $last_transaction_ids = self::fundUser($segment_amount, $user_id, $autofund, $currency, $note, $invoice_id);
       if ($last_transaction_ids === false)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1203,19 +1195,24 @@ class Ledger extends BaseModel
       }
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
 
-      // payment method charged successfully, so there is enough in the
-      // default account to fund the project account now
-      $remaining_amount -= $charge_amount;
+      // transfer user default into project default
+      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      if (!$last_transaction_ids)
+      {
+        self::reverseTransactionIds($transaction_ids);
+        return false;
+      }
+      $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
     }
 
     // use user credits
     if (($credits_balance > 0) && ($remaining_amount > 0))
     {
-      $amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
-      $remaining_amount -= $amount;
+      $segment_amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
+      $remaining_amount -= $segment_amount;
 
-      // convert htw credits to real funds first
-      $last_transaction_ids = self::useCredits($amount, $user_id, null, $currency);
+      // transfer user credits into project credits
+      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
       if (!$last_transaction_ids)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1229,8 +1226,18 @@ class Ledger extends BaseModel
     {
       // nothing is happening here, but $remaining_amount should be zero
       // after this
-      $amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
-      $remaining_amount -= $amount;
+      $segment_amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
+      $remaining_amount -= $segment_amount;
+
+      // transfer the requested amount from the user's default account to
+      // the project account
+      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      if (!$last_transaction_ids)
+      {
+        self::reverseTransactionIds($transaction_ids);
+        return false;
+      }
+      $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
     }
 
     // sanity check on remaining amount
@@ -1239,16 +1246,6 @@ class Ledger extends BaseModel
       self::reverseTransactionIds($transaction_ids);
       return false;
     }
-
-    // transfer the requested amount from the user's default account to
-    // the project account
-    $last_transaction_ids = self::transfer($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
-    if (!$last_transaction_ids)
-    {
-      self::reverseTransactionIds($transaction_ids);
-      return false;
-    }
-    $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
 
     return $transaction_ids;
   }
@@ -1281,45 +1278,39 @@ class Ledger extends BaseModel
 
     // transfer credits, debits, then fund any remainder from a payment
     // method
-    $default_balance = self::userBalance($user_id, $project_id, $currency);
     $credits_balance = ($use_credits) ? self::balance($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
     $credits_balance = (is_numeric($use_credits) && ($use_credits < $credits_balance)) ? $use_credits : $credits_balance;
+    $default_balance = self::userBalance($user_id, $project_id, $currency);
+    $default_balance -= $credits_balance;
 
     $remaining_amount = $amount;
 
     // check to see if enough funds are available
-    if (($default_balance + $credits_balance) < $amount)
+    if (($credits_balance + $default_balance) < $amount)
     {
-      // if not enough funds are available
-      if (empty($autofund))
-      {
-        return false;
-      }
-
       // try to fund project first
-      $charge_amount = $amount - ($default_balance + $credits_balance);
-      $last_transaction_ids = self::fundProject($charge_amount, $user_id, $project_id, $currency, $note, $invoice_id);
+      $segment_amount = $amount - ($credits_balance + $default_balance);
+      $remaining_amount -= $segment_amount;
+
+      // charge payment method so that there is enough in the default
+      // account to transfer to the recipient's project account
+      $last_transaction_ids = self::fundProject($segment_amount, $user_id, $project_id, $currency, $note, $invoice_id, $use_credits, $autofund);
       if (!$last_transaction_ids)
       {
         self::reverseTransactionIds($transaction_ids);
         return false;
       }
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-      // payment method charged successfully, so there is enough in the
-      // default account to transfer to the recipient's project account
-      // now
-      $remaining_amount -= $charge_amount;
     }
 
     // use user credits
     if (($credits_balance > 0) && ($remaining_amount > 0))
     {
-      $amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
-      $remaining_amount -= $amount;
+      $segment_amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
+      $remaining_amount -= $segment_amount;
 
       // convert htw credits to real funds first
-      $last_transaction_ids = self::useCredits($amount, $user_id, $project_id, $currency);
+      $last_transaction_ids = self::useCredits($segment_amount, $user_id, $project_id, $currency);
       if (!$last_transaction_ids)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1333,8 +1324,8 @@ class Ledger extends BaseModel
     {
       // nothing is happening here, but $remaining_amount should be zero
       // after this
-      $amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
-      $remaining_amount -= $amount;
+      $segment_amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
+      $remaining_amount -= $segment_amount;
     }
 
     // sanity check on remaining amount
@@ -1362,8 +1353,8 @@ class Ledger extends BaseModel
    *
    * Transfer funds from a project account to a user's main account.
    * Only balances from completed transactions may be withdrawn.
-   * Only default attribute funds may be withdrawn.  Credits may not be
-   * withdrawn.
+   * Only default attribute funds may be withdrawn.  Credits and
+   * discounts may not be withdrawn.
    *
    * If $amount is true, withdraw the entire amount from the project
    * account.
@@ -1380,7 +1371,7 @@ class Ledger extends BaseModel
    */
   public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
   {
-    $default_balance = self::userBalance($user_id, $project_id, $currency);
+    $default_balance = self::userBalance($user_id, $project_id, $currency, self::$_ATTR['default'], false, self::$_ATTR['htwcredit'] | self::$_ATTR['htwdiscount']);
 
     if ($amount === true)
     {
@@ -1517,7 +1508,9 @@ class Ledger extends BaseModel
    * See method transitionHelper for documentation on how the proposed
    * transfer transitions to the accepted state, and for return values.
    *
-   * See method fundProject for a discussion on $autofund.
+   * See method fundProject for a discussion on $autofund, except for
+   * this function, $autofund MUST be either an integer, or a payment
+   * method object.
    *
    * @param integer
    * @param bool
@@ -1663,7 +1656,7 @@ class Ledger extends BaseModel
     }
 
     // if there are not enough funds available:
-    $payment_method_id = self::payment_method_id($source->user_id, $autofund);
+    $payment_method_id = self::paymentMethodId($source->user_id, $autofund);
     switch ($source->status)
     {
       case self::$_STATUS['proposed'] :
@@ -1791,7 +1784,7 @@ class Ledger extends BaseModel
    *
    * Helper function for completeTransfer
    */
-  protected static function completeTransferByCurrency($user_id, $project_id = null, $currency = null, $use_credits = true)
+  protected static function completeTransferByCurrency($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $use_credits = true)
   {
     // get default and credit account balance to subtract from the total
     // charge amounts
@@ -1799,7 +1792,7 @@ class Ledger extends BaseModel
     $credits_balance = ($use_credits) ? self::balance($user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
 
     // initialize payment_amounts array
-    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, true);
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, true);
     $payment_amounts = array();
     foreach ($payment_method_summaries as $payment_method_id => $payment_method_data)
     {
@@ -1810,7 +1803,7 @@ class Ledger extends BaseModel
     // amounts for each project
     $project_balances = self::projectBalances($user_id, $project_id, $currency, $use_credits);
 
-    $default_payment_method = self::payment_method_id($user_id);
+    $default_payment_method = self::paymentMethodId($user_id);
 
     foreach ($project_balances as $project_id => $project_data)
     {
@@ -1930,7 +1923,7 @@ class Ledger extends BaseModel
     {
       if ($payment_method_amount > 0)
       {
-        $last_transaction_ids = self::fundUser($payment_method_amount, $payment_method_id, $currency);
+        $last_transaction_ids = self::fundUser($payment_method_amount, $user_id, $payment_method_id, $currency);
         if (!$last_transaction_ids)
         {
           self::reverseTransactionIds($transaction_ids);
@@ -2226,7 +2219,7 @@ class Ledger extends BaseModel
 
       $ci->db->where("(attr & $flags) > 0");
     }
-    elseif ($attr !== false)
+    elseif (!empty($attr))
     {
       $attr = (int)$attr;
       $ci->db->where("(attr & $attr) = $attr");
@@ -2255,7 +2248,7 @@ class Ledger extends BaseModel
 
       $ci->db->where("(attr & $flags) <> $flags");
     }
-    elseif ($exclude_attr !== false)
+    elseif (!empty($exclude_attr))
     {
       $exclude_attr = (int)$exclude_attr;
       $ci->db->where("(attr & $exclude_attr) = 0");
@@ -2597,7 +2590,7 @@ class Ledger extends BaseModel
    * @param mixed true|object|integer
    * @return mixed integer|null
    */
-  protected static function payment_method_id($user_id, $payment_method = true)
+  protected static function paymentMethodId($user_id, $payment_method = true)
   {
     if (empty($payment_method))
     {
@@ -2625,6 +2618,108 @@ class Ledger extends BaseModel
 
     // error...
     return null;
+  }
+
+  /**
+   * charge a payment method
+   *
+   * Charge a payment method for $amount (where $amount must be a
+   * positive integer.
+   *
+   * $payment_method may be an integer payment method id, a payment
+   * method object, an array to pass into addPaymentMethod, or a boolean
+   * value.
+   *
+   * Return payment method id if the payment method was successfully
+   * charged (else return false).
+   *
+   * For unit testing, do not try to charge any profiles, but
+   * immediately return true.  This means that the payment profiles will
+   * not be created properly, but that should not affect the ledger test
+   * itself.  $payment_method should still be valid in this case.
+   *
+   * @param double
+   * @param integer
+   * @param bool|integer|object|array
+   * @return integer|false
+   */
+  protected static function chargePaymentMethod($amount, $user_id, $payment_method = true)
+  {
+    if (($amount <= 0) || empty($payment_method))
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+
+    // if $payment_method is an array, load the user with $user_id to
+    // add a new payment method, and automatically charge that profile.
+    if (is_array($payment_method))
+    {
+      $user = $ci->load->model_temp('htw_user', true);
+
+      $user->read($user_id);
+      if (!$user->exists())
+      {
+        return false;
+      }
+
+      // special exception for unit testing
+      if (defined('CIUnit_Version'))
+      {
+        $payment_method = $ci->load->model_temp('PaymentMethod', true);
+        $payment_method->save();
+        return $payment_method->id;
+      }
+
+      $payment_method = $user->addPaymentMethod($payment_method, $amount);
+      $status = $payment_method;
+    }
+    else
+    {
+      // load payment method if payment_method is an id
+      if ($payment_method === true)
+      {
+        // get default payment method
+        $user = $ci->load->model_temp('HTW_User', true);
+
+        $user->read($user_id);
+        if (!$user->exists())
+        {
+          return false;
+        }
+
+        $payment_method = $user->primaryPaymentMethod();
+      }
+      elseif (is_numeric($payment_method))
+      {
+        $payment_method_id = $payment_method;
+        $payment_method = $ci->load->model_temp('PaymentMethod', true);
+        $payment_method->read($payment_method_id);
+      }
+
+      if ((!is_object($payment_method)) || (!$payment_method->exists()))
+      {
+        return false;
+      }
+
+      // check for mismatched users
+      if ($user_id != $payment_method->user_id)
+      {
+        return false;
+      }
+
+      // special exception for unit testing
+      if (defined('CIUnit_Version'))
+      {
+        return $payment_method->id;
+      }
+
+      // charge profile
+      $status = $payment_method->chargeProfile($amount);
+    }
+
+    return ($status) ? $payment_method->id : false;
   }
 
   public function validateChild()
