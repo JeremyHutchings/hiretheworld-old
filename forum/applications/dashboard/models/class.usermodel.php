@@ -10,6 +10,14 @@ Contact Vanilla Forums Inc. at support [at] vanillaforums [dot] com
 
 class UserModel extends Gdn_Model {
    const DEFAULT_CONFIRM_EMAIL = 'You need to confirm your email address before you can continue. Please confirm your email address by clicking on the following link: {/entry/emailconfirm,url,domain}/{User.UserID,rawurlencode}/{EmailKey,rawurlencode}';
+   const USERID_KEY = 'user.{UserID}';
+   const USERNAME_KEY = 'user.{Name}.name';
+   const USERROLES_KEY = 'user.{UserID}.roles';
+   const USERPERMISSIONS_KEY = 'user.{UserID}.permissions.{PermissionsIncrement}';
+   const INC_PERMISSIONS_KEY = 'permissions.increment';
+   
+   static $UserCache = array();
+   
    public $SessionColumns;
    
    /**
@@ -33,9 +41,10 @@ class UserModel extends Gdn_Model {
 
    public function ConfirmEmail($User, $EmailKey) {
       $Attributes = GetValue('Attributes', $User);
-      $EmailKey2 = GetValue('EmailKey', $Attributes);
+      $StoredEmailKey = GetValue('EmailKey', $Attributes);
+      $UserID = GetValue('UserID', $User);
       
-      if (!$EmailKey2 || $EmailKey != $EmailKey2) {
+      if (!$StoredEmailKey || $EmailKey != $StoredEmailKey) {
          $this->Validation->AddValidationResult('EmailKey', '@'.T('Couldn\'t confirm email.',
             'We couldn\'t confirm your email. Check the link in the email we sent you or try sending another confirmation email.'));
          return FALSE;
@@ -43,47 +52,61 @@ class UserModel extends Gdn_Model {
 
       // Update the user's roles.
       $Roles = GetValue('ConfirmedEmailRoles', $Attributes, C('Garden.Registration.DefaultRoles'));
-      $this->SaveRoles(GetValue('UserID', $User), $Roles, FALSE);
+      $this->EventArguments['ConfirmUserID'] = $UserID;
+      $this->EventArguments['ConfirmUserRoles'] = &$Roles;
+      $this->FireEvent('BeforeConfirmEmail');
+      $this->SaveRoles($UserID, $Roles, FALSE);
       
       // Remove the email confirmation attributes.
       unset($Attributes['EmailKey'], $Attributes['ConfirmedEmailRoles']);
-      $this->SQL->Put('User', array('Attributes' => serialize($Attributes)), array('UserID' => GetValue('UserID', $User)));
+      $this->SaveAttribute($UserID, $Attributes);
+      
       return TRUE;
    }
 
    /** Connect a user with a foreign authentication system.
     *
-    * @param string $ForeignUserKey The user's unique key in the other authentication system.
+    * @param string $UniqueID The user's unique key in the other authentication system.
     * @param string $ProviderKey The key of the system providing the authentication.
     * @param array $UserData Data to go in the user table.
     * @return int The new/existing user ID.
     */
-   public function Connect($ForeignUserKey, $ProviderKey, $UserData) {
+   public function Connect($UniqueID, $ProviderKey, $UserData) {
       if (!isset($UserData['UserID'])) {
          // Check to see if the user already exists.
-         $ConnectUserID = $this->SQL->GetWhere('UserAuthentication',
-            array('ForeignUserKey' => $ForeignUserKey, 'ProviderKey' => $ProviderKey))
-            ->Value('UserID', FALSE);
+         $Auth = $this->GetAuthentication($UniqueID, $ProviderKey);
+         $UserID = GetValue('UserID', $Auth);
 
-         if ($ConnectUserID !== FALSE)
-            $UserData['UserID'] = $ConnectUserID;
+         if ($UserID)
+            $UserData['UserID'] = $UserID;
       }
-
-      $NewUser = !isset($ConnectUserID) && !GetValue('UserID', $UserData);
-
-      // Save the user.
-      $UserID = $this->Save($UserData, array('ActivityType' => 'Join', 'CheckExisting' => TRUE));
-
-      // Add the user to the default role(s).
-      if ($UserID && $NewUser) {
-         $this->SaveRoles($UserID, C('Garden.Registration.DefaultRoles'));
-      }
-
-      // Save the authentication.
-      if ($UserID && !isset($ConnectUserID)) {
-         $this->SQL->Replace('UserAuthentication',
-            array('UserID' => $UserID),
-            array('ForeignUserKey' => $ForeignUserKey, 'ProviderKey' => $ProviderKey));
+      
+      if (isset($UserID)) {
+         // Save the user.
+         $this->Save($UserData, array('NoConfirmEmail' => TRUE));
+      } else {
+         // Create a new user.
+         $UserID = $this->InsertForBasic($UserData, FALSE, array('ValidateEmail' => FALSE, 'NoConfirmEmail' => TRUE));
+         
+         if ($UserID) {
+            // Save the authentication.
+            $this->SaveAuthentication(array(
+                'ForeignUserKey' => $UniqueID, 
+                'ProviderKey' => $ProviderKey, 
+                'UserID' => $UserID
+            ));
+            
+            if (C('Garden.Registration.SendConnectEmail', TRUE)) {
+               $Provider = $this->SQL->GetWhere('UserAuthenticationProvider', array('AuthenticationKey' => $ProviderKey))->FirstRow(DATASET_TYPE_ARRAY);
+               if ($Provider) {
+                  try {
+                     $UserModel->SendWelcomeEmail($UserID, '', 'Connect', array('ProviderName' => GetValue('Name', $Provider, C('Garden.Title'))));
+                  } catch (Exception $Ex) {
+                     // Do nothing if emailing doesn't work.
+                  }
+               }
+            }
+         }
       }
       return $UserID;
    }
@@ -93,6 +116,9 @@ class UserModel extends Gdn_Model {
     * are inserted in various methods depending on registration setups).
     */
    protected function _Insert($Fields, $Options = array()) {
+      $this->EventArguments['InsertFields'] =& $Fields;
+      $this->FireEvent('BeforeInsertUser');
+      
       // Massage the roles for email confirmation.
       if (C('Garden.Registration.ConfirmEmail') && !GetValue('NoConfirmEmail', $Options)) {
          TouchValue('Attributes', $Fields, array());
@@ -103,8 +129,6 @@ class UserModel extends Gdn_Model {
             $Fields['Attributes']['ConfirmedEmailRoles'] = $Fields['Roles'];
          }
          $Fields['Roles'] = (array)C('Garden.Registration.ConfirmEmailRole');
-         if (!is_string($Fields['Attributes']))
-            $Fields['Attributes'] = serialize($Fields['Attributes']);
       }
 
       // Make sure to encrypt the password for saving...
@@ -116,6 +140,9 @@ class UserModel extends Gdn_Model {
 
       $Roles = GetValue('Roles', $Fields);
       unset($Fields['Roles']);
+      
+      if (array_key_exists('Attributes', $Fields) && !is_string($Fields['Attributes']))
+            $Fields['Attributes'] = serialize($Fields['Attributes']);
       
       $UserID = $this->SQL->Insert($this->Name, $Fields);
       if (is_array($Roles)) {
@@ -134,6 +161,46 @@ class UserModel extends Gdn_Model {
       $this->FireEvent('AfterInsertUser');
       return $UserID;
    }
+   
+   /**
+    * Add user data to a result set.
+    *
+    * @param object $Data Results we need to associate user data with.
+    * @param array $Columns Database columns containing UserIDs to get data for.
+    * @param array $Options Optionally pass list of user data to collect with key 'Join'.
+    */
+   public function JoinUsers(&$Data, $Columns, $Options = array()) {
+      // Grab all of the user fields that need to be joined.
+      $UserIDs = array();
+      foreach ($Data as $Row) {
+         foreach ($Columns as $ColumnName) {
+            $UserIDs[GetValue($ColumnName, $Row)] = 1;
+         }
+      }
+      
+      // Get the users.
+      $Users = $this->GetIDs(array_keys($UserIDs));
+      
+      // Get column name prefix (ex: 'Insert' from 'InsertUserID')
+      $Prefixes = array();
+      foreach ($Columns as $ColumnName) {
+         $Prefixes[] = StringEndsWith($ColumnName, 'UserID', TRUE, TRUE);
+      }
+      
+      // Join the user data using prefixes (ex: 'Name' for 'InsertUserID' becomes 'InsertName')
+      $Join = GetValue('Join', $Options, array('Name', 'Email', 'Photo'));
+      
+      foreach ($Data as &$Row) {
+         foreach ($Prefixes as $Px) {
+            $ID = GetValue($Px.'UserID', $Row);
+            $User = GetValue($ID, $Users, FALSE);
+            
+            foreach ($Join as $Column) {
+               SetValue($Px.$Column, $Row, $User[$Column]);
+            }
+         }
+      }
+   }
 
    /**
     * $SafeData makes sure that the query does not return any sensitive
@@ -151,7 +218,21 @@ class UserModel extends Gdn_Model {
    }
 
    public function DefinePermissions($UserID, $Serialize = TRUE) {
+      
+      if (Gdn::Cache()->ActiveEnabled()) {
+         $PermissionsIncrement = $this->GetPermissionsIncrement();
+         $UserPermissionsKey = FormatString(self::USERPERMISSIONS_KEY, array(
+            'UserID' => $UserID,
+            'PermissionsIncrement' => $PermissionsIncrement
+         ));
+         
+         $CachePermissions = Gdn::Cache()->Get($UserPermissionsKey);
+         if ($CachePermissions !== Gdn_Cache::CACHEOP_FAILURE) 
+            return $CachePermissions;
+      }
+      
       $Data = Gdn::PermissionModel()->CachePermissions($UserID);
+      
       $Permissions = array();
       foreach($Data as $i => $Row) {
          $JunctionTable = $Row['JunctionTable'];
@@ -176,33 +257,69 @@ class UserModel extends Gdn_Model {
             }
          }
       }
+      
       // Throw a fatal error if the user has no permissions
       // if (count($Permissions) == 0)
       //    trigger_error(ErrorMessage('The requested user ('.$this->UserID.') has no permissions.', 'Session', 'Start'), E_USER_ERROR);
 
-      // Save the permissions to the user table
-      $Permissions2 = Gdn_Format::Serialize($Permissions);
-      if ($UserID > 0)
-         $this->SQL->Put('User', array('Permissions' => $Permissions2), array('UserID' => $UserID));
-
-      return $Serialize ? $Permissions2 : $Permissions;
+      $PermissionsSerialized = NULL;
+      if (Gdn::Cache()->ActiveEnabled()) {
+         Gdn::Cache()->Store($UserPermissionsKey, $Permissions);
+      } else {
+         // Save the permissions to the user table
+         $PermissionsSerialized = Gdn_Format::Serialize($Permissions);
+         if ($UserID > 0)
+            $this->SQL->Put('User', array('Permissions' => $PermissionsSerialized), array('UserID' => $UserID));
+      }
+      
+      if ($Serialize && is_null($PermissionsSerialized))
+         $PermissionsSerialized = Gdn_Format::Serialize($Permissions);
+      
+      return $Serialize ? $PermissionsSerialized : $Permissions;
    }
 
-   public function Get($UserID) {
-      $this->UserQuery();
-      $User = $this->SQL->Where('u.UserID', $UserID)->Get()->FirstRow();
-      $this->SetCalculatedFields($User);
-
-      return $User;
+   /**
+    * Default Gdn_Model::Get() behavior.
+    * 
+    * Prior to 2.0.18 it incorrectly behaved like GetID.
+    * This method can be deleted entirely once it's been deprecated long enough.
+    *
+    * @since 2.0.0
+    * @return object DataSet
+    */
+   public function Get($OrderFields = '', $OrderDirection = 'asc', $Limit = FALSE, $Offset = FALSE) {
+      if (is_numeric($OrderFields)) {
+         // They're using the old version that was a misnamed GetID()
+         Deprecated('UserModel->Get()', 'UserModel->GetID()');
+         $Result = $this->GetID($OrderFields);
+      }
+      else {
+         $Result = parent::Get($OrderFields, $OrderDirection, $Limit, $Offset);
+      }
+      return $Result;  
    }
    
    public function GetByUsername($Username) {
 		if ($Username == '')
 		 	return FALSE;
-			
-      $this->UserQuery();
-      $User = $this->SQL->Where('u.Name', $Username)->Get()->FirstRow();
-      $this->SetCalculatedFields($User);
+      
+      // Check page cache, then memcached
+      $User = $this->GetUserFromCache($Username, 'name');
+      
+      if ($User === Gdn_Cache::CACHEOP_FAILURE) {
+         $this->UserQuery();
+         $User = $this->SQL->Where('u.Name', $Username)->Get()->FirstRow(DATASET_TYPE_ARRAY);
+         if ($User) {
+            // If success, build more data, then cache user
+            $this->SetCalculatedFields($User);
+            $this->UserCache($User);
+         }
+      }
+      
+      // By default, FirstRow() gives stdClass
+      if ($User !== FALSE)
+         $User = (object)$User;
+      
       return $User;
    }
 	public function GetByEmail($Email) {
@@ -326,12 +443,86 @@ class UserModel extends Gdn_Model {
       return $Data === FALSE ? 0 : $Data->UserCount;
    }
 
-   public function GetID($ID, $DatasetType = FALSE) {
-      $User = parent::GetID($ID, $DatasetType);
-
-      if ($User)
-         $this->SetCalculatedFields($User);
+   public function GetID($ID, $DatasetType = DATASET_TYPE_OBJECT) {
+      // Check page cache, then memcached
+      $User = $this->GetUserFromCache($ID, 'userid');
+      
+      // If not, query DB
+      if ($User === Gdn_Cache::CACHEOP_FAILURE) {
+         $User = parent::GetID($ID, DATASET_TYPE_ARRAY);
+         
+         if ($User) {
+            // If success, build more data, then cache user
+            $this->SetCalculatedFields($User);
+            $this->UserCache($User);
+         }
+      }
+      
+      // Allow FALSE returns
+      if ($User === FALSE || is_null($User))
+         return FALSE;
+      
+      if (is_array($User) && $DatasetType == DATASET_TYPE_OBJECT)
+         $User = (object)$User;
+      
+      if (is_object($User) && $DatasetType == DATASET_TYPE_ARRAY)
+         $User = (array)$User;
+      
       return $User;
+   }
+   
+   public function GetIDs($IDs, $SkipCacheQuery = FALSE) {
+      
+      $DatabaseIDs = $IDs;
+      $Data = array();
+      
+      if (!$SkipCacheQuery) {
+         
+         // TODO: add $UserCache layer
+         
+         $Keys = array();
+         // Make keys for cache query
+         foreach ($IDs as $UserID) {
+            if (!$UserID) continue;
+            $Keys[] = FormatString(self::USERID_KEY, array('UserID' => $UserID));
+         }
+         
+         // Query cache layer
+         $CacheData = Gdn::Cache()->Get($Keys);
+         if (!is_array($CacheData))
+            $CacheData = array();
+            
+         foreach ($CacheData as $RealKey => $User) {
+            $ResultUserID = GetValue('UserID', $User);
+            $Data[$ResultUserID] = $User;
+         }
+         
+         //echo "from cache:\n";
+         //print_r($Data);
+         
+         $DatabaseIDs = array_diff($DatabaseIDs, array_keys($Data));
+         unset($CacheData);
+      }
+      
+      // Clean out bogus blank entries
+      $DatabaseIDs = array_diff($DatabaseIDs, array(NULL, ''));
+      
+      // If we are missing any users from cache query, fill em up here
+      if (sizeof($DatabaseIDs)) {
+         $DatabaseData = $this->SQL->WhereIn('UserID', $DatabaseIDs)->GetWhere('User')->Result(DATASET_TYPE_ARRAY);
+         $DatabaseData = Gdn_DataSet::Index($DatabaseData, 'UserID');
+         
+         //echo "from DB:\n";
+         //print_r($DatabaseData);
+         
+         foreach ($DatabaseData as $DatabaseUserID => $DatabaseUser) {
+            $Data[$DatabaseUserID] = $DatabaseUser;
+            $this->SetCalculatedFields($DatabaseUser);
+            $this->UserCache($DatabaseUser);
+         }
+      }
+      
+      return $Data;
    }
 
    public function GetLike($Like = FALSE, $OrderFields = '', $OrderDirection = 'asc', $Limit = FALSE, $Offset = FALSE) {
@@ -414,48 +605,39 @@ class UserModel extends Gdn_Model {
    }
 
    public function GetRoles($UserID) {
-      return $this->SQL->Select('r.RoleID, r.Name')
-         ->From('UserRole ur')
-         ->Join('Role r', 'ur.RoleID = r.RoleID')
-         ->Where('ur.UserID', $UserID)
-         ->Get();
+      $UserRolesKey = FormatString(self::USERROLES_KEY, array('UserID' => $UserID));
+      $RolesDataArray = Gdn::Cache()->Get($UserRolesKey);
+      
+      if ($RolesDataArray === Gdn_Cache::CACHEOP_FAILURE) {
+         $RolesDataArray = $this->SQL->Select('r.RoleID, r.Name')
+            ->From('UserRole ur')
+            ->Join('Role r', 'ur.RoleID = r.RoleID')
+            ->Where('ur.UserID', $UserID)
+            ->Get()->Result(DATASET_TYPE_ARRAY);
+      }
+      return new Gdn_DataSet($RolesDataArray);
    }
 
    public function GetSession($UserID, $Refresh = FALSE) {
-      static $UserCache = array();
-
-      if(!$Refresh && array_key_exists($UserID, $UserCache)) {
-         return $UserCache[$UserID];
-      }
-
-      $this->SQL
-         ->Select('u.*')
-         //->Select('u.UserID, u.Name, u.Preferences, u.Permissions, u.Attributes, u.HourOffset, u.CountNotifications, u.Admin, u.DateLastActive')
-         //->Select('u.Photo', '', 'Photo')
-         ->From('User u')
-         // Removing this for now. Will break existing installs because you need to have a session to be authenticated to run the structure changes.
-         // ->Where('u.Deleted', 0)
-         ->Where('u.UserID', $UserID);
-         
-      if(is_array($this->SessionColumns)) {
-         $this->SQL->Select($this->SessionColumns);
-      }
-
-      $this->FireEvent('SessionQuery');
-
-      $User = $this->SQL
-         ->Get()
-         ->FirstRow();
+      // Ask for the user. This will check cache first.
+      $User = $this->GetID($UserID, DATASET_TYPE_OBJECT);
+      
+      // TIM: Removed on Jul 14, 2011 for PennyArcade
+      //
+      //$this->FireEvent('SessionQuery');
+      //if (is_array($this->SessionColumns)) {
+      //   $this->SQL->Select($this->SessionColumns);
+      //}
+      //$User = $this->SQL
+      //   ->Get()
+      //   ->FirstRow();
 
       if ($User && $User->Permissions == '')
          $User->Permissions = $this->DefinePermissions($UserID);
       
+      // Remove secret info from session
       unset($User->Password, $User->HashMethod);
-
-      $this->SetCalculatedFields($User);
-
-      $UserCache[$UserID] = $User;
-
+      
       return $User;
    }
 
@@ -476,16 +658,22 @@ class UserModel extends Gdn_Model {
     */
    public function GetSystemUserID() {
       $SystemUserID = C('Garden.SystemUserID');
-      if ($SystemUserID > 0)
+      if ($SystemUserID)
          return $SystemUserID;
       
-      $SystemUserID = $this->SQL->Insert($this->Name, array(
+      $SystemUser = array(
          'Name' => T('System'),
          'Password' => RandomString('20'),
+         'HashMethod' => 'Random',
          'Email' => 'system@domain.com',
          'DateInserted' => Gdn_Format::ToDateTime(),
          'Admin' => '2'
-      ));
+      );
+      
+      $this->EventArguments['SystemUser'] = &$SystemUser;
+      $this->FireEvent('BeforeSystemUser');
+      
+      $SystemUserID = $this->SQL->Insert($this->Name, $SystemUser);
       
       SaveToConfig('Garden.SystemUserID', $SystemUserID);
       return $SystemUserID;
@@ -534,11 +722,7 @@ class UserModel extends Gdn_Model {
    }
    
    public function RemovePicture($UserID) {
-      $this->SQL
-         ->Update('User')
-         ->Set('Photo', 'NULL', FALSE)
-         ->Where('UserID', $UserID)
-         ->Put();
+      $this->SetField($UserID, 'Photo', NULL);
    }
 
    public function ProfileCount($User, $Column) {
@@ -548,21 +732,24 @@ class UserModel extends Gdn_Model {
          $User = $this->SQL->GetWhere('User', array('Name' => $User))->FirstRow(DATASET_TYPE_ARRAY);
       elseif (is_object($User))
          $User = (array)$User;
+      
+      if (!$User)
+         return FALSE;
 
       if (array_key_exists($Column, $User) && $User[$Column] === NULL) {
             $UserID = $User['UserID'];
             switch ($Column) {
                case 'CountComments':
                   $Count = $this->SQL->GetCount('Comment', array('InsertUserID' => $UserID));
-                  $this->SQL->Put('User', array('CountComments' => $Count), array('UserID' => $UserID));
+                  $this->SetField($UserID, 'CountComments', $Count);
                   break;
                case 'CountDiscussions':
                   $Count = $this->SQL->GetCount('Discussion', array('InsertUserID' => $UserID));
-                  $this->SQL->Put('User', array('CountDiscussions' => $Count), array('UserID' => $UserID));
+                  $this->SetField($UserID, 'CountDiscussions', $Count);
                   break;
                case 'CountBookmarks':
                   $Count = $this->SQL->GetCount('UserDiscussion', array('UserID' => $UserID, 'Bookmarked' => '1'));
-                  $this->SQL->Put('User', array('CountBookmarks', array('UserID' => $UserID)));
+                  $this->SetField($UserID, 'CountBookmarks', $Count);
                   break;
                default:
                   $Count = FALSE;
@@ -580,14 +767,15 @@ class UserModel extends Gdn_Model {
     * Generic save procedure.
     */
    public function Save($FormPostValues, $Settings = FALSE) {
+      
       // See if the user's related roles should be saved or not.
-      $SaveRoles = ArrayValue('SaveRoles', $Settings);
+      $SaveRoles = GetValue('SaveRoles', $Settings);
 
       // Define the primary key in this model's table.
       $this->DefineSchema();
 
       // Add & apply any extra validation rules:
-      if (array_key_exists('Email', $FormPostValues))
+      if (array_key_exists('Email', $FormPostValues) && GetValue('ValidateEmail', $Settings, TRUE))
          $this->Validation->ApplyRule('Email', 'Email');
 
       // Custom Rule: This will make sure that at least one role was selected if saving roles for this user.
@@ -635,17 +823,23 @@ class UserModel extends Gdn_Model {
             if (isset($Fields['Email']) && $UserID == Gdn::Session()->UserID && $Fields['Email'] != Gdn::Session()->User->Email && !Gdn::Session()->CheckPermission('Garden.Users.Edit')) {
                $User = Gdn::Session()->User;
                $Attributes = Gdn::Session()->User->Attributes;
-               $EmailKey = TouchValue('EmailKey', $Attributes, RandomString(8));
+               
+               $ConfirmEmailRoleID = C('Garden.Registration.ConfirmEmailRole');
+               if (RoleModel::Roles($ConfirmEmailRoleID)) {
+                  // The confirm email role is set and it exists so go ahead with the email confirmation.
+                  $EmailKey = TouchValue('EmailKey', $Attributes, RandomString(8));
+                  
+                  if ($RoleIDs)
+                     $ConfirmedEmailRoles = $RoleIDs;
+                  else
+                     $ConfirmedEmailRoles = ConsolidateArrayValuesByKey($this->GetRoles($UserID), 'RoleID');
+                  $Attributes['ConfirmedEmailRoles'] = $ConfirmedEmailRoles;
 
-               if ($RoleIDs)
-                  $ConfirmedEmailRoles = $RoleIDs;
-               else
-                  $ConfirmedEmailRoles = ConsolidateArrayValuesByKey($this->GetRoles($UserID), 'RoleID');
-               $Attributes['ConfirmedEmailRoles'] = $ConfirmedEmailRoles;
+                  $RoleIDs = (array)C('Garden.Registration.ConfirmEmailRole');
 
-               $RoleIDs = (array)C('Garden.Registration.ConfirmEmailRole');
-               $SaveRoles = TRUE;
-               $Fields['Attributes'] = serialize($Attributes);
+                  $SaveRoles = TRUE;
+                  $Fields['Attributes'] = serialize($Attributes);
+               }
             } 
          }
          
@@ -663,6 +857,10 @@ class UserModel extends Gdn_Model {
                   if (!$this->ValidateUniqueFields($Username, $Email, $UserID))
                      return FALSE;
                }
+               
+               if (array_key_exists('Attributes', $Fields) && !is_string($Fields['Attributes'])) {
+                  $Fields['Attributes'] = serialize($Fields['Attributes']);
+               }
    
                $this->SQL->Put($this->Name, $Fields, array($this->PrimaryKey => $UserID));
    
@@ -670,15 +868,15 @@ class UserModel extends Gdn_Model {
                $Photo = ArrayValue('Photo', $FormPostValues);
                if ($Photo !== FALSE) {
                   if (GetValue('CheckExisting', $Settings)) {
-                     $User = $this->Get($UserID);
+                     $User = $this->GetID($UserID);
                      $OldPhoto = GetValue('Photo', $User);
                   }
 
-                  if (!isset($OldPhoto) || $Photo != $Photo) {
+                  if (isset($OldPhoto) && $OldPhoto != $Photo) {
                      if (strpos($Photo, '//'))
                         $PhotoUrl = $Photo;
                      else
-                        $PhotoUrl = Gdn_Upload::Url(ChangeBasename($Photo, 't%s'));
+                        $PhotoUrl = Gdn_Upload::Url(ChangeBasename($Photo, 'n%s'));
 
                      AddActivity($UserID, 'PictureChange', Img($PhotoUrl, array('alt' => T('Thumbnail'))));
                   }
@@ -691,20 +889,21 @@ class UserModel extends Gdn_Model {
    
                // Define the other required fields:
                $Fields['Email'] = $Email;
-   
-               // And insert the new user
-               $UserID = $this->_Insert($Fields);
-   
+               
+               $Fields['Roles'] = $RoleIDs;
                // Make sure that the user is assigned to one or more roles:
-               $SaveRoles = TRUE;
+               $SaveRoles = FALSE;
+   
+               // And insert the new user.
+               $UserID = $this->_Insert($Fields, $Settings);
    
                // Report that the user was created
                $Session = Gdn::Session();
                AddActivity(
-                  $UserID,
+                  $Session->UserID,
                   GetValue('ActivityType', $Settings, 'JoinCreated'),
                   T('Welcome Aboard!'),
-                  $Session->UserID > 0 ? $Session->UserID : ''
+                  $UserID
                );
             }
             // Now update the role settings if necessary.
@@ -729,6 +928,12 @@ class UserModel extends Gdn_Model {
       } else {
          $UserID = FALSE;
       }
+      
+      // Clear cached user data
+      if (!$Insert && $UserID) {
+         $this->ClearCache($UserID, array('user'));
+      }
+      
       return $UserID;
    }
    
@@ -759,7 +964,7 @@ class UserModel extends Gdn_Model {
          $Fields = $this->Validation->SchemaValidationFields(); // Only fields that are present in the schema
          $Fields['UserID'] = 1;
          
-         if ($this->Get($UserID) !== FALSE) {
+         if ($this->GetID($UserID) !== FALSE) {
             $this->SQL->Put($this->Name, $Fields);
          } else {
             // Insert the new user
@@ -816,20 +1021,12 @@ class UserModel extends Gdn_Model {
       foreach($InsertRoleIDs as $InsertRoleID) {
          if (is_numeric($InsertRoleID))
             $this->SQL->Insert('UserRole', array('UserID' => $UserID, 'RoleID' => $InsertRoleID));
-      }      
-
-      // 3. Remove the cached permissions for this user.
-      // Note: they are not reset here because I want this action to be
-      // performed in one place - /dashboard/library/core/class.session.php
-      // It is done in the session because when a role's permissions are changed
-      // I can then just erase all cached permissions on the user table for
-      // users that are assigned to that changed role - and they can reset
-      // themselves the next time the session is referenced.
-      $this->SQL->Put('User', array('Permissions' => ''), array('UserID' => $UserID));
-
+      }
+      
+      $this->ClearCache($UserID, array('roles', 'permissions'));
 
       if ($RecordActivity && (count($DeleteRoleIDs) > 0 || count($InsertRoleIDs) > 0)) {
-         $User = $this->Get($UserID);
+         $User = $this->GetID($UserID);
          $Session = Gdn::Session();
 
          $OldRoles = FALSE;
@@ -876,12 +1073,12 @@ class UserModel extends Gdn_Model {
             );
          }
 
-         AddActivity(
-            $Session->UserID != 0 ? $Session->UserID : $UserID,
-            'RoleChange',
-            $Story,
-            $UserID
-         );
+//         AddActivity(
+//            $Session->UserID != 0 ? $Session->UserID : $UserID,
+//            'RoleChange',
+//            $Story,
+//            $UserID
+//         );
       }
    }
 
@@ -897,8 +1094,13 @@ class UserModel extends Gdn_Model {
          unset($Where['Keywords']);
       }
 
-      // Check to see if the search exactly matches a role name.
-      $RoleID = $this->SQL->GetWhere('Role', array('Name' => $Keywords))->Value('RoleID');
+      // Check for an IP address.
+      if (preg_match('`\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}`', $Keywords)) {
+         $IPAddress = $Keywords;
+      } else {
+         // Check to see if the search exactly matches a role name.
+         $RoleID = $this->SQL->GetWhere('Role', array('Name' => $Keywords))->Value('RoleID');
+      }
 
       $this->UserQuery();
       if ($ApplicantRoleID != 0) {
@@ -909,8 +1111,14 @@ class UserModel extends Gdn_Model {
       if (isset($Where))
          $this->SQL->Where($Where);
 
-      if ($RoleID) {
+      if (isset($RoleID) && $RoleID) {
          $this->SQL->Join('UserRole ur2', "u.UserID = ur2.UserID and ur2.RoleID = $RoleID");
+      } elseif (isset($IPAddress)) {
+         $this->SQL
+            ->BeginWhereGroup()
+            ->OrWhere('u.InsertIPAddress', $IPAddress)
+            ->OrWhere('u.LastIPAddress', $IPAddress)
+            ->EndWhereGroup();
       } else {
          // Search on the user table.
          $Like = trim($Keywords) == '' ? FALSE : array('u.Name' => $Keywords, 'u.Email' => $Keywords);
@@ -1031,7 +1239,7 @@ class UserModel extends Gdn_Model {
 
       if ($this->Validate($FormPostValues, TRUE) === TRUE) {
          // Check for spam.
-         $Spam = SpamModel::IsSpam('User', $FormPostValues);
+         $Spam = SpamModel::IsSpam('Registration', $FormPostValues);
          if ($Spam) {
             $this->Validation->AddValidationResult('Spam', 'You are not allowed to register at this time.');
             return;
@@ -1102,7 +1310,7 @@ class UserModel extends Gdn_Model {
 
       if ($this->Validate($FormPostValues, TRUE)) {
          // Check for spam.
-         $Spam = SpamModel::IsSpam('User', $FormPostValues);
+         $Spam = SpamModel::IsSpam('Registration', $FormPostValues);
          if ($Spam) {
             $this->Validation->AddValidationResult('Spam', 'You are not allowed to register at this time.');
             return;
@@ -1155,7 +1363,7 @@ class UserModel extends Gdn_Model {
 
       if ($this->Validate($FormPostValues, TRUE) === TRUE) {
          // Check for spam.
-         $Spam = SpamModel::IsSpam('User', $FormPostValues);
+         $Spam = SpamModel::IsSpam('Registration', $FormPostValues);
          if ($Spam) {
             $this->Validation->AddValidationResult('Spam', 'You are not allowed to register at this time.');
             return;
@@ -1207,10 +1415,11 @@ class UserModel extends Gdn_Model {
          $Fields['HourOffset'] = $HourOffset;
       }
 
-      // Set some required dates
-      $Fields[$this->DateInserted] = Gdn_Format::ToDateTime();
-      $Fields['DateFirstVisit'] = Gdn_Format::ToDateTime();
-      $Fields['DateLastActive'] = Gdn_Format::ToDateTime();
+      // Set some required dates.
+      $Now = Gdn_Format::ToDateTime();
+      $Fields[$this->DateInserted] = $Now;
+      $Fields['DateFirstVisit'] = $Now;
+      $Fields['DateLastActive'] = $Now;
    }
 
    /**
@@ -1371,28 +1580,27 @@ class UserModel extends Gdn_Model {
     */
    public function Approve($UserID, $Email) {
       $ApplicantRoleID = C('Garden.Registration.ApplicantRoleID', 0);
-
+      
       // Make sure the $UserID is an applicant
       $RoleData = $this->GetRoles($UserID);
       if ($RoleData->NumRows() == 0) {
          throw new Exception(T('ErrorRecordNotFound'));
       } else {
+         $AppRoles = $RoleData->Result(DATASET_TYPE_ARRAY);
          $ApplicantFound = FALSE;
-         foreach ($RoleData->Result() as $Role) {
-            if ($Role->RoleID == $ApplicantRoleID)
-               $ApplicantFound = TRUE;
-         }
+         foreach ($AppRoles as $AppRole)
+            if (GetValue('RoleID', $AppRole) == $ApplicantRoleID) $ApplicantFound = TRUE;
       }
 
       if ($ApplicantFound) {
          // Retrieve the default role(s) for new users
-         $RoleIDs = Gdn::Config('Garden.Registration.DefaultRoles', array(8));
+         $RoleIDs = C('Garden.Registration.DefaultRoles', array(8));
 
          // Wipe out old & insert new roles for this user
          $this->SaveRoles($UserID, $RoleIDs, FALSE);
 
          // Send out a notification to the user
-         $User = $this->Get($UserID);
+         $User = $this->GetID($UserID);
          if ($User) {
 				$Email->Subject(sprintf(T('[%1$s] Membership Approved'), C('Garden.Title')));
 				$Email->Message(sprintf(T('EmailMembershipApproved'), $User->Name, ExternalUrl(SignInUrl())));
@@ -1465,9 +1673,6 @@ class UserModel extends Gdn_Model {
             'Attributes' => Gdn_Format::Serialize(array('State' => 'Deleted')),
             'DateSetInvitations' => null,
             'DateOfBirth' => null,
-            'DateFirstVisit' => null,
-            'DateLastActive' => null,
-//            'DateInserted' => '1975-09-16 00:00:00',
             'DateUpdated' => Gdn_Format::ToDateTime(),
             'HourOffset' => '0',
             'Score' => null,
@@ -1477,28 +1682,28 @@ class UserModel extends Gdn_Model {
          ->Where('UserID', $UserID)
          ->Put();
 
+      // Remove user's cache rows
+      $this->ClearCache($UserID);
+      
       return TRUE;
    }
 
    public function Decline($UserID) {
+      $ApplicantRoleID = C('Garden.Registration.ApplicantRoleID', 0);
+      
       // Make sure the user is an applicant
       $RoleData = $this->GetRoles($UserID);
       if ($RoleData->NumRows() == 0) {
          throw new Exception(T('ErrorRecordNotFound'));
       } else {
+         $AppRoles = $RoleData->Result(DATASET_TYPE_ARRAY);
          $ApplicantFound = FALSE;
-         foreach ($RoleData->Result() as $Role) {
-            if ($Role->RoleID == C('Garden.Registration.ApplicantRoleID', 0))
-               $ApplicantFound = TRUE;
-         }
+         foreach ($AppRoles as $AppRole)
+            if (GetValue('RoleID', $AppRole) == $ApplicantRoleID) $ApplicantFound = TRUE;
       }
 
       if ($ApplicantFound) {
-         // 1. Remove old role associations for this user
-         $this->SQL->Delete('UserRole', array('UserID' => $UserID));
-
-         // Remove the user
-         $this->SQL->Delete('User', array('UserID' => $UserID));
+         $this->Delete($UserID);
       }
       return TRUE;
    }
@@ -1632,6 +1837,8 @@ class UserModel extends Gdn_Model {
       $this->SQL->Update($this->Name)->Set('About', $About)->Where('UserID', $UserID)->Put();
       if (strlen($About) > 500)
          $About = SliceString($About, 500) . '...';
+      
+      
    }
 
    /**
@@ -1647,16 +1854,16 @@ class UserModel extends Gdn_Model {
     */
    public function SaveToSerializedColumn($Column, $UserID, $Name, $Value = '') {
       // Load the existing values
-      $UserData = $this->SQL->Select($Column)
-         ->From('User')
-         ->Where('UserID', $UserID)
-         ->Get()
-         ->FirstRow();
+      $UserData = $this->GetID($UserID, DATASET_TYPE_OBJECT);
 
       if (!$UserData)
          throw new Exception(T('ErrorRecordNotFound'));
 
-      $Values = unserialize($UserData->$Column);
+      $Values = GetValue($Column, $UserData);
+      
+      if (!is_array($Values) && !is_object($Values))
+         $Values = @unserialize($UserData->$Column);
+      
       // Throw an exception if the field was not empty but is also not an object or array
       if (is_string($Values) && $Values != '')
          throw new Exception(sprintf(T('Serialized column "%s" failed to be unserialized.'),$Column));
@@ -1686,7 +1893,10 @@ class UserModel extends Gdn_Model {
       $Values = Gdn_Format::Serialize($Values);
 
       // Save the values back to the db
-      return $this->SQL->Put('User', array($Column => $Values), array('UserID' => $UserID));
+      $SaveResult = $this->SQL->Put('User', array($Column => $Values), array('UserID' => $UserID));
+      $this->ClearCache($UserID, array('user'));
+      
+      return $SaveResult;
    }
 
    /**
@@ -1769,7 +1979,7 @@ class UserModel extends Gdn_Model {
             Gdn::Database()->Query($Sql, array(':UserID' => $UserID, ':Name' => $Name, ':Value' => $Value, ':Value1' => $Value));
       }
       if (count($Deletes))
-         Gdn::SQL()->WhereIn('Name', $Deletes)->Delete('UserMeta');
+         Gdn::SQL()->WhereIn('Name', $Deletes)->Where('UserID',$UserID)->Delete('UserMeta');
    }
 
    public function SetTransientKey($UserID, $ExplicitKey = '') {
@@ -1779,20 +1989,19 @@ class UserModel extends Gdn_Model {
    }
 
    public function GetAttribute($UserID, $Attribute, $DefaultValue = FALSE) {
-      $Data = $this->SQL
-         ->Select('Attributes')
-         ->From('User')
-         ->Where('UserID', $UserID)
-         ->Get()
-         ->FirstRow();
-
-      if ($Data !== FALSE) {
-         $Attributes = Gdn_Format::Unserialize($Data->Attributes);
-         if (is_array($Attributes))
-            return ArrayValue($Attribute, $Attributes, $DefaultValue);
-
-      }
-      return $DefaultValue;
+//
+//      $Result = $DefaultValue;
+//      if ($Data !== FALSE) {
+//         $Attributes = Gdn_Format::Unserialize($Data->Attributes);
+//         if (is_array($Attributes))
+//            $Result = ArrayValue($Attribute, $Attributes, $DefaultValue);
+//
+//      }
+      
+      $User = $this->GetID($UserID, DATASET_TYPE_ARRAY);
+      $Result = GetValue($Attribute, $User['Attributes'], $DefaultValue);
+      
+      return $Result;
    }
 
    public function SendEmailConfirmationEmail($User = NULL) {
@@ -1803,10 +2012,10 @@ class UserModel extends Gdn_Model {
       elseif (is_string($User)) {
          $User = $this->GetByEmail($User);
       }
-
+      
       if (!$User)
          throw NotFoundException('User');
-
+      
       $User = (array)$User;
 
       if (is_string($User['Attributes']))
@@ -1821,7 +2030,7 @@ class UserModel extends Gdn_Model {
          // Remove the email key.
          if (isset($User['Attributes']['EmailKey'])) {
             unset($User['Attributes']['EmailKey']);
-            $this->SQL->Put('User', array('Attributes' => serialize($User['Attributes'])), array('UserID' => $User['UserID']));
+            $this->SaveAttribute($User['UserID'], $User['Attribute']);
          }
 
          return;
@@ -1836,7 +2045,8 @@ class UserModel extends Gdn_Model {
             $Attributes = array('EmailKey' => $Code);
          else
             $Attributes['EmailKey'] = $Code;
-         $this->SQL->Put('User', array('Attributes' => serialize($Attributes)), array('UserID' => $User['UserID']));
+         
+         $this->SaveAttribute($User['UserID'], $Attributes);
       }
       
       $AppTitle = Gdn::Config('Garden.Title');
@@ -1859,8 +2069,8 @@ class UserModel extends Gdn_Model {
 
    public function SendWelcomeEmail($UserID, $Password, $RegisterType = 'Add', $AdditionalData = NULL) {
       $Session = Gdn::Session();
-      $Sender = $this->Get($Session->UserID);
-      $User = $this->Get($UserID);
+      $Sender = $this->GetID($Session->UserID);
+      $User = $this->GetID($UserID);
 
       if (!ValidateEmail($User->Email))
          return;
@@ -1907,8 +2117,8 @@ class UserModel extends Gdn_Model {
 
    public function SendPasswordEmail($UserID, $Password) {
       $Session = Gdn::Session();
-      $Sender = $this->Get($Session->UserID);
-      $User = $this->Get($UserID);
+      $Sender = $this->GetID($Session->UserID);
+      $User = $this->GetID($UserID);
       $AppTitle = Gdn::Config('Garden.Title');
       $Email = new Gdn_Email();
       $Email->Subject(sprintf(T('[%s] Password Reset'), $AppTitle));
@@ -2074,6 +2284,161 @@ class UserModel extends Gdn_Model {
       $this->EventArguments['UserID'] = $UserID;
       $this->FireEvent('AfterPasswordReset');
 
-      return $this->Get($UserID);
+      return $this->GetID($UserID);
+   }
+   
+	public function SetField($RowID, $Property, $Value = FALSE) {
+		$this->SQL
+            ->Update($this->Name)
+            ->Set($Property, $Value)
+            ->Where('UserID', $RowID)
+            ->Put();
+      
+      if (in_array($Property, array('Permissions')))
+         $this->ClearCache ($RowID, array('permissions'));
+      else
+         $this->UpdateUserCache($RowID, $Property, $Value);
+		return $Value;
+   }
+   
+   /**
+    * Get a user from the cache by name or ID
+    * 
+    * @param type $UserToken either a userid or a username
+    * @param string $TokenType either 'userid' or 'name'
+    * @return type user array or FALSE
+    */
+   public function GetUserFromCache($UserToken, $TokenType) {
+      if ($TokenType == 'name') {
+         $UserNameKey = FormatString(self::USERNAME_KEY, array('Name' => md5($UserToken)));
+         $UserID = Gdn::Cache()->Get($UserNameKey);
+         
+         if ($UserID === Gdn_Cache::CACHEOP_FAILURE) return FALSE;
+         $UserToken = $UserID; $TokenType = 'userid';
+      } else {
+         $UserID = $UserToken;
+      }
+      
+      if ($TokenType != 'userid') return FALSE;
+      
+      // Check local page memory cache first
+      if (array_key_exists($UserID, self::$UserCache))
+         return self::$UserCache[$UserID];
+      
+      // Then memcached
+      $UserKey = FormatString(self::USERID_KEY, array('UserID' => $UserToken));
+      $User = Gdn::Cache()->Get($UserKey);
+      
+      return $User;
+   }
+   
+   public function UpdateUserCache($UserID, $Field, $Value = NULL) {
+      $User = $this->GetID($UserID, DATASET_TYPE_ARRAY);
+      if (!is_array($Field))
+         $Field = array($Field => $Value);
+      
+      foreach ($Field as $f => $v) {
+         $User[$f] = $v;
+      }
+      $this->UserCache($User);
+   }
+   
+   /**
+    * Cache user object
+    * 
+    * @param type $User
+    * @return type 
+    */
+   public function UserCache($User) {
+      $UserID = GetValue('UserID', $User, NULL);
+      if (is_null($UserID) || !$UserID) return FALSE;
+      
+      $Cached = TRUE;
+      
+      // Local memory page cache
+      self::$UserCache[$UserID] = $User;
+      
+      $UserKey = FormatString(self::USERID_KEY, array('UserID' => $UserID));
+      $Cached = $Cached & Gdn::Cache()->Store($UserKey, $User, array(
+         Gdn_Cache::FEATURE_EXPIRY  => 3600
+      ));
+      
+      $UserNameKey = FormatString(self::USERNAME_KEY, array('Name' => md5(GetValue('Name', $User))));
+      $Cached = $Cached & Gdn::Cache()->Store($UserNameKey, $UserID, array(
+         Gdn_Cache::FEATURE_EXPIRY  => 3600
+      ));
+      return $Cached;
+   }
+   
+   /**
+    * Cache user's roles
+    * 
+    * @param type $UserID
+    * @param type $RoleIDs
+    * @return type 
+    */
+   public function UserCacheRoles($UserID, $RoleIDs) {
+      if (is_null($UserID) || !$UserID) return FALSE;
+      
+      $Cached = TRUE;
+      
+      $UserRolesKey = FormatString(self::USERROLES_KEY, array('UserID' => $UserID));
+      $Cached = $Cached & Gdn::Cache()->Store($UserRolesKey, $RoleIDs);
+      return $Cached;
+   }
+   
+   /**
+    * Delete cached data for user
+    * 
+    * @param type $UserID
+    * @return type 
+    */
+   public function ClearCache($UserID, $CacheTypesToClear = NULL) {
+      if (is_null($UserID) || !$UserID) return FALSE;
+      
+      if (is_null($CacheTypesToClear))
+         $CacheTypesToClear = array('user', 'roles', 'permissions');
+      
+      if (in_array('user', $CacheTypesToClear)) {
+         $UserKey = FormatString(self::USERID_KEY, array('UserID' => $UserID));
+         Gdn::Cache()->Remove($UserKey);
+      }
+      
+      if (in_array('roles', $CacheTypesToClear)) {
+         $UserRolesKey = FormatString(self::USERROLES_KEY, array('UserID' => $UserID));
+         Gdn::Cache()->Remove($UserRolesKey);
+      }
+      
+      if (in_array('permissions', $CacheTypesToClear)) {
+         Gdn::SQL()->Put('User', array('Permissions' => ''), array('UserID' => $UserID));
+         
+         $PermissionsIncrement = $this->GetPermissionsIncrement();
+         $UserPermissionsKey = FormatString(self::USERPERMISSIONS_KEY, array('UserID' => $UserID, 'PermissionsIncrement' => $PermissionsIncrement));
+         Gdn::Cache()->Remove($UserPermissionsKey);
+      }
+      return TRUE;
+   }
+   
+   public function ClearPermissions() {
+      $this->SQL->Put('User', array('Permissions' => ''), array('Permissions <>' => ''));
+      
+      $PermissionsIncrementKey = self::INC_PERMISSIONS_KEY;
+      $PermissionsIncrement = $this->GetPermissionsIncrement();
+      if ($PermissionsIncrement == 0)
+         Gdn::Cache()->Store($PermissionsIncrementKey, 1);
+      else
+         Gdn::Cache()->Increment($PermissionsIncrementKey);
+   }
+   
+   public function GetPermissionsIncrement() {
+      $PermissionsIncrementKey = self::INC_PERMISSIONS_KEY;
+      $PermissionsKeyValue = Gdn::Cache()->Get($PermissionsIncrementKey);
+      
+      if (!$PermissionsKeyValue) {
+         $Stored = Gdn::Cache()->Store($PermissionsIncrementKey, 1);
+         return $Stored ? 1 : FALSE;
+      }
+      
+      return $PermissionsKeyValue;;
    }
 }

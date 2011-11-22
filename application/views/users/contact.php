@@ -62,7 +62,7 @@
             <div class = "span-10 align-right bold">State / Province:</div>
             <div id="state-div">
               <? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
-                <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-7"') ?>
+                <?= form_dropdown('state', $provinces, $this->auth_user->address()->state, 'class="required span-7"') ?>
               <? else: ?>
                 <?= form_input('state', $this->auth_user->address()->state, 'class="span-7" maxlength = "50"') ?>
               <? endif ?>
@@ -81,7 +81,7 @@
               <div class="span-4" id = "tooltip">(Dialing Number)</div>
             </div>
 
-            <div class = "prepend-10 prepend-top append-bottom span-12" id = "privacy">HirediveWorld will not share your personal information. <br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/static/privacy_policy.pdf" target="_blank">Preview Privacy Policy</a>
+            <div class = "prepend-10 prepend-top append-bottom span-12" id = "privacy">HiretheWorld will not share your personal information. <br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/static/privacy_policy.pdf" target="_blank">Preview Privacy Policy</a>
             <div>
           </div>
         </div>

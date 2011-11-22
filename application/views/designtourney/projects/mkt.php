@@ -79,7 +79,7 @@
             <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->combinedPrizeAmounts() ?></a>
           </td>
           <td class="span-3 last entries">
-            <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->numberOfEntries() ?></a>
+            <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/entries/'.$featured_logo->id) ?>"><?= $featured_logo->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a>
           </td>
         </tr>
       <? endforeach ?>

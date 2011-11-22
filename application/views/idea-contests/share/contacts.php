@@ -8,8 +8,8 @@
       <br />
       <? foreach($contacts as $contact): ?>
       <? if( isset($contact->email) and trim(_htmltransform($contact->email)) != ''): ?>
-        <?= form_label(_htmltransform($contact->name).' ( '._htmltransform($contact->email).' )','contacts[]') ?>
-        <?= form_checkbox(array('name'=>'contacts[]','id'=>'contacts[]','value'=>_htmltransform($contact->email),'checked'=>true)) ?>
+        <?= form_label($contact->name.' ( '.$contact->email.' )','contacts[]') ?>
+        <?= form_checkbox(array('name'=>'contacts[]','id'=>'contacts[]','value'=>$contact->email,'checked'=>true)) ?>
         <br />
       <? endif ?>
       <? endforeach ?>

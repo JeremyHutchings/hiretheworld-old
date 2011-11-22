@@ -103,14 +103,16 @@ class Subscription extends BaseModel
     $preference = 0;
     switch($this->message_type)
     {
+      //If this subscription is for contest extension(2101) make sure the message is sent
+      case 2101:
       //If this subscription is for pending job expiry (3011) or that a job has expired (3012) make sure the message is sent
       case 3011:
       case 3012:
         //Set the preference to immediate (1). If this message type ever becomes a user option then this block of code will need to be augmented with preferred days for expiry notifications
-        $preference = 1; 
+        $preference = 1;
         break;
-      
-      //If this subscription is for new jobs and contests 
+
+      //If this subscription is for new jobs and contests
       case 50004:
         // If user wants email notification for new jobs and contests
         if($user->prefers(37))
@@ -212,7 +214,7 @@ class Subscription extends BaseModel
     {
       return true;
     }
-    
+
     // don't need to run right now
     return false;
   }
@@ -378,9 +380,11 @@ class Subscription extends BaseModel
   /**
    * return a list of user_id's that have subscriptions
    *
+   * @param array
+   *
    * @return array
    */
-  public static function getSubscribedUsers()
+  public static function getSubscribedUsers($message_types = null)
   {
     $obj = new self();
     $table = $obj->_table;
@@ -388,7 +392,15 @@ class Subscription extends BaseModel
     $ci = &get_instance();
     $ci->load->helper('array');
 
-    return extract_subelements_from_array($ci->db->select('user_id')->distinct()->get($table)->result(), 'user_id');
+
+    $ci->db->select('user_id')->distinct();
+
+    if (!empty($message_types))
+    {
+      $ci->db->where_in('message_type', $message_types);
+    }
+
+    return extract_subelements_from_array($ci->db->get($table)->result(), 'user_id');
   }
 
   /**
@@ -419,9 +431,9 @@ class Subscription extends BaseModel
       {
         $ci->db->where_in('object_type', $object_type);
       }
-      else 
+      else
       {
-        $ci->db->where('object_type', $object_type);        
+        $ci->db->where('object_type', $object_type);
       }
     }
     if (!empty($message_type))
@@ -430,9 +442,9 @@ class Subscription extends BaseModel
       {
         $ci->db->where_in('message_type', $message_type);
       }
-      else 
+      else
       {
-        $ci->db->where('message_type', $message_type);        
+        $ci->db->where('message_type', $message_type);
       }
     }
 
