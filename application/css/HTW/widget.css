@@ -262,3 +262,32 @@
   left: -8px;
   background: #fff url('/application/images/dashboard/help-widget-arrow.png') no-repeat 100% 50%;
 }
+
+.widget.announcement {
+  background-color: #91D4FE;
+  border: solid 1px #0978BE;
+  -webkit-border-radius: 0;
+  -khtml-border-radius: 0;
+  -moz-border-radius: 0;
+  border-radius: 0;
+  width: 170px;
+}
+.widget.announcement h4 {
+  background-color: #0978BE;
+  color: #fff;
+  font-weight: bold;
+  padding: 10px;
+}
+.widget.announcement ul {
+  margin: 10px;
+  margin-left: 15px;
+}
+.widget.announcement p {
+  margin: 5px;
+}
+.widget.announcement li {
+  list-style-image: url('/application/images/checkmark.png');
+  list-style-position: outside;
+  margin-bottom: 10px;
+  vertical-align: top;
+}
