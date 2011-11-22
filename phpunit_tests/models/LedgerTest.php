@@ -1171,7 +1171,7 @@ class LedgerTest extends CIUnit_TestCase
     ));
 
     global $ledger;
-/*
+
     // project has enough cash
     $transaction_ids = array();
     $amount = 123.45;
@@ -1257,7 +1257,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(456.78, Ledger::userBalance(2, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
-*/
+
     // project needs to be funded from user payment method
     $transaction_ids = array();
     $amount = 567.89;
