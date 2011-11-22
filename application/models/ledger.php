@@ -595,9 +595,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function types($user_id = false, $project_id = false, $status = null, $currency = false, $attr = false, $invoice_id = false)
+  public static function types($user_id = false, $project_id = false, $status = null, $currency = false, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr, $invoice_id, $exclude_attr);
     $results = $db->distinct()->select('type')->get()->result();
 
     if (count($results))
@@ -635,9 +635,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function currencies($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false)
+  public static function currencies($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id, $exclude_attr);
     $results = $db->distinct()->select('currency')->get()->result();
 
     if (count($results))
@@ -662,9 +662,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public function attributes($user_id = false, $project_id = false, $type = false, $status = null, $currency = false, $invoice_id = false)
+  public function attributes($user_id = false, $project_id = false, $type = false, $status = null, $currency = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $invoice_id, $exclude_attr);
     $results = $db->distinct()->select('attr')->get()->result();
 
     if (count($results))
@@ -924,11 +924,11 @@ class Ledger extends BaseModel
    *
    * @return mixed integer|false
    */
-  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
+  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
     // listTransactionIds excludes the reversed attribute by default so
     // the $exclude_attr parameter is not passed in
-    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     return self::reverseTransactionIds($transaction_ids);
   }
 
