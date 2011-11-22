@@ -2,10 +2,6 @@
   <div id="addNewDiv" class="portalBlock hide sectionEdit span-18">
     <div id="addNewHeader" class="portalHeaderEdit span-18">
       <div class="span-10 prepend-1 last">Add Payment Method</div>
-      <div class="last submit portalButtons">
-        <a class="btn-cancel action" href="<?= site_url('financials/payments/') ?>">Cancel</a>
-        <a id="saveButton" class="btn-submit action" href="#">Save</a>
-      </div>
     </div>
     <div class="span-18 last">
       <form id="payment-form" method="post" action="<?= site_url('users/savePaymentMethod') ?>">
@@ -56,7 +52,7 @@
             <strong class="red">*</strong>
           </div>
           <div class="span-7 last">
-            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->_html->code,'class="required popup"') ?>
+            <?= form_dropdown('countryCode',$countries,$this->auth_user->address()->country()->code,'class="required popup"') ?>
           </div>
         </div>
         <div class="span-18 last prepend-top">
@@ -116,6 +112,10 @@
         <?= form_hidden('email',$this->auth_user->email_address) ?>
         <?= form_hidden('orderNumber',$orderNumber) ?>
       </form>
+    </div>
+    <div class="span-17 align-right prepend-half last submit portalButtons" style="margin-bottom: .5em">
+      <a class="btn-cancel action silver" href="<?= site_url('financials/payments/') ?>">Cancel</a>
+      <a id="saveButton" class="btn-submit action" href="#">Save</a>
     </div>
   </div>
   <div id="verify-content" class="hidden">

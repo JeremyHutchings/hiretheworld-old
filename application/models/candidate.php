@@ -16,6 +16,7 @@ class Candidate extends BaseModel
   var $job_id;
   /** @var {integer} freelancer id */
   var $provider_id;
+  var $file;
   /** @var {integer} id of the latest proposed contract terms. Use this variable to avoid range scans when read contract terms from the database */
   var $terms_id;
   /** @var {string} freelancer's cover letter */
@@ -514,10 +515,19 @@ class Candidate extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('file');
+
+    if( !empty($this->file) )
+    {
+      $CI->file->read($this->file);
+      $CI->file->delete();
+    }
+
     $CI->file->clear();
     $CI->file->type = $CI->file->type('fjaf')->id;
     $CI->file->source_id = $this->id;
     $CI->file->save( $file_data );
+    $this->file = $CI->file->id;
+    $this->save();
   }
 
   /**

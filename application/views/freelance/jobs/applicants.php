@@ -108,9 +108,10 @@
               <div class = "title span-4 last">Upfront Payment:</div>
               <? endif ?>
               <div class = "header span-5 last"><?= $application->delivery() ?></div>
-              <div class = "header span-2 last"><?= money($application->bid(), true) ?></div>
+              <? $increment = $job->isHourly() ? '/hr' : ($job->isPerUnit() ? '/unit' : '') ?>
+              <div class = "header span-3 last"><?= money($application->bid(), true).$increment ?></div>
               <? if( $job->isFixed() ): ?>
-              <div class = "title span-4 last"><?= $application->upfrontPayment() ?></div>
+              <div class = "title span-3 last"><?= $application->upfrontPayment() ?></div>
               <? endif ?>
               <? if( false ): ?>
                 <div class = "warning span-11">
@@ -125,7 +126,7 @@
               <? endif ?>
               <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
             </div>
-            <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= nl2br($application->_html->cover_letter) ?></div>
+            <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter)) ?></div>
             <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
           </div>
 
@@ -139,7 +140,7 @@
           What is the Position Title you would like to give for this job?
           </div>
           <div class = "span-11 last">
-          <?= form_input('provider_title',$job->_html->title,'class = "span-7" maxlength = "100"') ?>
+          <?= form_input('provider_title',$job->title,'class = "span-7" maxlength = "100"') ?>
           </div>
           <div class = "span-11 last">
 
@@ -203,9 +204,9 @@
           </div>
           <div class = "span-5 last">
             <?= form_radio(array('name'=>'accept_applications', 'id'=>'job-open'.$candidate->id, 'value'=>'1')) ?>
-            <?= form_label('Keep job posting open', 'job-open'.$candidate->id) ?><br />
+            <?= form_label('I want more applicants', 'job-open'.$candidate->id) ?><br />
             <?= form_radio( array('id'=>'job-close'.$candidate->id,'name'=>'accept_applications'), '0', true); ?>
-            <?= form_label('Close job posting', 'job-close'.$candidate->id) ?>
+            <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
           </div>
           <div class = "span-5 last">
 

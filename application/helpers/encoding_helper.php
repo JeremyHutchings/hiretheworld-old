@@ -25,7 +25,8 @@
    *                       | Indirection  | Default
    * ----------------------+--------------+------------
    * Readonly              | raw          | no
-   * Readonly_htmlentities | htmlentities | no
+   * Readonly_htmlentities | html         | no
+   * Readonly_xml          | xml          | no
    * Readonly_uri          | uri          | no
    * Readonly_js           | js           | no
    */
@@ -303,7 +304,6 @@
     return htmlentities($text);
   }
 
-  //
   /**
    * derived Readonly adapter
    *
@@ -350,7 +350,43 @@
 
   // -------------------------------------------------------------------
 
-  //
+  /**
+   * derived Readonly adapter
+   *
+   * Implements transform for xml entities.
+   */
+  class Readonly_xmlentities extends Readonly
+  {
+
+    /**
+     * Constructor
+     *
+     * Recommend enable caching because this transform is a relatively
+     * expensive function.
+     */
+    function __construct($container, $store = null, $mode = true)
+    {
+      parent::__construct($container, $store, $mode);
+    }
+
+    /**
+     * Override function transform
+     *
+     * use the xml entities transform
+     *
+     * @access protected
+     * @param  string $value
+     * @return string
+     */
+    protected function transform($value)
+    {
+      return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    }
+
+  } // class Readonly_xmlentities
+
+  // -------------------------------------------------------------------
+
   /**
    * derived Readonly adapter
    *
@@ -395,7 +431,6 @@
 
   // -------------------------------------------------------------------
 
-  //
   /**
    * derived Readonly adapter
    *

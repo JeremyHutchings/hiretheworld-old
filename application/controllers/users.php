@@ -107,7 +107,7 @@ class Users extends CI_Controller {
     }
     elseif ($this->input->get('register_action') == 'find-work')
     {
-      $this->history->push('browse');
+      $this->history->push('home/freelance');
       $data['selected_user_type'] = htw_user::$_USER_TYPES['Provider'];
       $data['hide_user_type'] = true;
     }
@@ -241,6 +241,11 @@ class Users extends CI_Controller {
       //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this line may need uncommenting
       // $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']), 0);
 
+      //When the user is registered, add a subscription for "Contest extended" emails
+      $this->load->model('project', 'project', true);
+      $project_class = get_class($this->project);
+      $this->subscription->add($this->user->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
+
       redirect();
     }
   }
@@ -259,13 +264,13 @@ class Users extends CI_Controller {
         $notifications = array();
         if($this->input->post('freq') == 0){
           for($i = 1; $i < 8; $i++)
-            $notifications[$i] = '37_'.($i); 
+            $notifications[$i] = '37_'.($i);
         }
         else
         {
           $notifications = $this->input->post('notifications');
         }
-        
+
         $filter = $this->load->model_temp('userfilter', true);
         $subscription = $this->load->model_temp('subscription', true);
         $category = $this->load->model_temp('category', true);
@@ -279,8 +284,8 @@ class Users extends CI_Controller {
           $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
           $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         }
-      
-        
+
+
         foreach ($fr_categories as $key => $value)
            $temp[$value] = $fr_categories[$key];
         $fr_categories = $temp;
@@ -288,9 +293,9 @@ class Users extends CI_Controller {
 
         // if user subscribe anything relates to new job/contest
         // 37 needs to be there
-        
+
         $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
-          
+
         $filter->user_id = $this->auth_user->id;
         $filter->name = 'My Personalized Filter';
         // Set status to open
@@ -303,7 +308,7 @@ class Users extends CI_Controller {
         // Subscribe to the filter we just created
         if( $filter->exists() )
           $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
-        
+
         $this->auth_user->subscribe($notifications);
         $this->auth_user->saveNotifications();
         $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
@@ -496,6 +501,7 @@ class Users extends CI_Controller {
     {
       $this->history->push($redirect);
     }
+    $data['login_action'] = $this->input->get('login_action');
     $data['view'] = 'users/login';
     $data['assets'] = get_assets('users/login');
     $data['page_title'] = 'Login &raquo; Users';
@@ -528,7 +534,7 @@ class Users extends CI_Controller {
   {
     $user_name = $this->input->post('user_name');
     $password = $this->input->post('password');
-
+    $login_action = $this->input->post('login_action');
     // need to set validation rules or else login.php view calling
     // setValue will fail because it doesn't expect the form validation
     // object to have been loaded
@@ -570,6 +576,11 @@ class Users extends CI_Controller {
         if ($prelogin_request_uri)
         {
           redirect($prelogin_request_uri);
+          exit;
+        }
+        if ($login_action == 'vanilla')
+        {
+          redirect('forum');
           exit;
         }
         redirect();
@@ -1214,11 +1225,11 @@ class Users extends CI_Controller {
       $this->load->model('portfolio', 'portfolio', true);
       $this->load->model('file');
       if ( is_numeric($id) ) {
-        $this->portfolio->read($id);  
+        $this->portfolio->read($id);
       }
       else {
-        $this->portfolio->file()->id = null;  
-      }  
+        $this->portfolio->file()->id = null;
+      }
       $data['portfolio'] = $this->portfolio;
 
       $this->load->model('category', 'category', true);
