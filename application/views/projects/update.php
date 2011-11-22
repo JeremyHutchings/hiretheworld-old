@@ -14,7 +14,11 @@
     <div class="expand-buttons last">
       <a href="#" class="action small expand-all">Expand All</a>
       <a href="#" class="action small last collapse-all">Collapse All</a>
-      <span class="results"><?= $resultCount ?> Results</span>
+      <? if ($resultCount == 1): ?>
+        <span class="results"><?= $resultCount ?> Result</span>
+      <? else: ?>
+        <span class="results"><?= $resultCount ?> Results</span>
+      <? endif ?>
     </div>
     <div class="span-7 align-right last">
       <div class="pagination right"><?= $links ?></div>
