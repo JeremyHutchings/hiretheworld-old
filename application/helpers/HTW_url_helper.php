@@ -200,7 +200,7 @@ function entry_urls($comment, $entries)
     $rel = get_link($container,$bucket.'/'.$entry->name());
     $rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name());
 
-    $comment = str_replace("#".$entry->number, "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='tooltip'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
+    $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='tooltip'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment, 1);
   }
 
   return $comment;
