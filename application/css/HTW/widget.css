@@ -278,16 +278,17 @@
   font-weight: bold;
   padding: 10px;
 }
+.widget.announcement p,
 .widget.announcement ul {
-  margin: 10px;
-  margin-left: 15px;
-}
-.widget.announcement p {
-  margin: 5px;
+  margin-left: 6px;
+  margin-right: 6px;
+  padding: 0px;
 }
 .widget.announcement li {
-  list-style-image: url('/application/images/checkmark.png');
-  list-style-position: outside;
+  background-image: url('/application/images/checkmark.png');
+  background-repeat: no-repeat;
+  padding-left: 25px;
+  display: inline-block;
   margin-bottom: 10px;
   vertical-align: top;
 }
