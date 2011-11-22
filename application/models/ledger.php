@@ -824,6 +824,9 @@ class Ledger extends BaseModel
    * reverse transactions by id
    *
    * Do not try to reverse any rows that have the 'reversed' attribute.
+   * Transactions are sorted in reverse order.  This isn't necessary to
+   * get everything to balance out, but it makes the nesting more
+   * visible.
    *
    * See method listTransactionRows for parameter definitions.
    * Return the number of transactions successfully reversed.
@@ -840,6 +843,7 @@ class Ledger extends BaseModel
     }
 
     $count = 0;
+    arsort($transaction_pairs);
     foreach ($transaction_pairs as $transaction_id => $transaction_pair)
     {
       $source = new self;
@@ -1203,6 +1207,13 @@ class Ledger extends BaseModel
         return false;
       }
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+
+      // Re-query default balance after a sucessful fundUser because it
+      // has changed.  This isn't strictly necessary because
+      // $default_balance isn't used to determine a transfer amount
+      // after this.
+      //$default_balance = self::userBalance($user_id, null, $currency);
+      //$default_balance -= $credits_balance;
     }
 
     // use user credits
@@ -1229,8 +1240,8 @@ class Ledger extends BaseModel
       $segment_amount = ($default_balance < $remaining_amount) ? $default_balance : $remaining_amount;
       $remaining_amount -= $segment_amount;
 
-      // transfer the requested amount from the user's default account to
-      // the project account
+      // transfer the requested amount from the user's default account
+      // to the project account
       $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
       if (!$last_transaction_ids)
       {
@@ -1301,6 +1312,19 @@ class Ledger extends BaseModel
         return false;
       }
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+
+      // Need to re-query credit balance because it might have changed
+      // after fundProject.  Increase remaining amount by credit
+      // differenc because we need to 'use' those credits before
+      // transferring them to another user.
+      $new_credits_balance = ($use_credits) ? self::balance($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
+      $remaining_amount += $new_credits_balance - $credits_balance;
+      $credits_balance = $new_credits_balance;
+
+      // re-querying default balance isn't necessary as explained in the
+      // fundProject method
+      //$default_balance = self::userBalance($user_id, null, $currency);
+      //$default_balance -= $credits_balance;
     }
 
     // use user credits
