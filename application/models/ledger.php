@@ -334,9 +334,8 @@ class Ledger extends BaseModel
    * Only completed transactions are considered.  Since $attr defaults
    * to false, userBalance will normally return all attributes.
    *
-   * @param mixed integer|null
-   * @param mixed
-   * @return mixed double|false
+   * See method summary() for parameter definitions.  Returns the
+   * balance part of summary().
    */
   public static function userBalance($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
@@ -356,16 +355,6 @@ class Ledger extends BaseModel
    * out pending statuses.
    *
    * See groupBySummaryHelper for return value.
-   *
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed string|null
-   * @param mixed integer|array|false
-   * @param mixed integer|false
-   * @param bool
-   * @return array
    */
   public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
   {
@@ -403,12 +392,6 @@ class Ledger extends BaseModel
    * See method ledgerFilter for parameter definitions.
    *
    * See groupBySummaryHelper for return value.
-   *
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed string|null
-   * @param bool
-   * @return mixed array|false
    */
   public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
   {
@@ -428,12 +411,6 @@ class Ledger extends BaseModel
    * true, the default payment method (look up from user model) is last
    * only if $user_id is set.
    *
-   * @param mixed integer|false
-   * @param mixed integer|false
-   * @param mixed string|null
-   * @param bool
-   * @param mixed bool|integer
-   * @param bool
    * @return mixed array|false
    */
   public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $defaultLast = true, $includeBalances = true)
@@ -536,8 +513,12 @@ class Ledger extends BaseModel
    * to the project account as a credit.
    *
    * @param integer
-   * @param integer|array|null
+   * @param integer
    * @param string
+   * @param integer|array|null
+   * @param integer
+   * @param integer|array|null
+   * @param bool
    * @param bool
    * @return array
    */
@@ -1075,6 +1056,7 @@ class Ledger extends BaseModel
    * if $amount <= 0 or empty($payment_method)
    *
    * @param double
+   * @param integer
    * @param mixed object|integer|array
    * @param string
    * @param string
