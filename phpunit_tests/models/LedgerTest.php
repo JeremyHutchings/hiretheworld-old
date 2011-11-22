@@ -206,7 +206,7 @@ class LedgerTest extends CIUnit_TestCase
 
     foreach ($tests as $user_id => $expected)
     {
-      $results = Ledger::projectSummaries($user_id, false, false, null, null, false, false, true);
+      $results = Ledger::projectSummaries($user_id, false, false, null, null, false, false, null, true);
 
       $this->assertEquals(count($expected), count($results), "$user_id: matching expected array");
       foreach ($expected as $expect_transaction_id => $expect)

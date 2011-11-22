@@ -308,9 +308,9 @@ class Ledger extends BaseModel
    *
    * @return mixed object|false
    */
-  public static function summary($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
+  public static function summary($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     $summary = self::groupBySummaryHelper($db, null, true);
 
     return (count($summary)) ? $summary[0] : false;
@@ -322,9 +322,9 @@ class Ledger extends BaseModel
    * See method summary() for parameter definitions.  Returns the
    * balance part of summary().
    */
-  public static function balance($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false)
+  public static function balance($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     return ($summary === false) ? false : $summary->balance;
   }
 
@@ -338,9 +338,9 @@ class Ledger extends BaseModel
    * @param mixed
    * @return mixed double|false
    */
-  public static function userBalance($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false)
+  public static function userBalance($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
-    return self::balance($user_id, $project_id, self::$_TYPE['default'], false, $currency, $attr, $invoice_id);
+    return self::balance($user_id, $project_id, self::$_TYPE['default'], false, $currency, $attr, $invoice_id, $exclude_attr);
   }
 
   /**
@@ -367,9 +367,9 @@ class Ledger extends BaseModel
    * @param bool
    * @return array
    */
-  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $zeroBalances = false)
+  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
     return self::groupBySummaryHelper($db, 'project_id', $zeroBalances);
   }
 
@@ -410,9 +410,9 @@ class Ledger extends BaseModel
    * @param bool
    * @return mixed array|false
    */
-  public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $zeroBalances = false)
+  public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency);
+    $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency, $attr, $invoice_id, $exclude_attr);
     return self::groupBySummaryHelper($db, 'payment_method_id, project_id', $zeroBalances);
   }
 
@@ -436,9 +436,9 @@ class Ledger extends BaseModel
    * @param bool
    * @return mixed array|false
    */
-  public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $zeroBalances = false, $defaultLast = true, $includeBalances = true)
+  public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $defaultLast = true, $includeBalances = true)
   {
-    $data = self::paymentMethodSummaries($user_id, $project_id, $currency, $zeroBalances);
+    $data = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances);
     if (empty($data))
     {
       return false;
@@ -541,7 +541,7 @@ class Ledger extends BaseModel
    * @param bool
    * @return array
    */
-  public static function projectBalances($user_id, $project_id = false, $currency = null, $use_credits = true)
+  public static function projectBalances($user_id, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $use_credits = true)
   {
     // pending charges
     $pending_balances = self::pendingProjectSummaries($user_id, $project_id, $currency);
@@ -553,7 +553,7 @@ class Ledger extends BaseModel
     $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default']);
 
     // payment method summaries
-    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency);
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances);
 
     // Loop through pending_balances and populate the return data
     // structure.  If a credit or default balance, or a payment method
@@ -1378,7 +1378,7 @@ class Ledger extends BaseModel
    */
   public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
   {
-    $default_balance = self::userBalance($user_id, $project_id, $currency);
+    $default_balance = self::userBalance($user_id, $project_id, $currency, self::$_ATTR['default']);
 
     if ($amount === true)
     {
@@ -1791,7 +1791,7 @@ class Ledger extends BaseModel
    *
    * Helper function for completeTransfer
    */
-  protected static function completeTransferByCurrency($user_id, $project_id = null, $currency = null, $use_credits = true)
+  protected static function completeTransferByCurrency($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $use_credits = true)
   {
     // get default and credit account balance to subtract from the total
     // charge amounts
@@ -1799,7 +1799,7 @@ class Ledger extends BaseModel
     $credits_balance = ($use_credits) ? self::balance($user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
 
     // initialize payment_amounts array
-    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, true);
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, true);
     $payment_amounts = array();
     foreach ($payment_method_summaries as $payment_method_id => $payment_method_data)
     {
