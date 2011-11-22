@@ -166,13 +166,13 @@ function correct_url($address)
     }
 }
 
-function entry_url($comment, $entry_number) 
+function entry_url($comment) 
 {
   if ( preg_match_all("/#\d{0,3}/", $comment, $matches) ) 
   {
     for ($i = 0; $i < count($matches['0']); $i++) 
     {
-      $comment = str_replace($matches['0'][$i], "<a href=".site_url('designtourney/entries/view/'.$entry_number).">".$matches['0'][$i]."</a>", $comment);
+      $comment = str_replace($matches['0'][$i], "<a href=".site_url('designtourney/entries/view/38209').">".$matches['0'][$i]."</a>", $comment);
     }
   }
   return $comment;
