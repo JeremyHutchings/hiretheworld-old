@@ -331,15 +331,16 @@ class Ledger extends BaseModel
   /**
    * get consolidated balance from user's default (and credit) accounts
    *
-   * Only completed transactions are considered.
+   * Only completed transactions are considered.  Since $attr defaults
+   * to false, userBalance will normally return all attributes.
    *
    * @param mixed integer|null
    * @param mixed
    * @return mixed double|false
    */
-  public static function userBalance($user_id, $project_id = null, $currency = null)
+  public static function userBalance($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false)
   {
-    return self::balance($user_id, $project_id, self::$_TYPE['default'], false, $currency, null);
+    return self::balance($user_id, $project_id, self::$_TYPE['default'], false, $currency, $attr, $invoice_id);
   }
 
   /**
@@ -1025,14 +1026,25 @@ class Ledger extends BaseModel
    * Add $amount in $currency into $user_id's $project_id account.  Set
    * the 'discount' attribute flag (in addition to the 'default' flag).
    *
+   * A $project_id is normally specified to apply a discount to a
+   * project account.  A discount is treated as cash - the only
+   * difference is that the 'discount' flag will be set to allow the
+   * discount class to be identified.  If $project_id isn't specified, a
+   * discount into a user's main htw account is treated as cash in that
+   * a discount amount is automatically transferred to fund a project as
+   * necessary.  However, a discount applied to a project may not be
+   * withdrawn from the project by the owner of the discount (see
+   * implementation of withdrawProject).
+   *
    * @param double
+   * @param integer
    * @param integer
    * @param string
    * @param string
    * @param integer
    * @return mixed array|false
    */
-  public static function addDiscount($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
+  public static function addDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
     return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['default'] | self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id);
   }
@@ -1187,7 +1199,7 @@ class Ledger extends BaseModel
     {
       // try to charge payment method
       $charge_amount = $amount - ($default_balance + $credits_balance);
-      $last_transaction_id = self::fundUser($charge_amount, $user_id, $autofund, $currency, $note, $invoice_id);
+      $last_transaction_ids = self::fundUser($charge_amount, $user_id, $autofund, $currency, $note, $invoice_id);
       if ($last_transaction_ids === false)
       {
         self::reverseTransactionIds($transaction_ids);
@@ -1348,8 +1360,8 @@ class Ledger extends BaseModel
    *
    * Transfer funds from a project account to a user's main account.
    * Only balances from completed transactions may be withdrawn.
-   * Only default attribute funds may be withdrawn.  Credits may not be
-   * withdrawn.
+   * Only default attribute funds may be withdrawn.  Credits and
+   * discounts may not be withdrawn.
    *
    * If $amount is true, withdraw the entire amount from the project
    * account.
@@ -2214,7 +2226,7 @@ class Ledger extends BaseModel
 
       $ci->db->where("(attr & $flags) > 0");
     }
-    elseif ($attr !== false)
+    elseif (!empty($attr))
     {
       $attr = (int)$attr;
       $ci->db->where("(attr & $attr) = $attr");
@@ -2243,7 +2255,7 @@ class Ledger extends BaseModel
 
       $ci->db->where("(attr & $flags) <> $flags");
     }
-    elseif ($exclude_attr !== false)
+    elseif (!empty($exclude_attr))
     {
       $exclude_attr = (int)$exclude_attr;
       $ci->db->where("(attr & $exclude_attr) = 0");

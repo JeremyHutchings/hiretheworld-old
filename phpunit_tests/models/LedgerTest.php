@@ -1042,5 +1042,41 @@ class LedgerTest extends CIUnit_TestCase
 
   }
 
+  /**
+   * test fundProject
+   */
+  public function testFundProject()
+  {
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+
+    // directly fund project with enough cash in user account
+    $amount = 123.45;
+    //Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1);
+    Ledger::addDiscount($amount, 1, null);
+    Ledger::fundProject($amount, 1, 98);
+
+    // directly fund project with htw credits
+    $amount = 234.56;
+
+    // directly fund project with a combination of cash and credits
+
+    // partially fund project (that has a discount in it already)
+
+
+
+    // fund project through a withdrawal
+//    $amount = 123.45;
+//    Ledger::fundProject($amount, 1, 98);
+
+
+  }
+
 }
 
