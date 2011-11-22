@@ -80,7 +80,7 @@ function get_assets($path)
       break;
     case 'projects/viewEntries':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/pagination.css', 'HTW/rating.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/discussion.css', 'designtourney/mkt.css', 'designtourney/header.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'jquery/jquery.ui.draggable.js', 'designtourney/projects/view.js','designtourney/projects/entries.js', 'jquery/timeago.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'jquery/jquery.ui.draggable.js', 'designtourney/projects/view.js','designtourney/projects/entries.js', 'designtourney/projects/discussion.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/viewBrief':

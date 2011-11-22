@@ -188,9 +188,19 @@ function correct_url($address)
 
 function entry_urls($comment, $entries) 
 {
+  $CI =& get_instance();
+  $CI->load->model('entry');
+  $entryObject = $CI->entry;
+
   foreach ($entries as $entry) 
   {
-    $comment = str_replace("#".$entry->number, "<a href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a>", $comment);
+    $entry = $entryObject->load($entry);
+    $bucket = $entry->project()->thumbsBucket();
+    $container = $CI->config->item('container_bucket');
+    $rel = get_link($container,$bucket.'/'.$entry->name());
+    $rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name());
+
+    $comment = str_replace("#".$entry->number, "<a class='tooltip-comment' href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a> <div class='tooltip'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
   }
 
   return $comment;
