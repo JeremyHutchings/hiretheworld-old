@@ -140,18 +140,18 @@ class LedgerTest extends CIUnit_TestCase
 
     // test summary and balance
     $tests = array(
-      array(false, false, false, null, null, 8, 7, 7, 0),
-      array(null,  false, false, null, null, 2, 5, 0, -5),
-      array(1,     false, false, null, null, 4, 2, 5, 3),
-      array(2,     false, false, null, null, 1, 0, 1, 1),
-      array(3,     false, false, null, null, 1, 0, 1, 1),
-      array(4,     false, false, null, null, 0, 0, 0, 0),
-      array(4,     false, false, 2,    null, 1, 0, 23, 23),
-      array(false, 1,     false, null, null, 0, 0, 0, 0),
-      array(false, 99,    false, null, null, 2, 3, 3, 0),
-      array(false, false, false, null, 'ca', 2, 34, 34, 0),
-      array(2,     false, false, null, 'ca', 1, 34, 0, -34),
-      array(3,     false, false, null, 'ca', 1, 0, 34, 34),
+      array(false, false, false, null, null, 14, 35, 35, 0),
+      array(null,  false, false, null, null, 5,  33, 0, -33),
+      array(1,     false, false, null, null, 4,  2,  5,  3),
+      array(2,     false, false, null, null, 1,  0,  1,  1),
+      array(3,     false, false, null, null, 1,  0,  1,  1),
+      array(4,     false, false, null, null, 0,  0,  0,  0),
+      array(4,     false, false, 2,    null, 1,  0,  23, 23),
+      array(false, 1,     false, null, null, 0,  0,  0,  0),
+      array(false, 99,    false, null, null, 2,  3,  3,  0),
+      array(false, false, false, null, 'ca', 2,  34, 34, 0),
+      array(2,     false, false, null, 'ca', 1,  34, 0, -34),
+      array(3,     false, false, null, 'ca', 1,  0,  34, 34),
     );
 
     foreach ($tests as $idx => $test)
@@ -169,16 +169,19 @@ class LedgerTest extends CIUnit_TestCase
 
     // test userBalance
     $tests = array(
-      array(1,     null,  null, 0),
-      array(1,     99,    null, 3),
-      array(false, false, null, 0),
-      array(false, null,  null, 0),
+      array(1,     null,  null, false, false, null, 0),
+      array(1,     99,    null, false, false, null, 3),
+      array(false, false, null, false, false, null, 0),
+      array(false, null,  null, false, false, null, 0),
+      array(5    , 98,    null, false, false, 2   , 20),
+      array(5    , 98,    null, false, false, 4   , 12),
+      array(5    , 98,    null, false, false, 6   , 4),
     );
 
     foreach ($tests as $idx => $test)
     {
-      $balance = Ledger::userBalance($test[0], $test[1], $test[2]);
-      $this->assertEquals($test[3], $balance, "$idx: should be preset user balance");
+      $balance = Ledger::userBalance($test[0], $test[1], $test[2], $test[3], $test[4], $test[5]);
+      $this->assertEquals($test[6], $balance, "$idx: should be preset user balance");
     }
 
   }

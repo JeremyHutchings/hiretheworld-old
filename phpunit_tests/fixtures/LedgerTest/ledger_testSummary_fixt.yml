@@ -190,4 +190,100 @@
   attr: 0
   note: 
   invoice_id: 
+- id: 13
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 13
+  status: 1
+  type: 0
+  user_id: 
+  project_id: 98
+  currency: us
+  debit: 4.00
+  credit: 0.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 1
+  note: 
+  invoice_id: 
+- id: 14
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 13
+  status: 1
+  type: 0
+  user_id: 5
+  project_id: 98
+  currency: us
+  debit: 0.00
+  credit: 4.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 1
+  note: 
+  invoice_id: 
+- id: 15
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 15
+  status: 1
+  type: 0
+  user_id: 
+  project_id: 98
+  currency: us
+  debit: 8.00
+  credit: 0.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 3
+  note: 
+  invoice_id: 
+- id: 16
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 15
+  status: 1
+  type: 0
+  user_id: 5
+  project_id: 98
+  currency: us
+  debit: 0.00
+  credit: 8.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 3
+  note: 
+  invoice_id: 
+- id: 17
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 17
+  status: 1
+  type: 0
+  user_id: 
+  project_id: 98
+  currency: us
+  debit: 16.00
+  credit: 0.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 5
+  note: 
+  invoice_id: 
+- id: 18
+  modified: |
+    0000-00-00 00:00:00
+  transaction_id: 17
+  status: 1
+  type: 0
+  user_id: 5
+  project_id: 98
+  currency: us
+  debit: 0.00
+  credit: 16.00
+  payment_method_id: 
+  withdrawal_method_id: 
+  attr: 5
+  note: 
+  invoice_id: 
 

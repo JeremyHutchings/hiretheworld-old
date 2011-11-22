@@ -1360,7 +1360,7 @@ class Ledger extends BaseModel
    */
   public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
   {
-    $default_balance = self::userBalance($user_id, $project_id, $currency, self::$_ATTR['default']);
+    $default_balance = self::userBalance($user_id, $project_id, $currency, self::$_ATTR['default'], false, self::$_ATTR['htwcredit'] | self::$_ATTR['htwdiscount']);
 
     if ($amount === true)
     {
