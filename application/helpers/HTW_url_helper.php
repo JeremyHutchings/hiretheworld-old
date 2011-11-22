@@ -166,15 +166,34 @@ function correct_url($address)
     }
 }
 
-function entry_url($comment) 
+// function entry_url($comment, $project_id) 
+// {
+//   $CI =& get_instance();
+//   if ( preg_match_all("/#\d+/", $comment, $matches) ) 
+//   {
+//     for ($i = 0; $i < count($matches['0']); $i++) 
+//     {
+//       $entry_number = trim($matches['0'][$i], "#");
+//       $CI->db->select('id')
+//                ->where(array('project_id'=>$project_id, 'number'=>$entry_number));
+//       $query = $CI->db->get('dt_entries', 1);         
+//       foreach($query->result() as $entry)
+//       {
+//         $comment = str_replace($matches['0'][$i], "<a href=".site_url('designtourney/entries/view/'.$entry->id).">".$matches['0'][$i]."</a>", $comment);
+//       }
+//     }
+//   }
+//   return $comment;
+// }
+
+function entry_urls($comment, $entries) 
 {
-  if ( preg_match_all("/#\d{0,3}/", $comment, $matches) ) 
+  foreach ($entries as $entry) 
   {
-    for ($i = 0; $i < count($matches['0']); $i++) 
-    {
-      $comment = str_replace($matches['0'][$i], "<a href=".site_url('designtourney/entries/view/38209').">".$matches['0'][$i]."</a>", $comment);
-    }
+    $comment = str_replace("#".$entry->number, "<a href=".site_url('designtourney/entries/view/'.$entry->id).">#".$entry->number."</a>", $comment);
   }
+
   return $comment;
-} 
+}
+
 ?>

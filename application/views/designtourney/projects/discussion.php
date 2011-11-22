@@ -34,8 +34,9 @@
         </div>
       </div>
       <div class="span-16 append-bottom">
-        <!-- Need to somehow get entry number and pass it in here. -->
-        <?= nl2br(entry_url(auto_link($comment->_html->body,'url',true))) ?>
+        <? $entry_numbers = $comment->entry_numbers(); ?>
+        <? $entries = $project->getEntryByNumber($entry_numbers); ?>
+        <?= nl2br(entry_urls(auto_link($comment->_html->body,'url',true), $entries)) ?>
       </div>
       <? if( $this->auth_user->owns($comment) ): ?>
         <div class="span-2 last">

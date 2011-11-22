@@ -2447,6 +2447,22 @@ class Project extends BaseProject
     return false;
   }
 
+  public function getEntryByNumber($entry_numbers)
+  {
+    $entries = array();
+    foreach($entry_numbers as $entry_number)
+    {
+      $this->db->where(array('project_id'=>$this->id, 'number'=>$entry_number));
+      $query = $this->db->get('dt_entries', 1);      
+      foreach($query->result() as $entry)
+      {
+         $entries[] = $entry;
+      }
+    }
+
+    return $entries;
+  }
+
   public function validateChild()
   {
     $valid = true;

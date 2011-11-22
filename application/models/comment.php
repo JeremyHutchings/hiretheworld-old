@@ -267,6 +267,20 @@ class Comment extends BaseModel
     return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 
+
+  public function entry_numbers() 
+  {
+    $entry_numbers = array();
+    if ( preg_match_all("/#\d+/", $this->body, $matches) ) 
+    {
+      for ($i = 0; $i < count($matches['0']); $i++) 
+      {
+        $entry_numbers[$i] = trim($matches['0'][$i], "#");
+      }
+    }
+    return $entry_numbers;
+  }
+
   public function validateChild()
   {
     $valid = true;

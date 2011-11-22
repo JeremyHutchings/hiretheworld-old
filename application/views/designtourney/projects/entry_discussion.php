@@ -42,7 +42,9 @@
               </div>
             </div>
             <div class="span-15 append-bottom">
-              <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
+              <? $entry_numbers = $comment->entry_numbers(); ?>
+              <? $entries = $project->getEntryByNumber($entry_numbers); ?>
+              <?= nl2br(entry_urls(auto_link($comment->_html->body,'url',true), $entries)) ?>
             </div>
             <? if( $this->auth_user->owns($comment) ): ?>
               <div class="span-2 last">
