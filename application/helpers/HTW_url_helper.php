@@ -189,8 +189,8 @@ function correct_url($address)
 function entry_urls($comment, $entries) 
 {
   $CI =& get_instance();
-  $CI->load->model('entry');
-  $entryObject = $CI->entry;
+  $CI->load->model('entry', 'newEntry');
+  $entryObject = $CI->newEntry;
 
   foreach ($entries as $entry) 
   {

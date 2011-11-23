@@ -1,6 +1,5 @@
 <div class="content">
   <div id="container">
-
   <? if($this->auth_user->loggedIn() and ($this->auth_user->owns($project) or $this->auth_user->id == $designer->id)): ?>
     <!-- project description and comment part -->
     <? if( isset($single_entry) ): ?>
