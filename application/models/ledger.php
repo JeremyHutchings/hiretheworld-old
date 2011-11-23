@@ -1002,7 +1002,7 @@ class Ledger extends BaseModel
    */
   public static function useCredits($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
-    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, null, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
+    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
   }
 
   /**
@@ -1406,6 +1406,11 @@ class Ledger extends BaseModel
     {
       // withdraw entire amount
       $amount = $default_balance;
+      if ($amount <= 0)
+      {
+        return false;
+      }
+
     }
     elseif (is_numeric($amount))
     {
@@ -1450,20 +1455,66 @@ class Ledger extends BaseModel
    */
   public static function withdrawUser($amount, $withdrawal_method, $currency = null, $note = null, $invoice_id = null)
   {
-    $transaction_id = self::transferHelper($amount, $withdrawal_method->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $withdrawal_method->user_id, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id);
+    if (($amount <= 0) || empty($withdrawal_method))
+    {
+      return false;
+    }
+
+    $ci = &get_instance();
+
+    if (is_numeric($withdrawal_method))
+    {
+      $withdrawal_method_id = $withdrawal_method;
+      $withdrawal_method = $ci->load->model_temp('WithdrawalMethod', true);
+      $withdrawal_method->read($withdrawal_method_id);
+    }
+
+    if (!$withdrawal_method->exists())
+    {
+      return false;
+    }
+
+    $user_id = $withdrawal_method->user_id;
+    $default_balance = self::userBalance($user_id, null, $currency, self::$_ATTR['default'], false, self::$_ATTR['htwcredit'] | self::$_ATTR['htwdiscount']);
+
+    if ($amount === true)
+    {
+      // withdraw entire amount
+      $amount = $default_balance;
+      if ($amount <= 0)
+      {
+        return false;
+      }
+
+    }
+    elseif (is_numeric($amount))
+    {
+      // can't withdraw more than the balance
+      if ($amount > $default_balance)
+      {
+        return false;
+      }
+
+    }
+    else
+    {
+      return false;
+    }
+
+    $transaction_id = self::transferHelper($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id);
     if ($transaction_id === false)
     {
       return false;
     }
 
     // Attach the withdrawal_method_id to the transaction
+    $self = new self;
+
     $self->readTransaction($transaction_id);
     $self->withdrawal_method_id = $withdrawal_method->id;
     $self->save();
 
     // Set the status to completed
-    $self = new self;
-    $ci = &get_instance();
     $status = $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $transaction_id)->update($self->_table);
 
     // ok to return false on fail because the requested transfer will
