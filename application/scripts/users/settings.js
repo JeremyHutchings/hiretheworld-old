@@ -216,6 +216,8 @@ function fillCountryCode(oSel)
 {
   var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
   $.getJSON(url, function(country){
-  $('input[name="country_code"]').val(country.country_code);
+    $('input[name="country_code"]').val(country.country_code);
+    var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
+    $('input[name="phone_number"]').val(phone);
   });
 }

@@ -1765,7 +1765,7 @@ class HTW_User extends BaseModel
    */
   public function isPrivate()
   {
-    return $this->private === 1;
+    return $this->private == 1;
   }
 
   /**
