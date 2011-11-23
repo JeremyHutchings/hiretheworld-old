@@ -2,7 +2,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 1
-  status: 8
+  status: 32
   type: 0
   user_id: 1
   project_id: 98
@@ -18,7 +18,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 1
-  status: 8
+  status: 32
   type: 0
   user_id: 2
   project_id: 98
@@ -34,7 +34,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 3
-  status: 8
+  status: 32
   type: 0
   user_id: 1
   project_id: 98
@@ -50,7 +50,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 3
-  status: 8
+  status: 32
   type: 0
   user_id: 2
   project_id: 98
@@ -66,7 +66,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 5
-  status: 8
+  status: 32
   type: 0
   user_id: 1
   project_id: 
@@ -82,7 +82,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 5
-  status: 8
+  status: 32
   type: 0
   user_id: 1
   project_id: 98
@@ -98,7 +98,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 7
-  status: 8
+  status: 32
   type: 0
   user_id: 1
   project_id: 
@@ -114,7 +114,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 7
-  status: 8
+  status: 32
   type: 0
   user_id: 1
   project_id: 98
@@ -146,7 +146,7 @@
   modified: |
     0000-00-00 00:00:00
   transaction_id: 9
-  status: 8
+  status: 32
   type: 0
   user_id: 1
   project_id: 99

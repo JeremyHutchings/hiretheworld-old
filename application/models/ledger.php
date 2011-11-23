@@ -101,16 +101,17 @@ class Ledger extends BaseModel
   /** @var string table name */
   var $_table;
 
-  // First two bits are reserved for the termination states.  Any other
-  // states should be a multiple of 4 >= 4.
+  // First four bits are reserved for the termination states.  Any other
+  // states should be a multiple of 16 >= 16.
   /** @var static array */
   static $_STATUS = array(
     'undefined' => 0,
     'completed' => 1,     // termination state
     'cancelled' => 2,     // termination state
-    'disputed'  => 4,
-    'pending'   => 8,
-    'proposed'  => 12,
+    'external'  => 4,     // termination state
+    'disputed'  => 16,
+    'pending'   => 32,
+    'proposed'  => 48,
   );
 
   // First three bits are reserved for htwcredit, external debits and
