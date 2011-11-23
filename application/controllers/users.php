@@ -1397,7 +1397,6 @@ class Users extends CI_Controller {
       $data['page_title'] = 'Profile of '.$this->user->user_name;
 
       $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
-      $this->history->push($this->uri->uri_string());
       $this->load->view('includes/main', $data);
 
       // Employers
@@ -1457,10 +1456,6 @@ class Users extends CI_Controller {
         {
           $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
         }
-
-        // Describing the view
-        $data['view'] = 'users/profile-provider';
-        $data['view_tab'] = "users/profile-provider-$page";
       }
 
       if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )

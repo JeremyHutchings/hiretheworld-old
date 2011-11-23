@@ -39,13 +39,13 @@
   <? // tabs ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'overview') ? 'current' : '' ?>">
-      <a href="<?= site_url('settings') ?>" title="Settings">Overview</a>
+      <a href="<?= site_url('freelancer-profile/'.$user->_uri->user_name.'/overview') ?>" title="Overview">Overview</a>
     </li>
     <li class="<?= ($page == 'feedback') ? 'current' : '' ?>">
-      <a href="<?= site_url('settings/password') ?>" title="Password">Feedback &#38; History</a>
+      <a href="<?= site_url('freelancer-profile/'.$user->_uri->user_name.'/feedback') ?>" title="Feedback & History">Feedback &#38; History</a>
     </li>
     <li class="last <?= ($page == 'portfolio') ? 'current' : '' ?>">
-      <a href="<?= site_url('settings/email') ?>" title="Email Settings">Portfolio</a>
+      <a href=""<?= site_url('freelancer-profile/'.$user->_uri->user_name.'/portfolio') ?>"" title="Portfolio">Portfolio</a>
     </li>
   </ul>
 </div>
