@@ -354,7 +354,7 @@ class Job extends BaseProject
       return 'Draft';
     elseif( $this->is('closed') )
       return 'Closed';
-    elseif( $this->isPrivate() )
+    elseif( $this->private == 1 )
       return 'Invite Only';
     else
       return 'Public';
@@ -399,15 +399,21 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns 'true' if the job is private.
+   * checks if the given user can view this job
    *
-   * @return boolean
+   * @param {mixed} $user: a user object/id to check permissions for. Optional, current authorized user by default
+   *
+   * @return {boolean}
    */
-  public function isPrivate()
+  public function isVisible($user = null)
   {
-    return ( $this->is('draft') or $this->is('pending') or ($this->private == 1) );
-  }
+    if( is_null($user) ) $user_id = $this->auth_user->id;
+    elseif( is_object($user) ) $user_id = $user->id;
+    else $user_id = $user;
 
+    return ( ($user_id == $this->owner_id) or $this->candidate($user_id)->exists()
+          or (!$this->is('draft') and !$this->is('pending') and !$this->private and !$this->deleted) );
+  }
   /**
    * Returns 'true' if the job is paid at an hourly rate.
    *
@@ -552,7 +558,7 @@ class Job extends BaseProject
       return 'Pending';
 
     elseif( $this->status == self::$_STATUS['open'] )
-      if( $this->isPrivate() ) return 'Invite Only';
+      if( $this->private ) return 'Invite Only';
       else return 'Open';
 
     elseif( $this->status == self::$_STATUS['closed'] )

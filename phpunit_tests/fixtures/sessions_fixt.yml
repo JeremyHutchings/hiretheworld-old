@@ -86,105 +86,6 @@
   user_data: |
     a:1:{s:11:"url_history";a:1:{i:0;s:40:"/freelancer-profile/DigitalVei/portfolio";}}
   old_session_id: 
-- session_id: cea02283c5f5a3efc8c73f758630f78a
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321996363
-  user_data: |
-    a:4:{s:11:"url_history";a:0:{}s:14:"current_filter";s:0:"";s:29:"flash:new:form_field_thispage";b:0;s:19:"current_filter_page";i:0;}
-  old_session_id: 
-- session_id: efb8e24e5cafdf39ddac455fb2f5cccd
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321996384
-  user_data: |
-    a:6:{s:11:"url_history";a:0:{}s:30:"flash:new:form_field_user_name";s:10:"tasiawirch";s:29:"flash:new:form_field_password";s:8:"super123";s:33:"flash:new:form_field_login_action";b:0;s:14:"global_message";a:1:{i:0;a:2:{i:0;i:4;i:1;s:28:"Invalid username or password";}}s:20:"prelogin_request_uri";s:21:"/users/login/process/";}
-  old_session_id: 
-- session_id: 0958658b87e1f13b422f6a66588fbead
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321996386
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:20:"prelogin_request_uri";s:21:"/users/login/process/";s:30:"flash:old:form_field_user_name";s:10:"tasiawirch";s:29:"flash:old:form_field_password";s:8:"super123";s:33:"flash:old:form_field_login_action";s:0:"";}
-  old_session_id: 
-- session_id: 6a8be4601d6f8aab07c7b8afd90737c9
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321996464
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 5096305ae940e30c209baf754766f8e0
-  ip_address: 50.57.110.189
-  user_agent: Wget/1.12 (linux-gnu)
-  last_activity: 1321996501
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: f0b3a6e008a74485923517e1398546c5
-  ip_address: 50.57.110.189
-  user_agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; YPC 3.0.2; .NET CLR 1.1.4322; yplus 4.4.02b)
-  last_activity: 1321996520
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 06f6bc07b6aef6979e04f7c07ae1b814
-  ip_address: 50.57.110.189
-  user_agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; YPC 3.0.2; .NET CLR 1.1.4322; yplus 4.4.02b)
-  last_activity: 1321996522
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 80335e180fa944940459f3ee8972176b
-  ip_address: 50.57.110.189
-  user_agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; YPC 3.0.2; .NET CLR 1.1.4322; yplus 4.4.02b)
-  last_activity: 1321996523
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 3f5a1cadf66ecf2179c2d580980590a8
-  ip_address: 50.57.110.189
-  user_agent: Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; YPC 3.0.2; .NET CLR 1.1.4322; yplus 4.4.02b)
-  last_activity: 1321996525
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 545411c6224348f8b4c4f3473276f83f
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321996564
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 2da4f14f9f5da58f81b1ff92fcd0d7e6
-  ip_address: 66.249.71.135
-  user_agent: |
-    DoCoMo/2.0 N905i(c100;TB;W24H16) (compatible; Googlebot-Mobile/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321996573
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 92a613c45ca01e3fcd7c790723ce94b4
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321996943
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:20:"prelogin_request_uri";s:21:"/users/login/process/";s:30:"flash:old:form_field_user_name";s:15:"alessandrahazli";s:29:"flash:old:form_field_password";s:8:"super123";s:33:"flash:old:form_field_login_action";s:0:"";}
-  old_session_id: 
-- session_id: d88ac6f3e00a585c1685c22d5e11f174
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321996963
-  user_data: |
-    a:1:{s:11:"url_history";a:1:{i:0;s:17:"/profile/logoline";}}
-  old_session_id: 
 - session_id: f5353aaeb1535d8529002b7c8511c62d
   ip_address: 96.20.127.45
   user_agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/535.2 (KHTML, like Gecko) Chrome/15.0.874.120 Safari/535.2
@@ -4385,28 +4286,12 @@
   user_data: |
     a:1:{s:11:"url_history";a:1:{i:0;s:37:"/freelancer-profile/LaTorque/overview";}}
   old_session_id: 
-- session_id: 64e1e7aab4bf264842e200608a964a06
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321996360
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:20:"prelogin_request_uri";s:21:"/users/login/process/";s:30:"flash:old:form_field_user_name";s:15:"evelynesherratt";s:29:"flash:old:form_field_password";s:8:"super123";s:33:"flash:old:form_field_login_action";s:0:"";}
-  old_session_id: 
 - session_id: a10c8706f4641632c6bd395d2d63c6d7
   ip_address: 50.57.110.189
   user_agent: Mozilla/5.0 (Windows NT 5.1; U; en) Opera 8.01
   last_activity: 1322000779
   user_data: |
     a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: ac4fe41fe018d0a70aaf1c5707c83372
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321996359
-  user_data: |
-    a:6:{s:11:"url_history";a:0:{}s:30:"flash:new:form_field_user_name";s:15:"evelynesherratt";s:29:"flash:new:form_field_password";s:8:"super123";s:33:"flash:new:form_field_login_action";b:0;s:14:"global_message";a:1:{i:0;a:2:{i:0;i:4;i:1;s:28:"Invalid username or password";}}s:20:"prelogin_request_uri";s:21:"/users/login/process/";}
   old_session_id: 
 - session_id: 7c813d12e3dfc2cd1fa45bcc54c22d0d
   ip_address: 66.249.71.135
@@ -4422,62 +4307,6 @@
   last_activity: 1322000776
   user_data: |
     a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 2bcc7d2a8ddc7d13f2e983546866af02
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321996747
-  user_data: |
-    a:6:{s:11:"url_history";a:0:{}s:30:"flash:new:form_field_user_name";s:12:"melvinadrott";s:29:"flash:new:form_field_password";s:8:"super123";s:33:"flash:new:form_field_login_action";b:0;s:14:"global_message";a:1:{i:0;a:2:{i:0;i:4;i:1;s:28:"Invalid username or password";}}s:20:"prelogin_request_uri";s:21:"/users/login/process/";}
-  old_session_id: 
-- session_id: f04e97d31043978493516019ee2d52c0
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321996748
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:20:"prelogin_request_uri";s:21:"/users/login/process/";s:30:"flash:old:form_field_user_name";s:12:"melvinadrott";s:29:"flash:old:form_field_password";s:8:"super123";s:33:"flash:old:form_field_login_action";s:0:"";}
-  old_session_id: 
-- session_id: 05084a4bd945dee9cacf6d9fa84995a1
-  ip_address: 50.57.110.189
-  user_agent: |
-    Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)
-  last_activity: 1321996758
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 151a0677ef4a7c0c0bb9ceaf735c9618
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321996863
-  user_data: |
-    a:4:{s:11:"url_history";a:0:{}s:14:"current_filter";s:0:"";s:29:"flash:new:form_field_thispage";b:0;s:19:"current_filter_page";i:0;}
-  old_session_id: 
-- session_id: dc7a2cbfc02dae9c0e65b35ee5563422
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321996913
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 0372ece8f9f4c43a2e0cfd3dbbfb6660
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997058
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 4a372aaac2db708b5e5c09bd6053dcbc
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321996941
-  user_data: |
-    a:6:{s:11:"url_history";a:0:{}s:30:"flash:new:form_field_user_name";s:15:"alessandrahazli";s:29:"flash:new:form_field_password";s:8:"super123";s:33:"flash:new:form_field_login_action";b:0;s:14:"global_message";a:1:{i:0;a:2:{i:0;i:4;i:1;s:28:"Invalid username or password";}}s:20:"prelogin_request_uri";s:21:"/users/login/process/";}
   old_session_id: 
 - session_id: fdb72da16ec2cda2016535067bc1e078
   ip_address: 66.249.71.135
@@ -12326,99 +12155,6 @@
   user_data: |
     a:1:{s:11:"url_history";a:1:{i:0;s:42:"/freelancer-profile/mlnrtirazona/portfolio";}}
   old_session_id: 
-- session_id: 0ad162f37a0b3b088d5b45f4b13f6b15
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997761
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: e2cf3c7f08feede21a785ed5f2d6fa19
-  ip_address: 142.58.4.143
-  user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_6_8) AppleWebKit/535.2 (KHTML, like Gecko) Chrome/15.0.874.121 Safari/535.2
-  last_activity: 1321997798
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 139826e4ff76d743de89599022beae18
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998163
-  user_data: |
-    a:4:{s:11:"url_history";a:0:{}s:14:"current_filter";s:0:"";s:29:"flash:new:form_field_thispage";b:0;s:19:"current_filter_page";i:0;}
-  old_session_id: 
-- session_id: 7ec4abf718cf38df8dc21f0517aad48b
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998263
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 923308bb36ef3bd21f8df4956b398c8a
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321998383
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:20:"prelogin_request_uri";s:21:"/users/login/process/";s:30:"flash:old:form_field_user_name";s:14:"cecillestovall";s:29:"flash:old:form_field_password";s:8:"super123";s:33:"flash:old:form_field_login_action";s:0:"";}
-  old_session_id: 
-- session_id: 4852fe7be87c9d94d8abce17b44892d9
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998464
-  user_data: |
-    a:7:{s:11:"url_history";a:0:{}s:32:"flash:new:form_field_page_number";b:0;s:34:"flash:new:form_field_subcategories";b:0;s:31:"flash:new:form_field_categories";b:0;s:35:"flash:new:form_field_categories_all";b:0;s:27:"flash:new:form_field_search";b:0;s:25:"flash:new:form_field_rate";b:0;}
-  old_session_id: 
-- session_id: 874a01d60176e2de33dc7122a0c6dea1
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321998511
-  user_data: |
-    a:6:{s:11:"url_history";a:0:{}s:30:"flash:new:form_field_user_name";s:13:"sherlyalegria";s:29:"flash:new:form_field_password";s:8:"super123";s:33:"flash:new:form_field_login_action";b:0;s:14:"global_message";a:1:{i:0;a:2:{i:0;i:4;i:1;s:28:"Invalid username or password";}}s:20:"prelogin_request_uri";s:21:"/users/login/process/";}
-  old_session_id: 
-- session_id: c1a2caead7521012c2866f33f9ac132e
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321998512
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:20:"prelogin_request_uri";s:21:"/users/login/process/";s:30:"flash:old:form_field_user_name";s:13:"sherlyalegria";s:29:"flash:old:form_field_password";s:8:"super123";s:33:"flash:old:form_field_login_action";s:0:"";}
-  old_session_id: 
-- session_id: 030f2ef94163979ff4f75b178572d54f
-  ip_address: 50.57.110.189
-  user_agent: Wget/1.12 (linux-gnu)
-  last_activity: 1321997401
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 63881fee778bcdfe24ed035b21ea22cb
-  ip_address: 50.57.110.189
-  user_agent: Wget/1.12 (linux-gnu)
-  last_activity: 1321997401
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 65b4003ab04b826c273b1e55e69554b8
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997461
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: d4610c1f3871ebf85a9c5637cd037a0b
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997560
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
 - session_id: 3d9d3752d8e504ee67768153b126de95
   ip_address: 125.60.240.202
   user_agent: Mozilla/5.0 (Windows NT 5.1) AppleWebKit/535.2 (KHTML, like Gecko) Chrome/15.0.874.121 Safari/535.2
@@ -12426,14 +12162,6 @@
   user_data: |
     a:2:{s:11:"url_history";a:1:{i:0;s:4:"home";}s:12:"auth_user_id";s:4:"5957";}
   old_session_id: 14648728414b08b4fdfb821254e97e2e
-- session_id: a80108973ef1e010f80bbd856e01808c
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997861
-  user_data: |
-    a:1:{s:11:"url_history";a:1:{i:0;s:17:"/profile/paradise";}}
-  old_session_id: 
 - session_id: 30bb06c86ed4842327eced8887092d06
   ip_address: 50.19.16.165
   user_agent: |
@@ -15252,113 +14980,11 @@
   user_data: |
     a:1:{s:11:"url_history";a:0:{}}
   old_session_id: 
-- session_id: 4519cacce9a8a85ab99598c2aa01195b
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998564
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 874717de66080cc9122b6b2d0b33f6ae
-  ip_address: 50.57.110.189
-  user_agent: Wget/1.12 (linux-gnu)
-  last_activity: 1321998301
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 68514426531139c5f87eebe929aadb96
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321998378
-  user_data: |
-    a:6:{s:11:"url_history";a:0:{}s:30:"flash:new:form_field_user_name";s:14:"cecillestovall";s:29:"flash:new:form_field_password";s:8:"super123";s:33:"flash:new:form_field_login_action";b:0;s:14:"global_message";a:1:{i:0;a:2:{i:0;i:4;i:1;s:28:"Invalid username or password";}}s:20:"prelogin_request_uri";s:21:"/users/login/process/";}
-  old_session_id: 
-- session_id: b6658d14f38e46db6499f6daebcb6799
-  ip_address: 50.57.110.189
-  user_agent: |
-    magpie-crawler/1.1 (U; Linux amd64; en-GB; +http://www.brandwatch.net)
-  last_activity: 1321998363
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: cf82c150aaa212126970bcfb05de4fc2
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998363
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
 - session_id: f0a72b324b4f4a15b45fb5d1eeb9885e
   ip_address: 66.249.71.135
   user_agent: |
     Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
   last_activity: 1321998966
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 207877d91ec2e6c14393610ba558f07f
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998665
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 2247ed5ae94992fc2a0f13eb2260f802
-  ip_address: 188.143.232.118
-  user_agent: Mozilla/4.0 (compatible; MSIE 5.5; Windows 95)
-  last_activity: 1321998697
-  user_data: |
-    a:1:{s:11:"url_history";a:1:{i:0;s:13:"/profile/frdk";}}
-  old_session_id: 
-- session_id: 79e37d92f99403cd987365ca692fc9ab
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998765
-  user_data: |
-    a:1:{s:11:"url_history";a:1:{i:0;s:18:"/profile/read-only";}}
-  old_session_id: 
-- session_id: 3d2ff2cfb18906aa6748839dd4d6cc6e
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321998819
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:20:"prelogin_request_uri";s:21:"/users/login/process/";s:30:"flash:old:form_field_user_name";s:7:"zoeunck";s:29:"flash:old:form_field_password";s:8:"super123";s:33:"flash:old:form_field_login_action";s:0:"";}
-  old_session_id: 
-- session_id: 99c4d0c67eb50a05bf07b69fc57d390d
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321998846
-  user_data: |
-    a:6:{s:11:"url_history";a:0:{}s:30:"flash:new:form_field_user_name";s:15:"romeliaatcheson";s:29:"flash:new:form_field_password";s:8:"super123";s:33:"flash:new:form_field_login_action";b:0;s:14:"global_message";a:1:{i:0;a:2:{i:0;i:4;i:1;s:28:"Invalid username or password";}}s:20:"prelogin_request_uri";s:21:"/users/login/process/";}
-  old_session_id: 
-- session_id: ea87eeee51fd3cdc5358380b07f8f072
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321998847
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:20:"prelogin_request_uri";s:21:"/users/login/process/";s:30:"flash:old:form_field_user_name";s:15:"romeliaatcheson";s:29:"flash:old:form_field_password";s:8:"super123";s:33:"flash:old:form_field_login_action";s:0:"";}
-  old_session_id: 
-- session_id: f6c64b66e5c98ec6a9ce00e6728a3ef9
-  ip_address: 50.57.110.189
-  user_agent: |
-    Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)
-  last_activity: 1321998848
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 3f108a9794b4350b6070a63cd40ac2af
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998866
   user_data: |
     a:1:{s:11:"url_history";a:0:{}}
   old_session_id: 
@@ -20221,14 +19847,6 @@
   user_data: |
     a:1:{s:11:"url_history";a:0:{}}
   old_session_id: 
-- session_id: fc0b5571fdd37f7c52402e88266ebc08
-  ip_address: 69.245.2.105
-  user_agent: |
-    Mozilla/5.0 (Macintosh; Intel Mac OS X 10.6; rv:8.0) Gecko/20100101 Firefox/8.0
-  last_activity: 1321998549
-  user_data: |
-    a:2:{s:11:"url_history";a:1:{i:0;s:4:"home";}s:12:"auth_user_id";s:4:"2742";}
-  old_session_id: 8113c30d4d00d291bfff7ea6128e6763
 - session_id: fff7c2aa544e6284342534c48ee9c369
   ip_address: 50.19.16.165
   user_agent: |
@@ -34961,14 +34579,6 @@
   user_data: |
     a:7:{s:11:"url_history";a:0:{}s:32:"flash:new:form_field_page_number";b:0;s:34:"flash:new:form_field_subcategories";b:0;s:31:"flash:new:form_field_categories";b:0;s:35:"flash:new:form_field_categories_all";b:0;s:27:"flash:new:form_field_search";b:0;s:25:"flash:new:form_field_rate";b:0;}
   old_session_id: 
-- session_id: 895bf53b6446b5029bf0a1a17864dfcf
-  ip_address: 61.160.232.4
-  user_agent: |
-    Mozilla/5.0 (Windows NT 6.1; rv:7.0.1) Gecko/20100101 Firefox/7.0.1
-  last_activity: 1321998817
-  user_data: |
-    a:6:{s:11:"url_history";a:0:{}s:30:"flash:new:form_field_user_name";s:7:"zoeunck";s:29:"flash:new:form_field_password";s:8:"super123";s:33:"flash:new:form_field_login_action";b:0;s:14:"global_message";a:1:{i:0;a:2:{i:0;i:4;i:1;s:28:"Invalid username or password";}}s:20:"prelogin_request_uri";s:21:"/users/login/process/";}
-  old_session_id: 
 - session_id: 1a77c7c21eee0f46feae6a7188833f01
   ip_address: 50.19.16.165
   user_agent: |
@@ -42643,22 +42253,6 @@
   user_data: |
     a:1:{s:11:"url_history";a:1:{i:0;s:15:"/profile/scalvo";}}
   old_session_id: 
-- session_id: 5870c5e141a4beb770ea6eed043444bf
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997962
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 428573643d24eec37562d6bfe12b1342
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321998062
-  user_data: |
-    a:4:{s:11:"url_history";a:0:{}s:14:"current_filter";s:0:"";s:29:"flash:new:form_field_thispage";b:0;s:19:"current_filter_page";i:0;}
-  old_session_id: 
 - session_id: d898d9758ce7fc144e05591176b446f1
   ip_address: 50.19.16.165
   user_agent: |
@@ -44934,59 +44528,6 @@
   last_activity: 1322062627
   user_data: |
     a:1:{s:11:"url_history";a:1:{i:0;s:37:"/freelancer-profile/artgie84/overview";}}
-  old_session_id: 
-- session_id: 4008d507726b54f77f713990f12db1a4
-  ip_address: 89.214.159.205
-  user_agent: Opera/9.80 (Windows NT 6.0; U; pt) Presto/2.9.168 Version/11.52
-  last_activity: 1321996842
-  user_data: |
-    a:5:{s:11:"url_history";a:0:{}s:15:"_facebook_scope";s:35:"email,publish_stream,offline_access";s:18:"_facebook_callback";s:43:"https://www.hiretheworld.com/users/register";s:14:"current_filter";s:0:"";s:19:"current_filter_page";i:0;}
-  old_session_id: 
-- session_id: b2ae9943da84ad83b2b74369115c99df
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321996813
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: bceea133bb95740aa94dd8dc137de9c9
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997158
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 3c06fe23fdca7639bd2f3843f0c56e71
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997259
-  user_data: |
-    a:1:{s:11:"url_history";a:1:{i:0;s:13:"/profile/lols";}}
-  old_session_id: 
-- session_id: cdd1a4dda23536b91bdfcb160c6f9b86
-  ip_address: 173.59.84.61
-  user_agent: Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.0; WOW64; Trident/4.0; GTB7.2; SLCC1; .NET CLR 2.0.50727; Media Center P
-  last_activity: 1321997320
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 1aa9b5f58e3abd29478a997f0649d694
-  ip_address: 66.249.71.135
-  user_agent: |
-    Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-  last_activity: 1321997359
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
-- session_id: 7b276078745a4394c1993db049e3c6b2
-  ip_address: 50.57.110.189
-  user_agent: Wget/1.12 (linux-gnu)
-  last_activity: 1321997401
-  user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
   old_session_id: 
 - session_id: 22cd7207219089427ebb83ca74e87346
   ip_address: 50.19.16.165
@@ -56569,13 +56110,6 @@
   user_data: |
     a:1:{s:11:"url_history";a:1:{i:0;s:36:"/freelancer-profile/moisesf/feedback";}}
   old_session_id: 
-- session_id: e0badf95b702cfde95eefa288d4ac5dc
-  ip_address: 82.181.157.205
-  user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_6_8) AppleWebKit/535.2 (KHTML, like Gecko) Chrome/15.0.874.121 Safari/535.2
-  last_activity: 1321998771
-  user_data: |
-    a:11:{s:11:"url_history";a:0:{}s:14:"current_filter";s:142:"{"thispage":"","contest_category":{"3":"3"},"job_category":["0"],"budget_range":"150,5000","end_date":"30","posted_since":"30","status":["1"]}";s:19:"current_filter_page";i:0;s:20:"prelogin_request_uri";s:25:"/freelance/jobs/view/338/";s:29:"flash:old:form_field_thispage";s:0:"";s:37:"flash:old:form_field_contest_category";a:1:{i:3;s:1:"3";}s:33:"flash:old:form_field_job_category";a:1:{i:0;s:1:"0";}s:33:"flash:old:form_field_budget_range";s:8:"150,5000";s:29:"flash:old:form_field_end_date";s:2:"30";s:33:"flash:old:form_field_posted_since";s:2:"30";s:27:"flash:old:form_field_status";a:1:{i:0;s:1:"1";}}
-  old_session_id: 3be20f63386107237b225409af044fe6
 - session_id: a15e4213561b01b9ee64c547e20844b2
   ip_address: 70.91.204.163
   user_agent: |
@@ -59000,10 +58534,10 @@
   user_data: |
     a:1:{s:11:"url_history";a:1:{i:0;s:29:"/freelancer-profile/hmdesigns";}}
   old_session_id: 
-- session_id: 109e4b9920f4ff4115f3cdcc643b705a
+- session_id: fb05b861aa63100302ec34c8988c2a93
   ip_address: 127.0.0.1
   user_agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/535.2 (KHTML, like Gecko) Chrome/15.0.874.121 Safari/535.2
-  last_activity: 1322082795
+  last_activity: 1322085866
   user_data: |
-    a:1:{s:11:"url_history";a:0:{}}
-  old_session_id: 
+    a:5:{s:11:"url_history";a:1:{i:0;s:4:"home";}s:12:"auth_user_id";s:4:"3050";s:14:"current_filter";s:0:"";s:19:"current_filter_page";i:0;s:21:"current_filter_reload";i:1;}
+  old_session_id: 239ce51394171685faec7d6f5c77a33e
