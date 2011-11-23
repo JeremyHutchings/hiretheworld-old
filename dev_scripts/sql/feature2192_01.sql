@@ -1,3 +1,6 @@
+DELETE FROM projects
+WHERE project_type = 101;
+
 INSERT INTO projects
   (project_visible, project_modified, project_type, project_job_id, project_date, project_entries)
 SELECT
