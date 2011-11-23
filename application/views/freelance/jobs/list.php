@@ -34,7 +34,7 @@
         </li>
      </ul>
 
-      <a class="action-tab" href="<?= site_url('freelance/jobs/create/') ?>" title="Post a Job">Post a Job</a>
+      <a class="action-tab right" href="<?= site_url('freelance/jobs/create/') ?>" title="Post a Job">Post a Job</a>
     </div>
 
     <? // LIST CONTENT ?>
@@ -54,7 +54,7 @@
             </div>
             <div class="span-10 last">
               <? // CURRENT JOB STATUS BAR ?>
-              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is 
+              <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is
               <? if( $job->is('draft') ):  ?>
               <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
               <? endif ?>
