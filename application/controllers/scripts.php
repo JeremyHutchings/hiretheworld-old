@@ -132,8 +132,6 @@ class Scripts extends CI_Controller {
       $i++;
     }
   }
-<<<<<<< HEAD
-  
 
   public function addUserSettings()
   {
@@ -188,7 +186,6 @@ class Scripts extends CI_Controller {
       $this->db->update('users', array('notifications'=>$temp), array('notifications'=>$noti->notifications) );
     }
   }
-=======
 
   function subscribeUsersContestExtension()
   {
@@ -217,7 +214,6 @@ class Scripts extends CI_Controller {
     }
   }
 
->>>>>>> master
   /*function sendMail()
   {
     $this->load->helper('email');

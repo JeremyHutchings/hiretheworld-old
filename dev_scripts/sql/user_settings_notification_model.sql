@@ -6,7 +6,7 @@ CREATE TABLE users_settings
 	wants_email BOOLEAN NOT NULL DEFAULT 0,
 	wants_sharing BOOLEAN NOT NULL DEFAULT 0,
 	PRIMARY KEY (id)
-)
+);
 
 UPDATE users SET user_name = REPLACE(user_name,' ', '-');
 
