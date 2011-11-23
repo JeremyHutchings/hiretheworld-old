@@ -16,7 +16,7 @@
  * transaction is accepted, it should be completed.  A proposed (or
  * accepted) transaction may also be cancelled.
  *
- * The two termination states are completed and cancelled.
+ * The two normal termination states are completed and cancelled.
  *
  * Moving from one state to the next creates balancing entries for the
  * previous state.  This means that when a state is 'completed', the
@@ -37,6 +37,11 @@
  * also be scanned for proposed and pending transactions, but as noted
  * above, transactions in the proposed and pending states should
  * eventually be moved to the completed state.
+ *
+ * The 'external' termination state is used for funding from external
+ * sources, or withdrawals to external targets.  These have a separate
+ * state to allow easier filtering (because external accounts are not
+ * expected to balance).
  *
  * Debit and credit amounts are currently restricted in the table
  * definition to decimal(8,2) or less than abs 1e6.  If we ever have
@@ -1095,6 +1100,10 @@ class Ledger extends BaseModel
     }
     $transaction_ids[] = $transaction_id;
 
+    $self->readTransaction($transaction_id);
+    $self->status = self::$_STATUS['external'];
+    $self->save();
+
     $self->readTransaction($transaction_id, false);
     $self->payment_method_id = $payment_method_id;
     $self->save();
@@ -1116,9 +1125,9 @@ class Ledger extends BaseModel
     $self->payment_method_id = $payment_method_id;
     $self->save();
 
-    // patch status to completed
+    // patch status to completed (unless the status is external)
     $ci = &get_instance();
-    $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->update($self->_table);
+    $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);
     if (!$status)
     {
       // @TODO: same special handling as above...
@@ -1502,21 +1511,40 @@ class Ledger extends BaseModel
       return false;
     }
 
+    // queue up transaction ids for atomic completion
+    $self = new self;
+    $transaction_ids = array();
+
+    // transfer from user default to user external
     $transaction_id = self::transferHelper($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id);
     if ($transaction_id === false)
     {
       return false;
     }
+    $transaction_ids[] = $transaction_id;
 
-    // Attach the withdrawal_method_id to the transaction
-    $self = new self;
+    $self->readTransaction($transaction_id, false);
+    $self->withdrawal_method_id = $withdrawal_method->id;
+    $self->save();
+
+    // transfer from user external to htw external
+    $transaction_id = self::transferHelper($amount, $user_id, null, self::$_TYPE['xcredit'], self::$_ATTR['default'], null, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id);
+    if ($transaction_id === false)
+    {
+      return false;
+    }
+    $transaction_ids[] = $transaction_id;
 
     $self->readTransaction($transaction_id);
     $self->withdrawal_method_id = $withdrawal_method->id;
     $self->save();
 
+    $self->readTransaction($transaction_id, false);
+    $self->status = self::$_STATUS['external'];
+    $self->save();
+
     // Set the status to completed
-    $status = $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $transaction_id)->update($self->_table);
+    $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->where('status', self::$_STATUS['undefined'])->update($self->_table);
 
     // ok to return false on fail because the requested transfer will
     // still be 'undefined'

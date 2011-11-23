@@ -60,7 +60,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testOtherEntry()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     global $ledger;
@@ -90,7 +90,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testReadTransaction()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     global $ledger;
@@ -135,7 +135,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testSummary()
   {
-//return;
+return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -194,7 +194,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testProjectSummaries()
   {
-//return;
+return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -261,7 +261,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testPaymentMethodSummaries()
   {
-//return;
+return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -324,7 +324,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testProjectBalances()
   {
-//return;
+return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -374,7 +374,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTypes()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -412,7 +412,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCurrencies()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -451,7 +451,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testAttributes()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -493,7 +493,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testListTransactions()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     // test listTransactions
@@ -524,7 +524,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testListTransactionRows()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -565,7 +565,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testListTransactionPairs()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -615,7 +615,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testReverseTransactions()
   {
-//return;
+return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -661,7 +661,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTransfer()
   {
-//return;
+return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger'));
 
     // transfer an amount from root to root
@@ -731,7 +731,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testAddCredits()
   {
-//return;
+return;
     $this->dbfixt(array(
       'ledger' => __CLASS__ . '/ledger',
       'users' => __CLASS__ . '/users',
@@ -865,7 +865,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testAddDiscount()
   {
-//return;
+return;
     $this->dbfixt(array(
       'ledger' => __CLASS__ . '/ledger',
       'users' => __CLASS__ . '/users',
@@ -909,7 +909,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testFundUser()
   {
-//return;
+return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -943,7 +943,7 @@ class LedgerTest extends CIUnit_TestCase
 
     $expected = array(
       3 => array(
-        'status' => 1,
+        'status' => 4,
         'type' => 2,
         'user_id' => null,
         'project_id' => null,
@@ -1005,7 +1005,7 @@ class LedgerTest extends CIUnit_TestCase
 
     $expected = array(
       7 => array(
-        'status' => 1,
+        'status' => 4,
         'type' => 2,
         'user_id' => null,
         'project_id' => null,
@@ -1067,7 +1067,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testFundProject()
   {
-//return;
+return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1181,7 +1181,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTransferProject()
   {
-//return;
+return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1345,7 +1345,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testWithdrawProject()
   {
-//return;
+return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1466,7 +1466,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testWithdrawUser()
   {
-return;
+//return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1485,7 +1485,7 @@ return;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::withdrawUser(true, 1));
     $this->assertEquals(0, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertEquals($amount, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
