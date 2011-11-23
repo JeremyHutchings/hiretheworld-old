@@ -48,55 +48,50 @@
                     <? endif ?>
                   </div>
                 <? endif ?>
-              </div>
-            </div>
-
-            <div class="span-11 last prepend-top1">
-      <? // @todo : normalize spans ?>
-              <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
-              &nbsp;
-                <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional):
-                </div>
-                <div id = "ratings" class = "span-5 last hidden">
-                  <? for ( $k = 1; $k <= 5; $k++ ): ?>
-                    <?= form_radio('', $k, '', 'class="star"') ?>
-                  <? endfor ?>
-                </div>
-
-                  <? if( $acceptable and !$pending and !$hired ): ?>
-                    <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
-                  <? endif ?>
-              </div>
-
-              <? if( $acceptable and !$pending and !$hired ) : ?>
-                <div class = "span-3 last">
-                <a href="#" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
-                </div>
-
-              <? elseif( $hired ): ?>
-                <? if( $application->is('hired') ): ?>
-                <div class = "span-3 last header-xlg align-right" id = "offer-container">Hired</div>
-                <? elseif( $application->is('completed') or $application->is('finalized') ): ?>
-                <div class = "span-6 last header-xlg align-right" id = "offer-container">Work Completed</div>
-                <? endif ?>
-                <div class = "span-11" id = "hired-actions">
-                  <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id = "head">View Contract </a>
-                  <span id = "divider"></span>
-                  <div class = "span-6" id = "expand-collapse">
-                    <div class = "span-4"><a href = "#" id = "head">Expand Full Application</a></div>
-                    <div class = "toggler span-2">
-                    </div>
-                  </div>
-                </div>
-              <? elseif( $pending ): ?>
-                <div class = "span-3 last header-xlg align-right" id = "offer-container">Pending</div>
-                <div class = "span-13 align-right" id = "pending-text">
-                Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
-                </div>
-              <? endif ?>
             </div>
           </div>
+
+          <div class="span-11 last prepend-top1">
+      <? // @todo : normalize spans ?>
+            <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
+            &nbsp;
+              <div class = "bold span-5 last hidden" id = "width-180">Rate this applicant(optional):</div>
+              <div id = "ratings" class = "span-5 last hidden">
+                <? for ( $k = 1; $k <= 5; $k++ ): ?>
+                  <?= form_radio('', $k, '', 'class="star"') ?>
+                <? endfor ?>
+              </div>
+
+              <? if( $acceptable and !$pending and !$hired ): ?>
+                <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link" class = "span-3-5">Decline Application</a>
+              <? endif ?>
+            </div>
+
+            <? if( $acceptable and !$pending and !$hired ) : ?>
+              <div class = "span-3 last">
+              <a href="#" title="hire candidate" class="action-tab span-3 align-right" id = "hire-button">Hire</a>
+              </div>
+
+            <? elseif( $hired ): ?>
+              <? if( $application->is('hired') ): ?>
+              <div class = "span-3 last header-xlg align-right" id = "offer-container">Hired</div>
+              <? elseif( $application->is('completed') or $application->is('finalized') ): ?>
+              <div class = "span-6 last header-xlg align-right" id = "offer-container">Work Completed</div>
+              <? endif ?>
+              <div class = "span-11" id = "hired-actions">
+                <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" class = "header-link" id="head">View Contract </a>
+                <span id = "divider"></span>
+                <a href="#" class = "span-4 icon-expand-right header-link" id="expand-collapse">Expand Full Application</a>
+              </div>
+            <? elseif( $pending ): ?>
+              <div class = "span-3 last header-xlg align-right" id = "offer-container">Pending</div>
+              <div class = "span-13 align-right" id = "pending-text">
+              Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
+              </div>
+            <? endif ?>
+          </div>
         </div>
+      </div>
 
       <div class = "span-24 last <?= $hired ? 'hidden':'' ?>" id = "collapse">
         <div id="left-col" class = "left-col last">

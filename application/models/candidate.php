@@ -189,6 +189,17 @@ class Candidate extends BaseModel
   }
 
   /**
+   * Returns the job (position) title
+   *
+   * @return {string}
+   */
+  public function title()
+  {
+    if( !empty($this->provider_title) ) return $this->provider_title;
+    else return $this->job()->title;
+  }
+
+  /**
    * returns an instance of the assignment model object for the
    * candidate's assignment
    *

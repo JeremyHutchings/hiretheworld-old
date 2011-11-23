@@ -19,7 +19,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  public function view($id)
+  public function view($id, $tab = 'messages')
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
@@ -59,6 +59,42 @@ class Assignments extends CI_Controller {
 
         $this->load->view('includes/main', $data);
       }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function discussion($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/'.$this->job->id);
+        return;
+      }
+
+      $this->load->model('comment', 'comment', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+      $data['comments'] = $this->comment->application( $application );
+      $data['commentObject'] = $this->comment;
+
+      $data['view'] = 'assignments/discussion';
+      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/assignments/view');
+
+      $this->load->view('includes/main', $data);
     }
     else
     {

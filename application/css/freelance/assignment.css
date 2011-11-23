@@ -1,172 +1,26 @@
-td, th
-{
-  border: 1px solid; 
-  padding:5px;
-  font-size: 11px;
+#workroom .sidebar {
+  margin-top: 0px;
+  min-height: 100px;
 }
-table th
-{
-  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent;  
-  color: #000000;
+
+/* Container, for the black header */
+#workroom .section-header {
+  background: #363535 url('/application/images/sidebar/sidebar-bg.png') repeat-x 50% 0;
+  padding: 5px;
+  border: 1px solid #2E2727;
+}
+
+/* Header */
+#workroom .section-header h4 {
+  color: #FFFFFF;
+  font-size: 16px;
   font-weight: bold;
-}
-table
-{
-  border-collapse:collapse; 
-}
-a#viewProfile
-{
-  display: block;
-  margin: 0;
-  padding: 4px;
+  margin: 5px;
+  line-height: 15px;
 }
 
-#payment_log_table .hidden-cell
-{
-  background: none;
-  border: 0px;
-}
-a.reject-offer {
-  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eee;
-  color: #0978BE !important;
-  border: #c9c9c9 1px solid;
-}
-a.reject-offer:hover {
-  color: #0978BE !important;
-  text-decoration: underline;
-}
-.excerpt, .date {
-  color: #808080;
-}
-.sender {
-  font-weight: bold;
-  color: #0987BE;
-}
-.filler {
-  display:none;
-}
-
-#cover_letter {
-  height: 200px;
-  width: 300px;
-}
-
-#content hr {
-  margin: 6px;
-}
-
-#content #form-header
-{
-  font-weight: bold;  
-  background: #FECC34;
-  font-size: 20px;
-  border: 1px solid #FECC34;
-  border-top-left-radius: 6px;
-  border-top-right-radius: 6px;
-  -moz-border-radius-topleft: 6px;
-  -moz-border-radius-topright: 6px;
-}
-
-#content #form
-{
-  border-bottom-left-radius: 6px;
-  border-bottom-right-radius: 6px;
-  -moz-border-radius-bottomleft: 6px;
-  -moz-border-radius-bottomright: 6px; 
-  background-color: #FEF99C;
-  border: 1px solid #FCDF3A;
-  color: #222222 !important;
-}
-
-/** For the approval badge that appears beside all approved users' profile image */
-
-.approval_badge
-{
-  position: relative;
-  z-index: 10;
-  left: -5px;
-  top: -10px;
-}
-
-#assignment.approval_badge
-{
-  left: 80px;
-}
-
-#view_applications .comment-profile-box
-{
-  max-height: 116px;
-}
-
-#discussion.comment-profile-box
-{
-  max-height: 140px;
-}
-
-.approval_badge_tooltip
-{
-  float: left;
-  display: none;
-  z-index: 20;
-  left: 80px;
-  top: -75px;
-  white-space: nowrap;
-  position: relative;
-  overflow: visible;
-  background: #383230;
-  color: white;
-  font-size: 11pt;
-  padding: 3px 5px 3px 5px;
-}
-
-#assignment.approval_badge_tooltip
-{
-  left: 100px;
-}
-.excerpt, .date {
-  color: #808080;
-}
-.sender {
-  font-weight: bold;
-}
-.filler {
-  display:none;
-}
-
-img.flag
-{
-  height:10px !important;
-}
-
-#original-posting
-{
-  margin-top: 5px;
-}
-
-#note a.action, #facts a.action, #actions a.action
-{
-  display: block;
-  margin: 0;
-  padding: 4px;
-}
-
-.hired-notice
-{
-  border: 1px solid #609ED0;
-  background-color: #B0E0FF;
-  color: #222222 !important;
-  min-height: 30px;
-  width: 918px !important;
-  padding: 10px 0 0 30px;
-}
-#feedback-notice
-{
-  width: 916px !important;
-}
-textarea {
-  height: 100px; 
-}
-#content hr
-{
-  margin:0;
+/* Sub-caption */
+#workroom .section-header span {
+  color: #FFFFFF;
+  font-size: 12px;
 }

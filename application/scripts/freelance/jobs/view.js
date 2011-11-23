@@ -23,20 +23,19 @@ $(function(){
       ev.preventDefault();
   });
   
-  $('div#expand-collapse').click(function(ev){
+  $('a#expand-collapse').click(function(ev){
     ev.preventDefault();
     var page = $(this).parents('div#candidate').find('div#collapse');
     if(page.is(":visible")){
-      $(this).html('<div class = "span-4"><a href = "#" id = "head">Expand Full Application</a></div><div class = "toggler span-2"></div>');
+      $(this).removeClass('icon-collapse-right').addClass('icon-expand-right');
       page.hide('fast');
     }
     else
     {
-      $(this).html('<div class = "span-4"><a href = "#" id = "head">Collapse Full Application</a></div><div class = "toggler span-2"></div>');
+      $(this).removeClass('icon-expand-right').addClass('icon-collapse-right');
       page.show('fast');
       $(this).parents('div#candidate').find('div.interview').scrollTop($(this).parents('div#candidate').find('div.interview-thread').height());
-    }
-    
+    }    
   });
 
   $('div#coverletter-content').each(function(index){

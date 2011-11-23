@@ -160,14 +160,30 @@
 	background: url("/application/images/icon/invitation-icons-applied.png") no-repeat left;
 	padding-left: 32px;
 	display: inline-block;
-	
 }
 
-.icon-invitation-declined {
-	background: url("/application/images/icon/invitation-icons-declined.png") no-repeat left;
-	padding-left: 32px;
-	display: inline-block;
-	
+.icon-collapse-left {
+	background: url("/application/images/icon/collapse.png") no-repeat left;
+	padding-left: 26px;
+	display: inline-block;	
+}
+
+.icon-expand-left {
+	background: url("/application/images/icon/expand.png") no-repeat left;
+	padding-left: 26px;
+	display: inline-block;	
+}
+
+.icon-collapse-right {
+	background: url("/application/images/icon/collapse.png") no-repeat right;
+	padding-right: 26px;
+	display: inline-block;	
+}
+
+.icon-expand-right {
+	background: url("/application/images/icon/expand.png") no-repeat right;
+	padding-right: 26px;
+	display: inline-block;	
 }
 
 /*----------------------------------------
@@ -201,6 +217,7 @@
 	padding-left: 14px;
 	display: inline-block;
 }
+
 /*----------------------------------------
  *
  * Small status icons

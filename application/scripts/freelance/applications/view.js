@@ -13,7 +13,6 @@ $(function(){
 
   messageBoxValidation();
 
-
   var percent = $('input[name="upfront_percent"]');
   var payment = $('input[name="upfront_payment"]');
   var bid = $('input[name="bid"]');

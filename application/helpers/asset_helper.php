@@ -781,7 +781,7 @@ function get_assets($path)
 
       /* assets for assignments controller */
     case 'freelance/assignments/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/portal.css', 'users/profile.css', 'freelance/assignment.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/portal.css', 'HTW/sidebar.css', 'users/profile.css', 'freelance/assignment.css', 'freelance/application.css'));
       $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/view.js');
       break;
     case 'freelance/assignments/form-pay':

@@ -173,10 +173,12 @@ div#jobs-posted {
   padding-top: 10px;
 }
 
+.chat-box .interview.tall,
 .application-form .interview.tall {
   height: 453px; /*+95*/
 }
 
+.chat-box .interview.full,
 .application-form .interview.full {
   height: 588px; /*+203*/
 }
@@ -200,10 +202,6 @@ div#jobs-posted {
   float: right;
 }
 
-.application-form .interview{
-  height: 373px;
-}
-
 .hired-sign {
   font-size: 38px;
   margin-top: -15px;
@@ -219,6 +217,7 @@ div#jobs-posted {
   font-size: 11px;
   font-weight: bold;
 }
+
 /*----------------------------------------
  *
  * Employer's Candidate
@@ -260,7 +259,8 @@ div#jobs-posted {
   text-decoration: none;
 }
 
-.candidate #head{
+.candidate .header-link,
+.candidate .header-link:visited  {
   font-size: 14px;
   text-decoration: none;
   display: inline;
@@ -304,18 +304,6 @@ div#jobs-posted {
 .candidate .message-box {
   padding: 5px 10px 25px 10px;
   height: 105px;
-}
-
-.candidate .toggler {
-  background: url("/application/images/expand.png") no-repeat left;
-  width: 25px;
-  height: 25px;
-}
-
-.candidate .de-toggler {
-  background: url("/application/images/collapse.png") no-repeat left;
-  width: 25px;
-  height: 25px;
 }
 
 .candidate .header {
