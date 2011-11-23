@@ -216,10 +216,6 @@ jQuery.validator.addMethod("currency", function(value, element) {
 }, "Please enter a valid amount"
 );
 
-jQuery.validator.addMethod("password", function(value, element) {
-  return this.optional(element) || /^.*$/.test(value);
-});
-
 // setting defaults for le validator
 jQuery.validator.setDefaults({
   errorClass: 'error-message',
