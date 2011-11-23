@@ -741,8 +741,6 @@ class LedgerTest extends CIUnit_TestCase
       'projects' => __CLASS__ . '/projects'
     ));
 
-    global $ledger;
-
     // transfer credits to user 1's default account
     $amount = 123.45;
     $tx_id = Ledger::addCredits($amount, 1);
@@ -874,8 +872,6 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects'
     ));
-
-    global $ledger;
 
     // add credits to user 1's project 2 account
     $amount = 123.45;
@@ -1078,8 +1074,6 @@ class LedgerTest extends CIUnit_TestCase
       'ledger' => __CLASS__ . '/ledger',
     ));
 
-    global $ledger;
-
     // directly fund project with enough cash in user account
     $transaction_ids = array();
     $amount = 123.45;
@@ -1191,8 +1185,6 @@ class LedgerTest extends CIUnit_TestCase
       'payment_methods' => __CLASS__ . '/payment_methods',
       'ledger' => __CLASS__ . '/ledger',
     ));
-
-    global $ledger;
 
     // project has enough cash
     $transaction_ids = array();
@@ -1355,8 +1347,6 @@ class LedgerTest extends CIUnit_TestCase
       'ledger' => __CLASS__ . '/ledger',
     ));
 
-    global $ledger;
-
     // withdraw full amount
     $transaction_ids = array();
     $amount = 12.34;
@@ -1477,8 +1467,6 @@ class LedgerTest extends CIUnit_TestCase
       'ledger' => __CLASS__ . '/ledger',
     ));
 
-    global $ledger;
-
     // withdraw full amount
     $transaction_ids = array();
     $amount = 12.34;
@@ -1592,15 +1580,32 @@ class LedgerTest extends CIUnit_TestCase
       'ledger' => __CLASS__ . '/ledger',
     ));
 
-    global $ledger;
-
-    // propose a transfer and check that the proposed transfer exists
-    $transaction_ids = array();
+     // transfer an amount from system to user 1, project 99
     $amount = 123.45;
+    $tx_id = Ledger::proposeTransfer($amount, null, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
 
-    $transaction_ids = array_merge($transaction_ids, Ledger::proposeTransfer($amount, null, null, Ledger::$_TYPE['default'], 1));
+    // verify that the transaction id was set properly and that the
+    // proper amounts were debitted and creditted
 
-    Ledger::reverseTransactionIds($transaction_ids);
+    $row = $this->CI->db->where('id', $tx_id)->where('transaction_id', $tx_id)->get('ledger')->row();
+    $this->assertEquals(Ledger::$_STATUS['proposed'], $row->status, "status should be proposed");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(null, $row->user_id, "user id should match");
+    $this->assertEquals(null, $row->project_id, "project id should match");
+    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals($amount, $row->debit, "debit $amount");
+    $this->assertEquals(0, $row->credit, "credit 0");
+
+    // can assume that the next row is the second half of the transaction
+    $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
+    $this->assertEquals(Ledger::$_STATUS['proposed'], $row->status, "status should be proposed");
+    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertEquals(1, $row->user_id, "user id should match");
+    $this->assertEquals(99, $row->project_id, "project id should match");
+    $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
+    $this->assertEquals(0, $row->debit, "debit 0");
+    $this->assertEquals($amount, $row->credit, "credit $amount");
   }
 
 }
