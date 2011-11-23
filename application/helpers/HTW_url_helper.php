@@ -166,31 +166,10 @@ function correct_url($address)
     }
 }
 
-// function entry_url($comment, $project_id) 
-// {
-//   $CI =& get_instance();
-//   if ( preg_match_all("/#\d+/", $comment, $matches) ) 
-//   {
-//     for ($i = 0; $i < count($matches['0']); $i++) 
-//     {
-//       $entry_number = trim($matches['0'][$i], "#");
-//       $CI->db->select('id')
-//                ->where(array('project_id'=>$project_id, 'number'=>$entry_number));
-//       $query = $CI->db->get('dt_entries', 1);         
-//       foreach($query->result() as $entry)
-//       {
-//         $comment = str_replace($matches['0'][$i], "<a href=".site_url('designtourney/entries/view/'.$entry->id).">".$matches['0'][$i]."</a>", $comment);
-//       }
-//     }
-//   }
-//   return $comment;
-// }
-
 function entry_urls($comment, $entries) 
 {
   $CI =& get_instance();
-  $CI->load->model('entry', 'newEntry');
-  $entryObject = $CI->newEntry;
+  $entryObject = $CI->load->model_temp('entry', true);
 
   foreach ($entries as $entry) 
   {

@@ -2449,18 +2449,7 @@ class Project extends BaseProject
 
   public function getEntryByNumber($entry_numbers)
   {
-    $entries = array();
-    foreach($entry_numbers as $entry_number)
-    {
-      $this->db->where(array('project_id'=>$this->id, 'number'=>$entry_number));
-      $query = $this->db->get('dt_entries', 1);      
-      foreach($query->result() as $entry)
-      {
-         $entries[] = $entry;
-      }
-    }
-
-    return $entries;
+    return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
   }
 
   public function validateChild()
