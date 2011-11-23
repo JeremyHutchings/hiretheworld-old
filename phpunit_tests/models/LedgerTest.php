@@ -1571,6 +1571,9 @@ class LedgerTest extends CIUnit_TestCase
 
   /**
    * test proposeTransfer
+   *
+   * proposeTransfer works almost the same as transfer, so the test is
+   * almost the same.
    */
   public function testProposeTransfer()
   {
@@ -1606,6 +1609,44 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
     $this->assertEquals(0, $row->debit, "debit 0");
     $this->assertEquals($amount, $row->credit, "credit $amount");
+  }
+
+  /**
+   * test rejectTransfer
+   */
+  public function testRejectTransfer()
+  {
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // reject a transaction id that doesn't exist
+    $transaction_ids = Ledger::rejectTransfer(3);
+    $this->assertFalse($transaction_ids, "rejecting a non-existent transaction");
+
+    // propose a transfer and reject the transfer by transaction id
+    $amount = 123.45;
+    $tx_id = Ledger::proposeTransfer($amount, null, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
+
+    $this->assertEquals(0, Ledger::userBalance(1), "should be 0 balance");
+    $this->assertEquals(-$amount, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertEquals($amount, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+
+    // reject the last transaction id
+    $transaction_ids = Ledger::rejectTransfer($tx_id);
+    $this->assertEquals(0, Ledger::userBalance(1), "should be 0 balance");
+
+    $this->assertEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertEquals(0, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+
+    $this->assertEquals(0, Ledger::balance(null, null, false, false), "overall balance should match");
+    $this->assertEquals(0, Ledger::balance(1, 99, false, false), "overall balance should match");
+
+    $this->assertEquals(0, Ledger::balance(false, null, false, false), "overall balance should match (even across users)");
+    $this->assertEquals(0, Ledger::balance(false, 99, false, false), "overall balance should match (even across users)");
   }
 
 }
