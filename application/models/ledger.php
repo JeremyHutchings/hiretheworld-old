@@ -1613,7 +1613,7 @@ class Ledger extends BaseModel
    * - use user cash
    * - fund from payment method
    *
-   * For both proposed or pendind transfers, if funds are already
+   * For both proposed or pending transfers, if funds are already
    * available, immediately complete the transfer instead of making the
    * transfer pending.
    *

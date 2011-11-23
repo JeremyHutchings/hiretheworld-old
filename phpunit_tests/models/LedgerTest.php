@@ -1577,6 +1577,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testProposeTransfer()
   {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1616,6 +1617,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testRejectTransfer()
   {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1647,6 +1649,13 @@ class LedgerTest extends CIUnit_TestCase
 
     $this->assertEquals(0, Ledger::balance(false, null, false, false), "overall balance should match (even across users)");
     $this->assertEquals(0, Ledger::balance(false, 99, false, false), "overall balance should match (even across users)");
+  }
+
+  /**
+   * test acceptTransfer
+   */
+  public function testAcceptTransfer()
+  {
   }
 
 }
