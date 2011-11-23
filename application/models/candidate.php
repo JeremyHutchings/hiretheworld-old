@@ -23,18 +23,23 @@ class Candidate extends BaseModel
   var $cover_letter;
   /** @var {string} employer's invitation message */
   var $invite_msg;
-  /** @var {boolean} sets to true if the candidate was invited to apply for this job */
+  /** @var {boolean} sets true if the candidate was invited to apply for this job */
   var $invited;
   /** @var {date} last activity date */
   var $activity_date;
   /** @var {integer} current application status */
   var $status;
+  /** @var {integer} application sub-status. Currently is being used only for status == 2 to specify the application queuing reason  */
+  var $substatus;
   /** @var {string} contractor's postion title for this application */
   var $provider_title;
 
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor
+    'queued'         => 2,  // An application was intended to become live but the system did not allow it go through
+                            // (i.e. the user pressed 'Apply' but his email is not confirmed). 
+                            // These applications will be automatically released when meet the certain criteria
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
@@ -42,8 +47,19 @@ class Candidate extends BaseModel
     'interviewing'   => 7,  // An interview process has started. 
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // A job offer was accepted
+
+    /* Following are technical statuses. They are not directly related to the application workflow
+       and only indicate the status of the related assignment. We keep this information in the application
+       model only for database sorting/filtering purposes
+     */
     'completed'      => 10, // The job assignment is completed. A contractor needs to provide feedback
     'finalized'      => 11  // Feedback is provided by both sides
+  );
+
+  /** @var {array} all the possible reasons the system could use to hold the application */
+  static $_QUEUE_REASONS = array(
+    'email_verification' => 1,
+    'moderation'         => 2
   );
 
   /**
@@ -297,7 +313,7 @@ class Candidate extends BaseModel
     elseif( $this->status == self::$_STATUS['invited'] )
       return 'Invited';
 
-    elseif( $this->status == self::$_STATUS['draft'] )
+    elseif( ($this->status == self::$_STATUS['draft']) or ($this->status == self::$_STATUS['queued']) )
       return 'Draft';
     else
       return 'Applied';
@@ -312,7 +328,7 @@ class Candidate extends BaseModel
   {
     if( !$this->exists()) return 'icon-status-red';
 
-    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['finalized'] )
+    if( $this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['finalized'] )
       return 'icon-status-red';
 
     elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
@@ -321,7 +337,7 @@ class Candidate extends BaseModel
     elseif( !$this->job()->acceptsApplications() )
       return 'icon-status-red';
 
-    elseif( $this->status == self::$_STATUS['applied'] or $this->status == self::$_STATUS['interviewing'] )
+    elseif( ($this->status == self::$_STATUS['applied']) or ($this->status == self::$_STATUS['interviewing']) )
       return 'icon-status-yellow';
 
     else
@@ -343,7 +359,7 @@ class Candidate extends BaseModel
       $diff = diffToString(diff($now, $this->assignment()->start_date));
       return 'Work started '.$diff;
     }
-    elseif( $this->status == self::$_STATUS['completed'] or $this->status == self::$_STATUS['finalized'] )
+    elseif( ($this->status == self::$_STATUS['completed']) or ($this->status == self::$_STATUS['finalized']) )
     {
       $diff = diffToString(diff($now, $this->assignment()->end_date));
       return 'Work completed '.$diff;
@@ -363,7 +379,7 @@ class Candidate extends BaseModel
       elseif( $this->status == self::$_STATUS['withdrawn'] )
         return 'Withdrawn '.$diff;
 
-      elseif( $this->status == self::$_STATUS['draft'] )
+      elseif( ($this->status == self::$_STATUS['draft']) or ($this->status == self::$_STATUS['queued']) )
         return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
@@ -375,7 +391,6 @@ class Candidate extends BaseModel
 
     return 'No activity';
   }
-
 
   /**
    * Returns 'true' if a the application has the given status.
@@ -392,12 +407,16 @@ class Candidate extends BaseModel
       return false;
     }
 
-    if(isset(self::$_STATUS[$status]))
+    $status = $this->statusFilter($status);
+    foreach( $status as $cur )
     {
-      $status = self::$_STATUS[$status];
+      if( isset(self::$_STATUS[$cur]) )
+        $cur = self::$_STATUS[$cur];
+      
+      if($this->status == $cur) return true;
     }
 
-    return ($this->status == $status);
+    return false;
   }
 
   /**
@@ -431,20 +450,15 @@ class Candidate extends BaseModel
 
   /**
    * Checks if this application can be rejected.
-   * Draft, withdrawn, rejected, pending and hired applications cannot be rejected
+   * Only applications in 'applied' and 'interviewing' states can be rejected
    *
    * @return boolean
    */
   public function allowReject()
   {
     return ($this->exists()
-        and $this->status != self::$_STATUS['draft']
-        and $this->status != self::$_STATUS['rejected']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['pending']
-        and $this->status != self::$_STATUS['hired']
-        and $this->status != self::$_STATUS['completed']
-        and $this->status != self::$_STATUS['finalized']);
+        and ($this->status == self::$_STATUS['applied']
+        or $this->status == self::$_STATUS['interviewing']));
   }
 
   /**
