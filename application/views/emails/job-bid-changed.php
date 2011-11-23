@@ -1,7 +1,7 @@
 <h3>You Received a New Bid in "<?= $job->_html->title ?>"</h3>
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $sender->_html->displayName() ?> has update his bid for the job "<?= $job->_html->title ?>":
+  <?= $sender->_html->displayName() ?> has updated his bid for the job "<?= $job->_html->title ?>":
 </p>
 <? if( $comment->exists() ): ?>
 <p><?= nl2br($comment->_html->body) ?></p>
