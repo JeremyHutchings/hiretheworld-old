@@ -848,6 +848,11 @@ class Ledger extends BaseModel
       return false;
     }
 
+    // store a modified time used for all reversed transactions to keep
+    // all modification times in this method the same
+    $self = new self;
+    $self->setModified();
+
     $count = 0;
     arsort($transaction_pairs);
     foreach ($transaction_pairs as $transaction_id => $transaction_pair)
@@ -874,7 +879,7 @@ class Ledger extends BaseModel
       // for now, or else we need to find a way to reverse a failed
       // reverse)
       $source->id = null;
-      $source->setModified();
+      $source->modified = $self->modified;
       $source->save();
       $source->transaction_id = $source->id;
       $source->save();
@@ -1555,8 +1560,7 @@ class Ledger extends BaseModel
    * propose transfer of funds between accounts
    *
    * This function is almost the same as transfer except that the
-   * transaction record is in the 'proposed' state and the close date of
-   * the second part of the transaction is set to null.
+   * transaction record is in the 'proposed' state.
    *
    * The proposed transfers from a freelancer to an employer should
    * normally be to:
