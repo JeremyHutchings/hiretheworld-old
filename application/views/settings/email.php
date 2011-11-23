@@ -15,7 +15,7 @@
             
             <? $mandatory = array_key_exists('email_forced', $value)?'mand hidden':''
             ?>
-            <?= form_checkbox('notifications[]',$key,$this->auth_user->prefers($key),'class = "span-1 '.$mandatory.'" id="'.$key.$mandatory.'"') ?>
+            <?= form_checkbox('notifications[]',$key,$this->auth_user->prefers($key),'class = "'.$mandatory.'" id="'.$key.$mandatory.'"') ?>
             <? if($mandatory): ?>
             <div class = "span-4 hint" id ="check-icon">(not optional)</div>
             <? endif ?>
@@ -32,7 +32,7 @@
             <? foreach($filters as $filter): ?>
               <? $filter = $filterObj->load($filter) ?>
               <div class="span-11 last">
-              <?= form_checkbox('filters[]',$filter->id,$this->auth_user->hasSubscribed($filter, 50004),'class = "span-1" id="filter_'.$filter->id.'"') ?>
+              <?= form_checkbox('filters[]',$filter->id,$this->auth_user->hasSubscribed($filter, 50004),'id="filter_'.$filter->id.'"') ?>
               <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work"><?= $filter->_html->name ?></a>
               </div>
             <? endforeach ?>
