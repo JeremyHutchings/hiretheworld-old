@@ -1,4 +1,4 @@
-<div class="span-12 last interview-thread">
+<div class="interview-thread">
   <? if(!isset($comments)): ?>
     <? $comments = $this->comment->application( $application ) ?>
   <? endif ?>
@@ -21,15 +21,15 @@
 
       <? $author = $comment->author(); ?>
     
-      <div class="comment span-11 append-bottom">
+      <div class="comment append-bottom">
   		<? $own_message = ($author->id == $this->auth_user->id) ?>
 
       <? if($own_message): ?>
-        <div class="sender span-11 owner ">
+        <div class="sender owner ">
           You said (<?= format($comment->date) ?>):
         </div>
       <? else: ?>
-        <div class="sender span-11 respondent ">
+        <div class="sender respondent ">
           <? if ($job->owner()->id == $author->id or $author->id == $application->provider_id): ?>
             <?= $author->_html->displayName(false) ?> said 
           <? elseif($author->isAdministrator()): ?>
@@ -40,27 +40,27 @@
           (<?= format($comment->date) ?>):
         </div>
       <? endif ?>
-        <div class="span-11 last">
+        <div class="">
           <?= nl2br($comment->_html->body) ?>
         </div>
 
         <? if( $comment->file()->exists() ): ?>
-        <div class="span-11 last">
+        <div class="">
           <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
         </div>
         <? endif ?>
       </div>
     <? endforeach ?>
     <? if( !$job->allowMessage($this->auth_user) and $this->auth_user->id == $application->provider_id): ?>
-        <div class="span-12 prepend-small2 append-small">
+        <div>
           <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
         </div>
     <? elseif( !$job->allowMessage($application->provider_id) and $this->auth_user->isAdministrator() and !($this->auth_user->owns($job) or $this->auth_user->id == $application->provider_id)): ?>
-        <div class="span-12 prepend-small2 append-small">
+        <div>
           <b>The contractor's application status has been changed, and they cannot currently send messages</b>
         </div>
     <? elseif( $this->auth_user->owns($job) and $application->is('hired') ): ?>
-        <div class="span-12 align-center append-bottom">
+        <div>
           <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">contract page</a></b>
         </div>
     <? endif ?>

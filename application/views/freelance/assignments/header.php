@@ -1,5 +1,5 @@
 <? // STATUS-BAR ?>
-<div id="status-bar"  class="frame toolbar grey span-24 append-bottom">
+<div id="status-bar"  class="frame toolbar grey span-24 last append-bottom">
   <? if( $this->auth_user->owns($job) ): ?>
     <ul class="links right">
       <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-comment">Send a Message</a></li>

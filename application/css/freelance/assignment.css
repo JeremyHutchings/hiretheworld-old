@@ -1,6 +1,6 @@
 #workroom .sidebar {
   margin-top: 0px;
-  min-height: 100px;
+  min-height: 588px;
 }
 
 /* Container, for the black header */
@@ -23,4 +23,25 @@
 #workroom .section-header span {
   color: #FFFFFF;
   font-size: 12px;
+}
+
+#workroom {
+  width: 960px;
+}
+
+#workroom .chat-box {
+  width: 760px;
+  margin: 0px;
+  float: left;
+}
+
+#workroom .message-box {
+  margin-left: -10px;
+  padding: 10px;
+  height: 150px;
+}
+
+#workroom textarea {
+  width: 640px;
+  float: left;
 }

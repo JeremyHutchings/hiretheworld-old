@@ -15,12 +15,12 @@
     <? if( $application->allowMessage($this->auth_user) ): ?>
     <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
       <?= form_hidden('assignment_id', $assignment->id) ?>
-      <div class="span-12 grey-background message-box <?= $message_box ?>">
-        <div class = "span-12 red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
-        <div class = "span-10">
-          <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
+      <div class="grey-background message-box">
+        <div class = "red bold" id = "error-box">&nbsp</div>
+        <div>
+        <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
         </div>
-        <div class = "span-2 last float-right"><a class="btn-submit action small last" href="#" >Send</a></div>
+        <a class="btn-submit action small" href="#" >Send</a>
        </div>
       </div>
     </form>

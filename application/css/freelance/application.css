@@ -10,7 +10,8 @@
   background-color: #FAFAFA;
 }
 
-.interview {
+.interview, #chat-box {
+  display: block;
   vertical-align: top;
   overflow-y: auto;
   overflow-x: hidden;
