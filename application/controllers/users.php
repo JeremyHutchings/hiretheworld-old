@@ -1385,10 +1385,20 @@ class Users extends CI_Controller {
       $this->load->model('projectwinner', 'projectwinner', true);
       $data['projectwinnerObject'] = $this->projectwinner;
 
+      $data['view'] = 'profile/view';
+      $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
+
       $data['projectObject'] = $this->project;
       $data['jobObject'] = $this->job;
 
       $data['activities'] = $this->user->activities($profile_type);
+
+      $data['page'] = $page;
+      $data['page_title'] = 'Profile of '.$this->user->user_name;
+
+      $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+      $this->history->push($this->uri->uri_string());
+      $this->load->view('includes/main', $data);
 
       // Employers
       if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider') and empty($profile_type)) )

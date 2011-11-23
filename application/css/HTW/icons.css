@@ -201,6 +201,12 @@
 	padding-left: 14px;
 	display: inline-block;
 }
+
+.icon-pencil {
+	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+	padding-left: 18px;
+	display: inline-block;
+}
 /*----------------------------------------
  *
  * Small status icons

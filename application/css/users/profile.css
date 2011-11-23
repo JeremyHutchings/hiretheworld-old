@@ -20,10 +20,18 @@
   line-height: 1;
 	word-wrap: break-word;
 }
-hr {
-  background-color: #666666;
-  margin-top: 20px;
+
+#profile #status-box {
+  background: url('/application/images/cta-large-background-white.jpg');
+  min-height: 30px;
 }
+div .divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 2px 15px 4px 8px;
+  padding: 0;
+  height: 14px;
+}
+
 .projectHeader {
   font-size: 16px;
   font-weight: bold;
