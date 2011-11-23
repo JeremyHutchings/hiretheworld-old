@@ -24,6 +24,9 @@ class LedgerTest extends CIUnit_TestCase
     // Name this test bundle
     parent::__construct('Ledger model');
 
+    // flag to run tests that have already been validated
+    $this->testAll = false;
+
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
   }
@@ -60,7 +63,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testOtherEntry()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     global $ledger;
@@ -90,7 +93,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testReadTransaction()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     global $ledger;
@@ -135,7 +138,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testSummary()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -194,7 +197,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testProjectSummaries()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -261,7 +264,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testPaymentMethodSummaries()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -324,7 +327,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testProjectBalances()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -374,7 +377,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTypes()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -412,7 +415,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCurrencies()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -451,7 +454,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testAttributes()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -493,7 +496,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testListTransactions()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     // test listTransactions
@@ -524,7 +527,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testListTransactionRows()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -565,7 +568,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testListTransactionPairs()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -615,7 +618,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testReverseTransactions()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -661,7 +664,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTransfer()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger'));
 
     // transfer an amount from root to root
@@ -731,7 +734,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testAddCredits()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'ledger' => __CLASS__ . '/ledger',
       'users' => __CLASS__ . '/users',
@@ -865,7 +868,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testAddDiscount()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'ledger' => __CLASS__ . '/ledger',
       'users' => __CLASS__ . '/users',
@@ -909,7 +912,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testFundUser()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1067,7 +1070,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testFundProject()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1181,7 +1184,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testTransferProject()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1345,7 +1348,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testWithdrawProject()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1466,7 +1469,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testWithdrawUser()
   {
-// /**/ return;
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1577,5 +1580,27 @@ class LedgerTest extends CIUnit_TestCase
 
     Ledger::reverseTransactionIds($transaction_ids);
  }
+
+  /**
+   * test proposeTransfer
+   */
+  public function testProposeTransfer()
+  {
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+
+    // propose a transfer and check that the proposed transfer exists
+    $transaction_ids = array();
+    $amount = 123.45;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::proposeTransfer($amount, null, null, Ledger::$_TYPE['default'], 1));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+  }
 
 }
