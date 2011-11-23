@@ -420,19 +420,6 @@ class Candidate extends BaseModel
   }
 
   /**
-   * Returns true if this candidate has "archived" status
-   * (rejected or withdrawn, represented as 3 or 6)
-   *
-   * @return boolean
-   */
-  public function isArchived()
-  {
-    return ($this->exists()
-       and ($this->status == self::$_STATUS['rejected']
-         or $this->status == self::$_STATUS['withdrawn']));
-  }
-
-  /**
    * Checks if this application can be withdrawn.
    * Draft, withdrawn, rejected and hired applications cannot be withdrawn
    *
