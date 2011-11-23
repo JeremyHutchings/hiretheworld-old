@@ -1548,7 +1548,7 @@ class Ledger extends BaseModel
 
     // ok to return false on fail because the requested transfer will
     // still be 'undefined'
-    return ($status) ? array($transaction_id) : false;
+    return ($status) ? $transaction_ids : false;
   }
 
   /**

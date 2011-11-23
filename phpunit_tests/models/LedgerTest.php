@@ -60,7 +60,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testOtherEntry()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     global $ledger;
@@ -90,7 +90,7 @@ return;
    */
   public function testReadTransaction()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     global $ledger;
@@ -135,7 +135,7 @@ return;
    */
   public function testSummary()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -194,7 +194,7 @@ return;
    */
   public function testProjectSummaries()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -261,7 +261,7 @@ return;
    */
   public function testPaymentMethodSummaries()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -324,7 +324,7 @@ return;
    */
   public function testProjectBalances()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -374,7 +374,7 @@ return;
    */
   public function testTypes()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -412,7 +412,7 @@ return;
    */
   public function testCurrencies()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -451,7 +451,7 @@ return;
    */
   public function testAttributes()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -493,7 +493,7 @@ return;
    */
   public function testListTransactions()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     // test listTransactions
@@ -524,7 +524,7 @@ return;
    */
   public function testListTransactionRows()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -565,7 +565,7 @@ return;
    */
   public function testListTransactionPairs()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger_' . __FUNCTION__));
 
     $tests = array(
@@ -615,7 +615,7 @@ return;
    */
   public function testReverseTransactions()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger_' . __FUNCTION__,
@@ -661,7 +661,7 @@ return;
    */
   public function testTransfer()
   {
-return;
+// /**/ return;
     $this->dbfixt(array('ledger' => __CLASS__ . '/ledger'));
 
     // transfer an amount from root to root
@@ -731,7 +731,7 @@ return;
    */
   public function testAddCredits()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'ledger' => __CLASS__ . '/ledger',
       'users' => __CLASS__ . '/users',
@@ -865,7 +865,7 @@ return;
    */
   public function testAddDiscount()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'ledger' => __CLASS__ . '/ledger',
       'users' => __CLASS__ . '/users',
@@ -909,7 +909,7 @@ return;
    */
   public function testFundUser()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1067,7 +1067,7 @@ return;
    */
   public function testFundProject()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1181,7 +1181,7 @@ return;
    */
   public function testTransferProject()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1345,7 +1345,7 @@ return;
    */
   public function testWithdrawProject()
   {
-return;
+// /**/ return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1405,7 +1405,7 @@ return;
     $this->assertEquals(0, Ledger::userBalance(1, null));
     $this->assertEquals($amount, Ledger::userBalance(1, 98));
 
-    $status = Ledger::withdrawProject($amount + 1, 1, 98);
+    $status = Ledger::withdrawProject($amount, 1, 98);
     $this->assertFalse($status, "withdrawing greater than default balance should fail");
     $this->assertEquals(0, Ledger::userBalance(1, null));
     $this->assertEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
@@ -1420,7 +1420,7 @@ return;
     $this->assertEquals(0, Ledger::userBalance(1, null));
     $this->assertEquals($amount, Ledger::userBalance(1, 98));
 
-    $status = Ledger::withdrawProject($amount + 1, 1, 98);
+    $status = Ledger::withdrawProject($amount, 1, 98);
     $this->assertFalse($status, "withdrawing greater than default balance should fail");
     $this->assertEquals(0, Ledger::userBalance(1, null));
     $this->assertEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
@@ -1466,7 +1466,7 @@ return;
    */
   public function testWithdrawUser()
   {
-//return;
+// /**/ return;
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1490,16 +1490,92 @@ return;
     Ledger::reverseTransactionIds($transaction_ids);
 
     // withdraw less than full amount
+    $transaction_ids = array();
+    $amount = 23.45;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::withdrawUser($amount - 23, 1));
+    $this->assertEquals(23, Ledger::userBalance(1, null));
+    $this->assertEquals(0.45, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
 
     // try to withdraw more than full amount
+    $transaction_ids = array();
+    $amount = 34.56;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+
+    $status = Ledger::withdrawUser($amount + 1, 1);
+    $this->assertFalse($status, "withdrawing greater than balance should fail");
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
 
     // try to withdraw a credit amount
+    $transaction_ids = array();
+    $amount = 34.56;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits($amount, 1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+
+    $status = Ledger::withdrawUser($amount, 1);
+    $this->assertFalse($status, "withdrawing greater than default balance should fail");
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
 
     // try to withdraw a discount amount
+    $transaction_ids = array();
+    $amount = 45.67;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+
+    $status = Ledger::withdrawUser($amount, 1);
+    $this->assertFalse($status, "withdrawing greater than default balance should fail");
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
 
     // try to withdraw a partial credit amount
+    $transaction_ids = array();
+    $amount = 56.78;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount - 0.78, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(0.78, 1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+
+    $status = Ledger::withdrawUser($amount, 1);
+    $this->assertFalse($status, "withdrawing greater than balance should fail");
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
 
     // try to withdraw an amount that belongs to another user
-  }
+    $transaction_ids = array();
+    $amount = 67.89;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+
+    $status = Ledger::withdrawUser($amount, 2);
+    $this->assertFalse($status, "withdrawing greater than balance should fail");
+    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertEquals(0, Ledger::userBalance(2, null));
+    $this->assertEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+ }
 
 }
