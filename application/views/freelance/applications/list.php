@@ -4,7 +4,7 @@
     <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div id="page-content" class="span-18 last">  
+  <div id="page-content" class="span-18 last">
     <? $cnt = $this->auth_user->numberOfJobsApplied('all'); ?>
     <? if( $cnt > 0 ): ?>
 
@@ -29,7 +29,7 @@
         </li>
       </ul>
 
-      <a class="action-tab" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Jobs">Browse Jobs</a>
+      <a class="action-tab right" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Jobs">Browse Jobs</a>
     </div>
 
     <? // LIST CONTENT ?>
@@ -49,14 +49,14 @@
               <? endif ?>
               <span class="category">
                 <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
-              </span> 
+              </span>
             </div>
           </td>
           <td class="span-10">
             <? // CURRENT APPLICATION STATUS BAR ?>
             <span class="<?= $job->getStatusIcon() ?> icon-right status">Job Posting is <?= $job->status() ?></span>
             <table class="statusbar small">
-            <thead> 
+            <thead>
               <tr>
                 <th class="span-4"><span class="icon-bid-small">your bid</span></th>
                 <th class="span-9 last-child"><span class="icon-time-small">status</span></th>
@@ -74,7 +74,7 @@
                     <a class="action yellow tiny" href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">accept offer!</a>
                   <? elseif($application->is('finalized') ): ?>
                     <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$application->assignment()->id) ?>">provide feedback!</a>
-                  <? elseif($application->is('invited') ): ?>
+                  <? elseif( $application->is('invited') and $application->job()->is('open') ): ?>
                     <a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
                     <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
                   <? endif ?>
