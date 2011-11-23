@@ -1395,13 +1395,19 @@ class Ledger extends BaseModel
    */
   public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
   {
+    if (($amount <= 0) || empty($project_id))
+    {
+      return false;
+    }
+
     $default_balance = self::userBalance($user_id, $project_id, $currency, self::$_ATTR['default'], false, self::$_ATTR['htwcredit'] | self::$_ATTR['htwdiscount']);
 
     if ($amount === true)
     {
       // withdraw entire amount
+      $amount = $default_balance;
     }
-    if (is_numeric($amount))
+    elseif (is_numeric($amount))
     {
       // can't withdraw more than the balance
       if ($amount > $default_balance)
@@ -1409,6 +1415,10 @@ class Ledger extends BaseModel
         return false;
       }
 
+    }
+    else
+    {
+      return false;
     }
 
     // transfer from project account to user account
@@ -2419,7 +2429,7 @@ class Ledger extends BaseModel
     $source_attr = empty($source_attr) ? self::$_ATTR['default'] : $source_attr;
 
     $target_user_id = empty($target_user_id) ? null : $target_user_id;
-    $target_project_id = empty($target_project_id) ? $source_project_id : $target_project_id;
+    $target_project_id = (empty($target_project_id) && (!is_null($target_project_id))) ? $source_project_id : $target_project_id;
     $target_type = is_null($target_type) ? $source_type : $target_type;
     $target_attr = is_null($target_attr) ? $source_attr : $target_attr;
 
