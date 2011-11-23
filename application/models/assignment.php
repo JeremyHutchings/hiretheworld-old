@@ -11,7 +11,12 @@
  * @subpackage Contract
  * @todo verification of documentation
  */
-class Assignment extends BaseModel
+
+// project model depends on the BaseProject model
+$CI = & get_instance();
+$CI->load->model_only('BaseProject');
+
+class Assignment extends BaseProject
 {
   // db attributes
   /** @var integer assignment id */
@@ -32,7 +37,7 @@ class Assignment extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-  
+
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -40,8 +45,13 @@ class Assignment extends BaseModel
   {
     parent::__construct();
     $this->_table = 'fr_assignments';
+
+    $this->_project_type = 101; // arbitary number
+    $this->_project_field_status = '';
+    $this->_project_field_deleted = '';
+    $this->_project_field_name = '';
   }
-  
+
   /**
    * checks if a given user object exists and return it's id.
    * If the user doesn't exist - return 0
@@ -62,7 +72,7 @@ class Assignment extends BaseModel
     else
       return 0;
   }
-  
+
   /**
    * prepares an array of filters for get/count functions
    *
@@ -73,16 +83,16 @@ class Assignment extends BaseModel
   protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
-    
+
     if( isset($conditions['owner_id']) )
     {
       $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'.job_id', 'LEFT');
       $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
       unset($conditions['owner_id']);
     }
-    
+
     return $conditions;
-  } 
+  }
 
   /**
    * returns a list of all assignments filtered by given parameters
@@ -97,10 +107,10 @@ class Assignment extends BaseModel
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
     $conditions = $this->parseConditions($conditions);
-    
+
     $this->db->group_by($this->_table.'.id');
     if( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC', 'start_date' => 'DESC' );
-    
+
     if( !is_null($limit) )
     {
       if( !is_null($start) ) $this->db->limit( $limit, $start );
@@ -114,7 +124,7 @@ class Assignment extends BaseModel
    *
    * @param {array} $conditions : filters
    *
-   * @return {integer} 
+   * @return {integer}
    */
   public function count( $conditions = null )
   {
@@ -659,7 +669,7 @@ class Assignment extends BaseModel
     $ret = '';
     $user_id = self::checkUser($user);
     if( !$user_id ) return $ret;
-    
+
     if( $user_id == $this->provider_id )
     {
       $ret = $this->feedbackComments('provider_comments');
@@ -669,7 +679,73 @@ class Assignment extends BaseModel
       $ret = $this->feedbackComments('client_comments');
     }
     return $ret;
- 
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // assignments should never be visible in browse
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    // date is not used
+    return null;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // number of entries is always 1
+    return 1;
   }
 
   public function validateChild()
