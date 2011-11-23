@@ -12,17 +12,6 @@ $(function(){
       password: {
         remote:'Invalid password'
       }
-    },
-    unhighlight: function(element, errorPlacement) {
-      console.log(element);
-      switch(element.attr('name'))
-      {
-        case 'password' :
-          makeZen(element);
-          break;
-        default :
-          notsuck(element);
-      }
     }
   });
 
