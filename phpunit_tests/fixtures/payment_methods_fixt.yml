@@ -1,0 +1,7524 @@
+- id: 1
+  type: 1
+  identifier: 1587
+  code: df1aB77f75174b8B80343A441d04153F
+  user_id: 2
+  verification_amount: 0.33
+  date: |
+    2010-10-19 18:24:54
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 2
+  type: 1
+  identifier: 1587
+  code: 0ED2FA18A9C54174B2DF231Ec83Bf20E
+  user_id: 2
+  verification_amount: 0.38
+  date: |
+    2010-10-27 14:31:28
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 3
+  type: 2
+  identifier: 6097
+  code: 0bfe8bd712844B2586ECa6a584494C7F
+  user_id: 49
+  verification_amount: 0.36
+  date: |
+    2010-10-29 15:00:00
+  status: 2
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 4
+  type: 2
+  identifier: 9028
+  code: E1cB6648D9cF451c8c227C874Bf415ad
+  user_id: 48
+  verification_amount: 1.25
+  date: |
+    2010-11-09 10:17:54
+  status: 1
+  primary: 1
+  tried: 3
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 5
+  type: 2
+  identifier: 9170
+  code: A7bCDa4DB4cf474Ea3502AA5360A32d0
+  user_id: 64
+  verification_amount: 1.7
+  date: |
+    2010-11-23 12:38:30
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 6
+  type: 2
+  identifier: 8560
+  code: A3ADFE46FB63448DbAecA582999E85c9
+  user_id: 70
+  verification_amount: 1.82
+  date: |
+    2010-12-07 21:04:35
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 397
+  type: 2
+  identifier: 9751
+  code: 0b74ca717eDF42D8AeC5af745a29FEB6
+  user_id: 4992
+  verification_amount: 9.01
+  date: |
+    2011-08-20 07:12:15
+  status: 2
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 396
+  type: 1
+  identifier: 4345
+  code: 64c4226A5969482b86Ea85cab58eEE02
+  user_id: 1302
+  verification_amount: -1
+  date: |
+    2011-09-03 06:55:10
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 395
+  type: 2
+  identifier: 3463
+  code: 6B9212EF60a847799A9fF7Db08e4e880
+  user_id: 4763
+  verification_amount: 9.48
+  date: |
+    2011-08-17 15:55:59
+  status: 2
+  primary: 1
+  tried: 2
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 394
+  type: 9
+  identifier: 
+  code: 
+  user_id: 5021
+  verification_amount: -1
+  date: |
+    2011-08-17 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 393
+  type: 2
+  identifier: 9384
+  code: a4278749E73a45BC86B5eDD64e97c282
+  user_id: 5021
+  verification_amount: -1
+  date: |
+    2011-08-17 14:27:30
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 392
+  type: 2
+  identifier: 9384
+  code: 26662b2D99c44Aecbd6c6cf280fa7aB6
+  user_id: 5021
+  verification_amount: -1
+  date: |
+    2011-08-17 14:22:40
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 391
+  type: 9
+  identifier: 
+  code: 
+  user_id: 5037
+  verification_amount: -1
+  date: |
+    2011-08-16 11:31:22
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 390
+  type: 2
+  identifier: 8017
+  code: 506E7a05678e42a1bcb7EC46EB83cf55
+  user_id: 5034
+  verification_amount: -1
+  date: |
+    2011-08-15 13:06:49
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 389
+  type: 9
+  identifier: 
+  code: 
+  user_id: 5024
+  verification_amount: -1
+  date: |
+    2011-08-14 00:00:06
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 388
+  type: 1
+  identifier: 1010
+  code: 774DcabA3afC4E5cBad872ef0DE7DED3
+  user_id: 5024
+  verification_amount: 9.34
+  date: |
+    2011-08-13 20:05:12
+  status: 4
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 387
+  type: 9
+  identifier: 
+  code: 
+  user_id: 5011
+  verification_amount: -1
+  date: |
+    2011-08-12 03:36:27
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 386
+  type: 10
+  identifier: 
+  code: 
+  user_id: 4768
+  verification_amount: -1
+  date: |
+    2011-08-11 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 385
+  type: 2
+  identifier: 2866
+  code: 74b1D5E2FCe2400BaA7934B3762B9254
+  user_id: 5006
+  verification_amount: -1
+  date: |
+    2011-08-11 14:41:40
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 384
+  type: 2
+  identifier: 0072
+  code: 551aB5204EB845388858f3651ccBcd97
+  user_id: 4980
+  verification_amount: -1
+  date: |
+    2011-08-09 02:04:13
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 383
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4945
+  verification_amount: -1
+  date: |
+    2011-08-07 13:05:19
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 382
+  type: 2
+  identifier: 8140
+  code: 0F7CF824F7b14f66aFdcCA0434fCc5d8
+  user_id: 4892
+  verification_amount: -1
+  date: |
+    2011-08-05 16:59:07
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 381
+  type: 2
+  identifier: 2293
+  code: 83e1024787d14E82Abb8862eEe2aBC81
+  user_id: 4901
+  verification_amount: -1
+  date: |
+    2011-08-05 15:31:27
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 380
+  type: 2
+  identifier: 1018
+  code: 60d09515fef5462a90830130CEa99bB9
+  user_id: 4824
+  verification_amount: -1
+  date: |
+    2011-08-05 11:25:17
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 379
+  type: 2
+  identifier: 0912
+  code: 02943048617d4C9Eb308232fF78F9c6c
+  user_id: 4898
+  verification_amount: 9.28
+  date: |
+    2011-08-24 19:30:14
+  status: 2
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 378
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4860
+  verification_amount: -1
+  date: |
+    2011-08-04 15:36:11
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 377
+  type: 2
+  identifier: 1208
+  code: 2181BCAbA3Ea4fb5b4c63CDD5345eaa8
+  user_id: 4868
+  verification_amount: -1
+  date: |
+    2011-08-03 13:24:50
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 364
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4693
+  verification_amount: -1
+  date: |
+    2011-07-23 21:38:56
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 302
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4406
+  verification_amount: -1
+  date: |
+    2011-07-08 11:12:38
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 329
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4346
+  verification_amount: -1
+  date: |
+    2011-07-13 21:34:15
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 296
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4242
+  verification_amount: -1
+  date: |
+    2011-06-21 09:24:05
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 289
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4173
+  verification_amount: -1
+  date: |
+    2011-06-15 00:54:51
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 288
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4163
+  verification_amount: -1
+  date: |
+    2011-06-14 11:48:19
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 279
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4151
+  verification_amount: -1
+  date: |
+    2011-06-07 22:06:24
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 273
+  type: 9
+  identifier: 
+  code: 
+  user_id: 4006
+  verification_amount: -1
+  date: |
+    2011-05-25 06:50:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 297
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3985
+  verification_amount: -1
+  date: |
+    2011-06-22 02:30:25
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 295
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3982
+  verification_amount: -1
+  date: |
+    2011-06-16 09:59:59
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 272
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3942
+  verification_amount: -1
+  date: |
+    2011-05-20 16:46:22
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 258
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3623
+  verification_amount: -1
+  date: |
+    2011-05-02 20:48:36
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 259
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3616
+  verification_amount: -1
+  date: |
+    2011-05-03 04:22:55
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 255
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3592
+  verification_amount: -1
+  date: |
+    2011-04-30 03:21:07
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 260
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3523
+  verification_amount: -1
+  date: |
+    2011-05-03 08:33:20
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 285
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3442
+  verification_amount: -1
+  date: |
+    2011-06-10 10:03:20
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 241
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3301
+  verification_amount: -1
+  date: |
+    2011-04-04 17:43:59
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 222
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2951
+  verification_amount: -1
+  date: |
+    2011-02-15 20:48:58
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 244
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2901
+  verification_amount: -1
+  date: |
+    2011-04-07 14:19:27
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 216
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2881
+  verification_amount: -1
+  date: |
+    2011-02-07 14:28:42
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 201
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2750
+  verification_amount: -1
+  date: |
+    2011-01-26 19:33:51
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 191
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2697
+  verification_amount: -1
+  date: |
+    2011-01-18 07:23:54
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 164
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2555
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 163
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2547
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 161
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2518
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 158
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2513
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 157
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2510
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 155
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2503
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 156
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2497
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 153
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2493
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 152
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2482
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 146
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2471
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 150
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2463
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 162
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2446
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 147
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2437
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 145
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2436
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 143
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2420
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 144
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2417
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 142
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2414
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 171
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2388
+  verification_amount: -1
+  date: |
+    2010-12-22 20:59:21
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 141
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2369
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 140
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2362
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 1121167938
+  ip_lat: 37.2803
+  ip_long: -121.9567
+  confidence: 1
+  geo_lat: 35.45061
+  geo_long: -99.62538
+- id: 137
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2328
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 134
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2326
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 136
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2321
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 139
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2319
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 133
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2302
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 159
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2298
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 132
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2295
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 131
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2274
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 129
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2251
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 128
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2244
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 127
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2227
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 124
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2219
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 123
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2198
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 102
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2185
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 117
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2127
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 135
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2115
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 118
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2113
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 122
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2088
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 103
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2073
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 121
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2055
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 119
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2050
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 115
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2046
+  verification_amount: -1
+  date: |
+    2011-11-09 07:20:04
+  status: 2
+  primary: 1
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 114
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2044
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 113
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2036
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 111
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2031
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 110
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2020
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 165
+  type: 2
+  identifier: 9106
+  code: c6d08349d16746Ab93205ef7f505334C
+  user_id: 2505
+  verification_amount: 1.98
+  date: |
+    2010-12-14 23:13:14
+  status: 1
+  primary: 1
+  tried: 2
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 109
+  type: 9
+  identifier: 
+  code: 
+  user_id: 2007
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 167
+  type: 2
+  identifier: 5618
+  code: FD912dBBB6d34a7AaFceADFbA470eec6
+  user_id: 2471
+  verification_amount: 1.48
+  date: |
+    2010-12-19 22:15:03
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 168
+  type: 1
+  identifier: 8959
+  code: 28CaDB2e89804765860164934de83ccB
+  user_id: 2584
+  verification_amount: 1.53
+  date: |
+    2010-12-20 11:59:02
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 169
+  type: 1
+  identifier: 3430
+  code: 5e2A50426bdF4E9cA598230781B89520
+  user_id: 2020
+  verification_amount: 1.75
+  date: |
+    2010-12-21 10:48:43
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 170
+  type: 2
+  identifier: 7575
+  code: e92b4C11167B4d84958A276C337e5479
+  user_id: 2594
+  verification_amount: 2.12
+  date: |
+    2010-12-21 13:08:52
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 105
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1964
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 172
+  type: 2
+  identifier: 3008
+  code: 46e0b055de3840C9B8B1C2adCc1aD243
+  user_id: 1964
+  verification_amount: 1.88
+  date: |
+    2010-12-23 10:33:22
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 173
+  type: 2
+  identifier: 2021
+  code: CB5D1A2326A54f48a99885C523b392e2
+  user_id: 1332
+  verification_amount: 2.84
+  date: |
+    2010-12-23 12:55:41
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 174
+  type: 1
+  identifier: 3357
+  code: be074619031A465686EBb4b91e58E01F
+  user_id: 2598
+  verification_amount: 2.94
+  date: |
+    2010-12-23 19:18:54
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 175
+  type: 2
+  identifier: 7320
+  code: D4a9E45824eb491Da40fF3F672c2bbc3
+  user_id: 46
+  verification_amount: 2.02
+  date: |
+    2010-12-28 11:11:39
+  status: 1
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 104
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1952
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 106
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1948
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 178
+  type: 2
+  identifier: 7660
+  code: 853FBfC257a741b0bfb03d680D7eDa5b
+  user_id: 2369
+  verification_amount: 1.98
+  date: |
+    2011-01-09 13:12:03
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 179
+  type: 2
+  identifier: 3875
+  code: 044Fcd98aabF462a9299F9deEc9aB36c
+  user_id: 2557
+  verification_amount: 1.77
+  date: |
+    2011-01-09 18:06:59
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 180
+  type: 2
+  identifier: 3875
+  code: 32EcC4366F95403Bb9CCf1B391bD6d47
+  user_id: 2471
+  verification_amount: -1
+  date: |
+    2011-01-09 21:57:48
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 101
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1938
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 182
+  type: 2
+  identifier: 6805
+  code: BECd52301BB84e2Ca883b8C6eEaD7613
+  user_id: 2493
+  verification_amount: -1
+  date: |
+    2011-01-12 14:54:28
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 183
+  type: 2
+  identifier: 1022
+  code: 12eDe32729fA44429fe32f23AD0f69E4
+  user_id: 1447
+  verification_amount: 1.24
+  date: |
+    2011-01-12 16:51:58
+  status: 1
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 184
+  type: 2
+  identifier: 6805
+  code: 0C3dB6B48B1f4169aBEDa18Ff7f183bF
+  user_id: 2493
+  verification_amount: -1
+  date: |
+    2011-01-12 16:52:22
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 185
+  type: 1
+  identifier: 4456
+  code: 74Bd6Ec0323b4191A6B3e3F929BFeB79
+  user_id: 2684
+  verification_amount: 2.25
+  date: |
+    2011-01-13 17:35:34
+  status: 1
+  primary: 1
+  tried: 3
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 186
+  type: 2
+  identifier: 6805
+  code: 6C67A9Bd3C8146c39Dd492C6C2853106
+  user_id: 2493
+  verification_amount: 1.8
+  date: |
+    2011-01-14 10:47:53
+  status: 1
+  primary: 1
+  tried: 3
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 187
+  type: 2
+  identifier: 8851
+  code: 8D550CFe8C9140039B1d5C01493F6b5b
+  user_id: 2510
+  verification_amount: -1
+  date: |
+    2011-01-15 13:58:17
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 188
+  type: 2
+  identifier: 3875
+  code: DD110393445640bD89646EEc76572f7e
+  user_id: 2557
+  verification_amount: -1
+  date: |
+    2011-01-16 16:52:48
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 100
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1927
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 190
+  type: 2
+  identifier: 3875
+  code: 59e6ecD654cA492fb9ee6357A1d51b72
+  user_id: 2471
+  verification_amount: -1
+  date: |
+    2011-01-17 20:38:52
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 98
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1893
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 97
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1883
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 193
+  type: 10
+  identifier: 
+  code: 
+  user_id: 54
+  verification_amount: -1
+  date: |
+    2011-01-20 00:00:00
+  status: 1
+  primary: 1
+  tried: 
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 194
+  type: 2
+  identifier: 9337
+  code: B2Ab27Db4C0c4e5985b7eC65c6f80c13
+  user_id: 1008
+  verification_amount: -1
+  date: |
+    2011-01-24 20:04:31
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 195
+  type: 2
+  identifier: 0012
+  code: 2cC4b9885e1844FfAc8F62cCd798C36A
+  user_id: 2731
+  verification_amount: -1
+  date: |
+    2011-01-25 15:08:01
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 196
+  type: 2
+  identifier: 0922
+  code: 52c870fD5e88484dA8A2Ad353a7916Bf
+  user_id: 2742
+  verification_amount: -1
+  date: |
+    2011-01-26 12:13:21
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 197
+  type: 1
+  identifier: 3430
+  code: ecfD7b27a668439c9338C925448c75D1
+  user_id: 2020
+  verification_amount: -1
+  date: |
+    2011-01-26 14:16:01
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 198
+  type: 2
+  identifier: 3095
+  code: 2f59176D9c1740DaB15C55df93Ca9171
+  user_id: 2743
+  verification_amount: 1.16
+  date: |
+    2011-01-26 15:05:31
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 199
+  type: 2
+  identifier: 3095
+  code: 97CeF40e71Ce41C49F0260677aAAeB96
+  user_id: 2743
+  verification_amount: 1.05
+  date: |
+    2011-01-26 15:50:21
+  status: 1
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 200
+  type: 1
+  identifier: 3564
+  code: 61aA5f46174E498f8d719Da636a8B90c
+  user_id: 2746
+  verification_amount: -1
+  date: |
+    2011-01-26 16:22:18
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 96
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1762
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 38
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1736
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 44
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1734
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 43
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1733
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 205
+  type: 2
+  identifier: 5150
+  code: 8D8fA2C0ED464177a5aA01E55DaFeb35
+  user_id: 2753
+  verification_amount: -1
+  date: |
+    2011-01-27 11:38:38
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 206
+  type: 2
+  identifier: 2459
+  code: 8fdCdf682545406b9cfcE874459aF38e
+  user_id: 2759
+  verification_amount: -1
+  date: |
+    2011-01-28 09:59:55
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 207
+  type: 2
+  identifier: 2459
+  code: 29a9aaEF71b340619b5a48b29D1cDdF2
+  user_id: 2759
+  verification_amount: -1
+  date: |
+    2011-01-28 10:01:01
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 208
+  type: 2
+  identifier: 6340
+  code: 9E2429E678cA4674bb29A0b80346Cde3
+  user_id: 2799
+  verification_amount: -1
+  date: |
+    2011-01-31 05:33:03
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 209
+  type: 2
+  identifier: 6006
+  code: 948e9245C42f42EEB58725525a4E0Db2
+  user_id: 1913
+  verification_amount: 1.44
+  date: |
+    2011-02-01 10:15:24
+  status: 1
+  primary: 1
+  tried: 2
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 210
+  type: 2
+  identifier: 6006
+  code: D8EAFC4f68ed4683a1e08AAEEC27b79b
+  user_id: 1913
+  verification_amount: 2.46
+  date: |
+    2011-02-01 11:28:17
+  status: 1
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 211
+  type: 2
+  identifier: 5503
+  code: cEE6F8eaE47348F19660aE1D083E92d1
+  user_id: 2812
+  verification_amount: -1
+  date: |
+    2011-02-01 21:59:08
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 212
+  type: 1
+  identifier: 0927
+  code: C7fA4d973d1540db858cC5214677B941
+  user_id: 2813
+  verification_amount: -1
+  date: |
+    2011-02-01 23:13:39
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 213
+  type: 1
+  identifier: 9146
+  code: 6569744A0c244Ee6Af9e83e3303923Ab
+  user_id: 231
+  verification_amount: -1
+  date: |
+    2011-02-02 06:55:04
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 214
+  type: 1
+  identifier: 6025
+  code: 4DAB3655547f4617b7910A35C65C7193
+  user_id: 2219
+  verification_amount: -1
+  date: |
+    2011-02-02 07:15:32
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 215
+  type: 2
+  identifier: 0621
+  code: A83F19694E724699bD39E360E266f854
+  user_id: 2835
+  verification_amount: -1
+  date: |
+    2011-02-03 21:23:59
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 94
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1710
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 217
+  type: 2
+  identifier: 1086
+  code: A5A5B4707C9e45fA91dD22AF36b5c459
+  user_id: 2879
+  verification_amount: -1
+  date: |
+    2011-02-08 14:16:05
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 218
+  type: 2
+  identifier: 4591
+  code: 6a84755717EB4D8682DA230685Eb066E
+  user_id: 2919
+  verification_amount: -1
+  date: |
+    2011-02-11 09:58:23
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 219
+  type: 2
+  identifier: 4766
+  code: 0ef81eeCa46644C68f388b4c69597ABf
+  user_id: 2921
+  verification_amount: -1
+  date: |
+    2011-02-11 12:59:06
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 220
+  type: 2
+  identifier: 2664
+  code: d6aabcc4515B440bB50Edec26aBfF8EE
+  user_id: 2927
+  verification_amount: -1
+  date: |
+    2011-02-11 18:58:55
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 221
+  type: 2
+  identifier: 6257
+  code: 168a3F82983c47e796a5e9327168e380
+  user_id: 1795
+  verification_amount: -1
+  date: |
+    2011-02-12 22:50:41
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 53
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1703
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 223
+  type: 2
+  identifier: 6313
+  code: c89f1856ba014C938bEAf3eB7315971E
+  user_id: 2978
+  verification_amount: -1
+  date: |
+    2011-02-17 18:51:04
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 224
+  type: 2
+  identifier: 4658
+  code: 0d34251A5df0453dBd3e2d17566b7AAa
+  user_id: 2920
+  verification_amount: -1
+  date: |
+    2011-02-17 22:01:36
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 92
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1696
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 90
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1691
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 227
+  type: 2
+  identifier: 9818
+  code: 7E7416D615444b33802C509546cB812B
+  user_id: 1703
+  verification_amount: 2.63
+  date: |
+    2011-02-22 14:00:00
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 228
+  type: 2
+  identifier: 3569
+  code: 50Bac1bd6fE64B6aA62Dc866beFd9C4A
+  user_id: 3011
+  verification_amount: -1
+  date: |
+    2011-02-24 16:23:21
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 229
+  type: 1
+  identifier: 4797
+  code: e34f72f055E04F2f8dACef7462D35F4A
+  user_id: 2951
+  verification_amount: -1
+  date: |
+    2011-02-25 17:29:24
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 230
+  type: 2
+  identifier: 0087
+  code: 75418eE1ea7842f69b3dB1cf1166CD60
+  user_id: 3057
+  verification_amount: -1
+  date: |
+    2011-03-02 04:00:40
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 231
+  type: 2
+  identifier: 6203
+  code: 0b098282060244Fb80995e3add903771
+  user_id: 3061
+  verification_amount: -1
+  date: |
+    2011-03-02 11:35:29
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 232
+  type: 2
+  identifier: 9518
+  code: 6c0c46ea98Ad4f32A3E06D4469D960b9
+  user_id: 3024
+  verification_amount: -1
+  date: |
+    2011-03-02 14:49:06
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 233
+  type: 2
+  identifier: 3875
+  code: F4185480162f46c3bC0d03C7C621251c
+  user_id: 2471
+  verification_amount: -1
+  date: |
+    2011-03-10 03:37:34
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 234
+  type: 2
+  identifier: 5347
+  code: 4406eD1c809b4c038ABDe81B3fF36CB9
+  user_id: 3128
+  verification_amount: -1
+  date: |
+    2011-03-12 03:05:19
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 235
+  type: 1
+  identifier: 7905
+  code: D6618532619d4b2E9E6085A3659D98e3
+  user_id: 3117
+  verification_amount: -1
+  date: |
+    2011-03-12 14:58:04
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 236
+  type: 1
+  identifier: 5734
+  code: 0860902995054124B8Ac1d68f2E32F97
+  user_id: 3184
+  verification_amount: -1
+  date: |
+    2011-03-18 10:10:53
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 237
+  type: 1
+  identifier: 8562
+  code: 6207966793C14767a77E775A59eFe6b0
+  user_id: 3222
+  verification_amount: -1
+  date: |
+    2011-03-26 23:57:53
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 238
+  type: 2
+  identifier: 2474
+  code: b7692e6D656747A499113a189a3f675C
+  user_id: 3273
+  verification_amount: -1
+  date: |
+    2011-04-01 09:38:06
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 239
+  type: 2
+  identifier: 4659
+  code: 10FbF5Ff3EA24fEEaC6C312A6F356f5C
+  user_id: 3246
+  verification_amount: -1
+  date: |
+    2011-04-02 19:02:21
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 240
+  type: 1
+  identifier: 1237
+  code: e30ad191841F4801B34Ca7a01701FDC6
+  user_id: 3285
+  verification_amount: -1
+  date: |
+    2011-04-03 01:41:30
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 87
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1673
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 242
+  type: 2
+  identifier: 5046
+  code: 13248bb7bd2F4D0588922be74d6863Ba
+  user_id: 3320
+  verification_amount: -1
+  date: |
+    2011-04-07 09:31:39
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 243
+  type: 2
+  identifier: 5046
+  code: 93aa2a3Eb5164CF28c8Cde65b795FAED
+  user_id: 3320
+  verification_amount: -1
+  date: |
+    2011-04-07 09:34:19
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 89
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1663
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 245
+  type: 2
+  identifier: 7906
+  code: CA4DAf7EE62E4B9198fd5F2482010637
+  user_id: 3341
+  verification_amount: 2.59
+  date: |
+    2011-04-08 15:02:29
+  status: 1
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 246
+  type: 1
+  identifier: 5626
+  code: 26173f0606424532bFa2376559bC9494
+  user_id: 2739
+  verification_amount: -1
+  date: |
+    2011-04-08 17:08:46
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 247
+  type: 1
+  identifier: 8722
+  code: 5e45be8C344E4F31A6C7e6ff446fA20C
+  user_id: 3366
+  verification_amount: -1
+  date: |
+    2011-04-10 09:40:44
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 248
+  type: 1
+  identifier: 8722
+  code: 7789653F1a494C98862188ebf8C52305
+  user_id: 3366
+  verification_amount: -1
+  date: |
+    2011-04-10 10:10:30
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 88
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1662
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 250
+  type: 2
+  identifier: 7160
+  code: 3549ba449071403fA1f6Ddd1EC8d4A18
+  user_id: 3387
+  verification_amount: -1
+  date: |
+    2011-04-13 15:15:28
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 251
+  type: 1
+  identifier: 6212
+  code: 73Ce3EceFE32477697810F78a76A22c1
+  user_id: 3445
+  verification_amount: -1
+  date: |
+    2011-04-20 15:17:58
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 252
+  type: 2
+  identifier: 4249
+  code: A33a75F310Dc4dC2b132b0455889bc72
+  user_id: 3486
+  verification_amount: -1
+  date: |
+    2011-04-21 19:32:53
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 253
+  type: 1
+  identifier: 8509
+  code: a3A984f078C642A5A0A4335F579e5874
+  user_id: 3197
+  verification_amount: -1
+  date: |
+    2011-04-25 13:32:01
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 254
+  type: 2
+  identifier: 1030
+  code: 03fA9f8Eeb454Ddfbcb441337F481887
+  user_id: 1447
+  verification_amount: 1.83
+  date: |
+    2011-04-25 14:15:12
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 86
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1659
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 256
+  type: 2
+  identifier: 7548
+  code: 6E04B5764Ead487C918dA9EaBE0Baecb
+  user_id: 3608
+  verification_amount: -1
+  date: |
+    2011-05-01 19:46:47
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 257
+  type: 2
+  identifier: 0987
+  code: 074627a1c9dC4BF8Bf271744cbD4730e
+  user_id: 3178
+  verification_amount: -1
+  date: |
+    2011-05-02 15:37:33
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 85
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1657
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 84
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1648
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 83
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1647
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 261
+  type: 2
+  identifier: 3328
+  code: Bd5A441650664E20bf13095b55557460
+  user_id: 3476
+  verification_amount: 0
+  date: |
+    2011-05-03 10:18:55
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 262
+  type: 3
+  identifier: 1004
+  code: 5Bb9740Eb6514D73a7e4B3daF9581e02
+  user_id: 3669
+  verification_amount: -1
+  date: |
+    2011-05-04 22:40:07
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 82
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1636
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 264
+  type: 1
+  identifier: 1857
+  code: 2c38eb5B19684946AcA7cc42d48f06B6
+  user_id: 3718
+  verification_amount: -1
+  date: |
+    2011-05-06 15:33:07
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 81
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1635
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 266
+  type: 2
+  identifier: 0865
+  code: 99De54e13bA842D486BBd466737e1037
+  user_id: 3802
+  verification_amount: -1
+  date: |
+    2011-05-10 23:05:22
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 267
+  type: 1
+  identifier: 6135
+  code: 8b0b7D06171A477c80BDd5891d4d1A85
+  user_id: 3777
+  verification_amount: -1
+  date: |
+    2011-05-11 06:06:54
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 268
+  type: 1
+  identifier: 5138
+  code: 2578D22892ed41eBb587E7683C65e1ae
+  user_id: 3316
+  verification_amount: -1
+  date: |
+    2011-05-12 18:01:07
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 269
+  type: 1
+  identifier: 5566
+  code: B25A99B2699348868358F990AF7795e5
+  user_id: 3876
+  verification_amount: -1
+  date: |
+    2011-05-16 18:59:06
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 270
+  type: 2
+  identifier: 8030
+  code: d1e6b6d88c3E438dB9F518c33aBe78D3
+  user_id: 3878
+  verification_amount: -1
+  date: |
+    2011-05-16 21:56:07
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 271
+  type: 2
+  identifier: 5016
+  code: 833Ba8dA99664818AbA5444b6b0b614b
+  user_id: 3943
+  verification_amount: -1
+  date: |
+    2011-05-20 13:34:46
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 151
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1633
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 80
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1622
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 274
+  type: 2
+  identifier: 6283
+  code: 317e4170c1EF433BAC626aC31544cBEB
+  user_id: 3623
+  verification_amount: -1
+  date: |
+    2011-05-26 22:35:57
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 275
+  type: 2
+  identifier: 9665
+  code: 413E26913Fd945e8b408EDa0F19Fe371
+  user_id: 2446
+  verification_amount: -1
+  date: |
+    2011-05-27 17:45:25
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 276
+  type: 2
+  identifier: 7568
+  code: 32D01DE63B8e46e5aC502352BC6Ca52F
+  user_id: 2050
+  verification_amount: -1
+  date: |
+    2011-05-31 15:00:22
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 277
+  type: 2
+  identifier: 7846
+  code: 02D8d9d1e6FD48C79cD6aba2e1A819A3
+  user_id: 4107
+  verification_amount: -1
+  date: |
+    2011-06-02 10:41:34
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 278
+  type: 1
+  identifier: 6258
+  code: AC9Ca5A60c0B4A55b4d55e39FF5d6e91
+  user_id: 4150
+  verification_amount: -1
+  date: |
+    2011-06-07 16:57:52
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 79
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1618
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 77
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1611
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 76
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1609
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 74
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1599
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 71
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1582
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 72
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1557
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 68
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1521
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 286
+  type: 1
+  identifier: 7174
+  code: 62730e76186C4C14992f8b16815eCa29
+  user_id: 3315
+  verification_amount: -1
+  date: |
+    2011-06-10 15:37:25
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 287
+  type: 1
+  identifier: 2813
+  code: 87D8CD733B7c4206a63938111077877A
+  user_id: 4173
+  verification_amount: -1
+  date: |
+    2011-06-11 21:24:57
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 67
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1503
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 66
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1468
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 290
+  type: 2
+  identifier: 7404
+  code: 075715A5B8a74547bDc7B4296618d949
+  user_id: 4200
+  verification_amount: -1
+  date: |
+    2011-06-15 14:48:01
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 291
+  type: 1
+  identifier: 9163
+  code: 74E8969f51Ec4b388E24215A170F391F
+  user_id: 4200
+  verification_amount: -1
+  date: |
+    2011-06-15 14:51:38
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 65
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1466
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 64
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1465
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 294
+  type: 1
+  identifier: 9266
+  code: 6F5BE5Df45ac44a0a9b764882F728e9b
+  user_id: 4169
+  verification_amount: 2.83
+  date: |
+    2011-06-16 09:49:30
+  status: 2
+  primary: 1
+  tried: 2
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 63
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1464
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 62
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1462
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 60
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1460
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 298
+  type: 2
+  identifier: 3328
+  code: F9114e0FFA644e04a91f2BEe7306f4bf
+  user_id: 3476
+  verification_amount: 0
+  date: |
+    2011-06-22 09:22:11
+  status: 2
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 299
+  type: 2
+  identifier: 1707
+  code: fED9886a8D354dB3AD30fE20f49D1678
+  user_id: 2295
+  verification_amount: 9.61
+  date: |
+    2011-06-28 09:49:04
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 300
+  type: 2
+  identifier: 0887
+  code: 90a34b10D9394D4eb050A915FB1064fd
+  user_id: 4346
+  verification_amount: -1
+  date: |
+    2011-07-03 12:01:51
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 301
+  type: 1
+  identifier: 7100
+  code: 8feff6699586444aBb6Eb904fb6b0337
+  user_id: 4223
+  verification_amount: 9.94
+  date: |
+    2011-07-06 14:19:03
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 59
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1458
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 303
+  type: 1
+  identifier: 4299
+  code: 9D587825309440b3b9bfC2ccA637Fe72
+  user_id: 4409
+  verification_amount: 9.04
+  date: |
+    2011-07-08 15:24:04
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 304
+  type: 1
+  identifier: 3706
+  code: D8bCCe6A6ce940708c3aF95b1F5784Eb
+  user_id: 3862
+  verification_amount: 9.4
+  date: |
+    2011-07-09 11:16:14
+  status: 1
+  primary: 1
+  tried: 2
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 54
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1452
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 58
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1448
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 57
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1447
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 55
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1437
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 52
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1423
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 50
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1406
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 51
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1381
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 49
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1376
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 48
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1371
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 47
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1368
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 40
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1361
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 45
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1351
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 42
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1332
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 41
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1302
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 39
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1263
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 24
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1227
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 23
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1223
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 22
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1216
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 37
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1203
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 36
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1195
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 33
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1104
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 35
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1100
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 32
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1095
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 328
+  type: 2
+  identifier: 1540
+  code: 6AE9953a69314eFF88EBf51F8617e8d8
+  user_id: 4346
+  verification_amount: -1
+  date: |
+    2011-07-13 21:28:49
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 30
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1064
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 27
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1049
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 28
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1035
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 56
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1028
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 31
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1026
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 29
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1023
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 26
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1008
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 17
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1007
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 25
+  type: 9
+  identifier: 
+  code: 
+  user_id: 1000
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 18
+  type: 9
+  identifier: 
+  code: 
+  user_id: 936
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 21
+  type: 9
+  identifier: 
+  code: 
+  user_id: 929
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 20
+  type: 9
+  identifier: 
+  code: 
+  user_id: 922
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 15
+  type: 9
+  identifier: 
+  code: 
+  user_id: 730
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 14
+  type: 9
+  identifier: 
+  code: 
+  user_id: 715
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 13
+  type: 9
+  identifier: 
+  code: 
+  user_id: 714
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 9
+  type: 9
+  identifier: 
+  code: 
+  user_id: 643
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 12
+  type: 9
+  identifier: 
+  code: 
+  user_id: 638
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 10
+  type: 9
+  identifier: 
+  code: 
+  user_id: 636
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 11
+  type: 9
+  identifier: 
+  code: 
+  user_id: 632
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 8
+  type: 9
+  identifier: 
+  code: 
+  user_id: 613
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 34
+  type: 9
+  identifier: 
+  code: 
+  user_id: 612
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 19
+  type: 9
+  identifier: 
+  code: 
+  user_id: 609
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 7
+  type: 9
+  identifier: 
+  code: 
+  user_id: 603
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 75
+  type: 9
+  identifier: 
+  code: 
+  user_id: 588
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 353
+  type: 1
+  identifier: 0591
+  code: B17002E5ACD6448F969De4BB6Ed7853E
+  user_id: 4545
+  verification_amount: -1
+  date: |
+    2011-07-14 16:57:40
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 354
+  type: 1
+  identifier: 2244
+  code: E82CF9C13B03435Eb3bbEE98DEc1d5bf
+  user_id: 4234
+  verification_amount: 9.95
+  date: |
+    2011-07-14 17:56:44
+  status: 1
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 107
+  type: 9
+  identifier: 
+  code: 
+  user_id: 59
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 61
+  type: 9
+  identifier: 
+  code: 
+  user_id: 54
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 357
+  type: 2
+  identifier: 3644
+  code: 2882B8Df4A594b69a01b0F9850a2bcf0
+  user_id: 4615
+  verification_amount: 9.3
+  date: |
+    2011-07-18 11:05:13
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 358
+  type: 2
+  identifier: 3286
+  code: aeAcb8bc25A542Ee9a992d8179Ab961C
+  user_id: 4616
+  verification_amount: 9.98
+  date: |
+    2011-07-18 11:53:54
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 359
+  type: 2
+  identifier: 9957
+  code: 7fc3be5125264A689d6a0df051Af232d
+  user_id: 4617
+  verification_amount: 9.45
+  date: |
+    2011-07-19 12:38:55
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 360
+  type: 1
+  identifier: 0980
+  code: CB3A64156Ee741b3aC1a86B07F6Fa3f0
+  user_id: 4506
+  verification_amount: 9.38
+  date: |
+    2011-07-20 22:12:53
+  status: 1
+  primary: 1
+  tried: 2
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 361
+  type: 2
+  identifier: 1482
+  code: 8dFe95d6230b4850A968e32Dc3B5fCC6
+  user_id: 4663
+  verification_amount: -1
+  date: |
+    2011-07-21 08:18:33
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 362
+  type: 1
+  identifier: 9631
+  code: 182FD8AB8Ec64B0e9033A5639Ca8Bf7b
+  user_id: 4720
+  verification_amount: 9.35
+  date: |
+    2011-07-23 20:41:02
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 363
+  type: 2
+  identifier: 0473
+  code: 186F0d1BC1c547069B14E4D0AB314b24
+  user_id: 4722
+  verification_amount: -1
+  date: |
+    2011-07-23 21:25:23
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 70
+  type: 9
+  identifier: 
+  code: 
+  user_id: 49
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 365
+  type: 2
+  identifier: 8088
+  code: 93d25f36F91d41dE8B76747fDA96adaa
+  user_id: 4701
+  verification_amount: -1
+  date: |
+    2011-07-23 22:10:12
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 366
+  type: 2
+  identifier: 8088
+  code: BcbB5d5548e5491b8bc825c3348c86Ea
+  user_id: 4701
+  verification_amount: -1
+  date: |
+    2011-07-23 22:13:15
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 367
+  type: 2
+  identifier: 1182
+  code: 87560C89D1C0431Fa498eA337D886b4F
+  user_id: 4623
+  verification_amount: -1
+  date: |
+    2011-07-24 15:38:52
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 368
+  type: 2
+  identifier: 2520
+  code: 0108878A4a3F41D5Bc11b438139221A2
+  user_id: 4223
+  verification_amount: -1
+  date: |
+    2011-07-25 14:25:19
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 369
+  type: 2
+  identifier: 2556
+  code: F77F8411E9D049c8a4b53AEC094De91d
+  user_id: 4766
+  verification_amount: -1
+  date: |
+    2011-07-26 08:15:33
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 370
+  type: 2
+  identifier: 9908
+  code: cB73B10a89964bBB8040dA7Ba402ada4
+  user_id: 4756
+  verification_amount: -1
+  date: |
+    2011-07-26 12:31:39
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 371
+  type: 1
+  identifier: 5850
+  code: B921CdCF8Ee04fd1aF979E4d2B8E0b15
+  user_id: 4768
+  verification_amount: -1
+  date: |
+    2011-07-26 13:31:53
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 372
+  type: 2
+  identifier: 5927
+  code: 43f8974D7025422b8c33E692B429D08f
+  user_id: 4697
+  verification_amount: 9.35
+  date: |
+    2011-07-26 16:08:23
+  status: 2
+  primary: 1
+  tried: 1
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 374
+  type: 1
+  identifier: 9271
+  code: 4387733dDE3e4565bDe59BA1FC0F7ead
+  user_id: 4841
+  verification_amount: -1
+  date: |
+    2011-08-02 16:10:50
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 108
+  type: 9
+  identifier: 
+  code: 
+  user_id: 31
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 69
+  type: 9
+  identifier: 
+  code: 
+  user_id: 6
+  verification_amount: -1
+  date: |
+    2009-09-01 00:00:00
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 398
+  type: 2
+  identifier: 2231
+  code: 537D331880334246bC3eA4D8692D7e6b
+  user_id: 5124
+  verification_amount: 9.58
+  date: |
+    2011-08-23 12:23:34
+  status: 2
+  primary: 1
+  tried: 2
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 399
+  type: 2
+  identifier: 7034
+  code: d0Ef1C88030A4e3b8C82bb20db45ED92
+  user_id: 4898
+  verification_amount: 9.21
+  date: |
+    2011-08-24 19:30:17
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 400
+  type: 1
+  identifier: 9523
+  code: 6Cd161F15f264058a35320c0F0734d07
+  user_id: 4350
+  verification_amount: -1
+  date: |
+    2011-08-24 19:35:16
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 401
+  type: 1
+  identifier: 0831
+  code: 76382f79661F470aB66D5dc8b6852350
+  user_id: 4217
+  verification_amount: -1
+  date: |
+    2011-09-01 14:55:49
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 402
+  type: 2
+  identifier: 3407
+  code: d9Bc9Abb507140D59F02435D735ee9D8
+  user_id: 5042
+  verification_amount: -1
+  date: |
+    2011-08-29 17:13:40
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 403
+  type: 2
+  identifier: 9053
+  code: d3bA88fD11fE4F28B6B36f1434183ED9
+  user_id: 5183
+  verification_amount: 9.7
+  date: |
+    2011-08-31 16:26:08
+  status: 4
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 404
+  type: 2
+  identifier: 4078
+  code: f468a0c8185F40639994885b1fC82F33
+  user_id: 4872
+  verification_amount: 9.42
+  date: |
+    2011-09-01 08:59:46
+  status: 2
+  primary: 1
+  tried: 2
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 405
+  type: 1
+  identifier: 4554
+  code: 717171a1588B4f41AE65e593a3D48A46
+  user_id: 5723
+  verification_amount: -1
+  date: |
+    2011-09-01 16:49:46
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 406
+  type: 9
+  identifier: 
+  code: 
+  user_id: 5723
+  verification_amount: -1
+  date: |
+    2011-09-01 16:53:47
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 407
+  type: 2
+  identifier: 9730
+  code: c1BeaB06e467450aAfD4b806c9092E34
+  user_id: 5715
+  verification_amount: -1
+  date: |
+    2011-09-07 19:32:38
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 408
+  type: 1
+  identifier: 1550
+  code: C91A4c652Aaa41a5aAbdF81273754a0b
+  user_id: 5715
+  verification_amount: -1
+  date: |
+    2011-09-08 14:40:02
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 409
+  type: 2
+  identifier: 0340
+  code: 7556A1Ba997d4403978566EBA4c52933
+  user_id: 5787
+  verification_amount: -1
+  date: |
+    2011-09-09 16:22:36
+  status: 2
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 410
+  type: 2
+  identifier: 0340
+  code: d3b0730383724545990Eb84f36B169C6
+  user_id: 3476
+  verification_amount: -1
+  date: |
+    2011-09-09 16:26:48
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 411
+  type: 2
+  identifier: 1234
+  code: 3Ee6c7E6047A4Caf80133a60C0035eC3
+  user_id: 5831
+  verification_amount: -1
+  date: |
+    2011-09-14 14:26:06
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 412
+  type: 1
+  identifier: 8486
+  code: 71b16cdA71f64Ced9cBe535b73A0A043
+  user_id: 5845
+  verification_amount: -1
+  date: |
+    2011-10-13 09:46:57
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 413
+  type: 2
+  identifier: 3515
+  code: 550b1Cf8243645E59B4F997Ef66b8166
+  user_id: 5846
+  verification_amount: -1
+  date: |
+    2011-09-24 21:08:23
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 414
+  type: 2
+  identifier: 8760
+  code: 0A701d1C321849d4bfcc15c95Abc8af9
+  user_id: 5849
+  verification_amount: -1
+  date: |
+    2011-10-05 15:59:49
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 415
+  type: 2
+  identifier: 1529
+  code: D6D200144Fe34cdA89e0BDBA1CeA82fc
+  user_id: 5874
+  verification_amount: -1
+  date: |
+    2011-10-19 14:52:06
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 416
+  type: 1
+  identifier: 1567
+  code: C2eE598133be4d4B97c4BC9478180d5a
+  user_id: 4539
+  verification_amount: -1
+  date: |
+    2011-10-07 11:29:03
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 417
+  type: 1
+  identifier: 0820
+  code: 35649C916B694cF79C7936788bAFc730
+  user_id: 5910
+  verification_amount: -1
+  date: |
+    2011-09-24 22:48:53
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 418
+  type: 1
+  identifier: 0820
+  code: 90Af40e5c7D4494B852A2f73c0F841C7
+  user_id: 5910
+  verification_amount: -1
+  date: |
+    2011-09-24 22:49:37
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 419
+  type: 2
+  identifier: 5567
+  code: 4C1924AABDac4D78a310CE73E671ab65
+  user_id: 5910
+  verification_amount: -1
+  date: |
+    2011-09-27 01:15:00
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 420
+  type: 2
+  identifier: 2643
+  code: e1517280171A41F98051261fdcC2FE1B
+  user_id: 5911
+  verification_amount: -1
+  date: |
+    2011-09-24 23:08:26
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 421
+  type: 2
+  identifier: 4291
+  code: ac1F09607b9E4Aa98b1aFc157c93C7F9
+  user_id: 5911
+  verification_amount: -1
+  date: |
+    2011-09-24 23:09:28
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 422
+  type: 2
+  identifier: 4221
+  code: 6e2efAa8A3354d049BD7eFC19e225FcA
+  user_id: 5911
+  verification_amount: -1
+  date: |
+    2011-09-24 23:11:06
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 423
+  type: 2
+  identifier: 1606
+  code: 0819D15761ec4efBbCb1D63CE475eed8
+  user_id: 5914
+  verification_amount: -1
+  date: |
+    2011-09-25 01:50:53
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 424
+  type: 2
+  identifier: 8296
+  code: 76df4c89e805452cAb539c3bb9489C32
+  user_id: 5914
+  verification_amount: -1
+  date: |
+    2011-09-25 01:51:47
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 425
+  type: 2
+  identifier: 8296
+  code: d636fEa944D1488DADC84AD58591915B
+  user_id: 5914
+  verification_amount: -1
+  date: |
+    2011-09-25 01:56:40
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 426
+  type: 2
+  identifier: 2643
+  code: Fdc1d25160494A468c6a54c33B3a6BF3
+  user_id: 5915
+  verification_amount: -1
+  date: |
+    2011-09-25 02:41:20
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 427
+  type: 2
+  identifier: 9009
+  code: 4E3B7a958fb84F88b7bcE466135a0dAb
+  user_id: 5915
+  verification_amount: -1
+  date: |
+    2011-09-25 02:42:13
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 428
+  type: 2
+  identifier: 6469
+  code: 0E79EADcC6eb40bE96e47D38D1cE0c38
+  user_id: 5915
+  verification_amount: -1
+  date: |
+    2011-09-25 02:43:47
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 429
+  type: 9
+  identifier: 
+  code: 
+  user_id: 5925
+  verification_amount: -1
+  date: |
+    2011-09-26 11:57:21
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 430
+  type: 1
+  identifier: 6224
+  code: 2ee8aa3A81054Df89cb4Dc6eE8087FA8
+  user_id: 5937
+  verification_amount: -1
+  date: |
+    2011-09-26 17:39:24
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 431
+  type: 2
+  identifier: 0060
+  code: 3B332040BD62406496dCaFF106215058
+  user_id: 5941
+  verification_amount: -1
+  date: |
+    2011-09-27 00:05:08
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 432
+  type: 2
+  identifier: 1695
+  code: F13f8B409F634220b2f7aC759DbB68d7
+  user_id: 5942
+  verification_amount: -1
+  date: |
+    2011-09-27 00:34:21
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 433
+  type: 2
+  identifier: 5134
+  code: D637E1B104bd49dF97fc7BADC18717c6
+  user_id: 5946
+  verification_amount: -1
+  date: |
+    2011-09-27 03:27:18
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 434
+  type: 2
+  identifier: 0435
+  code: 643F0A95A89f419FaE4bEA29AB2Af80f
+  user_id: 5946
+  verification_amount: -1
+  date: |
+    2011-09-27 03:28:41
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 435
+  type: 2
+  identifier: 0615
+  code: 7B53714a175d4971B098947A3cAF87a0
+  user_id: 5948
+  verification_amount: -1
+  date: |
+    2011-09-27 04:07:25
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 436
+  type: 2
+  identifier: 1363
+  code: DCf2938Feda74A18bb56B07148a1Eb37
+  user_id: 5949
+  verification_amount: -1
+  date: |
+    2011-09-27 06:09:03
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 437
+  type: 2
+  identifier: 0368
+  code: E2a7021481324Ec887366aec2854F745
+  user_id: 5950
+  verification_amount: -1
+  date: |
+    2011-09-27 07:05:14
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 438
+  type: 2
+  identifier: 6314
+  code: 7D6d56Ee958648448B6A6E5FcBc10b80
+  user_id: 5950
+  verification_amount: -1
+  date: |
+    2011-09-27 07:06:11
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 439
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3615
+  verification_amount: -1
+  date: |
+    2011-09-27 10:31:55
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 440
+  type: 1
+  identifier: 1587
+  code: DD5cFD58C0664adAa5b7bF2F27312a7B
+  user_id: 3423
+  verification_amount: -1
+  date: |
+    2011-09-27 16:56:59
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 441
+  type: 2
+  identifier: 3177
+  code: f4A1a56959D24c42A399e4147636f7f9
+  user_id: 5961
+  verification_amount: -1
+  date: |
+    2011-09-27 21:32:49
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 442
+  type: 2
+  identifier: 6102
+  code: 9eaeb51106aF46D3Ac5563d57aD44917
+  user_id: 5961
+  verification_amount: -1
+  date: |
+    2011-09-27 21:33:48
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 443
+  type: 2
+  identifier: 3403
+  code: 2601DE8a4686494B8502482DF72E1e75
+  user_id: 5961
+  verification_amount: -1
+  date: |
+    2011-09-27 21:34:34
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 444
+  type: 2
+  identifier: 5102
+  code: 0e6548750cE64BD98f3A269818043258
+  user_id: 5973
+  verification_amount: -1
+  date: |
+    2011-09-29 00:39:08
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 445
+  type: 9
+  identifier: 
+  code: 
+  user_id: 5976
+  verification_amount: -1
+  date: |
+    2011-09-29 09:45:19
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 446
+  type: 1
+  identifier: 0961
+  code: 6Ba6B879F5594fc499d61D392269ec60
+  user_id: 5980
+  verification_amount: -1
+  date: |
+    2011-10-07 16:30:57
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 447
+  type: 2
+  identifier: 7469
+  code: 2D1E9064B4F243aF9D3F77E6DC073012
+  user_id: 5814
+  verification_amount: 9.8
+  date: |
+    2011-09-29 15:36:32
+  status: 4
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 448
+  type: 2
+  identifier: 5324
+  code: 16f1161F2680431986F459c1C993AF6f
+  user_id: 5818
+  verification_amount: -1
+  date: |
+    2011-09-30 15:33:49
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 449
+  type: 2
+  identifier: 0309
+  code: 2EC28B18C59641419FeBdB390F40e240
+  user_id: 5997
+  verification_amount: 9.72
+  date: |
+    2011-09-30 21:23:06
+  status: 4
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 450
+  type: 2
+  identifier: 5698
+  code: 2F31Bc2934da4C3b9dbc790705265dc5
+  user_id: 5998
+  verification_amount: -1
+  date: |
+    2011-10-21 12:51:05
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 451
+  type: 1
+  identifier: 3982
+  code: D31F4e27E6f3460Abaec327233f857c9
+  user_id: 6040
+  verification_amount: -1
+  date: |
+    2011-10-03 12:47:41
+  status: 1
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 452
+  type: 10
+  identifier: 
+  code: 
+  user_id: 5867
+  verification_amount: -1
+  date: |
+    2011-10-03 16:52:48
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 453
+  type: 10
+  identifier: 
+  code: 
+  user_id: 2742
+  verification_amount: -1
+  date: |
+    2011-10-05 11:47:43
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 454
+  type: 2
+  identifier: 7875
+  code: DAd524FA778144beac0a955dDDb32d48
+  user_id: 1663
+  verification_amount: 9.12
+  date: |
+    2011-10-10 13:15:46
+  status: 4
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 455
+  type: 1
+  identifier: 2072
+  code: 903294bfA48d4eB8963C5A46d6d0a0d1
+  user_id: 5925
+  verification_amount: 9.37
+  date: |
+    2011-10-11 19:53:46
+  status: 4
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 456
+  type: 9
+  identifier: 
+  code: 
+  user_id: 3458
+  verification_amount: -1
+  date: |
+    2011-10-12 16:26:24
+  status: 2
+  primary: 0
+  tried: 0
+  external: 1
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 457
+  type: 2
+  identifier: 5692
+  code: E782FAA211D249C0a1E8aBAF3Ce1aae4
+  user_id: 6118
+  verification_amount: -1
+  date: |
+    2011-11-02 17:50:52
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 458
+  type: 1
+  identifier: 7412
+  code: 8A07E7B0D84c4a8D89c710F1EB26d035
+  user_id: 6119
+  verification_amount: -1
+  date: |
+    2011-11-03 02:34:53
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 459
+  type: 2
+  identifier: 2030
+  code: da79a658f47345F981237949f7E4353b
+  user_id: 6120
+  verification_amount: -1
+  date: |
+    2011-11-02 05:37:50
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 460
+  type: 2
+  identifier: 7585
+  code: ec7eeA0b28E8446384D743b0c81dA16C
+  user_id: 1964
+  verification_amount: -1
+  date: |
+    2011-11-01 01:21:11
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 461
+  type: 2
+  identifier: 9071
+  code: 99bA73E5E3c54c74a85320Ed68a4df8e
+  user_id: 6134
+  verification_amount: -1
+  date: |
+    2011-10-30 16:49:19
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 462
+  type: 2
+  identifier: 4643
+  code: 39B619E31Afe43c99Cdf84091F4Ae3ff
+  user_id: 6024
+  verification_amount: -1
+  date: |
+    2011-11-08 12:21:51
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 463
+  type: 1
+  identifier: 7890
+  code: F256209eB7Ac4aa8b94D1F0621a145b0
+  user_id: 6196
+  verification_amount: -1
+  date: |
+    2011-11-08 18:35:11
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 
+  ip_lat: 
+  ip_long: 
+  confidence: 
+  geo_lat: 
+  geo_long: 
+- id: 464
+  type: 2
+  identifier: 8806
+  code: d17ab65b67FD46E39eD20326fb26D664
+  user_id: 6308
+  verification_amount: -1
+  date: |
+    2011-11-02 00:26:06
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 843615208
+  ip_lat: 53.3833
+  ip_long: -2.6
+  confidence: 1
+  geo_lat: 49.8844
+  geo_long: -97.14704
+- id: 465
+  type: 2
+  identifier: 5624
+  code: dC8b25390E9b408Bb99F1B456251b4fB
+  user_id: 6115
+  verification_amount: -1
+  date: |
+    2011-11-04 01:23:27
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 2918394530
+  ip_lat: 43.6667
+  ip_long: -79.4167
+  confidence: 1
+  geo_lat: 
+  geo_long: 
+- id: 466
+  type: 1
+  identifier: 7759
+  code: b603c42bd3D24c8BA8237c1E6cA8F68F
+  user_id: 6099
+  verification_amount: -1
+  date: |
+    2011-10-26 07:18:52
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1676971412
+  ip_lat: 43.75
+  ip_long: -79.2
+  confidence: 1
+  geo_lat: 43.70011
+  geo_long: -79.4163
+- id: 467
+  type: 1
+  identifier: 4928
+  code: 6E073B8d31944998a4652EA60D0F6e37
+  user_id: 6134
+  verification_amount: -1
+  date: |
+    2011-10-23 00:59:44
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1963907487
+  ip_lat: 39.1422
+  ip_long: 117.1767
+  confidence: 0
+  geo_lat: -20.71667
+  geo_long: 143.13333
+- id: 468
+  type: 2
+  identifier: 8848
+  code: Bee263BA72034Dcf937c8ba012631626
+  user_id: 6418
+  verification_amount: -1
+  date: |
+    2011-11-07 01:21:00
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 2919718870
+  ip_lat: 49.3167
+  ip_long: -123.0667
+  confidence: 1
+  geo_lat: 49.31636
+  geo_long: -123.06934
+- id: 469
+  type: 2
+  identifier: 9491
+  code: 5843B389247E49399573BE24EB433554
+  user_id: 2380
+  verification_amount: 9.73
+  date: |
+    2011-10-25 06:44:18
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 3097523205
+  ip_lat: 45.5
+  ip_long: -73.5833
+  confidence: 1
+  geo_lat: 45.50884
+  geo_long: -73.58781
+- id: 470
+  type: 2
+  identifier: 6031
+  code: 933E6e59e69F426889f427d00A784B47
+  user_id: 6424
+  verification_amount: -1
+  date: |
+    2011-11-03 10:27:44
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1176778552
+  ip_lat: 49.25
+  ip_long: -123.1333
+  confidence: 1
+  geo_lat: 49.24966
+  geo_long: -123.11934
+- id: 471
+  type: 2
+  identifier: 1867
+  code: 1F996FF401774a819E35AF0DEB800679
+  user_id: 6433
+  verification_amount: -1
+  date: |
+    2011-10-26 07:52:15
+  status: 1
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 1263278944
+  ip_lat: 35.9279
+  ip_long: -84.0852
+  confidence: 1
+  geo_lat: 35.96064
+  geo_long: -83.92074
+- id: 472
+  type: 2
+  identifier: 1867
+  code: 9f486301930640348260ef26fc27AE76
+  user_id: 6433
+  verification_amount: -1
+  date: |
+    2011-10-26 08:05:34
+  status: 2
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 1263278944
+  ip_lat: 35.9279
+  ip_long: -84.0852
+  confidence: 1
+  geo_lat: 35.96064
+  geo_long: -83.92074
+- id: 473
+  type: 1
+  identifier: 2378
+  code: 8d43D63d152748C988F2f492faC813b3
+  user_id: 6433
+  verification_amount: 9.87
+  date: |
+    2011-10-28 12:19:01
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1263278944
+  ip_lat: 35.9279
+  ip_long: -84.0852
+  confidence: 1
+  geo_lat: 35.96064
+  geo_long: -83.92074
+- id: 474
+  type: 2
+  identifier: 4060
+  code: FbdF7aE4efd34988a460799b7DbcAe86
+  user_id: 6472
+  verification_amount: -1
+  date: |
+    2011-11-06 15:14:38
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1121887938
+  ip_lat: 55.1667
+  ip_long: -118.8
+  confidence: 0.91426
+  geo_lat: 56.18339
+  geo_long: -117.6027
+- id: 475
+  type: 2
+  identifier: 4428
+  code: E05D32398b19442dB69aE6d188E31F15
+  user_id: 6354
+  verification_amount: -1
+  date: |
+    2011-11-02 16:17:36
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 408209874
+  ip_lat: 49.25
+  ip_long: -123.1333
+  confidence: 1
+  geo_lat: 48.2364
+  geo_long: -101.13349
+- id: 476
+  type: 2
+  identifier: 2870
+  code: 13Be68Be62304bB6a1C532BEd96778f0
+  user_id: 6485
+  verification_amount: -1
+  date: |
+    2011-11-06 00:33:18
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 995885475
+  ip_lat: 13.0833
+  ip_long: 80.2833
+  confidence: 1
+  geo_lat: 
+  geo_long: 
+- id: 477
+  type: 2
+  identifier: 1105
+  code: 1905860237954a04957798F79602821c
+  user_id: 6525
+  verification_amount: -1
+  date: |
+    2011-11-08 06:52:58
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1224276802
+  ip_lat: 40.7619
+  ip_long: -73.9763
+  confidence: 1
+  geo_lat: 40.7652778
+  geo_long: -73.8177778
+- id: 478
+  type: 2
+  identifier: 0340
+  code: b69440312cc6445dA64f03c7BfE38435
+  user_id: 6419
+  verification_amount: -1
+  date: |
+    2011-11-08 15:03:32
+  status: 2
+  primary: 0
+  tried: 0
+  external: 0
+  deleted: 1
+  ip_addr: 408209874
+  ip_lat: 49.25
+  ip_long: -123.1333
+  confidence: 1
+  geo_lat: 49.25
+  geo_long: -123.1333333
+- id: 479
+  type: 1
+  identifier: 4177
+  code: a6e83145acF14D5495D05de64054929C
+  user_id: 5990
+  verification_amount: -1
+  date: |
+    2011-11-09 07:21:46
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 2925002962
+  ip_lat: 43.5167
+  ip_long: -79.8833
+  confidence: 1
+  geo_lat: 43.369
+  geo_long: -79.8195
+- id: 480
+  type: 2
+  identifier: 1896
+  code: AC984DC031Bd4575bC2DeABFfD447e6D
+  user_id: 6541
+  verification_amount: -1
+  date: |
+    2011-11-09 16:36:36
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1613857109
+  ip_lat: 49.25
+  ip_long: -123.1333
+  confidence: 1
+  geo_lat: 49.25
+  geo_long: -122.95
+- id: 481
+  type: 2
+  identifier: 9743
+  code: 18346Fc1FE8246759FFF6486b3fE7ff7
+  user_id: 6544
+  verification_amount: -1
+  date: |
+    2011-11-09 18:44:01
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1179626038
+  ip_lat: 49.3167
+  ip_long: -123.0667
+  confidence: 1
+  geo_lat: 49.2857
+  geo_long: -123.1168
+- id: 482
+  type: 2
+  identifier: 1712
+  code: 02551e9850dd4feD81204C781561d82a
+  user_id: 6557
+  verification_amount: -1
+  date: |
+    2011-11-11 12:37:37
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1178906225
+  ip_lat: 49.2667
+  ip_long: -122.7833
+  confidence: 1
+  geo_lat: 49.2833333
+  geo_long: -122.85
+- id: 483
+  type: 2
+  identifier: 4505
+  code: 576F9952771743beabe95931F93f5aA2
+  user_id: 6558
+  verification_amount: -1
+  date: |
+    2011-11-19 15:19:28
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1179049709
+  ip_lat: 49.1364
+  ip_long: -122.8213
+  confidence: 1
+  geo_lat: 49.136353351
+  geo_long: -122.821343315
+- id: 484
+  type: 2
+  identifier: 3012
+  code: 3658bcd12d5A43EaB841550D39Ce05DE
+  user_id: 6567
+  verification_amount: -1
+  date: |
+    2011-11-13 11:40:12
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 3473319208
+  ip_lat: 49.25
+  ip_long: -122.95
+  confidence: 1
+  geo_lat: 49.2166667
+  geo_long: -122.9166667
+- id: 485
+  type: 2
+  identifier: 9539
+  code: 2FaD0aBD4645442888ac3109790Cd61e
+  user_id: 6032
+  verification_amount: -1
+  date: |
+    2011-11-14 08:24:41
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1614155374
+  ip_lat: 48.7833
+  ip_long: -123.7
+  confidence: 1
+  geo_lat: 48.7833333
+  geo_long: -123.7
+- id: 486
+  type: 2
+  identifier: 5318
+  code: 6A8B80F35D3044fBa35D84C09533dce4
+  user_id: 6553
+  verification_amount: -1
+  date: |
+    2011-11-14 18:08:08
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 3438592362
+  ip_lat: 49.25
+  ip_long: -123.1333
+  confidence: 1
+  geo_lat: 49.25
+  geo_long: -123.1333333
+- id: 487
+  type: 2
+  identifier: 0026
+  code: 6b09754e675D4AB99eB70c3F258804D0
+  user_id: 6595
+  verification_amount: -1
+  date: |
+    2011-11-16 11:28:12
+  status: 2
+  primary: 1
+  tried: 0
+  external: 0
+  deleted: 0
+  ip_addr: 1110352022
+  ip_lat: 45.6333
+  ip_long: -73.5167
+  confidence: 1
+  geo_lat: 45.547
+  geo_long: -73.6677
