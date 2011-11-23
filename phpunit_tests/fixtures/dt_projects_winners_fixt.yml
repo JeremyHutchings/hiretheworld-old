@@ -1927,7 +1927,8 @@
 - id: 333
   project_id: 1190
   entry_id: 38688
-  confirmed: 
+  confirmed: |
+    2011-11-23 10:59:29
   prize_rank: 1
 - id: 334
   project_id: 1190

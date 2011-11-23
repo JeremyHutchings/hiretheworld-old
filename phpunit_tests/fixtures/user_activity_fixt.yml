@@ -1,6 +1,6 @@
 - user_id: 
   jobs: 27
-  contests: 128
+  contests: 130
   applications: 0
   entries: 0
   last_record: 
@@ -367,9 +367,9 @@
 - user_id: 129
   jobs: 0
   contests: 0
-  applications: 1
+  applications: 2
   entries: 12
-  last_record: 2011-11-22
+  last_record: 2011-11-23
 - user_id: 131
   jobs: 0
   contests: 0
@@ -8881,9 +8881,9 @@
 - user_id: 4572
   jobs: 0
   contests: 0
-  applications: 34
+  applications: 35
   entries: 0
-  last_record: 2011-11-18
+  last_record: 2011-11-23
 - user_id: 4574
   jobs: 0
   contests: 0
@@ -9045,7 +9045,7 @@
   contests: 0
   applications: 4
   entries: 0
-  last_record: 2011-11-16
+  last_record: 2011-11-23
 - user_id: 4658
   jobs: 0
   contests: 0
@@ -10987,9 +10987,9 @@
 - user_id: 6046
   jobs: 0
   contests: 0
-  applications: 7
+  applications: 8
   entries: 0
-  last_record: 2011-11-21
+  last_record: 2011-11-23
 - user_id: 6049
   jobs: 0
   contests: 1
@@ -12293,11 +12293,11 @@
   entries: 0
   last_record: 2011-11-10
 - user_id: 6553
-  jobs: 1
+  jobs: 2
   contests: 0
   applications: 0
   entries: 0
-  last_record: 2011-11-10
+  last_record: 2011-11-23
 - user_id: 6557
   jobs: 1
   contests: 1
@@ -12507,7 +12507,7 @@
   contests: 0
   applications: 1
   entries: 0
-  last_record: 2011-11-17
+  last_record: 2011-11-23
 - user_id: 6610
   jobs: 0
   contests: 0
@@ -12531,7 +12531,7 @@
   contests: 0
   applications: 1
   entries: 1
-  last_record: 2011-11-18
+  last_record: 2011-11-23
 - user_id: 6615
   jobs: 0
   contests: 0
@@ -12553,9 +12553,9 @@
 - user_id: 6620
   jobs: 0
   contests: 0
-  applications: 1
+  applications: 2
   entries: 0
-  last_record: 2011-11-18
+  last_record: 2011-11-23
 - user_id: 6625
   jobs: 0
   contests: 0

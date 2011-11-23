@@ -1324,6 +1324,12 @@
   contests: 0
   applications: 0
   entries: 0
+- user_id: 6553
+  date: 2011-11-23
+  jobs: 1
+  contests: 0
+  applications: 0
+  entries: 0
 - user_id: 6557
   date: 2011-11-11
   jobs: 1
@@ -1405,7 +1411,7 @@
 - user_id: 
   date: 
   jobs: 0
-  contests: 128
+  contests: 130
   applications: 0
   entries: 0
 - user_id: 2
@@ -35512,6 +35518,12 @@
   contests: 0
   applications: 1
   entries: 0
+- user_id: 129
+  date: 2011-11-23
+  jobs: 0
+  contests: 0
+  applications: 1
+  entries: 0
 - user_id: 168
   date: 2011-08-11
   jobs: 0
@@ -38326,6 +38338,12 @@
   contests: 0
   applications: 1
   entries: 0
+- user_id: 4572
+  date: 2011-11-23
+  jobs: 0
+  contests: 0
+  applications: 1
+  entries: 0
 - user_id: 4574
   date: 2011-07-16
   jobs: 0
@@ -38561,7 +38579,7 @@
   applications: 1
   entries: 0
 - user_id: 4654
-  date: 2011-11-16
+  date: 2011-11-23
   jobs: 0
   contests: 0
   applications: 1
@@ -40222,6 +40240,12 @@
   contests: 0
   applications: 1
   entries: 0
+- user_id: 6046
+  date: 2011-11-23
+  jobs: 0
+  contests: 0
+  applications: 1
+  entries: 0
 - user_id: 6050
   date: 2011-10-04
   jobs: 0
@@ -40787,7 +40811,7 @@
   applications: 1
   entries: 0
 - user_id: 6609
-  date: 2011-11-17
+  date: 2011-11-23
   jobs: 0
   contests: 0
   applications: 1
@@ -40805,7 +40829,7 @@
   applications: 1
   entries: 0
 - user_id: 6614
-  date: 2011-11-17
+  date: 2011-11-23
   jobs: 0
   contests: 0
   applications: 1
@@ -40824,6 +40848,12 @@
   entries: 0
 - user_id: 6620
   date: 2011-11-18
+  jobs: 0
+  contests: 0
+  applications: 1
+  entries: 0
+- user_id: 6620
+  date: 2011-11-23
   jobs: 0
   contests: 0
   applications: 1

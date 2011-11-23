@@ -6196,7 +6196,7 @@
     2011-11-16 12:37:11
   processed: |
     2011-11-17 00:00:01
-  successor: 
+  successor: 555
   global_type: 0
   global_key: 0
   object_type: 50
@@ -6713,6 +6713,78 @@
   global_key: 0
   object_type: 50
   object_key: 1498
+  message_type: 50004
+  message_text: 
+  message_text_only: 0
+- id: 553
+  modified: |
+    2011-11-23 10:55:59
+  processed: 
+  successor: 
+  global_type: 0
+  global_key: 0
+  object_type: 50
+  object_key: 1499
+  message_type: 1
+  message_text: 
+  message_text_only: 0
+- id: 554
+  modified: |
+    2011-11-23 11:36:41
+  processed: 
+  successor: 
+  global_type: 1
+  global_key: 
+  object_type: 3
+  object_key: 329
+  message_type: 3010
+  message_text: 
+  message_text_only: 0
+- id: 555
+  modified: |
+    2011-11-23 11:36:42
+  processed: 
+  successor: 
+  global_type: 0
+  global_key: 0
+  object_type: 50
+  object_key: 1443
+  message_type: 50004
+  message_text: 
+  message_text_only: 0
+- id: 556
+  modified: |
+    2011-11-23 11:37:27
+  processed: 
+  successor: 
+  global_type: 0
+  global_key: 0
+  object_type: 50
+  object_key: 1500
+  message_type: 1
+  message_text: 
+  message_text_only: 0
+- id: 557
+  modified: |
+    2011-11-23 12:14:10
+  processed: 
+  successor: 
+  global_type: 0
+  global_key: 0
+  object_type: 50
+  object_key: 1501
+  message_type: 1
+  message_text: 
+  message_text_only: 0
+- id: 558
+  modified: |
+    2011-11-23 13:05:22
+  processed: 
+  successor: 
+  global_type: 0
+  global_key: 0
+  object_type: 50
+  object_key: 1500
   message_type: 50004
   message_text: 
   message_text_only: 0

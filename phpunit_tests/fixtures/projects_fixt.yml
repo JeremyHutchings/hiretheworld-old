@@ -19294,7 +19294,7 @@
   project_display: 0
   project_global_status: 8
   project_modified: |
-    2011-11-18 03:39:00
+    2011-11-23 19:37:10
   project_subcategory_id: 20
   project_type: 3
   project_subtype: 
@@ -19914,7 +19914,7 @@
   project_display: 0
   project_global_status: 8
   project_modified: |
-    2011-11-23 04:54:37
+    2011-11-23 19:09:15
   project_subcategory_id: 1
   project_type: 2
   project_subtype: 
@@ -20484,5 +20484,69 @@
   project_duration: 0
   project_amount: 200.00
   project_total: 200.00
+  project_entries: 1
+  project_fr_workload: 
+- project_id: 1499
+  project_visible: 0
+  project_deleted: 0
+  project_featured: 0
+  project_rank: 0
+  project_display: 0
+  project_global_status: 1
+  project_modified: |
+    2011-11-23 19:16:42
+  project_subcategory_id: 33
+  project_type: 2
+  project_subtype: 
+  project_job_id: 1199
+  project_status: 1
+  project_name: Web Page Design Needed for Exciting New Company DynaCore Films
+  project_date: 
+  project_duration: 0
+  project_amount: 1050.00
+  project_total: 1050.00
+  project_entries: 0
+  project_fr_workload: 
+- project_id: 1500
+  project_visible: 1
+  project_deleted: 0
+  project_featured: 0
+  project_rank: 0
+  project_display: 0
+  project_global_status: 4
+  project_modified: |
+    2011-11-23 21:05:22
+  project_subcategory_id: 20
+  project_type: 3
+  project_subtype: 
+  project_job_id: 362
+  project_status: 4
+  project_name: Menu data entry
+  project_date: |
+    2011-11-23 12:21:22
+  project_duration: 0
+  project_amount: 5.00
+  project_total: 5.00
+  project_entries: 0
+  project_fr_workload: 
+- project_id: 1501
+  project_visible: 0
+  project_deleted: 0
+  project_featured: 0
+  project_rank: 0
+  project_display: 0
+  project_global_status: 1
+  project_modified: |
+    2011-11-23 21:06:54
+  project_subcategory_id: 15
+  project_type: 2
+  project_subtype: 
+  project_job_id: 1200
+  project_status: 1
+  project_name: Unique Book Cover Design Wanted for The Legacy Lawyers
+  project_date: 
+  project_duration: 0
+  project_amount: 600.00
+  project_total: 600.00
   project_entries: 0
   project_fr_workload: 

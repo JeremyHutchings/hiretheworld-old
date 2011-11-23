@@ -16687,30 +16687,22 @@
   ddate: 2011-11-01
   image: 23ed40461deafad8513d3e976e225bee.png
   featured: 0
-- id: 1931
+- id: 2135
   user_id: 6493
-  title: 
-  category: 
-  url: 
+  title: corpo
+  category: 25
+  url: |
+    https://www.hiretheworld.com/designtourney/project/Fun-Logo-Design-for-Corpo-Connexion/entries/1190/
   description: 
-  ddate: 2011-11-02
-  image: 02cdef43c13046c234baa983ce285f27.jpg
-  featured: 0
-- id: 1932
-  user_id: 6493
-  title: 
-  category: 
-  url: 
-  description: 
-  ddate: 2011-11-02
-  image: de0df1f7102bf99d1fbdfff44e104e74.jpg
+  ddate: 2011-11-23
+  image: 
   featured: 0
 - id: 1933
   user_id: 6493
-  title: 
-  category: 
+  title: dejavu
+  category: 25
   url: 
-  description: 
+  description: designer
   ddate: 2011-11-02
   image: 057e0aa954427fec23c7c0b443c4a870.jpg
   featured: 1
@@ -17747,5 +17739,14 @@
   url: www.poncodesign.com
   description: Sample of print design (standing banner)
   ddate: 2011-11-22
+  image: 
+  featured: 0
+- id: 2136
+  user_id: 6493
+  title: old world
+  category: 25
+  url: 
+  description: sample logo
+  ddate: 2011-11-23
   image: 
   featured: 0

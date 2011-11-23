@@ -81608,7 +81608,7 @@
   site: 3
   body: You have 6 candidates for "Logo and WordPress Blog design"
   deleted: 0
-  read: 0
+  read: 1
   sticky: 0
   date: |
     2011-11-22 19:02:44
@@ -83467,7 +83467,7 @@
   site: 3
   body: archisys has commented on the job application for Logo and WordPress Blog design
   deleted: 0
-  read: 0
+  read: 1
   sticky: 0
   date: |
     2011-11-17 22:19:19
@@ -85018,7 +85018,7 @@
   site: 3
   body: archisys has commented on the job application for Logo and WordPress Blog design
   deleted: 0
-  read: 0
+  read: 1
   sticky: 0
   date: |
     2011-11-20 23:37:53
@@ -85777,7 +85777,7 @@
   site: 1
   body: You sent a credit of ($30.36) to Sun Bpo Solutions (sunbpo)
   deleted: 0
-  read: 0
+  read: 1
   sticky: 0
   date: |
     2011-11-22 14:54:23
@@ -85788,7 +85788,7 @@
   site: 3
   body: Assignment Menu data entry has ended
   deleted: 0
-  read: 0
+  read: 1
   sticky: 0
   date: |
     2011-11-22 14:57:15
@@ -85964,7 +85964,7 @@
   site: 3
   body: Delwar has commented on the contract for Menu data entry
   deleted: 0
-  read: 0
+  read: 1
   sticky: 0
   date: |
     2011-11-22 18:13:30
@@ -86514,7 +86514,7 @@
   site: 3
   body: Azhar Iqbal (azhariqbal73) has commented on the contract for Menu data entry
   deleted: 0
-  read: 0
+  read: 1
   sticky: 0
   date: |
     2011-11-23 02:47:51
@@ -86591,7 +86591,7 @@
   site: 2
   body: Comment on your Winning Entry
   deleted: 0
-  read: 0
+  read: 1
   sticky: 0
   date: |
     2011-11-23 07:49:43
@@ -86617,3 +86617,289 @@
   sticky: 0
   date: |
     2011-11-23 08:34:07
+- id: 8305
+  user_id: 129
+  type: 17
+  source_id: 11624
+  site: 3
+  body: JBiggs has commented on the job application for Logo and WordPress Blog design
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 10:29:09
+- id: 8306
+  user_id: 6620
+  type: 17
+  source_id: 11625
+  site: 3
+  body: JBiggs has commented on the job application for Logo and WordPress Blog design
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 10:29:30
+- id: 8307
+  user_id: 6614
+  type: 17
+  source_id: 11626
+  site: 3
+  body: JBiggs has commented on the job application for Logo and WordPress Blog design
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 10:31:37
+- id: 8308
+  user_id: 6609
+  type: 17
+  source_id: 11627
+  site: 3
+  body: JBiggs has commented on the job application for Logo and WordPress Blog design
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 10:33:06
+- id: 8309
+  user_id: 6595
+  type: 25
+  source_id: 1190
+  site: 2
+  body: Files uploaded by designer for your "Fun Logo Design for Corpo Connexion" Contest
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 10:53:38
+- id: 8310
+  user_id: 6595
+  type: 25
+  source_id: 1190
+  site: 2
+  body: Files uploaded by designer for your "Fun Logo Design for Corpo Connexion" Contest
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 10:54:36
+- id: 8311
+  user_id: 6595
+  type: 26
+  source_id: 38688
+  site: 2
+  body: Comment on your Contest
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 10:55:16
+- id: 8312
+  user_id: 6493
+  type: 27
+  source_id: 38688
+  site: 2
+  body: Comment on your Winning Entry
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 10:57:25
+- id: 8313
+  user_id: 6493
+  type: 23
+  source_id: 333
+  site: 2
+  body: Files Confirmed for your "Fun Logo Design for Corpo Connexion" Contest
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 10:59:30
+- id: 8314
+  user_id: 6595
+  type: 24
+  source_id: 333
+  site: 2
+  body: Files Confirmed for your "Fun Logo Design for Corpo Connexion" Contest - Final Contract Attached
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:02:07
+- id: 8315
+  user_id: 6595
+  type: 26
+  source_id: 38688
+  site: 2
+  body: Comment on your Contest
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:10:26
+- id: 8316
+  user_id: 6493
+  type: 12
+  source_id: 274
+  site: 1
+  body: You requested a withdrawal of $179.00 using PayPal
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:11:13
+- id: 8317
+  user_id: 4654
+  type: 19
+  source_id: 55
+  site: 3
+  body: foodee has commented on the contract for Menu data entry
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 11:17:59
+- id: 8318
+  user_id: 6553
+  type: 7
+  source_id: 1518
+  site: 1
+  body: You sent a credit of ($15.18) to Delwar
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:19:09
+- id: 8319
+  user_id: 6553
+  type: 39
+  source_id: 55
+  site: 3
+  body: Assignment Menu data entry has ended
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:19:09
+- id: 8320
+  user_id: 4654
+  type: 14
+  source_id: 55
+  site: 3
+  body: Assignment Menu data entry has ended. Please provide feedback to receive your final payment.
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 11:19:09
+- id: 8321
+  user_id: 6553
+  type: 39
+  source_id: 54
+  site: 3
+  body: Assignment Menu data entry has ended
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:21:17
+- id: 8322
+  user_id: 6046
+  type: 14
+  source_id: 54
+  site: 3
+  body: Assignment Menu data entry has ended. Please provide feedback to receive your final payment.
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 11:21:17
+- id: 8323
+  user_id: 6553
+  type: 7
+  source_id: 1519
+  site: 1
+  body: You sent a credit of ($31.88) to Azhar Iqbal (azhariqbal73)
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:32:23
+- id: 8324
+  user_id: 6553
+  type: 39
+  source_id: 53
+  site: 3
+  body: Assignment Menu data entry has ended
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:32:23
+- id: 8325
+  user_id: 4572
+  type: 14
+  source_id: 53
+  site: 3
+  body: Assignment Menu data entry has ended. Please provide feedback to receive your final payment.
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:32:23
+- id: 8326
+  user_id: 4572
+  type: 8
+  source_id: 1519
+  site: 1
+  body: You received a credit of $28.35 from foodee
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 11:40:20
+- id: 8327
+  user_id: 6553
+  type: 19
+  source_id: 53
+  site: 3
+  body: Azhar Iqbal (azhariqbal73) has commented on the contract for Menu data entry
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 11:46:56
+- id: 8328
+  user_id: 6651
+  type: 2
+  source_id: 361
+  site: 3
+  body: You have 1 candidates for "Screen Capturing"
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 11:55:25
+- id: 8329
+  user_id: 6553
+  type: 9
+  source_id: 
+  site: 1
+  body: Payment of $77.42 was received. Thank you!
+  deleted: 0
+  read: 0
+  sticky: 0
+  date: |
+    2011-11-23 12:00:02
+- id: 8330
+  user_id: 4572
+  type: 12
+  source_id: 275
+  site: 1
+  body: You requested a withdrawal of $27.35 using Payoneer
+  deleted: 0
+  read: 1
+  sticky: 0
+  date: |
+    2011-11-23 12:13:32

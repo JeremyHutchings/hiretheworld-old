@@ -9418,17 +9418,17 @@
   publish_date: |
     2011-11-10 16:28:51
   close_date: |
-    2011-11-17 19:39:00
+    2011-11-23 11:37:10
   status: 2
   english_req: 
   deleted: 0
   approved: 0
   last_change_date: |
-    2011-11-17 19:39:00
+    2011-11-23 11:37:10
   start_date: 
   accept_applications: 0
   expiry_date: |
-    2011-11-30 16:10:13
+    2011-12-07 11:36:41
 - id: 330
   budget_type_id: 7
   title: dsfdsfsf
@@ -10411,3 +10411,45 @@
   accept_applications: 0
   expiry_date: |
     2011-12-05 08:30:00
+- id: 362
+  budget_type_id: 8
+  title: Menu data entry
+  description: |
+    We're looking for someone to enter restaurant menu data into spreadsheets to be uploaded to our website.
+    
+    You would receive links to menus at various restaurant pages and you would input the data into a Excel spreadsheet.
+    
+    Here's an example of a menu like the ones we'd like entered: http://charmmodernthai.com/lunch.pdf
+    
+    You will also have to do some re-formatting of the data according to our specifications. This will require some common sense and basic knowledge of food items and North American restaurant menus.
+  deliverables: |
+    There's a file attached of the Excel format that we want the files in. 
+    
+    We will pay on a per-item basis. Depending on your speed we predict each menu will take about 20-30 minutes to enter the data and correctly format and organize the info. At this point we have a small number of menus that need to be transcribed.
+    
+    Some menus are longer than others. For some menus you will be able to cut-and-paste and then edit the data as opposed to transcribing.
+    
+    Your work must be 99% error free and follow our style guide (which we will provide).
+  subcategory_id: 20
+  type: p
+  duration: 
+  workload: 
+  budget: 5
+  estimated_start_date: 
+  estimated_end_date: 
+  file: 
+  owner_id: 6553
+  private: 0
+  publish_date: |
+    2011-11-23 12:21:22
+  close_date: 
+  status: 4
+  english_req: 
+  deleted: 0
+  approved: 0
+  last_change_date: |
+    2011-11-23 13:05:22
+  start_date: 
+  accept_applications: 0
+  expiry_date: |
+    2011-12-05 11:37:20

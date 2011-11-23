@@ -405,7 +405,7 @@ class Job extends BaseProject
    */
   public function isPrivate()
   {
-    return ( $this->job->is('draft') or $this->job->is('pending') or ($this->private == 1) );
+    return ( $this->is('draft') or $this->is('pending') or ($this->private == 1) );
   }
 
   /**

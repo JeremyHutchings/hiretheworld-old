@@ -447,24 +447,27 @@
   provider_id: 4572
   start_date: |
     2011-11-16 13:43:29
-  end_date: 
-  reason_id: 
+  end_date: |
+    2011-11-23 11:32:23
+  reason_id: 1
   application_id: 1097
 - id: 54
   job_id: 329
   provider_id: 6046
   start_date: |
     2011-11-16 16:14:13
-  end_date: 
-  reason_id: 
+  end_date: |
+    2011-11-23 11:21:17
+  reason_id: 2
   application_id: 1122
 - id: 55
   job_id: 329
   provider_id: 4654
   start_date: |
     2011-11-16 17:04:13
-  end_date: 
-  reason_id: 
+  end_date: |
+    2011-11-23 11:19:09
+  reason_id: 1
   application_id: 1110
 - id: 56
   job_id: 329

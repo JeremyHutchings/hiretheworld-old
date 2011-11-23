@@ -1853,3 +1853,17 @@
   date: |
     2011-11-23 00:25:59
   status: 1
+- id: 274
+  user_id: 6493
+  amount: 179
+  method_id: 479
+  date: |
+    2011-11-23 11:11:13
+  status: 1
+- id: 275
+  user_id: 4572
+  amount: 27.35
+  method_id: 288
+  date: |
+    2011-11-23 12:13:32
+  status: 1

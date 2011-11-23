@@ -191,6 +191,6 @@
   cnt_ended: 0
   cnt_total: 2
 - job_id: 329
-  cnt_in_progress: 3
-  cnt_ended: 1
+  cnt_in_progress: 0
+  cnt_ended: 4
   cnt_total: 4
