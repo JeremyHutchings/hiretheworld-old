@@ -70,6 +70,7 @@ class SystemProject extends BaseModel
   //  'freelance'       => 3,
   //  'idea_contests'   => 4,
   //  'viral_contests'  => 5,
+  //  'assignment'      => 101,
   static $_PROJECT_MODEL =
     array
     (
