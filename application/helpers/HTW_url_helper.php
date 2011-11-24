@@ -167,7 +167,7 @@ function correct_url($address)
 }
 
 /**
-* Searches a comment for any number preceded by a hashtag, and uses the passed in array of entry objects to automaticall turn it into a link to the entry, and and the toolip class for the image preview hover.
+* Searches a comment for any number preceded by a hashtag, and uses the passed in array of entry objects to automatically turn it into a link to the entry, and adds the toolip class for the image preview hover.
 * The comment must contain the same entry numbers as in the array passed in
 *
 *@param string $comment , array $entries
