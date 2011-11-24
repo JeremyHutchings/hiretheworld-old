@@ -49,7 +49,7 @@
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is
     <? if( $job->status() == 'Pending' ): ?>
       <a href="#" class="pending">Pending</a>
-      <div class = "prepend-small span-6 hidden pending-content"> You job posting is currently <strong>in moderation</strong>. We're reviewing your posting to make sure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a> - this normally takes a few minutes, but may occasionally take longer. Once it's approved your job will become public, any queued invitations will be sent and people will be able to view and apply for it. In the unlikely event that you job needs any changes before becoming public - we'll get in touch with you immediately.</div>
+      <div class = "prepend-small span-6 hidden pending-content"> Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.</div>
     <? else: ?>
       <?= $job->status();?>
     <?endif?>
@@ -152,7 +152,7 @@
    ?>
     <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
     <? if( !$job_approved ): ?>
-    <div class = "prepend-small span-6 hidden invite-content"> You job posting is currently <strong>in moderation</strong>. We're reviewing your posting to make sure it meets our quality standards. Once your job is approved - which shouldn't take long - you can invite contractors.</div>
+    <div class = "prepend-small span-6 hidden invite-content">You job posting is currently being reviewed to ensure it meets our quality standards. Once your job is approved you will be able to invite contractors.</div>
     <? endif ?>
   <? endif ?>
 

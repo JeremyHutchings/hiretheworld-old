@@ -686,7 +686,7 @@ class Jobs extends CI_Controller {
         $this->job->save();
         if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) or !$paymentConfident)
           $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
-        $this->session->set_usermsg(2, 'Congratulations on posting a new job! You job posting is currently <strong>in moderation</strong>. We\'re reviewing your posting to make sure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a> - this normally takes a few minutes, but may occasionally take longer. Once it\'s approved your job will become public, any queued invitations will be sent and people will be able to view and apply for it. In the unlikely event that you job needs any changes before becoming public - we\'ll get in touch with you immediately.');
+        $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
       }
       else
       {
