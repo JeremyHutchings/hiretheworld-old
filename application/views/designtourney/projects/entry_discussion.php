@@ -15,11 +15,26 @@
           <? else: ?>
           <strong class="font-dark">Private Discussion with Contest Holder</strong>
           <? endif ?>
-        </div>
+          <strong class="prepend-small hint"> Use a # to tag an entry (ex. #1)</strong>
+          </div>
         <div class="span-5 prepend-7 last font-dark">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
         </div>
       </div>
+      <? if( $this->auth_user->loggedIn() ): ?>
+        <div class="span-24 last">
+          <form id="formcomment-form" action="<?= site_url('designtourney/design/add/comment') ?>" method="post">
+            <?= form_textarea('body', '', 'class="span-24"') ?>
+            <?= form_hidden('project_id',$project->id) ?>
+            <?= form_hidden('user_id',$this->auth_user->id) ?>
+            <?= form_hidden('designer_id',$designer->id) ?>
+            <?= form_hidden('entry_id',$entry->id) ?>
+            <div class="span-24 prepend-top align-right last">
+              <a class="btn-post-comment action" href="#">Submit</a>
+            </div>
+            </form>
+        </div>
+      <? endif ?>
       <div class="span-24 last comments">
         <? foreach($comments as $comment): ?>
           <?
@@ -53,21 +68,6 @@
           </div>
         <? endforeach ?>
       </div>
-
-      <? if( $this->auth_user->loggedIn() ): ?>
-        <div class="span-24 last">
-          <form id="formcomment-form" action="<?= site_url('designtourney/design/add/comment') ?>" method="post">
-            <?= form_textarea('body', '', 'class="span-24"') ?>
-            <?= form_hidden('project_id',$project->id) ?>
-            <?= form_hidden('user_id',$this->auth_user->id) ?>
-            <?= form_hidden('designer_id',$designer->id) ?>
-            <?= form_hidden('entry_id',$entry->id) ?>
-            <div class="span-24 prepend-top align-right last">
-              <a class="btn-post-comment action" href="#">Submit</a>
-            </div>
-            </form>
-        </div>
-      <? endif ?>
     </div>
   <? endif ?>
   </div>
