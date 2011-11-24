@@ -1056,14 +1056,9 @@ class Job extends BaseProject
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
-      // Add the difference of time lost when job was in moderation
-      $time_passed = diff('now', $this->publish_date);
-      $publish_date = strtotime( '+ '. $time_passed->days.' days', strtotime( $this->publish_date ) );
-      $publish_date = strtotime( '+ '. $time_passed->hours.' hours', strtotime( $this->publish_date ) );
-      $expiry_date = strtotime( '+ '. $time_passed->days.' days', strtotime( $this->expiry_date ) );
-      $expiry_date = strtotime( '+ '. $time_passed->hours.' hours', strtotime( $this->expiry_date ) );
-      $this->publish_date = date('Y-m-d H:i:s', $publish_date);
-      $this->expiry_date = date('Y-m-d H:i:s', $expiry_date);
+      // Reset the publish and expiry dates to make up for moderation time
+      $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+      $this->publish_date = date( 'Y-m-d H:i:s' );
 
       if( $this->save() )
       {
@@ -1086,6 +1081,7 @@ class Job extends BaseProject
 
     $this->status = self::$_STATUS['open'];
     $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $this->publish_date = date( 'Y-m-d H:i:s' );
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
 
