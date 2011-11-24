@@ -1056,7 +1056,7 @@ class Job extends BaseProject
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
-      // Add the difference of time lost when job was in moderation
+      // Reset the publish and expiry dates to make up for moderation time
       $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
       $this->publish_date = date( 'Y-m-d H:i:s' );
 
