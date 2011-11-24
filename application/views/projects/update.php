@@ -99,14 +99,22 @@
 
       $resultClasses[] = 'result';
       $resultClasses[] = $isOpen ? 'open' : 'closed';
-      if ($proj->project_featured)
-      {
+
+      // todo: Fix this to not use a magic number - do it properly, and account for pro & featured at the same time.
+      if ($proj->project_type != $this->config->item('sites')->freelance && $proj->obj->budget_type_id == 6) {
+        $featuredOverlay = '<div class="overlay">Pro</div>';
         $resultClasses[] = 'featured';
-        $featuredOverlay = '<div class="overlay">Featured</div>';
-      }
-      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
-      {
         $resultClasses[] = 'highlight';
+      } else {
+        if ($proj->project_featured)  {
+          $featuredOverlay = '<div class="overlay">Featured</div>';
+          $resultClasses[] = 'featured';
+        }
+
+        if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
+        {
+          $resultClasses[] = 'highlight';
+        }
       }
     ?>
     <div class="<?= implode(' ', $resultClasses) ?>"><?= $featuredOverlay ?>
