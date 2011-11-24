@@ -889,7 +889,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
     $this->assertEquals($amount, $row->debit, "debit $amount");
     $this->assertEquals(0, $row->credit, "credit 0");
-    $this->assertEquals(Ledger::$_ATTR['default'] | Ledger::$_ATTR['htwdiscount'], $row->attr, "htwdiscount attr set");
+    $this->assertEquals(Ledger::$_ATTR['htwdiscount'], $row->attr, "htwdiscount attr set");
 
     // can assume that the next row is the second half of the transaction
     $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
@@ -900,7 +900,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
     $this->assertEquals(0, $row->debit, "debit 0");
     $this->assertEquals($amount, $row->credit, "credit $amount");
-    $this->assertEquals(Ledger::$_ATTR['default'] | Ledger::$_ATTR['htwdiscount'], $row->attr, "htwdiscount attr set");
+    $this->assertEquals(Ledger::$_ATTR['htwdiscount'], $row->attr, "htwdiscount attr set");
   }
 
   /**
@@ -1108,21 +1108,21 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 345.67;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 300, 1, null));
-    $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
     $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(45.67, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(300, 1));
-    $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
     $this->assertEquals(300, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(345.67, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
-    $this->assertEquals(45.67, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
     $this->assertEquals(300, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(45.67, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(345.67, Ledger::userBalance(1, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
@@ -1132,21 +1132,21 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 456.78;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 400, 1, null));
-    $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
     $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(56.78, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(401, 1));
-    $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
     $this->assertEquals(401, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(457.78, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
-    $this->assertEquals(55.78, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
     $this->assertEquals(401, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(55.78, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(456.78, Ledger::userBalance(1, 98));
     $this->assertEquals(1, Ledger::userBalance(1, null));
 
@@ -1158,15 +1158,15 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(100, 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(200, 1));
-    $this->assertEquals(100, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
     $this->assertEquals(200, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(100, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(300, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
-    $this->assertEquals(367.89, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(267.89, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
     $this->assertEquals(200, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals(100, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(567.89, Ledger::userBalance(1, 98));
     $this->assertEquals(0, Ledger::userBalance(1, null));
 
@@ -1223,14 +1223,14 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 345.67;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 300, 1, 99));
-    $this->assertEquals(45.67, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
     $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(45.67, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(45.67, Ledger::userBalance(1, 99));
     $this->assertEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(300, 1, 99));
-    $this->assertEquals(45.67, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
     $this->assertEquals(300, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(45.67, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(345.67, Ledger::userBalance(1, 99));
@@ -1250,14 +1250,14 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 456.78;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 400, 1, 99));
-    $this->assertEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
     $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(56.78, Ledger::userBalance(1, 99));
     $this->assertEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(401, 1, 99));
-    $this->assertEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
     $this->assertEquals(401, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(457.78, Ledger::userBalance(1, 99));
@@ -1278,7 +1278,7 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(100, 1, 99));
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(200, 1, 99));
-    $this->assertEquals(100, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
     $this->assertEquals(200, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(100, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(300, Ledger::userBalance(1, 99));
@@ -1292,7 +1292,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(0, Ledger::userBalance(1, null));
     $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
     $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(100, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount'])); // because the amount is converted
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
     $this->assertEquals(0, Ledger::userBalance(1, 99));
     $this->assertEquals(567.89, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
     $this->assertEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));

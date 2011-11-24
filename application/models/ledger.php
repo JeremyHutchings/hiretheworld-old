@@ -162,6 +162,10 @@ class Ledger extends BaseModel
     'reversed'    => 32768  // set if a transaction has been reversed
   );
 
+  // tolerance when compairng floating point numbers
+  /** @var static float */
+  static $_TOLERANCE = 1e-10;
+
   /** @var ledger constructor */
   function __construct()
   {
@@ -1017,6 +1021,29 @@ class Ledger extends BaseModel
   }
 
   /**
+   * use discount
+   *
+   * Use discount to pay for something.  This method should be called
+   * right before a call to transfer funds into a project account so
+   * that the released discount can not be withdrawn by the user who
+   * is paying with a discount.
+   *
+   * Return transaction ids or false on error.
+   *
+   * @param double
+   * @param integer
+   * @param integer
+   * @param string
+   * @param string
+   * @param integer
+   * @return mixed array|false
+   */
+  public static function useDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
+  {
+    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $project_id, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
+  }
+
+  /**
    * add funds into an account to create a discount
    *
    * Add $amount in $currency into $user_id's $project_id account.  Set
@@ -1042,7 +1069,7 @@ class Ledger extends BaseModel
    */
   public static function addDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
-    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['default'] | self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id);
+    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id);
   }
 
   /**
@@ -1190,18 +1217,19 @@ class Ledger extends BaseModel
 
     // transfer credits, debits, then fund any remainder from a payment
     // method
-    $credits_balance = ($use_credits) ? self::balance($user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
+    $credits_balance = ($use_credits) ? self::userbalance($user_id, null, $currency, self::$_ATTR['htwcredit']) : 0;
     $credits_balance = (is_numeric($use_credits) && ($use_credits < $credits_balance)) ? $use_credits : $credits_balance;
+    $discount_balance = self::userbalance($user_id, null, $currency, self::$_ATTR['htwdiscount']);
     $default_balance = self::userBalance($user_id, null, $currency);
-    $default_balance -= $credits_balance;
+    $default_balance -= ($credits_balance + $discount_balance);
 
     $remaining_amount = $amount;
 
     // check to see if enough funds are available
-    if (($credits_balance + $default_balance) < $remaining_amount)
+    if (($credits_balance + $discount_balance + $default_balance) < $remaining_amount)
     {
       // try to charge payment method
-      $segment_amount = $amount - ($credits_balance + $default_balance);
+      $segment_amount = $amount - ($credits_balance + $discount_balance + $default_balance);
       $remaining_amount -= $segment_amount;
 
       // charge payment method so that there is enough in the default
@@ -1222,17 +1250,10 @@ class Ledger extends BaseModel
         return false;
       }
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-      // Re-query default balance after a sucessful fundUser because it
-      // has changed.  This isn't strictly necessary because
-      // $default_balance isn't used to determine a transfer amount
-      // after this.
-      //$default_balance = self::userBalance($user_id, null, $currency);
-      //$default_balance -= $credits_balance;
     }
 
     // use user credits
-    if (($credits_balance > 0) && ($remaining_amount > 0))
+    if (($credits_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
     {
       $segment_amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
       $remaining_amount -= $segment_amount;
@@ -1247,8 +1268,24 @@ class Ledger extends BaseModel
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
     }
 
+    // use discount
+    if (($discount_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
+    {
+      $segment_amount = ($discount_balance < $remaining_amount) ? $discount_balance : $remaining_amount;
+      $remaining_amount -= $segment_amount;
+
+      // transfer user discount into project discount
+      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      if (!$last_transaction_ids)
+      {
+        self::reverseTransactionIds($transaction_ids);
+        return false;
+      }
+      $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+    }
+
     // use user default
-    if (($default_balance > 0) && ($remaining_amount > 0))
+    if (($default_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
     {
       // nothing is happening here, but $remaining_amount should be zero
       // after this
@@ -1267,7 +1304,7 @@ class Ledger extends BaseModel
     }
 
     // sanity check on remaining amount
-    if ($remaining_amount > 0)
+    if ($remaining_amount > self::$_TOLERANCE)
     {
       self::reverseTransactionIds($transaction_ids);
       return false;
@@ -1304,18 +1341,19 @@ class Ledger extends BaseModel
 
     // transfer credits, debits, then fund any remainder from a payment
     // method
-    $credits_balance = ($use_credits) ? self::balance($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
+    $credits_balance = ($use_credits) ? self::userbalance($user_id, $project_id, $currency, self::$_ATTR['htwcredit']) : 0;
     $credits_balance = (is_numeric($use_credits) && ($use_credits < $credits_balance)) ? $use_credits : $credits_balance;
+    $discount_balance = self::userbalance($user_id, $project_id, $currency, self::$_ATTR['htwdiscount']);
     $default_balance = self::userBalance($user_id, $project_id, $currency);
-    $default_balance -= $credits_balance;
+    $default_balance -= ($credits_balance + $discount_balance);
 
     $remaining_amount = $amount;
 
     // check to see if enough funds are available
-    if (($credits_balance + $default_balance) < $amount)
+    if (($credits_balance + $discount_balance + $default_balance) < $amount)
     {
       // try to fund project first
-      $segment_amount = $amount - ($credits_balance + $default_balance);
+      $segment_amount = $amount - ($credits_balance + $discount_balance + $default_balance);
       $remaining_amount -= $segment_amount;
 
       // charge payment method so that there is enough in the default
@@ -1328,22 +1366,21 @@ class Ledger extends BaseModel
       }
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
 
-      // Need to re-query credit balance because it might have changed
-      // after fundProject.  Increase remaining amount by credit
-      // differenc because we need to 'use' those credits before
-      // transferring them to another user.
-      $new_credits_balance = ($use_credits) ? self::balance($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
+      // Need to re-query credit and discount balances because they
+      // might have changed after fundProject.  Increase remaining
+      // amounts by differences because we need to 'use' those credits
+      // and discounts before transferring them to another user.
+      $new_credits_balance = ($use_credits) ? self::userbalance($user_id, $project_id, $currency, self::$_ATTR['htwcredit']) : 0;
       $remaining_amount += $new_credits_balance - $credits_balance;
       $credits_balance = $new_credits_balance;
 
-      // re-querying default balance isn't necessary as explained in the
-      // fundProject method
-      //$default_balance = self::userBalance($user_id, null, $currency);
-      //$default_balance -= $credits_balance;
+      $new_discount_balance = self::userbalance($user_id, $project_id, $currency, self::$_ATTR['htwdiscount']);
+      $remaining_amount += $new_discount_balance - $discount_balance;
+      $discount_balance = $new_discount_balance;
     }
 
-    // use user credits
-    if (($credits_balance > 0) && ($remaining_amount > 0))
+    // use credits
+    if (($credits_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
     {
       $segment_amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
       $remaining_amount -= $segment_amount;
@@ -1358,8 +1395,24 @@ class Ledger extends BaseModel
       $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
     }
 
+    // use discount
+    if (($discount_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
+    {
+      $segment_amount = ($discount_balance < $remaining_amount) ? $discount_balance : $remaining_amount;
+      $remaining_amount -= $segment_amount;
+
+      // convert discount to default funds first
+      $last_transaction_ids = self::useDiscount($segment_amount, $user_id, $project_id, $currency);
+      if (!$last_transaction_ids)
+      {
+        self::reverseTransactionIds($transaction_ids);
+        return false;
+      }
+      $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+    }
+
     // use user default
-    if (($default_balance > 0) && ($remaining_amount > 0))
+    if (($default_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
     {
       // nothing is happening here, but $remaining_amount should be zero
       // after this
@@ -1368,7 +1421,7 @@ class Ledger extends BaseModel
     }
 
     // sanity check on remaining amount
-    if ($remaining_amount > 0)
+    if ($remaining_amount > self::$_TOLERANCE)
     {
       self::reverseTransactionIds($transaction_ids);
       return false;
@@ -1681,147 +1734,27 @@ class Ledger extends BaseModel
     // if enough funds are available, create a 'completed' transaction
     // - try to fund from project credits first, then user credits, and
     //   finally any positive balance in the user's main account
-    $balance_project_credits = ($use_project_credits) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
-    $balance_project_default = ($use_project_balance) ? self::balance($source->user_id, $source->project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['default']) : 0;
+    $balance_project_credits = ($use_project_credits) ? self::userbalance($source->user_id, $source->project_id, $source->currency, self::$_ATTR['htwcredit']) : 0;
+    $balance_project_discount = ($use_project_balance) ? self::userbalance($source->user_id, $source->project_id, $source->currency, self::$_ATTR['htwdiscount']) : 0;
+    $balance_project_default = ($use_project_balance) ? self::userBalance($source->user_id, $source->project_id, $source->currency) : 0;
+    $balance_project_default -= ($balance_project_credits + $balance_project_discount);
 
-    $balance_user_credits = ($use_credits) ? self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwcredit']) : 0;
-    $balance_user_default = self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['default']);
+    $balance_user_credits = ($use_credits) ? self::userbalance($source->user_id, null, $source->currency, self::$_ATTR['htwcredit']) : 0;
+    $balance_user_discount = self::userbalance($source->user_id, null, $source->currency, self::$_ATTR['htwdiscount']);
+    $balance_user_default = self::userBalance($source->user_id, null, $source->currency);
+    $balance_user_default -= ($balance_user_credits + $balance_user_discount);
 
-    if (($balance_project_credits + $balance_project_default + $balance_user_credits + $balance_user_default) >= $source->debit)
+    if (($balance_project_credits + $balance_project_discount + $balance_project_default + $balance_user_credits + $balance_user_discount + $balance_user_default) >= $source->debit)
     {
-      $remaining_amount = $payment_amount;
-
-      // use project credits (type 2 transfer only)
-      if (($balance_project_credits > 0) && ($remaining_amount > 0))
+      if ($use_project_balance)
       {
-        $amount = ($balance_project_credits < $remaining_amount) ? $balance_project_credits : $remaining_amount;
-        $remaining_amount -= $amount;
-
-        // convert htw credits to real funds first
-        $last_transaction_ids = self::useCredits($amount, $source->user_id, $source->project_id, $source->currency);
-        if (!$last_transaction_ids)
-        {
-          self::reverseTransactionIds($transaction_ids);
-          return false;
-        }
-        $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+        return self::transferProject($target->user_id, $source->debit, $source->user_id, $source->project_id, $source->currency, null, null, $use_credits, false);
+      }
+      else
+      {
+        return self::fundProject($target->credit, $target->user_id, $target->project_id, $target->currency, null, null, $use_credits, false);
       }
 
-      // use project default (type 2 transfer only)
-      if (($balance_project_default > 0) && ($remaining_amount > 0))
-      {
-        $amount = ($balance_project_default < $remaining_amount) ? $balance_project_default : $remaining_amount;
-        $remaining_amount -= $amount;
-      }
-
-      // use user credits (type 2 if $use_project_balance)
-      if (($balance_user_credits > 0) && ($remaining_amount > 0))
-      {
-        $amount = ($balance_user_credits < $remaining_amount) ? $balance_user_credits : $remaining_amount;
-        $remaining_amount -= $amount;
-
-        // transfer credits from default to project account, or if we
-        // are switching users, convert htw credits to real funds first
-        if ($source->user_id != $target->user_id)
-        {
-          // convert credits
-          $last_transaction_ids = self::useCredits($amount, $source->user_id, null, $source->currency);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-          // if type 2, transfer from source default account to source
-          // project account
-          if ($use_project_balance)
-          {
-            $last_transaction_ids = self::transfer($amount, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source->user_id, $source->project_id, null, null, $source->currency);
-            if (!$last_transaction_ids)
-            {
-              self::reverseTransactionIds($transaction_ids);
-              return false;
-            }
-            $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-          }
-
-        }
-        else
-        {
-          // transition the credits to project
-          $last_transaction_ids = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount, null, self::$_ATTR['htwcredit']);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-          // since we've transferred $amount credits, we will not need
-          // to transition that amount later on
-          $payment_amount -= $amount;
-        }
-
-      }
-
-      // use user default (type 2 if $use_project_balance)
-      $balance_default = $balance_project_default + $balance_project_credits;
-      if (($balance_default > 0) && ($remaining_amount > 0))
-      {
-        $amount = ($balance_default < $remaining_amount) ? $balance_default : $remaining_amount;
-        $remaining_amount -= $amount;
-
-        // if type 2, transfer from source default account to source
-        // project account
-        if ($use_project_balance)
-        {
-          $last_transaction_ids = self::transfer($amount, $source->user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source->user_id, $source->project_id, null, null, $source->currency);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-        }
-
-      }
-
-      // transition any discount amounts
-      if (($payment_amount > 0) && ($source->user_id == $target->user_id))
-      {
-        $balance_user_discount = self::balance($source->user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $source->currency, self::$_ATTR['htwdiscount']);
-        $amount = ($balance_user_discount < $payment_amount) ? $balance_user_discount : $payment_amount;
-        if ($amount > 0)
-        {
-          $last_transaction_ids = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $amount, null, self::$_ATTR['default'] | self::$_ATTR['htwdiscount']);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-          // don't need to transition the amount we just transitioned
-          $payment_amount -= $amount;
-        }
-
-      }
-
-      // transition any balance to completed - may not be $source->debit
-      // if we did a credit transfer earlier
-      if ($payment_amount > 0)
-      {
-        $last_transaction_ids = self::transitionHelper($transaction_id, self::$_STATUS['completed'], $payment_amount);
-        if (!$last_transaction_ids)
-        {
-          self::reverseTransactionIds($transaction_ids);
-          return false;
-        }
-        $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-      }
-
-      return $transaction_ids;
     }
 
     // if there are not enough funds available:
@@ -2090,7 +2023,7 @@ class Ledger extends BaseModel
     // default account
     foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
     {
-      if ($payment_method_amount > 0)
+      if ($payment_method_amount > self::$_TOLERANCE)
       {
         $last_transaction_ids = self::fundUser($payment_method_amount, $user_id, $payment_method_id, $currency);
         if (!$last_transaction_ids)
