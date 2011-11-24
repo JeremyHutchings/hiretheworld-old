@@ -122,7 +122,7 @@
     <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>
     </li>
-    <? if ($this->auth_user->hasApplied($job)): ?>
+    <? if( $this->auth_user->hasApplied($job) ): ?>
       <li class="last <?= ($page == 'application')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
@@ -155,6 +155,10 @@
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
-  <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
+  <? if( $this->auth_user->childModel('fr_user')->isInvitedTo($job) ): ?>
+    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Decline Invitation</a>
+  <? else: ?>
+    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
+  <? endif ?>
 <? endif ?>
 </div>

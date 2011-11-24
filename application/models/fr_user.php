@@ -295,7 +295,7 @@ class FR_User extends HTW_User
     {
       $ci = &get_instance();
       $ci->load->model('candidate', 'application', true);
-      $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status !=' => 5, 'status !=' => 1) );
+      $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status != ' => 5) );
       $this->_custom_vars[$index] = ($cnt > 0);
     }
     return $this->_custom_vars[$index];
