@@ -413,7 +413,7 @@ class CandidateTest extends CIUnit_TestCase
     }
     else if ($candidate->status == 1)
     {
-      $expectedOutput = 'Application Draft';
+      $expectedOutput = 'Draft';
       $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
     }
     else
@@ -448,7 +448,7 @@ class CandidateTest extends CIUnit_TestCase
     }
     else if ($candidate->status == 1)
     {
-      $expectedOutput = 'Application Draft';
+      $expectedOutput = 'Draft';
       $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
     }
     else
@@ -472,12 +472,25 @@ class CandidateTest extends CIUnit_TestCase
     $candidate->id = '';
     for( $status = 0; $status < 20; $status++ )
       $this->assertFalse($candidate->is($status));
-
+    
+    // Existing candidate
     $candidate->id = 12345;
-    for( $realStatus = 0; $realStatus < 20; $realStatus++ )
+
+    // Empty status is nothing
+    foreach( array(null, 0, '') as $realStatus )
     {
-      $candidate->id = $realStatus;
+      $candidate->status = $realStatus;
       for( $testStatus = 0; $testStatus < 20; $testStatus++ )
+      {
+        $this->assertFalse($candidate->is($testStatus), "Testing if status 0 is $testStatus");
+        $this->assertFalse($candidate->is(array($testStatus-1, $testStatus, $testStatus+1)), "Testing if status 0 is $testStatus");
+      }
+    }
+
+    for( $realStatus = 1; $realStatus < 20; $realStatus++ )
+    {
+      $candidate->status = $realStatus;
+      for( $testStatus = 1; $testStatus < 20; $testStatus++ )
       {
         if( $realStatus == $testStatus )
         {
@@ -523,10 +536,18 @@ class CandidateTest extends CIUnit_TestCase
   public function test_allowReject()
   {
     global $candidate;
-    if( $candidate->status == 1 || $candidate->status == 4 || $candidate->status == 3 || $candidate->status == 8 || $candidate->status == 9 )
-      $this->assertFalse($candidate->allowReject());
-    else
+
+    // Non-existing candidate can not be rejected
+    $candidate->id = '';
+    for( $status = 0; $status < 20; $status++ )
+      $this->assertFalse($candidate->allowReject($status));
+    
+    // Existing candidate
+    $candidate->id = 12345;
+    if( $candidate->status == 6 or $candidate->status == 7 )
       $this->assertTrue($candidate->allowReject());
+    else
+      $this->assertFalse($candidate->allowReject());
   }
 
   /**

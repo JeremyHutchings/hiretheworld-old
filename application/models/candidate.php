@@ -402,7 +402,7 @@ class Candidate extends BaseModel
    */
   public function is($status)
   {
-    if (!$this->exists())
+    if( !$this->exists() or empty($this->status) )
     {
       return false;
     }
@@ -413,7 +413,7 @@ class Candidate extends BaseModel
       if( isset(self::$_STATUS[$cur]) )
         $cur = self::$_STATUS[$cur];
       
-      if($this->status == $cur) return true;
+      if( $this->status == $cur ) return true;
     }
 
     return false;
@@ -445,24 +445,21 @@ class Candidate extends BaseModel
   {
     return ($this->exists()
         and ($this->status == self::$_STATUS['applied']
-        or $this->status == self::$_STATUS['interviewing']));
+         or $this->status == self::$_STATUS['interviewing']));
   }
 
   /**
    * Checks if the bid for this application can be changed.
-   * Pending, withdrawn, rejected and hired applications cannot be changed
+   * Only applications in 'draft', 'applied' and 'interviewing' states can be rejected
    *
    * @return boolean
    */
   public function allowBidChange()
   {
-    return ($this->exists() 
-        and $this->status != self::$_STATUS['pending']
-        and $this->status != self::$_STATUS['hired']
-        and $this->status != self::$_STATUS['completed']
-        and $this->status != self::$_STATUS['finalized']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['rejected']);
+    return ($this->exists()
+        and ($this->status == self::$_STATUS['draft']
+         or $this->status == self::$_STATUS['applied']
+         or $this->status == self::$_STATUS['interviewing']));
   }
 
   /**
