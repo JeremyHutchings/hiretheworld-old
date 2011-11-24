@@ -32,7 +32,7 @@ CREATE  TABLE `privacy_level` (
   PRIMARY KEY (`id`) )
 COMMENT = 'List of privacy levels';
 
-insert into `privacy_level` (id, title, description) values
+insert into `privacy_level` (id, name, description) values
 (1, 'Only Me', 'Only you will be able to see this item, no-one else.'),
 (2, 'People I Work With', 'Only people that you work with on HiretheWorld will be able to see this item.'),
 (3, 'HiretheWorld Members', 'Other HiretheWorld members will be able to see this item.'),
@@ -65,7 +65,7 @@ CREATE TABLE `portfolio_comments` (
   `comment_id` int(11) NOT NULL,
   `portfolio_item_id` int(11) NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `project_comment` (`project_id`,`comment_id`),
+  KEY `portfolio_comment` (`portfolio_item_id`,`comment_id`),
   KEY `comment` (`comment_id`)
 );
 
