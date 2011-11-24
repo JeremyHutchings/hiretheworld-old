@@ -532,7 +532,10 @@
     <? endif ?>
   </div>
   <div class="span-4 last">
-    <? //$this->load->view('announcements/dashboard-welcome'); ?>
-    <? $this->load->view('announcements/prices-dropped'); ?>
+    <? if($this->auth_user->isProvider()): ?>
+      <? $this->load->view('announcements/prices-dropped'); ?>
+    <? else: ?>
+      <? $this->load->view('announcements/dashboard-welcome'); ?>
+    <? endif ?>
   </div>
 </div>
