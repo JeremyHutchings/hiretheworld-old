@@ -1653,9 +1653,88 @@ class LedgerTest extends CIUnit_TestCase
 
   /**
    * test acceptTransfer
+   *
+   * test type 1 proposed transfers only; don't autofund
    */
-  public function testAcceptTransfer()
+  public function testAcceptTransfer_type1a()
   {
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // fail on a transaction id that doesn't exist
+    $transaction_ids = Ledger::acceptTransfer(3);
+    $this->assertFalse($transaction_ids, "failing on a non-existent transaction");
+
+    // accept transfer, don't use credits, don't autofund
+    $transaction_ids = array();
+    $amount = 123.45;
+
+    $tx_id = Ledger::proposeTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+
+    // fail on transaction without enough funding
+    $status = Ledger::acceptTransfer($tx_id, false, false);
+    $this->assertFalse($status, "not enough funds to cover proposed transfers");
+
+    // cover transaction with default
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, false));
+    $this->assertEquals(0, Ledger::userBalance(1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // cover transaction with credits
+    $transaction_ids = array();
+    $amount = 234.56;
+
+    $tx_id = Ledger::proposeTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+
+    // fail on transaction without enough funding
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits($amount, 1, null));
+
+    $status = Ledger::acceptTransfer($tx_id, false, false);
+    $this->assertFalse($status, "not enough funds to cover proposed transfers");
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, false));
+    $this->assertEquals(0, Ledger::userBalance(1, null));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertEquals($amount, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // cover transaction with discount
+    $transaction_ids = array();
+    $amount = 345.67;
+
+    $tx_id = Ledger::proposeTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, false));
+    $this->assertEquals(0, Ledger::userBalance(1, null));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertEquals($amount, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // cover transaction with a combination of cash and credits
+
+
+    // accept the last transaction id
+    //$transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id));
   }
 
 }
