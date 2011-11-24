@@ -1682,7 +1682,6 @@ class LedgerTest extends CIUnit_TestCase
 
     // cover transaction with default
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
-
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, false));
     $this->assertEquals(0, Ledger::userBalance(1, null));
     $this->assertEquals($amount, Ledger::userBalance(1, 99));

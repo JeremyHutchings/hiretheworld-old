@@ -1220,8 +1220,7 @@ class Ledger extends BaseModel
     $credits_balance = ($use_credits) ? self::userbalance($user_id, null, $currency, self::$_ATTR['htwcredit']) : 0;
     $credits_balance = (is_numeric($use_credits) && ($use_credits < $credits_balance)) ? $use_credits : $credits_balance;
     $discount_balance = self::userbalance($user_id, null, $currency, self::$_ATTR['htwdiscount']);
-    $default_balance = self::userBalance($user_id, null, $currency);
-    $default_balance -= ($credits_balance + $discount_balance);
+    $default_balance = self::userbalance($user_id, null, $currency, self::$_ATTR['default']);
 
     $remaining_amount = $amount;
 
@@ -1344,8 +1343,7 @@ class Ledger extends BaseModel
     $credits_balance = ($use_credits) ? self::userbalance($user_id, $project_id, $currency, self::$_ATTR['htwcredit']) : 0;
     $credits_balance = (is_numeric($use_credits) && ($use_credits < $credits_balance)) ? $use_credits : $credits_balance;
     $discount_balance = self::userbalance($user_id, $project_id, $currency, self::$_ATTR['htwdiscount']);
-    $default_balance = self::userBalance($user_id, $project_id, $currency);
-    $default_balance -= ($credits_balance + $discount_balance);
+    $default_balance = self::userbalance($user_id, $project_id, $currency, self::$_ATTR['default']);
 
     $remaining_amount = $amount;
 
@@ -1731,30 +1729,21 @@ class Ledger extends BaseModel
     $use_project_balance = (($source->user_id != $target->user_id) && (!is_null($source->project_id)));
     $use_project_credits = ($use_credits && $use_project_balance);
 
-    // if enough funds are available, create a 'completed' transaction
-    // - try to fund from project credits first, then user credits, and
-    //   finally any positive balance in the user's main account
-    $balance_project_credits = ($use_project_credits) ? self::userbalance($source->user_id, $source->project_id, $source->currency, self::$_ATTR['htwcredit']) : 0;
-    $balance_project_discount = ($use_project_balance) ? self::userbalance($source->user_id, $source->project_id, $source->currency, self::$_ATTR['htwdiscount']) : 0;
-    $balance_project_default = ($use_project_balance) ? self::userBalance($source->user_id, $source->project_id, $source->currency) : 0;
-    $balance_project_default -= ($balance_project_credits + $balance_project_discount);
-
-    $balance_user_credits = ($use_credits) ? self::userbalance($source->user_id, null, $source->currency, self::$_ATTR['htwcredit']) : 0;
-    $balance_user_discount = self::userbalance($source->user_id, null, $source->currency, self::$_ATTR['htwdiscount']);
-    $balance_user_default = self::userBalance($source->user_id, null, $source->currency);
-    $balance_user_default -= ($balance_user_credits + $balance_user_discount);
-
-    if (($balance_project_credits + $balance_project_discount + $balance_project_default + $balance_user_credits + $balance_user_discount + $balance_user_default) >= $source->debit)
+    // call transferProject or fundProject and continue if not
+    // successful
+    if ($use_project_balance)
     {
-      if ($use_project_balance)
-      {
-        return self::transferProject($target->user_id, $source->debit, $source->user_id, $source->project_id, $source->currency, null, null, $use_credits, false);
-      }
-      else
-      {
-        return self::fundProject($target->credit, $target->user_id, $target->project_id, $target->currency, null, null, $use_credits, false);
-      }
+      $transaction_ids = self::transferProject($target->user_id, $source->debit, $source->user_id, $source->project_id, $source->currency, null, null, $use_credits, false);
+    }
+    else
+    {
+      $transaction_ids = self::fundProject($target->credit, $target->user_id, $target->project_id, $target->currency, null, null, $use_credits, false);
+    }
 
+    // funding success
+    if ($transaction_ids !== false)
+    {
+      return $transaction_ids;
     }
 
     // if there are not enough funds available:
@@ -1773,7 +1762,11 @@ class Ledger extends BaseModel
           $source->save();
         }
 
-        return $source->transaction_id;
+        // do not return transaction id because we haven't actually done
+        // anything...
+        return array();
+      default :
+        // no default
     }
 
     // unhandled status (shouldn't get here)
