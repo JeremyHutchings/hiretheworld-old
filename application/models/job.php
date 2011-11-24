@@ -85,7 +85,7 @@ class Job extends BaseProject
   static $_PER_UNIT_TYPE = 'p';
   /** @var static string */
   static $_FILE_BUCKET = 'fr-jobs-files';
-  
+
   /** @var static array */
   static $_WORK_LOADS = array(
     1 => 'Less than 10 hours a week',
@@ -231,7 +231,7 @@ class Job extends BaseProject
         $conditions['(not exists (select * from fr_candidates where fr_candidates.job_id = fr_jobs.id and fr_candidates.status > 7)) and fr_jobs.status = '] = self::$_STATUS['closed'];
       else
         $conditions['fr_jobs.status'] = self::statusFilter($conditions['status']);
-      
+
       unset($conditions['status']);
     }
     if ( isset($conditions['date_from']) )
@@ -349,7 +349,7 @@ class Job extends BaseProject
   public function visibility()
   {
     if( !$this->exists() ) return 'Undefined';
-    
+
     if( $this->is('draft') )
       return 'Draft';
     elseif( $this->is('closed') )
@@ -391,8 +391,8 @@ class Job extends BaseProject
   public function startDate()
   {
     if( !$this->exists() ) return '';
-    elseif( empty($this->estimated_start_date) 
-        or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) ) 
+    elseif( empty($this->estimated_start_date)
+        or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) )
       return 'Immediately after hiring';
     else
       return date('Y-m-d', strtotime($this->estimated_start_date));
@@ -506,7 +506,7 @@ class Job extends BaseProject
 
   /**
    * Returns the list of jobs which will expire in three days or less
-   * 
+   *
    * @return array
    */
   public function soonExpiring(){
@@ -521,11 +521,11 @@ class Job extends BaseProject
     }
     return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
-  
-  
+
+
   /**
    * Returns the list of jobs which have expired
-   * 
+   *
    * @return array
    */
   public function hasExpired(){
@@ -540,9 +540,9 @@ class Job extends BaseProject
     }
     return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
-  
+
   /**
-   * describes the job POSTING status 
+   * describes the job POSTING status
    *
    * @return {string}
    */
@@ -550,7 +550,7 @@ class Job extends BaseProject
   {
     if( !$this->exists() ) return 'Undefined';
     if( $this->deleted ) return 'Deleted';
-    
+
     if( $this->status == self::$_STATUS['draft'] )
       return 'Draft';
 
@@ -575,7 +575,7 @@ class Job extends BaseProject
   public function getStatusIcon()
   {
     if( !$this->exists() or $this->deleted ) return 'icon-status-red';
-    
+
     if( $this->status == self::$_STATUS['draft'] )
       return 'icon-status-white';
     elseif( $this->status == self::$_STATUS['pending'] )
@@ -594,7 +594,7 @@ class Job extends BaseProject
   public function lastActivity()
   {
     if( !$this->exists() ) return 'No activity';
-    
+
     $now = date('Y-m-d H:i:s');
 
     if( $this->status == self::$_STATUS['draft'] )
@@ -759,7 +759,7 @@ class Job extends BaseProject
     }
     elseif( $this->isPerUnit() )
     {
-      return 'Per unit - '.money( $this->budget ); 
+      return 'Per unit - '.money( $this->budget );
     }
   }
 
@@ -782,12 +782,12 @@ class Job extends BaseProject
   }
 
   /* ATTACHMENTS */
-  /** 
-   * returns job posting files 
+  /**
+   * returns job posting files
    */
 
   /**
-   * Returns the file corresponding to the job. 
+   * Returns the file corresponding to the job.
    * @param takes id of record in files table as parameter in order to delete a file, intially set to null @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
@@ -810,7 +810,7 @@ class Job extends BaseProject
   }
 
   /**
-   * Saves a file associated with this job to Amazon's S3 Simple Storage Service. 
+   * Saves a file associated with this job to Amazon's S3 Simple Storage Service.
    *
    * @param array $file_data: file data to be saved
    */
@@ -1062,14 +1062,9 @@ class Job extends BaseProject
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
-      // Add the difference of time lost when job was in moderation
-      $time_passed = diff('now', $this->publish_date);
-      $publish_date = strtotime( '+ '. $time_passed->days.' days', strtotime( $this->publish_date ) );
-      $publish_date = strtotime( '+ '. $time_passed->hours.' hours', strtotime( $this->publish_date ) );
-      $expiry_date = strtotime( '+ '. $time_passed->days.' days', strtotime( $this->expiry_date ) );
-      $expiry_date = strtotime( '+ '. $time_passed->hours.' hours', strtotime( $this->expiry_date ) );
-      $this->publish_date = date('Y-m-d H:i:s', $publish_date);
-      $this->expiry_date = date('Y-m-d H:i:s', $expiry_date);
+      // Reset the publish and expiry dates to make up for moderation time
+      $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+      $this->publish_date = date( 'Y-m-d H:i:s' );
 
       if( $this->save() )
       {
@@ -1092,6 +1087,7 @@ class Job extends BaseProject
 
     $this->status = self::$_STATUS['open'];
     $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $this->publish_date = date( 'Y-m-d H:i:s' );
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
 
@@ -1272,12 +1268,12 @@ class Job extends BaseProject
    */
   Public function startsImmediately()
   {
-    return empty( $this->estimated_start_date ); 
+    return empty( $this->estimated_start_date );
   }
 
   public function has( $code )
   {
-    return parent::has( $code, config_item('sites')->freelance ); 
+    return parent::has( $code, config_item('sites')->freelance );
   }
 
   /**
@@ -1316,7 +1312,7 @@ class Job extends BaseProject
       ->where(' ( `features_available`.`end_date` > \''.$date.'\' OR `features_available`.`end_date` IS NULL )', null, false)
       ->get()
       ->result_array();
-    
+
     $budget_types = $this->db
       ->select('budget_types.*')
       ->from('budget_types')
@@ -1352,7 +1348,7 @@ class Job extends BaseProject
 
   public function saveFeatures($paid_features = null, $free_features = null, $date = null )
   {
-    parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date); 
+    parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date);
   }
 
   /**
@@ -1417,7 +1413,7 @@ class Job extends BaseProject
       $date = $this->publish_date;
     else
       $date = date('Y-m-d H:i:s');
-    
+
     return parent::taxRate( $date, $state );
   }
 
@@ -1444,7 +1440,7 @@ class Job extends BaseProject
   */
   public function adjustment()
   {
-    return 0; 
+    return 0;
   }
 
   /**
@@ -1457,7 +1453,7 @@ class Job extends BaseProject
     if( $this->has('f') )
       return 1;
     else
-      return 0; 
+      return 0;
   }
 
   /**
@@ -1472,7 +1468,7 @@ class Job extends BaseProject
     else
       return 0;
   }
-  
+
   /**
    * Returns a boolean indicating whether $feature is in the project's budgetType.
    *
@@ -1487,8 +1483,8 @@ class Job extends BaseProject
       return parent::inBudgetType($feature);
     else
     {
-      $budgetType = $this->budgetType();  
-      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1; 
+      $budgetType = $this->budgetType();
+      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1;
     }
     return false;
   }
