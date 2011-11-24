@@ -97,6 +97,18 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
+  static $_LOG_TYPES = array(
+      'new_user'                => 10,  //New user account has been created
+      'user_confirmed'          => 11,  //User account confirmed
+      'password_changed'        => 50,  //Password Changed
+      'change_email_attempt'    => 52,  //User is attempting to change their email
+      'email_changed'           => 53,  //User has successfully changed their email
+      'new_payment_method'      => 100, //User has added a new payment method
+      'payment_method_verified' => 101, //User's payment method has been verified
+      'payment_method_deleted'  => 102, //User has deleted a payment method
+      'payment_method_changed'  => 103  //User has changed their primary payment method
+    )
+
   /**
    * constructor
    *
@@ -442,7 +454,7 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -459,7 +471,7 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -552,7 +564,7 @@ class HTW_User extends BaseModel
    */
   public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    
+
       $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
       if( !isset($this->_custom_vars[$index]) )
       {
@@ -1930,8 +1942,8 @@ class HTW_User extends BaseModel
   public function mustSee($message)
   {
     if( !$this->exists() or $this->isAdministrator() ) return false;
-    
-    if( !is_numeric($message) ) 
+
+    if( !is_numeric($message) )
     {
       $ci = &get_instance();
       $ci->load->model('SystemMessage');
@@ -2463,7 +2475,7 @@ class HTW_User extends BaseModel
       FROM fr_jobs
       LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
       WHERE (STATUS = 2 OR STATUS = 4) AND fr_jobs.deleted = 0 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
-      WHERE user_id = $this->id 
+      WHERE user_id = $this->id
       GROUP BY project_id
 
       UNION

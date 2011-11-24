@@ -63,6 +63,9 @@ class SystemLog extends BaseModel
     'Project'       => 2,   // contests (both design and idea contests)
     'Job'           => 3,   // freelance jobs
     'VT_Contest'    => 5,   // video contests
+    'HTW_User'      => 10,  // General Users
+    'DT_User'       => 11,  // Designtourney Specific user
+    'FR_User'       => 12,  // Freelance jobs user
     'SystemProject' => 50,  // system projects
     'UserFilter'    => 100, // custom user filters
     'SystemLog'     => 999, // allow the system log to log itself (for unit testing only)
@@ -72,6 +75,7 @@ class SystemLog extends BaseModel
   protected static $_GLOBAL_TYPES = array(
     'BaseModel'     => 0,  // base model
     'BaseProject'   => 1,  // jobs (contests, freelance, video)
+    'CI_Email'      => 10,  // Emails
   );
 
   /** @var array - predefined message types (belongs to base model) */

@@ -187,6 +187,9 @@ class Users extends CI_Controller {
     $this->user->notifications = $this->user->defaultNotifications('all');
     if( $this->user->save() )
     {
+      // Log that the user is created
+      $this->user->logClassMessage(HTW_User::$_LOG_TYPES['new_user']);
+
       // Subscribe the user to the jobs and contests
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
@@ -207,6 +210,10 @@ class Users extends CI_Controller {
       $data['user'] = $this->user;
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
+
+      //Log that confirmation email was sent
+      $this->load->model('SystemLog','systemlog',true);
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
       sendEmail($data);
 
       if( $this->session->userdata('project_id') )
@@ -232,7 +239,6 @@ class Users extends CI_Controller {
 
       //When the user is registered, add a subscription for "job will expire" emails
       $this->load->model('subscription', 'subscription', true);
-      $this->load->model_only('systemlog');
       $this->load->model('job', 'job', true);
       $job_class = get_class($this->job);
       $this->subscription->add($this->user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
@@ -363,6 +369,7 @@ class Users extends CI_Controller {
       $this->auth_user->changePassword( $this->input->post('new_password') );
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
+      $this->user->logClassMessage(HTW_User::$_LOG_TYPES['password_changed']);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));
       redirect('profile/'.$this->auth_user->user_name);
     }
@@ -448,6 +455,7 @@ class Users extends CI_Controller {
     $project_id = $this->auth_user->last_project;
     $site_id = $this->auth_user->last_project_site;
 
+    $this->user->logClassMessage(HTW_User::$_LOG_TYPES['user_confirmed']);
     if( $this->auth_user->hasCompleted('contact') and $this->auth_user->isInterestedIn('freelance') )
     {
       $this->load->model('fr_user', 'fr_user', true);
@@ -666,6 +674,7 @@ class Users extends CI_Controller {
           $this->auth_user->email_address === $decrypted_items->old_email_address and
           !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
+        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['email_changed']));
         // Save the old email address here, because we'll need it to
         // update the forum with it
         $old_email_address = $this->auth_user->email_address;
@@ -710,6 +719,9 @@ class Users extends CI_Controller {
 
     if ( $authenticated and $valid_email )
     {
+
+      $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['change_email_attempt']);
+
       $old_email_addr = $this->auth_user->email_address;
 
       // temporarily store the posted email into the auth_user object so
@@ -730,6 +742,8 @@ class Users extends CI_Controller {
       $email['subject'] = 'HiretheWorld Confirmation Email';
       $email['view'] = 'emails/confirmation';
       $this->load->helper('email');
+      $this->load->model('SystemLog','systemlog',true);
+      $this->systemlog->log('CI_Email', 0,0,0,998, $email['view']);
       sendEmail($email);
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
@@ -1820,6 +1834,8 @@ class Users extends CI_Controller {
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
       if ($paymentMethod)
       {
+        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method']);
+
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
         if( $paymentMethod->is('active') )
@@ -1840,6 +1856,9 @@ class Users extends CI_Controller {
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
+          $this->load->model('SystemLog', 'systemlog', true);
+          $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view'])
+
           sendEmail($data, false);
         }
         redirect('financials/payments');
@@ -1932,6 +1951,7 @@ class Users extends CI_Controller {
     {
       $this->paymentMethod->markPrimary();
       $this->load->model('notification', 'notification', true);
+      $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_changed']);
       $this->notification->paymentMethodPrimary($this->paymentMethod);
       $this->session->set_usermsg(2, 'Your primary payment method has been saved.');
       redirect('financials/payments');
@@ -1951,6 +1971,7 @@ class Users extends CI_Controller {
     {
       if( $this->paymentMethod->close() )
       {
+        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_deleted']);
         $this->load->model('notification', 'notification', true);
         $this->notification->paymentMethodRemoved($this->paymentMethod);
         $this->session->set_usermsg(2, 'Your payment method has now been removed.');

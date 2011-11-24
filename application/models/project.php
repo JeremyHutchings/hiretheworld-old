@@ -113,7 +113,7 @@ class Project extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
-    'new_project' => 0,
+    'new_project' => 10,
     'feature_upgrade' => 100,
     'paid_extension' => 101,
     'higher_total_prizes' => 102
