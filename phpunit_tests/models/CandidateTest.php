@@ -413,12 +413,18 @@ class CandidateTest extends CIUnit_TestCase
     }
     else if ($candidate->status == 1)
     {
-      $expectedOutput = 'Draft';
+      if( !$candidate->job()->acceptsApplications() )
+        $expectedOutput = 'Closed';
+      else
+        $expectedOutput = 'Draft';
       $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
     }
     else
     {
-      $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
+      if( !$candidate->job()->acceptsApplications() )
+        $expectedOutput = 'Closed';
+      else
+        $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
       $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
     }
 
@@ -429,32 +435,38 @@ class CandidateTest extends CIUnit_TestCase
     if($candidate->status == 7)
     {
       $expectedOutput = 'Last message '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      $this->assertEquals($expectedOutput, $activityDate, "if status == 7");
     }
     else if ($candidate->status == 4)
     {
       $expectedOutput = 'Rejected '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      $this->assertEquals($expectedOutput, $activityDate, "if status == 4");
     }
     else if ($candidate->status == 5)
     {
       $expectedOutput = 'Invited '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      $this->assertEquals($expectedOutput, $activityDate, "if tatus == 5");
     }
     else if ($candidate->status == 3)
     {
       $expectedOutput = 'Withdrawn '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      $this->assertEquals($expectedOutput, $activityDate, "if status == 3");
     }
     else if ($candidate->status == 1)
     {
-      $expectedOutput = 'Draft';
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      if( !$candidate->job()->acceptsApplications() )
+        $expectedOutput = 'Closed';
+      else
+        $expectedOutput = 'Draft';
+      $this->assertEquals($expectedOutput, $activityDate, "if status == 1");
     }
     else
     {
-      $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
-      $this->assertEquals($expectedOutput, $activityDate, "The else part in candidate->status()");
+      if( !$candidate->job()->acceptsApplications() )
+        $expectedOutput = 'Closed';
+      else
+        $expectedOutput = 'Applied '. diffToString(diff($now, $candidate->activity_date));
+      $this->assertEquals($expectedOutput, $activityDate, "'else' part for the candidate status test");
     }
 
   }
