@@ -2431,6 +2431,38 @@ class Project extends BaseProject
     return parent::features($type, config_item('sites')->designtourney, $date);
   }
 
+  /**
+  * Gives the budget type name for the budget type id
+  *
+  * @param int
+  * @return string
+  */
+  public function getBudgetNameFromID($id)
+  {
+    return $this->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
+  }
+
+  /**
+  * Set the project featured status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_featured()
+  {
+    // var_dump($this->getBudgetNameFromID($this->budget_type_id)->name); exit;
+    return $this->getBudgetNameFromID($this->budget_type_id)->name == 'Pro';
+  }
+
+  /**
+  * Set the project highlight status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_display()
+  {
+    return $this->getBudgetNameFromID($this->budget_type_id)->name == 'Pro';
+  }
+
  /**
   * Checks to see if the project is in it's last day before it ends.
   * @return bool
