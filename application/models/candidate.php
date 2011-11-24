@@ -615,7 +615,7 @@ class Candidate extends BaseModel
   public function invite($jobId, $user, $msg = '')
   {
     if( is_object($user) ) $userId = $user->getPK();
-    $userId = $user;
+    else $userId = $user;
 
     // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
@@ -629,7 +629,15 @@ class Candidate extends BaseModel
     $this->provider_id = $userId;
     $this->invite_msg = $msg;
     $this->invited = 1;
-    $this->status = self::$_STATUS['invited'];
+
+    // Queue up invitations for pending jobs
+    if( $this->job()->is('pending') )
+    {
+      $this->status = self::$_STATUS['queued'];
+      $this->substatus = self::$_QUEUE_REASONS['pending_job'];
+    }
+    else
+      $this->status = self::$_STATUS['invited'];
 
     // Save the record here to get an id if it is new
     $this->save();
