@@ -67,10 +67,16 @@ class Project extends BaseProject
   var $status;
   /** @var integer */
   var $promo_code_id;
-  /** @var @todo not found in DB */
-  var $refunded;
   /** @var integer */
   var $deleted;
+  /** @var integer */
+  var $refunded;
+  /** @var string */
+  var $owner_url;
+  /** @var string */
+  var $owner_url_title;
+  /** @var string */
+  var $owner_url_page_redirect;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -2432,9 +2438,41 @@ class Project extends BaseProject
   }
 
   /**
-   * Checks to see if the project is in it's last day before it ends.
-   * @return bool
-   */
+  * Gives the budget type name for the budget type id
+  *
+  * @param int
+  * @return string
+  */
+  public function getBudgetNameFromID($id = null)
+  {
+    $id = (is_null($id)) ? $this->budget_type_id : $id;
+    return $this->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
+  }
+
+  /**
+  * Set the project featured status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_featured()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+  /**
+  * Set the project highlight status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_display()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+ /**
+  * Checks to see if the project is in it's last day before it ends.
+  * @return bool
+  */
   public function inLastDay()
   {
     $end_date = $this->end_date();
