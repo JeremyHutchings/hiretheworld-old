@@ -68,6 +68,7 @@ function get_assets($path)
 
       /* assets for projects controller */
     case 'projects/payment':
+    $assets['style_sheets'] = array('designtourney/payment.css');
       $assets['scripts'] = array('designtourney/projects/payment.js', 'jquery/jquery.ui.draggable.js');
       break;
     case 'projects/featured':
