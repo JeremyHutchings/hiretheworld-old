@@ -561,7 +561,12 @@ class Candidate extends BaseModel
   public function createNew($jobId, $user, $coverLetter, $terms, $draft = false)
   {
     if( is_object($user) ) $userId = $user->getPK();
-    $userId = $user;
+    else 
+    {
+      $userId = $user; 
+      $user = $this->load->model_temp('htw_user', true);
+      $user->read($userId);
+    }
 
     // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
@@ -577,10 +582,19 @@ class Candidate extends BaseModel
 
     // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
     // so we don't check here if this applicant has been rejected before.
-    if( !$draft )
-      $this->status = self::$_STATUS['applied'];
-    else
+    if( $draft )
       $this->status = self::$_STATUS['draft'];
+    else
+    {
+      // If the applicant did not confirm his email, put the application into a queue
+      if( !$user->hasCompleted('email') )
+      {
+        $this->status = self::$_STATUS['queued'];
+        $this->substatus = self::$_QUEUE_REASONS['email_verification'];
+      }
+      else
+        $this->status = self::$_STATUS['applied'];
+    }
 
     // Save the record here to get an id if it is new
     $this->save();
