@@ -274,6 +274,7 @@ class Comment extends BaseModel
    */
   public function entry_numbers() 
   {
+    // the regular expression being searched evaulates to "# symbol + as many consecutive digits possible."
     if ( preg_match_all("/#(\d+)/", $this->body, $matches) ) 
     {
       /* $matches is a multidimensional array, the first position contains whole strings which the number with its hashtag, the second position only contains the substring which is just the numbers, which is why that's returned */
@@ -290,9 +291,10 @@ class Comment extends BaseModel
    */
   public function usernames() 
   {
-    if ( preg_match_all("/@(\w+)\s?/", $this->body, $matches) )
+    // the regular expression being searched evaluates to "@ symbol + as many characters possible before whitespace."
+    if ( preg_match_all("/@([^\s]+)/", $this->body, $matches) )
     {
-      /* $matches is a multidimensional array, the first position contains whole strings which the username with its @, the second position only contains the substring which is just the username, which is why that's returned */
+      /* $matches is a multidimensional array, the first position contains whole strings which the username with its @, the second position only contains the substring which is just the username, which is why that's returned. */
       return $matches[1];
     }
   }
