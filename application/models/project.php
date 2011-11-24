@@ -2437,8 +2437,9 @@ class Project extends BaseProject
   * @param int
   * @return string
   */
-  public function getBudgetNameFromID($id)
+  public function getBudgetNameFromID($id = null)
   {
+    $id = (is_null($id)) ? $this->budget_type_id : $id;
     return $this->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
   }
 
@@ -2449,8 +2450,7 @@ class Project extends BaseProject
   */
   public function project_get_featured()
   {
-    // var_dump($this->getBudgetNameFromID($this->budget_type_id)->name); exit;
-    return $this->getBudgetNameFromID($this->budget_type_id)->name == 'Pro';
+    return $this->getBudgetNameFromID()->name == 'Pro';
   }
 
   /**
@@ -2460,7 +2460,7 @@ class Project extends BaseProject
   */
   public function project_get_display()
   {
-    return $this->getBudgetNameFromID($this->budget_type_id)->name == 'Pro';
+    return $this->getBudgetNameFromID()->name == 'Pro';
   }
 
  /**
