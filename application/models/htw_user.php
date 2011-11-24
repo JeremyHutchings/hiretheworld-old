@@ -1129,10 +1129,14 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (ratings)
    */
-  public function feedbackFull($userType)
+  public function feedbackFull($userType=null)
   {
     $CI = &get_instance();
     $CI->load->model('rating', 'rating', true);
+
+    if(!isset($userType))
+      return rating::overallRatings($this->id);
+
     if ($userType == 'client' or $userType == 'cl')
       return rating::clientRatings($this->id);
     elseif ($userType == 'provider' or $userType == 'pr')

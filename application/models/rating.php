@@ -191,6 +191,29 @@ class Rating extends BaseModel
   }
 
   /**
+   * returns average rating for the user
+   *
+   * @param {mixed} $user: a user ID/object to check ratings for
+   *
+   * @return array: integer
+   */
+  public static function overallAverage($user)
+  {
+    return self::average(false, $user);
+  }
+  /**
+   * returns detailed ratings for the user
+   *
+   * @param {mixed} $user: a user ID/object to check ratings for
+   *
+   * @return array: integer
+   */
+  public static function overallRatings($user)
+  {
+    return self::average(false, $user);
+  }
+
+  /**
    * checks if a user has rated a project/assignment
    *
    * @param {mixed} $user: a user ID/object to check ratings for
@@ -252,9 +275,9 @@ class Rating extends BaseModel
    *
    * @return array: integer
    */
-  public static function score($user, $source, $project = null)
+  public static function score($user, $source, $project = null, $grouped = true)
   {
-    return self::average(true, $user, null, $source, $project);
+    return self::average($grouped, $user, null, $source, $project);
   }
 
   /**
@@ -266,7 +289,7 @@ class Rating extends BaseModel
    *
    * @return array $ratings : This array will hold stdObjects containing 'score' and 'comment', which are used to populate the feedback on the page.
    */
-  public function feedback($user, $project, $site)
+  public function feedback($user, $project, $site, $grouped)
   {
     $ratings = array();
     if ($user->owns($project)) $user_type = 'client';
@@ -279,7 +302,7 @@ class Rating extends BaseModel
           $CI = &get_instance();
           $CI->load->model('comment', 'comment', true);
 
-          $rating->score = self::score($user, $project);
+          $rating->score = self::score($user, $project, false, $grouped);
           $rating->comment = $CI->comment->feedbackComments($project->id, $user_type);
 
           if (is_object($rating->comment)) $rating->comment = $rating->comment->body;
@@ -306,7 +329,7 @@ class Rating extends BaseModel
           if ($user_type == 'client' or ($user->owns($this->projectwinner->entry())) ) // This is to filter out entries that do not belong to the provider from showing up
           {
             $rating->designer_id = $this->projectwinner->entry()->designer_id;
-            $rating->score = self::score($user, $source);
+            $rating->score = self::score($user, $source, false, $grouped);
             $rating->comment = $CI->comment->feedbackComments($source->id, $user_type);
 
             if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object

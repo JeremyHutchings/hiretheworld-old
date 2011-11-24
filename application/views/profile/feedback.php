@@ -1,29 +1,29 @@
 <div id="feedback" class="span-15 container">
   <div class = "span-14 last frame append-bottom">
     <div class = "span-7 last">
-    <? if(empty($activities)): ?>
-      <div class ="span-7 header-lg append-bottom">Feedback Average
-      </div>
-      <div class='span-7 last'>
-        This person did not work yet
-      </div>
-    <? else: ?>
-      <div class ="span-7 header-lg last append-bottom">Feedback Average
-        <?= '('.count($activities).')' ?>
-      </div>
-      <div class='span-7 last'>
-        <? $feedback = $this->auth_user->feedbackFull('provider') ?>
-        <? foreach ($feedback as $cur): ?>
-          <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
-            <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
-            <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
-            <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
-            <meta itemprop="bestRating" content="5" />
-            <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
-          </div>
-        <? endforeach ?>
-      </div>
-    <? endif ?>
+      <? $feedback = $user->feedbackFull() ?>
+      <? if(empty($feedback)): ?>
+        <div class ="span-7 header-lg append-bottom">Feedback Average
+        </div>
+        <div class='span-7 last'>
+          This person does not have a feedback yet.
+        </div>
+      <? else: ?>
+        <div class ="span-7 header-lg last append-bottom">Feedback Average
+          <?= '('.count($activities).')' ?>
+        </div>
+        <div class='span-7 last'>
+          <? foreach ($feedback as $cur): ?>
+            <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
+              <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+              <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
+              <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
+              <meta itemprop="bestRating" content="5" />
+              <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
+            </div>
+          <? endforeach ?>
+        </div>
+      <? endif ?>
     </div>
     <div class="span-7 last">
       <div class="span-4 last">Member Since</div>
@@ -49,14 +49,12 @@
     </div>
   </div>
 
-  <div class="span-14">
+  <div class="span-14 append-bottom">
     <input type="hidden" id="current_filter" />
-    <div class="span-5 last left font-dark">
-      Show <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "cj"=>"Closed Jobs")) ?>
-    </div>
-    <div class="span-5 last left font-dark">
-        By <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First")) ?>
-    </div>
+    <div class="left append-small prepend-top1">Show</div>
+    <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "cc"=>"Closed Contests", "j"=>"All Jobs", "cj"=>"Closed Jobs"), null, 'class = "span-5"') ?>
+    <div class="left append-small prepend-top1">By</div>
+    <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First"), null, 'class = "span-5"') ?>
   </div>
 
   <? $counter = 1; ?>
@@ -78,7 +76,7 @@
         $activityObject = $jobObject;
         $activityObject->activity_type = 'job';
         $assignmentObject->read($activity->source_id);
-        $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type);
+        $ratings = rating::feedback($user, $assignmentObject, $activity->activity_type, false);
 
         $class = 'job';
         $contest_type = 'Job Assignment';
@@ -117,7 +115,7 @@
         $activityObject = $projectObject;
         $activityObject->type = $activityObject->projectType()->name;
         $activityObject->budget = $activityObject->combinedPrizeAmounts();
-        $ratings = rating::feedback($user, $activityObject, $activity->activity_type);
+        $ratings = rating::feedback($user, $activityObject, $activity->activity_type, false);
 
         $activityName = $activityObject->_html->name;
         $activityObject->activity_type = $activityObject->getContestType();
@@ -137,12 +135,14 @@
       break;
     }
     ?>
-    <div class="<?=$class?>-activity <?=$budget?> activity-instance span-15 append-bottom" status="Closed" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
-        <hr class="span-16 activity-separator"/>
-      <div itemscope="itemscope" itemtype="http://schema.org/Event" class=       "instance-info span-8">
+    <div class="<?=$class?>-activity <?=$budget?> activity-instance span-13 append-bottom" status="Closed" activity-type="<?=$class?>" id="<?= str_pad($counter, 3, '0', STR_PAD_LEFT) ?>">
+      <hr class="span-14 activity-separator"/>
+      <div itemscope="itemscope" itemtype="http://schema.org/Event" class="instance-info span-6">
         <div itemprop="name" class="instance-title"><a href="<?=$url?>"><?= $activityName ?></a></div>
-        <div itemtypeclass="instance-status-Closed append-bottom"><?=$contest_type?></div>
-        <div class="instance-type span-7 last"><strong>Type: </strong><?= $activityObject->type ?></div>
+        <div class="span-6 append-bottom">
+        <span class = "<?= $activityObject->getStatusIcon() ?>"></span>
+        <?= $activityObject->status() ?> <?=$contest_type?></div>
+        <div class="instance-type span-6 last"><strong>Type: </strong><?= $activityObject->type ?></div>
         <div itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" class="instance-budget span-7 last"><strong>Budget: </strong><span itemprop="price"><?= money($activityObject->budget) ?></span></div>
         <meta itemprop="startDate"    content="<?= $activity->start_date ?>"/>
         <meta itemprop="endDate"      content="<?= $activity->end_date ?>"/>
@@ -150,21 +150,26 @@
         <meta itemprop="description"  content="<?= $activityObject->type . ' ' . $contest_type ?>"/>
       </div>
       <div class="instance-details span-6">
-
-      <? foreach ($ratings as $rating): ?>
-        <div class="rating"><?= starRating(round($rating->score)) ?>
-        <? if ( $rating->score > 0 ): ?>
-          <a href="#" class="feedback help"><img src="<?= site_url('application/images/icon/icon-questionmark.png') ?>" class="questionmark"/></a></div>
-          <div class="tooltip">The owner has scored <?= round($rating->score, 2) ?>/5 on this assignment</div>
-          <div class="feedback append-bottom"><?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?></div>
-        <? else: ?>
-          <div class="no-rating"> Not Rated Yet</div></div>
-        <? endif ?>
-      <? endforeach ?>
+        <? foreach ($ratings as $rating): ?>
+          <? if(!empty($rating->score)): ?>
+            <? foreach ($rating->score as $cur): ?>
+              <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
+                <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+                <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
+              </div>
+            <? endforeach ?>
+            <div class="feedback append-bottom"><?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?></div>
+          <? else: ?>
+            <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
+              <div class="span-3 align-right"><?= starRating(0) ?></div>
+              <div class="no-rating"> Not Rated Yet</div>
+            </div>
+          <? endif ?>
+          
+        <? endforeach ?>
       </div>
     </div>
     <? $counter++ ?>
-    <? endforeach ?>
-  </div>
+  <? endforeach ?>
 </div>
 

@@ -36,6 +36,38 @@ div .divider {
   margin-bottom: 0px;
 }
 
+#profile .prepend-top1{
+  padding-top: 5px;
+}
+
+#profile .span-sidebar{
+  width: 252px;
+  float: left;
+}
+
+#profile #sidebar-container {
+  border: 1px solid #e5e6e6;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  padding-bottom: 5px;
+}
+
+#profile #sidebar-container hr{
+  width: 220px;
+}
+
+#profile #sidebar-container .left15{
+  padding-left: 15px;
+}
+
+#profile #sidebar-container .header {
+  border-bottom: 1px solid #e5e6e6;
+  background: #F5F7F6;
+  border-top-right-radius: 5px;
+  border-top-left-radius: 5px;
+}
+
 .projectHeader {
   font-size: 16px;
   font-weight: bold;
@@ -57,12 +89,20 @@ img.portfolioFeatured
   max-height: 160px;
 }
 
-div.portfolioPlaceholder
+#profile #sidebar-container ul {
+  margin: 0px;
+  padding: 0px;
+}
+
+#profile #sidebar-container ul li.portfolioPlaceholder
 {
-  background: #edb405;
+  background: white;
   border: 1px solid black;
-  width: 238px;
-  height: 147px;
+  width: 100px;
+  height: 100px;
+  margin: 10px 0px 10px 15px;
+  display: inline-block;
+  vertical-align: middle;  
 }
 
 .profileEdit, .profileAdd, .profileCancel, .profileSave {
@@ -506,7 +546,7 @@ div.job-activity.fixed
 }
 div.instance-title a
 {
-  font-size: 18px;
+  font-size: 14px;
   font-weight: bold;
   text-decoration: none;
   color: #333;

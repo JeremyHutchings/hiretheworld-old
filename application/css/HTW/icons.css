@@ -52,13 +52,13 @@
  ----------------------------------------*/
 .icon-facebook {
 	background: url("/application/images/icon/toolbars-icons-facebook.png") no-repeat left;
-	padding-left: 28px;
+	padding-left: 20px;
 	display: inline-block;
 	min-height: 20px;
 }
 .icon-twitter {
 	background: url("/application/images/icon/toolbars-icons-twitter.png") no-repeat left;
-	padding-left: 28px;
+	padding-left: 20px;
 	display: inline-block;
 	min-height: 20px;
 }
@@ -76,7 +76,7 @@
 }
 .icon-lock {
 	background: url("/application/images/icon/toolbars-icons-locked.png") no-repeat left;
-	padding-left: 28px;
+	padding-left: 20px;
 	display: inline-block;
 	min-height: 20px;
 }

@@ -7,11 +7,11 @@
     </div>
     <div class ="span-12 prepend-small last">
       <div class = "span-12 last header-xlg">
-        <?= $this->auth_user->displayName(true) ?>
+        <?= $user->displayName(true) ?>
       </div>
       <div class = "span-12 last">
-        <img src="<?= site_url('application/images/flags/'.$this->auth_user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $this->auth_user->address()->country()->_html->name ?>" title="<?= $this->auth_user->address()->country()->_html->name ?>" />
-        <?= $this->auth_user->address()->country()->_html->name ?>
+        <img src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
+        <?= $user->address()->country()->_html->name ?>
         <span class = "divider"></span>
         Local Time: 10:47am
       </div>
@@ -39,13 +39,13 @@
   <? // tabs ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'overview') ? 'current' : '' ?>">
-      <a href="<?= site_url('freelancer-profile/'.$user->_uri->user_name.'/overview') ?>" title="Overview">Overview</a>
+      <a href="<?= site_url('profile/'.$user->_uri->user_name.'/overview') ?>" title="Overview">Overview</a>
     </li>
     <li class="<?= ($page == 'feedback') ? 'current' : '' ?>">
-      <a href="<?= site_url('freelancer-profile/'.$user->_uri->user_name.'/feedback') ?>" title="Feedback & History">Feedback &#38; History</a>
+      <a href="<?= site_url('profile/'.$user->_uri->user_name.'/feedback') ?>" title="Feedback & History">Feedback &#38; History</a>
     </li>
     <li class="last <?= ($page == 'portfolio') ? 'current' : '' ?>">
-      <a href=""<?= site_url('freelancer-profile/'.$user->_uri->user_name.'/portfolio') ?>"" title="Portfolio">Portfolio</a>
+      <a href="<?= site_url('profile/'.$user->_uri->user_name.'/portfolio') ?>" title="Portfolio">Portfolio</a>
     </li>
   </ul>
 </div>

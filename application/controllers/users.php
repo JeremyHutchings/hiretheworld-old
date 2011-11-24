@@ -1386,7 +1386,6 @@ class Users extends CI_Controller {
       $data['projectwinnerObject'] = $this->projectwinner;
 
       $data['view'] = 'profile/view';
-      $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
 
       $data['projectObject'] = $this->project;
       $data['jobObject'] = $this->job;
@@ -1397,7 +1396,7 @@ class Users extends CI_Controller {
       $data['page_title'] = 'Profile of '.$this->user->user_name;
 
       $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
-      $this->load->view('includes/main', $data);
+      //$this->load->view('includes/main', $data);
 
       // Employers
       if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider') and empty($profile_type)) )
@@ -1441,7 +1440,7 @@ class Users extends CI_Controller {
           $data['portfolioObj'] = $this->portfolio;
           $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
           $data['portfolio'] = $this->portfolio->all($this->user->id);
-          $data['assets'] = get_assets(($data['edit'])?'provider/portfolioEdit':'provider/portfolio');
+          $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
           $data['users_links'] = $this->users_links->all($this->user->id);
         }
         elseif ($page == 'feedback')
