@@ -1,4 +1,4 @@
-git <!-- project description and comment part -->
+<!-- project description and comment part -->
 <? if( !$project->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
 <div class="content">
   <div id="container">
@@ -19,7 +19,7 @@ git <!-- project description and comment part -->
         <?= form_textarea('body', '', 'class="span-24"') ?>
         <?= form_hidden('project_id',$project->id) ?>
         <?= form_hidden('user_id',$this->auth_user->id) ?>
-      <div id="append-bottom discussion_rules" class="span-20">
+      <div id="discussion_rules" class="span-20">
         <? if( $this->auth_user->owns($project) ): ?>
           <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a designer, or about a specific design, click on an entry to find a private chat box.</p>
         <? else: ?>
@@ -27,7 +27,7 @@ git <!-- project description and comment part -->
           title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
         <? endif ?>
       </div>
-      <div class="prepend-1 span-3 align-right prepend-top last">
+      <div class="prepend-1 span-3 align-right prepend-top append-bottom last">
         <a class="btn-post-comment action" href="#">Submit</a>
       </div>
       </form>
