@@ -268,10 +268,10 @@ class Comment extends BaseModel
   }
 
   /**  
-  * Searches the comment body for all strings which are a number preceded with a hashtag (#), and returns the array containing them.
-  *
-  * @return array 
-  */
+   * Searches the comment body for all strings which are a number preceded with a hashtag (#), and returns the array containing them.
+   *
+   * @return array of strings
+   */
   public function entry_numbers() 
   {
     if ( preg_match_all("/#(\d+)/", $this->body, $matches) ) 

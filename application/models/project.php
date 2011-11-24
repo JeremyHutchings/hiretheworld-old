@@ -2431,10 +2431,10 @@ class Project extends BaseProject
     return parent::features($type, config_item('sites')->designtourney, $date);
   }
 
- /**
-  * Checks to see if the project is in it's last day before it ends.
-  * @return bool
-  */
+  /**
+   * Checks to see if the project is in it's last day before it ends.
+   * @return bool
+   */
   public function inLastDay()
   {
     $end_date = $this->end_date();
@@ -2446,12 +2446,14 @@ class Project extends BaseProject
     }
     return false;
   }
+
   /**
-  * Performs a database query to return all the entries corresponding to the passed entry numbers
-  *
-  *@param array $entry_numbers
-  *@return array stdObject entry
-  */
+   * Performs a database query to return all the rows corresponding to $entry_numbers
+   * Exludes deleted entries
+   *
+   * @param array $entry_numbers
+   * @return array of stdObject
+   */
   public function getEntryByNumber($entry_numbers)
   {
     return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
