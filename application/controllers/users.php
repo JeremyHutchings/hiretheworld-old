@@ -1651,6 +1651,7 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
+    $data['openJobs'] = array();
     if( $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
     {
       $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);

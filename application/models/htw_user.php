@@ -113,7 +113,7 @@ class HTW_User extends BaseModel
    * prepares an array of filters for get/count functions
    *
    * @param {array} $conditions : filters
-   * @param {boolean} $withStats :  if set to true - the stats table (user_activity) will be joined to the get query
+   * @param {boolean} $withStats :  if set to true - the stats table (user_activity_summary) will be joined to the get query
    *
    * @return {array}
    */
@@ -168,7 +168,7 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
-      $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
+      $this->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
 
     //if ( isset($conditions['search']) )
     //{
@@ -225,7 +225,7 @@ class HTW_User extends BaseModel
    * @param {array} $order_by ascending order of names by default
    * @param {integer} $limit :  limiting the result set (optional)
    * @param {integer} $start :  starting row for the result set (optional)
-   * @param {boolean} $withStats :  if set to true - the stats tables (user_activity, user_financial_activity) will be joined to the get query
+   * @param {boolean} $withStats :  if set to true - the stats tables (user_activity_summary, user_financial_activity) will be joined to the get query
    *
    * @return {array} : a list of jobs satisfying giving filters
    */
