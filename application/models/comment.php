@@ -283,6 +283,20 @@ class Comment extends BaseModel
     return array();
   }
 
+  /**  
+   * Searches the comment body for all strings which are a string (username) preceded with an At sign (@), and returns the array containing them.
+   *
+   * @return array of strings
+   */
+  public function usernames() 
+  {
+    if ( preg_match_all("/@(\w+)\s?/", $this->body, $matches) )
+    {
+      /* $matches is a multidimensional array, the first position contains whole strings which the username with its @, the second position only contains the substring which is just the username, which is why that's returned */
+      return $matches[1];
+    }
+  }
+
   public function validateChild()
   {
     $valid = true;

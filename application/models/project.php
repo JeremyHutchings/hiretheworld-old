@@ -2459,6 +2459,17 @@ class Project extends BaseProject
     return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
   }
 
+  /**
+   * Performs a database query to return all the rows corresponding to $usernames
+   *
+   * @param array $usernames
+   * @return array of stdObject
+   */
+  public function getValidUsers($usernames)
+  {
+    return (empty($usernames)) ? array() : $this->db->where_in('user_name',$usernames)->get('users')->result();
+  }
+
   public function validateChild()
   {
     $valid = true;
