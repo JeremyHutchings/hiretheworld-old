@@ -1902,7 +1902,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testAcceptTransfer_type2a()
   {
-    // /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -2163,6 +2163,13 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
 
     Ledger::reverseTransactionIds($transaction_ids);
+  }
+
+  /**
+   * test completeTransfer
+   */
+  public function testCompleteTransfer()
+  {
   }
 
 }
