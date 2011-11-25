@@ -80,7 +80,7 @@ class Home extends CI_Controller {
       else
       {
         // Offer the user ti release draft job applications if he has any
-        if( $this->fr_user->exists() )
+        if( $this->auth_user->mustSee('release_drafts') and $this->fr_user->exists() )
         {
           $this->load->model('candidate', 'application');
           $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'draft'));

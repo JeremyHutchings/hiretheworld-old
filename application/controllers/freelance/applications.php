@@ -664,5 +664,28 @@ class Applications extends CI_Controller {
       redirect('users/login');  // checked message and aware of problems
     }
   }
+
+  public function releaseDrafts()
+  {
+    if( $this->auth_user->mustSee('release_drafts') )
+    {
+      $this->load->model('candidate', 'application');
+      $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'draft'));
+      foreach( $list as $cur )
+      {
+        $this->application->read($cur->id);
+        $this->application->release();
+      }
+      $this->auth_user->recordSystemMessageAction('release_drafts', 'confirm');
+    }
+    redirect('home/dashboard');
+  }
+
+  public function keepDrafts()
+  {
+    if( $this->auth_user->mustSee('release_drafts') )
+      $this->auth_user->recordSystemMessageAction('release_drafts', 'close');
+    redirect('home/dashboard');
+  }
 }
 ?>

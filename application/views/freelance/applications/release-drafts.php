@@ -18,8 +18,8 @@
           </ul>
           <h4>Would you like to submit your job application<?= $s ?> now?</h4>
         </div>
-        <a class="action" href="<?= site_url('users/releaseDrafts') ?>" title="Continue to the dashboard">Yes! Send <?= ($s)?'them to employers':'it to the employer' ?>!</a>
-        <a class="action link" href="<?= site_url('users/keepDrafts') ?>" title="Continue to the dashboard">No. I want to keep <?= ($s)?'them as drafts':'it as a draft' ?>.</a>
+        <a class="action" href="<?= site_url('freelance/applications/releaseDrafts') ?>" title="Continue to the dashboard">Yes! Send <?= ($s)?'them to employers':'it to the employer' ?>!</a>
+        <a class="action link" href="<?= site_url('freelance/applications/keepDrafts') ?>" title="Continue to the dashboard">No. I want to keep <?= ($s)?'them as drafts':'it as a draft' ?>.</a>
         <hr class="space" />
       </div>
     </div>
