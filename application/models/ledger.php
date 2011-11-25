@@ -1948,7 +1948,7 @@ class Ledger extends BaseModel
 
     // go through the list of project balances and add up the charge
     // amounts for each project
-    $project_balances = self::projectBalances($user_id, $project_id, $currency, $use_credits);
+    $project_balances = self::projectBalances($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances, $use_credits);
 
     $default_payment_method = self::paymentMethodId($user_id);
 
