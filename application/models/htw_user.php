@@ -1400,6 +1400,18 @@ class HTW_User extends BaseModel
     return false;
   }
 
+  public function setType($type)
+  {
+    if ($this->user_type_id == 3) {
+      return;
+    }
+    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
+    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
+    $this->user_type_id = $type;
+    $this->save();
+    $this->addType($type);
+  }
+
   /**
    * user authentication: checks if the username and password match the database record
    * and if they do - populates current user objects
