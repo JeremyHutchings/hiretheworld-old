@@ -174,27 +174,8 @@ class Users extends CI_Controller {
       return;
     }
 
-    $this->user->populate($this->input);
-    foreach( htw_user::$_AVATAR_TYPES as $key => $value )
+    if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-      if( strtolower($key) == 'gravatar.com')
-        $this->user->avatar_type = $value;
-    }
-    $this->user->registration_date = date('Y-m-j');
-    $this->user->password = md5( $this->input->post('password') );
-    $this->user->last_active = date('Y-m-d H:i:s');
-
-    $this->user->notifications = $this->user->defaultNotifications('all');
-    if( $this->user->save() )
-    {
-      // Subscribe the user to the jobs and contests
-      $this->user->searchAcceptance();
-      if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
-      $this->user->saveNotifications();
-
-      $this->session->set_userdata('auth_user_id', $this->user->id);
-
-      $this->user->setType( $this->input->post('user_type_id', true) );
       if( $this->tweet->logged_in() )
       {
         $this->user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
@@ -202,12 +183,6 @@ class Users extends CI_Controller {
       }
       if( $this->facebook->logged_in() )
         $this->user->saveToken( $this->facebook->access_token(), 'facebook' );
-
-      $this->load->helper('email');
-      $data['user'] = $this->user;
-      $data['subject'] = 'HiretheWorld Confirmation Email';
-      $data['view'] = 'emails/confirmation';
-      sendEmail($data);
 
       if( $this->session->userdata('project_id') )
       {
@@ -228,18 +203,12 @@ class Users extends CI_Controller {
         $this->session->unset_userdata('job_id');
       }
 
-      register_user_to_campaign( $this->user );
-
       //When the user is registered, add a subscription for "job will expire" emails
       $this->load->model('subscription', 'subscription', true);
       $this->load->model_only('systemlog');
       $this->load->model('job', 'job', true);
       $job_class = get_class($this->job);
       $this->subscription->add($this->user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
-
-      //After talking to Evan it seems people won't need "has expired" emails, as "will expire" emails are sent immediately. If "will expire" emails stop
-      //always being sent immediately (check getGlobalDeliveryOptions, case 3011 and 3012, in the subscription model) then this line may need uncommenting
-      // $this->subscription->add($this->auth_user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']), 0);
 
       //When the user is registered, add a subscription for "Contest extended" emails
       $this->load->model('project', 'project', true);

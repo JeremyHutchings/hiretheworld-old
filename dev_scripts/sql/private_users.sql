@@ -1,1 +1,0 @@
-ALTER TABLE users ADD private BOOL NOT NULL DEFAULT 0 -- added another flag to the user table to check if they want to be shown up in the browse contractor list

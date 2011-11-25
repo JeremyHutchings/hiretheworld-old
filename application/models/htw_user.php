@@ -2711,9 +2711,6 @@ class HTW_User extends BaseModel
     $this->registration_date = date('Y-m-d');
     $this->last_active = date('Y-m-d H:i:s');
 
-    // Default notification settings
-    $this->notifications = $this->defaultNotifications('all');
-
     // Newsletter subscription
     if( $newsletter === true ) $this->newsletterSubscription(true);
 
@@ -2770,6 +2767,9 @@ class HTW_User extends BaseModel
       else
         $this->setType(1);
 
+      // Default notification settings
+      $this->notifications = $this->defaultSettings();
+
       // Send a confirmation email
       $ci->load->helper('email');
       $data['user'] = $this;
@@ -2787,6 +2787,8 @@ class HTW_User extends BaseModel
 
       $ci->load->helper('campaign_tracking_helper');
       register_user_to_campaign($this);
+
+      $this->searchAcceptance();
 
       return $this;
     }
