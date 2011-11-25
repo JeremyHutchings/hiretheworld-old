@@ -1762,6 +1762,21 @@ class Ledger extends BaseModel
     if ($use_project_balance)
     {
       $transaction_ids = self::transferProject($target->user_id, $source->debit, $source->user_id, $source->project_id, $source->currency, null, null, $use_credits, false);
+
+      // now that funds are in the project, transfer those funds from
+      // the target user's project account to the target user's default
+      // account
+      if (($transaction_ids !== false) && is_null($target->project_id))
+      {
+        $last_transaction_ids = self::transfer($source->debit, $target->user_id, $source->project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $target->user_id, $target->project_id);
+        if (!$last_transaction_ids)
+        {
+          self::reverseTransactionIds($transaction_ids);
+          return false;
+        }
+        $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+      }
+
     }
     else
     {
