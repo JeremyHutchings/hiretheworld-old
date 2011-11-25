@@ -2701,96 +2701,129 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
 
     // Check if the email adress already exists
-    if( $this->checkEmailExists($emailAddr) ) return false;
-
-    // Creating a new user, use input data
-    if( $input !== false ) $this->populate($input);
-    $this->email_address = $emailAddr;
-
-    // Remember registration and last activity dates
-    $this->registration_date = date('Y-m-d');
-    $this->last_active = date('Y-m-d H:i:s');
-
-    // Newsletter subscription
-    if( $newsletter === true ) $this->newsletterSubscription(true);
-
-    // Default user's avatar to gravtar.com
-    $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
-
-    // Generate a username if no one was specified in the input
-    $nameGenerated = false;
-    if( !isset($this->user_name) )
+    if( !$this->checkEmailExists($emailAddr) )
     {
-      // Try to use company name
-      if( $this->company_name ) $baseUsername = $this->company_name;
-      // Try last name if there is no company name
-      elseif( $this->last_name ) $baseUsername = $this->last_name;
-      // Try first name if there is no last name
-      elseif( $this->first_name ) $baseUsername = $this->first_name;
-      // Use a word 'user' otherwise
-      else $baseUsername = 'user';
+      // Creating a new user, use input data
+      if( $input !== false ) $this->populate($input);
+      $this->email_address = $emailAddr;
 
-      // Add a number to the user name. Keep trying different numbers until the name becomes unique
-      $i = 1;
-      $username = substr( $baseUsername, 0, 20 );
-      $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
-      $username = (empty($username)) ? 'user' : $username;
-      while( $this->checkUsernameExists($username) )
+      // Remember registration and last activity dates
+      $this->registration_date = date('Y-m-d');
+      $this->last_active = date('Y-m-d H:i:s');
+
+      // Newsletter subscription
+      if( $newsletter === true ) $this->newsletterSubscription(true);
+
+      // Default user's avatar to gravtar.com
+      $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
+
+      // Generate a username if no one was specified in the input
+      $nameGenerated = false;
+      if( !isset($this->user_name) )
       {
-        $username = $baseUsername.$i;
-        $i++;
+        // Try to use company name
+        if( $this->company_name ) $baseUsername = $this->company_name;
+        // Try last name if there is no company name
+        elseif( $this->last_name ) $baseUsername = $this->last_name;
+        // Try first name if there is no last name
+        elseif( $this->first_name ) $baseUsername = $this->first_name;
+        // Use a word 'user' otherwise
+        else $baseUsername = 'user';
+
+        // Add a number to the user name. Keep trying different numbers until the name becomes unique
+        $i = 1;
+        $username = substr( $baseUsername, 0, 20 );
+        $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
+        $username = (empty($username)) ? 'user' : $username;
+        while( $this->checkUsernameExists($username) )
+        {
+          $username = $baseUsername.$i;
+          $i++;
+        }
+
+        $this->user_name = $username;
+        $nameGenerated = true;
       }
 
-      $this->user_name = $username;
-      $nameGenerated = true;
-    }
-
-    // Generate a random password if no password was specified in the input
-    if( !isset($this->password) )
-    {
-      $password = randomString(5);
-      $this->reset_password = 1;
-    }
-    else
-      $password = $this->password;
-
-    $this->password = md5( $password );
-
-    // Save the user
-    if( $this->save() )
-    {
-      $ci->session->set_userdata('auth_user_id', $this->id);
-
-      // The user is a client by default
-      if( $this->input->post('user_type_id', true) == 2)
-        $this->setType(2);
-      else
-        $this->setType(1);
-
-      // Default notification settings
-      $this->notifications = $this->defaultSettings();
-
-      // Send a confirmation email
-      $ci->load->helper('email');
-      $data['user'] = $this;
-      $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-      if( $nameGenerated )
+      // Generate a random password if no password was specified in the input
+      if( !isset($this->password) )
       {
-        $data['view'] = 'emails/new-user';
-        $data['temp_password'] = $password;
-        $data['user_name'] = $username;
+        $password = randomString(5);
+        $this->reset_password = 1;
       }
       else
-        $data['view'] = 'emails/confirmation';
+        $password = $this->password;
 
-      sendEmail($data);
+      $this->password = md5( $password );
 
-      $ci->load->helper('campaign_tracking_helper');
-      register_user_to_campaign($this);
+      // Save the user
+      if( $this->save() )
+      {
+        $ci->session->set_userdata('auth_user_id', $this->id);
 
-      $this->searchAcceptance();
+        // The user is a client by default
+        if( $this->input->post('user_type_id', true) == 2)
+          $this->setType(2);
+        else
+          $this->setType(1);
 
-      return $this;
+        // Default notification settings
+        $this->notifications = $this->defaultSettings();
+
+        // Send a confirmation email
+        $ci->load->helper('email');
+        $data['user'] = $this;
+        $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+        if( $nameGenerated )
+        {
+          $data['view'] = 'emails/new-user';
+          $data['temp_password'] = $password;
+          $data['user_name'] = $username;
+        }
+        else
+          $data['view'] = 'emails/confirmation';
+
+        sendEmail($data);
+
+        $ci->load->helper('campaign_tracking_helper');
+        register_user_to_campaign($this);
+
+        $this->searchAcceptance();
+
+        // If there is a job or a contest floating in the session,
+        // assign it to the new user
+        if( $ci->session->userdata('project_id') )
+        {
+          $ci->load->model('project');
+          $ci->project->read( $ci->session->userdata('project_id') );
+          $ci->project->owner_id = $this->id;
+          $ci->project->save();
+          $ci->session->unset_userdata('project_id');
+        }
+        
+        if( $ci->session->userdata('job_id') )
+        {
+          $ci->load->model('job');
+          $ci->job->read( $ci->session->userdata('job_id') );
+          $ci->job->owner_id = $this->id;
+          $ci->job->save();
+          $ci->session->unset_userdata('job_id');
+        }
+
+        //When the user is registered, add a subscription for "job will expire" emails
+        $ci->load->model('subscription', 'subscription', true);
+        $ci->load->model_only('systemlog');
+        $ci->load->model('job', 'job', true);
+        $job_class = get_class($ci->job);
+        $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
+
+        //When the user is registered, add a subscription for "Contest extended" emails
+        $ci->load->model('project', 'project', true);
+        $project_class = get_class($ci->project);
+        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
+
+        return $this;
+      }
     }
 
     $this->clear();

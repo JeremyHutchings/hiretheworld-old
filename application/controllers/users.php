@@ -183,40 +183,9 @@ class Users extends CI_Controller {
       }
       if( $this->facebook->logged_in() )
         $this->user->saveToken( $this->facebook->access_token(), 'facebook' );
-
-      if( $this->session->userdata('project_id') )
-      {
-        $this->load->model('project');
-        $this->project->read( $this->session->userdata('project_id') );
-        $this->project->owner_id = $this->user->id;
-        $this->project->save();
-        $this->session->unset_userdata('project_id');
-      }
-      // If there is a job floating in the session,
-      // Assign it to the new user
-      elseif( $this->session->userdata('job_id') )
-      {
-        $this->load->model('job');
-        $this->job->read( $this->session->userdata('job_id') );
-        $this->job->owner_id = $this->user->id;
-        $this->job->save();
-        $this->session->unset_userdata('job_id');
-      }
-
-      //When the user is registered, add a subscription for "job will expire" emails
-      $this->load->model('subscription', 'subscription', true);
-      $this->load->model_only('systemlog');
-      $this->load->model('job', 'job', true);
-      $job_class = get_class($this->job);
-      $this->subscription->add($this->user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
-
-      //When the user is registered, add a subscription for "Contest extended" emails
-      $this->load->model('project', 'project', true);
-      $project_class = get_class($this->project);
-      $this->subscription->add($this->user->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
-
-      redirect();
     }
+
+    redirect();
   }
 
   function subscribe()
