@@ -125,6 +125,21 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * returns a child (usually product-specific) model for the current object
+   *
+   * @return {object}
+   */
+  public function childModel($className)
+  {
+    $ci = &get_instance();
+    $ret = $ci->load->model_temp($className, true);
+    
+    if( $this->exists() ) $ret->read($this->getPK());
+    
+    return $ret;
+  }
+
+  /**
    * Saves data into the table: updates record in table if it exists, otherwise
    * adds it as a new record.
    *
