@@ -1335,6 +1335,7 @@ class Notification extends BaseModel
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest Started';
     $data['subject'] = 'Contest Started';
+    $data['contest_name'] = $project->name;
     $this->event('28', $project->site(), $data);
   }
 
