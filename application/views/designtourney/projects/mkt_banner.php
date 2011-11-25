@@ -26,6 +26,11 @@
       <div class="span-8 align-right append-bottom">
         Winning <?= $name ?> design by <a href="<?= site_url('freelancer-profile/'.$winning_entry->designer()->_uri->user_name) ?>" class="bold"><?= $winning_entry->designer()->_html->user_name ?></a>
       </div>
+      <? if ( !is_null($project->owner_url )): ?>
+        <div class="span-8 align-center header-lg append-bottom">
+          <a href="<?= $project->owner_url?>"><?= (is_null($project->owner_url_title) ? $project->owner_url : $project->owner_url_title)?></a>
+        </div>
+      <? endif ?>
       <img src="<?= site_url('application/images/100percent-satisfaction-guarantee-ribbon.png') ?>" alt="100% satisfaction guaranteed in HiretheWorld's <?= $project->projectType()->_html->name ?> Design Contests" />
     </div>
     <div class="span-15 prepend-1 last">
