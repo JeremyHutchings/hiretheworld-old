@@ -81,8 +81,8 @@ class Home extends CI_Controller {
       {
         $data['view'] = 'users/home';
 
-        // Offer the user ti release draft job applications if he has any
-        if( $this->auth_user->hasCompleted('email') and $this->auth_user->mustSee('release_drafts') and $this->fr_user->exists() )
+        // Offer the user to release draft job applications if he has any
+        if( $this->auth_user->hasCompleted('email') and $this->auth_user->mustSee('release_drafts') )
         {
           $this->load->model('candidate', 'application');
           $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'draft'));
@@ -94,8 +94,8 @@ class Home extends CI_Controller {
           }
           else
             $this->auth_user->recordSystemMessageAction('release_drafts', 'close');
-          }
         }
+      }
 
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
