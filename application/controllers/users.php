@@ -184,14 +184,12 @@ class Users extends CI_Controller {
     $this->user->password = md5( $this->input->post('password') );
     $this->user->last_active = date('Y-m-d H:i:s');
 
-    // create records for all notification sub groups into database
-    
+    $this->user->notifications = $this->user->defaultNotifications('all');
     if( $this->user->save() )
     {
       // Subscribe the user to the jobs and contests
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
-      $this->user->defaultSettings();
       $this->user->saveNotifications();
 
       $this->session->set_userdata('auth_user_id', $this->user->id);
@@ -261,26 +259,21 @@ class Users extends CI_Controller {
       // check if use has select anything at all
       if( !empty($fr_categories) or !empty($contest_categories) )
       {
-        // if user subscribe anything relates to new job/contest
-        // need 26 to be in the notifications column
-        // for getGlobalDeliveryOptions in subscription model
-        $notifications = array('26');
+        // need 37 to be in the notifications column
+        $notifications[0] = '37';
+        $notifications = array();
         if($this->input->post('freq') == 0){
           for($i = 1; $i < 8; $i++)
-            $notifications[$i] = '26_'.($i); 
+            $notifications[$i] = '37_'.($i);
         }
         else
         {
-          $notifications = array_merge($notifications, $this->input->post('notifications'));
+          $notifications = $this->input->post('notifications');
         }
 
         $filter = $this->load->model_temp('userfilter', true);
         $subscription = $this->load->model_temp('subscription', true);
         $category = $this->load->model_temp('category', true);
-        $this->load->model('htw_user', 'htw_user', true);
-        $this->htw_user->read( $this->auth_user->id );
-        $this->htw_user->notifications = '';
-
         $filter->clear();
         // Put the default values for a filter into it
         $filter->defaultFilter( 'ALL' );
@@ -298,6 +291,9 @@ class Users extends CI_Controller {
         $fr_categories = $temp;
         unset($temp);
 
+        // if user subscribe anything relates to new job/contest
+        // 37 needs to be there
+
         $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
 
         $filter->user_id = $this->auth_user->id;
@@ -313,10 +309,8 @@ class Users extends CI_Controller {
         if( $filter->exists() )
           $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
 
-        foreach($notifications as $key => $value)
-          $this->htw_user->notifications .= $value.'|';
-        $this->htw_user->saveNotifications();
-
+        $this->auth_user->subscribe($notifications);
+        $this->auth_user->saveNotifications();
         $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
         redirect('home/dashboard');
       }
@@ -370,7 +364,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));
-      redirect('settings');
+      redirect('profile/'.$this->auth_user->user_name);
     }
     else
     {
@@ -450,41 +444,24 @@ class Users extends CI_Controller {
     $this->session->set_flashdata('confirmed', $this->auth_user->confirmed);
 
     $this->session->set_userdata('auth_user_id', $this->auth_user->id);
-
-    $project_id = $this->auth_user->last_project;
-    $site_id = $this->auth_user->last_project_site;
-
-    if( $this->auth_user->hasCompleted('contact') and $this->auth_user->isInterestedIn('freelance') )
-    {
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->fr_user->read( $this->auth_user->id );
-      $this->fr_user->releaseIncompleteApplications();
-    }
-
-    if ($project_id) // user has participated as a client somewhere
-    {
-      if ($site_id == 2) // Design Contests
-      {
-        $this->session->set_usermsg(2, 'Your email address has been confirmed. You may now proceed with your payment information.');
-        $this->load->model('project', 'project', true);
-        $this->project->read($project_id);
-        $path = 'designtourney/project/' . url_title($this->project->name) . '/preview/' . $project_id;
-        $this->history->push($path);
-      }
-      elseif ($site_id == 3) // Freelance Job Posting
-      {
-        $this->session->set_usermsg(2, 'Your email address has been confirmed. Double check your job posting and publish it when you\'re ready!');
-        $path = 'freelance/jobs/edit/'.$project_id;
-        $this->history->push($path);
-      }
-      //$this->auth_user->saveLastProject(); // Clean up
-    }
-    else
-    {
-      $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
-    }
     $this->auth_user->searchAcceptance();
 
+    // Offer the user ti release draft job applications if he has any
+    if( $this->auth_user->childModel('fr_user')->exists() )
+    {
+      $this->load->model('candidate', 'application');
+      $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'draft'));
+      if( count($list) > 0 )
+      {
+        $data['view'] = 'users/login';
+        $data['applications'] = $list;
+        $data['page_title'] = 'Email Confirmation';
+        $data['page_description'] = '';
+        $this->load->view('includes/main', $data);
+      }
+    }
+
+    $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
     redirect();
   }
 
@@ -539,7 +516,6 @@ class Users extends CI_Controller {
   function processLogin()
   {
     $user_name = $this->input->post('user_name');
-    $user_name = trim( str_replace(' ', '-', $user_name) );
     $password = $this->input->post('password');
     $login_action = $this->input->post('login_action');
     // need to set validation rules or else login.php view calling
@@ -1654,6 +1630,7 @@ class Users extends CI_Controller {
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No contractors matched your search criteria.';
 
+    $data['openJobs'] = array();
     if( $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
     {
       $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
