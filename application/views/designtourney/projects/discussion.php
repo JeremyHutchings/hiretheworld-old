@@ -7,7 +7,7 @@
     <div class="span-24 last">
       <div class="span-15 pad-projectDiscussion-title">
         <strong class="font-dark">Project Discussion</strong>
-        <strong class="prepend-small hint"> Use # to tag an entry (ex. #112), or @ to tag a user (@username)</strong>
+        <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
       </div>
       <div class="span-5 prepend-4 last font-dark padding-dropDown">
         Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
