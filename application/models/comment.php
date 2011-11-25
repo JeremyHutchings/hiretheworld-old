@@ -267,6 +267,22 @@ class Comment extends BaseModel
     return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 
+  /**  
+   * Searches the comment body for all strings which are a number preceded with a hashtag (#), and returns the array containing them.
+   *
+   * @return array of strings
+   */
+  public function entry_numbers() 
+  {
+    if ( preg_match_all("/#(\d+)/", $this->body, $matches) ) 
+    {
+      /* $matches is a multidimensional array, the first position contains whole strings which the number with its hashtag, the second position only contains the substring which is just the numbers, which is why that's returned */
+      return $matches[1];
+    }
+
+    return array();
+  }
+
   public function validateChild()
   {
     $valid = true;
