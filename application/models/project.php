@@ -2485,6 +2485,18 @@ class Project extends BaseProject
     return false;
   }
 
+  /**
+   * Performs a database query to return all the rows corresponding to $entry_numbers
+   * Exludes deleted entries
+   *
+   * @param array $entry_numbers
+   * @return array of stdObject
+   */
+  public function getEntryByNumber($entry_numbers)
+  {
+    return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
+  }
+
   public function validateChild()
   {
     $valid = true;
