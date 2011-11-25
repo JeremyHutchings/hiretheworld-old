@@ -577,7 +577,7 @@ class Projects extends CI_Controller {
         }
 
         //If a redirect from closed has been requested, do that instead
-        if($this->project->status == Project::$_STATUS['Complete'] && $this->project->owner_url_page_redirect && !$this->auth_user->isAdministrator())
+        if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
           redirect($this->project->owner_url, 302);
 
         // ended contests should not show deleted
@@ -678,7 +678,7 @@ class Projects extends CI_Controller {
     {
 
       //If a redirect from closed has been requested, do that instead
-      if($this->project->status == Project::$_STATUS['Complete'] && $this->project->owner_url_page_redirect && !$this->auth_user->isAdministrator())
+      if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
         redirect($this->project->owner_url, 302);
 
       $this->load->model('comment', 'comment', true);
