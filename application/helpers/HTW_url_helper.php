@@ -193,4 +193,27 @@ function entry_urls($comment, $entries)
   return $comment;
 }
 
+/**
+ * Searches a comment for any string (username), and uses the passed in array of user objects to automatically turn it into a link to the user profile
+ * The comment must contain the same usernames as in the array passed in
+ *
+ * @param string $comment , array $users
+ * @return string $comment
+ */
+function username_urls($comment, $users) 
+{
+  $md5 = array();
+  foreach ($users as $user)
+  {
+    $md5['@' . md5($user->user_name)] = "<a href=".site_url('profile/'.$user->user_name).">@".$user->user_name."</a>";
+  }
+
+  foreach ($users as $user)
+  {
+    $comment = preg_replace("/@".$user->user_name."\b/ui", '@' . md5($user->user_name), $comment);
+  }
+
+  return str_replace(array_keys($md5), array_values($md5), $comment);
+} 
+
 ?>
