@@ -1658,6 +1658,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testAcceptTransfer_type1a()
   {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -1807,6 +1808,89 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals($amount, Ledger::userBalance(1, 99));
     $this->assertEquals(70, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertEquals(8.90, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+  }
+
+  /**
+   * test acceptTransfer
+   *
+   * test type 1 proposed transfers only; autofund
+   */
+  public function testAcceptTransfer_type1b()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // fail on a transaction id that doesn't exist
+    $transaction_ids = Ledger::acceptTransfer(3);
+    $this->assertFalse($transaction_ids, "failing on a non-existent transaction");
+
+    // accept transfer, don't use credits, autofund
+    $transaction_ids = array();
+    $amount = 123.45;
+
+    $tx_id = Ledger::proposeTransfer($amount + 1, 1, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+
+    // cover transaction with default
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+    $this->assertEquals($amount, Ledger::userBalance(1, null), "autofund moves things into pending; completed balance unaffected");
+    $this->assertEquals(0, Ledger::userBalance(1, 99), "currently no completed balance");
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
+    $this->assertEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
+    $this->assertEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // cover transaction with credits, autofund
+    $transaction_ids = array();
+    $amount = 234.56;
+
+    $tx_id = Ledger::proposeTransfer($amount + 1, 1, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits($amount, 1, null));
+
+    // credits are never pending
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, true));
+    $this->assertEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']), "autofund moves things into pending; completed balance unaffected");
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
+    $this->assertEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
+    $this->assertEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // discounts are never pending
+    $transaction_ids = array();
+    $amount = 345.67;
+
+    $tx_id = Ledger::proposeTransfer($amount + 1, 1, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+    $this->assertEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']), "autofund moves things into pending; completed balance unaffected");
+    $this->assertEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
+    $this->assertEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
+    $this->assertEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
