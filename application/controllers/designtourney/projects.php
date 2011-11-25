@@ -287,7 +287,7 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
 
       // succeed the 'moderation' message on approve
-      $this->load->model_only('SystemLog');
+      $this->load->model('SystemLog','systemlog',true);
       $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
       $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
 
@@ -300,6 +300,7 @@ class Projects extends CI_Controller {
         $data['subject'] = 'HiretheWorld Contest has been Approved';
         $data['view'] = 'emails/contest-approve';
         $data['project'] = $this->project;
+        $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
         sendEmail($data);
 
         // also tweet contest because we didn't do it before
@@ -533,6 +534,7 @@ class Projects extends CI_Controller {
 
     if( $this->auth_user->owns($this->project) )
     {
+      $this->project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
       $this->project->endContest();
       $this->load->model('notification', 'notification', true);
       $this->notification->contestEnded($this->project);
@@ -1491,9 +1493,15 @@ class Projects extends CI_Controller {
 
     $this->load->model('notification', 'notification', true);
     if ($designer_id != $this->comment->user_id)
+    {
+      $this->entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_designer']);
       $this->notification->commentForDesigner($this->entry, $this->comment);
+    }
     elseif( $this->project->owner()->id != $this->comment->user_id)
+    {
+      $this->entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_owner']);
       $this->notification->commentForOwner($this->entry, $this->comment);
+    }
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     redirect('designtourney/entries/view/'.$entry_id);

@@ -113,10 +113,11 @@ class Project extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
-    'new_project' => 10,
-    'feature_upgrade' => 100,
-    'paid_extension' => 101,
-    'higher_total_prizes' => 102
+    'new_project' => 10,          //New Contest has been made
+    'contest_closed_early'=> 20,  //Contest owner has closed contest early
+    'feature_upgrade' => 100,     //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
+    'paid_extension' => 101,      //Contest owner has bought an extension (succeeds feature_upgrade)
+    'higher_total_prizes' => 102  //Contest owner has bought a prize increase (succeed feature_upgrade)
   );
 
   /** dt_projects constructor */

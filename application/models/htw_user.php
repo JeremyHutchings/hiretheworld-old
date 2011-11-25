@@ -98,15 +98,20 @@ class HTW_User extends BaseModel
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
   static $_LOG_TYPES = array(
-      'new_user'                => 10,  //New user account has been created
-      'user_confirmed'          => 11,  //User account confirmed
-      'password_changed'        => 50,  //Password Changed
-      'change_email_attempt'    => 52,  //User is attempting to change their email
-      'email_changed'           => 53,  //User has successfully changed their email
-      'new_payment_method'      => 100, //User has added a new payment method
-      'payment_method_verified' => 101, //User's payment method has been verified
-      'payment_method_deleted'  => 102, //User has deleted a payment method
-      'payment_method_changed'  => 103  //User has changed their primary payment method
+      'new_user'                  => 10,  //New user account has been created
+      'user_confirmed'            => 11,  //User account confirmed
+      'password_changed'          => 50,  //Password Changed
+      'password_reset'            => 51,  //Password Reset
+      'change_email_attempt'      => 55,  //User is attempting to change their email
+      'email_changed'             => 56,  //User has successfully changed their email
+      'email_changed_preconfirm'  => 57,  //User has changed their email before confirmation
+      'new_payment_method'        => 100, //User has added a new payment method
+      'payment_method_verified'   => 101, //User's payment method has been verified
+      'payment_method_deleted'    => 102, //User has deleted a payment method
+      'payment_method_changed'    => 103, //User has changed their primary payment method
+      'new_withdrawal_method'     => 110, //User has added a new withdrawal method
+      'withdrawal_method_deleted' => 112, //User has removed a withdrawal method
+      'withdraw_request'          => 115  //User is requesting withdrawal of money in their account
     )
 
   /**

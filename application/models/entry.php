@@ -52,6 +52,11 @@ class Entry extends BaseModel
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
+  static $_LOG_TYPES = array(
+    'comment_to_designer' => 51,  //Comment made to designer
+    'comment_to_owner'    => 52   //Comment made to contest owner
+  )
+
   /** dt_entries constructor */
   function __construct()
   {
