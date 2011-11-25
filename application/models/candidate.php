@@ -654,7 +654,6 @@ class Candidate extends BaseModel
   public function release()
   {
     $this->status = self::$_STATUS['applied'];
-    $this->substatus = 0;
     $this->save();
   }
 
