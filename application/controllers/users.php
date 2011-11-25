@@ -369,7 +369,6 @@ class Users extends CI_Controller {
       $this->auth_user->changePassword( $this->input->post('new_password') );
       $this->session->set_usermsg(2, 'Success! You have changed your password.');
       $this->load->model('notification', 'notification', true);
-      $this->user->logClassMessage(HTW_User::$_LOG_TYPES['password_changed']);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));
       redirect('profile/'.$this->auth_user->user_name);
     }
@@ -1951,7 +1950,6 @@ class Users extends CI_Controller {
     {
       $this->paymentMethod->markPrimary();
       $this->load->model('notification', 'notification', true);
-      $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_changed']);
       $this->notification->paymentMethodPrimary($this->paymentMethod);
       $this->session->set_usermsg(2, 'Your primary payment method has been saved.');
       redirect('financials/payments');
@@ -1971,7 +1969,6 @@ class Users extends CI_Controller {
     {
       if( $this->paymentMethod->close() )
       {
-        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_deleted']);
         $this->load->model('notification', 'notification', true);
         $this->notification->paymentMethodRemoved($this->paymentMethod);
         $this->session->set_usermsg(2, 'Your payment method has now been removed.');
@@ -2050,7 +2047,6 @@ class Users extends CI_Controller {
 
       if( $this->withdrawalMethod->save() )
       {
-        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['new_withdrawal_method']);
         $this->load->model('notification', 'notification', true);
         $this->notification->withdrawalMethodAdded($this->withdrawalMethod);
         $this->session->set_usermsg(2, 'Your withdrawal method has been saved.');
@@ -2071,7 +2067,6 @@ class Users extends CI_Controller {
     {
       if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
       {
-        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['withdraw_request']);
         $this->load->model('withdrawal', 'withdrawal', true);
         $this->load->model('payment', 'payment', true);
 
@@ -2111,7 +2106,6 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['withdrawal_method_deleted']);
 
       $this->load->model('withdrawalMethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->read($id);
@@ -2144,7 +2138,6 @@ class Users extends CI_Controller {
     $user = $this->user->get( array('email_address'=>$this->input->post('email_address')) );
     if(count($user) > 0)
     {
-      $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['password_reset']);
       $user = $user[0];
       $this->user->read( $user->id );
       $this->user->_password = rand(100, 1000);

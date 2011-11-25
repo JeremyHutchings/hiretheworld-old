@@ -1053,8 +1053,6 @@ class Jobs extends CI_Controller {
 
       $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
 
-      $this->job->logClassMessage(Job::$_LOG_TYPES['new_invitee']);
-
       $this->notification->jobInvitation($this->job, $this->application);
       $data['data'] = true;
     }
@@ -1128,6 +1126,7 @@ class Jobs extends CI_Controller {
 
     $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
 
+    //Log should be here and not in notification model, so that it is only processed once per job edit
     $this->job->logClassMessage(Job::$_LOG_TYPES['job_criteria_changed']);
 
     foreach( $candidates as $candidate )

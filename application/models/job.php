@@ -106,7 +106,7 @@ class Job extends BaseProject
   static $_LOG_TYPES = array(
     'expiry_date_changed'     => 10,    //Type for when the expiry date has changed
     'pending_expiry_message'  => 11,    //Type for when the expiry date message is needing to be sent out
-    'job_has_expired'         => 12,    //Type for when job has expired'
+    'job_has_expired'         => 12,    //Type for when job has expired
     'new_invitee'             => 110,   //Someone has been invited to the job
     'job_criteria_changed'    => 111    //The job has been edited
   );

@@ -119,13 +119,7 @@ class Project extends BaseProject
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
-    'winner_selected'             => 210,   //A winning entry has been selected. This may need to be entry-based
     'all_winners_selected'        => 211,   //All winning entries have been selected
-    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. This may need to be entry-based
-    'wrapup_files_confirmed'      => 221,   //Employer has confirmed wrapup files. This may need to be entry-based
-    'wrapup_complete_client'      => 230,   //Wrapup is complete for the contest owner. This may need to be entry-based
-    'wrapup_complete_provider'    => 231,   //Wrapup is complete for the contest winner. This may need to be entry-based
-    'wrapup_complete_no_feedback' => 235,   //Wrapup complete, prize below minimum, feedback not needed. This may need to be entry-based
     'contest_complete'            => 240    //Contest Complete.
   );
 

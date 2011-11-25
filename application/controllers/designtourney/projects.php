@@ -534,7 +534,6 @@ class Projects extends CI_Controller {
 
     if( $this->auth_user->owns($this->project) )
     {
-      $this->project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
       $this->project->endContest();
       $this->load->model('notification', 'notification', true);
       $this->notification->contestEnded($this->project);
@@ -999,9 +998,9 @@ class Projects extends CI_Controller {
               {
                 $paymentMethodAdded = true;
                 $paymentReceived = true;
-                $this->auth_user->logClassMessage($_LOG_TYPES['new_payment_method'], "Path to Payment");
                 $this->load->model('notification', 'notification', true);
                 // send out a notification about the new payment method that was added
+                $data['user']->logClassMessage($_LOG_TYPES['new_payment_method'], "Path to Payment");
                 $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
               }
             }
@@ -1494,15 +1493,9 @@ class Projects extends CI_Controller {
 
     $this->load->model('notification', 'notification', true);
     if ($designer_id != $this->comment->user_id)
-    {
-      $this->entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_designer']);
       $this->notification->commentForDesigner($this->entry, $this->comment);
-    }
     elseif( $this->project->owner()->id != $this->comment->user_id)
-    {
-      $this->entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_owner']);
       $this->notification->commentForOwner($this->entry, $this->comment);
-    }
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     redirect('designtourney/entries/view/'.$entry_id);
@@ -1549,15 +1542,9 @@ class Projects extends CI_Controller {
 
     $this->load->model('notification', 'notification', true);
     if ($this->entry->designer_id != $this->comment->user_id)
-    {
-      $this->entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_comment_to_designer']);
       $this->notification->wrapupCommentForDesigner($this->entry, $this->comment);
-    }
     elseif ($this->comment->user_id != $this->entry->project()->owner()->id)
-    {
-      $this->entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_comment_to_owner']);
       $this->notification->wrapupCommentForOwner($this->entry, $this->comment);
-    }
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     redirect('designtourney/projects/wrap-up/'.$this->entry->project_id);
@@ -1587,9 +1574,8 @@ class Projects extends CI_Controller {
     $this->upload->initialize($config) ;
     if ( $this->upload->do_upload('file') )
     {
-      $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_files_uploaded']);
-
       $data = $this->upload->data();
+
       $this->file->type = $this->file->type('dcwu')->id;
       $this->file->source_id = $this->entry->winner()->id;
       $this->file->save($data, true);
@@ -1703,7 +1689,6 @@ class Projects extends CI_Controller {
     $this->checkType();
     if($this->auth_user->owns($this->project) and !$this->project->isConfirmed($prize_rank))
     {
-      $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_files_confirmed']);
 
       $this->project->setConfirmed($prize_rank);
       $winner = $this->project->winners($prize_rank);
@@ -1718,7 +1703,7 @@ class Projects extends CI_Controller {
 
       if( !$this->projectWinner->requiresRating() )
       {
-        $rating_log = $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_complete_no_feedback']);
+        $rating_log = $this->projectWinner->entry()->logClassMessage(ENTRY::$_LOG_TYPES['wrapup_complete_no_feedback']);
         $this->project->payWinner($prize_rank);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1780,7 +1765,7 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
-        $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_complete_client'])
+        $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_complete_client']);
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1825,22 +1810,6 @@ class Projects extends CI_Controller {
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
-      /**
-
-
-
-      Check this area with a senior. Not sure how autoverify works, or if it still does
-
-
-
-
-
-
-
-
-
-
-      */
 
       // Now that the project is saved, let's make sure it's
       // a complete project before we try to auto-verify

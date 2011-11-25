@@ -53,10 +53,16 @@ class Entry extends BaseModel
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
   static $_LOG_TYPES = array(
-    'comment_to_designer'         => 51,  //Comment made to designer
-    'comment_to_owner'            => 52,  //Comment made to contest owner
-    'wrapup_comment_to_designer'  => 61,  //Comment made to winning designer during wrapup
-    'wrapup_comment_to_owner'     => 62,  //Comment made to owner during wrapup
+    'comment_to_designer'         => 51,    //Comment made to designer
+    'comment_to_owner'            => 52,    //Comment made to contest owner
+    'wrapup_comment_to_designer'  => 61,    //Comment made to winning designer during wrapup
+    'wrapup_comment_to_owner'     => 62,    //Comment made to owner during wrapup
+    'winner_selected'             => 210,   //A winning entry has been selected.
+    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded.
+    'wrapup_files_confirmed'      => 221,   //Employer has confirmed wrapup files.
+    'wrapup_complete_client'      => 230,   //Wrapup is complete for the contest owner.
+    'wrapup_complete_provider'    => 231,   //Wrapup is complete for the contest winner.
+    'wrapup_complete_no_feedback' => 235    //Wrapup complete, prize below minimum, feedback not needed.
   )
 
   /** dt_entries constructor */

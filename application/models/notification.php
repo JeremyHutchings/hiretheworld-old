@@ -853,6 +853,7 @@ class Notification extends BaseModel
     $data['body'] = 'You have changed your password';
     $data['new_password'] = $new_password;
     $data['subject'] = 'HiretheWorld Password Change';
+    $user->logClassMessage(HTW_User::$_LOG_TYPES['password_changed']);
     $this->event('30', 'hiretheworld', $data);
   }
 
@@ -861,6 +862,7 @@ class Notification extends BaseModel
     $data['user'] = $user;
     $data['body'] = 'Your password was reset';
     $data['subject'] = 'HiretheWorld Password Reset';
+    $user->logClassMessage(HTW_User::$_LOG_TYPES['password_reset']);
     $this->event('31', 'hiretheworld', $data);
   }
 
@@ -894,6 +896,9 @@ class Notification extends BaseModel
     else
       $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been added to your account';
     $data['subject'] = 'Payment Method Added';
+
+    //Pre-event log needs to be in project controller, as this can come from many places
+
     $this->event('3', $site, $data);
   }
 
@@ -904,6 +909,7 @@ class Notification extends BaseModel
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been removed';
     $data['subject'] = 'Payment Method Removed';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_deleted']);
     $this->event('5', 'hiretheworld', $data);
   }
 
@@ -928,6 +934,7 @@ class Notification extends BaseModel
       $data['auto'] = false;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been verified';
     $data['subject'] = 'Payment Method Verified';
+    $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_verified']);
     $this->event('6', 'hiretheworld', $data);
   }
 
@@ -938,6 +945,7 @@ class Notification extends BaseModel
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary and verified';
     $data['subject'] = 'Payment Method now Primary and Verified';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_auto']);
     $this->event('56', 'hiretheworld', $data);
   }
 
@@ -948,6 +956,7 @@ class Notification extends BaseModel
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary';
     $data['subject'] = 'Primary Payment Method Changed';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_changed']);
     $this->event('32', 'hiretheworld', $data);
   }
 
@@ -958,6 +967,7 @@ class Notification extends BaseModel
     $data['source_id'] = $withdrawalMethod->id;
     $data['body'] = 'You added a '.$withdrawalMethod->name().' withdrawal method to your account';
     $data['subject'] = 'Withdrawal Method Added';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['new_withdrawal_method']);
     $this->event('10', 'hiretheworld', $data);
   }
 
@@ -968,6 +978,7 @@ class Notification extends BaseModel
     $data['source_id'] = $withdrawalMethod->id;
     $data['body'] = 'You have removed a '.$withdrawalMethod->name().' withdrawal method from your account';
     $data['subject'] = 'Withdrawal Method Deleted';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['withdrawal_method_deleted']);
     $this->event('11', 'hiretheworld', $data);
   }
 
@@ -978,6 +989,7 @@ class Notification extends BaseModel
     $data['source_id'] = $withdrawal->id;
     $data['body'] = 'You requested a withdrawal of '.money($withdrawal->amount).' using '.$withdrawal->method()->name();
     $data['subject'] = 'Withdrawal Request Received';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['withdraw_request']);
     $this->event('12', 'hiretheworld', $data);
   }
 
@@ -1022,6 +1034,7 @@ class Notification extends BaseModel
     $data['body'] = 'You have been invited to apply for '.$job->title;
     $data['subject'] = 'Job Invitation';
     $data['msg'] = $application->inviteMsg();
+    $this->job->logClassMessage(Job::$_LOG_TYPES['new_invitee']);
     $this->event('20', 'freelance', $data);
   }
 
@@ -1091,6 +1104,10 @@ class Notification extends BaseModel
     $data['source_id'] = $job->id;
     $data['body'] = 'The job criteria for job '.$job->title.' has been changed';
     $data['subject'] = 'Job Criteria Change';
+
+    //Pre-event log in controller, as this message is sent to every user who has applied and the
+    //log should only happen once per edit
+
     $this->event('50', 'freelance', $data);
   }
 
@@ -1171,6 +1188,7 @@ class Notification extends BaseModel
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest "'.$project->name.'" has ended';
     $data['subject'] = 'Your Contest Has Ended';
+    $project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
     $this->event('15', $project->site(), $data);
   }
 
@@ -1218,6 +1236,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Winning Entry';
     $data['subject'] = 'Comment on Your Winning Entry';
+    $entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_comment_to_designer']);
     $this->event('27', $entry->project()->site(), $data);
   }
 
@@ -1231,6 +1250,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Contest';
     $data['subject'] = 'Comment on Your Contest';
+    $entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_comment_to_owner']);
     $this->event('26', $entry->project()->site(), $data);
   }
 
@@ -1243,6 +1263,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
+    $entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_designer']);
     $this->event('35', $entry->project()->site(), $data);
   }
 
@@ -1256,6 +1277,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
+    $this->entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_owner']);
     $this->event('36', $entry->project()->site(), $data);
   }
 
@@ -1267,6 +1289,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->project()->id;
     $data['body'] = 'Files uploaded by designer for your "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Files uploaded by designer for your "' .$entry->project()->name. '" Contest';
+    $entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_files_uploaded']);
     $this->event('25', $entry->project()->site(), $data);
   }
 
@@ -1286,6 +1309,7 @@ class Notification extends BaseModel
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
     file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
+    $projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_files_confirmed']);
     $this->event('23', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
   }
@@ -1305,6 +1329,9 @@ class Notification extends BaseModel
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
     file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
+
+    //Pre-event log is handled in controller, as there are two events which can trigger this
+
     $this->event('24', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
   }
