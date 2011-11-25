@@ -164,7 +164,7 @@ class Ledger extends BaseModel
 
   // tolerance when compairng floating point numbers
   /** @var static float */
-  static $_TOLERANCE = 1e-10;
+  protected static $_TOLERANCE = 1e-10;
 
   /** @var ledger constructor */
   function __construct()
@@ -831,7 +831,7 @@ class Ledger extends BaseModel
   }
 
   /**
-   * reverse transactions by id
+   * undo transactions, but do not mark them as reversed
    *
    * Do not try to reverse any rows that have the 'reversed' attribute.
    * Transactions are sorted in reverse order.  This isn't necessary to
@@ -839,12 +839,12 @@ class Ledger extends BaseModel
    * visible.
    *
    * See method listTransactionRows for parameter definitions.
-   * Return the number of transactions successfully reversed.
+   * Return the list of new transactions, or false on error.
    *
    * @param mixed integer|string|array
-   * @return mixed integer|false
+   * @return mixed array|false
    */
-  public static function reverseTransactionIds($transaction_ids)
+  public static function undoTransactionIds($transaction_ids)
   {
     $transaction_pairs = self::listTransactionPairs($transaction_ids);
     if (empty($transaction_pairs))
@@ -852,12 +852,13 @@ class Ledger extends BaseModel
       return false;
     }
 
-    // store a modified time used for all reversed transactions to keep
+    // store a modified time used for all grouped transactions to keep
     // all modification times in this method the same
     $self = new self;
     $self->setModified();
 
-    $count = 0;
+    $new_transaction_ids = array();
+
     arsort($transaction_pairs);
     foreach ($transaction_pairs as $transaction_id => $transaction_pair)
     {
@@ -894,16 +895,43 @@ class Ledger extends BaseModel
       $target->save();
 
       // store new transaction ids in list to update
-      $transaction_ids[] = $source->transaction_id;
-      $count++;
+      $new_transaction_ids[] = $source->transaction_id;
+    }
+
+    return $new_transaction_ids;
+  }
+
+  /**
+   * reverse transactions by id
+   *
+   * Do not try to reverse any rows that have the 'reversed' attribute.
+   * Transactions are sorted in reverse order.  This isn't necessary to
+   * get everything to balance out, but it makes the nesting more
+   * visible.
+   *
+   * See method listTransactionRows for parameter definitions.
+   * Return the number of transactions successfully reversed.
+   *
+   * @param mixed integer|string|array
+   * @return mixed integer|false
+   */
+  public static function reverseTransactionIds($transaction_ids)
+  {
+    $new_transaction_ids = self::undoTransactionIds($transaction_ids);
+    if (empty($new_transaction_ids))
+    {
+      return false;
     }
 
     // set 'reversed' attribute bit to indicate that we don't want to
     // see these transactions in invoices
-    $ci = &get_instance();
-    $status = $ci->db->set('attr', 'attr|' . self::$_ATTR['reversed'], false)->where_in('transaction_id', $transaction_ids)->update($source->_table);
+    $transaction_ids = array_merge($transaction_ids, $new_transaction_ids);
+    $self = new self;
 
-    return ($status) ? $count : false;
+    $ci = &get_instance();
+    $status = $ci->db->set('attr', 'attr|' . self::$_ATTR['reversed'], false)->where_in('transaction_id', $transaction_ids)->update($self->_table);
+
+    return ($status) ? count($new_transaction_ids) : false;
   }
 
   /**
@@ -1743,6 +1771,15 @@ class Ledger extends BaseModel
     // funding success
     if ($transaction_ids !== false)
     {
+      // reverse pending transfer to balance it out
+      $last_transaction_ids = self::undoTransactionIds($transaction_id);
+      if (!$last_transaction_ids)
+      {
+        self::reverseTransactionIds($transaction_ids);
+        return false;
+      }
+      $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+
       return $transaction_ids;
     }
 
