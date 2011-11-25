@@ -51,7 +51,7 @@ $(function(){
     }
   });
 
-  $('a.btn-submit').click(save(1,1,save(0,0)));
+  $('a.btn-submit').click(save(0,1,save(0,0)));
   $('a#save-for-later').click(save(1,0));
 
   $('input[name="bid"]').keyup(function(ev)

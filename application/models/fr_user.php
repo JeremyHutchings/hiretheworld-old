@@ -389,27 +389,12 @@ class FR_User extends HTW_User
       elseif( $status == 'open' )
         $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('open', 'draft')) );
       elseif( $status == 'application' )
-        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('application', 'draft')) );
+        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('application', 'queued', 'draft')) );
       else
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => $status) );
     }
 
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Changes the user's 'incomplete' applications to 'applied' (used after
-   * user has completed his contact/info profile sections)
-   *
-   * @access public
-   * @return void
-   */
-  public function releaseIncompleteApplications()
-  {
-    $ci = & get_instance();
-    $ci->load->model('candidate');
-    $this->db->where('provider_id', $this->id)->where('status', candidate::$_STATUS['draft'])
-      ->update('fr_candidates', array( 'status' => candidate::$_STATUS['applied']));
   }
 
   /**

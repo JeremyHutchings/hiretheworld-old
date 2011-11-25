@@ -121,29 +121,6 @@ class Job extends BaseProject
   }
 
   /**
-   * checks if a given user object exists and return it's id.
-   * If the user doesn't exist - return 0
-   *
-   * @param {mixed} $user
-   *
-   * @return {integer}
-   */
-  protected static function checkUser( $user )
-  {
-    if( $user instanceof BaseModel )
-    {
-      if( $user->exists() )
-        return $user->getPK();
-      else
-        return 0;
-    }
-    elseif( !empty($user) )
-      return (int)$user;
-    else
-      return 0;
-  }
-
-  /**
    * handles aliases for complex statuses by generating a list of associated IDs
    *
    * @param {mixed} $status : a status to check
@@ -665,7 +642,7 @@ class Job extends BaseProject
     if( !$this->acceptsApplications() ) return false;
 
     // We should allow non-existing users to apply: they should be redirected to the login/registration page
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return true;
 
     $candidate = $this->candidate($user_id);
@@ -687,7 +664,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted ) return false;
 
     // The user should exist
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return false;
 
     return ($this->owner_id == $user_id
@@ -709,7 +686,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted ) return false;
 
     // The user should exist
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return false;
 
     return ($this->owner_id == $user_id
@@ -729,7 +706,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->status == self::$_STATUS['draft'] ) return false;
 
     // The user should exist
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return false;
 
     // Employers can message on their jobs
@@ -913,7 +890,7 @@ class Job extends BaseProject
     $CI->load->model('candidate', $index, true);
 
     // The user should exist
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( $user_id ) $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
 
     return $CI->$index;

@@ -65,7 +65,8 @@ class Applications extends CI_Controller {
     if( $this->application->exists() )
     {
       // Redirect draft applications to the application form
-      if( $this->application->is('draft') ) return redirect('freelance/applications/create/'.$job_id);
+      if( $this->application->is('draft') ) 
+        return redirect('freelance/applications/create/'.$job_id);
 
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
@@ -141,8 +142,10 @@ class Applications extends CI_Controller {
         $this->application = $this->job->candidate( $this->auth_user->id );
 
         // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
-        if( !$this->application->status or $this->application->is('withdrawn') 
-          or $this->application->is('draft') or $this->application->is('invited') ) 
+        if( !$this->application->status 
+          or $this->application->is('withdrawn') 
+          or $this->application->is('draft')
+          or $this->application->is('invited') ) 
         {
           $this->load->model('contract_terms');
 
@@ -200,11 +203,7 @@ class Applications extends CI_Controller {
       $this->fr_user->addInterest(); // Automatically add freelance to your list of interests when you apply to a job
       $this->auth_user->addType('Provider'); // Automatically activate your freelancer account when you apply to a job
 
-      // We are saving job as a draft in two cases: if the user wants this application to be a draft or if he didn't confirm his email
-      if( $this->input->post('draft') or !$this->auth_user->hasCompleted('email') ) 
-        $saveDraft = 1;
-      else 
-        $saveDraft = 0;
+      $saveDraft = $this->input->post('draft');
       
       $this->form_validation->set_rules('bid', 'Your Bid', 'required|abs|round[2]|clamp_range[0, 1000000]');
       $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
@@ -243,16 +242,6 @@ class Applications extends CI_Controller {
           // Save file if necessary
           if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
 
-          // Send out a proper notification
-          $this->load->model('notification', 'notification', true);
-          if( !$saveDraft )
-          {
-            if( $invited )
-              $this->notification->invitationAccepted($this->application);
-            else
-              $this->notification->newCandidate($this->application);
-          }
-
           // Prepare result array
           $ret = array('success' => true);
           if( !$this->input->post('silent') )
@@ -271,7 +260,7 @@ class Applications extends CI_Controller {
         }
         else
         {
-          $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors))); //@todo
+          $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors))); 
           $ret = array(
             'success' => false, 
             'redirect' => 'freelance/applications/create/'.$this->job->id

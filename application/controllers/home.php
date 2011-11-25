@@ -78,7 +78,22 @@ class Home extends CI_Controller {
       if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
         $data['view'] = 'users/home-choose';
       else
-        $data['view'] = 'users/home';
+      {
+        // Offer the user ti release draft job applications if he has any
+        if( $this->fr_user->exists() )
+        {
+          $this->load->model('candidate', 'application');
+          $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'draft'));
+          if( count($list) > 0 )
+          {
+            $data['applications'] = $list;
+            $data['applicationObject'] = $this->application;
+            $data['view'] = 'freelance/applications/release-drafts';
+          }
+        }
+        else
+          $data['view'] = 'users/home';
+      }
 
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';

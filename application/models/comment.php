@@ -106,6 +106,13 @@ class Comment extends BaseModel
     return $this->get( array('dt_winners_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
   
+  public function videos($entry, $order_by = array('comments.date'=>'desc'))
+  {
+    $this->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
+    $this->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
+    return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
+  }
+
   /**
    * Returns the comments for a project winner object; uses the dt_projects_winners, client_comments and provider_comments tables.
    *
@@ -222,6 +229,12 @@ class Comment extends BaseModel
     $this->db->insert('site_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
   }
 
+  public function toVideo($entry)
+  {
+    $this->save();
+    $this->db->insert('vt_entries_comments', array('comment_id'=>$this->id, 'entry_id'=>$entry->id));
+  }
+
   /**
    * returns an instance of the user model object for the comment's author
    *
@@ -252,19 +265,6 @@ class Comment extends BaseModel
   {
     $query = 'SELECT UNIX_TIMESTAMP(`date`) AS date FROM comments WHERE comments.id = ' . $this->id;
     return $this->db->query($query)->row();
-  }
-
-  public function toVideo($entry)
-  {
-    $this->save();
-    $this->db->insert('vt_entries_comments', array('comment_id'=>$this->id, 'entry_id'=>$entry->id));
-  }
-
-  public function videos($entry, $order_by = array('comments.date'=>'desc'))
-  {
-    $this->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
-    $this->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
-    return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 
   public function validateChild()

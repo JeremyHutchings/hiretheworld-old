@@ -29,17 +29,12 @@ class Candidate extends BaseModel
   var $activity_date;
   /** @var {integer} current application status */
   var $status;
-  /** @var {integer} application sub-status. Currently is being used only for status == 2 to specify the application queuing reason  */
-  var $substatus;
   /** @var {string} contractor's postion title for this application */
   var $provider_title;
 
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
-    'draft'          => 1,  // A draft application visible only for the contractor
-    'queued'         => 2,  // An application was intended to become live but the system did not allow it go through
-                            // (i.e. the user pressed 'Apply' but his email is not confirmed). 
-                            // These applications will be automatically released when meet the certain criteria
+    'draft'          => 1,  // A draft application visible only for the contractor 
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
@@ -54,12 +49,6 @@ class Candidate extends BaseModel
      */
     'completed'      => 10, // The job assignment is completed. A contractor needs to provide feedback
     'finalized'      => 11  // Feedback is provided by both sides
-  );
-
-  /** @var {array} all the possible reasons the system could use to hold the application */
-  static $_QUEUE_REASONS = array(
-    'email_verification' => 1,
-    'moderation'         => 2
   );
 
   /**
@@ -313,7 +302,7 @@ class Candidate extends BaseModel
     elseif( $this->status == self::$_STATUS['invited'] )
       return 'Invited';
 
-    elseif( ($this->status == self::$_STATUS['draft']) or ($this->status == self::$_STATUS['queued']) )
+    elseif( ($this->status == self::$_STATUS['draft']) )
       return 'Draft';
     else
       return 'Applied';
@@ -379,7 +368,7 @@ class Candidate extends BaseModel
       elseif( $this->status == self::$_STATUS['withdrawn'] )
         return 'Withdrawn '.$diff;
 
-      elseif( ($this->status == self::$_STATUS['draft']) or ($this->status == self::$_STATUS['queued']) )
+      elseif( ($this->status == self::$_STATUS['draft']) )
         return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
@@ -586,12 +575,9 @@ class Candidate extends BaseModel
       $this->status = self::$_STATUS['draft'];
     else
     {
-      // If the applicant did not confirm his email, put the application into a queue
+      // If the applicant did not confirm his email, save the application as a draft
       if( !$user->hasCompleted('email') )
-      {
-        $this->status = self::$_STATUS['queued'];
-        $this->substatus = self::$_QUEUE_REASONS['email_verification'];
-      }
+        $this->status = self::$_STATUS['draft'];
       else
         $this->status = self::$_STATUS['applied'];
     }
@@ -630,14 +616,7 @@ class Candidate extends BaseModel
     $this->invite_msg = $msg;
     $this->invited = 1;
 
-    // Queue up invitations for pending jobs
-    if( $this->job()->is('pending') )
-    {
-      $this->status = self::$_STATUS['queued'];
-      $this->substatus = self::$_QUEUE_REASONS['pending_job'];
-    }
-    else
-      $this->status = self::$_STATUS['invited'];
+    $this->status = self::$_STATUS['invited'];
 
     // Save the record here to get an id if it is new
     $this->save();
@@ -661,7 +640,7 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "rejected"
+   * updates the status of this aplication to "rejected"
    */
   public function reject()
   {
@@ -670,7 +649,17 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "withdrawn"
+   * releases queued application
+   */
+  public function release()
+  {
+    $this->status = self::$_STATUS['applied'];
+    $this->substatus = 0;
+    $this->save();
+  }
+
+  /**
+   * updates the status of this aplication to "withdrawn"
    */
   public function withdraw()
   {
@@ -680,7 +669,7 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "rejected"
+   * updates the status of this aplication to "pending"
    */
   public function makeJobOffer()
   {
