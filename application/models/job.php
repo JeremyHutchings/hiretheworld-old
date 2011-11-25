@@ -107,8 +107,19 @@ class Job extends BaseProject
     'expiry_date_changed'     => 10,    //Type for when the expiry date has changed
     'pending_expiry_message'  => 11,    //Type for when the expiry date message is needing to be sent out
     'job_has_expired'         => 12,    //Type for when job has expired
+    'admin_delete'            => 25,    //Admin deleted this job
+    'job_criteria_changed'    => 101,   //The job has been edited
     'new_invitee'             => 110,   //Someone has been invited to the job
-    'job_criteria_changed'    => 111    //The job has been edited
+    'invitation_accepted'     => 120,   //An invitation has been accepted. Check message text for application id.
+    'new_canditate'           => 130,   //A new candidate has arrived. Check message text for application id.
+    'chat_message'            => 140,   //A chat message has been sent. Check message text for application id and sender user name.
+    'job_bid_changed'         => 141,   //A candidate has changed their bid. Check message text for application id.
+    'job_offer_sent'          => 150,   //A contract offer has been sent. Check message text for application id
+    'application_declined'    => 151,   //An application has been declined. Check message text for application id.
+    'application_restored'    => 152,   //An application has been restored. Check message text for application id.
+    'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for assignment id.
+    'job_offer_declined'      => 161,   //A job offer has been declined. Check message text for application id.
+    'assignment_ended'        => 180    //An assignment related to this job has ended. Check message text for assignment id.
   );
 
   /** fr_job constructor */

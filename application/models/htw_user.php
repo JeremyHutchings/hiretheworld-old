@@ -100,6 +100,7 @@ class HTW_User extends BaseModel
   static $_LOG_TYPES = array(
       'new_user'                      => 10,  //New user account has been created
       'user_confirmed'                => 11,  //User account confirmed
+      'new_private_message'           => 20,  //USer has received a new private message
       'password_changed'              => 50,  //Password Changed
       'password_reset'                => 51,  //Password Reset
       'change_email_attempt'          => 55,  //User is attempting to change their email
@@ -109,10 +110,17 @@ class HTW_User extends BaseModel
       'payment_method_verified'       => 101, //User's payment method has been verified
       'payment_method_deleted'        => 102, //User has deleted a payment method
       'payment_method_changed'        => 103, //User has changed their primary payment method
+      'payment_method_missing'        => 104, //User doesn't have a payment method
       'payment_method_auto'           => 105, //User has had their payment method automatically verified and made primary
       'new_withdrawal_method'         => 110, //User has added a new withdrawal method
       'withdrawal_method_deleted'     => 112, //User has removed a withdrawal method
-      'withdraw_request'              => 115  //User is requesting withdrawal of money in their account
+      'withdraw_request'              => 115, //User is requesting withdrawal of money in their account
+      'credit_transfer_sent'          => 200, //User sent a credit transfer
+      'credit_refund_sent'            => 201, //User sent a credit refund
+      'credit_transfer_received'      => 210, //User received a credit transfer
+      'credit_refund_received'        => 211, //User received a credit refund
+      'payment_success'               => 220, //A credit transfer was funded
+      'payment_failure'               => 221  //A credit transfer failed to be funded
     )
 
   /**

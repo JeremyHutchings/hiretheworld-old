@@ -873,6 +873,7 @@ class Notification extends BaseModel
     $data['message'] = $message;
     $data['body'] = 'You have '.$data['user']->newMessages().' new messages';
     $data['subject'] = 'You Have Received a New Private Message';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['new_private_message']);
     $this->event('1', 'hiretheworld', $data, true);
   }
 
@@ -1002,8 +1003,10 @@ class Notification extends BaseModel
     $data['payment'] = $payment;
     $data['source_id'] = $payment->id;
     if( $payment->is('refund') )
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_refund_sent']);
       $data['body'] = 'You refunded '.money( $payment->amount($payment->source()->provider()) ).' to '.$payment->source()->client()->displayName();
     else
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_transfer_sent'])
       $data['body'] = 'You sent a credit of '.money( $payment->amount($payment->source()->client()) ).' to '.$payment->source()->provider()->displayName();
     $data['subject'] = 'Credit Transfer Sent';
     $this->event('7', 'hiretheworld', $data);
@@ -1018,8 +1021,10 @@ class Notification extends BaseModel
     $data['payment'] = $payment;
     $data['source_id'] = $payment->id;
     if( $payment->is('refund') )
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_refund_received']);
       $data['body'] = $payment->source()->provider()->displayName().' refunded '.money( $payment->amount($payment->source()->client()) ).' to you';
     else
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_transfer_received']);
       $data['body'] = 'You received a credit of '.money( $payment->amount($payment->source()->provider()) ).' from '.$payment->source()->client()->displayName();
     $data['subject'] = 'Credit Transfer Received';
     $this->event('8', 'hiretheworld', $data);
@@ -1034,7 +1039,7 @@ class Notification extends BaseModel
     $data['body'] = 'You have been invited to apply for '.$job->title;
     $data['subject'] = 'Job Invitation';
     $data['msg'] = $application->inviteMsg();
-    $this->job->logClassMessage(Job::$_LOG_TYPES['new_invitee']);
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['new_invitee']);
     $this->event('20', 'freelance', $data);
   }
 
@@ -1046,6 +1051,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
     $data['subject'] = 'Job Invitation Accepted';
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['invitation_accepted'], $data['source_id']);
     $this->event('33', 'freelance', $data);
   }
 
@@ -1058,6 +1064,7 @@ class Notification extends BaseModel
     $data['source_id'] = $job->id;
     $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['new_candidate'], $application->id);
     $this->event('2', 'freelance', $data, true);
   }
 
@@ -1068,6 +1075,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
     $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['application_declined'], $application->id);
     $this->event('18', 'freelance', $data, true);
   }
 
@@ -1092,7 +1100,7 @@ class Notification extends BaseModel
       $data['user'] = $job->owner();
       $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
-
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['chat_message'], $application->id . ' ' . $data['sender']->user_name);
     $this->event('17', 'freelance', $data);
   }
 
@@ -1119,6 +1127,7 @@ class Notification extends BaseModel
     $data['source_id'] = $job->id;
     $data['body'] = 'You have been offered the job '.$job->title;
     $data['subject'] = 'Job Offer';
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['job_offer_sent'], $application->id);
     $this->event('40', 'freelance', $data);
   }
 
@@ -1130,6 +1139,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName().' has rejected your job offer for '.$application->job()->title;
     $data['subject'] = 'Offer for "'.$application->job()->title.'" was Declined';
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['job_offer_declined'], $application->id);
     $this->event('41', 'freelance', $data);
   }
 
@@ -1140,6 +1150,7 @@ class Notification extends BaseModel
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Assigment Started';
+    $assignment->job()->logClassMessage(Job::$_LOG_TYPES['job_offer_accepted'], $assignment->id);
     $this->event('13', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
@@ -1156,6 +1167,7 @@ class Notification extends BaseModel
     $data['reason'] = $assignment->reason();
     $data['body'] = 'Assignment '.$provider_title.' has ended';
     $data['subject'] = 'Assignment "'.$provider_title.'" Ended';
+    $assignment->job()->logClassMessage(Job::$_LOG_TYPES['assignment_ended'], $assignment->id);
     $this->event('39', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
@@ -1178,6 +1190,7 @@ class Notification extends BaseModel
     $data['source_id'] = $assignment->id;
     $data['body'] = $author->displayName().' has commented on the contract for '.$assignment->job()->title;
     $data['subject'] = 'New Comment for "'.$assignment->job()->title.'"';
+    $assignment->job()->logClassMessage(Job::$_LOG_TYPES['assignment_ended'], $assignment->id);
     $this->event('19', 'freelance', $data);
   }
 
@@ -1199,6 +1212,7 @@ class Notification extends BaseModel
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest "'.$project->name.'" has received '. $project->entriesSinceLastRated( $project->owner() ) .' entries since your last rating';
     $data['subject'] = 'New Entries on Your Contest';
+    $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
     $this->event('16', $project->site(), $data, true);
   }
 
@@ -1213,6 +1227,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->project()->id;
     $data['body'] = 'You Won the "' . $entry->project()->name .'" Contest';
     $data['subject'] = 'You Won the "' . $entry->project()->name .'" Contest';
+    $entry->logClassMessage(Entry::$_LOG_TYPES['winner_selected']);
     $this->event('29', $entry->project()->site(), $data);
   }
 
@@ -1224,6 +1239,9 @@ class Notification extends BaseModel
     $data['body'] = 'Contest Started';
     $data['subject'] = 'Contest Started';
     $data['contest_name'] = $project->name;
+
+    //Pre-event log already handled as 50004
+
     $this->event('28', $project->site(), $data);
   }
 
@@ -1446,6 +1464,7 @@ class Notification extends BaseModel
     $data['balance'] = $payment->amount;
     $data['paymentMethod'] = $payment->source();
     $data['body'] = 'Payment of '.money($payment->amount).' was received. Thank you!';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_success']);
     $this->event('9', 'hiretheworld', $data);
   }
 
@@ -1456,6 +1475,7 @@ class Notification extends BaseModel
     $data['balance'] = $balance;
     $data['paymentMethod'] = $paymentMethod;
     $data['body'] = 'Payment of '.money($balance).' failed!';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_failure']);
     $this->event('21', 'hiretheworld', $data);
   }
 
@@ -1465,6 +1485,7 @@ class Notification extends BaseModel
     $data['subject'] = 'Payment method missing.';
     $data['balance'] = $user->balance(null, 1);
     $data['body'] = 'Please set up your payment method.';
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);
     $this->event('4', 'hiretheworld', $data);
   }
 
@@ -1475,6 +1496,7 @@ class Notification extends BaseModel
     $data['source_id'] = $project->id;
     $data['subject'] = 'Saved contest draft';
     $data['body'] = 'You have saved '.$project->name.' as a draft.';
+    $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
   }
 
@@ -1483,6 +1505,7 @@ class Notification extends BaseModel
     $data['user'] = $user;
     $data['job'] = $job;
     $data['subject'] = 'Job posting deleted';
+    $job->logClassMessage(Job::$_LOG_TYPES['admin_delete']);
     if( $toOwner )
     {
       $data['body'] = 'Your job posting '.$job->title.' violated our guidelines and has been closed.';
@@ -1502,6 +1525,7 @@ class Notification extends BaseModel
     $data['source_id'] = $project->id;
     $data['body'] = $project->name.' Has Ended Early';
     $data['subject'] = 'Contest Ended Early';
+    $project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
     $this->event('53', $project->site(), $data);
   }
 
@@ -1514,6 +1538,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->id;
     $data['body'] = $application->provider()->displayName() . '\'s bid for job '.$job->title.' has been changed';
     $data['subject'] = 'Job Bid Change';
+    $job->logClassMessage(Job::$_LOG_TYPES['job_bid_changed'], $application->id);
     $this->event('58', 'freelance', $data);
   }
 
@@ -1525,6 +1550,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName() . ' has restored your application for job ' . $application->job->title;
     $data['subject'] = 'Application Restored';
+    $job->logClassMessage(Job::$_LOG_TYPES['application_restored'], $application->id);
     $this->event('59', 'freelance', $data);
   }
 
