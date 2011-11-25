@@ -832,9 +832,6 @@ class Jobs extends CI_Controller {
             else
               $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
 
-            if (!$this->auth_user->hasCompleted('email'))
-              $this->auth_user->saveLastProject($this->job->id, 3);
-
             elseif ( ENVIRONMENT == 'production')
             {
               $this->load->helper('email');

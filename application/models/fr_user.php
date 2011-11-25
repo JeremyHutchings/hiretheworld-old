@@ -170,6 +170,27 @@ class FR_User extends HTW_User
   }
 
   /**
+   * checks if this user is (was) hired for a given job
+   *
+   * @return boolean
+   */
+  public function isHired($job)
+  {
+    if( !$this->exists() ) return false;
+
+    if( is_object($job) ) $job_id = $job->id;
+    else $job_id = $job;
+
+    if( !$job_id ) return false;
+
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
+
+    return ( $cnt > 0 );
+  }
+
+  /**
    * returns a provider's assignment object based on the job id:
    * the assignment is closed-(but provider has not given final feedback yet)
    *

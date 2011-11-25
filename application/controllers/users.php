@@ -35,22 +35,6 @@ class Users extends CI_Controller {
   }
 
   /**
-   * wrapper for the function in the model
-   *
-   * @param mixed $type
-   * @access public
-   * @return void
-   */
-  public function setType( $type )
-  {
-    if (isset($_SERVER['HTTP_REFERER']))
-      $this->history->push($_SERVER['HTTP_REFERER']);
-    $type = ucfirst($type);
-    $this->auth_user->setType($type);
-    redirect();
-  }
-
-  /**
    * Register
    *
    * is passed a string user_type_id designer or client,
