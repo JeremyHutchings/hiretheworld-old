@@ -78,13 +78,13 @@
                 <a href="<?= site_url('users/register?facebook_logout=1') ?>">Disconnect from Facebook</a>
               </p>
             <? endif ?>
-            <? if( !$this->tweet->logged_in() ): ?>
-              <a href="<?= $this->tweet->login_url() ?>" class="connect last">
+            <? if( !$this->tweet->logged_in() ):  ?>
+              <a href="<?= $this->tweet->login_url()  ?>" class="connect last">
                 <img src="<?= site_url('application/images/twitter-connect-mini.png') ?>" alt="Connect with Twitter" />
               </a>
             <? else: ?>
               <p class="connect">
-                Connected as <?= $this->tweet->user()->name ?><img src="<?= twitter_picture() ?>" alt="avatar" />
+                Connected as <?= $this->tweet->user()->name  ?><img src="<?= twitter_picture() ?>" alt="avatar" />
                 <br />
                 <a href="<?= site_url('users/register?twitter_logout=1') ?>">Disconnect from Twitter</a>
               </p>
