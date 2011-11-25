@@ -1000,7 +1000,7 @@ class Projects extends CI_Controller {
                 $paymentReceived = true;
                 $this->load->model('notification', 'notification', true);
                 // send out a notification about the new payment method that was added
-                $data['user']->logClassMessage($_LOG_TYPES['new_payment_method'], "Path to Payment");
+                $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method'], "Path to Payment");
                 $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
               }
             }
@@ -1703,7 +1703,7 @@ class Projects extends CI_Controller {
 
       if( !$this->projectWinner->requiresRating() )
       {
-        $rating_log = $this->projectWinner->entry()->logClassMessage(ENTRY::$_LOG_TYPES['wrapup_complete_no_feedback']);
+        $rating_log = $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_no_feedback']);
         $this->project->payWinner($prize_rank);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }

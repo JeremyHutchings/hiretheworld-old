@@ -935,7 +935,7 @@ class Notification extends BaseModel
       $data['auto'] = false;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been verified';
     $data['subject'] = 'Payment Method Verified';
-    $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_verified']);
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_verified']);
     $this->event('6', 'hiretheworld', $data);
   }
 
@@ -1006,7 +1006,7 @@ class Notification extends BaseModel
       $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_refund_sent']);
       $data['body'] = 'You refunded '.money( $payment->amount($payment->source()->provider()) ).' to '.$payment->source()->client()->displayName();
     else
-      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_transfer_sent'])
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_transfer_sent']);
       $data['body'] = 'You sent a credit of '.money( $payment->amount($payment->source()->client()) ).' to '.$payment->source()->provider()->displayName();
     $data['subject'] = 'Credit Transfer Sent';
     $this->event('7', 'hiretheworld', $data);
@@ -1295,7 +1295,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
-    $this->entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_owner']);
+    $entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_owner']);
     $this->event('36', $entry->project()->site(), $data);
   }
 
@@ -1327,7 +1327,7 @@ class Notification extends BaseModel
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
     file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
-    $projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_files_confirmed']);
+    $data['entry']->logClassMessage(Entry::$_LOG_TYPES['wrapup_files_confirmed']);
     $this->event('23', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
   }
@@ -1485,7 +1485,7 @@ class Notification extends BaseModel
     $data['subject'] = 'Payment method missing.';
     $data['balance'] = $user->balance(null, 1);
     $data['body'] = 'Please set up your payment method.';
-    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);
+    $user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);
     $this->event('4', 'hiretheworld', $data);
   }
 

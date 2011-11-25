@@ -673,7 +673,7 @@ class Users extends CI_Controller {
           $this->auth_user->email_address === $decrypted_items->old_email_address and
           !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
-        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['email_changed']));
+        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['email_changed']);
         // Save the old email address here, because we'll need it to
         // update the forum with it
         $old_email_address = $this->auth_user->email_address;
@@ -1856,7 +1856,7 @@ class Users extends CI_Controller {
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
           $this->load->model('SystemLog', 'systemlog', true);
-          $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view'])
+          $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
 
           sendEmail($data, false);
         }
