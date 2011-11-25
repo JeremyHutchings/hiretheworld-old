@@ -999,6 +999,7 @@ class Projects extends CI_Controller {
               {
                 $paymentMethodAdded = true;
                 $paymentReceived = true;
+                $this->auth_user->logClassMessage($_LOG_TYPES['new_payment_method'], "Path to Payment");
                 $this->load->model('notification', 'notification', true);
                 // send out a notification about the new payment method that was added
                 $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
@@ -1824,6 +1825,22 @@ class Projects extends CI_Controller {
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
+      /**
+
+
+
+      Check this area with a senior. Not sure how autoverify works, or if it still does
+
+
+
+
+
+
+
+
+
+
+      */
 
       // Now that the project is saved, let's make sure it's
       // a complete project before we try to auto-verify
