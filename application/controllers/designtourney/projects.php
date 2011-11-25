@@ -1548,9 +1548,15 @@ class Projects extends CI_Controller {
 
     $this->load->model('notification', 'notification', true);
     if ($this->entry->designer_id != $this->comment->user_id)
+    {
+      $this->entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_comment_to_designer']);
       $this->notification->wrapupCommentForDesigner($this->entry, $this->comment);
+    }
     elseif ($this->comment->user_id != $this->entry->project()->owner()->id)
+    {
+      $this->entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_comment_to_owner']);
       $this->notification->wrapupCommentForOwner($this->entry, $this->comment);
+    }
 
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     redirect('designtourney/projects/wrap-up/'.$this->entry->project_id);
@@ -1580,8 +1586,9 @@ class Projects extends CI_Controller {
     $this->upload->initialize($config) ;
     if ( $this->upload->do_upload('file') )
     {
-      $data = $this->upload->data();
+      $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_files_uploaded']);
 
+      $data = $this->upload->data();
       $this->file->type = $this->file->type('dcwu')->id;
       $this->file->source_id = $this->entry->winner()->id;
       $this->file->save($data, true);
@@ -1695,6 +1702,8 @@ class Projects extends CI_Controller {
     $this->checkType();
     if($this->auth_user->owns($this->project) and !$this->project->isConfirmed($prize_rank))
     {
+      $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_files_confirmed']);
+
       $this->project->setConfirmed($prize_rank);
       $winner = $this->project->winners($prize_rank);
 
@@ -1708,6 +1717,7 @@ class Projects extends CI_Controller {
 
       if( !$this->projectWinner->requiresRating() )
       {
+        $rating_log = $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_complete_no_feedback']);
         $this->project->payWinner($prize_rank);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1769,6 +1779,7 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
+        $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_complete_client'])
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }

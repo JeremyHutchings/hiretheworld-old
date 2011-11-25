@@ -53,8 +53,10 @@ class Entry extends BaseModel
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
   static $_LOG_TYPES = array(
-    'comment_to_designer' => 51,  //Comment made to designer
-    'comment_to_owner'    => 52   //Comment made to contest owner
+    'comment_to_designer'         => 51,  //Comment made to designer
+    'comment_to_owner'            => 52,  //Comment made to contest owner
+    'wrapup_comment_to_designer'  => 61,  //Comment made to winning designer during wrapup
+    'wrapup_comment_to_owner'     => 62,  //Comment made to owner during wrapup
   )
 
   /** dt_entries constructor */
