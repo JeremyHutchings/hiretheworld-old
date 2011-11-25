@@ -202,12 +202,18 @@ function entry_urls($comment, $entries)
  */
 function username_urls($comment, $users) 
 {
+  $md5 = array();
   foreach ($users as $user)
   {
-    $comment = str_ireplace("@".$user->user_name, "<a href=".site_url('profile/'.$user->user_name).">@".$user->user_name."</a>", $comment);
+    $md5['@' . md5($user->user_name)] = "<a href=".site_url('profile/'.$user->user_name).">@".$user->user_name."</a>";
   }
 
-  return $comment;
+  foreach ($users as $user)
+  {
+    $comment = preg_replace("/@".$user->user_name."\b/ui", '@' . md5($user->user_name), $comment);
+  }
+
+  return str_replace(array_keys($md5), array_values($md5), $comment);
 } 
 
 ?>

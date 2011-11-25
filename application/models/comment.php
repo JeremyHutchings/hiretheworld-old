@@ -292,7 +292,7 @@ class Comment extends BaseModel
   public function usernames() 
   {
     // the regular expression being searched evaluates to "@ symbol + as many characters possible before whitespace."
-    if ( preg_match_all("/@([^\s]+)/", $this->body, $matches) )
+    if ( preg_match_all("/@(\S+)/", $this->body, $matches) )
     {
       /* $matches is a multidimensional array, the first position contains whole strings which the username with its @, the second position only contains the substring which is just the username, which is why that's returned. */
       return $matches[1];

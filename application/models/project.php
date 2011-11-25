@@ -2505,7 +2505,7 @@ class Project extends BaseProject
    */
   public function getValidUsers($usernames)
   {
-    return (empty($usernames)) ? array() : $this->db->where_in('user_name',$usernames)->get('users')->result();
+    return (empty($usernames)) ? array() : $this->db->where_in('user_name',$usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   public function validateChild()
