@@ -4,6 +4,15 @@
       <div class="span-10 prepend-1 last">Add Payment Method</div>
     </div>
     <div class="span-18 last">
+      <div class="span-18 last prepend-top">
+        <div class="span-8 align-right header-lg">
+          <label for="cardImages">Accepted Cards</label>
+        </div>
+        <div class="span-7 last">
+          <img src="/application/images/master.png" alt="Mastercard">
+          <img src="/application/images/visa.png" alt="Visa">
+        </div>  
+      </div>
       <form id="payment-form" method="post" action="<?= site_url('users/savePaymentMethod') ?>">
         <div class="span-18 last prepend-top">
           <div class="span-8 align-right header-lg">
