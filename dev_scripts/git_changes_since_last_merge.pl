@@ -1,7 +1,9 @@
 #!/usr/bin/perl
 
+# get changes since last merge
 use strict;
 
+# get current branch name
 my $branch = `git branch | grep "*"`;
 $branch =~ s/\*\s+//;
 chomp($branch);
