@@ -1960,11 +1960,6 @@ class Ledger extends BaseModel
    */
   protected static function completeTransferByCurrency($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $use_credits = true)
   {
-    // get default and credit account balance to subtract from the total
-    // charge amounts
-    $default_balance = self::userBalance($user_id, null, $currency);
-    $credits_balance = ($use_credits) ? self::balance($user_id, null, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : 0;
-
     // initialize payment_amounts array
     $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, true);
     $payment_amounts = array();
@@ -2000,17 +1995,23 @@ class Ledger extends BaseModel
       if ($amount <= $project_data->credits)
       {
         $project_data->credits = $amount;
+        $project_data->discount = 0;
         $project_data->default = 0;
       }
-      elseif ($amount <= $project_data->credits + $project_data->default)
+      elseif ($amount <= $project_data->credits + $project_data->discount)
       {
-        $project_data->default = $amount - $project_data->credits;
+        $project_data->discount = $amount - $project_data->credits;
+        $project_data->default = 0;
+      }
+      elseif ($amount <= $project_data->credits + $project_data->discount + $project_data->default)
+      {
+        $project_data->default = $amount - $project_data->credits - $project_data->discount;
       }
       else
       {
         // decrease the payment method overall charge by the offset
         // amount
-        $offset_amount = $project_data->credits + $project_data->default;
+        $offset_amount = $project_data->credits + $project_data->discount + $project_data->default;
 
         // re-order payment_methods so that the default payment method
         // is first so that we can use it to absorb any project default
@@ -2050,44 +2051,6 @@ class Ledger extends BaseModel
 
     }
 
-    // decrease the payment method overall charge by the offset
-    // amount
-    $offset_amount = $credits_balance + $default_balance;
-
-    // re-order payment_methods so that the default payment method
-    // is first so that we can use it to absorb any project default
-    // or credit amounts
-    if (array_key_exists($default_payment_method, $payment_amounts))
-    {
-      $temp = $payment_amounts[$default_payment_method];
-      unset($payment_amounts[$default_payment_method]);
-
-      arsort($payment_amounts);
-      $payment_amounts[$default_payment_method] = $temp;
-      $payment_amounts = array_reverse($payment_amounts, true);
-    }
-    else
-    {
-      asort($payment_amounts);
-    }
-
-    // use the global offset amount
-    foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
-    {
-      if ($payment_method_amount + $offset_amount >= 0)
-      {
-        $payment_method_amount = 0;
-        $offset_amount += $payment_method_amount;
-      }
-      else
-      {
-        $payment_method_amount += $offset_amount;
-        $offset_amount = 0;
-      }
-
-      $payment_amounts[$payment_method_id] = $payment_method_amount;
-    }
-
     // list of transaction ids to return
     $transaction_ids = array();
 
@@ -2095,6 +2058,7 @@ class Ledger extends BaseModel
     // default account
     foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
     {
+      $payment_method_amount *= -1;
       if ($payment_method_amount > self::$_TOLERANCE)
       {
         $last_transaction_ids = self::fundUser($payment_method_amount, $user_id, $payment_method_id, $currency);
