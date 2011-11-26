@@ -2,7 +2,7 @@
 <?= form_hidden('user_id', $this->auth_user->id) ?>
  <div class="span-19 header-xlg">Personal Information</div>
  <div class = "span-19">
-  HiretheWorld will not share your personal information. Read our <a href = "#">Privacy Policy.</a>
+  HiretheWorld will not share your personal information. Read our <a href = "http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy.</a>
   </div>
   <?
     
