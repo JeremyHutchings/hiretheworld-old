@@ -1,1 +1,0 @@
-UPDATE dt_projects set owner_url_page_redirect = 1 where id = 929
