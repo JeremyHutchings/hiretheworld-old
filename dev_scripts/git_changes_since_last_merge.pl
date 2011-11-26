@@ -41,8 +41,10 @@ print "changes merged into branch \"$branch\" at $time:\n\n";
 
 my @keys = sort(keys(%refs));
 my $keys = join(", ", @keys);
-print "redmine tickets referenced:\n\n$keys\n\n\n\n";
+print "redmine tickets referenced:\n\n$keys\n\n";
 
-my $changelog = join("\n\n", @changelog);
-print "change log:\n\n$changelog\n\n";
+print "----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- -----\n\n\n\n";
+
+my $changelog = join("\n\n----- ----- ----- ----- ----- -----\n\n", @changelog);
+print "change log:\n\n----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- -----\n\n$changelog\n\n----- ----- ----- ----- ----- -----\n\n";
 
