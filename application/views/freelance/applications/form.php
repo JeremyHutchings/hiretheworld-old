@@ -100,6 +100,69 @@
       </div>
     </div>
 
+    <div id="account-info" class="span-24 last prepend-top">
+      <? //if( !$this->auth_user->loggedIn() ) : ?>
+        <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
+        <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
+        <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
+
+        <div class="span-12 append-bottom">
+          <?= form_label('First Name', 'first_name') ?>
+          <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'required account-info nosave') ) ?>
+        </div>
+
+        <div class="span-12 append-bottom">
+          <?= form_label('First Name', 'first_name') ?>
+          <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'required account-info nosave') ) ?>
+        </div>
+
+        <div class="span-12 append-bottom">
+          <?= form_label('Email', 'email') ?>
+          <?= form_input( array('name'=>'email', 'class'=>'required account-info cc-info email nosave', 'id'=>'email') ) ?>
+        </div>
+
+        <div class="span-12 append-bottom">
+          <?= form_label('Username', 'user_name') ?>
+          <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
+        </div>
+
+        <div class="span-12 append-bottom">
+          <?= form_label('Password', 'password') ?>
+          <?= form_password('password', '', 'class="required account-info nosave" id="password"') ?>
+        </div>
+
+        <div class="span-12 append-bottom">
+          <?= form_label('Retype Password', 'confirm_password') ?>
+          <?= form_password('confirm_password', '', 'class="required nosave" id="confirm_password"') ?>
+        </div>
+
+        <div class="span-12 append-bottom">
+          <?= form_label('Country', 'countryCode') ?>
+          <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
+        </div>
+        <div class="span-12 append-bottom hidden" id="province">
+          <?= form_label('State / Province', 'provinceCode') ?>
+          <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
+        </div>
+
+        <div class="span-15 append-bottom">
+          <?= form_label('Phone Number', 'country_code') ?></th>
+          <?= form_input('country_code', '', 'class="country-code digits nosave required" id="country_code"') ?>
+          <?= form_input('area_code', '', 'class="area-code digits nosave required" id="area_code"') ?>
+          <?= form_input('number', '', 'class="local-number digits nosave required" id="number"') ?>
+          <?= form_hidden('phone', '') ?>
+        <div class="span-15 append-bottom">
+          <div class="country-code hint">(Country Code)</div>
+          <div class="area-code hint">(Area Code)</div>
+          <div class="local-number hint">(Dialing Number)</div>
+          <p class="hint clear">We will only contact you when needed to make sure your job is successful.</p>
+        </div>
+      <? //endif ?>
+    </div>
+
+  </div>
+</div>
+
     <? if( $application->is('draft') ): ?>
     <div class="prepend-4 span-13 align-left prepend-top append-bottom">
       <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>

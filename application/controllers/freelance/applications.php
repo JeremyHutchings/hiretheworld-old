@@ -149,8 +149,10 @@ class Applications extends CI_Controller {
         {
           $this->load->model('contract_terms');
 
-          $data['job'] = $this->job;
+          $this->load->model('country', 'country', true);
+          $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
           $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
+          $data['job'] = $this->job;
           $data['application'] = $this->application;
 
           $data['assets'] = get_assets('freelance/applications/form');
