@@ -2068,6 +2068,7 @@ class Ledger extends BaseModel
     // default account
     foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
     {
+      $payment_method_amount *= -1;
       if ($payment_method_amount > self::$_TOLERANCE)
       {
         $last_transaction_ids = self::fundUser($payment_method_amount, $user_id, $payment_method_id, $currency);
@@ -2226,7 +2227,7 @@ class Ledger extends BaseModel
     // set 'completed' attribute bit to indicate that we don't want to
     // process these transactions again
     $ci = &get_instance();
-    $status = $ci->db->set('attr', 'attr|' . self::$_ATTR['completed'], false)->where_in('transaction_id', $transaction_ids)->update($source->_table);
+    $status = $ci->db->set('attr', 'attr|' . self::$_ATTR['completed'], false)->where_in('transaction_id', $transaction_ids)->where('status <>', self::$_STATUS['proposed'])->update($source->_table);
     if (!$status)
     {
       self::reverseTransactionIds($new_transaction_ids);
