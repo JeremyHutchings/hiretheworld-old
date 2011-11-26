@@ -406,7 +406,7 @@ class Ledger extends BaseModel
   public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency, $attr, $invoice_id, $exclude_attr);
-    return self::groupBySummaryHelper($db, 'payment_method_id, project_id', null, $zeroBalances);
+    return self::groupBySummaryHelper($db, 'payment_method_id, project_id', true, $zeroBalances);
   }
 
   /**
@@ -1952,7 +1952,7 @@ class Ledger extends BaseModel
 
     $default_payment_method = self::paymentMethodId($user_id);
 
-    foreach ($project_balances as $project_id => $project_data)
+    foreach ($project_balances as $temp_project_id => $project_data)
     {
       // handle negative project default and credit amounts: these are
       // charged to the default payment method
@@ -2012,7 +2012,7 @@ class Ledger extends BaseModel
           }
           else
           {
-            $payment_method += $offset_amount;
+            $payment_method_amount += $offset_amount;
             $offset_amount = 0;
           }
 
@@ -2054,7 +2054,7 @@ class Ledger extends BaseModel
       }
       else
       {
-        $payment_method += $offset_amount;
+        $payment_method_amount += $offset_amount;
         $offset_amount = 0;
       }
 
@@ -2082,8 +2082,14 @@ class Ledger extends BaseModel
     }
 
     // post amounts from the user's account into project accounts
-    foreach ($project_balances as $project_id => $project_data)
+    foreach ($project_balances as $temp_project_id => $project_data)
     {
+      // already called fundUser for null project_id
+      if ($temp_project_id == 'NULL')
+      {
+        continue;
+      }
+
       $amount = $project_data->pending * -1;
       $last_transaction_ids = self::fundProject($amount, $user_id, $project_id, $currency);
       if (!$last_transaction_ids)
@@ -2095,6 +2101,7 @@ class Ledger extends BaseModel
     }
 
     // convert pending transactions into completed transactions
+    $project_id = (is_null($project_id)) ? false : $project_id;
     $last_transaction_ids = self::completeTransferConvertPending($project_id, $currency);
     if (!$last_transaction_ids)
     {
@@ -2113,7 +2120,7 @@ class Ledger extends BaseModel
    * Payment method ids and notes are copied for the source debit row.
    *
    * @param integer
-   * @return bool
+   * @return array|false
    */
   protected static function completeTransferConvertPending($project_id, $currency = null)
   {
@@ -2226,7 +2233,7 @@ class Ledger extends BaseModel
       return false;
     }
 
-    return true;
+    return $new_transaction_ids;
   }
 
   /**
