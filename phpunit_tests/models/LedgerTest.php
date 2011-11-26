@@ -28,7 +28,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -2202,7 +2202,7 @@ class LedgerTest extends CIUnit_TestCase
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger',
     ));
-/*
+
     // propose and accept a transfer, autofunded
     $transaction_ids = array();
     $amount = 12.34;
@@ -2243,7 +2243,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(0.45, Ledger::userBalance(1, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
-*/
+
     // completeTransfer with existing balance, credits, and discount
     // (don't use credits)
     $transaction_ids = array();
@@ -2261,10 +2261,10 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, null, false));
     $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
+    $this->assertEquals(4, Ledger::userBalance(1, null));
     $this->assertEquals($amount, Ledger::userBalance(1, 99));
 
-//    Ledger::reverseTransactionIds($transaction_ids);
+    Ledger::reverseTransactionIds($transaction_ids);
   }
 
 }

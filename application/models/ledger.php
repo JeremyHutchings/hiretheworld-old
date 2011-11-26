@@ -547,7 +547,7 @@ class Ledger extends BaseModel
     $credit_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit'], $invoice_id, $exclude_attr, $zeroBalances, true) : array();
 
     // available discount by project
-    $discount_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwdiscount'], $invoice_id, $exclude_attr, $zeroBalances, true) : array();
+    $discount_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwdiscount'], $invoice_id, $exclude_attr, $zeroBalances, true);
 
     // available default by project
     $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default'], $invoice_id, $exclude_attr, $zeroBalances, true);
@@ -1950,7 +1950,7 @@ class Ledger extends BaseModel
   public static function completeTransfer($user_id, $project_id = null, $use_credits = true)
   {
     // TODO: need to deal with all currencies later...
-    return self::completeTransferByCurrency($user_id, $project_id, null, $use_credits);
+    return self::completeTransferByCurrency($user_id, $project_id, null, false, false, null, false, $use_credits);
   }
 
   /**
@@ -1976,6 +1976,11 @@ class Ledger extends BaseModel
 
     foreach ($project_balances as $temp_project_id => $project_data)
     {
+      if (!$use_credits)
+      {
+        $project_data->credits = 0;
+      }
+
       // handle negative project default and credit amounts: these are
       // charged to the default payment method
       if ($project_data->credits < 0)
