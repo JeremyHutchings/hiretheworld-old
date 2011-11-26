@@ -321,7 +321,7 @@ class Ledger extends BaseModel
   public static function summary($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
-    $summary = self::groupBySummaryHelper($db, null, true);
+    $summary = self::groupBySummaryHelper($db, null, null, true);
 
     return (count($summary)) ? $summary[0] : false;
   }
@@ -366,10 +366,10 @@ class Ledger extends BaseModel
    *
    * See groupBySummaryHelper for return value.
    */
-  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
+  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $includeNulls = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
-    return self::groupBySummaryHelper($db, 'project_id', $zeroBalances);
+    return self::groupBySummaryHelper($db, 'project_id', $includeNulls, $zeroBalances);
   }
 
   /**
@@ -384,7 +384,7 @@ class Ledger extends BaseModel
    */
   public static function pendingProjectSummaries($user_id, $project_id = false, $currency = null)
   {
-    return self::projectSummaries($user_id, $project_id, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default']);
+    return self::projectSummaries($user_id, $project_id, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default'], false, null, false, true);
   }
 
   /**
@@ -406,7 +406,7 @@ class Ledger extends BaseModel
   public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency, $attr, $invoice_id, $exclude_attr);
-    return self::groupBySummaryHelper($db, 'payment_method_id, project_id', $zeroBalances);
+    return self::groupBySummaryHelper($db, 'payment_method_id, project_id', null, $zeroBalances);
   }
 
   /**
@@ -2417,14 +2417,19 @@ class Ledger extends BaseModel
    * dimensions as the number of elements in the group by field.  A
    * string group by is converted into an array.
    *
+   * $group_null works like $group_by except that it includes the null
+   * value of a group field.  If $group_null is empty, ignore the null
+   * value.  If $group_null is true, include all null values.
+   *
    * Returns array of (group_by_field => summary_object).
    *
    * @param object
    * @param mixed string|array
+   * @param mixed string|array
    * @param bool
    * @return array
    */
-  protected static function groupBySummaryHelper($db, $group_by = null, $zeroBalances = false)
+  protected static function groupBySummaryHelper($db, $group_by = null, $group_null = null, $zeroBalances = false)
   {
     // group fields and include grouped fields in query
     if (!empty($group_by))
@@ -2434,12 +2439,35 @@ class Ledger extends BaseModel
         $group_by = preg_split('/[\s,]/', $group_by, -1, PREG_SPLIT_NO_EMPTY);
       }
 
+      // handle group_null exclusions
+      if (empty($group_null))
+      {
+        $group_null = array();
+      }
+      elseif ($group_null === true)
+      {
+        $group_null = $group_by;
+      }
+      elseif (is_string($group_null))
+      {
+        $group_null = preg_split('/[\s,]/', $group_null, -1, PREG_SPLIT_NO_EMPTY);
+      }
+
       foreach ($group_by as $group)
       {
-        $db->group_by($group)->select($group)->where($group . ' IS NOT NULL');
+        if (!in_array($group, $group_null))
+        {
+          $db->where($group . ' IS NOT NULL');
+        }
+
+        $db->group_by($group)->select($group);
       }
 
     }
+
+    // make sure $group_null is initialized because we'll be using it
+    // later
+    $group_null = (is_array($group_null)) ? $group_null : array();
 
     $results = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
 
@@ -2472,7 +2500,14 @@ class Ledger extends BaseModel
             // ignore nulls
             if (empty($result->$group))
             {
-              break;
+              if (!in_array($group, $group_null))
+              {
+                break;
+              }
+
+              // make things easier by using the special string 'NULL'
+              // for null
+              $result->$group = 'NULL';
             }
 
             $count--;
