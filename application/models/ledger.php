@@ -426,6 +426,12 @@ class Ledger extends BaseModel
   public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $defaultLast = true, $includeBalances = true)
   {
     $data = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances);
+
+    if (isset($data['NULL']))
+    {
+      unset($data['NULL']);
+    }
+
     if (empty($data))
     {
       return false;
@@ -538,10 +544,13 @@ class Ledger extends BaseModel
     $pending_balances = self::pendingProjectSummaries($user_id, $project_id, $currency);
 
     // available credits by project
-    $credit_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit']) : array();
+    $credit_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit'], $invoice_id, $exclude_attr, $zeroBalances, true) : array();
+
+    // available discount by project
+    $discount_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwdiscount'], $invoice_id, $exclude_attr, $zeroBalances, true) : array();
 
     // available default by project
-    $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default']);
+    $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default'], $invoice_id, $exclude_attr, $zeroBalances, true);
 
     // payment method summaries
     $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances);
@@ -557,6 +566,7 @@ class Ledger extends BaseModel
 
       $obj->pending = $pending_balance->balance;
       $obj->credits = (array_key_exists($project_id, $credit_balances)) ? $credit_balances[$project_id]->balance : 0;
+      $obj->discount = (array_key_exists($project_id, $discount_balances)) ? $discount_balances[$project_id]->balance : 0;
       $obj->default = (array_key_exists($project_id, $default_balances)) ? $default_balances[$project_id]->balance : 0;
 
       // payment methods
@@ -570,6 +580,23 @@ class Ledger extends BaseModel
       }
 
       $data[$project_id] = $obj;
+    }
+
+    // account for the NULL record
+    if (!array_key_exists('NULL', $data))
+    {
+      $obj = new stdClass;
+
+      $obj->pending = (array_key_exists('NULL', $pending_balances)) ? $pending_balances['NULL']->balance : 0;
+      $obj->credits = (array_key_exists('NULL', $credit_balances)) ? $credit_balances['NULL']->balance : 0;
+      $obj->discount = (array_key_exists('NULL', $discount_balances)) ? $discount_balances['NULL']->balance : 0;
+      $obj->default = (array_key_exists('NULL', $default_balances)) ? $default_balances['NULL']->balance : 0;
+
+      if ($zeroBalances || $obj->pending || $obj->credits || $obj->discount || $obj->default)
+      {
+        $data['NULL'] = $obj;
+      }
+
     }
 
     return $data;
@@ -2068,7 +2095,6 @@ class Ledger extends BaseModel
     // default account
     foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
     {
-      $payment_method_amount *= -1;
       if ($payment_method_amount > self::$_TOLERANCE)
       {
         $last_transaction_ids = self::fundUser($payment_method_amount, $user_id, $payment_method_id, $currency);
