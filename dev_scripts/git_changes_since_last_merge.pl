@@ -2,6 +2,7 @@
 
 use strict;
 
+# get current branch name
 my $branch = `git branch | grep "*"`;
 $branch =~ s/\*\s+//;
 
