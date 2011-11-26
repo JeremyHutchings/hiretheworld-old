@@ -832,7 +832,7 @@ class Jobs extends CI_Controller {
             else
               $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
 
-            elseif ( ENVIRONMENT == 'production')
+            if( ENVIRONMENT == 'production')
             {
               $this->load->helper('email');
               $data['user']->email_address = 'moderation@hiretheworld.com';
