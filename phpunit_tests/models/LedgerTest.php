@@ -28,7 +28,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -2262,6 +2262,28 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertEquals(4, Ledger::userBalance(1, null));
+    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // completeTransfer with existing balance, credits, and discount
+    // (use credits)
+    $transaction_ids = array();
+    $amount = 45.67;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(40, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(5, 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.60, 1, null));
+
+    $tx_id = Ledger::proposeTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, null, true));
+    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
     $this->assertEquals($amount, Ledger::userBalance(1, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
