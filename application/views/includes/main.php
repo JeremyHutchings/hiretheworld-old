@@ -11,7 +11,7 @@
       xml:lang="en" lang="en">
   <head>
     <?= $assets['head_code'] ?>
-    <? if( ENVIRONMENT == 'production' ): ?>
+    <? if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' ): ?>
       <script type="text/javascript">
         var _kmq = _kmq || [];
         function _kms(u){

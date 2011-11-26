@@ -577,6 +577,10 @@ class Projects extends CI_Controller {
           $this->project->save();
         }
 
+        //If a redirect from closed has been requested, do that instead
+        if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
+          redirect($this->project->owner_url, 302);
+
         // ended contests should not show deleted
         $conditions = ($this->project->ended() and !$this->auth_user->isAdministrator()) ? array('dt_entries.deleted' => 0) : null;
 
@@ -673,6 +677,11 @@ class Projects extends CI_Controller {
     }
     else
     {
+
+      //If a redirect from closed has been requested, do that instead
+      if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
+        redirect($this->project->owner_url, 302);
+
       $this->load->model('comment', 'comment', true);
       $this->load->model('dt_user', 'author', true);
       $this->load->model('file');
