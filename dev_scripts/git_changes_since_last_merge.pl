@@ -1,5 +1,6 @@
 #!/usr/bin/perl
 
+# get changes since last merge
 use strict;
 
 # get current branch name
