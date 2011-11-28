@@ -212,7 +212,7 @@ class Users extends CI_Controller {
       $data['view'] = 'emails/confirmation';
 
       //Log that confirmation email was sent
-      $this->load->model('SystemLog','systemlog',true);
+      $this->load->model('SystemLog', 'systemlog', true);
       $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
       sendEmail($data);
 
@@ -454,7 +454,7 @@ class Users extends CI_Controller {
     $project_id = $this->auth_user->last_project;
     $site_id = $this->auth_user->last_project_site;
 
-    $this->user->logClassMessage(HTW_User::$_LOG_TYPES['user_confirmed']);
+    $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['user_confirmed']);
     if( $this->auth_user->hasCompleted('contact') and $this->auth_user->isInterestedIn('freelance') )
     {
       $this->load->model('fr_user', 'fr_user', true);
@@ -741,8 +741,8 @@ class Users extends CI_Controller {
       $email['subject'] = 'HiretheWorld Confirmation Email';
       $email['view'] = 'emails/confirmation';
       $this->load->helper('email');
-      $this->load->model('SystemLog','systemlog',true);
-      $this->systemlog->log('CI_Email', 0,0,0,998, $email['view']);
+      $this->load->model('SystemLog', 'systemlog', true);
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, $email['view']);
       sendEmail($email);
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
