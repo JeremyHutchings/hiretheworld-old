@@ -144,7 +144,7 @@ class Projects extends CI_Controller {
         }
         elseif( $this->auth_user->promoCode()->exists() )
           $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project);
-        
+
         // Taxes
         if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
           $tax = $this->project->tax();
@@ -956,7 +956,8 @@ class Projects extends CI_Controller {
 
       $paymentMethodAdded = false;
       $paymentReceived = false;
-      $tweettype = '';
+      $prizes = false;
+      $extended = false;
 
       switch( $type )
       {
@@ -1086,6 +1087,10 @@ class Projects extends CI_Controller {
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
 
+			  //More specific contest start message. Not meaningful yet, but if we want
+			  //A designtourney specific creation message, the type is here already.
+              //$this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
+
               // additional processing if we're not confident in the
               // payment - do this first so that this message is at the
               // bottom of the stack
@@ -1101,6 +1106,11 @@ class Projects extends CI_Controller {
                 // succeed the 'open' message on moderation
                 $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
+
+
+			    //More specific contest start message. Not meaningful yet, but if we want
+			    //A designtourney specific creation message, the type is here already.
+			    //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
@@ -1154,17 +1164,34 @@ class Projects extends CI_Controller {
                 $this->project->savePrizes($collection, $date);
                 if ( $this->project->combinedPrizeAmounts() > $oldPrizeAmounts)
                 {
-                  // Store tweet type
-                  $tweettype = 'prizes';
+                  // Store that prizes were upgraded
+                  $prizes = true;
                 }
               }
               elseif( $key == 'extend' )
               {
+                // Store that contest was extended
+                $extended = true;
                 $this->project->extended = $date;
                 $this->project->length += project::$_EXTENSION_LENGTH;
               }
             }
             $this->project->save();
+
+            //This will be useful for marking when a feature upgrade happens. If we log every
+            //Feature type separately, this will be useful to mark the beginning of a set
+            //of features.
+            $this->project->logClassMessage(project::$_LOG_TYPES['feature_upgrade']); //2100
+            if ($prizes)
+            {
+              $prizes_log = $this->project->logClassMessage(project::$_LOG_TYPES['higher_total_prizes']); //2102
+              $this->project->logSetClassSuccessor($prizes_log->id, project::$_LOG_TYPES['feature_upgrade']);
+            }
+            if ($extended)
+            {
+              $extend_log = $this->project->logClassMessage(project::$_LOG_TYPES['paid_extension']); //2101
+              $this->project->logSetClassSuccessor($extend_log->id, project::$_LOG_TYPES['feature_upgrade']);
+            }
 
             $this->session->set_usermsg(2, 'Thank you. Your payment of ' .money($this->payment->amount($this->auth_user) ). ' has been received and the changes have been applied to your contest.');
           break;
@@ -1181,10 +1208,10 @@ class Projects extends CI_Controller {
           if ($purpose == 'publish')
             $this->tweet($this->project, 'publish');
           elseif ($purpose == 'features')
-          { 
-            if ($tweettype == 'prizes')
+          {
+            if ($prizes)
               $this->tweet($this->project, 'prizes');
-            else
+            elseif ($extended)
               $this->tweet($this->project, 'extend');
           }
         }
@@ -2106,7 +2133,7 @@ class Projects extends CI_Controller {
    * @param object (contest object)
    */
   private function tweet($project, $type)
-  {    
+  {
     if (ENVIRONMENT == 'production')
     {
       $this->load->library('bitly');
@@ -2114,20 +2141,20 @@ class Projects extends CI_Controller {
 
       $this->config->item('tweet_access_token');
       $this->tweet->set_tokens(array('oauth_token' => $this->config->item('tweet_access_token'), 'oauth_token_secret' => $this->config->item('tweet_token_secret')));
-       
+
       if( $type == 'publish' )
       {
-        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) . $project->projectType()->hash_tag;
+        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'extend' )
       {
-        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) . $project->projectType()->hash_tag;
-      }  
+        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+      }
       elseif( $type == 'prizes' )
       {
-        $message = $project->name . ' Upgraded! Now ' . money($project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) . $project->projectType()->hash_tag;
+        $message = $project->name . ' Upgraded! Now ' . money($project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
-     
+
       $this->tweet->call('post', 'statuses/update', array('status' => $message));
       $this->tweet->logout();
     }

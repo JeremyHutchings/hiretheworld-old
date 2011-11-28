@@ -74,7 +74,7 @@
                   <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
                 </div>
                 <div class="span-17 last">
-                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->_html->identifier, 'payment_method_id'.$count) ?>
+                  <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
                 </div>
               </div>
               <? $count++ ?>
@@ -142,7 +142,7 @@
           <div id="paypal-section" class="hide span-23">
             <div class="span-12 append-bottom">
               <?= form_label('Country','paypal-country') ?>
-              <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->_html->code, 'class="nosave needed"') ?>
+              <?= form_dropdown('paypal-country',$countries,$this->auth_user->address()->country()->code, 'class="nosave needed"') ?>
             </div>
             <div class="span-12 append-bottom province">
             </div>

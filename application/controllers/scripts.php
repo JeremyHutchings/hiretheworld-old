@@ -28,6 +28,33 @@ class Scripts extends CI_Controller {
     }
   }
 
+function subscribeUsersContestExtension()
+  {
+    $this->load->model('subscription','subscription',true);
+    $this->load->model_only('systemlog');
+    $this->load->model('project','project',true);
+    $this->load->helper('array');
+    $project_class = get_class($this->project);
+
+    $message_type = SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']);
+
+    $subscribed_users_query_result = $this->db->select('user_id')->from('subscriptions')->where('message_type', $message_type)->get()->result();
+    $subscribed_users = extract_subelements_from_array($subscribed_users_query_result, 'user_id');
+    $users = $this->db->select('id')->from('users')->where_not_in('id', $subscribed_users)->get()->result();
+
+    $i = 0;
+    foreach ($users as $user)
+    {
+      if ($i % 400 == 0)
+      {
+        set_time_limit( 30 );
+      }
+      echo $user->id."<br /><br />";
+      $this->subscription->add($user->id, $project_class, $message_type);
+      $i++;
+    }
+  }
+
   /*
   * Read all the design contests and make transfers
   * for every item

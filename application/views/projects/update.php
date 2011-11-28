@@ -14,7 +14,11 @@
     <div class="expand-buttons last">
       <a href="#" class="action small expand-all">Expand All</a>
       <a href="#" class="action small last collapse-all">Collapse All</a>
-      <span class="results"><?= $resultCount ?> Results</span>
+      <? if ($resultCount == 1): ?>
+        <span class="results"><?= $resultCount ?> Result</span>
+      <? else: ?>
+        <span class="results"><?= $resultCount ?> Results</span>
+      <? endif ?>
     </div>
     <div class="span-7 align-right last">
       <div class="pagination right"><?= $links ?></div>
@@ -95,14 +99,22 @@
 
       $resultClasses[] = 'result';
       $resultClasses[] = $isOpen ? 'open' : 'closed';
-      if ($proj->project_featured)
-      {
+
+      // todo: Fix this to not use a magic number - do it properly, and account for pro & featured at the same time.
+      if ($proj->project_type != $this->config->item('sites')->freelance && $proj->obj->budget_type_id == 6) {
+        $featuredOverlay = '<div class="overlay">Pro</div>';
         $resultClasses[] = 'featured';
-        $featuredOverlay = '<div class="overlay">Featured</div>';
-      }
-      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
-      {
         $resultClasses[] = 'highlight';
+      } else {
+        if ($proj->project_featured)  {
+          $featuredOverlay = '<div class="overlay">Featured</div>';
+          $resultClasses[] = 'featured';
+        }
+
+        if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
+        {
+          $resultClasses[] = 'highlight';
+        }
       }
     ?>
     <div class="<?= implode(' ', $resultClasses) ?>"><?= $featuredOverlay ?>
@@ -168,7 +180,7 @@
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
             </div>
-            <div class="giant"><?= $proj->project_entries ?></div>
+            <div class="giant"><?= $proj->obj->winnersSelected() ? $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $proj->obj->numberOfEntries() ?></div>
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">
