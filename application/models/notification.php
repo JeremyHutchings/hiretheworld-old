@@ -897,9 +897,7 @@ class Notification extends BaseModel
     else
       $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been added to your account';
     $data['subject'] = 'Payment Method Added';
-
-    //Pre-event log needs to be in project controller, as this can come from many places
-
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method'], $this->paymentMethod->id);
     $this->event('3', $site, $data);
   }
 

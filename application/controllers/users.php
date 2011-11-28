@@ -1833,8 +1833,6 @@ class Users extends CI_Controller {
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
       if ($paymentMethod)
       {
-        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['new_payment_method'], $paymentMethod->id);
-
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
         if( $paymentMethod->is('active') )

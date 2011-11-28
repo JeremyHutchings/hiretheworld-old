@@ -106,7 +106,7 @@ class HTW_User extends BaseModel
       'change_email_attempt'          => 55,  //User is attempting to change their email
       'email_changed'                 => 56,  //User has successfully changed their email
       'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation
-      'new_payment_method'            => 100, //User has added a new payment method. Method id and place where added in message text
+      'new_payment_method'            => 100, //User has added a new payment method. Method id in message text. 11100 is from P2P, 12100 is from P2H.
       'payment_method_verified'       => 101, //User's payment method has been verified. Method id in message text
       'payment_method_deleted'        => 102, //User has deleted a payment method. Method id in message text
       'payment_method_changed'        => 103, //User has changed their primary payment method. Method id in message text

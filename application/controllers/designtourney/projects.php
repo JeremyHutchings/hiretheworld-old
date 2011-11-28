@@ -1008,8 +1008,6 @@ class Projects extends CI_Controller {
                 $paymentMethodAdded = true;
                 $paymentReceived = true;
                 $this->load->model('notification', 'notification', true);
-                // send out a notification about the new payment method that was added
-                $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method'], $this->paymentMethod->id.' '."Path to Payment");
                 $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
               }
             }
@@ -1784,7 +1782,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           $this->project->payWinner($this->projectWinner->prize_rank);
-          $thts->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_provider']);
+          $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_provider']);
           $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
         }
         else
@@ -1806,8 +1804,7 @@ class Projects extends CI_Controller {
 
         $this->projectWinner->load($winner);
         if(
-           !$this->projectWinner->requiresRating()
-           or !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
+           !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
            or ( count($this->project->prizes(true)) > 0 ) )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];
@@ -1815,6 +1812,7 @@ class Projects extends CI_Controller {
         }
         else
         {
+          $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
           $this->project->status = project::$_STATUS['Complete'];
         }
       }
