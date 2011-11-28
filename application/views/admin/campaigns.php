@@ -174,6 +174,7 @@
         <td class="first"><strong>TOTAL</strong></td>
         <? foreach( $columns as $key => $value ): ?>
           <? if ($value != 'no_total'): ?>
+<<<<<<< HEAD
         <? if( $value == 'money' ): ?>
         <td><strong><?= ($total[$key] == 0)?' ':money($total[$key]) ?></strong></td>
         <? else: ?>
@@ -182,6 +183,16 @@
           <? else: ?>
             <td></td>
         <? endif ?>
+=======
+            <? if( $value == 'money' ): ?>
+            <td><strong><?= ($total[$key] == 0)?' ':money($total[$key]) ?></strong></td>
+            <? else: ?>
+            <td><strong><?= ($total[$key] == 0)?' ':$total[$key] ?></strong></td>
+            <? endif ?>
+          <? else: ?>
+            <td></td>
+          <? endif ?>
+>>>>>>> master
         <? endforeach ?>
         <td></td>
       </tr>
