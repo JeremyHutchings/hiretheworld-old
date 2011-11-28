@@ -85,7 +85,7 @@ class Home extends CI_Controller {
         if( $this->auth_user->hasCompleted('email') and $this->auth_user->mustSee('release_drafts') )
         {
           $this->load->model('candidate', 'application');
-          $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'draft'));
+          $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'ready'));
           if( count($list) > 0 )
           {
             $data['applications'] = $list;

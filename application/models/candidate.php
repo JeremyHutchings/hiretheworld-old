@@ -35,6 +35,8 @@ class Candidate extends BaseModel
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor 
+    'ready'          => 2,  // An application is teady to be sent, but the system doesn't allow it yet
+                            // (i.e. the user doesn't confirm his email address)
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
@@ -302,7 +304,7 @@ class Candidate extends BaseModel
     elseif( $this->status == self::$_STATUS['invited'] )
       return 'Invited';
 
-    elseif( ($this->status == self::$_STATUS['draft']) )
+    elseif( ($this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready']) )
       return 'Draft';
     else
       return 'Applied';
@@ -368,7 +370,7 @@ class Candidate extends BaseModel
       elseif( $this->status == self::$_STATUS['withdrawn'] )
         return 'Withdrawn '.$diff;
 
-      elseif( ($this->status == self::$_STATUS['draft']) )
+      elseif( ($this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready']) )
         return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
@@ -447,6 +449,7 @@ class Candidate extends BaseModel
   {
     return ($this->exists()
         and ($this->status == self::$_STATUS['draft']
+         or $this->status == self::$_STATUS['ready']
          or $this->status == self::$_STATUS['applied']
          or $this->status == self::$_STATUS['interviewing']));
   }
@@ -462,14 +465,15 @@ class Candidate extends BaseModel
   {
     if( !$this->exists() ) return false;
 
+    if( $this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready'] ) return false;
+
     if( is_object($user) ) $userId = $user->id;
     else $userId = $user;
 
-    if( $this->job()->owner_id ==  $userId )
-      return ($this->status != self::$_STATUS['draft']);
-    elseif( $this->provider_id ==  $userId )
-      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['withdrawn'] 
-          and $this->status != self::$_STATUS['applied'] and $this->status != self::$_STATUS['rejected']);
+    if( $this->provider_id ==  $userId )
+      return ($this->status != self::$_STATUS['withdrawn'] 
+          and $this->status != self::$_STATUS['applied'] 
+          and $this->status != self::$_STATUS['rejected']);
     else
       return false;
   }
@@ -575,9 +579,9 @@ class Candidate extends BaseModel
       $this->status = self::$_STATUS['draft'];
     else
     {
-      // If the applicant did not confirm his email, save the application as a draft
+      // If the applicant wants to send the application out but he did not confirm his email, save the application as a 'ready' draft
       if( !$user->hasCompleted('email') )
-        $this->status = self::$_STATUS['draft'];
+        $this->status = self::$_STATUS['ready'];
       else
         $this->status = self::$_STATUS['applied'];
     }

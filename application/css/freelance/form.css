@@ -4,9 +4,8 @@ div#account-info p {
 
 div#account-info label {
   float: left;
-  width: 150px;
+  width: 200px;
   text-align: right;
-  padding-right: 10px;
   margin-top: 5px;
 }
 
@@ -23,6 +22,10 @@ div#account-info input {
 
 div#account-info select {
   width: 294px;
+}
+
+div#account-info input[name="state"] {
+  margin-right: 10px;
 }
 
 div#account-info .country-code {

@@ -65,7 +65,7 @@ class Applications extends CI_Controller {
     if( $this->application->exists() )
     {
       // Redirect draft applications to the application form
-      if( $this->application->is('draft') ) 
+      if( $this->application->is('draft') or $this->application->is('ready') ) 
         return redirect('freelance/applications/create/'.$job_id);
 
       $this->load->model('assignment', 'assignment', true);
@@ -122,60 +122,58 @@ class Applications extends CI_Controller {
 
   function create($jobID)
   {
-    if( $this->auth_user->loggedIn() )
+    // check if user has already applied or been rejected
+    $this->job->read($jobID);
+
+    if( $this->auth_user->owns($this->job) )
     {
-      // check if user has already applied or been rejected
-      $this->job->read($jobID);
-
-      if( $this->auth_user->owns($this->job) )
-      {
-        $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
-        redirect('freelance/jobs/view/'.$jobID);
-      }
-      elseif( !$this->job->acceptsApplications() )
-      {
-        $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
-        redirect('freelance/jobs/view/'.$jobID);
-      }
-      else
-      {
-        $this->application = $this->job->candidate( $this->auth_user->id );
-
-        // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
-        if( !$this->application->status 
-          or $this->application->is('withdrawn') 
-          or $this->application->is('draft')
-          or $this->application->is('invited') ) 
-        {
-          $this->load->model('contract_terms');
-
-          $this->load->model('country', 'country', true);
-          $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-          $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
-          $data['job'] = $this->job;
-          $data['application'] = $this->application;
-
-          $data['assets'] = get_assets('freelance/applications/form');
-          $data['page_title'] ='Apply for '.$this->job->title;
-          $data['page_description'] = '';
-          $data['view'] = 'applications/form';
-          $data['page'] = 'form';
-          $this->load->view('includes/main', $data);
-        }
-        else
-        {
-          $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
-          redirect('freelance/jobs/view/'.$jobID);
-        }
-      }
+      $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+      redirect('freelance/jobs/view/'.$jobID);
+    }
+    elseif( !$this->job->acceptsApplications() )
+    {
+      $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
+      redirect('freelance/jobs/view/'.$jobID);
     }
     else
     {
-      $this->history->push('freelance/applications/create/'.$jobID);
-      $this->session->set_usermsg(9, 'Please log in or register a HiretheWorld account to apply to a job.');
-      redirect('users/login');
-    }
+      $this->application = $this->job->candidate( $this->auth_user->id );
 
+      // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
+      if( !$this->application->status 
+        or $this->application->is('withdrawn') 
+        or $this->application->is('draft')
+        or $this->application->is('ready')
+        or $this->application->is('invited') ) 
+      {
+        $this->load->model('contract_terms');
+
+        $this->load->model('country', 'country', true);
+        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+        $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
+        $data['job'] = $this->job;
+        $data['application'] = $this->application;
+        
+        if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+        {
+          $this->load->model('province', 'province', true);
+          $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+          $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+        }
+
+        $data['assets'] = get_assets('freelance/applications/form');
+        $data['page_title'] ='Apply for '.$this->job->title;
+        $data['page_description'] = '';
+        $data['view'] = 'applications/form';
+        $data['page'] = 'form';
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
+        redirect('freelance/jobs/view/'.$jobID);
+      }
+    }
   }
 
   /**
@@ -200,6 +198,31 @@ class Applications extends CI_Controller {
     }
     else
     {
+      // Saving user's contact info if necessary
+      if( $this->input->post('save_user_info') )
+      {
+        $this->load->model('country');
+
+        $this->auth_user->first_name = $this->input->post('first_name');
+        $this->auth_user->last_name = $this->input->post('last_name');
+        $this->auth_user->save();
+
+        if( $this->input->post('countryCode') )
+          $this->country->readByCode( $this->input->post('countryCode') );
+
+        if( $this->input->post('state') )
+          $this->auth_user->address()->state = $this->input->post('state');
+        elseif( $this->input->post('provinceCode') )
+          $this->auth_user->address()->state = $this->input->post('provinceCode');
+
+        $this->auth_user->address()->user_id = $this->auth_user->id;
+        $this->auth_user->address()->phone_number = $this->input->post('phone');
+        $this->auth_user->address()->country_id = $this->country->id;
+        $this->auth_user->address()->date = date('Y-m-d H:i:s');
+        $this->auth_user->address()->save();
+      }
+
+      // Saving the application
       $this->load->model('fr_user', 'fr_user', true);
       $this->fr_user->read($this->auth_user->id);
       $this->fr_user->addInterest(); // Automatically add freelance to your list of interests when you apply to a job
@@ -672,7 +695,7 @@ class Applications extends CI_Controller {
     if( $this->auth_user->mustSee('release_drafts') )
     {
       $this->load->model('candidate', 'application');
-      $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'draft'));
+      $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'ready'));
       foreach( $list as $cur )
       {
         $this->application->read($cur->id);

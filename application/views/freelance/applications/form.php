@@ -74,7 +74,6 @@
       </div>
       <div class="span-11 last">
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
-        
       </div>
 
       <div class="tooltip">
@@ -100,68 +99,89 @@
       </div>
     </div>
 
-    <div id="account-info" class="span-24 last prepend-top">
-      <? //if( !$this->auth_user->loggedIn() ) : ?>
-        <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
-        <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
-        <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
-
-        <div class="span-12 append-bottom">
-          <?= form_label('First Name', 'first_name') ?>
-          <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'required account-info nosave') ) ?>
+    <? if( !$this->auth_user->hasCompleted('contact') ) : ?>
+      <?= form_hidden('save_user_info', '1') ?>
+      <div id="account-info" class="span-24 last prepend-top frame grey align-center">
+        <div class="prepend-1 span-18">
+          <h3>We need a little extra information since this is your first job application.</h3>
+          <? if( !$this->auth_user->loggedIn() ): ?>
+            <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
+          <? endif ?>
         </div>
 
-        <div class="span-12 append-bottom">
-          <?= form_label('First Name', 'first_name') ?>
-          <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'required account-info nosave') ) ?>
+        <div class="span-14 prepend-top">
+          <?= form_label('First Name:', 'first_name') ?>
+          <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'required account-info nosave'), $this->auth_user->first_name ) ?>
+          <span style = "color: red;"> *</span>
         </div>
 
-        <div class="span-12 append-bottom">
-          <?= form_label('Email', 'email') ?>
-          <?= form_input( array('name'=>'email', 'class'=>'required account-info cc-info email nosave', 'id'=>'email') ) ?>
+        <div class="span-14 prepend-top">
+          <?= form_label('Last Name:', 'last_name') ?>
+          <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'required account-info nosave'), $this->auth_user->last_name ) ?>
+          <span style = "color: red;"> *</span>
         </div>
 
-        <div class="span-12 append-bottom">
-          <?= form_label('Username', 'user_name') ?>
-          <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
+        <? if( !$this->auth_user->loggedIn() ): ?>
+          <div class="span-14 prepend-top">
+            <?= form_label('Email:', 'email') ?>
+            <?= form_input( array('name'=>'email', 'class'=>'required account-info cc-info email nosave', 'id'=>'email') ) ?>
+            <span style = "color: red;"> *</span>
+          </div>
+
+          <div class="span-14 prepend-top">
+            <?= form_label('Username:', 'user_name') ?>
+            <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
+            <span style = "color: red;"> *</span>
+          </div>
+
+          <div class="span-14 prepend-top">
+            <?= form_label('Password:', 'password') ?>
+            <?= form_password('password', '', 'class="required account-info nosave" id="password"') ?>
+            <span style = "color: red;"> *</span>
+          </div>
+
+          <div class="span-14 prepend-top">
+            <?= form_label('Retype Password:', 'confirm_password') ?>
+            <?= form_password('confirm_password', '', 'class="required nosave" id="confirm_password"') ?>
+            <span style = "color: red;"> *</span>
+          </div>
+        <? endif ?>
+
+        <div class="span-14 prepend-top">
+          <? $countryCode = $this->auth_user->address()->country()->code; ?>
+          <?= form_label('Country:', 'countryCode') ?>
+          <?= form_dropdown( 'countryCode', $countries, $countryCode, 'class="required nosave account-info cc-info" id="countryCode"') ?>
+          <span style = "color: red;"> *</span>
+        </div>
+        <div class="span-14 prepend-top">
+          <?= form_label('State / Province:', 'state') ?>
+          <div id="state-div">
+          <? if( $countryCode == 'CA' or $countryCode == 'US' ): ?>
+            <?= form_dropdown('state', $provinces, $this->auth_user->address()->state, 'class="required account-info cc-info"') ?>
+            <span style = "color: red;"> *</span>
+          <? else: ?>
+            <?= form_input('state', $this->auth_user->address()->state, 'class="account-info cc-info"') ?>
+          <? endif ?>
+          </div>
         </div>
 
-        <div class="span-12 append-bottom">
-          <?= form_label('Password', 'password') ?>
-          <?= form_password('password', '', 'class="required account-info nosave" id="password"') ?>
+        <div class="span-14 prepend-top">
+          <?= form_label('Phone Number:', 'country_code') ?></th>
+          <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave required" id="country_code"') ?>
+          <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits nosave required" id="area_code"') ?>
+          <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits nosave required" id="number"') ?>
+          <?= form_hidden('phone', $this->auth_user->address()->phone_number) ?>
+          <span style = "color: red;"> *</span>
         </div>
-
-        <div class="span-12 append-bottom">
-          <?= form_label('Retype Password', 'confirm_password') ?>
-          <?= form_password('confirm_password', '', 'class="required nosave" id="confirm_password"') ?>
-        </div>
-
-        <div class="span-12 append-bottom">
-          <?= form_label('Country', 'countryCode') ?>
-          <?= form_dropdown( 'countryCode', $countries, '', 'class="required nosave account-info cc-info" id="countryCode"') ?>
-        </div>
-        <div class="span-12 append-bottom hidden" id="province">
-          <?= form_label('State / Province', 'provinceCode') ?>
-          <select name="provinceCode" id="provinceCode" class="nosave account-info needed cc-info"></select>
-        </div>
-
-        <div class="span-15 append-bottom">
-          <?= form_label('Phone Number', 'country_code') ?></th>
-          <?= form_input('country_code', '', 'class="country-code digits nosave required" id="country_code"') ?>
-          <?= form_input('area_code', '', 'class="area-code digits nosave required" id="area_code"') ?>
-          <?= form_input('number', '', 'class="local-number digits nosave required" id="number"') ?>
-          <?= form_hidden('phone', '') ?>
-        <div class="span-15 append-bottom">
+        <div class="prepend-5 span-15 append-bottom">
           <div class="country-code hint">(Country Code)</div>
           <div class="area-code hint">(Area Code)</div>
           <div class="local-number hint">(Dialing Number)</div>
-          <p class="hint clear">We will only contact you when needed to make sure your job is successful.</p>
         </div>
-      <? //endif ?>
-    </div>
-
-  </div>
-</div>
+        <div class="hint prepend-2 span-15 append-bottom">
+          We will only contact you when needed to make sure your application is successful. Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        </div>
+      </div>
+    <? endif ?>
 
     <? if( $application->is('draft') ): ?>
     <div class="prepend-4 span-13 align-left prepend-top append-bottom">

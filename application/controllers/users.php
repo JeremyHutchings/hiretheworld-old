@@ -756,9 +756,6 @@ class Users extends CI_Controller {
         }
       }
 
-      if ( $this->auth_user->hasCompleted('contact') ) {
-        $this->auth_user->updateJobs();
-      }
       $this->session->set_usermsg(2, 'Your personal information has been saved.');
 
       redirect();

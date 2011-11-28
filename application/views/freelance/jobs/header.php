@@ -105,7 +105,7 @@
         <a class="notification-message-x" href="#">X</a>
         <div class="notification-message-content span-22">
           <? $invMsg = $job->candidate($this->auth_user)->inviteMsg() ?>
-          <strong>You are invited to apply for this job
+          <strong>You have been invited to apply for this job
           <? if( !empty($invMsg) ): ?>
            with the following message:</strong><br /><?= $invMsg ?>
           <? else: ?>
