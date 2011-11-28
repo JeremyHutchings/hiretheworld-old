@@ -2018,13 +2018,11 @@ class Ledger extends BaseModel
         }
         else
         {
-          // decrease the payment method overall charge by the offset
-          // amount
-          $offset_amount = $project_data->credits + $project_data->discount + $project_data->default;
+          // use local credits, discount, default
 
           // re-order payment_methods so that the default payment method
-          // is first so that we can use it to absorb any project default
-          // or credit amounts
+          // is first so that we can use it to absorb any project
+          // default or credit amounts
           if (array_key_exists($default_payment_method, $project_data->payment_methods))
           {
             $temp = $project_data->payment_methods[$default_payment_method];
@@ -2045,20 +2043,145 @@ class Ledger extends BaseModel
           //   method
           foreach ($project_data->payment_methods as $payment_method_id => $payment_method_amount)
           {
-            if ($payment_method_amount + $offset_amount >= 0)
+            // credits
+            if (($project_data->credits > 0) && ($payment_method_amount < 0))
             {
-              $payment_method_amount = 0;
-              $offset_amount += $payment_method_amount;
-            }
-            else
-            {
-              $payment_method_amount += $offset_amount;
-              $offset_amount = 0;
+              if ($payment_method_amount + $project_data->credits >= 0)
+              {
+                $project_data->credits += $payment_method_amount;
+                $payment_method_amount = 0;
+              }
+              else
+              {
+                $payment_method_amount += $project_data->credits;
+                $project_data->credits = 0;
+              }
+
             }
 
+            // discount
+            if (($project_data->discount > 0) && ($payment_method_amount < 0))
+            {
+              if ($payment_method_amount + $project_data->discount >= 0)
+              {
+                $project_data->discount += $payment_method_amount;
+                $payment_method_amount = 0;
+              }
+              else
+              {
+                $payment_method_amount += $project_data->discount;
+                $project_data->discount = 0;
+              }
+
+            }
+
+            // default
+            if (($project_data->default > 0) && ($payment_method_amount < 0))
+            {
+              if ($payment_method_amount + $project_data->default >= 0)
+              {
+                $project_data->default += $payment_method_amount;
+                $payment_method_amount = 0;
+              }
+              else
+              {
+                $payment_method_amount += $project_data->default;
+                $project_data->default = 0;
+              }
+
+            }
+
+            // write-back
             $payment_amounts[$payment_method_id] += $payment_method_amount;
           }
 
+        }
+
+      }
+
+      // write-back in case we need to use these values later
+      $project_balances[$temp_project_id] = $project_data;
+    }
+
+    // offset payment amounts by any global credits, discount, or
+    // default available
+    if (array_key_exists('NULL', $project_balances))
+    {
+      $default_balance = $project_balances['NULL'];
+
+      if ($default_balance->credits || $default_balance->discount || $default_balance->default)
+      {
+        // re-order payment_methods so that the default payment method
+        // is first so that we can use it to absorb any project default
+        // or credit amounts
+        if (array_key_exists($default_payment_method, $payment_amounts))
+        {
+          $temp = $payment_amounts[$default_payment_method];
+          unset($payment_amounts[$default_payment_method]);
+
+          arsort($payment_amounts);
+          $payment_amounts[$default_payment_method] = $temp;
+          $payment_amounts = array_reverse($payment_amounts, true);
+        }
+        else
+        {
+          asort($payment_amounts);
+        }
+
+        // payment_method_amount will be negative if it needs to be
+        // funded
+        foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
+        {
+          // credits
+          if (($default_balance->credits > 0) && ($payment_method_amount < 0))
+          {
+            if ($payment_method_amount + $default_balance->credits >= 0)
+            {
+              $default_balance->credits += $payment_method_amount;
+              $payment_method_amount = 0;
+            }
+            else
+            {
+              $payment_method_amount += $default_balance->credits;
+              $default_balance->credits = 0;
+            }
+
+          }
+
+          // discount
+          if (($default_balance->discount > 0) && ($payment_method_amount < 0))
+          {
+            if ($payment_method_amount + $default_balance->discount >= 0)
+            {
+              $default_balance->discount += $payment_method_amount;
+              $payment_method_amount = 0;
+            }
+            else
+            {
+              $payment_method_amount += $default_balance->discount;
+              $default_balance->discount = 0;
+            }
+
+          }
+
+          // default
+          if (($default_balance->default > 0) && ($payment_method_amount < 0))
+          {
+            if ($payment_method_amount + $default_balance->default >= 0)
+            {
+              $default_balance->default += $payment_method_amount;
+              $payment_method_amount = 0;
+            }
+            else
+            {
+              $payment_method_amount += $default_balance->default;
+              $default_balance->default = 0;
+            }
+
+          }
+
+          // write-back because we'll be using this value next
+          $payment_amounts[$payment_method_id] = $payment_method_amount;
         }
 
       }
