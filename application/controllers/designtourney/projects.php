@@ -1774,7 +1774,7 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
-        $this->project->logClassMessage(Project::$_LOG_TYPES['wrapup_complete_client']);
+        $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_client']);
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1784,6 +1784,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           $this->project->payWinner($this->projectWinner->prize_rank);
+          $thts->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_provider']);
           $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
         }
         else

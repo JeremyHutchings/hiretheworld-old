@@ -121,7 +121,7 @@ class Project extends BaseProject
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'contest_closed'              => 200,   //Contest has closed naturally
     'contest_closed_early'        => 201,   //Contest owner has closed contest early
-    'all_winners_selected'        => 211,   //All winning entries have been selected
+    'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
     'contest_complete'            => 240    //Contest Complete.
   );
 

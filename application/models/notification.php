@@ -1209,7 +1209,7 @@ class Notification extends BaseModel
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest "'.$project->name.'" has ended';
     $data['subject'] = 'Your Contest Has Ended';
-    $project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
+    $project->logClassMessage(Project::$_LOG_TYPES['contest_closed']);
     $this->event('15', $project->site(), $data);
   }
 

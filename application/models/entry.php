@@ -60,9 +60,9 @@ class Entry extends BaseModel
     'winner_selected'             => 210,   //A winning entry has been selected.
     'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded.
     'wrapup_files_confirmed'      => 221,   //Employer has confirmed wrapup files.
-    'wrapup_complete_client'      => 230,   //Wrapup is complete for the contest owner.
-    'wrapup_complete_provider'    => 231,   //Wrapup is complete for the contest winner.
-    'wrapup_complete_no_feedback' => 235    //Wrapup complete, prize below minimum, feedback not needed.
+    'wrapup_complete_client'      => 230,   //Wrapup is complete for the contest owner. (handled in projects controller)
+    'wrapup_complete_provider'    => 231,   //Wrapup is complete for the contest winner. (handled in projects controller)
+    'wrapup_complete_no_feedback' => 235    //Wrapup complete, prize below minimum, feedback not needed. (handled in projects controller)
   );
 
   /** dt_entries constructor */
