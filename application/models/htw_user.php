@@ -121,7 +121,7 @@ class HTW_User extends BaseModel
       'credit_refund_received'        => 211, //User received a credit refund
       'payment_success'               => 220, //A credit transfer was funded
       'payment_failure'               => 221  //A credit transfer failed to be funded
-    )
+    );
 
   /**
    * constructor

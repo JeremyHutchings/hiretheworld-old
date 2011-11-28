@@ -63,7 +63,7 @@ class Entry extends BaseModel
     'wrapup_complete_client'      => 230,   //Wrapup is complete for the contest owner.
     'wrapup_complete_provider'    => 231,   //Wrapup is complete for the contest winner.
     'wrapup_complete_no_feedback' => 235    //Wrapup complete, prize below minimum, feedback not needed.
-  )
+  );
 
   /** dt_entries constructor */
   function __construct()

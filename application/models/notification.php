@@ -653,7 +653,7 @@ class Notification extends BaseModel
     if ($this->userWantsEmail($data['user'], $type))
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
-      $this->load->model('SystemLog','systemlog',true);
+      $this->load->model('SystemLog', 'systemlog', true);
       $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
       $this->loadEmailHelper();
       sendEmail($data);

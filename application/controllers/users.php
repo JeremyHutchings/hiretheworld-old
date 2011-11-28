@@ -188,7 +188,7 @@ class Users extends CI_Controller {
     if( $this->user->save() )
     {
       // Log that the user is created
-      $this->user->logClassMessage(HTW_User::$_LOG_TYPES['new_user']);
+      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
 
       // Subscribe the user to the jobs and contests
       $this->user->searchAcceptance();
@@ -212,7 +212,7 @@ class Users extends CI_Controller {
       $data['view'] = 'emails/confirmation';
 
       //Log that confirmation email was sent
-      $this->load->model('SystemLog', 'systemlog', true);
+      $this->load->model('systemlog', 'systemlog', true);
       $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
       sendEmail($data);
 
@@ -454,7 +454,7 @@ class Users extends CI_Controller {
     $project_id = $this->auth_user->last_project;
     $site_id = $this->auth_user->last_project_site;
 
-    $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['user_confirmed']);
+    $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['user_confirmed']);
     if( $this->auth_user->hasCompleted('contact') and $this->auth_user->isInterestedIn('freelance') )
     {
       $this->load->model('fr_user', 'fr_user', true);
@@ -673,7 +673,7 @@ class Users extends CI_Controller {
           $this->auth_user->email_address === $decrypted_items->old_email_address and
           !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
-        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['email_changed']);
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed']);
         // Save the old email address here, because we'll need it to
         // update the forum with it
         $old_email_address = $this->auth_user->email_address;
@@ -719,7 +719,7 @@ class Users extends CI_Controller {
     if ( $authenticated and $valid_email )
     {
 
-      $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['change_email_attempt']);
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['change_email_attempt']);
 
       $old_email_addr = $this->auth_user->email_address;
 
@@ -741,7 +741,7 @@ class Users extends CI_Controller {
       $email['subject'] = 'HiretheWorld Confirmation Email';
       $email['view'] = 'emails/confirmation';
       $this->load->helper('email');
-      $this->load->model('SystemLog', 'systemlog', true);
+      $this->load->model('systemlog', 'systemlog', true);
       $this->systemlog->log('CI_Email', 0, 0, 0, 998, $email['view']);
       sendEmail($email);
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
@@ -1833,7 +1833,7 @@ class Users extends CI_Controller {
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
       if ($paymentMethod)
       {
-        $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method']);
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['new_payment_method']);
 
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
@@ -1855,7 +1855,7 @@ class Users extends CI_Controller {
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
-          $this->load->model('SystemLog', 'systemlog', true);
+          $this->load->model('systemlog', 'systemlog', true);
           $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
 
           sendEmail($data, false);
@@ -2156,7 +2156,7 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->auth_user->email_address = $this->input->post('email_address');
-      $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['email_changed_preconfirm'], $this->auth_user->email_address);
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed_preconfirm'], $this->auth_user->email_address);
       $this->auth_user->confirmed = 0;
       $this->auth_user->save();
       $this->load->helper('email');
