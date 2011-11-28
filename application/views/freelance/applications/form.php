@@ -15,6 +15,9 @@
 
   <form id="application" name="application" action="<?= site_url('freelance/applications/save') ?>" method="post" enctype="multipart/form-data">
     <?= form_hidden('draft', 0) ?>
+    <? if( $this->application->is('ready') and !$this->auth_user->hasCompleted('email') ): ?>
+    <?= form_hidden('show-email-popup', 1) ?>
+    <? endif ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>

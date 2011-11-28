@@ -275,7 +275,7 @@ class Applications extends CI_Controller {
           // Save file if necessary
           if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
 
-          if( $saveDraft )
+          if( $this->application->is('draft') or $this->application->is('ready') )
             $this->session->set_usermsg(2, 'Your application draft has been saved.');
           else
           {

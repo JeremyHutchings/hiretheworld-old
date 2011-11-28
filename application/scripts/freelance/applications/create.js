@@ -201,6 +201,23 @@ $(function(){
     else if( length_remaining > 10 )
       span.removeClass('error');
   }).keyup();
+
+  if( $('input[name="show-email-popup"]').length > 0 ){
+  $.get('/ajax/form', {
+      form_name: 'users/confirm-email-freelance-application'
+    }, function(data) {
+      $.fallr('show', {
+        icon    : 'info',
+        position: 'center',
+        width   : '470px',
+        content : data,
+        buttons : {
+          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
+          'email-cancel' : { text : 'Cancel' }
+        }
+      });
+    });
+  }  
 });
 
 
