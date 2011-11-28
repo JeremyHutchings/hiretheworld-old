@@ -1009,7 +1009,7 @@ class Projects extends CI_Controller {
                 $paymentReceived = true;
                 $this->load->model('notification', 'notification', true);
                 // send out a notification about the new payment method that was added
-                $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method'], "Path to Payment");
+                $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method'], $this->paymentMethod->id.' '."Path to Payment");
                 $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
               }
             }

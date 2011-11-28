@@ -613,7 +613,7 @@ class Jobs extends CI_Controller {
         {
           $paymentMethodAdded = true;
           $paymentReceived = true;
-          $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method'], "Path to Hired");
+          $this->auth_user->logClassMessage(HTW_User::$_LOG_TYPES['new_payment_method'], $this->paymentMethod->id.' '."Path to Hired");
           $this->load->model('notification', 'notification', true);
           // send out a notification about the new payment method that was added
           $this->notification->newPaymentMethod($this->paymentMethod, 'hiretheworld');

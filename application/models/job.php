@@ -111,7 +111,7 @@ class Job extends BaseProject
     'job_criteria_changed'    => 101,   //The job has been edited
     'new_invitee'             => 110,   //Someone has been invited to the job
     'invitation_accepted'     => 120,   //An invitation has been accepted. Check message text for application id.
-    'new_canditate'           => 130,   //A new candidate has arrived. Check message text for application id.
+    'new_candidate'           => 130,   //A new candidate has arrived. Check message text for application id.
     'chat_message'            => 140,   //A chat message has been sent. Check message text for application id and sender user name.
     'job_bid_changed'         => 141,   //A candidate has changed their bid. Check message text for application id.
     'job_offer_sent'          => 150,   //A contract offer has been sent. Check message text for application id

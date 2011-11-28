@@ -910,7 +910,7 @@ class Notification extends BaseModel
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been removed';
     $data['subject'] = 'Payment Method Removed';
-    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_deleted']);
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_deleted'], $paymentMethod->id);
     $this->event('5', 'hiretheworld', $data);
   }
 
@@ -935,7 +935,7 @@ class Notification extends BaseModel
       $data['auto'] = false;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been verified';
     $data['subject'] = 'Payment Method Verified';
-    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_verified']);
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_verified'], $paymentMethod->id);
     $this->event('6', 'hiretheworld', $data);
   }
 
@@ -946,7 +946,7 @@ class Notification extends BaseModel
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary and verified';
     $data['subject'] = 'Payment Method now Primary and Verified';
-    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_auto']);
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_auto'], $paymentMethod->id);
     $this->event('56', 'hiretheworld', $data);
   }
 
@@ -957,7 +957,7 @@ class Notification extends BaseModel
     $data['source_id'] = $paymentMethod->id;
     $data['body'] = $paymentMethod->cardType().' ending in '.$paymentMethod->identifier.' has been made primary';
     $data['subject'] = 'Primary Payment Method Changed';
-    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_changed']);
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_changed'], $paymentMethod->id);
     $this->event('32', 'hiretheworld', $data);
   }
 
@@ -1003,11 +1003,15 @@ class Notification extends BaseModel
     $data['payment'] = $payment;
     $data['source_id'] = $payment->id;
     if( $payment->is('refund') )
-      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_refund_sent']);
+    {
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_refund_sent'], $payment->id);
       $data['body'] = 'You refunded '.money( $payment->amount($payment->source()->provider()) ).' to '.$payment->source()->client()->displayName();
+    }
     else
-      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_transfer_sent']);
+    {
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_transfer_sent'], $payment->id);
       $data['body'] = 'You sent a credit of '.money( $payment->amount($payment->source()->client()) ).' to '.$payment->source()->provider()->displayName();
+    }
     $data['subject'] = 'Credit Transfer Sent';
     $this->event('7', 'hiretheworld', $data);
   }
@@ -1021,11 +1025,15 @@ class Notification extends BaseModel
     $data['payment'] = $payment;
     $data['source_id'] = $payment->id;
     if( $payment->is('refund') )
-      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_refund_received']);
+    {
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_refund_received'], $payment->id);
       $data['body'] = $payment->source()->provider()->displayName().' refunded '.money( $payment->amount($payment->source()->client()) ).' to you';
+    }
     else
-      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_transfer_received']);
+    {
+      $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['credit_transfer_received'], $payment->id);
       $data['body'] = 'You received a credit of '.money( $payment->amount($payment->source()->provider()) ).' from '.$payment->source()->client()->displayName();
+    }
     $data['subject'] = 'Credit Transfer Received';
     $this->event('8', 'hiretheworld', $data);
   }
@@ -1464,7 +1472,7 @@ class Notification extends BaseModel
     $data['balance'] = $payment->amount;
     $data['paymentMethod'] = $payment->source();
     $data['body'] = 'Payment of '.money($payment->amount).' was received. Thank you!';
-    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_success']);
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_success'], $payment->id);
     $this->event('9', 'hiretheworld', $data);
   }
 
@@ -1475,7 +1483,7 @@ class Notification extends BaseModel
     $data['balance'] = $balance;
     $data['paymentMethod'] = $paymentMethod;
     $data['body'] = 'Payment of '.money($balance).' failed!';
-    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_failure']);
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['payment_failure'], $paymentMethod->id);
     $this->event('21', 'hiretheworld', $data);
   }
 
@@ -1550,7 +1558,7 @@ class Notification extends BaseModel
     $data['source_id'] = $application->job()->id;
     $data['body'] = $author->displayName() . ' has restored your application for job ' . $application->job->title;
     $data['subject'] = 'Application Restored';
-    $job->logClassMessage(Job::$_LOG_TYPES['application_restored'], $application->id);
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['application_restored'], $application->id);
     $this->event('59', 'freelance', $data);
   }
 
