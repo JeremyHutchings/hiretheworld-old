@@ -33,6 +33,8 @@ class Job extends BaseProject
   var $duration;
   /** @var integer */
   var $workload;
+  /** @var string */
+  var $unit_name;
   /** @var integer */
   var $budget;
   /** @var datetime */
@@ -992,14 +994,18 @@ class Job extends BaseProject
    */
   public function save()
   {
-    if( $this->type == self::$_HOURLY_TYPE )
+    if( $this->type != self::$_FIXED_BUDGET_TYPE )
     {
       $this->estimated_end_date = null;
     }
-    elseif( $this->type == self::$_FIXED_BUDGET_TYPE )
+    elseif( $this->type != self::$_HOURLY_TYPE )
     {
       $this->duration = null;
       $this->workload = null;
+    }
+    elseif( $this->type != self::$_PER_UNIT_TYPE )
+    {
+      $this->unit_name = null;
     }
 
     if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
