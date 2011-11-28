@@ -13,9 +13,8 @@
     <? endif ?>
   </div>
 
-  <form id="application" name="application" action="" method="post" enctype="multipart/form-data">
+  <form id="application" name="application" action="<?= site_url('freelance/applications/save') ?>" method="post" enctype="multipart/form-data">
     <?= form_hidden('draft', 0) ?>
-    <?= form_hidden('silent', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
@@ -189,7 +188,9 @@
     <? else: ?>
     <div class="prepend-8 span-9 align-left prepend-top append-bottom">
     <? endif ?>
+    <? if( $this->auth_user->loggedIn() ): ?>
       <a href="#" class="action save silver" id="save-for-later">Save for later</a>
+    <? endif ?>
       <a href="#" class="btn-submit action right confirm" id="submit">Apply to this Job</a>
     </div>
   </form>

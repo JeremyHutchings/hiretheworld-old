@@ -137,6 +137,9 @@ class Applications extends CI_Controller {
     }
     else
     {
+      if( !$this->auth_user->loggedIn() )
+        $this->session->set_userdata('prelogin_request_uri', $_SERVER['REQUEST_URI']);
+
       $this->application = $this->job->candidate( $this->auth_user->id );
 
       // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
@@ -153,7 +156,7 @@ class Applications extends CI_Controller {
         $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
         $data['job'] = $this->job;
         $data['application'] = $this->application;
-        
+
         if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
         {
           $this->load->model('province', 'province', true);
@@ -185,16 +188,13 @@ class Applications extends CI_Controller {
    * @access public
    * @return void
    */
-  public function ajaxSave()
+  public function save()
   {
     $this->job->read($this->input->post('job_id'));
     if( $this->auth_user->id == $this->job->owner_id )
     {
       $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
-      $ret = array(
-        'success' => false, 
-        'redirect' => 'freelance/jobs/view/'.$this->input->post('job_id')
-      );
+      redirect('freelance/jobs/view/'.$this->input->post('job_id'));
     }
     else
     {
@@ -203,17 +203,25 @@ class Applications extends CI_Controller {
       {
         $this->load->model('country');
 
+        if( !$this->auth_user->loggedIn() )
+          $ret = $this->auth_user->createNew($this->input->post('email'), $this->input);
+
+        if( $ret === false )
+        {
+          $this->session->set_usermsg(4, 'This user name or email address is already in use!');
+          redirect('freelance/applications/create/'.$this->job->id);
+          return;
+        }
+
         $this->auth_user->first_name = $this->input->post('first_name');
         $this->auth_user->last_name = $this->input->post('last_name');
         $this->auth_user->save();
 
         if( $this->input->post('countryCode') )
+        {
           $this->country->readByCode( $this->input->post('countryCode') );
-
-        if( $this->input->post('state') )
           $this->auth_user->address()->state = $this->input->post('state');
-        elseif( $this->input->post('provinceCode') )
-          $this->auth_user->address()->state = $this->input->post('provinceCode');
+        }
 
         $this->auth_user->address()->user_id = $this->auth_user->id;
         $this->auth_user->address()->phone_number = $this->input->post('phone');
@@ -267,45 +275,24 @@ class Applications extends CI_Controller {
           // Save file if necessary
           if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
 
-          // Prepare result array
-          $ret = array('success' => true);
-          if( !$this->input->post('silent') )
+          if( $saveDraft )
+            $this->session->set_usermsg(2, 'Your application draft has been saved.');
+          else
           {
-            if( $saveDraft )
-            {
-              $this->session->set_usermsg(2, 'Your application draft has been saved.');
-              $ret['redirect'] = 'freelance/applications/create/'.$this->job->id;
-            }
-            else
-            {
-              $this->session->set_usermsg(2, 'Success! You have submitted your application.');
-              $ret['redirect'] = 'freelance/applications/view/'.$this->job->id;
-            }
+            $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+            redirect('freelance/applications/view/'.$this->job->id);
           }
         }
         else
-        {
-          $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors))); 
-          $ret = array(
-            'success' => false, 
-            'redirect' => 'freelance/applications/create/'.$this->job->id
-          );
-        }
+          $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors)));
       }
       else
-      {
         // shouldn't get to here
         $this->session->set_usermsg(4, 'You have supplied an invalid bid.');
-        $ret = array(
-          'success' => false, 
-          'redirect' => 'freelance/applications/create/'.$this->job->id
-        );
-      }
     }
-
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
-    return;
-  } // ajaxSave
+    
+    redirect('freelance/applications/create/'.$this->job->id);
+  } // save
 
   public function withdraw($job_id)
   {
