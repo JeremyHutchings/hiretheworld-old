@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
