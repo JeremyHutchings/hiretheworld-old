@@ -340,7 +340,7 @@ class reports {
     if( $userDate ) $userDate = ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
     
     $query = "
-      select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired,
+      select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired, c.code,
              count(distinct uc.user_id) total_users, 
              sum(if((contests.owner_id is not null or jobs.owner_id is not null),1,0)) active_clients,
              sum(if((applications.provider_id is not null or entries.designer_id is not null),1,0)) active_contractors,

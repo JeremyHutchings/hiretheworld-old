@@ -196,13 +196,32 @@ class HTW_User extends BaseModel
     if( $withStats )
       $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
 
-    //if ( isset($conditions['search']) )
-    //{
-    //  $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
-    //  $keyword = $conditions['search'];
-    //  $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
-    //  unset($conditions['search']);
-    //}
+    // Search by name: username, first or last name
+    if ( isset($conditions['name']) )
+    {
+      $keyword = $conditions['name'];
+      if( !empty($keyword) )
+        $conditions['name_search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%')");
+      unset($conditions['name']);
+    }
+
+    // Search by skills
+    if ( isset($conditions['skill']) )
+    {
+      $keyword = $conditions['skill'];
+      if( !empty($keyword) )
+        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+      unset($conditions['skill']);
+    }
+
+    // Search by anything
+    if ( isset($conditions['search']) )
+    {
+      $keyword = $conditions['skill'];
+      if( !empty($keyword) )
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+      unset($conditions['search']);
+    }
 
     return $conditions;
   }
