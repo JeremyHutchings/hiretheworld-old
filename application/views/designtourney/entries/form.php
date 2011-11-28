@@ -15,7 +15,7 @@
         <div class="span-9">
           <?= form_label('Upload your entry') ?><br />
           <?= form_upload('upload','','class="required"') ?><br />
-          <span class="hint">File size should be less than 50MB and a 1:1 pixel ratio. Files must be .gif, .jpg, or .png format.</span>          
+          <span class="hint">File size should be less than 50MB and a 1:1 pixel ratio. Files must be .gif, .jpg, or .png format.</span>
         </div>
       </div>
       <div class="span-22 last append-bottom">
@@ -25,8 +25,8 @@
         </div>
       </div>
 
-      <!-- For logo contests, remove the radio button to choose stock images, and replace with 2 checkboxes
-           one for originality and one for no stock images -->
+      <? // For logo contests, remove the radio button to choose stock images, and replace with 2 checkboxes
+         // one for originality and one for no stock images ?>
       <? if (strtolower($project->projectType()->name) == 'logo' ): ?>
         <div class="span-22 last append-bottom">
           <strong>Please confirm the following:</strong>
@@ -48,7 +48,7 @@
           </div>
         </div>
 
-      <!-- Non logo contests use the normal setup -->
+      <? // Non logo contests use the normal setup ?>
       <? else: ?>
         <div class="span-22 last append-bottom">
           <strong>Any stock images or clipart must be declared to the project leader</strong>
@@ -78,7 +78,7 @@
           </div>
         </div>
 
-        <!-- Contests that involve materials which get printed have a checkbox to indicate the file is designed for 300 DPI printing and fits a CMYK gamut -->
+        <? // Contests that involve materials which get printed have a checkbox to indicate the file is designed for 300 DPI printing and fits a CMYK gamut ?>
         <? if ($project->projectType()->isPrintedType()): ?>
           <div class="span-22 last">
             <div class="span-1">
