@@ -17,6 +17,16 @@ class LedgerTest extends CIUnit_TestCase
   protected static $_TOLERANCE = 1e-10;
 
   /**
+   * assert float equals expected within $_TOLERANCE
+   * - same interface as assertEquals
+   */
+  protected function assertFloatEquals($expected, $actual, $message = '')
+  {
+    $this->assertLessThan($expected + self::$_TOLERANCE, $actual, $message);
+    $this->assertGreaterThan($expected - self::$_TOLERANCE, $actual, $message);
+  }
+
+  /**
    * __construct
    *
    * @access public
@@ -28,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -168,12 +178,12 @@ class LedgerTest extends CIUnit_TestCase
       $summary = Ledger::summary($test[0], $test[1], $test[2], $test[3], $test[4]);
 
       $this->assertEquals($test[5], $summary->count, "$idx: should be preset count");
-      $this->assertEquals($test[6], $summary->debit, "$idx: should be preset debit");
-      $this->assertEquals($test[7], $summary->credit, "$idx: should be preset credit");
-      $this->assertEquals($test[8], $summary->balance, "$idx: should be preset balance");
+      $this->assertFloatEquals($test[6], $summary->debit, "$idx: should be preset debit");
+      $this->assertFloatEquals($test[7], $summary->credit, "$idx: should be preset credit");
+      $this->assertFloatEquals($test[8], $summary->balance, "$idx: should be preset balance");
 
       $balance = Ledger::balance($test[0], $test[1], $test[2], $test[3], $test[4]);
-      $this->assertEquals($test[8], $balance, "$idx: should be preset balance");
+      $this->assertFloatEquals($test[8], $balance, "$idx: should be preset balance");
     }
 
     // test userBalance
@@ -190,7 +200,7 @@ class LedgerTest extends CIUnit_TestCase
     foreach ($tests as $idx => $test)
     {
       $balance = Ledger::userBalance($test[0], $test[1], $test[2], $test[3], $test[4], $test[5]);
-      $this->assertEquals($test[6], $balance, "$idx: should be preset user balance");
+      $this->assertFloatEquals($test[6], $balance, "$idx: should be preset user balance");
     }
 
   }
@@ -225,9 +235,9 @@ class LedgerTest extends CIUnit_TestCase
       foreach ($expected as $expect_transaction_id => $expect)
       {
         $this->assertEquals($expect[0], $results[$expect_transaction_id]->count, "$user_id, $expect_transaction_id: matching expected count");
-        $this->assertEquals($expect[1], $results[$expect_transaction_id]->debit, "$user_id, $expect_transaction_id: matching expected debit");
-        $this->assertEquals($expect[2], $results[$expect_transaction_id]->credit, "$user_id, $expect_transaction_id: matching expected credit");
-        $this->assertEquals($expect[3], $results[$expect_transaction_id]->balance, "$user_id, $expect_transaction_id: matching expected balance");
+        $this->assertFloatEquals($expect[1], $results[$expect_transaction_id]->debit, "$user_id, $expect_transaction_id: matching expected debit");
+        $this->assertFloatEquals($expect[2], $results[$expect_transaction_id]->credit, "$user_id, $expect_transaction_id: matching expected credit");
+        $this->assertFloatEquals($expect[3], $results[$expect_transaction_id]->balance, "$user_id, $expect_transaction_id: matching expected balance");
       }
 
     }
@@ -253,9 +263,9 @@ class LedgerTest extends CIUnit_TestCase
       foreach ($expected as $expect_transaction_id => $expect)
       {
         $this->assertEquals($expect[0], $results[$expect_transaction_id]->count, "$user_id, $expect_transaction_id: matching expected count");
-        $this->assertEquals($expect[1], $results[$expect_transaction_id]->debit, "$user_id, $expect_transaction_id: matching expected debit");
-        $this->assertEquals($expect[2], $results[$expect_transaction_id]->credit, "$user_id, $expect_transaction_id: matching expected credit");
-        $this->assertEquals($expect[3], $results[$expect_transaction_id]->balance, "$user_id, $expect_transaction_id: matching expected balance");
+        $this->assertFloatEquals($expect[1], $results[$expect_transaction_id]->debit, "$user_id, $expect_transaction_id: matching expected debit");
+        $this->assertFloatEquals($expect[2], $results[$expect_transaction_id]->credit, "$user_id, $expect_transaction_id: matching expected credit");
+        $this->assertFloatEquals($expect[3], $results[$expect_transaction_id]->balance, "$user_id, $expect_transaction_id: matching expected balance");
       }
 
     }
@@ -315,9 +325,9 @@ class LedgerTest extends CIUnit_TestCase
             $result = $results[$payment_id][$project_id];
 
             $this->assertEquals($summary_data[0], $result->count, "$user_id, $payment_id, $project_id: expected preset count");
-            $this->assertEquals($summary_data[1], $result->debit, "$user_id, $payment_id, $project_id: expected preset debit");
-            $this->assertEquals($summary_data[2], $result->credit, "$user_id, $payment_id, $project_id: expected preset credit");
-            $this->assertEquals($summary_data[3], $result->balance, "$user_id, $payment_id, $project_id: expected preset balance");
+            $this->assertFloatEquals($summary_data[1], $result->debit, "$user_id, $payment_id, $project_id: expected preset debit");
+            $this->assertFloatEquals($summary_data[2], $result->credit, "$user_id, $payment_id, $project_id: expected preset credit");
+            $this->assertFloatEquals($summary_data[3], $result->balance, "$user_id, $payment_id, $project_id: expected preset balance");
           }
 
         }
@@ -328,9 +338,9 @@ class LedgerTest extends CIUnit_TestCase
 
     // test paymentMethodSummariesByBalance
     $results = Ledger::paymentMethodSummariesByBalance(1, false, null, false, false);
-    $this->assertEquals(25, $results['balance'], "expected preset overall balance");
-    $this->assertEquals(8, $results[52]['balance'], "expected preset balance");
-    $this->assertEquals(17, $results[51]['balance'], "expected preset balance");
+    $this->assertFloatEquals(25, $results['balance'], "expected preset overall balance");
+    $this->assertFloatEquals(8, $results[52]['balance'], "expected preset balance");
+    $this->assertFloatEquals(17, $results[51]['balance'], "expected preset balance");
   }
 
   /**
@@ -377,17 +387,17 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(count($expected), count($data), "structure match");
     foreach ($expected as $project_id => $project_data)
     {
-      $this->assertEquals($project_data->pending, $data[$project_id]->pending, "structure match");
-      $this->assertEquals($project_data->credits, $data[$project_id]->credits, "structure match");
-      $this->assertEquals($project_data->discount, $data[$project_id]->discount, "structure match");
-      $this->assertEquals($project_data->default, $data[$project_id]->default, "structure match");
+      $this->assertFloatEquals($project_data->pending, $data[$project_id]->pending, "structure match");
+      $this->assertFloatEquals($project_data->credits, $data[$project_id]->credits, "structure match");
+      $this->assertFloatEquals($project_data->discount, $data[$project_id]->discount, "structure match");
+      $this->assertFloatEquals($project_data->default, $data[$project_id]->default, "structure match");
 
       if (property_exists($project_data, 'payment_methods'))
       {
         $this->assertEquals(count($project_data->payment_methods), count($data[$project_id]->payment_methods), "structure match");
         foreach ($project_data->payment_methods as $payment_method_id => $payment_amount)
         {
-          $this->assertEquals($payment_amount, $data[$project_id]->payment_methods[$payment_method_id], "structure match");
+          $this->assertFloatEquals($payment_amount, $data[$project_id]->payment_methods[$payment_method_id], "structure match");
         }
 
       }
@@ -672,9 +682,9 @@ class LedgerTest extends CIUnit_TestCase
       else
       {
         $this->assertEquals($test[0], $ledger->transaction_id, "transaction id should match preset");
-        $this->assertEquals($test[1], $ledger->debit, "debit should match preset");
-        $this->assertEquals($test[2], $ledger->credit, "credit id should match preset");
-        $this->assertEquals($test[3], $ledger->attr, "attr id should match preset");
+        $this->assertFloatEquals($test[1], $ledger->debit, "debit should match preset");
+        $this->assertFloatEquals($test[2], $ledger->credit, "credit id should match preset");
+        $this->assertFloatEquals($test[3], $ledger->attr, "attr id should match preset");
       }
 
     }
@@ -706,8 +716,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(null, $row->user_id, "user id should match");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertEquals($amount, $row->debit, "debit $amount");
-    $this->assertLessThan(self::$_TOLERANCE, $row->credit, "credit 0");
+    $this->assertFloatEquals($amount, $row->debit, "debit $amount");
+    $this->assertFloatEquals(0, $row->credit, "credit 0");
 
     // can assume that the next row is the second half of the transaction
     $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
@@ -717,8 +727,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(1, $row->user_id, "user id should match");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertLessThan(self::$_TOLERANCE, $row->debit, "debit 0");
-    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertFloatEquals(0, $row->debit, "debit 0");
+    $this->assertFloatEquals($amount, $row->credit, "credit $amount");
 
     // transfer a negative amount from root to root
     $amount = -234.56;
@@ -735,8 +745,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(1, $row->user_id, "user id should match");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertEquals($amount * -1, $row->debit, "debit $amount");
-    $this->assertLessThan(self::$_TOLERANCE, $row->credit, "credit 0");
+    $this->assertFloatEquals($amount * -1, $row->debit, "debit $amount");
+    $this->assertFloatEquals(0, $row->credit, "credit 0");
 
     // can assume that the next row is the second half of the transaction
     $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
@@ -746,8 +756,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(null, $row->user_id, "user id should match");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertLessThan(self::$_TOLERANCE, $row->debit, "debit 0");
-    $this->assertEquals($amount * -1, $row->credit, "credit $amount");
+    $this->assertFloatEquals(0, $row->debit, "debit 0");
+    $this->assertFloatEquals($amount * -1, $row->credit, "credit $amount");
   }
 
   /**
@@ -779,8 +789,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(null, $row->user_id, "user id should be null");
     $this->assertEquals(null, $row->project_id, "project id should be null");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertEquals($amount, $row->debit, "debit $amount");
-    $this->assertLessThan(self::$_TOLERANCE, $row->credit, "credit 0");
+    $this->assertFloatEquals($amount, $row->debit, "debit $amount");
+    $this->assertFloatEquals(0, $row->credit, "credit 0");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
 
     // can assume that the next row is the second half of the transaction
@@ -790,8 +800,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(null, $row->project_id, "project id should be null");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertLessThan(self::$_TOLERANCE, $row->debit, "debit 0");
-    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertFloatEquals(0, $row->debit, "debit 0");
+    $this->assertFloatEquals($amount, $row->credit, "credit $amount");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
 
     // use credits from user 1's default account
@@ -808,8 +818,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(null, $row->project_id, "project id should be null");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertEquals($amount, $row->debit, "debit $amount");
-    $this->assertLessThan(self::$_TOLERANCE, $row->credit, "credit 0");
+    $this->assertFloatEquals($amount, $row->debit, "debit $amount");
+    $this->assertFloatEquals(0, $row->credit, "credit 0");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
 
     // can assume that the next row is the second half of the transaction
@@ -819,8 +829,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(null, $row->project_id, "project id should be null");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertLessThan(self::$_TOLERANCE, $row->debit, "debit 0");
-    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertFloatEquals(0, $row->debit, "debit 0");
+    $this->assertFloatEquals($amount, $row->credit, "credit $amount");
     $this->assertEquals(Ledger::$_ATTR['default'], $row->attr, "htwcredit attr not set");
 
     // transfer credits to user 1's project 2 account in currency 'ca'
@@ -837,8 +847,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(null, $row->user_id, "user id should be null");
     $this->assertEquals(null, $row->project_id, "project id should be null");
     $this->assertEquals('ca', $row->currency, "currency should be 'ca'");
-    $this->assertEquals($amount, $row->debit, "debit $amount");
-    $this->assertLessThan(self::$_TOLERANCE, $row->credit, "credit 0");
+    $this->assertFloatEquals($amount, $row->debit, "debit $amount");
+    $this->assertFloatEquals(0, $row->credit, "credit 0");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
 
     // can assume that the next row is the second half of the transaction
@@ -848,8 +858,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(2, $row->project_id, "project id should be 2");
     $this->assertEquals('ca', $row->currency, "currency should be 'ca'");
-    $this->assertLessThan(self::$_TOLERANCE, $row->debit, "debit 0");
-    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertFloatEquals(0, $row->debit, "debit 0");
+    $this->assertFloatEquals($amount, $row->credit, "credit $amount");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
 
     // use credits from user 1's project 2 account in currency 'ca'
@@ -866,8 +876,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(2, $row->project_id, "project id should be 2");
     $this->assertEquals('ca', $row->currency, "currency should be 'ca'");
-    $this->assertEquals($amount, $row->debit, "debit $amount");
-    $this->assertLessThan(self::$_TOLERANCE, $row->credit, "credit 0");
+    $this->assertFloatEquals($amount, $row->debit, "debit $amount");
+    $this->assertFloatEquals(0, $row->credit, "credit 0");
     $this->assertEquals(Ledger::$_ATTR['htwcredit'], $row->attr, "htwcredit attr set");
 
     // can assume that the next row is the second half of the transaction
@@ -877,8 +887,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(2, $row->project_id, "project id should be 2");
     $this->assertEquals('ca', $row->currency, "currency should be 'ca'");
-    $this->assertLessThan(self::$_TOLERANCE, $row->debit, "debit 0");
-    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertFloatEquals(0, $row->debit, "debit 0");
+    $this->assertFloatEquals($amount, $row->credit, "credit $amount");
     $this->assertEquals(Ledger::$_ATTR['default'], $row->attr, "htwcredit attr not set");
   }
 
@@ -911,8 +921,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(null, $row->user_id, "user id should be null");
     $this->assertEquals(null, $row->project_id, "project id should be null");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertEquals($amount, $row->debit, "debit $amount");
-    $this->assertLessThan(self::$_TOLERANCE, $row->credit, "credit 0");
+    $this->assertFloatEquals($amount, $row->debit, "debit $amount");
+    $this->assertFloatEquals(0, $row->credit, "credit 0");
     $this->assertEquals(Ledger::$_ATTR['htwdiscount'], $row->attr, "htwdiscount attr set");
 
     // can assume that the next row is the second half of the transaction
@@ -922,8 +932,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(1, $row->user_id, "user id should be 1");
     $this->assertEquals(2, $row->project_id, "project id should be 2");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertLessThan(self::$_TOLERANCE, $row->debit, "debit 0");
-    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertFloatEquals(0, $row->debit, "debit 0");
+    $this->assertFloatEquals($amount, $row->credit, "credit $amount");
     $this->assertEquals(Ledger::$_ATTR['htwdiscount'], $row->attr, "htwdiscount attr set");
   }
 
@@ -1103,11 +1113,11 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 123.45;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1116,14 +1126,14 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 234.56;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits($amount, 1));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
-    $this->assertEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, 98, Ledger::$_ATTR['default']));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, 98, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1132,22 +1142,22 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 345.67;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 300, 1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(45.67, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(45.67, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(300, 1));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(300, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(345.67, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(300, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(45.67, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(345.67, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(300, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(45.67, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(345.67, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(300, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(45.67, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(345.67, Ledger::userBalance(1, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1156,23 +1166,23 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 456.78;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 400, 1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(56.78, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(56.78, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(401, 1));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(401, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(457.78, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(401, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(56.78, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(457.78, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(401, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(55.78, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(456.78, Ledger::userBalance(1, 98));
-    $this->assertEquals(1, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(401, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(55.78, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(456.78, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(1, Ledger::userBalance(1, null));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1182,17 +1192,17 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(100, 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(200, 1));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(200, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(100, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(300, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(200, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(100, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(300, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::fundProject($amount, 1, 98));
-    $this->assertEquals(267.89, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(200, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(100, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(567.89, Ledger::userBalance(1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(267.89, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(200, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(100, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(567.89, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
@@ -1215,12 +1225,12 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 123.45;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, 99));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transferProject(2, $amount, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1229,16 +1239,16 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 234.56;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits($amount, 1, 99));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transferProject(2, $amount, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals($amount, Ledger::userBalance(2, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1247,25 +1257,25 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 345.67;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 300, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(45.67, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(45.67, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(45.67, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(45.67, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(300, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(300, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(45.67, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(345.67, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(300, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(45.67, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(345.67, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transferProject(2, $amount, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertEquals(345.67, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(345.67, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(345.67, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(345.67, Ledger::userBalance(2, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1274,25 +1284,25 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 456.78;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount - 400, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(56.78, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(56.78, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(401, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(401, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(457.78, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(401, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(457.78, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transferProject(2, $amount, 1, 99));
-    $this->assertEquals(1, Ledger::userBalance(1, 99));
-    $this->assertEquals(456.78, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(456.78, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(1, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(456.78, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(456.78, Ledger::userBalance(2, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1302,27 +1312,27 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(100, 1, 99));
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(200, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(200, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(100, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(300, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(200, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(100, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(300, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transferProject(2, $amount, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertEquals(567.89, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertEquals(567.89, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(567.89, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(567.89, Ledger::userBalance(2, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1332,29 +1342,29 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(50, 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(60, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(50, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(50, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
-    $this->assertEquals(60, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals(60, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(50, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(50, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(60, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(60, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transferProject(2, $amount, 1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertEquals(135.79, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertEquals(135.79, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(135.79, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(135.79, Ledger::userBalance(2, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
@@ -1376,12 +1386,12 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 12.34;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::withdrawProject(true, 1, 98));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1390,12 +1400,12 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 23.45;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::withdrawProject($amount - 23, 1, 98));
-    $this->assertEquals(0.45, Ledger::userBalance(1, null));
-    $this->assertEquals(23, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0.45, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(23, Ledger::userBalance(1, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1404,13 +1414,13 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 34.56;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     $status = Ledger::withdrawProject($amount + 1, 1, 98);
     $this->assertFalse($status, "withdrawing greater than balance should fail");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1419,13 +1429,13 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 34.56;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits($amount, 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     $status = Ledger::withdrawProject($amount, 1, 98);
     $this->assertFalse($status, "withdrawing greater than default balance should fail");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1434,13 +1444,13 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 45.67;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     $status = Ledger::withdrawProject($amount, 1, 98);
     $this->assertFalse($status, "withdrawing greater than default balance should fail");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1450,13 +1460,13 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount - 0.78, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 98));
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(0.78, 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     $status = Ledger::withdrawProject($amount, 1, 98);
     $this->assertFalse($status, "withdrawing greater than balance should fail");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1465,15 +1475,15 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 67.89;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
 
     $status = Ledger::withdrawProject($amount, 2, 98);
     $this->assertFalse($status, "withdrawing greater than balance should fail");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 98));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 98));
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
@@ -1496,11 +1506,11 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 12.34;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::withdrawUser(true, 1));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1509,11 +1519,11 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 23.45;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $transaction_ids = array_merge($transaction_ids, Ledger::withdrawUser($amount - 23, 1));
-    $this->assertEquals(23, Ledger::userBalance(1, null));
-    $this->assertEquals(0.45, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+    $this->assertFloatEquals(23, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0.45, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1522,12 +1532,12 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 34.56;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $status = Ledger::withdrawUser($amount + 1, 1);
     $this->assertFalse($status, "withdrawing greater than balance should fail");
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1536,13 +1546,13 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 34.56;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits($amount, 1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $status = Ledger::withdrawUser($amount, 1);
     $this->assertFalse($status, "withdrawing greater than default balance should fail");
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1551,13 +1561,13 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 45.67;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $status = Ledger::withdrawUser($amount, 1);
     $this->assertFalse($status, "withdrawing greater than default balance should fail");
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1567,13 +1577,13 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount - 0.78, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(0.78, 1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $status = Ledger::withdrawUser($amount, 1);
     $this->assertFalse($status, "withdrawing greater than balance should fail");
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1582,13 +1592,13 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 67.89;
 
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
 
     $status = Ledger::withdrawUser($amount, 2);
     $this->assertFalse($status, "withdrawing greater than balance should fail");
-    $this->assertEquals($amount, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids);
  }
@@ -1617,13 +1627,13 @@ class LedgerTest extends CIUnit_TestCase
     // proper amounts were debitted and creditted
 
     $row = $this->CI->db->where('id', $tx_id)->where('transaction_id', $tx_id)->get('ledger')->row();
-    $this->assertEquals(Ledger::$_STATUS['proposed'], $row->status, "status should be proposed");
-    $this->assertEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
+    $this->assertFloatEquals(Ledger::$_STATUS['proposed'], $row->status, "status should be proposed");
+    $this->assertFloatEquals(Ledger::$_TYPE['default'], $row->type, "type should be default");
     $this->assertEquals(null, $row->user_id, "user id should match");
     $this->assertEquals(null, $row->project_id, "project id should match");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertEquals($amount, $row->debit, "debit $amount");
-    $this->assertLessThan(self::$_TOLERANCE, $row->credit, "credit 0");
+    $this->assertFloatEquals($amount, $row->debit, "debit $amount");
+    $this->assertFloatEquals(0, $row->credit, "credit 0");
 
     // can assume that the next row is the second half of the transaction
     $row = $this->CI->db->where('id', $tx_id + 1)->where('transaction_id', $tx_id)->get('ledger')->row();
@@ -1632,8 +1642,8 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertEquals(1, $row->user_id, "user id should match");
     $this->assertEquals(99, $row->project_id, "project id should match");
     $this->assertEquals(Ledger::$_CURRENCY_DEFAULT, $row->currency, "currency should be default currency");
-    $this->assertLessThan(self::$_TOLERANCE, $row->debit, "debit 0");
-    $this->assertEquals($amount, $row->credit, "credit $amount");
+    $this->assertFloatEquals(0, $row->debit, "debit 0");
+    $this->assertFloatEquals($amount, $row->credit, "credit $amount");
   }
 
   /**
@@ -1657,22 +1667,22 @@ class LedgerTest extends CIUnit_TestCase
     $tx_id = Ledger::proposeTransfer($amount, null, null, Ledger::$_TYPE['default'], 1, 99);
     $tx_id = $tx_id[0];
 
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1), "should be 0 balance");
-    $this->assertEquals(-$amount, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
-    $this->assertEquals($amount, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertFloatEquals(0, Ledger::userBalance(1), "should be 0 balance");
+    $this->assertFloatEquals(-$amount, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertFloatEquals($amount, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
 
     // reject the last transaction id
     $transaction_ids = Ledger::rejectTransfer($tx_id);
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1), "should be 0 balance");
+    $this->assertFloatEquals(0, Ledger::userBalance(1), "should be 0 balance");
 
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
 
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(null, null, false, false), "overall balance should match");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, false, false), "overall balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, false), "overall balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, false, false), "overall balance should match");
 
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(false, null, false, false), "overall balance should match (even across users)");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(false, 99, false, false), "overall balance should match (even across users)");
+    $this->assertFloatEquals(0, Ledger::balance(false, null, false, false), "overall balance should match (even across users)");
+    $this->assertFloatEquals(0, Ledger::balance(false, 99, false, false), "overall balance should match (even across users)");
   }
 
   /**
@@ -1708,8 +1718,8 @@ class LedgerTest extends CIUnit_TestCase
     // cover transaction with default
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1729,10 +1739,10 @@ class LedgerTest extends CIUnit_TestCase
 
     // succeed when allowed to use credits
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1746,12 +1756,12 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1772,12 +1782,12 @@ class LedgerTest extends CIUnit_TestCase
 
     // succeed when allowed to use credits
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
-    $this->assertEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(400, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(56.78, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(400, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1799,12 +1809,12 @@ class LedgerTest extends CIUnit_TestCase
 
     // succeed when allowed to use credits
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
-    $this->assertEquals(60, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(7.89, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(60, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(7.89, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1826,12 +1836,12 @@ class LedgerTest extends CIUnit_TestCase
 
     // succeed when allowed to use credits
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, false));
-    $this->assertEquals(1, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
-    $this->assertEquals(70, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertEquals(8.90, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(1, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(70, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(8.90, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
@@ -1865,12 +1875,12 @@ class LedgerTest extends CIUnit_TestCase
     // cover transaction with default
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
-    $this->assertEquals($amount, Ledger::userBalance(1, null), "autofund moves things into pending; completed balance unaffected");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
-    $this->assertEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
-    $this->assertEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null), "autofund moves things into pending; completed balance unaffected");
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
+    $this->assertFloatEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
+    $this->assertFloatEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1886,14 +1896,14 @@ class LedgerTest extends CIUnit_TestCase
 
     // credits are never pending
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, true));
-    $this->assertEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']), "autofund moves things into pending; completed balance unaffected");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
-    $this->assertEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
-    $this->assertEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']), "autofund moves things into pending; completed balance unaffected");
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
+    $this->assertFloatEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
+    $this->assertFloatEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1907,14 +1917,14 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
-    $this->assertEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']), "autofund moves things into pending; completed balance unaffected");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
-    $this->assertEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
-    $this->assertEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']), "autofund moves things into pending; completed balance unaffected");
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
+    $this->assertFloatEquals(-$amount - 1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
+    $this->assertFloatEquals($amount + 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into project account");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
@@ -1948,10 +1958,10 @@ class LedgerTest extends CIUnit_TestCase
     // cover transaction with default
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1970,10 +1980,10 @@ class LedgerTest extends CIUnit_TestCase
     // cover transaction with default
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertEquals($amount, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -1993,14 +2003,14 @@ class LedgerTest extends CIUnit_TestCase
 
     // succeed when allowed to use credits
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals($amount, Ledger::userBalance(2, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -2014,14 +2024,14 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, 99));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals($amount, Ledger::userBalance(2, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -2043,14 +2053,14 @@ class LedgerTest extends CIUnit_TestCase
 
     // succeed when allowed to use credits
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals($amount, Ledger::userBalance(2, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -2072,14 +2082,14 @@ class LedgerTest extends CIUnit_TestCase
 
     // succeed when allowed to use credits
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, false));
-    $this->assertEquals(1, Ledger::userBalance(1, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
-    $this->assertEquals($amount, Ledger::userBalance(2, 99));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(1, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
@@ -2113,18 +2123,18 @@ class LedgerTest extends CIUnit_TestCase
     // cover transaction with default
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
-    $this->assertEquals($amount, Ledger::userBalance(1, null), "autofund moves things into pending; completed balance unaffected");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "default account not pending");
-    $this->assertEquals(-$amount - 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from project account");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
-    $this->assertEquals($amount + 1, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into default account");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "project account not pending");
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null), "autofund moves things into pending; completed balance unaffected");
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "default account not pending");
+    $this->assertFloatEquals(-$amount - 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from project account");
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['default']), "no proposed balance");
+    $this->assertFloatEquals($amount + 1, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into default account");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "project account not pending");
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -2140,22 +2150,22 @@ class LedgerTest extends CIUnit_TestCase
 
     // credits are never pending
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, true, true));
-    $this->assertEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']), "autofund moves things into pending; completed balance unaffected");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
-    $this->assertEquals(-$amount - 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from project account");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
-    $this->assertEquals($amount + 1, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into default account");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "project account not pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']), "autofund moves things into pending; completed balance unaffected");
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
+    $this->assertFloatEquals(-$amount - 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from project account");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwcredit']), "no proposed balance");
+    $this->assertFloatEquals($amount + 1, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into default account");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "project account not pending");
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwcredit']), "htwcredits are never pending");
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -2169,22 +2179,22 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount($amount, 1, null));
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
-    $this->assertEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']), "autofund moves things into pending; completed balance unaffected");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
-    $this->assertEquals(-$amount - 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from project account");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
-    $this->assertEquals($amount + 1, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into default account");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "project account not pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']), "autofund moves things into pending; completed balance unaffected");
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from default account");
+    $this->assertFloatEquals(-$amount - 1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending debit from project account");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']), "currently no completed balance");
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['proposed'], null, Ledger::$_ATTR['htwdiscount']), "no proposed balance");
+    $this->assertFloatEquals($amount + 1, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "pending credit into default account");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']), "project account not pending");
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
@@ -2212,11 +2222,12 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids[] = $tx_id;
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
 
-    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, null, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, false));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(-$amount, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -2234,13 +2245,14 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids[] = $tx_id;
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
 
-    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, null, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 98, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals(23, Ledger::userBalance(1, 98));
-    $this->assertEquals(0.45, Ledger::userBalance(1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, false));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 98, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(23, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0.45, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(-$amount, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -2258,11 +2270,12 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids[] = $tx_id;
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
 
-    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, null, false));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertEquals(4, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, false));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(4, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(-4.06, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
 
     Ledger::reverseTransactionIds($transaction_ids);
 
@@ -2280,13 +2293,50 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids[] = $tx_id;
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
 
-    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, null, true));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
-    $this->assertLessThan(self::$_TOLERANCE, Ledger::userBalance(1, null));
-    $this->assertEquals($amount, Ledger::userBalance(1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, true));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(-0.07, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
 
     Ledger::reverseTransactionIds($transaction_ids);
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test type 2 transfers only
+   */
+  public function testCompleteTransfer_type2()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // propose and accept a transfer, autofunded
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $tx_id = Ledger::proposeTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, false));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+
+    //Ledger::reverseTransactionIds($transaction_ids);
   }
 
 }
