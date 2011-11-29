@@ -1106,7 +1106,7 @@ class Notification extends BaseModel
       $data['user'] = $job->owner();
       $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
-    $application->logClassMessage(Candidate::$_LOG_TYPES['chat_message'], json_encode(array('job_id' => $data['job']->id, 'sender_id' => $data['sender']->id)));
+    $comment->logClassMessage(Comment::$_LOG_TYPES['chat_message'], json_encode(array('job_id' => $data['job']->id, 'application_id' => $application->id, 'sender_id' => $data['sender']->id)));
     $this->event('17', 'freelance', $data);
   }
 
@@ -1196,7 +1196,7 @@ class Notification extends BaseModel
     $data['source_id'] = $assignment->id;
     $data['body'] = $author->displayName().' has commented on the contract for '.$assignment->job()->title;
     $data['subject'] = 'New Comment for "'.$assignment->job()->title.'"';
-    $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_comment'], json_encode(array('job_id' => $assignment->job()->id, 'sender_id' => $author->id)));
+    $comment->logClassMessage(Comment::$_LOG_TYPES['assignment_comment'], json_encode(array('job_id' => $assignment->job()->id, 'assignment_id' => $assignment->id 'sender_id' => $author->id)));
     $this->event('19', 'freelance', $data);
   }
 
@@ -1260,7 +1260,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Winning Entry';
     $data['subject'] = 'Comment on Your Winning Entry';
-    $entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_comment_to_designer'], json_encode(array('contest_id' => $data['project']->id)));
+    $comment->logClassMessage(Comment::$_LOG_TYPES['wrapup_comment_to_designer'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('27', $entry->project()->site(), $data);
   }
 
@@ -1274,7 +1274,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your Contest';
     $data['subject'] = 'Comment on Your Contest';
-    $entry->logClassMessage(Entry::$_LOG_TYPES['wrapup_comment_to_owner'], json_encode(array('contest_id' => $data['project']->id)));
+    $comment->logClassMessage(Comment::$_LOG_TYPES['wrapup_comment_to_owner'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('26', $entry->project()->site(), $data);
   }
 
@@ -1287,7 +1287,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Comment on your entry for "' .$entry->project()->name. '" Contest';
-    $entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_designer'], json_encode(array('contest_id' => $data['project']->id)));
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_to_designer'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('35', $entry->project()->site(), $data);
   }
 
@@ -1301,7 +1301,7 @@ class Notification extends BaseModel
     $data['source_id'] = $entry->id;
     $data['body'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
     $data['subject'] = 'Entry comment for your "' .$entry->project()->name. '" Contest';
-    $entry->logClassMessage(Entry::$_LOG_TYPES['comment_to_owner'], json_encode(array('contest_id' => $data['project']->id)));
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_to_owner'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $entry->id)));
     $this->event('36', $entry->project()->site(), $data);
   }
 

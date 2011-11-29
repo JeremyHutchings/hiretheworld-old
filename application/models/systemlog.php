@@ -74,6 +74,7 @@ class SystemLog extends BaseModel
     'Payment'           => 61,  // Payments
     'WithdrawalMethod'  => 62,  // Withdrawal Methods
     'Withdrawal'        => 63,  // Withdrawals
+    'Comment'           => 70,  // Comments
     'UserFilter'        => 100, // custom user filters
     'SystemLog'         => 999, // allow the system log to log itself (for unit testing only)
   );

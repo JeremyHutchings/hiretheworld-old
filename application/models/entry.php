@@ -53,10 +53,6 @@ class Entry extends BaseModel
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
   static $_LOG_TYPES = array(
-    'comment_to_designer'         => 51,    //Comment made to designer. Project id in message text
-    'comment_to_owner'            => 52,    //Comment made to contest owner. Project id in message text
-    'wrapup_comment_to_designer'  => 61,    //Comment made to winning designer during wrapup. Project id in message text
-    'wrapup_comment_to_owner'     => 62,    //Comment made to owner during wrapup. Project id in message text
     'winner_selected'             => 210,   //A winning entry has been selected. Project id in message text
     'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id in message text
     'wrapup_files_confirmed'      => 221,   //Employer has confirmed wrapup files. Project id in message text
