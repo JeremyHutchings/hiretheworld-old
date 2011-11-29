@@ -2336,10 +2336,6 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
-<<<<<<< HEAD
-
-=======
->>>>>>> master
   public function addType($type)
   {
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
@@ -2392,10 +2388,6 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
-<<<<<<< HEAD
-
-=======
->>>>>>> master
   /**
    * Returns an array of jobs and contests belonging to a user for use in the feedback section.
    */
