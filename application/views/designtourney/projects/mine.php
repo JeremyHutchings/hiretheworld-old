@@ -36,9 +36,9 @@
         <? endif ?>
       </ul>
       <? if($user_type == 'client'): ?>
-        <a href="/designtourney/projects/new" class="action-tab">Start a Contest</a>
+        <a href="/designtourney/projects/new" class="action-tab right">Start a Contest</a>
       <? else: ?>
-        <a class="action-tab" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
+        <a class="action-tab right" href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" title="Browse Contests">Browse Contests</a>
       <? endif ?>
 
     </div>
@@ -101,7 +101,7 @@
               <tr>
                 <td><?= money($project->combinedPrizeAmounts()) ?></td>
                 <td>
-                  <?= $project->numberOfEntries() ?>
+                  <?= $project->winnersSelected() ? $project->numberOfEntries(null, array('dt_entries.deleted' => 0)): $project->numberOfEntries() ?>
                 </td>
                 <td><?= ( !$project->published() ) ? '-' : format($project->start_date,'M j, Y') ?></td>
                 <td class = "last-child">

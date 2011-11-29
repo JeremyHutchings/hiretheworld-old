@@ -67,10 +67,16 @@ class Project extends BaseProject
   var $status;
   /** @var integer */
   var $promo_code_id;
-  /** @var @todo not found in DB */
-  var $refunded;
   /** @var integer */
   var $deleted;
+  /** @var integer */
+  var $refunded;
+  /** @var string */
+  var $owner_url;
+  /** @var string */
+  var $owner_url_title;
+  /** @var string */
+  var $owner_url_page_redirect;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -103,6 +109,14 @@ class Project extends BaseProject
     3 => 'Unique project_type_name Design Wanted for company_name',
     4 => 'New project_type_name Design for company_name',
     5 => 'project_type_name Design Needed for Exciting New Company company_name'
+  );
+  // All log types for this model
+  /** @var static array **/
+  static $_LOG_TYPES = array(
+    'new_project' => 0,
+    'feature_upgrade' => 100,
+    'paid_extension' => 101,
+    'higher_total_prizes' => 102
   );
 
   /** dt_projects constructor */
@@ -414,7 +428,7 @@ class Project extends BaseProject
 
   public function saveFeatures($paid_features = null, $free_features = null, $date = null )
   {
-    parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date); 
+    parent::saveFeatures(config_item('sites')->designtourney, $paid_features, $free_features, $date);
   }
 
   /**
@@ -624,9 +638,9 @@ class Project extends BaseProject
     }
     return $this->_custom_vars[$index];
   }
-  
+
    /** Get idea contest brief files **/
-  
+
   public function ideaFiles()
   {
     $index = '_project_files_'.$this->id;
@@ -1341,7 +1355,7 @@ class Project extends BaseProject
       $date = $this->start_date;
     else
       $date = date('Y-m-d H:i:s');
-    
+
     return parent::taxRate( $date, $state );
   }
 
@@ -1467,7 +1481,7 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns 'true' if there are any files uploaded by any of the contest winners of this project. 
+   * Returns 'true' if there are any files uploaded by any of the contest winners of this project.
    *
    * @return boolean
    */
@@ -1477,8 +1491,8 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
-      
-      if( !is_null($user_id) ) 
+
+      if( !is_null($user_id) )
         $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
       $result = $this->db->get()->row()->cnt;
@@ -2254,7 +2268,7 @@ class Project extends BaseProject
       elseif( $date->days > 0 )
         return $ret;
 
-      else 
+      else
         return '0';
     }
   }
@@ -2415,7 +2429,7 @@ class Project extends BaseProject
 
   public function has( $code )
   {
-    return parent::has( $code, config_item('sites')->designtourney ); 
+    return parent::has( $code, config_item('sites')->designtourney );
   }
 
   public function features($type, $date = null)
@@ -2423,20 +2437,75 @@ class Project extends BaseProject
     return parent::features($type, config_item('sites')->designtourney, $date);
   }
 
+  /**
+  * Gives the budget type name for the budget type id
+  *
+  * @param int
+  * @return string
+  */
+  public function getBudgetNameFromID($id = null)
+  {
+    $id = (is_null($id)) ? $this->budget_type_id : $id;
+    return $this->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
+  }
+
+  /**
+  * Set the project featured status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_featured()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+  /**
+  * Set the project highlight status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_display()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
  /**
   * Checks to see if the project is in it's last day before it ends.
-  * @return bool 
+  * @return bool
   */
-  public function inLastDay() 
+  public function inLastDay()
   {
     $end_date = $this->end_date();
     $date = diff($end_date);
 
-    if( $date->days == 0 && $date->hours < 24) 
+    if( $date->days == 0 && $date->hours < 24)
     {
       return true;
     }
     return false;
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $entry_numbers
+   * Exludes deleted entries
+   *
+   * @param array $entry_numbers
+   * @return array of stdObject
+   */
+  public function getEntryByNumber($entry_numbers)
+  {
+    return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $usernames
+   *
+   * @param array $usernames
+   * @return array of stdObject
+   */
+  public function getValidUsers($usernames)
+  {
+    return (empty($usernames)) ? array() : $this->db->where_in('user_name',$usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   public function validateChild()

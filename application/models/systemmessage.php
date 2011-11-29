@@ -34,6 +34,12 @@ class SystemMessage extends BaseModel
     'complete_subscription' => array(
       'id' => 5,
       'sticky' => false
+    ),
+    // check if user has released job applications queued up awaiting email confirmation 
+    // 6 is a bad number as well, skip it!
+    'release_drafts' => array(
+      'id' => 7,
+      'sticky' => false
     )
   );
   static $_ACTIONS = array(

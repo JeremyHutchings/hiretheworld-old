@@ -244,12 +244,23 @@ class Projects extends CI_Controller
    */
   public function feed($type = 'rss', $username = null, $filter = null)
   {
+    // feeds need more memory, especially if we're trying to output all
+    // available records
+    $memory_limit = ini_get('memory_limit');
+    if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+    {
+      $memory_limit = $matches[1] * 1024 * 1024;
+    }
+
+    ini_set('memory_limit', '128M');
+
     // validate type and default to rss 2
     // - rss is currenly an alias to rss 2
     switch ($type)
     {
       case 'atom' :
       case 'rss2' :
+      case 'indeed' :
         break;
       case 'rss' :
       default :
@@ -275,13 +286,34 @@ class Projects extends CI_Controller
     $data['system_project'] = $this->SystemProject;
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
 
-    $data['feed_name'] = "HiretheWorld.com feed for $username/$filter";
+    $feed_name = "HiretheWorld.com feed for $username";
+    $feed_name = (empty($filter)) ? '' : "/$filter";
+
+    $data['feed_name'] = $feed_name;
     $data['feed_url'] = site_url("projects/browse/$username/$filter");
     $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';
-    $data['creator_email'] = 'Support(at)hiretheworld.com';
+    $data['creator_email'] = 'support@hiretheworld.com';
 
-    $this->load->view("projects/$type", $data);
+    $view_data = $this->load->view("projects/$type", $data, true);
+    echo $this->cleanEmptyTags($view_data);
+
+    // restore memory limit
+    ini_set('memory_limit', $memory_limit);
   }
+
+  /**
+   * clean up generated xml code to remove empty tags
+   *
+   * @param string
+   * @return string
+   */
+  private function cleanEmptyTags($str)
+  {
+    $str = preg_replace('/<!\[CDATA\[\s*\]\]>/', '', $str);
+    $str = preg_replace('/\s*<(\S+)>\s*<\/\1>\s*/', '', $str);
+    return $str;
+  }
+
 }

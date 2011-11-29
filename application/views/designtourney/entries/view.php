@@ -1,7 +1,6 @@
 <div id="content" itemscope="itemscope" itemType="http://schema.org/CreativeWork" >
   <div id="entry-page" class="container">
     <? $this->load->view('projects/header') ?>
-
     <h2>
       <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
       <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_uri->user_name) ?>">
@@ -31,7 +30,7 @@
 
     <? if(!empty($entry->description)): ?>
       <h5><?= $entry->project()->projectType()->_html->name ?> Description:</h5>
-      <p><span itemprop="dsecription"><?= $entry->_html->description ?></span></p>
+      <p><span itemprop="description"><?= $entry->_html->description ?></span></p>
     <? endif ?>
 
     <? if(!empty($entry->disclaimer)): ?>

@@ -7,27 +7,31 @@
       
       <div class="span-9 last">
         <div class="span-9 last">
-          <label for="user_name[like]">Username:</label>
-          <input name="user_name[like]" value="<?= (isset($filter['user_name']['like']))?$filter['user_name']['like']:''; ?>" class = "span-6 right">
+          <label for="name">Name:</label>
+          <input name="name" value="<?= (isset($filter['name']))?$filter['name']:''; ?>" class = "span-6 right">
         </div>
         <div class="span-9 last">
-          <label for="campaign_id">Campaign:</label>
-          <?= form_dropdown('campaign_id', $campaigns, (isset($filter['campaign_id']))?$filter['campaign_id']:0, 'class = "span-6 right"') ?>
+          <label for="email_address[like]">Email:</label>
+          <input name="email_address[like]" value="<?= (isset($filter['email_address']['like']))?$filter['email_address']['like']:''; ?>" class = "span-6 right">
         </div>
         <div class="span-9 last">
           <label for="category_id">Category:</label>
           <?= form_dropdown('category_id', $categories, (isset($filter['category_id']))?$filter['category_id']:0, 'class = "span-6 right"') ?>
         </div>
         <div class="span-9 last">
-          <label for="promo_code_id">Promo-code:</label>
-          <?= form_dropdown('promo_code_id', $promo_codes, (isset($filter['promo_code_id']))?$filter['promo_code_id']:0, 'class = "span-6 right"') ?>
+          <label for="skill">Skill:</label>
+          <input name="skill" value="<?= (isset($filter['skill']))?$filter['skill']:''; ?>" class = "span-6 right">
         </div>
       </div>
 
       <div class="span-7 last">
         <div class="span-7 last">
-          <label for="email_address[like]">Email:</label>
-          <input name="email_address[like]" value="<?= (isset($filter['email_address']['like']))?$filter['email_address']['like']:''; ?>">
+          <label for="campaign_id">Campaign:</label>
+          <?= form_dropdown('campaign_id', $campaigns, (isset($filter['campaign_id']))?$filter['campaign_id']:0, 'class = "span-5 right"') ?>
+        </div>
+        <div class="span-7 last">
+          <label for="promo_code_id">Promo:</label>
+          <?= form_dropdown('promo_code_id', $promo_codes, (isset($filter['promo_code_id']))?$filter['promo_code_id']:0, 'class = "span-5 right"') ?>
         </div>
         <div class="span-7 last">
           <input type="checkbox" name="activity[contests]" <?= ( isset($filter['activity']['contests']) )?'checked=true':''; ?> >
