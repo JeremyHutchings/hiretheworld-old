@@ -90,7 +90,7 @@ class BaseModel extends CI_Model
   }
   
   /**
-   * checks if a given object exists and terurns it's id.
+   * checks if a given object exists and returns it's id.
    * If the parameter is not an instance of baseModel or any of it's descendants 
    * it is concedered as a PK of some object and the function simply returns parameter's value.
    * Otherwise function returns 0
