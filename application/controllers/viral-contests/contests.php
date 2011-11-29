@@ -151,7 +151,7 @@ class Contests extends CI_Controller
       else
       {
         $this->file->type = $this->file->type('vcbl')->id;
-        $this->file->project_id = $this->contest->id;
+        $this->file->source_id= $this->contest->id;
         $this->file->save($this->upload->data());
         $this->contest->logo_id = $this->file->id;
         $this->contest->save();
@@ -166,7 +166,7 @@ class Contests extends CI_Controller
       {
         $this->file->clear();
         $this->file->type = $this->file->type('vcbf')->id;
-        $this->file->project_id = $this->contest->id;
+        $this->file->source_id= $this->contest->id;
         $this->file->save( $this->upload->data(), false );
       }
     }
