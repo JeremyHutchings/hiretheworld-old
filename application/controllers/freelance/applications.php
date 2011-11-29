@@ -677,11 +677,17 @@ class Applications extends CI_Controller {
     }
   }
 
-  public function releaseDrafts()
+  public function releaseDrafts($id = null)
   {
-    if( $this->auth_user->mustSee('release_drafts') )
+    $this->load->model('candidate', 'application');
+
+    if( !is_null($id) )
     {
-      $this->load->model('candidate', 'application');
+      $this->application->read($id);
+      $this->application->release();
+    }
+    elseif( $this->auth_user->mustSee('release_drafts') )
+    {
       $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'ready'));
       foreach( $list as $cur )
       {
