@@ -100,13 +100,13 @@ class HTW_User extends BaseModel
   static $_LOG_TYPES = array(
       'new_user'                      => 10,  //New user account has been created
       'user_confirmed'                => 11,  //User account confirmed
-      'new_private_message'           => 20,  //USer has received a new private message
+      'new_private_message'           => 20,  //User has received a new private message
       'password_changed'              => 50,  //Password Changed
       'password_reset'                => 51,  //Password Reset
-      'change_email_attempt'          => 55,  //User is attempting to change their email
-      'email_changed'                 => 56,  //User has successfully changed their email
-      'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation
-      'payment_method_missing'        => 104, //User doesn't have a payment method
+      'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
+      'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
+      'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
+      'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
     );
 
   /**

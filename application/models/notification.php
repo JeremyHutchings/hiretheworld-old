@@ -654,7 +654,7 @@ class Notification extends BaseModel
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
       $this->load->model('SystemLog', 'systemlog', true);
-      $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user'])));
       $this->loadEmailHelper();
       sendEmail($data);
     }
@@ -873,7 +873,7 @@ class Notification extends BaseModel
     $data['message'] = $message;
     $data['body'] = 'You have '.$data['user']->newMessages().' new messages';
     $data['subject'] = 'You Have Received a New Private Message';
-    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['new_private_message']);
+    $data['user']->logClassMessage(HTW_User::$_LOG_TYPES['new_private_message'], json_encode(array('sender_id' => $data['sender']->id)));
     $this->event('1', 'hiretheworld', $data, true);
   }
 
@@ -1045,7 +1045,7 @@ class Notification extends BaseModel
     $data['body'] = 'You have been invited to apply for '.$job->title;
     $data['subject'] = 'Job Invitation';
     $data['msg'] = $application->inviteMsg();
-    $data['job']->logClassMessage(Job::$_LOG_TYPES['new_invitee'], json_encode(array('invitee_id' => $data['user'])));
+    $data['job']->logClassMessage(Job::$_LOG_TYPES['new_invitee'], json_encode(array('invitee_id' => $data['user']->id)));
     $this->event('20', 'freelance', $data);
   }
 
@@ -1470,7 +1470,7 @@ class Notification extends BaseModel
     $data['balance'] = $payment->amount;
     $data['paymentMethod'] = $payment->source();
     $data['body'] = 'Payment of '.money($payment->amount).' was received. Thank you!';
-    $payment->logClassMessage(Payment::$_LOG_TYPES['payment_success'], json_encode(array('user_id' => $data['user']->id, 'payment_method_id' => $data['paymentMethod'])));
+    $payment->logClassMessage(Payment::$_LOG_TYPES['payment_success'], json_encode(array('user_id' => $data['user']->id, 'payment_method_id' => $data['paymentMethod']->id)));
     $this->event('9', 'hiretheworld', $data);
   }
 

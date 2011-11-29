@@ -300,7 +300,7 @@ class Projects extends CI_Controller {
         $data['subject'] = 'HiretheWorld Contest has been Approved';
         $data['view'] = 'emails/contest-approve';
         $data['project'] = $this->project;
-        $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
+        $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
         sendEmail($data);
 
         // also tweet contest because we didn't do it before
@@ -1010,6 +1010,7 @@ class Projects extends CI_Controller {
                 $paymentMethodAdded = true;
                 $paymentReceived = true;
                 $this->load->model('notification', 'notification', true);
+                // send out a notification about the new payment method that was added
                 $this->notification->newPaymentMethod($this->paymentMethod, 'designtourney');
               }
             }

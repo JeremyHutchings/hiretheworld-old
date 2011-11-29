@@ -1853,9 +1853,6 @@ class Users extends CI_Controller {
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
-          $this->load->model('systemlog', 'systemlog', true);
-          $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
-
           sendEmail($data, false);
         }
         redirect('financials/payments');
