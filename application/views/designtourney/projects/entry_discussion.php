@@ -40,34 +40,59 @@
           <?
             $comment = $commentObject->load($comment);
           ?>
-          <div class="span-23 last box comment <?= ($comment->user_id == $entry->project()->owner_id)? 'owner' : '' ?>">
-            <div class="span-5 comment-profile-box" id="discussion">
-              <div class="span-5">
-                <a rel ="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue font-small"><?= $comment->author()->_html->user_name?></a>
-                <p><? print time_elapsed($comment->getUnixTime()->date) . ' ago' ?> </p>
-              </div>
-              <div class="span-5">
-                <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="font-blue"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-                <? $badge = $comment->author()->htwApproved(); ?>
-                <? if ($badge): ?>
-                  <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-                  <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
-                <? endif ?>
-              </div>
+        <div class="comment clear">
+          <div class="comment-avatar">
+            <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+            <? $badge = $comment->author()->htwApproved(); ?>
+            <? if ($badge): ?>
+              <img src="<?= $badge->url(); ?>" class="approval_badge"/>
+              <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+            <? endif ?>
+          </div>      
+          <div class="span-21 last box <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
+            <div class="span-19" id="comment-header">
+              <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
+              <? $label= '' ?>
+              <? $highlight = '' ?>
+              <? $label_text = '' ?>
+              <? if ($comment->author()->owns($project, true)): ?>
+                <? $label = 'holder-label' ?>
+                <? $highlight = 'holder-highlight' ?>
+                <? $label_text = 'CONTEST HOLDER' ?> 
+              <? endif ?>  
+              <? if ($comment->author()->isAdministrator()): ?>
+                <? $label = 'admin-label' ?>
+                <? $highlight = 'admin-highlight' ?>
+                <? $label_text = 'ADMIN' ?>     
+              <? endif ?>    
+              <? if ($this->auth_user->owns($comment, true)): ?>
+                <? $label = 'commenter-label' ?>
+                <? $highlight = 'commenter-highlight' ?>
+                <? $label_text = 'YOU' ?>    
+              <? endif ?>  
+
+              <a  rel="author" href="<?= site_url($profile.'/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
+              <div class="highlight-label">
+                <span id="<?= $label ?>"><?= $label_text ?></span>
+              </div>         
+                  
+              <p class="comment-time"><?= dateTime($comment->date)?> </p>
             </div>
-            <div class="span-15 append-bottom">
+            <? if( $this->auth_user->owns($comment) ): ?>
+              <div class="span-2 last">
+              <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete" title="delete">delete</a>
+              </div>
+            <? endif ?>
+            <hr />
+            <div class="span-21">
               <? $entry_numbers = $comment->entry_numbers(); ?>
               <? $entries = $project->getEntryByNumber($entry_numbers); ?>
               <? $usernames = $comment->usernames(); ?>
               <? $users = $project->getValidUsers($usernames); ?>
               <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
-            </div>
-            <? if( $this->auth_user->owns($comment) ): ?>
-              <div class="span-2 last">
-                <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" title="delete">delete</a>
-              </div>
-            <? endif ?>
+            </div>          
           </div>
+        </div>
         <? endforeach ?>
       </div>
     </div>
