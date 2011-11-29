@@ -72,10 +72,7 @@
               <? endif ?>  
 
               <a  rel="author" href="<?= site_url($profile.'/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
-              <div class="highlight-label">
-                <span id="<?= $label ?>"><?= $label_text ?></span>
-              </div>         
-                  
+                <span id="<?= $label ?>"><?= $label_text ?></span>             
               <p class="comment-time"><?= dateTime($comment->date)?> </p>
             </div>
             <? if( $this->auth_user->owns($comment) ): ?>

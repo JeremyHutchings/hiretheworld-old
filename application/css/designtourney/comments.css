@@ -1,6 +1,20 @@
+/*----------------------------------------
+ *
+ * Comment Box Styles
+ *
+ ----------------------------------------*/
 .comment {
 	position: relative;
 }
+
+.comment hr {
+	margin: 0 0 8px 0;
+}
+
+.comment p {
+	margin: 0;
+}
+
 .box {
 	position: relative;
 	background: none repeat scroll 0 0 #FFFFFF;
@@ -9,68 +23,48 @@
 	padding: 0.3em 1.5em 1.5em 1.5em;
 
 	-webkit-border-radius: 5px;
-	-moz-border-radius: 5px;
-	border-radius: 5px;
-	box-shadow: 1px 1px 3px #484848;
+	   -moz-border-radius: 5px;
+	        border-radius: 5px;
+
+	-webkit-box-shadow: 1px 1px 3px #484848;
+	   -moz-box-shadow: 1px 1px 3px #484848;
+	        box-shadow: 1px 1px 3px #484848;
 }
 
+/* Speech bubble arrow */
 .comment .box:before {
 	content: '';
 	position: absolute;
 	width: 0;
 	height: 0;
 	border-width: 5px 11px 5px 5px;
-	border-style: solid; 
+	border-style: solid;
 	border-color: transparent #CECECE transparent transparent;
 	left: -18px;
 	top: 5px;
 }
-
 .comment .box:after {
 	content: '';
 	position: absolute;
 	width: 0;
 	height: 0;
 	border-width: 5px 10px 5px 5px;
-	border-style: solid; 
+	border-style: solid;
 	border-color: transparent #FFFFFF transparent transparent;
 	left: -14px;
 	top: 5px;
 }
+
+/* Avatar styles */
 .comment .comment-avatar {
 	float: left;
 }
-
 .comment .comment-avatar img {
 	width: 35px;
 	height: 35px;
 }
 
-.comment #comment-header {
-	margin: 4px 0 6px 0;
-}
-
-.comment #comment-header a {
-	padding: 0 0 0 2px;
-	font-weight: bold;
-	text-decoration: none;
-}
-
-.comment #comment-header .holder-highlight {
-	border: 2px solid #E7569E;
-	padding: 2px 5px;
-}
-
-.comment #comment-header .admin-highlight {
-	border: 2px solid #F5C82C;
-	padding: 2px 5px;
-}
-
-.comment #comment-header .commenter-highlight {
-	border: 2px solid #72BE8D;
-	padding: 2px 5px;
-}
-
+/* Style for displaying comment date and time */
 .comment .comment-time:before {
 	content: "( ";
 }
@@ -84,38 +78,7 @@
 	font-size: 12px;
 }
 
-.comment #comment-header .highlight-label {
-	margin-left: -3px;
-	font-weight: bold;
-	display: inline-block;
-}
-
-.comment #comment-header .highlight-label #holder-label {
-	padding: 2px 5px;
-	background-color: #E7569E;
-	border: 2px solid #E7569E;
-	color: #FFFFFF;
-}
-
-.comment #comment-header .highlight-label #admin-label {
-	padding: 2px 5px;
-	background-color: #F5C82C;
-	border: 2px solid #F5C82C;
-	color: #000000;
-}
-
-.comment #comment-header .highlight-label #commenter-label {
-	padding: 2px 5px;
-	background-color: #72BE8D;
-	border: 2px solid #72BE8D;
-	color: #FFFFFF;
-}
-
-.comment #comment-header p {
-	margin: 0 0 0 1em;
-	display: inline-block;
-}
-
+/* Additional styling to delete button, icon-delete also in icons.css */
 .comment a.icon-delete {
 	margin: 3px 0 0 22px;
 	padding: 2px 0 0 22px;
@@ -123,10 +86,66 @@
 	text-align: right;
 }
 
-.comment hr {
-	margin: 0 0 8px 0;
+/* Styles for comment header */
+.comment #comment-header {
+	margin: 4px 0 6px 0;
 }
 
-.comment p {
-	margin: 0;
+.comment #comment-header a {
+	padding: 0 0 0 2px;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.comment #comment-header p {
+	margin: 0 0 0 1em;
+	display: inline-block;
+}
+
+/*Styles for Contest Holder, Admin, and current user labels */
+.comment #comment-header .holder-highlight,
+.comment #comment-header .admin-highlight,
+.comment #comment-header .commenter-highlight {
+	border: 2px solid;
+	padding: 2px 5px;
+}
+
+.comment #comment-header .holder-highlight {
+	border-color: #E7569E;
+}
+
+.comment #comment-header .admin-highlight {
+	border-color: #F5C82C;
+}
+
+.comment #comment-header .commenter-highlight {
+	border-color: #72BE8D;
+}
+
+.comment #comment-header #holder-label,
+.comment #comment-header #admin-label,
+.comment #comment-header #commenter-label {
+	border: 2px solid;
+	font-weight: bold;
+	margin-left: -3px;
+	padding: 2px 5px;
+}
+
+.comment #comment-header #holder-label {
+	background-color: #E7569E;
+	border-color: #E7569E;
+	color: #FFFFFF;
+}
+
+
+.comment #comment-header #commenter-label {
+	background-color: #72BE8D;
+	border-color: #72BE8D;
+	color: #FFFFFF;
+}
+
+.comment #comment-header #admin-label {
+	background-color: #F5C82C;
+	border-color: #F5C82C;
+	color: #000000;
 }
