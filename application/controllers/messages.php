@@ -158,7 +158,7 @@ class Messages extends CI_Controller {
     }
     $this->message->read($id);
     $messages =  $this->message->readByThread($this->message->thread_id);
-    if($this->auth_user->sent($this->message))
+    if( $this->auth_user->id == $this->message->sender_id )
     {
       foreach( $messages as $message )
       {
@@ -184,7 +184,7 @@ class Messages extends CI_Controller {
   public function view($id, $errors = null)
   {
     $this->message->read( $id );
-    if( !( $this->auth_user->sent($this->message) or $this->auth_user->received($this->message) ) )
+    if( !$this->auth_user->id == $this->message->sender_id and !$this->auth_user->id == $this->message->receiver_id )
     {
       $this->session->set_usermsg(4, 'Sorry, you have to be logged in as the sender or receiver of this message to read it.');
       redirect('users/login');
