@@ -217,10 +217,12 @@ class Ajax extends CI_Controller {
 
   }
 
-  public function confirmEmail()
+  public function form()
   {
     $this->load->helper('form');
-    $this->load->view('users/confirm-email');
+    $formName = $this->input->get('form_name');
+    if( empty($formName) ) $formName = $this->input->post('form_name');
+    $this->load->view($formName);
   }
 
   public function completeContact()

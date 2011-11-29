@@ -35,22 +35,6 @@ class Users extends CI_Controller {
   }
 
   /**
-   * wrapper for the function in the model
-   *
-   * @param mixed $type
-   * @access public
-   * @return void
-   */
-  public function setType( $type )
-  {
-    if (isset($_SERVER['HTTP_REFERER']))
-      $this->history->push($_SERVER['HTTP_REFERER']);
-    $type = ucfirst($type);
-    $this->auth_user->setType($type);
-    redirect();
-  }
-
-  /**
    * Register
    *
    * is passed a string user_type_id designer or client,
@@ -384,21 +368,6 @@ class Users extends CI_Controller {
     $this->session->set_userdata('auth_user_id', $this->auth_user->id);
     $this->auth_user->searchAcceptance();
 
-    // Offer the user ti release draft job applications if he has any
-    if( $this->auth_user->childModel('fr_user')->exists() )
-    {
-      $this->load->model('candidate', 'application');
-      $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'draft'));
-      if( count($list) > 0 )
-      {
-        $data['view'] = 'users/login';
-        $data['applications'] = $list;
-        $data['page_title'] = 'Email Confirmation';
-        $data['page_description'] = '';
-        $this->load->view('includes/main', $data);
-      }
-    }
-
     $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
     redirect();
   }
@@ -725,9 +694,6 @@ class Users extends CI_Controller {
         }
       }
 
-      if ( $this->auth_user->hasCompleted('contact') ) {
-        $this->auth_user->updateJobs();
-      }
       $this->session->set_usermsg(2, 'Your personal information has been saved.');
 
       redirect();
