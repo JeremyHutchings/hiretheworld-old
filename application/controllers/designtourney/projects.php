@@ -540,7 +540,7 @@ class Projects extends CI_Controller {
       $all = $this->project->listParticipants();
       $this->load->model('HTW_user', 'user', true);
 
-      $project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
+      $this->project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
       foreach($all as $guy)
       {
         $user = $this->user->load($guy); // @todo: I don't get it... Should we be using $user instead of $guy in the next statement?

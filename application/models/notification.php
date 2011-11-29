@@ -654,7 +654,7 @@ class Notification extends BaseModel
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
       $this->load->model('SystemLog', 'systemlog', true);
-      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user'])));
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
       $this->loadEmailHelper();
       sendEmail($data);
     }
@@ -1007,7 +1007,7 @@ class Notification extends BaseModel
     }
     else
     {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_transfer_sent'], json_encode( array('user_id' => $data['user']->id, money( $payment->amount($payment->source()->client())) )));
+      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_transfer_sent'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->client())) )));
       $data['body'] = 'You sent a credit of '.money( $payment->amount($payment->source()->client()) ).' to '.$payment->source()->provider()->displayName();
     }
     $data['subject'] = 'Credit Transfer Sent';
@@ -1024,7 +1024,7 @@ class Notification extends BaseModel
     $data['source_id'] = $payment->id;
     if( $payment->is('refund') )
     {
-      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_refund_received'], json_encode( array('user_id' => $data['user']->id, money( $payment->amount($payment->source()->client())) )));
+      $payment->logClassMessage(Payment::$_LOG_TYPES['credit_refund_received'], json_encode( array('user_id' => $data['user']->id, 'amount' => money( $payment->amount($payment->source()->client())) )));
       $data['body'] = $payment->source()->provider()->displayName().' refunded '.money( $payment->amount($payment->source()->client()) ).' to you';
     }
     else
@@ -1156,7 +1156,7 @@ class Notification extends BaseModel
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Assigment Started';
-    $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $data['job']->id)));
+    $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->id)));
     $this->event('13', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
@@ -1173,7 +1173,7 @@ class Notification extends BaseModel
     $data['reason'] = $assignment->reason();
     $data['body'] = 'Assignment '.$provider_title.' has ended';
     $data['subject'] = 'Assignment "'.$provider_title.'" Ended';
-    $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_ended'], json_encode(array('job_id' => $data['job']->id)));
+    $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_ended'], json_encode(array('job_id' => $assignment->application()->job()->id)));
     $this->event('39', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
@@ -1196,7 +1196,7 @@ class Notification extends BaseModel
     $data['source_id'] = $assignment->id;
     $data['body'] = $author->displayName().' has commented on the contract for '.$assignment->job()->title;
     $data['subject'] = 'New Comment for "'.$assignment->job()->title.'"';
-    $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_comment'], json_encode(array('job_id' => $data['job']->id)));
+    $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_comment'], json_encode(array('job_id' => $assignment->job()->id, 'sender_id' => $author->id)));
     $this->event('19', 'freelance', $data);
   }
 

@@ -742,7 +742,7 @@ class Users extends CI_Controller {
       $email['view'] = 'emails/confirmation';
       $this->load->helper('email');
       $this->load->model('systemlog', 'systemlog', true);
-      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $email['view'], 'receiver_id' => $email['user'])));
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $email['view'], 'receiver_id' => $email['user']->id)));
       sendEmail($email);
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
