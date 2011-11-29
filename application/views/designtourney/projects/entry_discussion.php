@@ -9,7 +9,7 @@
 
       <hr />
       <div class="span-24 last">
-        <div class="span-16 pad-projectDiscussion-title">
+        <div class="span-15 pad-projectDiscussion-title">
           <? if( $this->auth_user->owns($project) ): ?>
           <strong class="font-dark">Private Discussion with Designer</strong>
           <? else: ?>
@@ -17,19 +17,19 @@
           <? endif ?>
         <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
           </div>
-        <div class="span-5 prepend-3 last font-dark padding-dropDown">
+        <div class="span-8 prepend-small align-right last font-dark padding-dropDown">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
         </div>
       </div>
       <? if( $this->auth_user->loggedIn() ): ?>
         <div class="span-24 last">
           <form id="formcomment-form" action="<?= site_url('designtourney/design/add/comment') ?>" method="post">
-            <?= form_textarea('body', '', 'class="span-24"') ?>
+            <?= form_textarea('body', '', 'class="span-23 box"') ?>
             <?= form_hidden('project_id',$project->id) ?>
             <?= form_hidden('user_id',$this->auth_user->id) ?>
             <?= form_hidden('designer_id',$designer->id) ?>
             <?= form_hidden('entry_id',$entry->id) ?>
-            <div class="span-24 prepend-top align-right append-bottom last">
+            <div class="span-23 prepend-small prepend-top align-right append-bottom last">
               <a class="btn-post-comment action" href="#">Submit</a>
             </div>
             </form>

@@ -1,7 +1,7 @@
 .comment {
 	position: relative;
 }
-.comment .box {
+.box {
 	position: relative;
 	background: none repeat scroll 0 0 #FFFFFF;
 	border: 1px solid #CECECE;

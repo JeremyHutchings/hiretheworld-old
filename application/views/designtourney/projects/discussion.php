@@ -9,14 +9,14 @@
         <strong class="font-dark">Project Discussion</strong>
         <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
       </div>
-      <div class="span-5 prepend-4 last font-dark padding-dropDown">
+      <div class="span-8 prepend-small align-right last font-dark padding-dropDown">
         Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
       </div>
     </div>
     <? if( $this->auth_user->loggedIn() ): ?>
       <div class="span-24 last">
         <form id="formcomment-form" action="<?= site_url('designtourney/project/add/comment') ?>" method="post">
-          <?= form_textarea('body', '', 'class="span-24"') ?>
+          <?= form_textarea('body', '', 'class="span-23 box"') ?>
           <?= form_hidden('project_id',$project->id) ?>
           <?= form_hidden('user_id',$this->auth_user->id) ?>
         <div id="discussion_rules" class="span-20">
@@ -27,7 +27,7 @@
             title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
           <? endif ?>
         </div>
-        <div class="prepend-1 span-3 align-right prepend-top append-bottom last">
+        <div class="prepend-small span-3 align-right prepend-top append-bottom last">
           <a class="btn-post-comment action" href="#">Submit</a>
         </div>
         </form>

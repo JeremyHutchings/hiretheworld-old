@@ -10,6 +10,13 @@
   height: 20px;
 }
 
+.content textarea {
+  height: 150px;
+  padding-bottom: 0;
+  padding-right: 10px;
+  margin: 0;
+}
+
 #wrap-up-page .comment-profile-box
 {
   max-height: 103px;
