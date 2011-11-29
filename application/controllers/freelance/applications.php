@@ -149,13 +149,13 @@ class Applications extends CI_Controller {
         or $this->application->is('ready')
         or $this->application->is('invited') ) 
       {
-          $this->load->model('contract_terms');
+        $this->load->model('contract_terms');
 
         $this->load->model('country', 'country', true);
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
-          $data['job'] = $this->job;
-          $data['application'] = $this->application;
+        $data['job'] = $this->job;
+        $data['application'] = $this->application;
 
         if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
         {
@@ -163,6 +163,7 @@ class Applications extends CI_Controller {
           $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
           $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
         }
+
         $data['assets'] = get_assets('freelance/applications/form');
         $data['page_title'] ='Apply for '.$this->job->title;
         $data['page_description'] = '';
@@ -275,22 +276,22 @@ class Applications extends CI_Controller {
           if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
 
           if( $this->application->is('draft') or $this->application->is('ready') )
-              $this->session->set_usermsg(2, 'Your application draft has been saved.');
-            else
-            {
-              $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+            $this->session->set_usermsg(2, 'Your application draft has been saved.');
+          else
+          {
+            $this->session->set_usermsg(2, 'Success! You have submitted your application.');
             redirect('freelance/applications/view/'.$this->job->id);
             return;
-            }
           }
+        }
         else
           $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors)));
-        }
+      }
       else
         // shouldn't get to here
         $this->session->set_usermsg(4, 'You have supplied an invalid bid.');
-      }
-
+    }
+    
     redirect('freelance/applications/create/'.$this->job->id);
   } // save
 
