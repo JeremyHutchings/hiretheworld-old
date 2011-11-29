@@ -1076,6 +1076,42 @@ class Ledger extends BaseModel
   }
 
   /**
+   * transfer and replace htw credits
+   *
+   * Transfer HTW credits and use the transferred amount as replacement
+   * for a default amount.  This should be done in preparation for a
+   * call to completeTransferConvertPending which will over-credit an
+   * account.
+   *
+   * @param double
+   * @param integer
+   * @param integer
+   * @param integer
+   * @param string
+   * @param string
+   * @param integer
+   * @return mixed array|false
+   */
+  protected static function transferAndReplaceWithCredits($amount, $user_id, $source_project_id = null, $target_project_id = null, $currency = null, $note = null, $invoice_id = null)
+  {
+    $transaction_ids = self::transfer($amount, $user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $target_project_id, null, null, $currency, $note, $invoice_id);
+    if ($transaction_ids === false)
+    {
+      return false;
+    }
+
+    $last_transaction_ids = self::transfer($amount, $user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $source_project_id);
+    if ($last_transaction_ids === false)
+    {
+      self::reverseTransactionIds($transaction_ids);
+      return false;
+    }
+    $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+
+    return $transaction_ids;
+  }
+
+  /**
    * use discount
    *
    * Use discount to pay for something.  This method should be called
@@ -1125,6 +1161,42 @@ class Ledger extends BaseModel
   public static function addDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
     return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id);
+  }
+
+  /**
+   * transfer and replace htw Discount
+   *
+   * Transfer HTW discount and use the transferred amount as replacement
+   * for a default amount.  This should be done in preparation for a
+   * call to completeTransferConvertPending which will over-credit an
+   * account.
+   *
+   * @param double
+   * @param integer
+   * @param integer
+   * @param integer
+   * @param string
+   * @param string
+   * @param integer
+   * @return mixed array|false
+   */
+  protected static function transferAndReplaceWithDiscount($amount, $user_id, $source_project_id = null, $target_project_id = null, $currency = null, $note = null, $invoice_id = null)
+  {
+    $transaction_ids = self::transfer($amount, $user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $target_project_id, null, null, $currency, $note, $invoice_id);
+    if ($transaction_ids === false)
+    {
+      return false;
+    }
+
+    $last_transaction_ids = self::transfer($amount, $user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $source_project_id);
+    if ($last_transaction_ids === false)
+    {
+      self::reverseTransactionIds($transaction_ids);
+      return false;
+    }
+    $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+
+    return $transaction_ids;
   }
 
   /**
@@ -1969,8 +2041,9 @@ class Ledger extends BaseModel
       $payment_amounts[$payment_method_id] = 0;
     }
 
-    // go through the list of project balances and add up the charge
-    // amounts for each project
+    // Go through the list of project balances and add up the charge
+    // amounts for each project.  Each charge amount will need to be
+    // debitted later.
     $project_balances = self::projectBalances($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances, $use_credits);
 
     $default_payment_method = self::paymentMethodId($user_id);
@@ -1981,6 +2054,12 @@ class Ledger extends BaseModel
       {
         $project_data->credits = 0;
       }
+
+      // keep track of the original credits, discount and default so
+      // that we can figure out how much of each is used
+      $project_data->original_credits = $project_data->credits;
+      $project_data->original_discount = $project_data->discount;
+      $project_data->original_default = $project_data->default;
 
       // handle negative project default and credit amounts: these are
       // charged to the default payment method
@@ -2037,6 +2116,12 @@ class Ledger extends BaseModel
             asort($project_data->payment_methods);
           }
 
+          // keep track of the original credits, discount and default so
+          // that we can figure out how much of each is used
+          $temp_credits = $project_data->credits;
+          $temp_discount = $project_data->discount;
+          $temp_default = $project_data->default;
+
           // add up amounts for each payment method id
           // - payment method amounts are negative because they
           //   represent how much can be withdrawn from each payment
@@ -2044,49 +2129,49 @@ class Ledger extends BaseModel
           foreach ($project_data->payment_methods as $payment_method_id => $payment_method_amount)
           {
             // credits
-            if (($project_data->credits > 0) && ($payment_method_amount < 0))
+            if (($temp_credits > 0) && ($payment_method_amount < 0))
             {
-              if ($payment_method_amount + $project_data->credits >= 0)
+              if ($payment_method_amount + $temp_credits >= 0)
               {
-                $project_data->credits += $payment_method_amount;
+                $temp_credits += $payment_method_amount;
                 $payment_method_amount = 0;
               }
               else
               {
-                $payment_method_amount += $project_data->credits;
-                $project_data->credits = 0;
+                $payment_method_amount += $temp_credits;
+                $temp_credits = 0;
               }
 
             }
 
             // discount
-            if (($project_data->discount > 0) && ($payment_method_amount < 0))
+            if (($temp_discount > 0) && ($payment_method_amount < 0))
             {
-              if ($payment_method_amount + $project_data->discount >= 0)
+              if ($payment_method_amount + $temp_discount >= 0)
               {
-                $project_data->discount += $payment_method_amount;
+                $temp_discount += $payment_method_amount;
                 $payment_method_amount = 0;
               }
               else
               {
-                $payment_method_amount += $project_data->discount;
-                $project_data->discount = 0;
+                $payment_method_amount += $temp_discount;
+                $temp_discount = 0;
               }
 
             }
 
             // default
-            if (($project_data->default > 0) && ($payment_method_amount < 0))
+            if (($temp_default > 0) && ($payment_method_amount < 0))
             {
-              if ($payment_method_amount + $project_data->default >= 0)
+              if ($payment_method_amount + $temp_default >= 0)
               {
-                $project_data->default += $payment_method_amount;
+                $temp_default += $payment_method_amount;
                 $payment_method_amount = 0;
               }
               else
               {
-                $payment_method_amount += $project_data->default;
-                $project_data->default = 0;
+                $payment_method_amount += $temp_default;
+                $temp_default = 0;
               }
 
             }
@@ -2095,11 +2180,16 @@ class Ledger extends BaseModel
             $payment_amounts[$payment_method_id] += $payment_method_amount;
           }
 
+          // track the charge amounts used
+          $project_data->credits -= $temp_credits;
+          $project_data->discount -= $temp_discount;
+          $project_data->default -= $temp_default;
         }
 
       }
 
-      // write-back in case we need to use these values later
+      // write-back because we'll need to transition credit and discount
+      // amounts later
       $project_balances[$temp_project_id] = $project_data;
     }
 
@@ -2109,7 +2199,12 @@ class Ledger extends BaseModel
     {
       $default_balance = $project_balances['NULL'];
 
-      if ($default_balance->credits || $default_balance->discount || $default_balance->default)
+      // calculate available amounts to offset
+      $temp_credits = ($default_balance->original_credits < 0) ? 0 : $default_balance->original_credits - $default_balance->credits;
+      $temp_discount = ($default_balance->original_discount < 0) ? 0 : $default_balance->original_discount - $default_balance->discount;
+      $temp_default = ($default_balance->original_default < 0) ? 0 : $default_balance->original_default - $default_balance->default;
+
+      if ($temp_credits || $temp_discount || $temp_default)
       {
         // re-order payment_methods so that the default payment method
         // is first so that we can use it to absorb any project default
@@ -2133,49 +2228,49 @@ class Ledger extends BaseModel
         foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
         {
           // credits
-          if (($default_balance->credits > 0) && ($payment_method_amount < 0))
+          if (($temp_credits > 0) && ($payment_method_amount < 0))
           {
-            if ($payment_method_amount + $default_balance->credits >= 0)
+            if ($payment_method_amount + $temp_credits >= 0)
             {
-              $default_balance->credits += $payment_method_amount;
+              $temp_credits += $payment_method_amount;
               $payment_method_amount = 0;
             }
             else
             {
-              $payment_method_amount += $default_balance->credits;
-              $default_balance->credits = 0;
+              $payment_method_amount += $temp_credits;
+              $temp_credits = 0;
             }
 
           }
 
           // discount
-          if (($default_balance->discount > 0) && ($payment_method_amount < 0))
+          if (($temp_discount > 0) && ($payment_method_amount < 0))
           {
-            if ($payment_method_amount + $default_balance->discount >= 0)
+            if ($payment_method_amount + $temp_discount >= 0)
             {
-              $default_balance->discount += $payment_method_amount;
+              $temp_discount += $payment_method_amount;
               $payment_method_amount = 0;
             }
             else
             {
-              $payment_method_amount += $default_balance->discount;
-              $default_balance->discount = 0;
+              $payment_method_amount += $temp_discount;
+              $temp_discount = 0;
             }
 
           }
 
           // default
-          if (($default_balance->default > 0) && ($payment_method_amount < 0))
+          if (($temp_default > 0) && ($payment_method_amount < 0))
           {
-            if ($payment_method_amount + $default_balance->default >= 0)
+            if ($payment_method_amount + $temp_default >= 0)
             {
-              $default_balance->default += $payment_method_amount;
+              $temp_default += $payment_method_amount;
               $payment_method_amount = 0;
             }
             else
             {
-              $payment_method_amount += $default_balance->default;
-              $default_balance->default = 0;
+              $payment_method_amount += $temp_default;
+              $temp_default = 0;
             }
 
           }
@@ -2184,9 +2279,15 @@ class Ledger extends BaseModel
           $payment_amounts[$payment_method_id] = $payment_method_amount;
         }
 
+        // write back charge amounts
+        $default_balance->credits += ($default_balance->original_credits - $default_balance->credits) - $temp_credits;
+        $default_balance->discount += ($default_balance->original_discount - $default_balance->discount) - $temp_discount;
+        $default_balance->default += ($default_balance->original_default - $default_balance->default) - $temp_default;
       }
 
+      $project_balances['NULL'] = $default_balance;
     }
+
 
     // list of transaction ids to return
     $transaction_ids = array();
@@ -2226,13 +2327,87 @@ class Ledger extends BaseModel
       if ($project_data->pending < 0)
       {
         $amount = $project_data->pending * -1;
-        $last_transaction_ids = self::fundProject($amount, $user_id, $temp_project_id, $currency);
+        $last_transaction_ids = self::fundProject($amount, $user_id, $temp_project_id, $currency, null, null, $use_credits, false);
         if (!$last_transaction_ids)
         {
           self::reverseTransactionIds($transaction_ids);
           return false;
         }
         $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+      }
+
+    }
+
+    // apply credits and discounts
+    if (array_key_exists('NULL', $project_balances))
+    {
+      $default_balance = $project_balances['NULL'];
+      unset($project_balances['NULL']);
+
+      // sort $project_balances to make things predictable
+      ksort($project_balances);
+      foreach ($project_balances as $temp_project_id => $project_data)
+      {
+        // use project credits
+        if ($project_data->credits > 0)
+        {
+          $last_transaction_ids = self::useCredits($project_data->credits, $user_id, $temp_project_id, $currency);
+          if (!$last_transaction_ids)
+          {
+            self::reverseTransactionIds($transaction_ids);
+            return false;
+          }
+          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+
+          $project_data->pending -= $project_data->credits;
+        }
+
+        // use project discount
+        if ($project_data->discount > 0)
+        {
+          $last_transaction_ids = self::useDiscount($project_data->discount, $user_id, $temp_project_id, $currency);
+          if (!$last_transaction_ids)
+          {
+            self::reverseTransactionIds($transaction_ids);
+            return false;
+          }
+          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+
+          $project_data->pending -= $project_data->discount;
+        }
+
+        // apply global credits (if possible)
+        if (($default_balance->credits > 0) && ($project_data->pending > 0))
+        {
+          $amount = ($default_balance->credits < $project_data->pending) ? $default_balance->credits : $project_data->pending;
+          $default_balance->credits -= $amount;
+          $project_data->pending -= $amount;
+
+          $last_transaction_ids = self::transferAndReplaceWithCredits($amount, $user_id, null, $temp_project_id, $currency);
+          if (!$last_transaction_ids)
+          {
+            self::reverseTransactionIds($transaction_ids);
+            return false;
+          }
+          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+        }
+
+        // apply global discount (if possible)
+        if (($default_balance->discount > 0) && ($project_data->pending > 0))
+        {
+          $amount = ($default_balance->discount < $project_data->pending) ? $default_balance->discount : $project_data->pending;
+          $default_balance->discount -= $amount;
+          $project_data->pending -= $amount;
+
+          $last_transaction_ids = self::transferAndReplaceWithDiscount($amount, $user_id, null, $temp_project_id, $currency);
+          if (!$last_transaction_ids)
+          {
+            self::reverseTransactionIds($transaction_ids);
+            return false;
+          }
+          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
+        }
+
       }
 
     }

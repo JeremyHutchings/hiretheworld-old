@@ -2206,7 +2206,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCompleteTransfer_type1()
   {
-    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'projects' => __CLASS__ . '/projects',
@@ -2273,6 +2273,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, false));
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(4, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertFloatEquals(4, Ledger::userBalance(1, null));
     $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
     $this->assertFloatEquals(-4.06, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
@@ -2296,6 +2298,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, true));
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(5, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertFloatEquals(0, Ledger::userBalance(1, null));
     $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
     $this->assertFloatEquals(-0.07, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
@@ -2307,10 +2311,6 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 56.78;
 
-    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(50, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
-    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(6, 1, null));
-    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.70, 1, null));
-
     $tx_id = Ledger::proposeTransfer(($amount / 2) - 1, 1, null, Ledger::$_TYPE['default'], 1, 98);
     $tx_id = $tx_id[0];
     $transaction_ids[] = $tx_id;
@@ -2321,10 +2321,17 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids[] = $tx_id;
     $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
 
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(50, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(6, 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.70, 1, null));
+
     $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, true));
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 98, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(6, Ledger::userBalance(1, 98, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertFloatEquals(0, Ledger::userBalance(1, null));
     $this->assertFloatEquals(($amount / 2) - 1, Ledger::userBalance(1, 98));
     $this->assertFloatEquals(($amount / 2) + 1, Ledger::userBalance(1, 99));
@@ -2346,7 +2353,7 @@ class LedgerTest extends CIUnit_TestCase
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger',
     ));
-
+/*
     // propose and accept a transfer, autofunded
     $transaction_ids = array();
     $amount = 12.34;
@@ -2359,6 +2366,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, false));
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertFloatEquals(0, Ledger::userBalance(1, null));
     $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
     $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
@@ -2386,6 +2395,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, false));
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
     $this->assertFloatEquals(3, Ledger::userBalance(1, null));
     $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
     $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
@@ -2395,10 +2406,95 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(-3.05, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
 
     Ledger::reverseTransactionIds($transaction_ids);
+*/
+    // propose and accept a transfer, autofunded; discount and default;
+    // credits provided and used
+    $transaction_ids = array();
+    $amount = 34.56;
 
+    $tx_id = Ledger::proposeTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
 
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(30, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(4, 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.50, 1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, true));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(-0.06, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+return;
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // propose and accept a transfer, autofunded; credits, discounts,
+    // and defaults over both project and default accounts
+    $transaction_ids = array();
+    $amount = 45.67;
+
+    $tx_id = Ledger::proposeTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(30, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(4, 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.50, 1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(1, 1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.10, 1, 99));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, true));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(-0.07, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+/*
     // propose and accept a transfer, autofunded; use credits, discount,
     // and default; over multiple projects
+    $transaction_ids = array();
+    $amount = 34.56;
+
+    $tx_id = Ledger::proposeTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(20, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(3, 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.40, 1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, false));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(3, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals($amount, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(-3.05, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+
+//    Ledger::reverseTransactionIds($transaction_ids);
+*/
   }
 
 }
