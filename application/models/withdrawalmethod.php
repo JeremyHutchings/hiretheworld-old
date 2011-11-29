@@ -57,6 +57,11 @@ class WithdrawalMethod extends BaseModel
     )
   );
 
+  static $_LOG_TYPES = array(
+      'new_withdrawal_method'         => 110, //User has added a new withdrawal method. User id and method name in message text
+      'withdrawal_method_deleted'     => 112, //User has removed a withdrawal method. User id and method name in message text
+  );
+
   /** withdrawal_methods constructor */
   function __construct()
   {
@@ -91,7 +96,7 @@ class WithdrawalMethod extends BaseModel
     else
     {
       $format = & self::$_TYPES[$this->type]['credentials'];
-      $ret = ''; 
+      $ret = '';
       $br = '';
       foreach ($format as $cur)
       {
@@ -216,7 +221,7 @@ class WithdrawalMethod extends BaseModel
         $this->session->set_validationmsg('Payoneer card identifier can only be 4 digits of greater or equal to zero');
         $valid = false;
       }
-    } 
+    }
     if( !$this->_ov->max_length( $this->credential3, 250) )
     {
       $this->session->set_validationmsg('Credentials cannot exceed max length of 250');
@@ -231,7 +236,7 @@ class WithdrawalMethod extends BaseModel
       {
         $this->session->set_validationmsg('Invalid country');
         $valid = false;
-      } 
+      }
     }
     return $valid;
 	}

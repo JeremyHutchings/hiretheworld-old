@@ -32,7 +32,13 @@ class Assignment extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
-  
+
+  static $_LOG_TYPES = array (
+    'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
+    'assignment_comment'      => 170,   //A comment has been left on the contract
+    'assignment_ended'        => 180    //An assignment related to this job has ended. Check message text for job id.
+  );
+
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -41,7 +47,7 @@ class Assignment extends BaseModel
     parent::__construct();
     $this->_table = 'fr_assignments';
   }
-  
+
   /**
    * checks if a given user object exists and return it's id.
    * If the user doesn't exist - return 0
@@ -62,7 +68,7 @@ class Assignment extends BaseModel
     else
       return 0;
   }
-  
+
   /**
    * prepares an array of filters for get/count functions
    *
@@ -73,16 +79,16 @@ class Assignment extends BaseModel
   protected function parseConditions($conditions = null)
   {
     if ( !is_array($conditions) ) $conditions = array();
-    
+
     if( isset($conditions['owner_id']) )
     {
       $this->db->join('fr_jobs', 'fr_jobs.id = '.$this->_table.'.job_id', 'LEFT');
       $conditions['fr_jobs.owner_id'] = $conditions['owner_id'];
       unset($conditions['owner_id']);
     }
-    
+
     return $conditions;
-  } 
+  }
 
   /**
    * returns a list of all assignments filtered by given parameters
@@ -97,10 +103,10 @@ class Assignment extends BaseModel
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
     $conditions = $this->parseConditions($conditions);
-    
+
     $this->db->group_by($this->_table.'.id');
     if( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC', 'start_date' => 'DESC' );
-    
+
     if( !is_null($limit) )
     {
       if( !is_null($start) ) $this->db->limit( $limit, $start );
@@ -114,7 +120,7 @@ class Assignment extends BaseModel
    *
    * @param {array} $conditions : filters
    *
-   * @return {integer} 
+   * @return {integer}
    */
   public function count( $conditions = null )
   {
@@ -659,7 +665,7 @@ class Assignment extends BaseModel
     $ret = '';
     $user_id = self::checkUser($user);
     if( !$user_id ) return $ret;
-    
+
     if( $user_id == $this->provider_id )
     {
       $ret = $this->feedbackComments('provider_comments');
@@ -669,7 +675,7 @@ class Assignment extends BaseModel
       $ret = $this->feedbackComments('client_comments');
     }
     return $ret;
- 
+
   }
 
   public function validateChild()

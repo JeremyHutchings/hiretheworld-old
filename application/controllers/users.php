@@ -213,7 +213,7 @@ class Users extends CI_Controller {
 
       //Log that confirmation email was sent
       $this->load->model('systemlog', 'systemlog', true);
-      $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view']);
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view'], json_encode(array('message' => $data['view'], 'receiver_id' => $data['user'])));
       sendEmail($data);
 
       if( $this->session->userdata('project_id') )
@@ -673,7 +673,7 @@ class Users extends CI_Controller {
           $this->auth_user->email_address === $decrypted_items->old_email_address and
           !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
-        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed']);
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed'], json_encode(array('new_email' => $decrypted_items->email_address)));
         // Save the old email address here, because we'll need it to
         // update the forum with it
         $old_email_address = $this->auth_user->email_address;
@@ -719,7 +719,7 @@ class Users extends CI_Controller {
     if ( $authenticated and $valid_email )
     {
 
-      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['change_email_attempt']);
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['change_email_attempt'], json_encode(array('new_email' => $new_email)));
 
       $old_email_addr = $this->auth_user->email_address;
 
@@ -742,7 +742,7 @@ class Users extends CI_Controller {
       $email['view'] = 'emails/confirmation';
       $this->load->helper('email');
       $this->load->model('systemlog', 'systemlog', true);
-      $this->systemlog->log('CI_Email', 0, 0, 0, 998, $email['view']);
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $email['view'], 'receiver_id' => $email['user'])));
       sendEmail($email);
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
@@ -2154,7 +2154,7 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->auth_user->email_address = $this->input->post('email_address');
-      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed_preconfirm'], $this->auth_user->email_address);
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed_preconfirm'], json_encode(array('new_email' => $this->auth_user->email_address)));
       $this->auth_user->confirmed = 0;
       $this->auth_user->save();
       $this->load->helper('email');

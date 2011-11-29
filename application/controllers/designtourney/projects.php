@@ -539,6 +539,8 @@ class Projects extends CI_Controller {
       $this->notification->contestEnded($this->project);
       $all = $this->project->listParticipants();
       $this->load->model('HTW_user', 'user', true);
+
+      $project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
       foreach($all as $guy)
       {
         $user = $this->user->load($guy); // @todo: I don't get it... Should we be using $user instead of $guy in the next statement?
@@ -1710,7 +1712,7 @@ class Projects extends CI_Controller {
 
       if( !$this->projectWinner->requiresRating() )
       {
-        $rating_log = $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_no_feedback']);
+        $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $id)));
         $this->project->payWinner($prize_rank);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1772,7 +1774,7 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
-        $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_client']);
+        $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_client'], json_encode(array('contest_id' => $this->project->id)));
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1782,7 +1784,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           $this->project->payWinner($this->projectWinner->prize_rank);
-          $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_provider']);
+          $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_provider'], json_encode(array('contest_id' => $this->project->id)));
           $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
         }
         else
@@ -1803,9 +1805,9 @@ class Projects extends CI_Controller {
       {
 
         $this->projectWinner->load($winner);
-        if(
-           !$this->projectWinner->requiresRating()
-           or !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
+        if( //If this winner has a prize greater than minimum but one or both parties has not completed wrapup, or not all prizes are given out, stay in wrapup
+           ($this->projectWinner->requiresRating()
+           and !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner)))
            or ( count($this->project->prizes(true)) > 0 ) )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];
@@ -1813,9 +1815,13 @@ class Projects extends CI_Controller {
         }
         else
         {
-          $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
           $this->project->status = project::$_STATUS['Complete'];
         }
+      }
+      //Only log completion once per project
+      if ($this->project->status == project::$_STATUS['Complete'])
+      {
+        $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
       }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();

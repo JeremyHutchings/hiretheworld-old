@@ -106,21 +106,7 @@ class HTW_User extends BaseModel
       'change_email_attempt'          => 55,  //User is attempting to change their email
       'email_changed'                 => 56,  //User has successfully changed their email
       'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation
-      'new_payment_method'            => 100, //User has added a new payment method. Method id in message text. 11100 is from P2P, 12100 is from P2H.
-      'payment_method_verified'       => 101, //User's payment method has been verified. Method id in message text
-      'payment_method_deleted'        => 102, //User has deleted a payment method. Method id in message text
-      'payment_method_changed'        => 103, //User has changed their primary payment method. Method id in message text
       'payment_method_missing'        => 104, //User doesn't have a payment method
-      'payment_method_auto'           => 105, //User has had their payment method automatically verified and made primary. Method id in message text
-      'new_withdrawal_method'         => 110, //User has added a new withdrawal method. Method id in message text
-      'withdrawal_method_deleted'     => 112, //User has removed a withdrawal method. Method id in message text
-      'withdraw_request'              => 115, //User is requesting withdrawal of money in their account
-      'credit_transfer_sent'          => 200, //User sent a credit transfer. Payment id in message text
-      'credit_refund_sent'            => 201, //User sent a credit refund. Payment id in message text
-      'credit_transfer_received'      => 210, //User received a credit transfer. Payment id in message text
-      'credit_refund_received'        => 211, //User received a credit refund. Payment id in message text
-      'payment_success'               => 220, //A credit transfer was funded. Payment id in message text
-      'payment_failure'               => 221  //A credit transfer failed to be funded. Payment Method id in message text
     );
 
   /**
