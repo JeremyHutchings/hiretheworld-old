@@ -281,6 +281,7 @@ class Applications extends CI_Controller {
           {
             $this->session->set_usermsg(2, 'Success! You have submitted your application.');
             redirect('freelance/applications/view/'.$this->job->id);
+            return;
           }
         }
         else
