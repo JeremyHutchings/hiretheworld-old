@@ -65,6 +65,26 @@ class Portfolio extends BaseModel
   }
 
   /**
+   * Returns a number of portfolio items of the given user
+   *
+   * @param {mixed} $owner : portfolio owner user object or integer id
+   *
+   * @return array : stdClass (portfolio)
+   */
+  public function numberOfPortfolio($owner)
+  {
+    if (is_object($owner))
+    {
+      if( $owner->exists() )
+        $this->db->where( 'user_id = '.$owner->id);
+      else return array();
+    }
+    else $this->db->where( 'user_id = '.$owner);
+
+    return $this->db->select('COUNT(*) cnt')->get($this->_table)->row()->cnt;
+  }
+
+  /**
    * Returns an image name for a featured portfolio item of the given user.
    * If there is no featured item - returns the latest portfolio item.
    * If the portfolio is empty - returns false.

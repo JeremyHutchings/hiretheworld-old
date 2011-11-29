@@ -2446,49 +2446,48 @@ class HTW_User extends BaseModel
   /**
    * Returns an array of jobs and contests belonging to a user for use in the feedback section.
    */
-  public function activities($usertype = null)
+  public function activities($limit_count = null, $limit_offset = null, $order_by = null, $conditions = null)
   {
+    if( !$this->exists() ) return false;
     $index = '_activities_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $index = $index.'_'.$usertype;
-      $this->_custom_vars[$index] = $this->db->query(
-      "
-      SELECT * FROM
-      (SELECT 'contest' AS activity_type, dt_projects_winners.id AS `source_id`, dt_projects.id AS `project_id`, dt_projects_winners.entry_id, dt_projects.owner_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
-      FROM dt_projects
-      LEFT JOIN dt_entries ON dt_projects.id = dt_entries.project_id
-      LEFT JOIN dt_projects_winners ON dt_entries.id = dt_projects_winners.entry_id
-      WHERE dt_projects.status NOT IN (1, 5)
+      if( $limit_count )
+        $this->db->limit($limit_count, is_null($limit_offset)?'':$limit_offset);
 
-      UNION
+      if($order_by)
+        $this->db->order_by('date', $order_by);
+      else
+        $this->db->order_by('date', 'desc');
 
-      SELECT 'job' AS activity_type, fr_assignments.id AS `source_id`, fr_jobs.id AS `project_id`, 0 AS `entry_id`, fr_jobs.owner_id AS `user_id`, IFNULL(fr_assignments.start_date, fr_jobs.estimated_start_date) AS `start_date`, IFNULL( IFNULL(fr_assignments.end_date, fr_jobs.close_date), fr_jobs.estimated_end_date) AS `end_date`, IFNULL(DATEDIFF(fr_assignments.end_date, fr_assignments.start_date), fr_jobs.duration) AS `duration_days`
-      FROM fr_jobs
-      LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
-      WHERE (STATUS = 2 OR STATUS = 4) AND fr_jobs.deleted = 0 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
-      WHERE user_id = $this->id 
-      GROUP BY project_id
-
-      UNION
-
-      SELECT * FROM
-      (SELECT 'contest' activity_type, dt_projects_winners.id AS `source_id`, dt_entries.project_id, dt_projects_winners.entry_id, dt_entries.designer_id AS `user_id`, dt_projects.start_date, DATE_ADD(dt_projects.start_date, INTERVAL dt_projects.length DAY) AS `end_date`, dt_projects.length AS `duration_days`
-      FROM dt_projects_winners
-      JOIN dt_entries ON dt_entries.id = dt_projects_winners.entry_id
-      JOIN dt_projects ON dt_projects.id = dt_entries.project_id
-
-      UNION
-
-      SELECT 'job' activity_type, fr_assignments.id AS `source_id`, fr_assignments.job_id AS `project_id`, 0 AS `entry_id`, fr_assignments.provider_id AS `user_id`, fr_assignments.start_date, fr_assignments.end_date AS `end_date`, DATEDIFF(fr_assignments.end_date, fr_assignments.start_date) AS `duration_days`
-      FROM fr_assignments WHERE (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4)) AS activities
-
-      WHERE user_id = $this->id
-      ORDER BY end_date DESC;
-      "
-      )->result();
+      if( !empty($conditions) )
+      {
+        if( isset($conditions['type']) )
+          $this->db->where('project_type in ('.$conditions['type'].')');
+        if( isset($conditions['status']) )
+          $this->db->where('status = '.$conditions['status']);
+      }
+      $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null');
+      $this->_custom_vars[$index] = $this->db->get('user_activity')->result();
     }
+    // var_dump($this->db->last_query());
+    // exit;
     return $this->_custom_vars[$index];
+  }
+
+  public function numberOfActivities($conditions = null)
+  {
+    if( !$this->exists() ) return 0;
+
+    if( !empty($conditions) )
+    {
+      if( isset($conditions['type']) )
+        $this->db->where('project_type in ('.$conditions['type'].')');
+      if( isset($conditions['status']) )
+        $this->db->where('status = '.$conditions['status']);
+    }
+    $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null');
+    return $this->db->select('COUNT(*) cnt')->get('user_activity')->row()->cnt;
   }
 
   public function updateJobs()

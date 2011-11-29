@@ -85,13 +85,13 @@
     <div class = "left15">Feedback &#38; History</div>
   </div>
   <div class="span-sidebar last left15 prepend-top">
-    <? if(empty($activities)): ?>
+    <? if($numberOfActivities == 0): ?>
       <div class='span-7 last'>
         This person did not work yet
       </div>
     <? else: ?>
       <div class='span-7 last'>
-        <? $feedback = $user->feedbackFull('provider') ?>
+        <? $feedback = $user->feedbackFull() ?>
         <? foreach ($feedback as $cur): ?>
           <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
             <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
@@ -105,7 +105,7 @@
     <? endif ?>
   </div>
   <div class="span-6 align-right last prepend-small append-bottom">
-    <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>">
+    <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/feedback') ?>">
     <b>View All Feedback &#38; History</b>
     </a>
   </div>

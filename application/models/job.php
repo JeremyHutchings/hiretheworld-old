@@ -328,6 +328,11 @@ class Job extends BaseProject
       return 'Hourly Rate';
   }
 
+  public function name()
+  {
+    return 'Freelance Job';
+  }
+
   /**
    * returns a CSS class with a background icon indicating this job's type
    *
@@ -337,8 +342,10 @@ class Job extends BaseProject
   {
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'icon-job-fixed';
-    else
+    elseif( $this->type == self::$_HOURLY_TYPE )
       return 'icon-job-hourly';
+    else
+      return 'icon-job-perunit';
   }
 
   /**
@@ -757,6 +764,11 @@ class Job extends BaseProject
     }
   }
 
+  public function budget()
+  {
+    return $this->terms();
+  }
+
   /**
    * Returns skills listed for this job.
    *
@@ -982,6 +994,46 @@ class Job extends BaseProject
     {
       return 0;
     }
+  }
+
+  /**
+   * returns the detailed feedback score for the given user on the current project
+   *
+   * @param {id} $user_id : 
+   *
+   * @return array
+   */
+  public function feedback( $user_id, $source_id )
+  {
+    if( !$this->exists() ) 
+      return false;
+    $ratings = array();
+    if( $this->owner_id == $user_id )
+      $user_type = 'client';
+    else
+      $user_type = 'provider';
+    $CI = &get_instance();
+    $CI->load->model('comment', 'comment', true);
+    $CI->load->model('assignment', 'assignment', true);
+    $assignment = $this->assignment;
+    $assignment->read($source_id);
+
+    $rating->score = rating::average(false, $user_id, null, $assignment->id, $this->id);
+
+    $rating->comment = $CI->comment->feedbackComments($assignment->id, $user_type);
+    if (is_object($rating->comment)) 
+      $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
+    else $rating->comment = null;
+
+    $ratings[] = $rating;
+    unset($rating);
+    if ( count($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
+    {
+      $rating->score = 0;
+      $ratings[] = $rating;
+      unset($rating);
+    }
+    return $ratings;
   }
 
   /**

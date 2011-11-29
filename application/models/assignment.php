@@ -95,6 +95,16 @@ class Assignment extends BaseProject
   }
 
   /**
+   * @return {string} the provider title of the assignment
+   */
+  public function project_get_name()
+  {
+    if(empty($this->application()->provider_title))
+      return $this->job()->project_get_name();
+    return$this->application()->provider_title;
+  }
+
+  /**
    * returns a list of all assignments filtered by given parameters
    *
    * @param {array} $conditions : filters
@@ -353,6 +363,11 @@ class Assignment extends BaseProject
       return false;
   }
 
+  public function type()
+  {
+    return $this->job()->type();
+  }
+
   /**
    * Returns the amount of the final payment withhelf from the freelancer.
    *
@@ -473,7 +488,7 @@ class Assignment extends BaseProject
    * @param string $type 'short' by default
    * @return string
    */
-  public function terms($user, $type = 'short')
+  public function terms($user=null, $type = 'short')
   {
     switch( $type )
     {
@@ -500,6 +515,27 @@ class Assignment extends BaseProject
     }
   }
 
+  public function budget()
+  {
+    return $this->job()->terms();
+  }
+
+  public function name()
+  {
+    if($this->isActive())
+      return 'Work in progress';
+    return 'Work Completed';
+  }
+
+  public function getTypeIcon()
+  {
+    return $this->job()->getTypeIcon();
+  }
+
+  public function feedback($user_id, $source_id)
+  {
+    return $this->job()->feedback($user_id, $source_id);
+  }
   /**
    * returns the number of hours worked for a particular assignment
    *

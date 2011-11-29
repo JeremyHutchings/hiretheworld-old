@@ -1,21 +1,21 @@
 /* Anthony, 11/24 */
-rename table user_activity to user_activity_summary;
+RENAME TABLE user_activity TO user_activity_summary;
 
-create or replace view user_activity as 
-select d.owner_id as user_id, 'cl' as user_type, d.id as project_id, d.id as object_id, 2 as site, d.status as status, d.deleted as deleted
-  from dt_projects d, dt_prizes p
- where d.id = p.project_id
- group by d.owner_id, d.id
+CREATE OR REPLACE VIEW user_activity AS 
+SELECT d.owner_id AS user_id, start_date AS DATE, 'cl' AS user_type, d.id AS project_id, d.id AS object_id, 2 AS project_type, d.status AS STATUS, d.deleted AS deleted
+  FROM dt_projects d, dt_prizes p
+ WHERE d.id = p.project_id
+ GROUP BY d.owner_id, d.id
  
-union 
-select j.owner_id as user_id, 'cl' as user_type, j.id as project_id, j.id as object_id, 3 as site, j.status as status, j.deleted as deleted
-  from fr_jobs j
+UNION 
+SELECT j.owner_id AS user_id, publish_date AS DATE, 'cl' AS user_type, IF(a.id IS NULL, j.id, a.id) AS project_id, j.id AS object_id, IF(a.id IS NULL, 3, 101) AS project_type, j.status AS STATUS, j.deleted AS deleted
+  FROM fr_jobs j LEFT JOIN fr_assignments a ON j.id = a.job_id
+  
+UNION 
+SELECT t.designer_id AS user_id, w.confirmed as DATE, 'pr' AS user_type, t.project_id AS project_id, t.id AS object_id, 2 AS project_type, 0 AS STATUS, t.deleted AS deleted
+  FROM dt_entries t
+  INNER JOIN dt_projects_winners w ON w.entry_id = t.id
 
-union 
-select t.designer_id as user_id, 'pr' as user_type, t.project_id as project_id, t.id as object_id, 2 as site, 0 as status, t.deleted as deleted
-  from dt_entries t
-  left outer join dt_projects_winners w on w.entry_id = t.id
-
-union 
-select a.provider_id as user_id, 'pr' as user_type, a.job_id as project_id, a.id as object_id, 3 as site, if(end_date is null, 0, a.reason_id) as status, 0 as deleted
-  from fr_assignments a;
+UNION 
+SELECT a.provider_id AS user_id, IF(end_date IS NULL, start_date, end_date) AS DATE, 'pr' AS user_type, a.id AS project_id, a.id AS object_id, 101 AS project_type, IF(end_date IS NULL, 0, a.reason_id) AS STATUS, 0 AS deleted
+  FROM fr_assignments a;

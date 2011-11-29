@@ -1,4 +1,4 @@
-<div class = "span-23 last">
+<div class = "span-23 last" id = "portfolio">
   <div class = "span-5">
     <a href="#" class = "span-2">View Sets</a>
     <a href="#" class = "span-2">View All</a>
@@ -10,4 +10,16 @@
     </div>
   <? endif ?>
 
+
+  <div class = "span-23 last" id="portfolio-container">
+    <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
+      <div class="left" id = "portfolio-box">
+        <? if (!$cur->file()->exists()): ?>
+          <div class="portfolioPlaceholder"></div>
+        <? else: ?>
+          <a href="#" id="<?= $cur->id ?>"><img src="<?= $cur->file()->link() ?>" /></a>
+        <? endif ?>
+      </div>
+    <? endforeach ?>
+  </div>
 </div>

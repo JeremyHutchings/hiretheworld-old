@@ -16,6 +16,8 @@ class Users extends CI_Controller {
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user', 'user', true);
+    $this->load->model('rating', 'rating', true);
+    $this->load->model('systemproject', 'systemproject', true);
   }
 
   public function index()
@@ -1352,132 +1354,169 @@ class Users extends CI_Controller {
     }
     if( !$username ) $username = $this->auth_user->user_name;
 
-    if( $this->user->readFromUsername($username) )
-    {
-      if ($this->auth_user->id === $this->user->id)
-        $data['edit'] = true;
-      else
-        $data['edit'] = false;
-
-      $this->fr_user = $this->user->childModel('fr_user');
-      $this->dt_user = $this->user->childModel('dt_user');
-      $this->load->model('project', 'project', true);
-      $this->load->model('job', 'job', true);
-      $this->load->model('category', 'category', true);
-      $this->load->model('rating', 'rating', true);
-
-      if( isset($profile_type) )
-      {
-        $this->user->user_type_id = htw_user::$_USER_TYPES[$profile_type];
-        $this->fr_user->user_type_id = htw_user::$_USER_TYPES[$profile_type];
-        $this->dt_user->user_type_id = htw_user::$_USER_TYPES[$profile_type];
-      }
-
-      $data['user'] = $this->user;
-      $data['fr_user'] = $this->fr_user;
-      $data['dt_user'] = $this->dt_user;
-      $data['roles'] = $this->getRoles();
-      $data['countries'] = $this->getCountries();
-
-      $this->load->model('assignment', 'assignment', true);
-      $data['assignmentObject'] = $this->assignment;
-
-      $this->load->model('projectwinner', 'projectwinner', true);
-      $data['projectwinnerObject'] = $this->projectwinner;
-
-      $data['view'] = 'profile/view';
-
-      $data['projectObject'] = $this->project;
-      $data['jobObject'] = $this->job;
-
-      $data['activities'] = $this->user->activities($profile_type);
-
-      $data['page'] = $page;
-      $data['page_title'] = 'Profile of '.$this->user->user_name;
-
-      $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
-      //$this->load->view('includes/main', $data);
-
-      // Employers
-      if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider') and empty($profile_type)) )
-      {
-        $this->load->model('candidate');
-        $data['candidate'] = $this->candidate;
-
-        $data['view'] = 'users/profile-employer';
-        $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
-      }
-      // Providers (Freelancers, Contractors, Workers, Talents, Contestants, Employees)
-      else
-      {
-        $this->load->model('portfolio', 'portfolio', true);
-        $data['portfolioObject'] = $this->portfolio;
-
-        if ($page == 'overview')
-        {
-          $this->load->model('category', 'category', true);
-          $this->load->model('subcategory', 'subcategory', true);
-          $this->load->model('skill', 'skill', true);
-          $this->load->model('employment', 'employment', true);
-          $this->load->model('education', 'education', true);
-          $this->load->model('users_links', 'users_links', true);
-
-          // Passing models to the view
-          $data['categoryObject'] = $this->category;
-          $data['subcategoryObject'] = $this->subcategory;
-          $data['skillObject'] = $this->skill;
-          $data['employmentObject'] = $this->employment;
-          $data['educationObject'] = $this->education;
-          $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
-          $data['users_links'] = $this->users_links->all($this->user->id);
-        }
-        elseif ($page == 'portfolio')
-        {
-          $this->load->model('category', 'category', true);
-          $this->load->model('users_links', 'users_links', true);
-          $this->load->model('file');
-          $data['fileObj'] = $this->file;
-          $data['portfolioObj'] = $this->portfolio;
-          $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
-          $data['portfolio'] = $this->portfolio->all($this->user->id);
-          $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
-          $data['users_links'] = $this->users_links->all($this->user->id);
-        }
-        elseif ($page == 'feedback')
-        {
-          $this->load->model('candidate');
-          $this->load->model('users_links', 'users_links', true);
-          $data['candidate'] = $this->candidate;
-          $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
-          $data['users_links'] = $this->users_links->all($this->user->id);
-        }
-        else
-        {
-          $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
-        }
-      }
-
-      if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
-      {
-        $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
-        $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
-        $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-      }
-      else $data['openJobs'] = array();
-
-      $data['page'] = $page;
-      $data['page_title'] = 'Profile of '.$this->user->user_name;
-
-      $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
-      $this->history->push($this->uri->uri_string());
-      $this->load->view('includes/main', $data);
-    }
-    else
+    if( !$this->user->readFromUsername($username) )
     {
       $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
       redirect('home');
     }
+    if ($this->auth_user->id === $this->user->id)
+      $data['edit'] = true;
+    else
+      $data['edit'] = false;
+
+    $this->fr_user = $this->user->childModel('fr_user');
+    $this->dt_user = $this->user->childModel('dt_user');
+    $this->load->model('project', 'project', true);
+    $this->load->model('job', 'job', true);
+    $this->load->model('category', 'category', true);
+
+    $data['systemProjectObj'] = $this->systemproject;
+    
+    if( isset($profile_type) )
+    {
+      $this->user->user_type_id = htw_user::$_USER_TYPES[$profile_type];
+      $this->fr_user->user_type_id = htw_user::$_USER_TYPES[$profile_type];
+      $this->dt_user->user_type_id = htw_user::$_USER_TYPES[$profile_type];
+    }
+
+    $data['user'] = $this->user;
+    $data['fr_user'] = $this->fr_user;
+    $data['dt_user'] = $this->dt_user;
+    $data['roles'] = $this->getRoles();
+    $data['countries'] = $this->getCountries();
+
+    $this->load->model('assignment', 'assignment', true);
+    $data['assignmentObject'] = $this->assignment;
+
+    $this->load->model('projectwinner', 'projectwinner', true);
+    $data['projectwinnerObject'] = $this->projectwinner;
+
+    $data['view'] = 'profile/view';
+
+    $data['projectObject'] = $this->project;
+    $data['jobObject'] = $this->job;
+    $data = array_merge($data, $this->getUserFeedback($this->user));
+    
+    $data['page'] = $page;
+    $data['page_title'] = 'Profile of '.$this->user->user_name;
+    $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+    
+
+    // Employers
+    if( $profile_type == 'Client' or ($this->user->hasRole('Client') and !$this->user->hasRole('Provider') and empty($profile_type)) )
+    {
+      $this->load->model('candidate');
+      $data['candidate'] = $this->candidate;
+
+      $data['view'] = 'users/profile-employer';
+      $data['assets'] = get_assets(($data['edit']) ? 'employer/profileEdit' : 'users/profile');
+    }
+    // Providers (Freelancers, Contractors, Workers, Talents, Contestants, Employees)
+    else
+    {
+      $this->load->model('portfolio', 'portfolio', true);
+      $data['portfolioObject'] = $this->portfolio;
+
+      if ($page == 'overview')
+      {
+        $this->load->model('category', 'category', true);
+        $this->load->model('subcategory', 'subcategory', true);
+        $this->load->model('skill', 'skill', true);
+        $this->load->model('employment', 'employment', true);
+        $this->load->model('education', 'education', true);
+        $this->load->model('users_links', 'users_links', true);
+
+        // Passing models to the view
+        $data['categoryObject'] = $this->category;
+        $data['subcategoryObject'] = $this->subcategory;
+        $data['skillObject'] = $this->skill;
+        $data['employmentObject'] = $this->employment;
+        $data['educationObject'] = $this->education;
+        $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
+        $data['users_links'] = $this->users_links->all($this->user->id);
+      }
+      elseif ($page == 'portfolio')
+      {
+        $this->load->model('category', 'category', true);
+        $this->load->model('users_links', 'users_links', true);
+        $this->load->model('file');
+        $data['fileObj'] = $this->file;
+        $data['portfolioObj'] = $this->portfolio;
+        $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
+        $data['portfolio'] = $this->portfolio->all($this->user->id);
+        $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
+        $data['users_links'] = $this->users_links->all($this->user->id);
+      }
+      elseif ($page == 'feedback')
+      {
+        $this->load->model('candidate');
+        $this->load->model('users_links', 'users_links', true);
+        $data['candidate'] = $this->candidate;
+        $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
+        $data['users_links'] = $this->users_links->all($this->user->id);
+      }
+      else
+      {
+        $data['assets'] = get_assets(($data['edit'])?'provider/profileEdit':'users/profile');
+      }
+    }
+
+    if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
+    {
+      $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
+      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
+      $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
+    }
+    else $data['openJobs'] = array();
+
+    $data['page'] = $page;
+    $data['page_title'] = 'Profile of '.$this->user->user_name;
+
+    $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+    
+    $data['update_data'] = $this->getUserFeedback($this->user);
+    $data['update_view'] = 'profile/update';
+    $data['filter_type'] = 'all';
+    $this->load->view('includes/main', $data);
   }
+
+  public function updateFeedback($username,  $entry_filter = null, $order_by = null)
+  {
+    $conditions = array();
+    switch($entry_filter)
+    {
+      case 'all':
+        break;
+      case 'c':
+        $conditions['type'] = '2, 4';
+        break;
+      case 'd':
+        $conditions['type'] = '2';
+        break;
+      case 'i':
+        $conditions['type'] = '4';
+        break;
+      case 'cc':
+        $conditions['type'] = '2, 4';
+        $conditions['status'] = '4';
+        break;
+      case 'j':
+        $conditions['type'] = '3, 101';
+        break;
+      case 'cj':
+        $conditions['type'] = '101';
+        $conditions['status'] = '2';
+        break;
+    }
+    $base_url = 'users/updateFeedback/'.$username.'/'.$entry_filter.'/'.$order_by;
+    $this->user->readFromUserName($username);
+    $data = $this->getUserFeedback($this->user, null, $conditions, $order_by, $base_url);
+    $data['user'] = $this->user;
+    $data['filter_type'] = $entry_filter;
+    unset($conditions);
+    $this->load->view('profile/update', $data);
+  }
+
 
   public function browseCategories()
   {
@@ -2271,6 +2310,44 @@ class Users extends CI_Controller {
       $temp[$country->id] = $country->name;
 
     return $temp;
+  }
+
+  private function getUserFeedback( $user, $page = null, $conditions = null, $order_by = null, $base_url = null)
+  {
+    $this->load->helper( 'encoding_helper' );
+    if( $page )
+      $per_page = $page;
+    else
+    {
+      $per_page = $this->input->get('per_page');
+    }
+    $per_page = (int)$per_page;
+    $begin_page = ($per_page <= 0) ? 0 :$per_page - 1;
+
+    // keep track of the page we're on to handle the 'back' button
+    $this->session->set_userdata('current_filter_page', $per_page);
+
+    $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
+    if (empty($data['activities']) && ($begin_page > 0))
+    {
+      $per_page = 1;
+      $begin_page = 0;
+      $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
+    }
+    $data['numberOfActivities'] = $user->numberOfActivities();
+    $data['filteredActivities'] = $user->numberOfActivities($conditions);
+    $this->load->library('pagination');
+    $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
+    $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
+    //$config['uri_segment'] = 4;
+    $config['num_links'] = 3;
+    $config['per_page'] = 1;
+    $config['cur_page'] = $per_page;
+    $config['page_query_string'] = true;
+    $this->pagination->initialize($config);
+    $data['links'] = $this->pagination->create_links();
+
+    return $data;
   }
 }
 ?>

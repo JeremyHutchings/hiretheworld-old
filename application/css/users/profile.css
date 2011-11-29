@@ -36,6 +36,18 @@ div .divider {
   margin-bottom: 0px;
 }
 
+#profile #overview hr.section-divider {
+  margin-bottom: 10px;
+}
+
+#profile #overview #position {
+  font-size: 13px;
+}
+
+#profile .prepend-top1 {
+  padding-top: 5px;
+}
+
 #profile .prepend-top1{
   padding-top: 5px;
 }
@@ -43,6 +55,13 @@ div .divider {
 #profile .span-sidebar{
   width: 252px;
   float: left;
+}
+
+#profile .add-info {
+  text-decoration: none;
+  font-style: italic;
+  color: #0892C6;
+  font-weight: bold;
 }
 
 #profile #sidebar-container {
@@ -66,6 +85,14 @@ div .divider {
   background: #F5F7F6;
   border-top-right-radius: 5px;
   border-top-left-radius: 5px;
+}
+
+#profile #portfolio #portfolio-box {
+  width: 200px;
+  height: 160px;
+  display: inline-block;
+  vertical-align: middle; 
+  margin: 10px 25px 10px 0px;
 }
 
 .projectHeader {
@@ -103,6 +130,19 @@ img.portfolioFeatured
   margin: 10px 0px 10px 15px;
   display: inline-block;
   vertical-align: middle;  
+}
+
+#profile #portfolio #portfolio-container {
+
+}
+
+#profile .portfolioPlaceholder
+{
+  background: white;
+  border: 1px solid black;
+  width: 190px;
+  height: 140px;
+  margin: auto;
 }
 
 .profileEdit, .profileAdd, .profileCancel, .profileSave {
@@ -516,33 +556,33 @@ div.date-error-message
 }
 div.activity-instance
 {
-  padding: 10px 10px 10px 75px;
+  padding: 10px 10px 10px 50px;
   min-height: 100px;
 }
-div.design-activity
+div.icon-design-contest
 {
   background: url(/application/images/icon-contests-design.png) no-repeat;
-  background-position: 10px 15px;
+  background-position: 5px 15px;
 }
-div.idea-activity
+div.icon-idea-contest
 {
   background: url(/application/images/employers-profile-icons-idea.png) no-repeat;
-  background-position: 10px 15px;
+  background-position: 5px 15px;
 }
-div.job-activity.perunit
+div.icon-job-perunit
 {
   background: url(/application/images/icon-jobs-perunit.png) no-repeat;
-  background-position: 10px 15px;
+  background-position: 0px 15px;
 }
-div.job-activity.hourly
+div.icon-job-hourly
 {
   background: url(/application/images/icon-jobs-hourly.png) no-repeat;
-  background-position: 10px 15px;
+  background-position: 5px 15px;
 }
-div.job-activity.fixed
+div.icon-job-fixed
 {
   background: url(/application/images/icon-jobs-fixed.png) no-repeat;
-  background-position: 10px 15px;
+  background-position: 5px 15px;
 }
 div.instance-title a
 {
@@ -581,11 +621,6 @@ div.instance-details
 .feedback, .rating
 {
   font-size: 11px;
-}
-.activity-separator
-{
-  margin-left: -70px;
-  margin-top: -10px;
 }
 
 a.button.yellow
