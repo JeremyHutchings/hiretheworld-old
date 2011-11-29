@@ -98,6 +98,8 @@ a.action.top-right, a.action-right.top-right {
 a.action.wrap, a.action-right.wrap {
   white-space: normal;
   line-height: 1;
+  padding-top: 0.4em;
+  padding-bottom: 0.4em;
 }
 
 /* Colours */

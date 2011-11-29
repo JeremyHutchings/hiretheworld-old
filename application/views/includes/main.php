@@ -11,6 +11,19 @@
       xml:lang="en" lang="en">
   <head>
     <?= $assets['head_code'] ?>
+    <? if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' ): ?>
+      <script type="text/javascript">
+        var _kmq = _kmq || [];
+        function _kms(u){
+          setTimeout(function(){
+            var s = document.createElement('script'); var f = document.getElementsByTagName('script')[0]; s.type = 'text/javascript'; s.async = true;
+            s.src = u; f.parentNode.insertBefore(s, f);
+          }, 1);
+        }
+        _kms('//i.kissmetrics.com/i.js');_kms('//doug1izaerwt3.cloudfront.net/25170061b584ceb062312fb5ad65df875c30e62f.1.js');
+      </script>
+    <? endif ?>
+
     <? include('css.php');?>
     <? if( $page_description == '') $page_description = $page_title.'.'; ?>
 
