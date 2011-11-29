@@ -7,10 +7,10 @@ function checkUser(onSuccess){
     contactForm.email = data;
     if(contactForm.email == '1' && contactForm.contact == '1')
       onSuccess();
+    else if(contactForm.contact != 1 )
+      contactForm(checkUser);
     else if(contactForm.email != 1)
       confirmEmail();
-    else if(contactForm.contact != 1 )
-      contactForm(onSuccess);
   })  
 }
 
@@ -67,10 +67,11 @@ function submitContactForm(onSuccess) {
       dataType: 'json',
       success: function(data) {
         $.modal.close();
-        $.fallr('hide');
         contactForm.email = data.email;
         contactForm.contact = data.contact;
-        if( typeof onSuccess != 'undefined' ) onSuccess();
+        $.fallr('hide', function(){
+          if( typeof onSuccess != 'undefined' ) onSuccess();
+        });
       }
     });
   }
