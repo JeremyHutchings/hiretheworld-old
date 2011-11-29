@@ -3,6 +3,45 @@
  * Comment Box Styles
  *
  ----------------------------------------*/
+.content textarea {
+  height: 150px;
+  max-width: 900px;
+  max-height: 250px;
+  padding-bottom: 0;
+  padding-right: 10px;
+  margin: 0;
+}
+
+/* Padding for the comment sorting dropdown menus */
+.content .padding-dropDown
+{
+  padding-bottom: 5px;
+}
+
+.content .pad-projectDiscussion-title
+{
+  padding-top: 5px;
+}
+
+/* Slight alignment for comment submit button */
+.content #formcomment-form .btn-post-comment {
+  margin-left: -1px;
+}
+
+/* Style for discussion guidelines text */
+.content #discussion_rules {
+  margin-top: 1.2em;
+}
+
+.content #discussion_rules p {
+  margin-bottom: 0;
+}
+
+/*----------------------------------------
+ *
+ * Comment Thread Styles
+ *
+ ----------------------------------------*/
 .comment {
 	position: relative;
 }
@@ -62,6 +101,29 @@
 .comment .comment-avatar img {
 	width: 35px;
 	height: 35px;
+}
+
+/** For the approval badge that appears beside all approved users' profile image */
+
+.comment .comment-avatar img.approval_badge
+{
+  position: absolute;
+  z-index: 10;
+  top: 20px;
+  left: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.approval_badge_tooltip
+{
+  display: none;
+  z-index: 20;
+  position: absolute;
+  background: #383230;
+  color: white;
+  font-size: 8pt;
+  padding: 3px 5px 3px 5px;
 }
 
 /* Additional styling to delete button, icon-delete also in icons.css */
