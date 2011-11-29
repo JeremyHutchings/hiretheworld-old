@@ -115,14 +115,18 @@
           <h2>Choose your job type:</h2>
         </div>
 
-        <ul class="span-23 append-bottom">
-          <li class="job_type span-7">
-            <?= form_radio( array(
+        <div class="span-7">
+          <?= form_dropdown('choose_job_type', job::$_TYPES, $job->type, 'id="choose_job_type"') ?>
+        </div>
+
+        <ul class="span-15 append-bottom">
+          <li class="job_type hourly span-7 hidden">
+            <? /*form_radio( array(
               'id' => 'hourly',
               'name'=>'type',
               'checked' => $job->isHourly(),
               'value' =>job::$_HOURLY_TYPE
-            ) ); ?>
+            ) );*/ ?>
             <?= form_label('Hourly Pricing', 'hourly') ?>
             <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
             <?= form_label('How long will your job last?', 'duration', array('class'=>'lite')) ?>
@@ -139,13 +143,13 @@
             </div>
           </li>
 
-          <li class="job_type span-7">
-            <?= form_radio( array(
+          <li class="job_type fixed span-7 hidden">
+            <? /*form_radio( array(
               'id' => 'fixed',
               'name'=>'type',
               'checked' => $job->isFixed(),
               'value' =>job::$_FIXED_BUDGET_TYPE
-            ) ); ?>
+            ) );*/ ?>
             <?= form_label('Fixed Budget', 'fixed') ?>
             <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
 
@@ -154,13 +158,13 @@
             <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="budget_fixed" class="currency price"') ?> <span>USD</span>
           </li>
 
-          <li class="job_type span-7 last">
-            <?= form_radio( array(
+          <li class="job_type per_unit span-7 hidden last">
+            <? /*form_radio( array(
               'id' => 'per_unit',
               'name'=>'type',
               'checked' => $job->isPerUnit(),
               'value' =>job::$_PER_UNIT_TYPE
-            ) ); ?>
+            ) );*/ ?>
             <?= form_label('Per Unit', 'per_unit') ?>
             <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
 
