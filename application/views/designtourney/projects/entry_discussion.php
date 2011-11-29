@@ -9,7 +9,7 @@
 
       <hr />
       <div class="span-24 last">
-        <div class="span-15 pad-projectDiscussion-title">
+        <div class="span-16 pad-projectDiscussion-title">
           <? if( $this->auth_user->owns($project) ): ?>
           <strong class="font-dark">Private Discussion with Designer</strong>
           <? else: ?>
@@ -17,7 +17,7 @@
           <? endif ?>
         <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
           </div>
-        <div class="span-8 prepend-small align-right last font-dark padding-dropDown">
+        <div class="span-7 prepend-small align-right last font-dark padding-dropDown">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
         </div>
       </div>
