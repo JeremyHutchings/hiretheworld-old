@@ -38,7 +38,7 @@
         <?
         $comment = $commentObject->load($comment);
         ?>
-        <div class="comment clear">
+        <div class="span-24 comment clear">
           <div class="comment-avatar">
             <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
             <? $badge = $comment->author()->htwApproved(); ?>
