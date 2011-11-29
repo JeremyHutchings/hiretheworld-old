@@ -755,7 +755,7 @@ class Job extends BaseProject
     }
     elseif( $this->isPerUnit() )
     {
-      return 'Per unit - '.money( $this->budget );
+      return money( $this->budget ).' / '. (is_null($this->unit_name) ? 'Unit' : $this->unit_name);
     }
   }
 

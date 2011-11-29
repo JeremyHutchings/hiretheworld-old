@@ -165,7 +165,7 @@
             <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
 
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
-            <?= form_input('unit_name', $job->unit_name, 'id="unit_name" maxlength="20"') ?>
+            <?= form_input('unit_name', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
             <br />
 
             <?= form_label('What is your per-unit price?', 'budget_per_unit', array('class'=>'lite')) ?>

@@ -14,6 +14,7 @@
   </div>
 
   <form id="application" name="application" action="" method="post" enctype="multipart/form-data">
+    <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
     <?= form_hidden('draft', 0) ?>
     <?= form_hidden('silent', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
@@ -21,27 +22,26 @@
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
     <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
-    <?= form_hidden('job-payment-tail', $job->isHourly() ? '/hr' : ($job->isPerUnit() ? '/unit' : '')) ?>
+    <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
 
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
-        <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? 'unit' : '') ?>
         <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
       </div>
     </div>
     <div class="span-24 last">
       <strong class="span-6 align-right header-sm">- 10% HiretheWorld fee:</strong>
-      <div class="span-3" id="htw-fee"><?= money(0)?></div>
+      <div class="span-6" id="htw-fee"><?= money(0)?></div>
     </div>
     <div class="span-20 prepend-2">
       <hr class="span-9"/>
     </div>
     <div class="span-24 last append-bottom">
       <strong class="span-6 align-right header-sm">Paid to you:</strong>
-      <div class="span-3" id="paid-to-contractor"><?= money(0)?></div>
+      <div class="span-6" id="paid-to-contractor"><?= money(0)?></div>
     </div>
     <? if( $job->isFixed() ): ?>
       <div class="span-24 last prepend-top append-bottom">
@@ -74,7 +74,7 @@
       </div>
       <div class="span-11 last">
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
-        
+
       </div>
 
       <div class="tooltip">

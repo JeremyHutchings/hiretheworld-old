@@ -108,7 +108,7 @@
               <div class = "title span-4 last">Upfront Payment:</div>
               <? endif ?>
               <div class = "header span-5 last"><?= $application->delivery() ?></div>
-              <? $increment = $job->isHourly() ? '/hr' : ($job->isPerUnit() ? '/unit' : '') ?>
+              <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
               <div class = "header span-3 last"><?= money($application->bid(), true).$increment ?></div>
               <? if( $job->isFixed() ): ?>
               <div class = "title span-3 last"><?= $application->upfrontPayment() ?></div>
