@@ -34,7 +34,7 @@ class Candidate extends BaseModel
 
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
-    'draft'          => 1,  // A draft application visible only for the contractor
+    'draft'          => 1,  // A draft application visible only for the contractor 
     'ready'          => 2,  // An application is teady to be sent, but the system doesn't allow it yet
                             // (i.e. the user doesn't confirm his email address)
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
@@ -44,6 +44,7 @@ class Candidate extends BaseModel
     'interviewing'   => 7,  // An interview process has started.
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // A job offer was accepted
+
     /* Following are technical statuses. They are not directly related to the application workflow
        and only indicate the status of the related assignment. We keep this information in the application
        model only for database sorting/filtering purposes
@@ -329,7 +330,7 @@ class Candidate extends BaseModel
   {
     if( !$this->exists()) return 'icon-status-red';
 
-    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['finalized'] )
+    if( $this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['finalized'] )
       return 'icon-status-red';
 
     elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
@@ -393,7 +394,6 @@ class Candidate extends BaseModel
     return 'No activity';
   }
 
-
   /**
    * Returns 'true' if a the application has the given status.
    * If the applcation doesn't exist it has no status
@@ -414,9 +414,9 @@ class Candidate extends BaseModel
     {
       if( isset(self::$_STATUS[$cur]) )
         $cur = self::$_STATUS[$cur];
-
+      
       if( $this->status == $cur ) return true;
-  }
+    }
 
     return false;
   }
@@ -477,6 +477,7 @@ class Candidate extends BaseModel
     if( !$this->exists() ) return false;
 
     if( $this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready'] ) return false;
+
     if( is_object($user) ) $userId = $user->id;
     else $userId = $user;
 
@@ -566,7 +567,7 @@ class Candidate extends BaseModel
     if( is_object($user) ) $userId = $user->getPK();
     else 
     {
-    $userId = $user;
+      $userId = $user; 
       $user = $this->load->model_temp('htw_user', true);
       $user->read($userId);
     }
@@ -593,7 +594,7 @@ class Candidate extends BaseModel
       if( !$user->hasCompleted('email') )
         $this->status = self::$_STATUS['ready'];
       else
-      $this->status = self::$_STATUS['applied'];
+        $this->status = self::$_STATUS['applied'];
     }
 
     // Save the record here to get an id if it is new
@@ -629,6 +630,7 @@ class Candidate extends BaseModel
     $this->provider_id = $userId;
     $this->invite_msg = $msg;
     $this->invited = 1;
+
     $this->status = self::$_STATUS['invited'];
 
     // Save the record here to get an id if it is new

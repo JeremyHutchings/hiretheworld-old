@@ -394,7 +394,6 @@ class Job extends BaseProject
     return ( ($user_id == $this->owner_id) or $this->candidate($user_id)->exists()
           or (!$this->is('draft') and !$this->is('pending') and !$this->private and !$this->deleted) );
   }
-
   /**
    * Returns 'true' if the job is paid at an hourly rate.
    *

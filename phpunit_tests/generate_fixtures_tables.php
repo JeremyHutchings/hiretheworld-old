@@ -19,7 +19,7 @@
     'contest_answers',
     'contest_budget_types',
     'contest_budget_types_features_project_types',
-    'contest_feature_types',
+    'feature_types',
     'contest_features_available',
     'contest_features_project_types',
     'contest_questions',

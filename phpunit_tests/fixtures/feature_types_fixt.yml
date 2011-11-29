@@ -1,0 +1,6 @@
+- id: 1
+  name: free
+- id: 2
+  name: paid
+- id: 3
+  name: discounted

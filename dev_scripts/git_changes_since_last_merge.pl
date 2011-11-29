@@ -38,15 +38,23 @@ foreach my $change (@changes)
 
 }
 
+print "<html><body>";
+
 my $time = localtime();
-print "changes merged into branch \"$branch\" at $time:\n\n";
+print "<h1>changes merged into branch \"$branch\" on $time:</h1>\n";
 
+my $keys = '';
 my @keys = sort(keys(%refs));
-my $keys = join(", ", @keys);
-print "redmine tickets referenced:\n\n$keys\n\n";
+foreach my $key (@keys)
+{
+  $keys .= "<li><a href=\"http://redmine.hiretheworld.com/issues/$key\">$key</a></li>\n";
+}
+$keys = "<ul>\n$keys</ul>";
 
-print "----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- -----\n\n\n\n";
+print "<h2>redmine tickets referenced:</h2>\n\n$keys\n\n";
 
-my $changelog = join("\n\n----- ----- ----- ----- ----- -----\n\n", @changelog);
-print "change log:\n\n----- ----- ----- ----- ----- ----- ----- ----- ----- ----- ----- -----\n\n$changelog\n\n----- ----- ----- ----- ----- -----\n\n";
 
+my $changelog = join("\n<hr />\n", @changelog);
+print "<h2>change log:</h2>\n<hr />\n$changelog\n<hr />\n";
+
+print "</body></html>";

@@ -609,6 +609,7 @@ class HTW_User extends BaseModel
     }
     return count( $this->token($type) ) > 0;
   }
+
   /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
@@ -1442,6 +1443,7 @@ class HTW_User extends BaseModel
     $this->save();
     $this->addType($type);
   }
+
   /**
    * user authentication: checks if the username and password match the database record
    * and if they do - populates current user objects
@@ -2334,7 +2336,10 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> master
   public function addType($type)
   {
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
@@ -2387,7 +2392,10 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> master
   /**
    * Returns an array of jobs and contests belonging to a user for use in the feedback section.
    */

@@ -122,32 +122,33 @@ class Applications extends CI_Controller {
 
   function create($jobID)
   {
-      // check if user has already applied or been rejected
-      $this->job->read($jobID);
+    // check if user has already applied or been rejected
+    $this->job->read($jobID);
 
-      if( $this->auth_user->owns($this->job) )
-      {
-        $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
-        redirect('freelance/jobs/view/'.$jobID);
-      }
-      elseif( !$this->job->acceptsApplications() )
-      {
-        $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
-        redirect('freelance/jobs/view/'.$jobID);
-      }
-      else
-      {
+    if( $this->auth_user->owns($this->job) )
+    {
+      $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+      redirect('freelance/jobs/view/'.$jobID);
+    }
+    elseif( !$this->job->acceptsApplications() )
+    {
+      $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
+      redirect('freelance/jobs/view/'.$jobID);
+    }
+    else
+    {
       if( !$this->auth_user->loggedIn() )
         $this->session->set_userdata('prelogin_request_uri', $_SERVER['REQUEST_URI']);
-        $this->application = $this->job->candidate( $this->auth_user->id );
 
-        // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
+      $this->application = $this->job->candidate( $this->auth_user->id );
+
+      // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
       if( !$this->application->status 
         or $this->application->is('withdrawn') 
         or $this->application->is('draft')
         or $this->application->is('ready')
         or $this->application->is('invited') ) 
-        {
+      {
           $this->load->model('contract_terms');
 
         $this->load->model('country', 'country', true);
@@ -162,21 +163,20 @@ class Applications extends CI_Controller {
           $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
           $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
         }
-          $data['assets'] = get_assets('freelance/applications/form');
-          $data['page_title'] ='Apply for '.$this->job->title;
-          $data['page_description'] = '';
-          $data['view'] = 'applications/form';
-          $data['page'] = 'form';
-          $this->load->view('includes/main', $data);
-        }
-        else
-        {
-          $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
-          redirect('freelance/jobs/view/'.$jobID);
-        }
+        $data['assets'] = get_assets('freelance/applications/form');
+        $data['page_title'] ='Apply for '.$this->job->title;
+        $data['page_description'] = '';
+        $data['view'] = 'applications/form';
+        $data['page'] = 'form';
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
+        redirect('freelance/jobs/view/'.$jobID);
       }
     }
-
+  }
 
   /**
    * ajaxSave 
