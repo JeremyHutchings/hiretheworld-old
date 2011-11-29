@@ -1,11 +1,13 @@
 /** For the approval badge that appears beside all approved users' profile image */
 
-.approval_badge
+.comment .comment-avatar img.approval_badge
 {
-  position: relative;
+  position: absolute;
   z-index: 10;
-  left: -22px;
-  top: 5px;
+  top: 20px;
+  left: 20px;
+  width: 20px;
+  height: 20px;
 }
 
 #wrap-up-page .comment-profile-box
@@ -20,17 +22,12 @@
 
 .approval_badge_tooltip
 {
-  float: left;
   display: none;
   z-index: 20;
-  left: 80px;
-  top: -45px;
-  white-space: nowrap;
-  position: relative;
-  overflow: visible;
+  position: absolute;
   background: #383230;
   color: white;
-  font-size: 11pt;
+  font-size: 8pt;
   padding: 3px 5px 3px 5px;
 }
 

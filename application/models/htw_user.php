@@ -2199,7 +2199,7 @@ class HTW_User extends BaseModel
    *
    * @return boolean
    */
-  public function owns($object)
+  public function owns($object, $strict = false)
   {
     if( !$this->loggedIn() )
       return false;
@@ -2207,32 +2207,32 @@ class HTW_User extends BaseModel
     switch ( get_class($object) )
     {
     case 'Job':
-      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Assignment':
-      return ( $this->id == $object->job()->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->job()->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'PaymentMethod':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Project':
-      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Entry':
-      return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->designer_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Comment':
-      return ( $this->id == $object->user_id ) or ( $this->isModerator() );
+      return ( $this->id == $object->user_id ) or ( !$strict && $this->isModerator() );
       break;
     case 'Payment':
       $ci = &get_instance();
       $ci->load->model('payment', 'payment', true);
       if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
-        return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return ( $object->source()->job()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
-        return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return ( $object->source()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       elseif( $object->is('freelance posting fee') )
-        return( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return( $object->source()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       else
         return false;
       break;
