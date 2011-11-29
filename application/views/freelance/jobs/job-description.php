@@ -116,11 +116,11 @@
         </div>
 
         <div class="span-7">
-          <?= form_dropdown('choose_job_type', job::$_TYPES, $job->type, 'id="choose_job_type"') ?>
+          <?= form_dropdown('type', job::$_TYPES, $job->type, 'id="choose_job_type"') ?>
         </div>
 
         <ul class="span-15 append-bottom">
-          <li class="job_type hourly span-7 hidden">
+          <li class="job_type hourly span-7 <?= $job->isHourly() ? '' : 'hidden' ?>">
             <? /*form_radio( array(
               'id' => 'hourly',
               'name'=>'type',
@@ -143,7 +143,7 @@
             </div>
           </li>
 
-          <li class="job_type fixed span-7 hidden">
+          <li class="job_type fixed span-7 <?= $job->isFixed() ? '' : 'hidden' ?>">
             <? /*form_radio( array(
               'id' => 'fixed',
               'name'=>'type',
@@ -158,7 +158,7 @@
             <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="budget_fixed" class="currency price"') ?> <span>USD</span>
           </li>
 
-          <li class="job_type per_unit span-7 hidden last">
+          <li class="job_type per_unit span-7 <?= $job->isPerUnit() ? '' : 'hidden' ?> last">
             <? /*form_radio( array(
               'id' => 'per_unit',
               'name'=>'type',
