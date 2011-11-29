@@ -2011,7 +2011,7 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('step') == 4 )
     {
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
       $data['years'] = array();
       for( $i = 0; $i <= 10; $i++ )
