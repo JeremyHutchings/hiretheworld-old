@@ -1804,7 +1804,8 @@ class Projects extends CI_Controller {
 
         $this->projectWinner->load($winner);
         if(
-           !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
+           !$this->projectWinner->requiresRating()
+           or !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
            or ( count($this->project->prizes(true)) > 0 ) )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];

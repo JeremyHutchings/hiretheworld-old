@@ -71,14 +71,14 @@ class SystemLog extends BaseModel
     'Assignment'    => 31,  // Freelance Assignment
     'SystemProject' => 50,  // system projects
     'UserFilter'    => 100, // custom user filters
-    'SystemLog'     => 999 // allow the system log to log itself (for unit testing only)
+    'SystemLog'     => 999, // allow the system log to log itself (for unit testing only)
   );
 
   /** @var array - mapping table to give each global model object an id */
   protected static $_GLOBAL_TYPES = array(
     'BaseModel'     => 0,  // base model
     'BaseProject'   => 1,  // jobs (contests, freelance, video)
-    'CI_Email'      => 10  // Emails
+    'CI_Email'      => 10, // Emails
   );
 
   /** @var array - predefined message types (belongs to base model) */
@@ -88,7 +88,7 @@ class SystemLog extends BaseModel
     2   => 'record updated',
     3   => 'record deleted',
     998 => 'generic message', // use $message_text field
-    999 => 'max base model message'
+    999 => 'max base model message',
   );
 
   // number of message types per object type
