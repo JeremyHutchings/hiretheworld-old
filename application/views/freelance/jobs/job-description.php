@@ -116,67 +116,64 @@
         </div>
 
         <div class="span-7">
-          <?= form_dropdown('type', job::$_TYPES, $job->type, 'id="choose_job_type"') ?>
-        </div>
+          <?= form_dropdown('type', $job_types, $job->type, 'id="choose_job_type" class="required"') ?>
 
-        <ul class="span-15 append-bottom">
-          <li class="job_type hourly span-7 <?= $job->isHourly() ? '' : 'hidden' ?>">
-            <? /*form_radio( array(
-              'id' => 'hourly',
-              'name'=>'type',
-              'checked' => $job->isHourly(),
-              'value' =>job::$_HOURLY_TYPE
-            ) );*/ ?>
-            <?= form_label('Hourly Pricing', 'hourly') ?>
-            <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
+          <div class="hourly job_type <?= $job->isHourly() ? '' : 'hidden' ?>">
             <?= form_label('How long will your job last?', 'duration', array('class'=>'lite')) ?>
-            <?= form_dropdown('duration', $duration_types, $job->duration, 'id="duration"') ?>
+            <?= form_dropdown('duration', $duration_types, $job->duration, 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
 
             <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workload_types, $job->workload, 'id="workload"') ?>
-
-            <div class="align-left">
-              <?= form_label('What is the rate per hour?', 'budget_hourly', array('class'=>'lite')) ?>
-              <? ( $job->isHourly() )? $budget = $job->budget : $budget = null; ?>
-              <span class="dollar">$</span>&nbsp;<?= form_input('budget_hourly', format_number($budget, 2), 'id="budget_hourly" class="currency price"') ?> <span>USD</span>
-              <? // TODO rating bar ?>
-            </div>
-          </li>
-
-          <li class="job_type fixed span-7 <?= $job->isFixed() ? '' : 'hidden' ?>">
-            <? /*form_radio( array(
-              'id' => 'fixed',
-              'name'=>'type',
-              'checked' => $job->isFixed(),
-              'value' =>job::$_FIXED_BUDGET_TYPE
-            ) );*/ ?>
-            <?= form_label('Fixed Budget', 'fixed') ?>
-            <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
-
-            <?= form_label('What is your total budget?', 'budget_fixed', array('class'=>'lite')) ?>
-            <? ( $job->isFixed() )? $budget = $job->budget : $budget = null; ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_fixed', format_number($budget, 2), 'id="budget_fixed" class="currency price"') ?> <span>USD</span>
-          </li>
-
-          <li class="job_type per_unit span-7 <?= $job->isPerUnit() ? '' : 'hidden' ?> last">
-            <? /*form_radio( array(
-              'id' => 'per_unit',
-              'name'=>'type',
-              'checked' => $job->isPerUnit(),
-              'value' =>job::$_PER_UNIT_TYPE
-            ) );*/ ?>
-            <?= form_label('Per Unit', 'per_unit') ?>
-            <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
-
+            <?= form_dropdown('workload', $workload_types, $job->workload, 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
+          </div>
+          <div class="per_unit job_type <?= $job->isPerUnit() ? '' : 'hidden' ?>">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
             <?= form_input('unit_name', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
-            <br />
+          <br />
+          </div>
 
-            <?= form_label('What is your per-unit price?', 'budget_per_unit', array('class'=>'lite')) ?>
-            <? ( $job->isPerUnit() )? $budget = $job->budget : $budget = null; ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_per_unit', format_number($budget, 2), 'id="budget_per_unit" class="currency price"') ?> <span>USD</span>
+
+          <?
+          $pricing_text = 'money';
+          switch($job->type)
+          {
+            case Job::$_FIXED_BUDGET_TYPE:
+              $pricing_text = 'total budget?';
+              break;
+            case Job::$_HOURLY_TYPE:
+              $pricing_text = 'rate per hour?';
+              break;
+            case Job::$_PER_UNIT_TYPE:
+              $pricing_text = 'per-unit price?';
+              break;
+            default:
+              $pricing_text = 'money?';
+              break;
+          }
+          ?>
+
+          <div class="price <?= $job->isUnknown() ? 'hidden' : '' ?>">
+            <?= form_label('What is your '.$pricing_text, 'budget', array('class'=>'lite')) ?>
+            <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
+          </div>
+        </div>
+
+        <ul class="span-7 append-bottom">
+          <li class="job_type fixed span-7">
+            <?= form_label('Fixed Budget', 'fixed', array('class' => ($job->isFixed() and !$job->isUnknown() ? '' : 'hint'))) ?>
+            <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
+          </li>
+
+          <li class="job_type hourly span-7 prepend-top">
+            <?= form_label('Hourly Pricing', 'hourly', array('class' => ($job->isHourly() and !$job->isUnknown() ? '' : 'hint'))) ?>
+            <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
+          </li>
+
+          <li class="job_type per_unit span-7 prepend-top">
+            <?= form_label('Per Unit', 'per_unit', array('class' => ($job->isPerUnit() and !$job->isUnknown() ? '' : 'hint'))) ?>
+            <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
           </li>
         </ul>
+
       </div>
       <? // job_types ?>
       <span class="hint"><strong>Important: </strong>All jobs must be a minimum of $5</span>

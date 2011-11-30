@@ -330,7 +330,7 @@ $(function() {
   });
 
   // insert the budget into the hidden field
-  $('.price').change(function(ev) {
+  $('input.price').change(function(ev) {
     $('input[name="budget"]').val( $(this).val() );
   });
 
@@ -340,20 +340,37 @@ $(function() {
     var element = $('ul.job_type');
     switch ($(this).val()) {
       case 'h':
-        element = $('li.hourly');
+        $('div.price').show();
+        element = $('div.hourly');
+        list_element = $('li.hourly');
+        pricing_text = 'rate per hour?';
         break;
       case 'f':
-        element = $('li.fixed');
+        $('div.price').show();
+        element = $('div.fixed');
+        list_element = $('li.fixed');
+        pricing_text = 'total budget?';
         break;
       case 'p':
-        element = $('li.per_unit');
+        $('div.price').show();
+        element = $('div.per_unit');
+        list_element = $('li.per_unit');
+        pricing_text = 'per-unit price?';
+        break;
+      default:
+        $('div.price').hide();
+        list_element = $('li.job_type');
+        pricing_text = 'money?';
         break;
     }
-    $('.price, .job_type select, #unit_name').not($(this)).val('').removeClass('ok notok').prev('label').removeClass('ok notok');
-    $('.price, .job_type select, #unit_name').not('#hourly_budget').val('');
-    $('.price, .job_type select').removeClass('required notok ').qtip('destroy').prev('label').removeClass('notok');
-    $('li.job_type').hide();
-    $('.price, .job_type select', element).addClass('required ');
+    $('.job_type select, #unit_name').not($(this)).val('').removeClass('ok notok').prev('label').removeClass('ok notok');
+    $('.job_type select').removeClass('required notok ok').qtip('destroy').find('option').attr('selected', false).parent().val(null).prev('label').removeClass('notok ok');
+    $('div.job_type').hide();
+    element.find('select.job_type').addClass('required');
+    $('label[for="budget"]').html("What is your " + pricing_text);
+
+    $('li.job_type').children('label').addClass('hint');
+    list_element.children('label').removeClass('hint');
     element.show();
   });
 
