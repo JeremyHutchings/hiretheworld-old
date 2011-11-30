@@ -353,7 +353,7 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => true
     ),
-    /*'42' => array(
+    '42' => array(
       'label' => 'Pitch Submitted',
       'code'  => 'v',
       'email' => 'emails/vt-pitch-new',
@@ -408,7 +408,7 @@ class Notification extends BaseModel
       'email' => 'emails/vt-weekly-bonus',
       'user'  => 'p',
       'default' => true
-    ),*/
+    ),
     '50' => array(
       'label' => 'Job Criteria Change',
       'code'  => 'j',
@@ -462,14 +462,14 @@ class Notification extends BaseModel
       'user'  => 'c',
       'default' => true
     ),
-    /*
+    
     '57' => array(
       'label' => 'Entry Upload Failed',
       'code'  => 'v',
       'email' => 'emails/vt-entry-upload-failed',
       'user'  => 'p',
       'default' => true
-    ),*/
+    ),
     '58' => array(
       'label' => 'Job Bid Changed',
       'code' => 'j',
