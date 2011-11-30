@@ -55,7 +55,7 @@
 	margin: 0;
 }
 
-.box {
+.content .box {
 	position: relative;
 	background: none repeat scroll 0 0 #FFFFFF;
 	border: 1px solid #CECECE;
