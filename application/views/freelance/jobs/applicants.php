@@ -11,7 +11,7 @@
     <?
       $application->load($candidate);
       $candidate = $application->provider();
-      $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() );
+      $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->is('archived') );
       $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
       $pending = $application->is('pending');
     ?>
@@ -126,8 +126,8 @@
               <? endif ?>
               <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
             </div>
-            <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter)) ?></div>
-            <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
+            <div class="span-11 last header-sm append-bottom" id = "coverletter-content read-more"><?= auto_link(nl2br($application->_html->cover_letter)) ?></div>
+
           </div>
 
           <form class = "span-11 last hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
@@ -228,20 +228,21 @@
               <?= form_hidden('application_id', $application->id) ?>
               <div class="span-12 grey-background message-box" id = "message-iputbox">
                 <div class = "span-12 red bold" id = "error-box">&nbsp</div>
-                <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
+                <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body textarea2"') ?>
                 </div>
-                <div class = "span-2 last float-right"><a class="btn-send action small" href="#" >Send</a>
-                </div>
-                <div class="span-12 last fileinputs">
+                
+                <div class="span-10 last fileinputs">
                   <input name = "attachment" type="file" class="file" />
-                  <div class="fakefile span-12 last">
-                    <span class = "icon-attachment"><span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> </span>
-                    <span class = "span-1 last hidden" id = "delete-file-icon">
-                      <img src = "/application/images/icon/list-item-delete.png">
-                    </span>
-                    <span class = "span-5 last" id = "upload-file-name"></span>
+                  <div class="fakefile span-10 last">
+                    <span class = "client-attachement icon-attachment"><span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> </span>
+                      <br/>
+                      <span class = "span-1 last hidden" id = "delete-file-icon">
+                        <img src = "/application/images/icon/list-item-delete.png">
+                      </span>
+                      <span class = "span-5 last" id = "upload-file-name"></span>
                   </div>
                 </div>
+                <div class = "span-2 last float-right" id = "send-butt"><a class="btn-send action small" href="#" >Send</a></div>
               </div>
             </form>
           <? endif ?>

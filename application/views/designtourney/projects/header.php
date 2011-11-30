@@ -147,7 +147,13 @@
             <? endif ?>
           </td>
           <td></td>
-          <td></td>
+          <td><? if( $project->extended ): ?>
+                <a href="#" id="contest-extension">Contest Extended!</a>
+                <div class="hidden" id="contest-extension-content">
+                <p>The contest holder has purchased a 5 days extension!</p>
+              </div>
+              <? endif ?>
+          </td>
           <td class = "last-child"></td>
         </tr>
       </tbody>
