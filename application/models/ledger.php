@@ -451,7 +451,7 @@ class Ledger extends BaseModel
    *
    * Returns an array of obect:
    * - pairs: transaction pairs
-   * - route: source user, source project id, target user, payment method => amount
+   * - route: source user, source project id, target user, payment method => balance object
    * - charges: user, payment method => amount
    * target project id => balance
    */
@@ -479,10 +479,31 @@ class Ledger extends BaseModel
       // $xroute
       if (!isset($xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id]))
       {
+        // keep track of what should eventually be transferred from the
+        // source user-project to the target user-project (by payment
+        // method id)
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] = 0;
       }
 
       $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] += $source->debit;
+
+      if (!isset($xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances']))
+      {
+        // - project balances are transfers from the source project
+        // - global balances are transfers from the source user's null
+        //   project
+        $obj = new stdClass;
+
+        $obj->project_default = 0;
+        $obj->project_credits = 0;
+        $obj->project_discount = 0;
+
+        $obj->global_default = 0;
+        $obj->global_credits = 0;
+        $obj->global_discount = 0;
+
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances'] = $obj;
+      }
 
       // $charges
       if (!isset($charges[$source->user_id][$source->payment_method_id]))
@@ -2403,139 +2424,78 @@ class Ledger extends BaseModel
   /**
    * complete transfer by currency
    *
-   * Helper function for completeTransfer
+   * Helper method for completeTransfer.
+   *
+   * @param integer
+   * @param integer
+   * @param string
+   * @param bool
+   * @return mixed integer|false
    */
   protected static function completeTransferByCurrency($user_id = false, $project_id = false, $currency = null, $use_credits = true)
   {
+    // pending will contain a record of all transactions to run after
+    // charges are all processed
     $pending = self::pendingTransferRoutes($user_id, $project_id, $currency);
+
+    // book-keeping for all the completed balances we'll be using
     $balances = self::balanceByUserProjectAttr($user_id, $project_id, $currency);
+
+    // use any project balances first
+    self::completeTransferProcessProjects($pending, $balances);
+
+    // use global credits on type 2 transfers only
+
+    // use global credits on type 1 transfers only
 
     print_r($pending);
     print_r($balances);
 
+    // now that transfer processing is complete, we can undo pending
+    // transfers and mark them as done
+    $pending_transaction_ids = array_keys($pending->pairs);
+    $undo_transaction_ids = self::undoTransactionIds($pending_transaction_ids);
+    $undo_pending_transaction_ids = self::setTransactionAttr(array_merge($pending_transaction_ids, $undo_transaction_ids), self::$_ATTR['completed']);
   }
 
   /**
-   * convert pending to completed transfers
+   * process project balances
    *
-   * Balance 'pending' rows and create analogous 'completed' rows.
-   * Payment method ids and notes are copied for the source debit row.
+   * Helper method for completeTransferByCurrency.  Only process
+   * existing balances on projects.
    *
-   * @param integer
-   * @return array|false
+   * Parameters are passed in by reference and will be modified to
+   * account for any transfers.
+   *
+   * @param object
+   * @param array
+   * @return void
    */
-  protected static function completeTransferConvertPending($project_id, $currency = null)
+  protected static function completeTransferProcessProjects(&$pending, &$balances)
   {
-    $transaction_ids = self::listTransactionIds(false, $project_id, false, self::$_STATUS['pending'], $currency, false, false, self::$_ATTR['completed'] | self::$_ATTR['reversed']);
-    $transaction_pairs = self::listTransactionPairs($transaction_ids);
-    if (empty($transaction_pairs))
+    $route = &$pending->route;
+    $charges = &$pending->charges;
+
+    foreach ($route as $source_user_id => $source_projects)
     {
-      return false;
-    }
-
-    $new_transaction_ids = array();
-    foreach ($transaction_pairs as $transaction_id => $transaction_pair)
-    {
-      $source = new self;
-      $target = new self;
-
-      if
-        (
-          (
-            ($transaction_pair[0]->status == self::$_STATUS['proposed']) ||
-            ($transaction_pair[1]->status == self::$_STATUS['proposed'])
-          ) &&
-          ($transaction_pair[0]->user_id === $transaction_pair[1]->user_id) &&
-          ($transaction_pair[0]->project_id === $transaction_pair[1]->project_id) &&
-          ($transaction_pair[0]->type === $transaction_pair[1]->type) &&
-          ($transaction_pair[0]->attr === $transaction_pair[1]->attr)
-        )
+      foreach ($source_projects as $source_project_id => $target_users)
       {
-        // handle the case where the row is a status change (from
-        // proposed into pending)
-        $idx = ($transaction_pair[0]->status == self::$_STATUS['pending']) ? 0 : 1;
-
-        // move from pending to completed, so initialize on the half that
-        // contains the pending state
-        $source->load($transaction_pair[$idx]);
-        $target->load($transaction_pair[$idx]);
-
-        // clear ids so that we can rewrite
-        $source->id = null;
-        $target->id = null;
-
-        $source->setModified();
-        $target->modified = $source->modified;
-
-        // we don't expect half-transactions to fail so we won't check
-        // for failures or reverse transactions
-        if ($idx == 0)
+        foreach ($target_users as $target_user_id => $target_projects)
         {
-          $source->status = self::$_STATUS['completed'];
-          $source->save();
-          $source->transaction_id = $source->id;
-          $source->save();
+          foreach ($target_projects as $target_project_id => $payment_methods)
+          {
+            foreach ($payment_methods as $payment_method_id => $amount)
+            {
+            }
 
-          $target->transaction_id = $source->transaction_id;
-          list($target->debit, $target->credit) = array($target->credit, $target->debit);
-          $target->payment_method_id = null;
-          $target->note = null;
-          $target->save();
-        }
-        else
-        {
-          list($source->debit, $source->credit) = array($source->credit, $source->debit);
-          $source->save();
-          $source->transaction_id = $source->id;
-          $source->save();
+          }
 
-          $target->transaction_id = $source->transaction_id;
-          $target->status = self::$_STATUS['completed'];
-          $target->save();
         }
 
-        // store new transaction ids in list to update
-        $new_transaction_ids[] = $source->transaction_id;
-      }
-      elseif
-        (
-          ($transaction_pair[0]->status == self::$_STATUS['proposed']) &&
-          ($transaction_pair[1]->status == self::$_STATUS['proposed']) &&
-          (
-            ($transaction_pair[0]->user_id !== $transaction_pair[1]->user_id) ||
-            ($transaction_pair[0]->project_id !== $transaction_pair[1]->project_id) ||
-            ($transaction_pair[0]->type !== $transaction_pair[1]->type) ||
-            ($transaction_pair[0]->attr !== $transaction_pair[1]->attr)
-          )
-        )
-      {
-        // handle the case where the row is a transfer (from one
-        // user/project account to another)
-        $last_transaction_ids = self::transitionHelper($transaction_pair[0]->transaction_id, self::$_STATUS['completed']);
-        if (!$last_transaction_ids)
-        {
-          self::reverseTransactionIds($new_transaction_ids);
-          return false;
-        }
-        $new_transaction_ids = array_merge($new_transaction_ids, $last_transaction_ids);
       }
 
     }
 
-    // operate on all affected transaction ids
-    $transaction_ids = array_merge($transaction_ids, $new_transaction_ids);
-
-    // set 'completed' attribute bit to indicate that we don't want to
-    // process these transactions again
-    $ci = &get_instance();
-    $status = $ci->db->set('attr', 'attr|' . self::$_ATTR['completed'], false)->where_in('transaction_id', $transaction_ids)->where('status <>', self::$_STATUS['proposed'])->update($source->_table);
-    if (!$status)
-    {
-      self::reverseTransactionIds($new_transaction_ids);
-      return false;
-    }
-
-    return $new_transaction_ids;
   }
 
   /**
@@ -2572,6 +2532,34 @@ class Ledger extends BaseModel
     }
 
     return self::$_CURRENCY_DEFAULT;
+  }
+
+  /**
+   * set attributes for transactions ids
+   *
+   * Set the attribute fields for $transaction_ids with the contents of
+   * $set.  Clear any attribute in $clear.
+   *
+   * $set has precedence over $clear.
+   *
+   * Return $transaction_ids.
+   *
+   * @param array
+   * @param integer
+   * @param integer
+   * @return array
+   */
+  protected static function setTransactionAttr($transaction_ids, $set = false, $clear = false)
+  {
+    $set = (is_numeric($set)) ? $set : 0;
+    $clear = (is_numeric($clear)) ? $clear : 0;
+
+    $self = new self;
+
+    $ci = &get_instance();
+    $ci->db->set('attr', "(attr & ~$clear) | $set", false)->where_in('transaction_id', $transaction_ids)->update($self->_table);
+
+    return $transaction_ids;
   }
 
   /**
@@ -2856,7 +2844,7 @@ class Ledger extends BaseModel
   }
 
   /**
-   * helper function for transfer and proposeTransfer
+   * helper method for transfer and proposeTransfer
    *
    * Source and target user and project ids are converted to null if
    * they are empty.  Target project id, type, and attr default to the
@@ -2956,7 +2944,7 @@ class Ledger extends BaseModel
   }
 
   /**
-   * helper function to transfer between states
+   * helper method to transfer between states
    *
    * Transfer between states by balancing funds across states in a 3
    * step process so that the new state has the same balance as the old
@@ -3086,6 +3074,12 @@ class Ledger extends BaseModel
       return ($payment_method->user_id == $user_id) ? $payment_method->id : null;
     }
 
+    static $cache = array();
+    if (isset($cache[$user_id]))
+    {
+      return $cache[$user_id];
+    }
+
     // get default payment method
     $ci = &get_instance();
     $user = $ci->load->model_temp('HTW_User', true);
@@ -3094,7 +3088,9 @@ class Ledger extends BaseModel
     if ($user->exists())
     {
       $payment_method = $user->primaryPaymentMethod();
-      return ($payment_method->exists()) ? $payment_method->id : null;
+      $cache[$user_id] = ($payment_method->exists()) ? $payment_method->id : null;
+
+      return $cache[$user_id];
     }
 
     // error...
