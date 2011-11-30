@@ -168,15 +168,38 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
+<<<<<<< HEAD
       $this->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
+=======
+      $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
+    
+    // Search by name: username, first or last name
+    if ( isset($conditions['name']) )
+    {
+      $keyword = $conditions['name'];
+      if( !empty($keyword) )
+        $conditions['name_search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%')");
+      unset($conditions['name']);
+    }
 
-    //if ( isset($conditions['search']) )
-    //{
-    //  $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
-    //  $keyword = $conditions['search'];
-    //  $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
-    //  unset($conditions['search']);
-    //}
+    // Search by skills
+    if ( isset($conditions['skill']) )
+    {
+      $keyword = $conditions['skill'];
+      if( !empty($keyword) )
+        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+      unset($conditions['skill']);
+    }
+>>>>>>> new-profiles-backend-ref-2285
+
+    // Search by anything
+    if ( isset($conditions['search']) )
+    {
+      $keyword = $conditions['skill'];
+      if( !empty($keyword) )
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+      unset($conditions['search']);
+    }
 
     return $conditions;
   }
@@ -280,40 +303,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * returns a product-specific model for the current user
-   *
-   * @return {object}
-   */
-  public function childModel($className)
-  {
-    $ci = &get_instance();
-    $ret = $ci->load->model_temp($className, true);
-    if( $this->exists() ) $ret->read($this->getPK());
-    return $ret;
-  }
-
-  /**
-   * checks if this user is (was) hired as a freelancer for the given job
-   *
-   * @return boolean
-   */
-  public function isHired($job)
-  {
-    if( !$this->exists() ) return false;
-
-    if( is_object($job) ) $job_id = $job->id;
-    else $job_id = $job;
-
-    if( !$job_id ) return false;
-
-    $CI = &get_instance();
-    $CI->load->model('assignment', 'assignment', true);
-    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
-
-    return ( $cnt > 0 );
-  }
-
-  /**
    * checks if this user is involved in the given contract as a freelancer or an employer
    *
    * @return boolean
@@ -398,7 +387,7 @@ class HTW_User extends BaseModel
       return array();
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'deleted'=>0) );
+    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
   }
 
   /**
@@ -578,10 +567,44 @@ class HTW_User extends BaseModel
     return ($this->balance(null, 1, true) >= $payment);
   }
 
+  /** Returns the connection tokens for the user ( facebook or twitter tokens ).
+    * @param string $type
+    * @return $tokens string
+    */
+
+  public function token($type)
+  {
+    $index = '_tokens_'.$this->id.'_'.$type;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $type = self::$_TOKEN_TYPES[$type];
+      $this->_custom_vars[$index] = $this->db->select('*')
+        ->where( 'user_id', $this->id )
+        ->where( 'type', $type )
+        ->get('users_tokens')
+        ->row();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /** Returns true if the user has a token for facebook or twitter.
+    * @param string $type
+    * @return boolean
+    */
+
+  public function isConnected($type)
+  {
+    if( $type == 'twitter' )
+    {
+      $type = 'twitter_oauth';
+    }
+    return count( $this->token($type) ) > 0;
+  }
+
   /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
-  function saveToken($token, $type)
+  public function saveToken($token, $type)
   {
     if ( $this->exists() )
     {
@@ -593,7 +616,7 @@ class HTW_User extends BaseModel
   /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
-  function removeToken($type)
+  public function removeToken($type)
   {
     if( $this->exists() )
     {
@@ -604,7 +627,7 @@ class HTW_User extends BaseModel
   /**
    * Returns default notifications settings for a new user
    */
-  function defaultNotifications($role = null)
+  public function defaultNotifications($role = null)
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
@@ -1114,10 +1137,8 @@ class HTW_User extends BaseModel
   {
     if ($userType == 'client' or $userType == 'cl')
       return $this->rating_client;
-    //return rating::clientAverage($this->id);
     elseif ($userType == 'provider' or $userType == 'pr')
       return $this->rating_provider;
-    //return rating::providerAverage($this->id);
     else
       return 0;
   }
@@ -1404,6 +1425,18 @@ class HTW_User extends BaseModel
       }
     }
     return false;
+  }
+
+  public function setType($type)
+  {
+    if ($this->user_type_id == 3) {
+      return;
+    }
+    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
+    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
+    $this->user_type_id = $type;
+    $this->save();
+    $this->addType($type);
   }
 
   /**
@@ -1979,30 +2012,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Return 'true' if the user sent $message (sender_id matches the user).
-   *
-   * @param message object $message
-   *
-   * @return boolean
-   */
-  public function sent($message)
-  {
-    return $message->sender_id == $this->id;
-  }
-
-  /**
-   * Return 'true' if the user received message, if the object is a message (receiver_id matches the user)
-   *
-   * @param object message $message
-   *
-   * @return boolean
-   */
-  public function received($message)
-  {
-    return $message->receiver_id == $this->id;
-  }
-
-  /**
    * Return 'true' if the user should get credited for the transaction
    *
    * @param payment object $payment
@@ -2121,7 +2130,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns 'true' if the user exists in the database. @todo any CodeIgniter properties?
+   * Returns 'true' if the user id is set
    *
    * @return boolean
    */
@@ -2322,47 +2331,12 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
-  public function setType($type)
-  {
-    if ($this->user_type_id == 3) {
-      return;
-    }
-    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
-    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
-    $this->user_type_id = $type;
-    $this->save();
-    $this->addType($type);
-  }
-
   public function addType($type)
   {
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
     elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
     if( !$this->hasRole($type) )
       $this->db->insert('users_types', array('user_id'=>$this->id, 'type'=>$type));
-  }
-
-  /**
-   * Saves the last project created by this user.
-   * Is being used with employer's bypass to redirect the user back to the last
-   * created contest's brief after the email confirmation
-   *
-   * @param {integer} $projectId : contest ID. Set $projectId to '' to clear the redirection
-   */
-  function saveLastProject($projectId = '', $projectSite = '')
-  {
-    $this->db->update('users', array('last_project'=>$projectId, 'last_project_site' => $projectSite), array('id'=>$this->id));
-  }
-
-  /**
-   * Returns a sorted list of users; includes a first_char column to allow easy segmentation by letter
-   *
-   * @access public
-   * @return array
-   */
-  public function getUsersList()
-  {
-    return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'null\') as user_name, coalesce(nullif(first_name, \'\'), \'null\') as first_name, coalesce(nullif(last_name, \'\'), \'null\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'null\') as first_char from users order by first_char, user_name;')->result_array();
   }
 
   /**
@@ -2407,40 +2381,6 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
-  }
-
-  /** Returns the connection tokens for the user ( facebook or twitter tokens ).
-    * @param string $type
-    * @return $tokens string
-    */
-
-  function token($type)
-  {
-    $index = '_tokens_'.$this->id.'_'.$type;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $type = self::$_TOKEN_TYPES[$type];
-      $this->_custom_vars[$index] = $this->db->select('*')
-        ->where( 'user_id', $this->id )
-        ->where( 'type', $type )
-        ->get('users_tokens')
-        ->row();
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /** Returns true if the user has a token for facebook or twitter.
-    * @param string $type
-    * @return boolean
-    */
-
-  function isConnected($type)
-  {
-    if( $type == 'twitter' )
-    {
-      $type = 'twitter_oauth';
-    }
-    return count( $this->token($type) ) > 0;
   }
 
   /**
@@ -2488,24 +2428,6 @@ class HTW_User extends BaseModel
     }
     $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null');
     return $this->db->select('COUNT(*) cnt')->get('user_activity')->row()->cnt;
-  }
-
-  public function updateJobs()
-  {
-    $name = '_update_jobs_'.now();
-    $notification_name = $name.'_notification';
-    $ci = &get_instance();
-    $ci->load->model('candidate', $name, true);
-    $ci->load->model('notification', $notification_name);
-
-    $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_STATUS['draft']))->result();
-    foreach ( $candidates as $c )
-    {
-      $ci->$name->load($c);
-      $ci->$name->status = candidate::$_STATUS['applied'];
-      $ci->$name->save();
-      $ci->$notification_name->newCandidate($ci->$name);
-    }
   }
 
   /**

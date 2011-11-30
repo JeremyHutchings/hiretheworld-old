@@ -4,7 +4,7 @@
  *
  * This class manages the table of assignments.
  * An assignment is a contract between an employer and a freelancer
- * regarding the certain job. This model refers to the freelancer model
+ * regarding the certain job. This model refers to the fr_user model
  * ($provider_id) and the job model ($job_id) classes.
  *
  * @package Freelance
@@ -703,7 +703,7 @@ class Assignment extends BaseProject
   public function comments($user)
   {
     $ret = '';
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return $ret;
 
     if( $user_id == $this->provider_id )
