@@ -99,7 +99,7 @@ function get_assets($path)
       break;
     case 'projects/wrapUp':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css', 'designtourney/mkt.css', 'designtourney/header.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js', 'designtourney/projects/comments.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/mine':
@@ -323,7 +323,7 @@ function get_assets($path)
     case 'contests/entries':
       $assets['scripts']=
         array(
-          'jquery/jquery.ui.datepicker.js',          
+          'jquery/jquery.ui.datepicker.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
           'jquery/sharethis.js',
@@ -351,7 +351,7 @@ function get_assets($path)
     case 'contests/clientAnalytics':
       $assets['scripts']=
         array(
-          'jquery/jquery.ui.datepicker.js',          
+          'jquery/jquery.ui.datepicker.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
           'jquery/sharethis.js',
@@ -379,7 +379,7 @@ function get_assets($path)
     case 'contests/myPitches':
       $assets['scripts']=
         array(
-          'jquery/jquery.ui.datepicker.js',          
+          'jquery/jquery.ui.datepicker.js',
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -451,7 +451,7 @@ function get_assets($path)
       break;
     case 'contests/approvePitches':
       $assets['scripts']=
-        array(        
+        array(
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -475,7 +475,7 @@ function get_assets($path)
       break;
     case 'contests/approveVideos':
       $assets['scripts']=
-        array(  
+        array(
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -507,7 +507,7 @@ function get_assets($path)
     {
     case 'projects/browse':
       $assets['scripts']=
-        array(          
+        array(
           'jquery/jquery.ui.slider.js',
           'jquery/modal.js',
           'projects/browse.js'
@@ -757,7 +757,7 @@ function get_assets($path)
 
       /* assets for jobs controller */
     case 'freelance/jobs/create':
-      $assets['style_sheets'] = 
+      $assets['style_sheets'] =
         array(
           'HTW/autocomplete.css',
           'HTW/modal.css',
@@ -765,10 +765,10 @@ function get_assets($path)
           'HTW/qtip.css',
           'freelance/posting-level.css'
         );
-      $assets['scripts'] = 
+      $assets['scripts'] =
         array(
-          'jquery/jquery.ui.datepicker.js', 
-          'jquery/autocomplete.js', 
+          'jquery/jquery.ui.datepicker.js',
+          'jquery/autocomplete.js',
           'jquery/modal.js',
           'freelance/jobs/create.js'
         );
