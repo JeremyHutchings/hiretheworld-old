@@ -1,58 +1,150 @@
-function save(draft, silent, onSuccess){
-  var submitURL = $('#base_url').val() + 'freelance/applications/ajaxSave';
-  
-  return function(ev){
-    if( typeof ev !== 'undefined' ) ev.preventDefault();
-
-    $('input[name="draft"]').val(draft);
-    $('input[name="silent"]').val(silent);
-    $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
-
-    if( (draft == 1) || $('form#application').valid() ) $('form#application').ajaxSubmit({
-      url : submitURL,
-      dataType: 'json',
-      success: function(data) {
-        if( silent && data.success ) checkUser(onSuccess);
-        else document.location.href = $('#base_url').val() + data.redirect;
-      }
-    });
-  }
-}
-
 $(function(){
   contactForm.email = $('input[name = "email-confirm"]').val();
   contactForm.contact = $('input[name = "contact-complete"]').val();
 
-  $('form#application').validate(
-  {
-    rules:
-    {
-      bid:
-      {
+  $('form#application').validate({
+    rules: {
+      bid: {
         min: 0
       },
-      upfront_percent:
-      {
+      upfront_percent: {
         min: 0,
         max: 100
+      },
+      user_name: {
+        remote: $('#base_url').val() + 'validate/username'
+      },
+      email: {
+        remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+      },
+      confirm_password: {
+        equalTo: $('input[name="password"]')
+      },
+      first_name: {
+        required: true,
+        minlength: 2,
+        remote: {
+          url: $('#base_url').val() + 'validate/characters/letter/',
+          data: {
+            value: function() {
+              return $('input[name="first_name"]').val();
+            }
+          }
+        }
+      },
+      last_name: {
+        required: true,
+        minlength: 2,
+        remote: {
+          url: $('#base_url').val() + 'validate/characters/letter/',
+          data: {
+            value: function() {
+              return $('input[name="last_name"]').val();
+            }
+          }
+        }
+      },
+      number: {
+        minlength: 4,
+        maxlength: 15
+      },
+      country_code: {
+        maxlength: 6
+      },
+      area_code: {
+        maxlength: 6
       }
     },
-    messages:
-    {
-      bid:
-      {
+    messages: {
+      bid: {
         min: 'Amount paid must be greater than 0'
       },
-      upfront_percent:
-      {
+      upfront_percent: {
         min: 'Please enter a valid percentage',
         max: 'Please enter a valid percentage'
+      },
+      country_code: {
+        required: 'Please enter a country code',
+        maxlength: 'Please enter a valid country code'
+      },
+      area_code: {
+        required: 'Please enter an area code',
+        maxlength: 'Please enter a valid area code'
+      },
+      number: {
+        required: 'Please enter a local number',
+        minlength: 'This is not a valid phone number',
+        maxlength: 'This phone number is too long'
+      },
+      first_name: {
+        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
+        remote: 'Please use only letters'
+      },
+      last_name: {
+        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
+        remote: 'Please use only letters'
+      }
+    },
+    errorPlacement: function(error, element) {
+      // custom error placement only for phone number fields
+      switch (element.attr('name'))
+      {
+        case 'country_code' :
+        case 'area_code' :
+        case 'number' :
+        {
+          feedbackPlacement(error, $('input[name=number]'));
+        }
+        break;
+        default :
+        {
+          feedbackPlacement(error, element);
+        }
       }
     }
   });
 
-  $('a.btn-submit').click(save(1,1,save(0,0)));
-  $('a#save-for-later').click(save(1,0));
+  $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
+    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
+    $('input[name="phone"]').val( number );
+  });
+
+  $('select[name="countryCode"]').change(function(ev) {
+    var state_div = $('#state-div'),
+        url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
+    $.getJSON(url, function(data) {
+      var options = '<option value="">Select One ...</option>';
+      for ( i = 0; i < data.length; i++ ) {
+        options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
+      }
+      if ( data.length > 0 ) {
+        var select = $('<select name="state" class="required account-info cc-info"></select><span style = "color: red;"> *</span>');
+        select.append(options);
+        state_div.html('');
+        $('#state-div').append(select);
+      } else {
+        var input = $('<input type="text" name="state" class="account-info cc-info" maxlength = "50" />');
+        state_div.html('');
+        $('#state-div').append(input);
+      }
+    });
+  });
+
+  $('.help').tooltip({
+    position:"center right",
+    offset: [0,10]
+  });
+
+  $('a.btn-submit').click(function(ev){
+    ev.preventDefault();
+    $('input[name="draft"]').val(0);
+    $('form#application').submit();
+  });
+  $('a#save-for-later').click(function(ev){
+    ev.preventDefault();
+    $('input[name="draft"]').val(1);
+    $('form#application').submit();
+  });
 
   $('input[name="bid"]').keyup(function(ev)
   {
@@ -109,6 +201,23 @@ $(function(){
     else if( length_remaining > 10 )
       span.removeClass('error');
   }).keyup();
+
+  if( $('input[name="show-email-popup"]').length > 0 ){
+  $.get('/ajax/form', {
+      form_name: 'users/confirm-email-freelance-application'
+    }, function(data) {
+      $.fallr('show', {
+        icon    : 'info',
+        position: 'center',
+        width   : '470px',
+        content : data,
+        buttons : {
+          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
+          'email-cancel' : { text : 'Cancel' }
+        }
+      });
+    });
+  }  
 });
 
 

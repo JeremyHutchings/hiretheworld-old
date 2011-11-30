@@ -511,6 +511,8 @@
               <td><span><?= $candidate->lastActivity(); ?></span>
               <? if( $candidate->is('pending') ): ?>
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/hireConfirm/'.$job->id)?>">accept offer!</a>
+              <? elseif( $candidate->is('ready') and $this->auth_user->hasCompleted('email') ): ?>
+                <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/releaseDrafts/'.$job->candidate($this->auth_user)->id)?>">submit</a>
               <? elseif( $candidate->is('invited') ): ?>
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
                 <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
