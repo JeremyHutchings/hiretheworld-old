@@ -354,7 +354,7 @@
                         </div>
                         <? if( $this->auth_user->owns($comment) ): ?>
                           <div class="span-2 last">
-                          <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete" title="delete">delete</a>
+                          <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete" title="delete">Delete</a>
                           </div>
                         <? endif ?>
                         <hr />
