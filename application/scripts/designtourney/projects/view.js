@@ -218,4 +218,17 @@ $(function()
     });
   }
   
+  // Event handler for contest extension
+  if( $('#contest-extension').length ) {
+    $('#contest-extension').qtip({
+      content: $('#contest-extension-content').html(),
+      style : {
+        classes : 'more-prize' 
+      },
+      hide : {
+        delay: 500,
+        fixed: true
+      }
+    });
+  }
 });

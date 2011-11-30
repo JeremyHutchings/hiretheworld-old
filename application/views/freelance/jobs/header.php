@@ -112,7 +112,7 @@
         <a class="notification-message-x" href="#">X</a>
         <div class="notification-message-content span-22">
           <? $invMsg = $job->candidate($this->auth_user)->inviteMsg() ?>
-          <strong>You are invited to apply for this job
+          <strong>You have been invited to apply for this job
           <? if( !empty($invMsg) ): ?>
            with the following message:</strong><br /><?= $invMsg ?>
           <? else: ?>
@@ -124,7 +124,7 @@
   <? endif ?>
 
   <? // SUBNAVIGATION ?>
-<? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job) ): ?>
+<? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>

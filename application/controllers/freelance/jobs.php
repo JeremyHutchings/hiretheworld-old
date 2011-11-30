@@ -65,9 +65,7 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(9, 'The job posting you are trying to access has been deleted.');
       redirect();
     }
-    elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job)
-        or $this->auth_user->hasApplied($this->job) or $this->auth_user->isInvitedTo($this->job)
-        or !$this->job->isPrivate() )
+    elseif( $this->auth_user->isAdministrator() or $this->job->isVisible() )
     {
       if( $this->job->has('sej') and !$this->auth_user->loggedIn() )
       {
@@ -303,7 +301,7 @@ class Jobs extends CI_Controller {
 
     $this->load->model_only('candidate');
     $this->load->model('country');
-    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+    $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
 
     $data['duration_types'] = $this->durations();
     $data['workload_types'] = $this->workloads();
@@ -834,10 +832,7 @@ class Jobs extends CI_Controller {
             else
               $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
 
-            if (!$this->auth_user->hasCompleted('email'))
-              $this->auth_user->saveLastProject($this->job->id, 3);
-
-            elseif ( ENVIRONMENT == 'production')
+            if( ENVIRONMENT == 'production')
             {
               $this->load->helper('email');
               $data['user']->email_address = 'moderation@hiretheworld.com';
