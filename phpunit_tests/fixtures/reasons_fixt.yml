@@ -1,0 +1,16 @@
+- id: 1
+  name: Assignment was completed
+  type: 1
+  site: 3
+- id: 2
+  name: Assignment was not completed
+  type: 1
+  site: 3
+- id: 3
+  name: Assignment was cancelled
+  type: 1
+  site: 3
+- id: 4
+  name: Assignment was rejected by freelancer
+  type: 1
+  site: 3
