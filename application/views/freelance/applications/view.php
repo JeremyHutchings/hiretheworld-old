@@ -12,7 +12,7 @@
         <? endif ?>
         </div>
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
-        <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
+        <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
         <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), true).$increment ?></div>
         <? if($job->isFixed()): ?>
         <div class = "header span-3 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>

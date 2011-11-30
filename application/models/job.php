@@ -744,11 +744,11 @@ class Job extends BaseProject
     }
     elseif( $this->isHourly() )
     {
-      return 'Hourly - '.money($this->budget);
+      return money($this->budget).' / hr';
     }
     elseif( $this->isPerUnit() )
     {
-      return money( $this->budget ).' / '. (is_null($this->unit_name) ? 'Unit' : $this->unit_name);
+      return money( $this->budget ).' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
     }
   }
 

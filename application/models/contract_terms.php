@@ -186,7 +186,7 @@ class contract_terms extends BaseModel
         elseif ($this->job()->isHourly() )
           return 'Hourly - '.money($this->bid).'/hour';
         elseif ($this->job()->isPerUnit() )
-          return 'Per Unit - '.money($this->bid).' / '.(is_null($this->job()->unit_name) ? 'unit' : $this->job()->unit_name) ;
+          return 'Per Unit - '.money($this->bid).' / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name) ;
         else
           return money($this->bid);
       case 'full':
@@ -195,7 +195,7 @@ class contract_terms extends BaseModel
         elseif ($this->job()->isHourly() )
           return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
         elseif ($this->job()->isPerUnit() )
-          return 'Per Unit - '.money($this->bid).' USD / '.(is_null($this->job()->unit_name) ? 'unit' : $this->job()->unit_name).' ( Delivery in '.$this->delivery().')';
+          return 'Per Unit - '.money($this->bid).' USD / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name).' ( Delivery in '.$this->delivery().')';
         else
           return money($this->bid).' USD (Delivery in '.$this->delivery().')';
       default:
