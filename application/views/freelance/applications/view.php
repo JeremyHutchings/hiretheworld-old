@@ -106,11 +106,11 @@
             <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
             <? if( $message ): ?>
             <div class="fakefile span-12 last">
-              <span class = "icon-attachment span-3 last">
-              <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
+              <span class = "freelancer-attachment icon-attachment span-3 last">
+                <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> 
               </span>
               <span class = "span-1 last hidden" id = "delete-file-icon">
-              <img src = "/application/images/icon/list-item-delete.png">
+                <img src = "/application/images/icon/list-item-delete.png">
               </span>
               <span class = "span-5 last" id = "upload-file-name"></span>
             </div>
