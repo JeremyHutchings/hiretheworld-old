@@ -35,22 +35,6 @@ class Users extends CI_Controller {
   }
 
   /**
-   * wrapper for the function in the model
-   *
-   * @param mixed $type
-   * @access public
-   * @return void
-   */
-  public function setType( $type )
-  {
-    if (isset($_SERVER['HTTP_REFERER']))
-      $this->history->push($_SERVER['HTTP_REFERER']);
-    $type = ucfirst($type);
-    $this->auth_user->setType($type);
-    redirect();
-  }
-
-  /**
    * Register
    *
    * is passed a string user_type_id designer or client,
@@ -444,41 +428,9 @@ class Users extends CI_Controller {
     $this->session->set_flashdata('confirmed', $this->auth_user->confirmed);
 
     $this->session->set_userdata('auth_user_id', $this->auth_user->id);
-
-    $project_id = $this->auth_user->last_project;
-    $site_id = $this->auth_user->last_project_site;
-
-    if( $this->auth_user->hasCompleted('contact') and $this->auth_user->isInterestedIn('freelance') )
-    {
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->fr_user->read( $this->auth_user->id );
-      $this->fr_user->releaseIncompleteApplications();
-    }
-
-    if ($project_id) // user has participated as a client somewhere
-    {
-      if ($site_id == 2) // Design Contests
-      {
-        $this->session->set_usermsg(2, 'Your email address has been confirmed. You may now proceed with your payment information.');
-        $this->load->model('project', 'project', true);
-        $this->project->read($project_id);
-        $path = 'designtourney/project/' . url_title($this->project->name) . '/preview/' . $project_id;
-        $this->history->push($path);
-      }
-      elseif ($site_id == 3) // Freelance Job Posting
-      {
-        $this->session->set_usermsg(2, 'Your email address has been confirmed. Double check your job posting and publish it when you\'re ready!');
-        $path = 'freelance/jobs/edit/'.$project_id;
-        $this->history->push($path);
-      }
-      //$this->auth_user->saveLastProject(); // Clean up
-    }
-    else
-    {
-      $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
-    }
     $this->auth_user->searchAcceptance();
 
+    $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
     redirect();
   }
 
@@ -804,9 +756,6 @@ class Users extends CI_Controller {
         }
       }
 
-      if ( $this->auth_user->hasCompleted('contact') ) {
-        $this->auth_user->updateJobs();
-      }
       $this->session->set_usermsg(2, 'Your personal information has been saved.');
 
       redirect();

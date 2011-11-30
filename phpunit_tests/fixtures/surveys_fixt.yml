@@ -1,0 +1,1443 @@
+- id: 1
+  first_name: Sean
+  last_name: Murphy
+  project_id: 104
+  user_id: 1453
+  address: 1200 14th Street NW
+  city: Washington
+  state: DC
+  zip_code: 20005
+  country: United States
+  referral_id: 3
+  feedback: Submitted to Terry via gmail.
+  date: |
+    2010-05-30 22:00:00
+- id: 3
+  first_name: Barbara
+  last_name: Bell
+  project_id: 106
+  user_id: 1455
+  address: 849 Toovey Road
+  city: Kelowna
+  state: B.C.
+  zip_code: V1X 6R2
+  country: Canada
+  referral_id: 7
+  feedback: This competition solved so many of the challenges we faced when trying to find the 'right' designer for our logo. It gave us access to a huge pool of great designers and see many different visions of our design parameters. For us it was the perfect solution!
+  date: |
+    2010-05-30 22:00:00
+- id: 5
+  first_name: John
+  last_name: 
+  project_id: 110
+  user_id: 1459
+  address: 3859 197 street
+  city: Langley
+  state: B.C.
+  zip_code: v3a 1b4
+  country: Canada
+  referral_id: 2
+  feedback: 
+  date: |
+    2010-05-30 22:00:00
+- id: 6
+  first_name: Julie
+  last_name: 
+  project_id: 103
+  user_id: 1451
+  address: 8 - 7218 Progress Way
+  city: Delta
+  state: BC
+  zip_code: V4G 1H2
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-05-30 22:00:00
+- id: 7
+  first_name: Jonathan
+  last_name: Butt
+  project_id: 114
+  user_id: 1497
+  address: 9 The Stables
+  city: Birmingham
+  state: West Mids
+  zip_code: B29 7JW
+  country: United Kingdom
+  referral_id: 3
+  feedback: |
+    I wanted to write to say there are a few 'protection' and user experience elements of the site I believe could be improved.
+    In our tournament, as I suspect happens in many, someone comes up with a preferred design, is ranked highly and then copied. I think there should be some kind of code to prevent such cribbing!
+    
+    Secondly, ranking and returning to designs was more difficult than need be:
+    'ranking' page loaded all images, for slow connections that was difficult;
+    'New entries' were placed at the bottom of the screen, while the 'best' previous entries were at the top making them difficult to compare; and
+    many entries were hybrids or iterations yet not grouped or linked. These should be 'stacked' or grouped in a way that reduces the clutter of 200 designs.
+    Finally, communication was awkward. It would be much nicer to have comments directly associated with a design or cluster of designs. Some general comments were good, however many comments were very specific.
+  date: |
+    2010-05-30 22:00:00
+- id: 9
+  first_name: 
+  last_name: 
+  project_id: 56
+  user_id: 1088
+  address: hi
+  city: hi
+  state: hi
+  zip_code: hi
+  country: Canada
+  referral_id: 7
+  feedback: I am downloading Katherinethegrapes logo
+  date: |
+    2010-05-30 22:00:00
+- id: 11
+  first_name: Ryan
+  last_name: McCabe
+  project_id: 111
+  user_id: 1461
+  address: 1020 Discovery Rd
+  city: Eagan
+  state: MN
+  zip_code: 55121
+  country: United States
+  referral_id: 2
+  feedback: |
+    Would like to see a feedback mechanism, especially for customer to provide feedback on the winning professionals work.  
+    
+    For the design tourney, it would be very helpful to have a way of uploading a file &#40;.doc, .pdf, .jpg, etc...&#41; that would allow us to share more detailed information than can be shared via text.  Exspecially since this is a very visual project sometimes it's easier to show with a picture of mock up then try to describe it.
+    
+    Would be great to sort entries by artist/designer
+    
+    It would be great to be able to see the larger image of the file along with the text box so you can view the image while commenting.
+    
+    Overall, it was a great experience.
+  date: |
+    2011-07-18 15:26:36
+- id: 12
+  first_name: Derek
+  last_name: Tomlinson
+  project_id: 108
+  user_id: 1457
+  address: 41572 Morrisworth Lane
+  city: Leesburg
+  state: VA
+  zip_code: 20175
+  country: United States
+  referral_id: 3
+  feedback: Good setup overall but feedback, voting and a workspace for alternate versions should be built out.
+  date: |
+    2010-05-30 22:00:00
+- id: 14
+  first_name: John
+  last_name: Guy
+  project_id: 119
+  user_id: 1535
+  address: 2325 Ohio Avenue
+  city: Cincinnati
+  state: Ohio
+  zip_code: 45219
+  country: United States
+  referral_id: 6
+  feedback: Excellent site, you will make a fortune once you get the word out. Referrals, referrals, referrals...
+  date: |
+    2010-05-30 22:00:00
+- id: 15
+  first_name: Kenneth
+  last_name: Mazur
+  project_id: 117
+  user_id: 1514
+  address: 5770 Raven Road,
+  city: Bloomfield Hills
+  state: MI
+  zip_code: 48301
+  country: United States
+  referral_id: 2
+  feedback: Really need to be able to rate entries anywhere that I can see them.  Not just the Rate Entries section.  For instance, I'd like to have been able to rate an individual designers entries when I'm looking at only their entries.
+  date: |
+    2010-05-30 22:00:00
+- id: 17
+  first_name: Hasan
+  last_name: Afrouzi
+  project_id: 133
+  user_id: 557
+  address: Unit 204- 4848  275th Street
+  city: Langley
+  state: BC
+  zip_code: V4W 0A3
+  country: Canada
+  referral_id: 3
+  feedback: Great
+  date: |
+    2010-05-30 22:00:00
+- id: 18
+  first_name: Alexander
+  last_name: Kiss
+  project_id: 138
+  user_id: 1609
+  address: 13470 Lone Pt Lane
+  city: Draper
+  state: UT
+  zip_code: 84020
+  country: United States
+  referral_id: 3
+  feedback: Great site.
+  date: |
+    2010-05-30 22:00:00
+- id: 19
+  first_name: Luke
+  last_name: 
+  project_id: 140
+  user_id: 1615
+  address: 107 College Court
+  city: New Westminster
+  state: BC
+  zip_code: V3L1K8
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-05-30 22:00:00
+- id: 20
+  first_name: Douglas
+  last_name: Beech
+  project_id: 120
+  user_id: 956
+  address: 222 Fell Ave
+  city: Burnaby
+  state: BC
+  zip_code: V5B 3Y4
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-05-30 22:00:00
+- id: 21
+  first_name: David
+  last_name: Curial
+  project_id: 139
+  user_id: 1613
+  address: 200, 1120 - 29th Ave NE
+  city: Calgary
+  state: Alberta
+  zip_code: T3Z 3N5
+  country: Canada
+  referral_id: 3
+  feedback: Succesful project!! Great idea model
+  date: |
+    2010-06-04 09:11:19
+- id: 22
+  first_name: David
+  last_name: Curial
+  project_id: 126
+  user_id: 1613
+  address: 200, 1120-29th Ave NE
+  city: Calgary
+  state: AB
+  zip_code: T3Z 3N5
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-06-04 09:17:57
+- id: 24
+  first_name: Katherine
+  last_name: Maynard
+  project_id: 132
+  user_id: 1596
+  address: 6555 N Boston Ave
+  city: Portland
+  state: OR
+  zip_code: 97217
+  country: United States
+  referral_id: 2
+  feedback: great idea!  i enjoyed the process.  thx
+  date: |
+    2010-06-04 09:54:18
+- id: 25
+  first_name: Benjamin
+  last_name: Portusach
+  project_id: 148
+  user_id: 1647
+  address: |
+    3130 La Selva Street #303
+  city: San Mateo
+  state: CA
+  zip_code: 94403
+  country: United States
+  referral_id: 6
+  feedback: 
+  date: |
+    2010-06-08 14:10:59
+- id: 26
+  first_name: Kenny
+  last_name: Sai
+  project_id: 113
+  user_id: 1476
+  address: Van
+  city: Van
+  state: BC
+  zip_code: V5B 3Y4
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-06-09 11:39:31
+- id: 28
+  first_name: Scott
+  last_name: Davis
+  project_id: 143
+  user_id: 1619
+  address: 6060 Sierra Way
+  city: Nanaimo
+  state: BC
+  zip_code: V9V 1R8
+  country: Canada
+  referral_id: 3
+  feedback: Great job.  Referred by Fraser Paterson.
+  date: |
+    2010-06-13 15:54:36
+- id: 31
+  first_name: Deborah
+  last_name: Streeter
+  project_id: 144
+  user_id: 1634
+  address: 9855 Mercerwood Drive
+  city: Mercer Island
+  state: WA
+  zip_code: 98040
+  country: United States
+  referral_id: 3
+  feedback: Great experience!  It was a seamless process throughout.  As a beginner, though, I would have benefitted from an email reminder 24 hours ahead of ending telling me exactly what I needed to do to complete the process.  I figured it out, but I would have made one tiny edit and now I have to do it with the artist.  No big deal...my fault....but next time I'll know better.  I will definitely pass designtourney on to my friends and coworkers!  Nice job guys!  Thanks
+  date: |
+    2010-06-14 10:14:51
+- id: 32
+  first_name: Deirdre
+  last_name: Goudriaan
+  project_id: 129
+  user_id: 1581
+  address: 235-7231-120 Street
+  city: Delta
+  state: BC
+  zip_code: V4C 6P5
+  country: Canada
+  referral_id: 3
+  feedback: Awesome site! feedback during the process was sometimes not integrated though..
+  date: |
+    2010-06-16 08:35:47
+- id: 33
+  first_name: Chris
+  last_name: Gray
+  project_id: 147
+  user_id: 1646
+  address: 5505 148th Street
+  city: Surrey
+  state: BC
+  zip_code: V3S 3B5
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-06-18 12:43:42
+- id: 35
+  first_name: ATMAJEET
+  last_name: JANDU
+  project_id: 152
+  user_id: 1659
+  address: 12637 HAMPTON  CT
+  city: SURREY
+  state: BC
+  zip_code: V3W1N2
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-06-22 19:16:53
+- id: 37
+  first_name: Chad
+  last_name: McMillan
+  project_id: 161
+  user_id: 1662
+  address: 520 - 700 West Pender
+  city: Vancouver
+  state: BC
+  zip_code: v6z1g8
+  country: Canada
+  referral_id: 7
+  feedback: |
+    Found out about you guys from street marketers.
+    
+    Great branding yourselves, and a very good interface that has attracted some very good talent as well.
+    
+    Extremely impressed with my first tourney, which I was dying to try.  I'll be doing it again very soon FOR SURE.
+    
+    Cheers!
+  date: |
+    2010-06-27 11:58:12
+- id: 38
+  first_name: Eric
+  last_name: Rice
+  project_id: 156
+  user_id: 1663
+  address: |
+    1209 Manhattan Ave #312
+  city: Manhattan Beach
+  state: CA
+  zip_code: 90266
+  country: United States
+  referral_id: 3
+  feedback: It was fantastic!
+  date: |
+    2010-06-29 03:55:20
+- id: 39
+  first_name: wayne
+  last_name: pidhirney
+  project_id: 151
+  user_id: 1657
+  address: box 61
+  city: lesliville
+  state: alberta
+  zip_code: t0m1h0
+  country: Canada
+  referral_id: 3
+  feedback: i think its an awesome idea , great
+  date: |
+    2010-07-05 07:11:44
+- id: 40
+  first_name: Alexander
+  last_name: Kiss
+  project_id: 169
+  user_id: 1609
+  address: 52 Cortland Tr
+  city: Mahwah
+  state: NJ
+  zip_code: 07430
+  country: United States
+  referral_id: 2
+  feedback: Make it easier to view and manage entries.  Too many clickjs to rate entries and also to comment on then.  Needs to be visually optimized.
+  date: |
+    2010-07-06 08:53:21
+- id: 41
+  first_name: Bill
+  last_name: Mauger
+  project_id: 171
+  user_id: 1697
+  address: Fraser Highway
+  city: Langley
+  state: BC
+  zip_code: v3a 4e4
+  country: Canada
+  referral_id: 7
+  feedback: |
+    Who is the feedback for?  The designer or the webmaster?
+    
+    I apparently have a private message in on your server from the designer Les.  I don't know how to retrieve it.  Perhaps more user friendly buttons or an actual message center would be helpful.
+  date: |
+    2010-07-07 08:26:41
+- id: 42
+  first_name: Daniel
+  last_name: Malherbe
+  project_id: 168
+  user_id: 1692
+  address: 11 Blersch Street
+  city: Stellenbosch
+  state: Western Cape
+  zip_code: 7600
+  country: South Africa
+  referral_id: 3
+  feedback: functionality on design tourney's website can improve. rating and viewing designs should be the same page for a project manager that's signed in. Often designs for companies are not selected by one person, but by a team of people. Can team members be be assigned rights to rate a project and with statics made available to the project manager? This will really be great and may improve ease of selecting a winner. Great concept, awesome value. I'm telling everyone about design tourney!
+  date: |
+    2010-07-07 23:23:43
+- id: 43
+  first_name: Matthew
+  last_name: Taylor
+  project_id: 160
+  user_id: 1673
+  address: 9540 E Towago Dr
+  city: Prescott Valley
+  state: AZ
+  zip_code: 86314
+  country: United States
+  referral_id: 3
+  feedback: |
+    Thank you for the time extension when choosing a winner.  We were having trouble deciding, and it took some time to get friends and colleagues opinions.  We appreciate the extra time allowed in being able to choose a winner.
+    
+    On a different note: We did not make this a private tourney, as we feared less entries would be submitted. However now the design tourney site is at the top of the Google search results for our company name.  Could you remove our site from the Google search results?  Also, it might be nice to have an option for this afterwards, even if you have to charge people.  Thank you for considering this request.  Here are some helpful links for removing a URL from Google's index.
+    
+    http://www.google.com/support/webmasters/bin/answer.py?answer=164734
+    
+    https://www.google.com/webmasters/tools/removals
+  date: |
+    2010-07-08 09:04:46
+- id: 44
+  first_name: John
+  last_name: Balaes
+  project_id: 136
+  user_id: 1607
+  address: 53 Plum St
+  city: new brunswick
+  state: NJ
+  zip_code: 08901
+  country: United States
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-07-13 05:39:55
+- id: 45
+  first_name: Terry
+  last_name: Beech
+  project_id: 173
+  user_id: 1711
+  address: 263 Fell Ave.
+  city: Burnaby
+  state: BC
+  zip_code: V5B 3Y3
+  country: Canada
+  referral_id: 3
+  feedback: You guys rock!
+  date: |
+    2010-07-19 09:42:04
+- id: 48
+  first_name: Emerson
+  last_name: Chapelle
+  project_id: 178
+  user_id: 1734
+  address: 1611 Hickory Forrest
+  city: Seguin
+  state: TX
+  zip_code: 78155
+  country: United States
+  referral_id: 6
+  feedback: Great site..everything went according to plan
+  date: |
+    2010-07-23 08:15:01
+- id: 50
+  first_name: Nadine
+  last_name: Shemilt
+  project_id: 172
+  user_id: 1704
+  address: 427G Fitzwilliam Street
+  city: Nanaimo
+  state: BC
+  zip_code: V9R 3A9
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-07-27 12:08:09
+- id: 53
+  first_name: Robert
+  last_name: Mogensen
+  project_id: 180
+  user_id: 1735
+  address: 2382 Berkley Avenue
+  city: North Vancouver
+  state: BC
+  zip_code: V7H 1Z8
+  country: Canada
+  referral_id: 3
+  feedback: Excellent service and value!
+  date: |
+    2010-07-29 04:56:25
+- id: 56
+  first_name: robert
+  last_name: luther
+  project_id: 188
+  user_id: 1737
+  address: 2214 mt vernon ave, suite 200
+  city: alexandria
+  state: va
+  zip_code: 22301
+  country: United States
+  referral_id: 6
+  feedback: I ran ad in craigslist and rec'd an email recommending your site....it worked!
+  date: |
+    2010-07-30 04:10:15
+- id: 57
+  first_name: Steve
+  last_name: Gotz
+  project_id: 184
+  user_id: 1763
+  address: 11 Molesworth Close
+  city: Knocksedan Demesne
+  state: Swords
+  zip_code: Co Dublin
+  country: Ireland
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-07-30 08:00:33
+- id: 59
+  first_name: Emerson
+  last_name: Chapelle
+  project_id: 182
+  user_id: 1734
+  address: 1611 hickory Forrest
+  city: Seguin
+  state: TX
+  zip_code: 78155
+  country: United States
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-08-07 07:33:06
+- id: 66
+  first_name: Graham
+  last_name: Bavington
+  project_id: 191
+  user_id: 1885
+  address: 2120 Fair Street
+  city: Victoria
+  state: BC
+  zip_code: V8R2H1
+  country: Canada
+  referral_id: 7
+  feedback: Great experience, great value. Highly exceeded my expectations in every sense. It was very cool to watch designers from all around the world compete to bring my 'ideas' to life...in ways I could never have imagined on my own or with just one creative company working with me. I was surprised at how easy it was; that it didn't require a whole lot of my time to manage & oversee. That being said, I ended up participating a lot in the process because the designers were so receptive to changes on the fly and developing ideas into better concepts. Watching it come to life was great.
+  date: |
+    2011-07-18 15:26:36
+- id: 67
+  first_name: James
+  last_name: Relle
+  project_id: 174
+  user_id: 1514
+  address: 5770 Raven Road
+  city: Bloomfield Hills
+  state: MI
+  zip_code: 48301
+  country: United States
+  referral_id: 2
+  feedback: 
+  date: |
+    2010-08-10 11:08:16
+- id: 68
+  first_name: Jon
+  last_name: Leland
+  project_id: 198
+  user_id: 1929
+  address: 62 Neds Way
+  city: Tiburon
+  state: CA
+  zip_code: 94920
+  country: United States
+  referral_id: 5
+  feedback: 
+  date: |
+    2010-08-13 11:16:33
+- id: 69
+  first_name: Dale
+  last_name: Trach
+  project_id: 204
+  user_id: 1954
+  address: 2226 Paradise Avenue
+  city: Coquitlam
+  state: B.C.
+  zip_code: V3K1Z4
+  country: Canada
+  referral_id: 7
+  feedback: |
+    The process was very satisfying.
+    
+    Customer service was a little lacking, phone message was not returned until I called again.
+    
+    Few bugs:
+    
+    Facebook share link required my friends to enter my DT un & password, not good.
+    
+    Emails to me re: links to comments from designers did not open designers comments.
+    
+    Overall, a brilliant concept.
+  date: |
+    2011-07-18 15:26:36
+- id: 70
+  first_name: Bob
+  last_name: Luther
+  project_id: 183
+  user_id: 1737
+  address: 22314 mt vernon ave, suite 200
+  city: alexandria
+  state: va
+  zip_code: 22301
+  country: United States
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-08-19 06:33:54
+- id: 71
+  first_name: Scott
+  last_name: Burton
+  project_id: 202
+  user_id: 1940
+  address: 1 Alexander Street
+  city: Vancouver
+  state: BC
+  zip_code: V6A
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-08-21 10:24:48
+- id: 72
+  first_name: Reggie
+  last_name: Sumpter
+  project_id: 205
+  user_id: 1965
+  address: 57 Angus Tr NE
+  city: Atlanta
+  state: GA
+  zip_code: 30328
+  country: United States
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-08-21 11:17:04
+- id: 73
+  first_name: Sven
+  last_name: Meier
+  project_id: 212
+  user_id: 1950
+  address: Bhmerstr. 44
+  city: Frankfurt
+  state: Hessen
+  zip_code: 60322
+  country: Germany
+  referral_id: 3
+  feedback: Hi Terry, it all went great, we are very happy with the process and the result! Cheers, Sven
+  date: |
+    2010-08-23 10:45:09
+- id: 75
+  first_name: Christina
+  last_name: Marcano
+  project_id: 195
+  user_id: 1914
+  address: 1852 West 4th Ave.
+  city: Vancouver
+  state: BC
+  zip_code: V6J 1M3
+  country: Canada
+  referral_id: 7
+  feedback: |
+    it would be nice if you could sort new entries at the top. 
+    
+    Great site!
+  date: |
+    2010-08-27 06:52:27
+- id: 76
+  first_name: Christopher
+  last_name: McMahon
+  project_id: 218
+  user_id: 2012
+  address: 7425 Miranda Sue Blvd
+  city: Pensacola
+  state: FL
+  zip_code: 32526
+  country: United States
+  referral_id: 6
+  feedback: 
+  date: |
+    2010-08-30 11:41:20
+- id: 77
+  first_name: Golnar
+  last_name: Zokai
+  project_id: 210
+  user_id: 1972
+  address: 6189 Lochdale Street
+  city: Burnaby
+  state: BC
+  zip_code: V5B 2M6
+  country: Canada
+  referral_id: 3
+  feedback: Rating system needs some improvements. It would be nice to be able to move the entries around to get a comparison of a few side by side.
+  date: |
+    2010-08-31 07:59:01
+- id: 80
+  first_name: Neil
+  last_name: Lock
+  project_id: 223
+  user_id: 2025
+  address: 102 - 325 Howe Street
+  city: Vancouver
+  state: BC
+  zip_code: V6C1Z7
+  country: Canada
+  referral_id: 3
+  feedback: I have a network on 700+ mining companies with bad logos, websites and marketing material - would be worth your time exhibiting at the IR Conference in Vancouver in January,  Email me for more info nlock@marketedgemedia.com
+  date: |
+    2010-09-02 05:29:27
+- id: 82
+  first_name: Neil
+  last_name: Lock
+  project_id: 221
+  user_id: 2025
+  address: 102 - 325 Howe Street
+  city: Vancouver
+  state: BC
+  zip_code: V6C1Z7
+  country: Canada
+  referral_id: 3
+  feedback: |
+    You need to get in front of the 1,000 mining companies in Vancouver - exposure can obtained by exhibiting and/or sponsoring our irconference in january... email me for details: nlock@marketedgemedia.com
+  date: |
+    2010-09-05 10:50:35
+- id: 83
+  first_name: Bill
+  last_name: Valway
+  project_id: 224
+  user_id: 2036
+  address: 2771 Crystal Woods Dr
+  city: Finksburg
+  state: MD
+  zip_code: 21048
+  country: United States
+  referral_id: 3
+  feedback: Great experience! We are preparing for another tourney to lay out our landing page.
+  date: |
+    2010-09-07 04:08:14
+- id: 84
+  first_name: Oliver
+  last_name: Cornell
+  project_id: 232
+  user_id: 2060
+  address: 420 Palms blvd
+  city: Venice
+  state: CA
+  zip_code: 90291
+  country: United States
+  referral_id: 3
+  feedback: |
+    I'm curious where you guys are located. 
+    
+    it was a smooth ride guys, thanks.
+  date: |
+    2010-09-10 06:39:41
+- id: 85
+  first_name: Roy
+  last_name: McGhee
+  project_id: 230
+  user_id: 2055
+  address: W Hastings
+  city: Vancouver
+  state: BC
+  zip_code: V6C1E1
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-09-13 07:10:02
+- id: 87
+  first_name: Dan
+  last_name: Strickland
+  project_id: 237
+  user_id: 2094
+  address: 1679-15th Ave
+  city: Prince George
+  state: BC
+  zip_code: V2K 4X1
+  country: Canada
+  referral_id: 7
+  feedback: All I can say is that I am thrilled with my logo design and wil most certainly recommend your business (HiretheWorld.com) and moonflower (Designer) to all my friends, family etc.  Thanks to all who submitted their designs.  It made my decision very tough!  You will receive my referrals for years and have already earned my business in the future.  Thanks again.  Dan Strickland RE/MAX Centre City Realty Prince George, BC. Canada
+  date: |
+    2010-09-13 12:44:59
+- id: 88
+  first_name: Alex
+  last_name: Robinson
+  project_id: 229
+  user_id: 2051
+  address: The Mill House, Smiths Lane
+  city: Shirrell Heath
+  state: Hampshire
+  zip_code: SO32 2JP
+  country: United Kingdom
+  referral_id: 3
+  feedback: |
+    thumb ratings didn't work - would of been nice to see what my friends thought without having to ask each of them individually.
+    
+    Designers might want some more privacy of their submissions to stop so many late entries.
+  date: |
+    2010-09-14 12:17:53
+- id: 89
+  first_name: Gordon
+  last_name: Halkett
+  project_id: 192
+  user_id: 1704
+  address: 380A Larch
+  city: Nanaimo
+  state: BC
+  zip_code: V9S 2E6
+  country: Canada
+  referral_id: 3
+  feedback: Fantastic work!
+  date: |
+    2010-09-14 14:09:07
+- id: 90
+  first_name: Liza
+  last_name: Fournier
+  project_id: 226
+  user_id: 2041
+  address: 34 Roberta Road East
+  city: Nanaimo
+  state: BC
+  zip_code: V9X 1A9
+  country: Canada
+  referral_id: 6
+  feedback: 
+  date: |
+    2010-09-19 09:13:34
+- id: 91
+  first_name: Sky
+  last_name: Esser
+  project_id: 249
+  user_id: 2079
+  address: 301 Marine St.
+  city: Santa Monica
+  state: CA
+  zip_code: 90405
+  country: us
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-09-28 07:17:50
+- id: 92
+  first_name: Raphael
+  last_name: Colon-Vonarx
+  project_id: 240
+  user_id: 2119
+  address: 3094 Mccauley Drive
+  city: nanaimo
+  state: bc
+  zip_code: v9t 1v8
+  country: Canada
+  referral_id: 7
+  feedback: Your site was extremely helpful in finding our company the right logo. The whole process from start to finish was exciting. Thank you
+  date: |
+    2010-09-29 08:05:42
+- id: 93
+  first_name: Bill
+  last_name: Valway
+  project_id: 238
+  user_id: 2036
+  address: 2771 Crystal Woods Dr
+  city: Finksburg
+  state: MD
+  zip_code: 21784
+  country: United States
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-09-29 15:08:11
+- id: 95
+  first_name: Beth
+  last_name: Slagle
+  project_id: 254
+  user_id: 2227
+  address: 107 Snowden Drive
+  city: Pittsburgh
+  state: PA
+  zip_code: 15229
+  country: United States
+  referral_id: 3
+  feedback: This was one of the most fun experiences that I've had in developing graphics for a project.  The designers were creative, responsive and great to work with. It was difficult to choose just one option!  Awesome concept!
+  date: |
+    2010-09-30 02:48:00
+- id: 100
+  first_name: Dirk
+  last_name: Kerkhoff
+  project_id: 259
+  user_id: 2235
+  address: 9962 Chapman Rd
+  city: Rosedale
+  state: BC
+  zip_code: VOX 1X2
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-09-30 05:20:58
+- id: 101
+  first_name: Nadine
+  last_name: Schemilt
+  project_id: 177
+  user_id: 1704
+  address: 427G Fitzwilliam St.
+  city: Nanaimo
+  state: BC
+  zip_code: V9R 3A9
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-09-30 14:12:50
+- id: 102
+  first_name: Liza
+  last_name: Fournier
+  project_id: 255
+  user_id: 2041
+  address: 34 Roberta Road East
+  city: Nanaimo
+  state: BC
+  zip_code: V9X 1A9
+  country: Canada
+  referral_id: 6
+  feedback: 
+  date: |
+    2010-10-03 12:08:31
+- id: 103
+  first_name: Brett
+  last_name: Youngerg
+  project_id: 228
+  user_id: 2049
+  address: |
+    #101 5830 176A St.
+  city: Surrey
+  state: BC
+  zip_code: v3s 4h5
+  country: Canada
+  referral_id: 7
+  feedback: We heard about you from you guys calling us. Anything else I need to do so Karim can get his funds for the first contest?
+  date: |
+    2010-10-06 10:32:35
+- id: 104
+  first_name: Richard
+  last_name: Lock
+  project_id: 264
+  user_id: 2259
+  address: |
+    #7-11580 Burnett ST
+  city: Maple Ridge
+  state: British Columbia
+  zip_code: V2X 6P2
+  country: Canada
+  referral_id: 3
+  feedback: Thank you! This site was great! I've been telling everyone how easy / quick its. Thanks again...
+  date: |
+    2010-10-07 03:15:54
+- id: 107
+  first_name: Amit
+  last_name: Sandhu
+  project_id: 262
+  user_id: 2252
+  address: 9751 No. 6 Rd.
+  city: Richmond
+  state: B.C.
+  zip_code: v6w1e5
+  country: Canada
+  referral_id: 4
+  feedback: The compressed zip file only contains a "readme" file...Am I extracted incorrectly or is there an issue with the upload? I can't find the logo file.
+  date: |
+    2010-10-08 18:56:30
+- id: 109
+  first_name: Richard
+  last_name: Valway
+  project_id: 265
+  user_id: 2036
+  address: 2771 Crystal Woods Dr
+  city: Finksburg
+  state: Maryland
+  zip_code: 21048
+  country: United States
+  referral_id: 1
+  feedback: This is a great process! Give us an opportunity to get some great ideas.
+  date: |
+    2010-10-09 16:44:44
+- id: 110
+  first_name: Arno
+  last_name: Tatto
+  project_id: 250
+  user_id: 2205
+  address: 6748 Aubrey street
+  city: Burnaby
+  state: bc
+  zip_code: v5b2e5
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-10-12 18:26:48
+- id: 111
+  first_name: Brady
+  last_name: Schlecker
+  project_id: 280
+  user_id: 2312
+  address: 1138 Cypress Street
+  city: White Rock
+  state: BC
+  zip_code: V4B 4H6
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-10-16 10:20:43
+- id: 112
+  first_name: Richard
+  last_name: Schroeder
+  project_id: 290
+  user_id: 2329
+  address: 2820 Huntington Place
+  city: Port Coquitlam
+  state: BC
+  zip_code: V3C 4T3
+  country: Canada
+  referral_id: 7
+  feedback: The process and the results were great for my Nutri-Nation Logo. I would recommend the process to anyone...Richard
+  date: |
+    2010-10-18 10:46:24
+- id: 113
+  first_name: Chuck
+  last_name: Keeling
+  project_id: 231
+  user_id: 1940
+  address: 1 Alexander St
+  city: Vancouver
+  state: BC
+  zip_code: V6A 1B2
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-10-21 07:28:30
+- id: 114
+  first_name: Karl
+  last_name: Buhr
+  project_id: 273
+  user_id: 2302
+  address: PO Box 204
+  city: Lions Bay
+  state: BC
+  zip_code: V0N2E0
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-10-21 09:14:30
+- id: 115
+  first_name: Sam
+  last_name: Emara
+  project_id: 301
+  user_id: 2376
+  address: noyb way
+  city: fairfax
+  state: va
+  zip_code: 22033
+  country: United States
+  referral_id: 6
+  feedback: i think when the competition ends , the winner should have 24-48 hours to send the files... if they dont, the tournament owner should be allowed to pick another winner.
+  date: |
+    2010-10-22 18:41:56
+- id: 117
+  first_name: Ed
+  last_name: Gaskin
+  project_id: 216
+  user_id: 2001
+  address: 9 Jacobs Rd
+  city: Randolph
+  state: MA
+  zip_code: 02368
+  country: United States
+  referral_id: 3
+  feedback: I found many functions on the site hard to use from a usability perspective. If I would have known this question was going to be asked from teh start, I might have kept a log of specific fixes.
+  date: |
+    2010-10-23 08:29:00
+- id: 118
+  first_name: michelle
+  last_name: dixon
+  project_id: 276
+  user_id: 2309
+  address: 2580 passage drive
+  city: coquitlam
+  state: bc
+  zip_code: v3h3g7
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-10-25 15:07:04
+- id: 119
+  first_name: Pascal
+  last_name: Charpentier
+  project_id: 299
+  user_id: 2369
+  address: Kundrystr. 4
+  city: Berlin
+  state: Berlin
+  zip_code: 12159
+  country: Germany
+  referral_id: 2
+  feedback: |
+    I really enjoyed the tourney. I realy love the whole concept.
+    
+    Anything to add? well maybe changing to guaranteed tourney should have a button with that exact text "change to guaranteed". i found it anyway but wasn't sure at first if i was right.
+  date: |
+    2010-10-26 03:55:37
+- id: 120
+  first_name: Richard
+  last_name: Schroeder
+  project_id: 284
+  user_id: 2329
+  address: 2820 Huntington Place
+  city: Port Coquitlam
+  state: BC
+  zip_code: V3C 4T3
+  country: Canada
+  referral_id: 7
+  feedback: The process for a packaging project was a bit more complicated than the simple logo propject. In the end, after the second extension, I was able to finally get a few people focused in on the project.I am happy with the results, but I am not sure that I would recommend it as-is for another project. I don't really have any constructive suggestions on how to improve or how to discourage people without some relavent packaging experience. If I had to shut down the search after the first extension, I would have come up empty. Only the last few days yielded the results I was looking for.....Richard
+  date: |
+    2010-10-28 12:55:01
+- id: 121
+  first_name: Alex
+  last_name: Bowner
+  project_id: 291
+  user_id: 2327
+  address: 5488 Arcadia Rd
+  city: Richmond
+  state: BC
+  zip_code: V6X 2G9
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-10-31 15:15:23
+- id: 123
+  first_name: Tim
+  last_name: Hunter
+  project_id: 308
+  user_id: 2423
+  address: 204-600 Sarsons Rd
+  city: Kelowna
+  state: British Columbia
+  zip_code: V1W5H5
+  country: Canada
+  referral_id: 5
+  feedback: This was my first experience in sourcing out a project en masse and I found it a terrific process. The DesignTourney team were extremely efficient and the site was easy to navigate. We had some great entries to choose from and came away with what we think is a great logo. Three cheers for Crowdsourcing and Hire the World!
+  date: |
+    2010-11-02 08:17:56
+- id: 125
+  first_name: Lynn
+  last_name: Holloway
+  project_id: 287
+  user_id: 2334
+  address: 425 Hirst Ave
+  city: Parksville
+  state: BC
+  zip_code: V9P 1J3
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-11-02 15:54:33
+- id: 126
+  first_name: Missing
+  last_name: Client
+  project_id: 268
+  user_id: 2281
+  address: mia
+  city: mia
+  state: mia
+  zip_code: mia
+  country: United States
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-11-08 09:37:40
+- id: 127
+  first_name: Sorin
+  last_name: Posescu
+  project_id: 333
+  user_id: 2474
+  address: 633 Abbott St.
+  city: Vancouver
+  state: BC
+  zip_code: V6B0J3
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-11-13 05:07:13
+- id: 128
+  first_name: Phil
+  last_name: Dubois
+  project_id: 325
+  user_id: 2446
+  address: 300 - 1727 West Broadway
+  city: Vancouver
+  state: BC
+  zip_code: V6J 4W6
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-11-13 13:20:05
+- id: 129
+  first_name: Bill
+  last_name: Valway
+  project_id: 328
+  user_id: 2036
+  address: 5399 Enterprise st
+  city: Sykesville
+  state: Md
+  zip_code: 21784
+  country: United States
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-11-15 11:16:15
+- id: 132
+  first_name: Elizabeth
+  last_name: Watson
+  project_id: 312
+  user_id: 2429
+  address: 2415 Columbia Street
+  city: Vancouver
+  state: British Columbia
+  zip_code: V6M 1T4
+  country: Canada
+  referral_id: 7
+  feedback: |
+    This was a fantastic experience. It was inspiring to see so many designs and I found the designers to be very friendly and engaged in the project. Overall, I am very satisfied.
+    Thank you.
+    Liz
+  date: |
+    2010-11-17 08:23:27
+- id: 133
+  first_name: Ian
+  last_name: Murray
+  project_id: 334
+  user_id: 2476
+  address: 183 heritage Drive
+  city: Nanaimo
+  state: BC
+  zip_code: V9V 1J9
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-11-18 12:45:51
+- id: 134
+  first_name: David
+  last_name: Stoyanov
+  project_id: 338
+  user_id: 2483
+  address: 14421 SE 60th ST
+  city: Bellevue
+  state: WA
+  zip_code: 98006
+  country: United States
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-11-21 21:41:14
+- id: 135
+  first_name: Chris
+  last_name: Yu
+  project_id: 310
+  user_id: 2426
+  address: 800 Avenue of the Americas
+  city: New York
+  state: NY
+  zip_code: 10001
+  country: United States
+  referral_id: 7
+  feedback: This is the worst site ever.. scams!
+  date: |
+    2010-11-24 07:01:13
+- id: 136
+  first_name: Jordan
+  last_name: Willing
+  project_id: 331
+  user_id: 992
+  address: 711  BEACH ST
+  city: Ashland
+  state: OR
+  zip_code: 97520
+  country: United States
+  referral_id: 3
+  feedback: Thanks Doug!
+  date: |
+    2010-11-28 05:26:37
+- id: 138
+  first_name: Clive
+  last_name: Rudd Fernandez
+  project_id: 351
+  user_id: 2524
+  address: 6 The Gatehouse
+  city: Chiswick
+  state: London
+  zip_code: W4 2QN
+  country: Great Britain
+  referral_id: 3
+  feedback: |
+    Good service and to solve issues.
+    
+    Clive
+  date: |
+    2010-12-02 08:04:57
+- id: 139
+  first_name: Alex
+  last_name: Roche
+  project_id: 347
+  user_id: 2508
+  address: 118 - 10557 150th Street
+  city: surrey
+  state: BC
+  zip_code: V3R4B6
+  country: Canada
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-12-02 22:18:39
+- id: 140
+  first_name: Brett
+  last_name: Youngerg
+  project_id: 258
+  user_id: 2049
+  address: |
+    #101 5830 176A St.
+  city: Surrey
+  state: BC
+  zip_code: v3s 4h5
+  country: Canada
+  referral_id: 7
+  feedback: 
+  date: |
+    2010-12-03 00:48:04
+- id: 141
+  first_name: Gabriel
+  last_name: Dhahan
+  project_id: 350
+  user_id: 2521
+  address: 1058 - 2560 Shell Road
+  city: Vancouver
+  state: BC
+  zip_code: V6X0B8
+  country: Canada
+  referral_id: 4
+  feedback: 
+  date: |
+    2010-12-03 15:26:42
+- id: 142
+  first_name: Eric
+  last_name: Rice
+  project_id: 342
+  user_id: 1663
+  address: |
+    1209 Manhattan Ave #312
+  city: Manhattan Beach
+  state: CA
+  zip_code: 90266
+  country: United States
+  referral_id: 3
+  feedback: I'm a repeat customer, so I already knew that my experience was going to be great. Thanks a lot for the great resource.
+  date: |
+    2010-12-05 22:16:17
+- id: 143
+  first_name: Kaitlyn
+  last_name: Barclay
+  project_id: 343
+  user_id: 2504
+  address: |
+    1429 SW 14th Ave. Apt #411
+  city: Portland
+  state: Oregon
+  zip_code: 97201
+  country: United States
+  referral_id: 3
+  feedback: 
+  date: |
+    2010-12-11 08:00:09

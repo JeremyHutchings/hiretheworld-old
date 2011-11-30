@@ -1,0 +1,39 @@
+- id: 3
+  name: Coat of Arms or Family Crest
+  description: |
+    A Coat of Arms or Family Crest is a symbolic logo that generally reflects the history of an 
+    
+    organization. This kind of logo is a great way to project to your customers a sense of history and establishment.<br />
+  image_name: coat_of_arms.png
+- id: 2
+  name: Character Logo
+  description: |
+    Character logos often use fun, memorable mascots to represent a brand. College sports teams and 
+    
+    businesses use this type of branding to establish a more personable relationship between their customer and their brand.<br />
+  image_name: character.png
+- id: 1
+  name: Abstract Mark
+  description: |
+    Abstract marks use a single shape or symbol to represent a brand or product. Their genius is their 
+    
+    simplicity as customers recognize abstract logos at a single glance.<br />
+  image_name: abstract_mark.png
+- id: 4
+  name: Emblem
+  description: |
+    An emblem uses a shape or picture to literally or metaphorically represent a company or brand. 
+    
+    Generally the organization's name will be included in the emblem.<br />
+  image_name: emblem.png
+- id: 5
+  name: Letterform Mark
+  description: |
+    A letterform mark typically uses 1 to 3 letters from the business name to represent the 
+    
+    organization.<br />
+  image_name: letter_form_mark.png
+- id: 7
+  name: Word Mark
+  description: A word mark consists of the companys name in a stylized type.<br />
+  image_name: word_mark.png

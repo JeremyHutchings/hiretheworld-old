@@ -1,0 +1,16 @@
+- id: 1
+  name: Consultant
+- id: 2
+  name: Data Entry Professional
+- id: 3
+  name: Programmer / Developer
+- id: 4
+  name: Project Manager
+- id: 5
+  name: QA Engineer / Tester
+- id: 6
+  name: System / Database Administrator
+- id: 7
+  name: Technical Writer
+- id: 8
+  name: Website / Graphic Designer
