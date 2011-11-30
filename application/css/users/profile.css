@@ -11,15 +11,6 @@
   display: block;
   margin: 0;
 }
-.profileName {
-  margin: 0;
-  vertical-align: top !important;
-  font-size: 24px;
-  font-weight: bold;
-  text-align: left;
-  line-height: 1;
-	word-wrap: break-word;
-}
 
 #profile #status-box {
   background: url('/application/images/cta-large-background-white.jpg');
@@ -34,6 +25,20 @@ div .divider {
 
 #profile hr{
   margin-bottom: 0px;
+}
+
+#profile #education-form select,
+#profile #employment-form select {
+  width: 100px; 
+}
+
+#profile input#present {
+  margin-top: 7px;
+}
+
+#profile #overview textarea {
+  height: 150px;
+  border-width: 2px;
 }
 
 #profile #overview hr.section-divider {
@@ -56,6 +61,8 @@ div .divider {
   width: 252px;
   float: left;
 }
+
+
 
 #profile .add-info {
   text-decoration: none;
@@ -95,33 +102,58 @@ div .divider {
   margin: 10px 25px 10px 0px;
 }
 
-.projectHeader {
-  font-size: 16px;
-  font-weight: bold;
-  text-align: left;
-  padding-bottom: 5px;
-}
-.profileTitle {
-  vertical-align: top !important;
-  font-size: 24px;
-  font-weight: normal;
-  text-align: left;
-  color: #505e5f;
-  line-height: 1;
-}
-
-img.portfolioFeatured
-{
-  max-width: 240px;
-  max-height: 160px;
-}
-
 #profile #sidebar-container ul {
   margin: 0px;
   padding: 0px;
 }
 
-#profile #sidebar-container ul li.portfolioPlaceholder
+#profile .icon.hidden {
+  display: none;
+}
+
+#profile .icon {
+  color: #8C8F94;
+  text-decoration: none;
+}
+
+#profile #sub-section .icon {
+  margin-left: 20px;
+}
+
+#profile .highlight{
+  border: solid 2px #FECC34;
+  background-color: #FFFC9F;
+  padding: 10px;
+  margin: -12px 0px -12px -12px;
+}
+
+#profile #body-add.highlight {
+  margin-bottom: 10px;
+}
+
+#profile .privacy-setting {
+  border: solid 1px #FECC34;
+  background-color: #FFFC9F;
+  line-height: 24px;
+  position: absolute;
+  left: -120px;
+  top: -4px;
+  display: none;
+}
+
+#profile .privacy-setting .not-last {
+  border-bottom: solid 1px #FECC34;
+}
+
+#profile .privacy-setting div {
+  padding-left: 5px;
+  width: 145px;
+  color: #8C8F94;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#profile #sidebar-container li.portfolioPlaceholder
 {
   background: white;
   border: 1px solid black;
@@ -132,10 +164,9 @@ img.portfolioFeatured
   vertical-align: middle;  
 }
 
-#profile #portfolio #portfolio-container {
-
+.relative {
+  position: relative;
 }
-
 #profile .portfolioPlaceholder
 {
   background: white;
@@ -145,99 +176,7 @@ img.portfolioFeatured
   margin: auto;
 }
 
-.profileEdit, .profileAdd, .profileCancel, .profileSave {
- /* float: right;
-  margin-top: 2px; */
-}
-.profileEdit img {
-  vertical-align: top;
-}
-.profileActions a {
-  margin: 5px;
-  width: 16px;
-  float: left;
-}
-.profileAdd img {
-  vertical-align: middle;
-}
-#feedbackSummary, #featuredPortfolioItem {
-  margin: 15px;
-  line-height: 24px;
-}
-#feedbackSummary a, #featuredPortfolioItem a {
-  font-size: 11px;
-}
-#activitySummary div {
-  margin-bottom: 2px;
-  background-color: #e5e8ff;
-  line-height: 22px;
-  font-weight: bold;
-  padding-left: 5px;
-}
-.portalContent .rowEdit {
-  border-top: solid 2px #fecc34;
-  border-bottom: solid 2px #fecc34;
-  padding: 10px;
-  background-color: #fffc9f;
-  margin-left: -15px;
-  padding-right: 25px;
-}
-.portalContent .rowNormal {
-  padding: 2px 0 2px 0;
-}
-.portalContent .rowHighlite {
-  border-top: solid 2px #fecc34;
-  border-bottom: solid 2px #fecc34;
-  background-color: #fffc9f;
-  margin-left: -15px;
-  padding: 0px 25px 0px 15px;
-}
-.portalContent .rowNew {
-  border: solid 2px #fecc34;
-  padding: 10px;
-  border: solid 2px #fecc34;
-  background-color: #fffc9f;
-  margin-top: -15px;
-  margin-left: -15px;
-  padding-right: 25px;
-  margin-bottom: 15px;
-}
-td, th
-{
-  background-color: #ffffff;
-  border: 1px solid;
-  padding:5px;
-  font-size: 11px;
-  vertical-align: top;
-}
-table th
-{
-  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent;
-  color: #000000;
-  font-weight: bold;
-}
-table
-{
-  border-collapse:collapse;
-}
-a#edit-avatar, a#make-featured {
-  text-decoration: none;
-  opacity: 1;
-  font-size: 12px;
-  font-weight: normal;
-}
-a#edit-avatar:hover {
-  text-decoration: none;
-  opacity: 0.5;
-}
-
-img.avatar {
-  display: block;
-  width: 80px;
-  height: 80px;
-}
-
-li.add-portfolio-item
+#profile li.add-portfolio-item
 {
   color: #0978BE;
   font-weight: bold;
@@ -245,391 +184,47 @@ li.add-portfolio-item
   list-style-image: url("/application/images/icon/icon-add-blue.png");
 }
 
-dl#fact-list
+#profile div.instance-title a 
 {
-  font-size: 14px;
-}
-
-dl#fact-list div
-{
-  width: 196px;
-  float: left;
-}
-
-dl#fact-list div dd
-{
-  margin: 0;
-  padding: 0;
-  line-height: 1;
-}
-
-.profileActions .action, .profileActions .action:hover
-{
-  width: 30px;
-  padding: 5px 0 0 0;
-}
-
-/* mini success feedback box when employer has invited freelancer to a job */
-
-.invited-message-box
-{
-  background-color: #DBFFB5;
-  border: 1px solid #40B740;
-  margin-bottom: 18px;
-  padding: 0.5em;
-  width: 254px;
-}
-
-.invited-x
-{
-  position: relative;
-  float: right;
-  font-family: sans-serif;
-  font-weight: bolder;
-  padding: 1px 4px 1px 5px;
-  text-decoration: none;
-}
-
-.invited-x:hover
-{
-  background-color: #FFFFFF;
-  border: inherit;
-  padding: 0px 3px 0px 4px;
-}
-
-/* size of 10.5 is needed; if the next job title is longer than the previous, it will wrap incorrectly */
-#invited-x-text
-{
-  color: #40B740;
-  font-size: 10.5px;
-}
-
-.invTxt
-{
-  padding: 1px;
-  width: 226px;
-  height: 126px;
-}
-
-.charRemaining {
-  font: 11px Arial, Helvetica, sans-serif;
-  color: #484848;
-}
-
-/* Profile info section on the top row */
-#profile-completion-checklist
-{
-  padding: 10px 10px 0 10px;
-}
-#profile-completion-note
-{
-  padding: 10px 20px 0px 20px;
-}
-#view_objective.profile-provider-editable:hover, #view_objective.profile-provider-editable-highlighted-box
-{
-  position: relative;
-  padding: 1px 5px 1px 0px;
-  font-size: 14px;
-  width: 825px;
-}
-#view_objective.profile-provider-editable-highlighted-box
-{
-  height: 115px;
-}
-#view_objective.profile-provider-editable:hover span
-{
-  position: relative;
-  top: -26px;
-  left: 5px;
-}
-#view_objective .profile-provider-editable-button
-{
-  top: 5px;
-}
-.profile-provider-editable, .profile-provider-uneditable
-{
-  height: 50px;
-  padding: 2px 2px 4px 7px;
-}
-.profile-provider-editable:hover
-{
-  border: solid 2px #fecc34;
-  background-color: #fffc9f;
-  padding: 0px 0px 2px 5px;
-  height: 50px;
-}
-.profile-provider-editable-highlighted-box /* Used in the jQuery call */
-{
-  border: solid 2px #fecc34;
-  background-color: #fffc9f;
-  padding: 0px 0px 2px 5px;
-  height: 90px;
-}
-.profile-provider-editable-content
-{
-  position: relative;
-  display: inline-block;
-  top: 0px;
-  width: 160px;
-  height: 35px;
-}
-.profile-provider-editable-hover
-{
-  border: solid 2px #fecc34;
-  background-color: #fffc9f;
-  position: relative;
-}
-.profile-provider-editable-button
-{
-  display: none;
-  height: 15px;
-  width: 15px;
-  background: #0978BE url('/application/images/header-CTA.png') repeat-x;
-  text-decoration: none;
-  color: #ffffff;
-  padding: 5px;
-  text-align: center;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-  font-weight: bold;
-  margin-right: 10px;
-  position: relative;
-  top: -30px;
-  left: 0px;
-	float:right;
-}
-
-.profile-provider-button
-{
-  display: none;
-  line-height: 15px;
-  height: 15px;
-  width: 77px;
-  background: #0978BE url('/application/images/header-CTA.png') repeat-x;
-  text-decoration: none;
-  color: #ffffff !important;
-  padding: 5px;
-  text-align: center;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-  font-weight: bold;
-  margin-right: 10px;
-  position: relative;
-  top: 3px;
-}
-
-.profile-provider-button#cancel-primary_role, .profile-provider-button#save-primary_role
-{
-  top: 28px;
-}
-
-#primary_role_edit_box
-{
-  position: relative;
-  display: none;
-  width: 200px;
-  left: -3px;
-  top: -40px;
-}
-
-#availability_edit_box, #hourly_rate_edit_box
-{
-  position: relative;
-  display: none;
-  width: 100px;
-  left: 0px;
-  top: -10px;
-}
-
-#english_proficiency_edit_box
-{
-  position: relative;
-  display: none;
-  width: 200px;
-  left: 0px;
-  top: -10px;
-}
-
-#objective_edit_box
-{
-  position: relative;
-  top: 10px;
-  left: 10px;
-  width: 800px;
-  height: 60px;
-  display: none;
-  margin-bottom: 7px;
-  font: 13px Arial, Helvetica, sans-serif;
-}
-
-#objective_caption, #title_caption
-{
-  position: relative;
-  margin-top: 6px;
-  left: 12px;
-  display: none;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-#objective_caption.char-count-error, #title_caption.char-count-error
-{
-  color: #8A1F11;
-}
-
-#availability_caption, #hourly_rate_caption {
-  font-weight: normal;
-  display: none;
-  margin-top: -20px;
-  margin-left: 10px;
-}
-
-.flag
-{
-  width: 16px;
-  height: 11px;
-}
-
-#view_title.profile-provider-editable, #view_title.profile-provider-uneditable
-{
-  position: relative;
-  min-height: 32px;
-  padding: 2px 5px 2px 0px;
-  margin-bottom: 10px;
-}
-
-#view_title.profile-provider-editable span
-{
-  position: relative;
-  top: 6px;
-  left: 6px;
-}
-
-#view_title.profile-provider-editable:hover, #view_title.profile-provider-editable-highlighted-box
-{
-  position: relative;
-  padding: 0;
-  font-size: 14px;
-  top: 4px;
-}
-
-#view_title.profile-provider-editable-highlighted-box
-{
-  height: 65px;
-  margin-bottom: 10px;
-}
-
-#view_title.profile-provider-editable:hover span
-{
-  position: relative;
-  top: 2px;
-  left: 4px;
-}
-
-#edit-title.profile-provider-editable-button
-{
-  top: 4px;
-  left: 0px;
-}
-
-#title_edit_box
-{
-  position: relative;
-  top: 10px;
-  left: 10px;
-  height: 16px;
-  display: none;
-  margin-bottom: 7px;
-  font: 13px Arial, Helvetica, sans-serif;
-}
-
-#cancel-title.profile-provider-button, #save-title.profile-provider-button
-{
-  top: 10px;
-  left: 20px;
-}
-
-div.date-error-message
-{
-  color: #8A1F11;
-  font-weight:bold;
-}
-div.activity-instance
-{
-  padding: 10px 10px 10px 50px;
-  min-height: 100px;
-}
-div.icon-design-contest
-{
-  background: url(/application/images/icon-contests-design.png) no-repeat;
-  background-position: 5px 15px;
-}
-div.icon-idea-contest
-{
-  background: url(/application/images/employers-profile-icons-idea.png) no-repeat;
-  background-position: 5px 15px;
-}
-div.icon-job-perunit
-{
-  background: url(/application/images/icon-jobs-perunit.png) no-repeat;
-  background-position: 0px 15px;
-}
-div.icon-job-hourly
-{
-  background: url(/application/images/icon-jobs-hourly.png) no-repeat;
-  background-position: 5px 15px;
-}
-div.icon-job-fixed
-{
-  background: url(/application/images/icon-jobs-fixed.png) no-repeat;
-  background-position: 5px 15px;
-}
-div.instance-title a
-{
-  font-size: 14px;
+  font-size: 18px;
   font-weight: bold;
   text-decoration: none;
   color: #333;
 }
-div.instance-title a:hover
+
+#profile div.instance-title a:hover
 {
   text-decoration: underline;
 }
-div.instance-status
-{
-  padding-left: 20px;
-  font-size: 14px;
-}
-div.instance-info .Closed
-{
-  background: url(/application/images/employers-jobs-status-closed.png) no-repeat;
-  background-position: 3px;
-}
-div.instance-info .Open
-{
-  background: url(/application/images/employers-jobs-status-open.png) no-repeat;
-  background-position: 3px;
-}
-div.instance-details
-{
-  padding: 5px;
-}
-.questionmark
-{
-  padding-left:5px;
-}
-.feedback, .rating
-{
-  font-size: 11px;
+
+#profile div.activity-instance {
+  padding: 10px 10px 10px 75px !important;
+  min-height: 100px;
 }
 
-a.button.yellow
+div.icon-design-contest
 {
-  background: url('/application/images/button-yellow.png') no-repeat !important;
-  text-align: center;
-  border-radius: 4px 4px 4px 4px;
-  text-decoration: none;
-  font-size: 10px;
-  color: black;
-  border: #fdc000 1px solid;
+  background: url(/application/images/icon-contests-design.png) no-repeat;
+  background-position: 10px 15px;
 }
+div.icon-idea-contest
+{
+  background: url(/application/images/employers-profile-icons-idea.png) no-repeat;
+  background-position: 10px 15px;
+}
+div.icon-job-perunit
+{
+  background: url(/application/images/icon-jobs-perunit.png) no-repeat;
+  background-position: 10px 15px;
+}
+div.icon-job-hourly
+{
+  background: url(/application/images/icon-jobs-hourly.png) no-repeat;
+  background-position: 10px 15px;
+}
+div.icon-job-fixed
+{
+  background: url(/application/images/icon-jobs-fixed.png) no-repeat;
+  background-position: 10px 15px;
+}
+

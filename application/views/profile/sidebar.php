@@ -85,7 +85,8 @@
     <div class = "left15">Feedback &#38; History</div>
   </div>
   <div class="span-sidebar last left15 prepend-top">
-    <? if($numberOfActivities == 0): ?>
+    <? $feedback = $user->feedbackFull() ?>
+    <? if(empty($feedback)): ?>
       <div class='span-7 last'>
         This person did not work yet
       </div>

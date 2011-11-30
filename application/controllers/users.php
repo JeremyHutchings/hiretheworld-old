@@ -1056,10 +1056,10 @@ class Users extends CI_Controller {
       if( is_numeric($id) )
         $this->employment->read($id);
       $data['employment'] = $this->employment;
-      $data['months'] = prepare_for_dropdown(months());
-      $data['years'] = prepare_for_dropdown(years(1970));
+      $data['months'] = prepare_for_dropdown(months(), null, null, 'Month');
+      $data['years'] = prepare_for_dropdown(years(1970), null, null, 'Year');
       $data['page'] = 'profile-provider-employment-edit';
-      $data['view'] = 'users/profile-provider-employment-edit';
+      $data['view'] = 'profile/employment-edit';
 
       $data['page_title'] = '';
       $data['page_description'] = '';
@@ -1080,6 +1080,8 @@ class Users extends CI_Controller {
       $this->load->model('employment', 'employment', true);
       $this->employment->populate($this->input);
       $error = false;
+      $ret = array();
+      var_dump($this->input->post());
       $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
       if ( !$error and !isNull($this->employment->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
@@ -1092,23 +1094,33 @@ class Users extends CI_Controller {
         unset($this->employment->end_date);
       if ($error)
       {
-        $this->session->set_usermsg(4, 'Your employment history failed to save; please make sure the time period entered is correct.');
+        $ret = array(
+          'success' => false,
+          'action'  => 'error',
+          'message' => 'Your employment history failed to save; please make sure the time period entered is correct.'
+        );
       }
       else
       {
         $this->employment->user_id = $this->auth_user->id;
         $this->employment->save();
         $this->auth_user->searchAcceptance();
-        $this->session->set_usermsg(2, 'Success! Your employment history has been saved.');
+        $ret = array(
+          'success' => true,
+        );
       }
-
-      redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
     else
     {
       $this->session->set_usermsg(4, 'Please log in as a contractor before saving your employment history.');
-      redirect('users/login');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
     }
+
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   function delete_employment($employment_id)
@@ -1148,14 +1160,14 @@ class Users extends CI_Controller {
       if( is_numeric($id) )
         $this->education->read($id);
       $data['education'] = $this->education;
-      $data['months'] = prepare_for_dropdown(months());
-      $data['years'] = prepare_for_dropdown(years(1930));
+      $data['months'] = prepare_for_dropdown(months(), null, null, 'Month');
+      $data['years'] = prepare_for_dropdown(years(1930), null, null, 'Year');
       $data['page'] = 'profile-provider-education-edit';
-      $data['view'] = 'users/profile-provider-education-edit';
+      $data['view'] = 'profile/education-edit';
 
       $data['page_title'] = '';
       $data['page_description'] = '';
-      $data['assets'] = get_assets('users/employment');
+      $data['assets'] = get_assets('provider/profileEdit');
       $this->load->view($data['view'], $data);
     }
     else

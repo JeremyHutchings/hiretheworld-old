@@ -10,25 +10,26 @@
 <? $counter = 1; ?>
 
 <? if ( $filteredActivities == 0): ?>
+  <hr class="span-14 activity-separator"/>
   <div class="no-activity-message">
   <? 
     echo $user->_html->user_name;
     switch($filter_type)
     {
       case 'all':
-        echo 'has not done any jobs or entered any contests.'; break;
+        echo ' has not done any jobs or entered any contests.'; break;
       case 'c':
-        echo 'has not entered any contests.'; break;
+        echo ' has not entered any contests.'; break;
       case 'd':
-        echo 'has not entered any design contests.'; break;
+        echo ' has not entered any design contests.'; break;
       case 'i':
-        echo 'has not entered any idea contests.'; break;
+        echo ' has not entered any idea contests.'; break;
       case 'cc':
-        echo 'has no closed contests entries.'; break;
+        echo ' has no closed contests entries.'; break;
       case 'j':
-        echo 'has not done any jobs.'; break;
+        echo ' has not done any jobs.'; break;
       case 'cj':
-        echo 'has no closed job assignments.'; break;
+        echo ' has no closed job assignments.'; break;
   }
   ?>
   </div>

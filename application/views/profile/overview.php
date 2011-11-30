@@ -4,16 +4,22 @@
     <div class = "span-15">
       <div class = "span-8 last header-lg">About</div>
       <? if( $edit ): ?>
-        <div class = "span-7 last align-right">
-          <span class = "icon-lock">Privacy</span>
-          <span class = "icon-down-arrow">Move Down</span>
-          <span class = "icon-up-arrow">Move Up</span>
-          <span class = "icon-pencil">Edit</span>
+        <div class = "span-7 last align-right relative">
+          <div class="span-4 privacy-setting align-left" id="about">
+            <div class = "span-4 not-last">Only Me</div>
+            <div class = "span-4 not-last">People I Work With</div>
+            <div class = "span-4 not-last">HiretheWorld Members</div>
+            <div class = "span-4">Everyone</div>
+          </div>
+          <a href="#" class = "icon icon-lock" id="privacy">Privacy</a>
+          <a href="#" class = "icon icon-down-arrow">Move Down</a>
+          <a href="#" class = "icon icon-up-arrow">Move Up</a>
+          <a href="#" class = "icon icon-pencil">Edit</a>
         </div>
       <? endif ?>
     </div>
     <hr class = "section-divider">
-    <div class="span-15">
+    <div class = "span-15" id = "sub-section">
       <? if ( strlen($user->_html->description) > 0 ): ?>
         <?= $user->_html->description ?>
       <? elseif ( $edit ): ?>
@@ -21,22 +27,29 @@
       <? endif ?>
     </div>
   </div>
+  
 
   <? //Skills ?>
   <div class = "span-15 append-bottom">
     <div class = "span-15">
       <div class = "span-8 last header-lg">Skills</div>
       <? if( $edit ): ?>
-        <div class = "span-7 last align-right">
-          <span class = "icon-lock">Privacy</span>
-          <span class = "icon-down-arrow">Move Down</span>
-          <span class = "icon-up-arrow">Move Up</span>
-          <span class = "icon-plus">Add</span>
+        <div class = "span-7 last align-right relative">
+          <div class="span-4 privacy-setting align-left" id="skills">
+            <div class = "span-4 not-last">Only Me</div>
+            <div class = "span-4 not-last">People I Work With</div>
+            <div class = "span-4 not-last">HiretheWorld Members</div>
+            <div class = "span-4">Everyone</div>
+          </div>
+          <a href="#" class = "icon icon-lock" id="privacy">Privacy</a>
+          <a href="#" class = "icon icon-down-arrow">Move Down</a>
+          <a href="#" class = "icon icon-up-arrow">Move Up</a>
+          <a href="#" class = "icon icon-plus" id = "add-info">Add</a>
         </div>
       <? endif ?>
     </div>
     <hr class = "section-divider">
-    <div class="span-15">
+    <div class = "span-15" id = "sub-section">
       <? if ( false ): ?>
         <?= $user->_html->description ?>
       <? elseif ( $edit ): ?>
@@ -50,32 +63,56 @@
     <div class = "span-15">
       <div class = "span-8 last header-lg">Work Experience</div>
       <? if( $edit ): ?>
-        <div class = "span-7 last align-right">
-          <span class = "icon-lock">Privacy</span>
-          <span class = "icon-down-arrow">Move Down</span>
-          <span class = "icon-up-arrow">Move Up</span>
-          <span class = "icon-plus">Add</span>
+        <div class = "span-7 last align-right relative">
+          <div class="span-4 privacy-setting align-left" id="employment">
+            <div class = "span-4 not-last">Only Me</div>
+            <div class = "span-4 not-last">People I Work With</div>
+            <div class = "span-4 not-last">HiretheWorld Members</div>
+            <div class = "span-4">Everyone</div>
+          </div>
+          <a href="#" class = "icon icon-lock" id="privacy">Privacy</a>
+          <a href="#" class = "icon icon-down-arrow">Move Down</a>
+          <a href="#" class = "icon icon-up-arrow">Move Up</a>
+          <a href="#" class = "icon icon-plus" id = "add-info">Add</a>
         </div>
       <? endif ?>
     </div>
     <hr class = "section-divider">
-    <div class = "span-15">
+    <div class = "span-15" id = "sub-section">
+    <?= form_hidden('section_name', 'employment') ?>
+      <? if( $edit ): ?>
+        <div class = "span-15 highlight hidden" id = "body-add">
+        </div>
+      <? endif ?>
     <? $employments = $user->employments() ?>
       <? if( !empty($employments) ): ?>
         <? $prepend = '' ?>
         <? foreach($employments as $employment): $employment = $employmentObject->load($employment) ?>
-            <div class="span-15 last <?= $prepend ?>">
-              <div class="span-10" id = "position"><strong><?= $employment->_html->position ?></strong></div>
-              <div class="span-5 align-right last">
-                  <?= dateShort($employment->start_date) ?>
-                  &nbsp;-&nbsp;
-                  <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
-              </div>
-              <div class="span-15 last" id = "position"><?= $employment->_html->company ?></div>
-              <div class="span-14 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
+          <?= $prepend ?>
+          <div class="span-15" id = "body">
+            <?= form_hidden('field_id', $employment->id) ?>
+            <div class="span-9" id = "position"><strong><?= $employment->_html->position ?></strong></div>
+            <div class="span-6 align-right last">
+              <?= dateShort($employment->start_date) ?>
+              &nbsp;-&nbsp;
+              <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
+              <? if($edit): ?>
+              <a href = "#" class = "icon icon-pencil">Edit</a>
+              <? endif ?>
             </div>
-            <? $prepend = 'prepend-top' ?>
+            <div class="span-15 last" id = "position"><?= $employment->_html->company ?></div>
+            <div class="span-14 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
+          </div>
+          <? if( $edit ): ?>
+          <div class = "span-15 highlight hidden" id = "body-edit">
+          </div>
+          <? endif ?>
+          <? $prepend = '<div class="span-15">&nbsp</div>' ?>
         <? endforeach ?>
+        <? if( $edit ): ?>
+          <div class = "span-15 highlight hidden" id = "body-add">
+          </div>
+        <? endif ?>
       <? elseif( $edit ): ?>
         <a href = "#" class="add-info">+Show off your previous positions you've held. All work done on Hiretheworld will be listed in Feedback &#38; History</a>
        <? endif ?>
@@ -87,31 +124,51 @@
     <div class = "span-15">
       <div class = "span-8 last header-lg">Education</div>
       <? if( $edit ): ?>
-        <div class = "span-7 last align-right">
-          <span class = "icon-lock">Privacy</span>
-          <span class = "icon-down-arrow">Move Down</span>
-          <span class = "icon-up-arrow">Move Up</span>
-          <span class = "icon-plus">Add</span>
+        <div class = "span-7 last align-right relative">
+          <div class="span-4 privacy-setting align-left" id="education">
+            <div class = "span-4 not-last">Only Me</div>
+            <div class = "span-4 not-last">People I Work With</div>
+            <div class = "span-4 not-last">HiretheWorld Members</div>
+            <div class = "span-4">Everyone</div>
+          </div>
+          <a href="#" class = "icon icon-lock" id="privacy">Privacy</a>
+          <a href="#" class = "icon icon-down-arrow">Move Down</a>
+          <a href="#" class = "icon icon-up-arrow">Move Up</a>
+          <a href="#" class = "icon icon-plus" id = "add-info">Add</a>
         </div>
       <? endif ?>
     </div>
     <hr class = "section-divider">
-    <div class = "span-15">
     <? $educations = $user->education() ?>
+    <div class = "span-15" id = "sub-section">
+    <?= form_hidden('section_name', 'education') ?>
+      <? if( $edit ): ?>
+        <div class = "span-15 highlight hidden" id = "body-add">
+        </div>
+      <? endif ?>
       <? if( $educations ): ?>
         <? $prepend = '' ?>
         <? foreach($educations as $education): $education = $educationObject->load($education) ?>
-          <div class="span-15 last <?= $prepend ?>">
-            <div class="span-10" id = "position"><strong><?= $education->_html->school ?></strong></div>
-            <div class="span-5 align-right last">
+          <?= $prepend ?>
+          <div class="span-15" id = "body">
+            <?= form_hidden('field_id', $education->id) ?>
+            <div class="span-9" id = "position"><strong><?= $education->_html->school ?></strong></div>
+            <div class="span-6 align-right last">
                 <?= dateShort($education->start_date) ?>
                 &nbsp;-&nbsp;
                 <?= ($education->end_date)?dateShort($education->end_date):'Present' ?>
+                <? if($edit): ?>
+                <a href = "#" class = "icon icon-pencil">Edit</a>
+                <? endif ?>
             </div>
             <div class="span-15 last" id = "position"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></div>
             <div class="span-14 last prepend-top1"><?= nl2br($education->_html->description) ?></div>
           </div>
-          <? $prepend = 'prepend-top' ?>
+          <? if( $edit ): ?>
+          <div class = "span-15 highlight hidden" id = "body-edit">
+          </div>
+          <? endif ?>
+          <? $prepend = '<div class="span-15">&nbsp</div>' ?>
         <? endforeach ?>
       <? elseif( $edit ): ?>
         <a href="#" class="add-info">+Show the world any formal training, certificates or degress you've received</a>
@@ -125,16 +182,22 @@
     <div class = "span-15">
       <div class = "span-8 last header-lg">Contact Information</div>
       <? if( $edit ): ?>
-        <div class = "span-7 last align-right">
-          <span class = "icon-lock">Privacy</span>
-          <span class = "icon-down-arrow">Move Down</span>
-          <span class = "icon-up-arrow">Move Up</span>
-          <span class = "icon-plus">Add</span>
+        <div class = "span-7 last align-right relative">
+          <div class="span-4 privacy-setting align-left" id="links">
+            <div class = "span-4 not-last ">Only Me</div>
+            <div class = "span-4 not-last">People I Work With</div>
+            <div class = "span-4 not-last">HiretheWorld Members</div>
+            <div class = "span-4 current">Everyone</div>
+          </div>
+          <a href="#" class = "icon icon-lock" id="privacy">Privacy</a>
+          <a href="#" class = "icon icon-down-arrow">Move Down</a>
+          <a href="#" class = "icon icon-up-arrow">Move Up</a>
+          <a href="#" class = "icon icon-plus" id = "add-info">Add</a>
         </div>
       <? endif ?>
     </div>
     <hr class = "section-divider">
-    <div class = "span-15">
+    <div class = "span-15" id = "sub-section">
     <? if( !empty($user_links) ): ?>
       <? $prepend = '' ?>
       <? foreach ($users_links as $link): ?>
