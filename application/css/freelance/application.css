@@ -121,12 +121,12 @@ span#delete-file-icon {
   z-index:1;
 }
 
-span.icon-attachment {
+span.freelancer-attachment {
   width: 205px;
   float: left;
 }
 
-span.icon-attachment2 {
+span.client-attachement {
   width: 150px;
   float: left;
 }

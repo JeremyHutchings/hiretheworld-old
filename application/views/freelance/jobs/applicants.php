@@ -234,7 +234,7 @@
                 <div class="span-10 last fileinputs">
                   <input name = "attachment" type="file" class="file" />
                   <div class="fakefile span-10 last">
-                    <span class = "icon-attachment2"><span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> </span>
+                    <span class = "client-attachement icon-attachment"><span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> </span>
                       <br/>
                       <span class = "span-1 last hidden" id = "delete-file-icon">
                         <img src = "/application/images/icon/list-item-delete.png">
