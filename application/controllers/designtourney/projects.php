@@ -1802,28 +1802,6 @@ class Projects extends CI_Controller {
         }
       }
 
-      foreach( $this->project->winners() as $winner )
-      {
-
-        $this->projectWinner->load($winner);
-        if( //If this winner has a prize greater than minimum but one or both parties has not completed wrapup, or not all prizes are given out, stay in wrapup
-           ($this->projectWinner->requiresRating()
-           and !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner)))
-           or ( count($this->project->prizes(true)) > 0 ) )
-        {
-          $this->project->status = project::$_STATUS['Wrap Up'];
-          break;
-        }
-        else
-        {
-          $this->project->status = project::$_STATUS['Complete'];
-        }
-      }
-      //Only log completion once per project
-      if ($this->project->status == project::$_STATUS['Complete'])
-      {
-        $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
-      }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
 

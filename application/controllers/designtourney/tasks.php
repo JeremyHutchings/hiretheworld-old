@@ -92,6 +92,57 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
 	}
 
+  /**
+   * Process contests in wrapup and set them to complete if everything is complete
+   */
+  function processComplete($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model('project', 'project', true);
+    $this->load->model('ProjectWinner', 'projectWinner', true);
+    $this->load->model('dt_user', 'user', true);
+
+    $projects = $this->project->get( array('status'=>project::$_STATUS['Wrap Up']) );
+    $processed_objects = 0;
+    foreach( $projects as $project )
+    {
+      $this->project->read($project->id);
+      foreach( $this->project->winners() as $winner )
+      {
+
+        $this->projectWinner->load($winner);
+        if( //If this winner has a prize greater than minimum but one or both parties has not completed wrapup, or not all prizes are given out, stay in wrapup
+           ($this->projectWinner->requiresRating()
+           and !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner)))
+           or ( count($this->project->prizes(true)) > 0 ) )
+        {
+          $this->project->status = project::$_STATUS['Wrap Up'];
+          break;
+        }
+        else
+        {
+          $this->project->status = project::$_STATUS['Complete'];
+        }
+      }
+      //Only log completion once per project
+      if ($this->project->status == project::$_STATUS['Complete'])
+      {
+        $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
+      }
+      $processed_objects++;
+      $this->project->save();
+    }
+    $data['processed_objects'] = $processed_objects;
+    $this->user->clear();
+    $this->user->email_address = 'crons@hiretheworld.com';
+    $data['user'] = $this->user;
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Project Completion Cron Complete';
+    sendEmail($data, false);
+  }
 
   /**
    * Process subscriptions for contest upgrades
