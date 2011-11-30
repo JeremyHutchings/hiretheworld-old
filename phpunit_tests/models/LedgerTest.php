@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -2518,8 +2518,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCompleteTransfer_mixed()
   {
-    return;
-    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
@@ -2560,6 +2559,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(2, 1, 99));
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.20, 1, 99));
 
+    Ledger::completeTransfer();
+return;
     Ledger::completeTransfer_type1(false);
     Ledger::completeTransfer_type2(false);
 
