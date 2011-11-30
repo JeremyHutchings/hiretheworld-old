@@ -421,7 +421,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_register
     register_form_fill_hansolo
     wait_for_page_load
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo Design"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
 
     browse_to_new_project
     click $driver[:link_text => 'Yes']
@@ -445,7 +445,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_login 
     login_form_fill_hansolo
 
-    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo Design"
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[1]/div[2]/table/tbody/tr/td[1]/a"].text.include? "Logo"
     browse_to_new_project
     click $driver[:link_text => 'Yes']
 
