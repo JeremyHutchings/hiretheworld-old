@@ -125,6 +125,7 @@ class Tasks extends CI_Controller {
         else
         {
           $this->project->status = project::$_STATUS['Complete'];
+          $processed_objects++;
         }
       }
       //Only log completion once per project
@@ -132,7 +133,6 @@ class Tasks extends CI_Controller {
       {
         $this->project->logClassMessage(Project::$_LOG_TYPES['contest_complete']);
       }
-      $processed_objects++;
       $this->project->save();
     }
     $data['processed_objects'] = $processed_objects;
