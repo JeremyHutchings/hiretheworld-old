@@ -35,6 +35,7 @@ class Comment extends BaseModel
     'comment_to_owner'            => 52,    //Comment made to contest owner. Project id and entry id in message text
     'wrapup_comment_to_designer'  => 61,    //Comment made to winning designer during wrapup. Project id and entry id in message text
     'wrapup_comment_to_owner'     => 62,    //Comment made to owner during wrapup. Project id and entry id in message text
+    'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'chat_message'                => 140,   //A chat message has been sent. Check message text for job id, application id and sender id.
     'assignment_comment'          => 170,   //A comment has been left on a contract. Job id, Assignment id and sender id in message text
   );

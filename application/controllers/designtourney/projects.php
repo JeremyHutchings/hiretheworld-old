@@ -1591,7 +1591,7 @@ class Projects extends CI_Controller {
       $this->file->save($data, true);
 
       $this->load->model('notification', 'notification', true);
-      $this->notification->filesUploaded($this->entry);
+      $this->notification->filesUploaded($this->file);
 
       $this->session->set_usermsg(2, 'Great! Your file has been uploaded, and the employer has been notified.');
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
@@ -1713,7 +1713,7 @@ class Projects extends CI_Controller {
 
       if( !$this->projectWinner->requiresRating() )
       {
-        $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $id)));
+        $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
         $this->project->payWinner($prize_rank);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1775,7 +1775,7 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
-        $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_client'], json_encode(array('contest_id' => $this->project->id)));
+        $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_client'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1785,7 +1785,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           $this->project->payWinner($this->projectWinner->prize_rank);
-          $this->projectWinner->entry()->logClassMessage(Entry::$_LOG_TYPES['wrapup_complete_provider'], json_encode(array('contest_id' => $this->project->id)));
+          $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_provider'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
           $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
         }
         else

@@ -43,7 +43,8 @@ class Withdrawal extends BaseModel
   static $_STATUS = array('Requested'=>1, 'Processed'=>2);
 
   static $_LOG_TYPES = array(
-      'withdraw_request'              => 115, //User is requesting withdrawal of money in their account. User id, method name, and amount in message text
+      'withdraw_request'         => 115, //User is requesting withdrawal of money in their account. User id, method name, and amount in message text
+      'withdraw_processed'       => 116, //User's withdrawal request has been processed. User id, method name, and amount in message text. Handled in admin controller
   );
 
   /** withdrawals constructor */

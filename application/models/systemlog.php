@@ -67,6 +67,8 @@ class SystemLog extends BaseModel
     'DT_User'           => 11,  // Designtourney Specific user
     'FR_User'           => 12,  // Freelance jobs user
     'Entry'             => 20,  // Contest entry
+    'ProjectWinner'     => 21,  // Winning contest entry
+    'File'              => 25,  // Uploaded File
     'Candidate'         => 30,  // Freelance job application
     'Assignment'        => 31,  // Freelance Assignment
     'SystemProject'     => 50,  // system projects

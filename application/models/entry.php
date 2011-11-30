@@ -52,15 +52,6 @@ class Entry extends BaseModel
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
-  static $_LOG_TYPES = array(
-    'winner_selected'             => 210,   //A winning entry has been selected. Project id in message text
-    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id in message text
-    'wrapup_files_confirmed'      => 221,   //Employer has confirmed wrapup files. Project id in message text
-    'wrapup_complete_client'      => 230,   //Wrapup is complete for the contest owner. Project id in message text (handled in projects controller)
-    'wrapup_complete_provider'    => 231,   //Wrapup is complete for the contest winner. Project id in message text (handled in projects controller)
-    'wrapup_complete_no_feedback' => 235    //Wrapup complete, prize below minimum, feedback not needed. Project id in message text (handled in projects controller)
-  );
-
   /** dt_entries constructor */
   function __construct()
   {
