@@ -11,7 +11,7 @@
     <?
       $application->load($candidate);
       $candidate = $application->provider();
-      $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() );
+      $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->is('archived') );
       $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
       $pending = $application->is('pending');
     ?>

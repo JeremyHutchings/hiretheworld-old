@@ -22,7 +22,15 @@
     </h1>
     <div class="span-8" id="win-frame">
       <img src="<?= site_url('application/images/contest-winner-ribbon.png') ?>" id="win-ribbon" alt="<?= $project->projectType()->_html->name ?> Design Contest winner" />
+
+      <? if ( !is_null($project->owner_url )): ?>
+        <a href="<?= $project->owner_url ?>">
+      <? endif ?>
       <img src="<?= get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$winning_entry->name()) ?>" class="span-8" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" />
+      <? if ( !is_null($project->owner_url )): ?>
+        </a>
+      <? endif ?>
+
       <div class="span-8 align-right append-bottom">
         Winning <?= $name ?> design by <a href="<?= site_url('freelancer-profile/'.$winning_entry->designer()->_uri->user_name) ?>" class="bold"><?= $winning_entry->designer()->_html->user_name ?></a>
       </div>

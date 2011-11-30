@@ -113,6 +113,7 @@ $(function(){
           $.modal.close();
         }
       );
+      $(this).parents('.invitation-details').hide().siblings('.invited-message-box').hide().siblings('.invite-button').show();
     }
   });
 

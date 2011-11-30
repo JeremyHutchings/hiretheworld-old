@@ -5,11 +5,11 @@
     <input type="hidden" id="current_sorter" />
     <hr />
     <div class="span-24 last">
-      <div class="span-10 pad-projectDiscussion-title">
+      <div class="span-15 pad-projectDiscussion-title">
         <strong class="font-dark">Project Discussion</strong>
-        <strong class="prepend-small hint"> Use a # to tag an entry (ex. #1)</strong>
+        <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
       </div>
-      <div class="span-5 prepend-9 last font-dark padding-dropDown">
+      <div class="span-5 prepend-4 last font-dark padding-dropDown">
         Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
       </div>
     </div>
@@ -57,7 +57,9 @@
       <div class="span-16 append-bottom">
         <? $entry_numbers = $comment->entry_numbers(); ?>
         <? $entries = $project->getEntryByNumber($entry_numbers); ?>
-        <?= nl2br(entry_urls(auto_link($comment->_html->body,'url',true), $entries)) ?>
+        <? $usernames = $comment->usernames(); ?>
+        <? $users = $project->getValidUsers($usernames); ?>
+        <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
       </div>
       <? if( $this->auth_user->owns($comment) ): ?>
         <div class="span-2 last">
