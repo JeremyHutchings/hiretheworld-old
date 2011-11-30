@@ -2175,13 +2175,14 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns 'true' if this user owns $object. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
+   * Returns 'true' if this user owns $object or is an admin. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
    * If $object is 'Comment', return 'true' if the user is a moderator.
    * If $object is any of the other listed classes, return 'true' if user is an administrator.
    * If $object is 'Payment', its type has to be 'assignment' or 'design contest fee' or it will return 'false'.
-   * Otherwise, return 'false'.
+   * Otherwise, return 'false'. If $strict is set to true then only returns true if user actually is the owner, not an admin.
    *
    * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'
+   * @param bool $strict : if set to true then function only returns true if user is actually the owner, not an admin
    *
    * @return boolean
    */
@@ -2226,10 +2227,10 @@ class HTW_User extends BaseModel
       return ( $object->provider_id == $this->id );
       break;
     case 'VT_Contest':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
       break;
     case 'Address':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
       break;
     default:
       return false;

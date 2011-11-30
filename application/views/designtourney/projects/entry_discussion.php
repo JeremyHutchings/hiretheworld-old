@@ -8,7 +8,7 @@
     <input type="hidden" id="current_sorter" />
 
       <hr />
-      <div class="span-24 last">
+      <div class="span-24">
         <div class="span-16 pad-projectDiscussion-title">
           <? if( $this->auth_user->owns($project) ): ?>
           <strong class="font-dark">Private Discussion with Designer</strong>
@@ -22,7 +22,7 @@
         </div>
       </div>
       <? if( $this->auth_user->loggedIn() ): ?>
-        <div class="span-24 last">
+        <div class="span-24">
           <form id="formcomment-form" action="<?= site_url('designtourney/design/add/comment') ?>" method="post">
             <?= form_textarea('body', '', 'class="span-23 box"') ?>
             <?= form_hidden('project_id',$project->id) ?>
@@ -35,12 +35,12 @@
             </form>
         </div>
       <? endif ?>
-      <div class="span-24 last comments">
+      <div class="span-24 comments">
         <? foreach($comments as $comment): ?>
           <?
             $comment = $commentObject->load($comment);
           ?>
-        <div class="comment clear">
+        <div class="span-24 comment clear">
           <div class="comment-avatar">
             <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
             <? $badge = $comment->author()->htwApproved(); ?>
@@ -48,7 +48,7 @@
               <img src="<?= $badge->small_url(); ?>" class="approval_badge"/>
               <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
             <? endif ?>
-          </div>      
+          </div>
           <div class="span-21 last box <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
             <div class="span-19" id="comment-header">
               <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
@@ -58,21 +58,23 @@
               <? if ($comment->author()->owns($project, true)): ?>
                 <? $label = 'holder-label' ?>
                 <? $highlight = 'holder-highlight' ?>
-                <? $label_text = 'CONTEST HOLDER' ?> 
-              <? endif ?>  
+                <? $label_text = 'CONTEST HOLDER' ?>
+              <? endif ?>
               <? if ($comment->author()->isAdministrator()): ?>
                 <? $label = 'admin-label' ?>
                 <? $highlight = 'admin-highlight' ?>
-                <? $label_text = 'ADMIN' ?>     
-              <? endif ?>    
+                <? $label_text = 'ADMIN' ?>
+              <? endif ?>
               <? if ($this->auth_user->owns($comment, true)): ?>
                 <? $label = 'commenter-label' ?>
                 <? $highlight = 'commenter-highlight' ?>
-                <? $label_text = 'YOU' ?>    
-              <? endif ?>  
+                <? $label_text = 'YOU' ?>
+              <? endif ?>
 
               <a  rel="author" href="<?= site_url($profile.'/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
-                <span id="<?= $label ?>"><?= $label_text ?></span>             
+              <? if ($label_text != ''): ?>
+                <span id="<?= $label ?>"><?= $label_text ?></span>
+              <? endif ?>
               <p class="comment-time"><?= dateTime($comment->date)?> </p>
             </div>
             <? if( $this->auth_user->owns($comment) ): ?>
@@ -87,7 +89,7 @@
               <? $usernames = $comment->usernames(); ?>
               <? $users = $project->getValidUsers($usernames); ?>
               <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
-            </div>          
+            </div>
           </div>
         </div>
         <? endforeach ?>

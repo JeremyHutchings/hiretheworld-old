@@ -124,7 +124,7 @@ function get_assets($path)
     {
       /* assets for entries controller */
     case 'entries/add':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/discussion.css', 'designtourney/comments.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'designtourney/comments.css');
       $assets['scripts'] = array('jquery/prompt.js', 'jquery/tooltip.js','idea-contests/entries/form.js', 'jquery/modal.js', 'idea-contests/projects/view.js');
       $assets['category'] = 'projects';
       break;
@@ -149,7 +149,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/viewBrief':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/discussion.css', 'designtourney/comments.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'designtourney/comments.css');
       $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/tooltip.js', 'idea-contests/projects/view.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       $assets['feedback_widget'] = true;
@@ -162,11 +162,11 @@ function get_assets($path)
       $assets['scripts'] = array('idea-contests/projects/payment.js', 'jquery/jquery.ui.draggable.js');
       break;
     case 'projects/addOns':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/discussion.css', 'designtourney/comments.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'designtourney/comments.css');
       $assets['scripts'] = array('jquery/tooltip.js', 'idea-contests/projects/view.js', 'idea-contests/projects/add-ons.js', 'jquery/timeago.js');
       break;
     case 'projects/wrapUp':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/wrap-up.css', 'HTW/rating.css', 'idea-contests/discussion.css', 'designtourney/comments.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css');
       $assets['scripts'] = array('jquery/tooltip.js', 'jquery/rating.js',  'idea-contests/projects/view.js', 'idea-contests/projects/wrap-up.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       $assets['feedback_widget'] = true;

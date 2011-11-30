@@ -44,6 +44,7 @@
  ----------------------------------------*/
 .comment {
 	position: relative;
+	clear: both;
 }
 
 .comment hr {
@@ -162,7 +163,13 @@
 	font-size: 12px;
 }
 
-/*Styles for Contest Holder, Admin, and current user labels */
+/*----------------------------------------
+ *
+ * Commenter Role Label Styles
+ *
+ ----------------------------------------*/
+
+/*Styles for Contest Holder, Admin, and current user highlight */
 .comment #comment-header .holder-highlight,
 .comment #comment-header .admin-highlight,
 .comment #comment-header .commenter-highlight {
@@ -182,6 +189,7 @@
 	border-color: #72BE8D;
 }
 
+/*Styles for Contest Holder, Admin, and current user label */
 .comment #comment-header #holder-label,
 .comment #comment-header #admin-label,
 .comment #comment-header #commenter-label {
@@ -194,9 +202,8 @@
 .comment #comment-header #holder-label {
 	background-color: #E7569E;
 	border-color: #E7569E;
-	color: #FFFFFF;
+	color: #fff;
 }
-
 
 .comment #comment-header #commenter-label {
 	background-color: #72BE8D;

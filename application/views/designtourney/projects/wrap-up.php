@@ -323,7 +323,7 @@
                           <img src="<?= $badge->small_url(); ?>" class="approval_badge"/>
                           <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
                         <? endif ?>
-                      </div>      
+                      </div>
                       <div class="span-19 last box <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
                         <div class="span-17" id="comment-header">
                           <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
@@ -333,21 +333,23 @@
                           <? if ($comment->author()->owns($project, true)): ?>
                             <? $label = 'holder-label' ?>
                             <? $highlight = 'holder-highlight' ?>
-                            <? $label_text = 'CONTEST HOLDER' ?> 
-                          <? endif ?>  
+                            <? $label_text = 'CONTEST HOLDER' ?>
+                          <? endif ?>
                           <? if ($comment->author()->isAdministrator()): ?>
                             <? $label = 'admin-label' ?>
                             <? $highlight = 'admin-highlight' ?>
-                            <? $label_text = 'ADMIN' ?>     
-                          <? endif ?>    
+                            <? $label_text = 'ADMIN' ?>
+                          <? endif ?>
                           <? if ($this->auth_user->owns($comment, true)): ?>
                             <? $label = 'commenter-label' ?>
                             <? $highlight = 'commenter-highlight' ?>
-                            <? $label_text = 'YOU' ?>    
-                          <? endif ?>  
+                            <? $label_text = 'YOU' ?>
+                          <? endif ?>
 
                           <a  rel="author" href="<?= site_url($profile.'/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
-                            <span id="<?= $label ?>"><?= $label_text ?></span>             
+                          <? if ($label_text != ''): ?>
+                            <span id="<?= $label ?>"><?= $label_text ?></span>
+                          <? endif ?>
                           <p class="comment-time"><?= dateTime($comment->date)?> </p>
                         </div>
                         <? if( $this->auth_user->owns($comment) ): ?>
@@ -362,7 +364,7 @@
                           <? $usernames = $comment->usernames(); ?>
                           <? $users = $project->getValidUsers($usernames); ?>
                           <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
-                        </div>          
+                        </div>
                       </div>
                     </div>
                   <? endforeach ?>
