@@ -197,7 +197,7 @@ class Users extends CI_Controller {
 
       //Log that confirmation email was sent
       $this->load->model('systemlog', 'systemlog', true);
-      $this->systemlog->log('CI_Email', 0, 0, 0, 998, $data['view'], json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
       sendEmail($data);
 
       if( $this->session->userdata('project_id') )
