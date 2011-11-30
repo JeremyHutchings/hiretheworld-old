@@ -69,7 +69,7 @@ $(function(){
   $('.invite').qtip({
     content: $('.invite').next('.invite-content').html(),
     style: {
-      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      classes: 'ui-tooltip-dark ui-tooltip-youtube'
     },
     position: {
       my: 'left center',
@@ -82,15 +82,18 @@ $(function(){
   $('.pending').qtip({
     content: $('.pending').next('.pending-content').html(),
     style: {
-      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      classes: 'ui-tooltip-dark ui-tooltip-youtube',
     },
     position: {
-      my: 'left center',
-      at: 'right center',
-      adjust: {x : 20, y: 0}
+      my: 'bottom right',
+      at: 'left center',
+      adjust: {x : 0, y: 0}
     },
-    show: 'click',
-    hide: 'click'
+    show: 'mouseover',
+    hide: {
+      event: 'mouseout',
+      delay: 2000
+    }
   });
 
   $('input[name="provider_title"]').qtip({
