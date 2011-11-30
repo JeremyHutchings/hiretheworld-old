@@ -34,6 +34,13 @@
   padding: 0 22px 0 0;
 }
 
+.message-box .textarea2{
+  width: 440px;
+  max-width: 440px;
+  height: 80px;
+  padding: 0 22px 0 0;
+}
+
 .message-box input[name = "upfront_payment"],
 .message-box input[name = "upfront_percent"] {
   width: 52px;
@@ -97,6 +104,10 @@ div.fakefile {
   width: 80px;
 }
 
+.message-box #send-butt{
+  margin-left:10px;
+}
+
 a#comment-file {
   color: #0987BE;
 }
@@ -110,11 +121,15 @@ span#delete-file-icon {
   z-index:1;
 }
 
-span.icon-attachment {
+span.freelancer-attachment {
   width: 205px;
   float: left;
 }
 
+span.client-attachement {
+  width: 150px;
+  float: left;
+}
 
 img.approval_badge {
   position: absolute;
@@ -303,7 +318,7 @@ div#jobs-posted {
 
 .candidate .message-box {
   padding: 5px 10px 25px 10px;
-  height: 105px;
+  height: 130px;
 }
 
 .candidate .toggler {
