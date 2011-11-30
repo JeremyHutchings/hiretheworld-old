@@ -271,6 +271,19 @@ class Ledger extends BaseModel
   }
 
   /**
+   * add null transaction - useful for debugging
+   *
+   * Return transaction id, but not as an array.
+   *
+   * @param string
+   * @return integer
+   */
+  public static function nullTransaction($note)
+  {
+    return self::transferHelper(0, null, null, null, null, null, null, null, null, null, $note);
+  }
+
+  /**
    * close date of a transaction
    *
    * A transaction is completed only if this method returns a valid
@@ -388,6 +401,33 @@ class Ledger extends BaseModel
   }
 
   /**
+   * get pending summaries by user, project, payment method
+   */
+  public static function pendingType1Summaries($user_id = false, $currency = null, $zeroBalances = false)
+  {
+    $db = self::ledgerFilter($user_id, false, false, self::$_STATUS['pending'], $currency);
+    return self::groupBySummaryHelper($db, 'user_id, project_id, payment_method_id', true, $zeroBalances);
+  }
+
+  /**
+   * get pending summaries by project, user, and payment method
+   */
+  public static function pendingType2Summaries($project_id = false, $currency = null, $zeroBalances = false, $includeNulls = false)
+  {
+    $db = self::ledgerFilter(false, $project_id, false, self::$_STATUS['pending'], $currency);
+    return self::groupBySummaryHelper($db, 'project_id, user_id, payment_method_id', $includeNulls, $zeroBalances);
+  }
+
+  /**
+   * get completed balances by user and attr
+   */
+  public static function defaultBalancesByUserAttr($user_id, $currency = null, $zeroBalances = false, $includeNulls = false)
+  {
+    $db = self::ledgerFilter($user_id, null, false, self::$_STATUS['completed'], $currency, false);
+    return self::groupBySummaryHelper($db, 'user_id, attr', $includeNulls, $zeroBalances);
+  }
+
+  /**
    * get consolidated summaries by payment method
    *
    * Pass $user_id and $project_id into the ledger filter and group by
@@ -407,6 +447,38 @@ class Ledger extends BaseModel
   {
     $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency, $attr, $invoice_id, $exclude_attr);
     return self::groupBySummaryHelper($db, 'payment_method_id, project_id', true, $zeroBalances);
+  }
+
+  /**
+   * get project summaries by transaction id
+   *
+   * See groupBySummaryHelper for return value.
+   *
+   * @param integer
+   * @param array
+   * @retun array
+   */
+  public static function transactionSummariesForUserProject($user_id, $transaction_ids, $zeroBalances = false, $includeNulls = false)
+  {
+    $ci = &get_instance();
+
+    if (is_array($user_id))
+    {
+      $ci->db->where_in('user_id', $user_id);
+    }
+    elseif ($user_id !== false)
+    {
+      $ci->db->where('user_id', $user_id);
+    }
+
+    $ci->db->where('status', self::$_STATUS['completed']);
+
+    $ci->db->where_in('transaction_id', $transaction_ids);
+
+    $self = new self;
+    $ci->db->from($self->_table);
+
+    return self::groupBySummaryHelper($ci->db, 'project_id, attr', $includeNulls, $zeroBalances);
   }
 
   /**
@@ -1989,6 +2061,236 @@ class Ledger extends BaseModel
   }
 
   /**
+   * complete pending transfers (type 1)
+   */
+  public static function completeTransfer_type1($user_id, $use_credits = true)
+  {
+    return self::completeTransferByCurrency_type1($user_id, null, $use_credits);
+  }
+
+  /**
+   * complete pending transfers by currency (type 1)
+   */
+  public static function completeTransferByCurrency_type1($user_id, $currency = null, $use_credits = true)
+  {
+    //DEBUG!
+    $ci = &get_instance();
+
+    // pending summaries for type 1 transfers
+    $pending = self::pendingType1Summaries($user_id, $currency);
+
+    // external debits necessary by user, payment method
+    // - this will be the amount to charge each payment method
+    $user_payment_debits = array();
+
+    // for type 1 transfers, we also need to know which credits were
+    // applied (and to which projects) so we can transfer them later
+    // - this will be the amount to credit each project
+    $user_project_credits = array();
+
+    // for each user, project, payment method
+    foreach ($pending as $temp_user_id => $projectBalancesByPaymentMethod)
+    {
+      // for each project, payment method
+      foreach ($projectBalancesByPaymentMethod as $temp_project_id => $paymentMethodBalances)
+      {
+        // for each payment method
+        foreach ($paymentMethodBalances as $temp_payment_method_id => $balances)
+        {
+          // we care about any payment method that is non-null
+          // - sum up all payments, and we'll apply any positive
+          //   balances to it later so that we don't try to charge more
+          //   than we're supposed to
+          // - $balances->balance will always be negative because these
+          //   are amounts that need to be charged to the payment method
+          if (is_numeric($temp_payment_method_id) && ($balances->balance < 0))
+          {
+            if (!isset($user_payment_debits[$temp_user_id][$temp_payment_method_id]))
+            {
+              $user_payment_debits[$temp_user_id][$temp_payment_method_id] = 0;
+            }
+
+            // we're adding negative numbers here...
+            $user_payment_debits[$temp_user_id][$temp_payment_method_id] += $balances->balance;
+          }
+          // if the payment method is null and we expect a credit, these
+          // will be the projects that we can offset with credits and
+          // discounts later
+          elseif (($temp_payment_method_id == 'NULL') && ($balances->balance > 0))
+          {
+            $user_project_credits[$temp_user_id][$temp_project_id] = $balances->balance;
+          }
+
+        }
+
+      }
+
+      // sort payment methods by balance, default first
+      if (isset($user_payment_debits[$temp_user_id]))
+      {
+        $user_payment_debits[$temp_user_id] = self::reorderPaymentMethods($temp_user_id, $user_payment_debits[$temp_user_id], false);
+      }
+
+      // sort projects by project id: this is an arbitary order, but
+      // allows us to have predictable behaviour
+      if (isset($user_project_credits[$temp_user_id]))
+      {
+        asort($user_project_credits[$temp_user_id]);
+      }
+
+    }
+
+    // -----------------------------------------------------------------
+
+    // offset payment method charges by any completed balances available
+
+    // track how many credits and discounts are used by each user so
+    // that we can offset each eligible project by the same amount
+    $user_offset_balances = array();
+
+    // completed balances for users
+    $user_attr_balances = self::defaultBalancesByUserAttr($user_id, $currency);
+
+    // for each user, payment method
+    foreach ($user_attr_balances as $temp_user_id => $paymentMethodBalances)
+    {
+      // for each attribute
+      foreach ($paymentMethodBalances as $temp_attr => $balances)
+      {
+        // for each payment method
+        foreach ($user_payment_debits[$temp_user_id] as $temp_payment_method_id => $payment_balance)
+        {
+          // don't need to do anything if there isn't a balance
+          if (($payment_balance >= 0) || ($balances->balance <= 0))
+          {
+            continue;
+          }
+
+          if (!isset($user_offset_balances[$temp_user_id][$temp_attr]))
+          {
+            $user_offset_balances[$temp_user_id][$temp_attr] = 0;
+          }
+
+          // need to track used balances in switch statement
+          // - default will automatically be balanced because we are
+          //   directly reducing the charge amount
+          // - credits and discount also reduce the charge amount, but
+          //   they need to be transferred as credits and discounts
+          switch ($temp_attr)
+          {
+            case self::$_ATTR['htwcredit'] :
+              if (!$use_credits)
+              {
+                break;
+              }
+              // no break here!
+            case self::$_ATTR['default'] :
+            case self::$_ATTR['htwdiscount'] :
+              if (($balances->balance + $payment_balance) < 0)
+              {
+                // $balances->balance is a positive number
+                $user_offset_balances[$temp_user_id][$temp_attr] += $balances->balance;
+
+                $payment_balance += $balances->balance;
+                $balances->balance = 0;
+              }
+              else
+              {
+                // $payment_balance is a negative number
+                $user_offset_balances[$temp_user_id][$temp_attr] -= $payment_balance;
+
+                $balances->balance += $payment_balance;
+                $payment_balance = 0;
+              }
+              break;
+          }
+
+          // explicit write-back
+          $user_payment_debits[$temp_user_id][$temp_payment_method_id] = $payment_balance;
+        }
+
+      }
+
+    }
+
+    // -----------------------------------------------------------------
+
+    // apply $user_offset_balances to user_project_credits
+    // - store what we credit to each project (array(user, project,
+    //   attr))
+    $user_project_offsets = array();
+
+    // for each user, project
+    foreach ($user_project_credits as $temp_user_id => $project_balances)
+    {
+      // for each project
+      foreach ($project_balances as $temp_project_id => $project_balance)
+      {
+        if (!isset($user_offset_balances[$temp_user_id]))
+        {
+          continue;
+        }
+
+        // for each offset balance
+        foreach ($user_offset_balances[$temp_user_id] as $temp_attr => $attr_balance)
+        {
+          // add up offsets to apply by attr type
+          if ($attr_balance > $project_balance)
+          {
+            $user_project_offsets[$temp_user_id][$temp_project_id][$temp_attr] = $project_balance;
+            $attr_balance -= $project_balance;
+          }
+          else
+          {
+            $user_project_offsets[$temp_user_id][$temp_project_id][$temp_attr] = $attr_balance;
+            $attr_balance = 0;
+          }
+
+          // decrease the balance to transfer since we've applied
+          // existing balances
+          $user_project_credits[$temp_user_id][$temp_project_id] -= $user_project_offsets[$temp_user_id][$temp_project_id][$temp_attr];
+
+          // explicilty write back $attr_balance
+          $user_offset_balances[$temp_user_id][$temp_attr] = $attr_balance;
+        }
+
+      }
+
+    }
+
+    // $user_payment_debits tells us how much to charge each payment
+    // method
+    print_r($user_payment_debits);
+
+    // $user_project_credits tells us how much to transfer to each
+    // project account from a user's default account.  This will be
+    // a cash amount to be transferred after the default account is
+    // funded from all payment methods
+    print_r($user_project_credits);
+
+    // $user_project_offset tells us how much each project was offset
+    // by.  Only credits and discounts need to be transferred.
+    print_r($user_project_offsets);
+  }
+
+  /**
+   * complete pending transfers (type 2)
+   */
+  public static function completeTransfer_type2($project_id, $use_credits = true)
+  {
+    return self::completeTransferByCurrency_type2($project_id, null, $use_credits);
+  }
+
+  /**
+   * complete pending transfers by currency (type 2)
+   */
+  public static function completeTransferByCurrency_type2($project_id, $currency = null, $use_credits = true)
+  {
+  }
+
+
+
+  /**
    * complete pending transfers
    *
    * Complete pending transfers by withdrawing from a payment method (if
@@ -2032,396 +2334,6 @@ class Ledger extends BaseModel
    */
   protected static function completeTransferByCurrency($user_id, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zeroBalances = false, $use_credits = true)
   {
-    // initialize payment_amounts array
-    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, true);
-
-    $payment_amounts = array();
-    foreach ($payment_method_summaries as $payment_method_id => $payment_method_data)
-    {
-      $payment_amounts[$payment_method_id] = 0;
-    }
-
-    // Go through the list of project balances and add up the charge
-    // amounts for each project.  Each charge amount will need to be
-    // debitted later.
-    $project_balances = self::projectBalances($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zeroBalances, $use_credits);
-
-    $default_payment_method = self::paymentMethodId($user_id);
-
-    foreach ($project_balances as $temp_project_id => $project_data)
-    {
-      if (!$use_credits)
-      {
-        $project_data->credits = 0;
-      }
-
-      // keep track of the original credits, discount and default so
-      // that we can figure out how much of each is used
-      $project_data->original_credits = $project_data->credits;
-      $project_data->original_discount = $project_data->discount;
-      $project_data->original_default = $project_data->default;
-
-      // handle negative project default and credit amounts: these are
-      // charged to the default payment method
-      if ($project_data->credits < 0)
-      {
-        $payment_amounts[$default_payment_method] += $project_data->credits;
-        $project_data->credits = 0;
-      }
-
-      if ($project_data->default < 0)
-      {
-        $payment_amounts[$default_payment_method] += $project_data->default;
-        $project_data->default = 0;
-      }
-
-      // if we have a negative pending amount (which means that we need
-      // to fund the project) use project default and credit amounts
-      if ($project_data->pending < 0)
-      {
-        $amount = $project_data->pending * -1;
-        if ($amount <= $project_data->credits)
-        {
-          $project_data->credits = $amount;
-          $project_data->discount = 0;
-          $project_data->default = 0;
-        }
-        elseif ($amount <= ($project_data->credits + $project_data->discount))
-        {
-          $project_data->discount = $amount - $project_data->credits;
-          $project_data->default = 0;
-        }
-        elseif ($amount <= ($project_data->credits + $project_data->discount + $project_data->default))
-        {
-          $project_data->default = $amount - $project_data->credits - $project_data->discount;
-        }
-        else
-        {
-          // use local credits, discount, default
-
-          // re-order payment_methods so that the default payment method
-          // is first so that we can use it to absorb any project
-          // default or credit amounts
-          if (array_key_exists($default_payment_method, $project_data->payment_methods))
-          {
-            $temp = $project_data->payment_methods[$default_payment_method];
-            unset($project_data->payment_methods[$default_payment_method]);
-
-            arsort($project_data->payment_methods);
-            $project_data->payment_methods[$default_payment_method] = $temp;
-            $project_data->payment_methods = array_reverse($project_data->payment_methods, true);
-          }
-          else
-          {
-            asort($project_data->payment_methods);
-          }
-
-          // keep track of the original credits, discount and default so
-          // that we can figure out how much of each is used
-          $temp_credits = $project_data->credits;
-          $temp_discount = $project_data->discount;
-          $temp_default = $project_data->default;
-
-          // add up amounts for each payment method id
-          // - payment method amounts are negative because they
-          //   represent how much can be withdrawn from each payment
-          //   method
-          foreach ($project_data->payment_methods as $payment_method_id => $payment_method_amount)
-          {
-            // credits
-            if (($temp_credits > 0) && ($payment_method_amount < 0))
-            {
-              if ($payment_method_amount + $temp_credits >= 0)
-              {
-                $temp_credits += $payment_method_amount;
-                $payment_method_amount = 0;
-              }
-              else
-              {
-                $payment_method_amount += $temp_credits;
-                $temp_credits = 0;
-              }
-
-            }
-
-            // discount
-            if (($temp_discount > 0) && ($payment_method_amount < 0))
-            {
-              if ($payment_method_amount + $temp_discount >= 0)
-              {
-                $temp_discount += $payment_method_amount;
-                $payment_method_amount = 0;
-              }
-              else
-              {
-                $payment_method_amount += $temp_discount;
-                $temp_discount = 0;
-              }
-
-            }
-
-            // default
-            if (($temp_default > 0) && ($payment_method_amount < 0))
-            {
-              if ($payment_method_amount + $temp_default >= 0)
-              {
-                $temp_default += $payment_method_amount;
-                $payment_method_amount = 0;
-              }
-              else
-              {
-                $payment_method_amount += $temp_default;
-                $temp_default = 0;
-              }
-
-            }
-
-            // write-back
-            $payment_amounts[$payment_method_id] += $payment_method_amount;
-          }
-
-          // track the charge amounts used
-          $project_data->credits -= $temp_credits;
-          $project_data->discount -= $temp_discount;
-          $project_data->default -= $temp_default;
-        }
-
-      }
-
-      // write-back because we'll need to transition credit and discount
-      // amounts later
-      $project_balances[$temp_project_id] = $project_data;
-    }
-
-    // offset payment amounts by any global credits, discount, or
-    // default available
-    if (array_key_exists('NULL', $project_balances))
-    {
-      $default_balance = $project_balances['NULL'];
-
-      // calculate available amounts to offset
-      $temp_credits = ($default_balance->original_credits < 0) ? 0 : $default_balance->original_credits - $default_balance->credits;
-      $temp_discount = ($default_balance->original_discount < 0) ? 0 : $default_balance->original_discount - $default_balance->discount;
-      $temp_default = ($default_balance->original_default < 0) ? 0 : $default_balance->original_default - $default_balance->default;
-
-      if ($temp_credits || $temp_discount || $temp_default)
-      {
-        // re-order payment_methods so that the default payment method
-        // is first so that we can use it to absorb any project default
-        // or credit amounts
-        if (array_key_exists($default_payment_method, $payment_amounts))
-        {
-          $temp = $payment_amounts[$default_payment_method];
-          unset($payment_amounts[$default_payment_method]);
-
-          arsort($payment_amounts);
-          $payment_amounts[$default_payment_method] = $temp;
-          $payment_amounts = array_reverse($payment_amounts, true);
-        }
-        else
-        {
-          asort($payment_amounts);
-        }
-
-        // payment_method_amount will be negative if it needs to be
-        // funded
-        foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
-        {
-          // credits
-          if (($temp_credits > 0) && ($payment_method_amount < 0))
-          {
-            if ($payment_method_amount + $temp_credits >= 0)
-            {
-              $temp_credits += $payment_method_amount;
-              $payment_method_amount = 0;
-            }
-            else
-            {
-              $payment_method_amount += $temp_credits;
-              $temp_credits = 0;
-            }
-
-          }
-
-          // discount
-          if (($temp_discount > 0) && ($payment_method_amount < 0))
-          {
-            if ($payment_method_amount + $temp_discount >= 0)
-            {
-              $temp_discount += $payment_method_amount;
-              $payment_method_amount = 0;
-            }
-            else
-            {
-              $payment_method_amount += $temp_discount;
-              $temp_discount = 0;
-            }
-
-          }
-
-          // default
-          if (($temp_default > 0) && ($payment_method_amount < 0))
-          {
-            if ($payment_method_amount + $temp_default >= 0)
-            {
-              $temp_default += $payment_method_amount;
-              $payment_method_amount = 0;
-            }
-            else
-            {
-              $payment_method_amount += $temp_default;
-              $temp_default = 0;
-            }
-
-          }
-
-          // write-back because we'll be using this value next
-          $payment_amounts[$payment_method_id] = $payment_method_amount;
-        }
-
-        // write back charge amounts
-        $default_balance->credits += ($default_balance->original_credits - $default_balance->credits) - $temp_credits;
-        $default_balance->discount += ($default_balance->original_discount - $default_balance->discount) - $temp_discount;
-        $default_balance->default += ($default_balance->original_default - $default_balance->default) - $temp_default;
-      }
-
-      $project_balances['NULL'] = $default_balance;
-    }
-
-
-    // list of transaction ids to return
-    $transaction_ids = array();
-
-    // charge each payment method only if it needs funding
-    // - these amounts go into the user's default account
-    foreach ($payment_amounts as $payment_method_id => $payment_method_amount)
-    {
-      if ($payment_method_amount < 0)
-      {
-        $payment_method_amount *= -1;
-        if ($payment_method_amount > self::$_TOLERANCE)
-        {
-          $last_transaction_ids = self::fundUser($payment_method_amount, $user_id, $payment_method_id, $currency);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-        }
-
-      }
-
-    }
-
-    // post amounts from the user's account into project accounts only
-    // if there is a negative pending amount
-    foreach ($project_balances as $temp_project_id => $project_data)
-    {
-      // already called fundUser for null project_id
-      if ($temp_project_id == 'NULL')
-      {
-        continue;
-      }
-
-      if ($project_data->pending < 0)
-      {
-        $amount = $project_data->pending * -1;
-        $last_transaction_ids = self::fundProject($amount, $user_id, $temp_project_id, $currency, null, null, $use_credits, false);
-        if (!$last_transaction_ids)
-        {
-          self::reverseTransactionIds($transaction_ids);
-          return false;
-        }
-        $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-      }
-
-    }
-
-    // apply credits and discounts
-    if (array_key_exists('NULL', $project_balances))
-    {
-      $default_balance = $project_balances['NULL'];
-      unset($project_balances['NULL']);
-
-      // sort $project_balances to make things predictable
-      ksort($project_balances);
-      foreach ($project_balances as $temp_project_id => $project_data)
-      {
-        // use project credits
-        if ($project_data->credits > 0)
-        {
-          $last_transaction_ids = self::useCredits($project_data->credits, $user_id, $temp_project_id, $currency);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-          $project_data->pending -= $project_data->credits;
-        }
-
-        // use project discount
-        if ($project_data->discount > 0)
-        {
-          $last_transaction_ids = self::useDiscount($project_data->discount, $user_id, $temp_project_id, $currency);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-          $project_data->pending -= $project_data->discount;
-        }
-
-        // apply global credits (if possible)
-        if (($default_balance->credits > 0) && ($project_data->pending > 0))
-        {
-          $amount = ($default_balance->credits < $project_data->pending) ? $default_balance->credits : $project_data->pending;
-          $default_balance->credits -= $amount;
-          $project_data->pending -= $amount;
-
-          $last_transaction_ids = self::transferAndReplaceWithCredits($amount, $user_id, null, $temp_project_id, $currency);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-        }
-
-        // apply global discount (if possible)
-        if (($default_balance->discount > 0) && ($project_data->pending > 0))
-        {
-          $amount = ($default_balance->discount < $project_data->pending) ? $default_balance->discount : $project_data->pending;
-          $default_balance->discount -= $amount;
-          $project_data->pending -= $amount;
-
-          $last_transaction_ids = self::transferAndReplaceWithDiscount($amount, $user_id, null, $temp_project_id, $currency);
-          if (!$last_transaction_ids)
-          {
-            self::reverseTransactionIds($transaction_ids);
-            return false;
-          }
-          $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-        }
-
-      }
-
-    }
-
-    // convert pending transactions into completed transactions
-    $last_transaction_ids = self::completeTransferConvertPending($project_id, $currency);
-    if (!$last_transaction_ids)
-    {
-      self::reverseTransactionIds($transaction_ids);
-      return false;
-    }
-    $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-    return $transaction_ids;
   }
 
   /**
@@ -2993,8 +2905,8 @@ class Ledger extends BaseModel
    * -------+--------+
    *   s(1) | t(1)   | starting state
    * -------+--------+
-   *  *s(2) | s(1)   | new transaction records
-   *   t(1) | t(2)   |
+   *   t(1) | s(1)   |
+   *  *s(2) | t(2)   | new transaction records
    * -------+--------+
    *   s(2) | t(2)   | effective end state
    *
@@ -3020,17 +2932,14 @@ class Ledger extends BaseModel
       return false;
     }
 
-    // holds all transaction ids
-    $transaction_ids = array();
+    // undo current transaction
+    $transaction_ids = self::undoTransactionIds($transaction_id);
 
     // get amount
     $amount = (is_null($amount)) ? $source->debit : $amount;
 
-    // create records to balance that transaction by modifying the
-    // existing records
-    $temp_status = $source->status;
-    $temp_type = $source->type;
-    $temp_attr = $source->attr;
+    // create new transaction that is a modification of the reversed
+    // transaction
 
     $source->id = null;
     $source->setModified();
@@ -3044,35 +2953,17 @@ class Ledger extends BaseModel
     $source->transaction_id = $source->id;
     $source->save();
 
-    $source->id = null;
-    $source->status = $temp_status;
-    $source->type = $temp_type;
-    $source->attr = $temp_attr;
-    $source->debit = 0;
-    $source->credit = $amount;
-    $source->payment_method_id = null;
-    $source->note = null;
-    $source->save();
-
-    $transaction_ids[] = $source->transaction_id;
-
-    $target->id = null;
-    $target->modified = $source->modified;
-    $target->debit = $amount;
-    $target->credit = 0;
-    $target->save();
-    $target->transaction_id = $target->id;
-    $target->save();
-
     $target->id = null;
     $target->status = $status;
     $target->type = (is_null($type)) ? $target->type : $type;
     $target->attr = (is_null($attr)) ? $target->attr : $attr;
+    $target->modified = $source->modified;
     $target->debit = 0;
     $target->credit = $amount;
+    $target->transaction_id = $source->id;
     $target->save();
 
-    $transaction_ids[] = $target->transaction_id;
+    $transaction_ids[] = $source->transaction_id;
 
     // we don't expect half-transactions to fail so we won't check for
     // failures or reverse transactions
@@ -3122,6 +3013,55 @@ class Ledger extends BaseModel
 
     // error...
     return null;
+  }
+
+  /**
+   * re-order payment method ids
+   *
+   * Reorder payment method ids so that the default payment method is
+   * first, followed by values ascending or descending.  Sort ascending
+   * if $order == true.
+   *
+   * @param integer
+   * @param array
+   * @param bool
+   * @return array
+   */
+  protected static function reorderPaymentMethods($user_id, $payment_amounts, $order = true)
+  {
+    $default_payment_method_id = self::paymentMethodId($user_id);
+
+    if (array_key_exists($default_payment_method_id, $payment_amounts))
+    {
+      $temp = $payment_amounts[$default_payment_method_id];
+      unset($payment_amounts[$default_payment_method_id]);
+
+      if ($order)
+      {
+        arsort($payment_amounts);
+      }
+      else
+      {
+        asort($payment_amounts);
+      }
+
+      $payment_amounts[$default_payment_method_id] = $temp;
+      $payment_amounts = array_reverse($payment_amounts, true);
+    }
+    else
+    {
+      if ($order)
+      {
+        asort($payment_amounts);
+      }
+      else
+      {
+        arsort($payment_amounts);
+      }
+
+    }
+
+    return $payment_amounts;
   }
 
   /**
