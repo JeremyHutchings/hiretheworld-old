@@ -433,13 +433,32 @@ class Ledger extends BaseModel
    * Incude the null project, but don't include the null user.
    *
    * See method projectSummaries for parameter definitions.
+   *
+   * @return array (user, project => balances objct)
    */
   public static function balanceByUserProjectAttr($user_id = false, $project_id = false, $currency = null, $zero_balances = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['completed'], $currency, false);
-    $arr = self::groupBySummaryHelper($db, 'user_id, project_id, attr', true, $zero_balances, true);
+    $temp = self::groupBySummaryHelper($db, 'user_id, project_id, attr', true, $zero_balances, true);
 
-    unset($arr['NULL']);
+    unset($temp['NULL']);
+
+    // name the attributes
+    $arr = array();
+    foreach ($temp as $temp_user_id => $temp_projects)
+    {
+      foreach ($temp_projects as $temp_project_id => $temp_attrs)
+      {
+        $obj = new stdClass;
+
+        $obj->default = (isset($temp_attrs[self::$_ATTR['default']])) ? $temp_attrs[self::$_ATTR['default']] : 0;
+        $obj->credits = (isset($temp_attrs[self::$_ATTR['htwcredit']])) ? $temp_attrs[self::$_ATTR['htwcredit']] : 0;
+        $obj->discount = (isset($temp_attrs[self::$_ATTR['htwdiscount']])) ? $temp_attrs[self::$_ATTR['htwdiscount']] : 0;
+
+        $arr[$temp_user_id][$temp_project_id] = $obj;
+      }
+
+    }
 
     return $arr;
   }
@@ -2445,6 +2464,7 @@ class Ledger extends BaseModel
     self::completeTransferProcessProjects($pending, $balances);
 
     // use global credits on type 2 transfers only
+    //self::complateTransferProcessGlobalType2($pending, $balances);
 
     // use global credits on type 1 transfers only
 
@@ -2473,19 +2493,106 @@ class Ledger extends BaseModel
    */
   protected static function completeTransferProcessProjects(&$pending, &$balances)
   {
-    $route = &$pending->route;
+    $xroute = &$pending->route;
     $charges = &$pending->charges;
 
-    foreach ($route as $source_user_id => $source_projects)
+    // re-order payment methods
+    $xroute = self::reorderXRoutePaymentMethods($xroute);
+    $charges = self::reorderChargesPaymentMethods($charges);
+
+    foreach ($xroute as $source_user_id => &$source_projects)
     {
-      foreach ($source_projects as $source_project_id => $target_users)
+      foreach ($source_projects as $source_project_id => &$target_users)
       {
-        foreach ($target_users as $target_user_id => $target_projects)
+        // skip if there are no balances to apply
+        if (!isset($balances[$source_user_id][$source_project_id]))
         {
-          foreach ($target_projects as $target_project_id => $payment_methods)
+          continue;
+        }
+
+        $project_balance = &$balances[$source_user_id][$source_project_id];
+
+        foreach ($target_users as $target_user_id => &$target_projects)
+        {
+          // we can only use project balances if the source user is
+          // different from the target user
+          if ($source_user_id == $target_user_id)
           {
-            foreach ($payment_methods as $payment_method_id => $amount)
+            continue;
+          }
+
+          foreach ($target_projects as $target_project_id => &$payment_methods)
+          {
+            $transaction_balance = &$payment_methods['balances'];
+
+            foreach ($payment_methods as $payment_method_id => &$amount)
             {
+              // don't process balance objects
+              if (!is_numeric($amount))
+              {
+                continue;
+              }
+
+              // credit
+              if (($project_balance->credits > 0) && ($amount > 0))
+              {
+                if ($project_balance->credits < $amount)
+                {
+                  $transaction_balance->project_credits += $project_balance->credits;
+
+                  $amount -= $project_balance->credits;
+                  $project_balance->credits = 0;
+                }
+                else
+                {
+                  $transaction_balance->project_credits += $amount;
+
+                  $project_balance->credits -= $amount;
+                  $amount = 0;
+                }
+
+              }
+
+              // discount
+              if (($project_balance->discount > 0) && ($amount > 0))
+              {
+                if ($project_balance->discount < $amount)
+                {
+                  $transaction_balance->project_discount += $project_balance->discount;
+
+                  $amount -= $project_balance->discount;
+                  $project_balance->discount = 0;
+                }
+                else
+                {
+                  $transaction_balance->project_discount += $amount;
+
+                  $project_balance->discount -= $amount;
+                  $amount = 0;
+                }
+
+              }
+
+              // default
+              if (($project_balance->default > 0) && ($amount > 0))
+              {
+                if ($project_balance->default < $amount)
+                {
+                  $transaction_balance->project_default += $project_balance->default;
+
+                  $amount -= $project_balance->default;
+                  $project_balance->default = 0;
+                }
+                else
+                {
+                  $transaction_balance->project_default += $amount;
+
+                  $project_balance->default -= $amount;
+                  $amount = 0;
+                }
+
+              }
+
             }
 
           }
@@ -3144,6 +3251,56 @@ class Ledger extends BaseModel
     }
 
     return $payment_amounts;
+  }
+
+  /**
+   * re-order payment methods in an xroutes array
+   *
+   * Sort payment methods in $xroutes so that the default payment method
+   * is first.
+   *
+   * @param array
+   * @return array
+   */
+  protected static function reorderXRoutePaymentMethods($xroute)
+  {
+    foreach ($xroute as $source_user_id => $source_projects)
+    {
+      foreach ($source_projects as $source_project_id => $target_users)
+      {
+        foreach ($target_users as $target_user_id => $target_projects)
+        {
+          foreach ($target_projects as $target_project_id => $payment_methods)
+          {
+            $xroute[$source_user_id][$source_project_id][$target_user_id][$target_project_id] = self::reorderPaymentMethods($source_user_id, $payment_methods);
+          }
+
+        }
+
+      }
+
+    }
+
+    return $xroute;
+  }
+
+  /**
+   * re-order payment methods in a charges array
+   *
+   * Sort payment methods in $xroutes so that the default payment method
+   * is first.
+   *
+   * @param array
+   * @return array
+   */
+  protected static function reorderChargesPaymentMethods($charges)
+  {
+    foreach ($charges as $user_id => $payment_methods)
+    {
+      $charges[$user_id] = self::reorderPaymentMethods($user_id, $charges[$user_id]);
+    }
+
+    return $charges;
   }
 
   /**
