@@ -118,14 +118,14 @@
         <div class="span-7">
           <?= form_dropdown('type', $job_types, $job->type, 'id="choose_job_type" class="required"') ?>
 
-          <div class="hourly job_type <?= $job->isHourly() ? '' : 'hidden' ?>">
+          <div class="hourly job_type hidden">
             <?= form_label('How long will your job last?', 'duration', array('class'=>'lite')) ?>
-            <?= form_dropdown('duration', $duration_types, $job->duration, 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
+            <?= form_dropdown('duration', $duration_types, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
 
             <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workload_types, $job->workload, 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
+            <?= form_dropdown('workload', $workload_types, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
           </div>
-          <div class="per_unit job_type <?= $job->isPerUnit() ? '' : 'hidden' ?>">
+          <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
             <?= form_input('unit_name', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
           <br />
@@ -151,7 +151,7 @@
           }
           ?>
 
-          <div class="price <?= $job->isUnknown() ? 'hidden' : '' ?>">
+          <div class="price hidden">
             <?= form_label('What is your '.$pricing_text, 'budget', array('class'=>'lite')) ?>
             <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
           </div>
@@ -159,17 +159,17 @@
 
         <ul class="span-7 append-bottom">
           <li class="job_type fixed span-7">
-            <?= form_label('Fixed Budget', 'fixed', array('class' => ($job->isFixed() and !$job->isUnknown() ? '' : 'hint'))) ?>
+            <?= form_label('Fixed Budget', 'fixed') ?>
             <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
           </li>
 
           <li class="job_type hourly span-7 prepend-top">
-            <?= form_label('Hourly Pricing', 'hourly', array('class' => ($job->isHourly() and !$job->isUnknown() ? '' : 'hint'))) ?>
+            <?= form_label('Hourly Pricing', 'hourly') ?>
             <p class="hint">Perfect for ongoing work and jobs with an evolving scope.</p>
           </li>
 
           <li class="job_type per_unit span-7 prepend-top">
-            <?= form_label('Per Unit', 'per_unit', array('class' => ($job->isPerUnit() and !$job->isUnknown() ? '' : 'hint'))) ?>
+            <?= form_label('Per Unit', 'per_unit') ?>
             <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
           </li>
         </ul>

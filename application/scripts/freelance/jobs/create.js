@@ -338,21 +338,19 @@ $(function() {
   // When the radio button is checked
   $('select[id="choose_job_type"]').change(function(ev) {
     var element = $('ul.job_type');
+        $('div.price').show();
     switch ($(this).val()) {
       case 'h':
-        $('div.price').show();
         element = $('div.hourly');
         list_element = $('li.hourly');
         pricing_text = 'rate per hour?';
         break;
       case 'f':
-        $('div.price').show();
         element = $('div.fixed');
         list_element = $('li.fixed');
         pricing_text = 'total budget?';
         break;
       case 'p':
-        $('div.price').show();
         element = $('div.per_unit');
         list_element = $('li.per_unit');
         pricing_text = 'per-unit price?';
@@ -363,8 +361,7 @@ $(function() {
         pricing_text = 'money?';
         break;
     }
-    $('.job_type select, #unit_name').not($(this)).val('').removeClass('ok notok').prev('label').removeClass('ok notok');
-    $('.job_type select').removeClass('required notok ok').qtip('destroy').find('option').attr('selected', false).parent().val(null).prev('label').removeClass('notok ok');
+    $('.job_type select').removeClass('required').qtip('destroy');
     $('div.job_type').hide();
     element.find('select.job_type').addClass('required');
     $('label[for="budget"]').html("What is your " + pricing_text);
@@ -373,6 +370,8 @@ $(function() {
     list_element.children('label').removeClass('hint');
     element.show();
   });
+
+  $('select[id="choose_job_type"]').change();
 
   $('input[type="radio"][name="now_or_later"]').change(function(ev) {
     if ($(this).val() == 1)

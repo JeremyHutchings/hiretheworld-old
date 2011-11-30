@@ -428,7 +428,7 @@ class Job extends BaseProject
    *
    * @return boolean
    */
-  public function isUnknown()
+  public function isNoType()
   {
     return (!$this->type);
   }
@@ -991,20 +991,13 @@ class Job extends BaseProject
     {
       $this->estimated_end_date = '(null)';
     }
-    elseif( $this->type != self::$_HOURLY_TYPE )
+    if( $this->type != self::$_HOURLY_TYPE )
     {
       $this->duration = '(null)';
       $this->workload = '(null)';
     }
-    elseif( $this->type != self::$_PER_UNIT_TYPE )
+    if( $this->type != self::$_PER_UNIT_TYPE )
     {
-      $this->unit_name = '(null)';
-    }
-    else
-    {
-      $this->estimated_end_date = '(null)';
-      $this->duration = '(null)';
-      $this->workload = '(null)';
       $this->unit_name = '(null)';
     }
 

@@ -387,6 +387,7 @@ class Jobs extends CI_Controller {
       }
     }
 
+    //Values for these fields do not update as null when empty on save
     if ( $this->input->post('unit_name') == '')
     {
       $this->job->unit_name = '(null)';
