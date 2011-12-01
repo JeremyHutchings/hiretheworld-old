@@ -2469,6 +2469,9 @@ class Ledger extends BaseModel
     // use global credits on type 1 transfers only
     self::completeTransferProcessGlobal(1, $pending, $balances);
 
+    // process charges on payment methods
+    self::completeTransferProcessCharges($pending);
+
     print_r($pending);
     print_r($balances);
 
@@ -2660,6 +2663,85 @@ class Ledger extends BaseModel
 
         }
 
+      }
+
+    }
+
+  }
+
+  /**
+   * process charges and update transfres to projects
+   *
+   * Helper method for completeTransferByCurrency.  When this method
+   * returns, $pending->charges will reflect the actual amount to charge
+   * the payment method.
+   *
+   * $pending is passed in by reference and will be modified to account
+   * for any transfers.
+   *
+   * @param object
+   * @return void
+   */
+  protected static function completeTransferProcessCharges(&$pending)
+  {
+    // keep a copy of the original charge values so that we can take the
+    // difference at the end
+    $original_charges = $pending->charges;
+
+    $xroute = &$pending->route;
+    $charges = &$pending->charges;
+
+    // re-order payment methods
+    $xroute = self::reorderXRoutePaymentMethods($xroute);
+    $charges = self::reorderChargesPaymentMethods($charges);
+
+    foreach ($xroute as $source_user_id => &$source_projects)
+    {
+      // skip if the user doesn't have a payment method
+      if (!isset($charges[$source_user_id]))
+      {
+        continue;
+      }
+
+      foreach ($source_projects as $source_project_id => &$target_users)
+      {
+        foreach ($target_users as $target_user_id => &$target_projects)
+        {
+          foreach ($target_projects as $target_project_id => &$payment_methods)
+          {
+            $transaction_balance = &$payment_methods['balances'];
+
+            foreach ($payment_methods as $payment_method_id => &$amount)
+            {
+              // don't process balance objects
+              // - or if the payment method doesn't exist or is negative
+              if
+                (
+                  (!is_numeric($amount)) ||
+                  (!isset($charges[$source_user_id][$payment_method_id])) ||
+                  ($charges[$source_user_id][$payment_method_id] <= 0)
+                )
+              {
+                continue;
+              }
+
+              self::completeTransferProcessTransfer($charges[$source_user_id][$payment_method_id], $amount, $transaction_balance->global_default);
+            }
+
+          }
+
+        }
+
+      }
+
+    }
+
+    // update to actual charge amounts
+    foreach ($charges as $user_id => &$payment_methods)
+    {
+      foreach ($payment_methods as $payment_method_id => &$amount)
+      {
+        $amount = $original_charges[$user_id][$payment_method_id] - $amount;
       }
 
     }
