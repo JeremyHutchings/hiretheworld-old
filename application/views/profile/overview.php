@@ -14,16 +14,29 @@
           <a href="#" class = "icon icon-lock" id="privacy">Privacy</a>
           <a href="#" class = "icon icon-down-arrow">Move Down</a>
           <a href="#" class = "icon icon-up-arrow">Move Up</a>
-          <a href="#" class = "icon icon-pencil">Edit</a>
+          <a href="#" class = "icon icon-pencil" id = "about-edit">Edit</a>
         </div>
       <? endif ?>
     </div>
     <hr class = "section-divider">
-    <div class = "span-15" id = "sub-section">
-      <? if ( strlen($user->_html->description) > 0 ): ?>
-        <?= $user->_html->description ?>
-      <? elseif ( $edit ): ?>
-        <a href="#" class = "add-info">+Tell the world yourself and why you are great to work with</a>
+    <div class = "span-15" id = "about-sub-section">
+      <div class = "span-15" id = "body">
+        <? if ( strlen($user->_html->description) > 0 ): ?>
+          <?= nl2br($user->_html->description) ?>
+        <? elseif ( $edit ): ?>
+          <a href="#" class = "add-info">+Tell the world yourself and why you are great to work with</a>
+        <? endif ?>
+      </div>
+      <? if($edit): ?>
+      <div class = "left highlight hidden" id="about-body-edit">
+        <form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post">
+          <?= form_textarea(array('name'=>'description','id'=>'about_edit_box','style'=>'resize: none','value'=>$user->description,'maxlength'=>'750', 'class'=>'span-15 last append-bottom')); ?>
+        </form>
+        <div class="prepend-9 span-6 align-right last">
+          <a href="#" class="action cancel-about small">Cancel</a>
+          <a class="btn-submit-about action small" href="#">Save</a>
+        </div>
+      </div>
       <? endif ?>
     </div>
   </div>

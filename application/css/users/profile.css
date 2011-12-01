@@ -32,7 +32,7 @@ div .divider {
   width: 100px; 
 }
 
-#profile input#present {
+#profile input[name="present"] {
   margin-top: 7px;
 }
 

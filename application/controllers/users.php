@@ -920,6 +920,35 @@ class Users extends CI_Controller {
     }
   }
 
+  function processAbout()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $this->load->model('htw_user', 'user', true);
+      $this->user->read($this->auth_user->id);
+      $this->user->populate($this->input);
+      
+      $this->user->save();
+      $this->user->searchAcceptance();
+      $data['section'] = 'about';
+      $data['user'] = $this->user;
+      $ret = array(
+        'success' => true,
+        'view' => $this->load->view('profile/updateSection', $data, true)
+      );
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in to edit your description.');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
+    }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
+  }
+
   function edit_skills($skillId = '')
   {
     if( $this->auth_user->loggedIn() )
@@ -1027,10 +1056,11 @@ class Users extends CI_Controller {
     if($this->auth_user->loggedIn())
     {
       $this->load->model('employment', 'employment', true);
+
       $this->employment->populate($this->input);
+      //var_dump($this->input->post());
       $error = false;
       $ret = array();
-      var_dump($this->input->post());
       $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
       if ( !$error and !isNull($this->employment->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
@@ -1038,9 +1068,10 @@ class Users extends CI_Controller {
         {
           $error = true;
         }
-      } // if error is true, then something is wrong and we don't continue processing the data
+      } 
       else
-        unset($this->employment->end_date);
+        $this->employment->end_date = '(null)';
+      // if error is true, then something is wrong and we don't continue processing the data
       if ($error)
       {
         $ret = array(
@@ -1053,15 +1084,18 @@ class Users extends CI_Controller {
       {
         $this->employment->user_id = $this->auth_user->id;
         $this->employment->save();
+        //var_dump($this->db->last_query());
         $this->auth_user->searchAcceptance();
+        $data['section'] = 'employment';
+        $data['employment'] = $this->employment;
         $ret = array(
           'success' => true,
+          'view' => $this->load->view('profile/updateSection', $data, true)
         );
       }
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before saving your employment history.');
       $ret = array(
           'success' => false,
           'action' => 'login'
@@ -1142,25 +1176,38 @@ class Users extends CI_Controller {
         }
       } // if error is true, then something is wrong and we don't continue processing the data
       else
-        unset($this->education->end_date);
+        $this->education->end_date = '(null)';
       if ($error)
       {
-        $this->session->set_usermsg(4, 'Your education history failed to save; please make sure the time period entered is correct.');
+        $ret = array(
+          'success' => false,
+          'action'  => 'error',
+          'message' => 'Your education history failed to save; please make sure the time period entered is correct.'
+        );
       }
       else
       {
         $this->education->user_id = $this->auth_user->id;
         $this->education->save();
         $this->auth_user->searchAcceptance();
-        $this->session->set_usermsg(2, 'Success! Your education has been saved.');
+        $data['section'] = 'education';
+        $data['education'] = $this->education;
+        $ret = array(
+          'success' => true,
+          'view' => $this->load->view('profile/updateSection', $data, true)
+        );
       }
-      redirect('freelancer-profile/'.$this->auth_user->user_name);
     }
     else
     {
       $this->session->set_usermsg(4, 'Please log in as a contractor before saving your education.');
-      redirect('users/login');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
     }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   function delete_education($education_id)

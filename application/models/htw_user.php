@@ -168,10 +168,7 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
-<<<<<<< HEAD
       $this->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
-=======
-      $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
     
     // Search by name: username, first or last name
     if ( isset($conditions['name']) )
@@ -190,7 +187,6 @@ class HTW_User extends BaseModel
         $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
       unset($conditions['skill']);
     }
->>>>>>> new-profiles-backend-ref-2285
 
     // Search by anything
     if ( isset($conditions['search']) )

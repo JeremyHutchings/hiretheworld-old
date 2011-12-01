@@ -5,13 +5,13 @@
   <div class="container span-15">
     <div class = "span-15 append-bottom">
       <div class="span-2 last prepend-top1">
-        <?= form_label('Company:','company') ?>
-      </div>
-      <?= form_input('company',$employment->company,'class="required span-5"') ?>
-      <div class="span-2 last prepend-top1">
         <?= form_label('Position:','position') ?>
       </div>
       <?= form_input('position',$employment->position,'class="required span-5"') ?>
+      <div class="span-2 last prepend-top1">
+        <?= form_label('Company:','company') ?>
+      </div>
+      <?= form_input('company',$employment->company,'class="required span-5"') ?>
     </div>
 
     <div class = "span-15 append-bottom">
@@ -28,9 +28,9 @@
         <?= form_dropdown('end_month',$months,$employment->end('month'),'class="required span-3"') ?>
         <?= form_dropdown('end_year',$years,$employment->end('year'),'class="required span-3"') ?>
       </div>
-      <?= form_checkbox(array('name'=>'present', 'class'=>'left', 'id'=>'present','value'=>1,'checked'=>is_null($employment->end_date))) ?>
+      <?= form_checkbox(array('name'=>'present', 'class'=>'left', 'id'=>'present_employment_'.$employment->id,'value'=>1,'checked'=>is_null($employment->end_date))) ?>
       <div class = "left prepend-small prepend-top1">
-        <?= form_label('Present','present') ?>
+        <?= form_label('Present','present_employment_'.$employment->id) ?>
       </div>
     </div>
     </div>
