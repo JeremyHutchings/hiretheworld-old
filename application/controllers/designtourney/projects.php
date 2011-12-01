@@ -2143,11 +2143,11 @@ class Projects extends CI_Controller {
 
       if( $type == 'publish' )
       {
-        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'extend' )
       {
-        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'prizes' )
       {
