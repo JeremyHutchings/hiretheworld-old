@@ -12,6 +12,22 @@ CREATE  TABLE `mkt_metadata_contest` (
   INDEX `idx_contests_entries` (`contest_id` ASC, `entry_id` ASC) )
 COMMENT = 'Marketing metadata for contest entries.' ;
 
+drop table if exists `mkt_metadata_job`;
+CREATE TABLE `mkt_metadata_job` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `job_id` INT NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `idx_jobs` (`job_id` ASC) )
+COMMENT = 'Marketing metadata for jobs.';
+
+drop table if exists `mkt_metadata_freelancer`;
+CREATE TABLE  `mkt_metadata_freelancer` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `freelancer_id` INT NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `idx_freelancers` (`freelancer_id` ASC) )
+COMMENT = 'Marketing metadata for freelancers';
+
 drop table if exists `mkt_metadata_niches`;
 CREATE  TABLE `mkt_metadata_niches` (
   `id` INT NOT NULL AUTO_INCREMENT ,
@@ -20,27 +36,27 @@ CREATE  TABLE `mkt_metadata_niches` (
   PRIMARY KEY (`id`) )
 COMMENT = 'List of marketing niches' ;
 
-drop table if exists `mkt_metadata_contest_niches`;
-CREATE  TABLE `mkt_metadata_contest_niches` (
+drop table if exists `mkt_metadata_all_niches`;
+CREATE  TABLE `mkt_metadata_all_niches` (
   `id` INT NOT NULL AUTO_INCREMENT ,
-  `mkt_metadata_contest_id` INT NULL ,
-  `mkt_metadata_niche_id` INT NULL ,
+  `mkt_metadata_source_id` INT NOT NULL ,
+  `mkt_metadata_niche_id` INT NOT NULL ,
+  `mkt_metadata_type_id` INT NOT NULL,
   PRIMARY KEY (`id`) ,
-  INDEX `fk_mkt_metadata_contest_niches_1` (`mkt_metadata_contest_id` ASC) ,
-  INDEX `fk_mkt_metadata_contest_niches_2` (`mkt_metadata_niche_id` ASC) ,
-  CONSTRAINT `fk_mkt_metadata_contest_niches_1`
-    FOREIGN KEY (`mkt_metadata_contest_id` )
-    REFERENCES `htw`.`mkt_metadata_contest` (`id` )
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `fk_mkt_metadata_contest_niches_2`
-    FOREIGN KEY (`mkt_metadata_niche_id` )
-    REFERENCES `htw`.`mkt_metadata_niches` (`id` )
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
+  INDEX `mkt_metadata_niches_1` (`mkt_metadata_source_id` ASC) ,
+  INDEX `mkt_metadata_niches_2` (`mkt_metadata_niche_id` ASC) )
 COMMENT = 'Join table linking mkt_metadata_contest to niches' ;
 
-create or replace view `mkt_metadata_summary` as
+drop table if exists `mkt_metadata_types`;
+CREATE TABLE `mkt_metadata_types` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `type` VARCHAR(30) NOT NULL,
+  PRIMARY KEY (`id`) )
+COMMENT = 'List of marketing types';
+
+
+
+create or replace view `mkt_metadata_contest_summary` as
   select
   mkt_metadata_contest.id,
   mkt_metadata_contest.contest_id,
@@ -50,6 +66,28 @@ create or replace view `mkt_metadata_summary` as
   from mkt_metadata_contest
   inner join dt_entries on dt_entries.id = mkt_metadata_contest.entry_id
   left outer join dt_projects_winners on mkt_metadata_contest.entry_id = dt_projects_winners.entry_id
+;
+
+create or replace view `mkt_metadata_job_summary` as
+  select
+  mkt_metadata_job.id,
+  mkt_metadata_job.job_id,
+  COUNT(fr_candidates.job_id) AS num_applicants,
+  fr_jobs.budget,
+  fr_jobs.type
+  from mkt_metadata_job
+  inner join fr_jobs on fr_jobs.id = mkt_metadata_job.job_id
+  inner join fr_candidates on fr_candidates.job_id = fr_jobs.id
+  GROUP BY fr_candidates.job_id
+;
+
+/*
+  Insert data for mkt types table
+*/
+insert into `mkt_metadata_types` (`type`) values
+('contest'),
+('job'),
+('freelancer')
 ;
 
 /*
@@ -76,8 +114,18 @@ update `dt_projects` set `mkt_material` = 1 where `mkt_material` is not null;
 update `dt_projects` set `mkt_material` = 0 where `mkt_material` is null;
 ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material` `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 
+/*
+  Create a mkt material flag in fr_jobs table to say if we've looked at the job
+  and decided if it is good mkt material.
+*/
+ALTER TABLE `fr_jobs` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 
+/*
+  Create a mkt material flag in users table to say if we've looked at the user
+  and decided if they are good mkt material.
+*/
 
+ALTER TABLE `users` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 
 /*
 
@@ -137,64 +185,64 @@ insert into `mkt_metadata_contest`
   Assign a niche to all the mkt ready contests
 
 */
-insert into `mkt_metadata_contest_niches` (`mkt_metadata_contest_id`, `mkt_metadata_niche_id`) values
+insert into `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) values
   -- Media
-(377, 1),
-(601, 1),
-(136, 1),
-(48, 1),
-(55, 1),
-(538, 1),
-(101, 1),
-(77, 1),
+(377, 1, 1),
+(601, 1, 1),
+(136, 1, 1),
+(48, 1, 1),
+(55, 1, 1),
+(538, 1, 1),
+(101, 1, 1),
+(77, 1, 1),
   -- Retail
-(573, 2),
+(573, 2, 1),
   -- Health
-(433, 3),
-(80, 3),
-(160, 3),
-(290, 3),
+(433, 3, 1),
+(80, 3, 1),
+(160, 3, 1),
+(290, 3, 1),
   -- Sports
-(539, 4),
+(539, 4, 1),
   -- Business
-(536, 5),
-(221, 5),
-(184, 5),
-(169, 5),
-(98, 5),
-(66, 5),
-(51, 5),
+(536, 5, 1),
+(221, 5, 1),
+(184, 5, 1),
+(169, 5, 1),
+(98, 5, 1),
+(66, 5, 1),
+(51, 5, 1),
   -- Photography
-(538, 6),
-(101, 6),
-(77, 6),
+(538, 6, 1),
+(101, 6, 1),
+(77, 6, 1),
   -- Energy
-(530, 7),
-(221, 7),
-(184, 7),
-(169, 7),
-(98, 7),
-(66, 7),
-(51, 7),
+(530, 7, 1),
+(221, 7, 1),
+(184, 7, 1),
+(169, 7, 1),
+(98, 7, 1),
+(66, 7, 1),
+(51, 7, 1),
   -- Industry
-(518, 8),
-(406, 8),
-(333, 8),
+(518, 8, 1),
+(406, 8, 1),
+(333, 8, 1),
   -- Baby Care
-(429, 9),
-(420, 9),
+(429, 9, 1),
+(420, 9, 1),
   -- Education
-(265, 10),
-(249, 10),
+(265, 10, 1),
+(249, 10, 1),
   -- Vehicle
-(226, 11),
-(138, 11),
+(226, 11, 1),
+(138, 11, 1),
   -- Clothing
-(195, 12),
+(195, 12, 1),
   -- Nanaimo
-(506, 13),
-(172, 13),
-(98, 13),
-(62, 13)
+(506, 13, 1),
+(172, 13, 1),
+(98, 13, 1),
+(62, 13, 1)
 
 ;
