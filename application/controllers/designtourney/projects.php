@@ -644,8 +644,8 @@ class Projects extends CI_Controller {
 
         $data['assets'] = get_assets('projects/viewEntries');
         $data['assets']['code'] .= self::getConversionCode();
-        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name;
-        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
+        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
+        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
 
         if(!$this->project->ended()){
           $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
