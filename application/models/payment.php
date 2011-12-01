@@ -61,6 +61,14 @@ class Payment extends BaseModel
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4);
 
+  static $_LOG_TYPES = array(
+    'credit_transfer_sent'          => 200, //User sent a credit transfer. User id and amount in message text
+    'credit_refund_sent'            => 201, //User sent a credit refund. User id and amount in message text
+    'credit_transfer_received'      => 210, //User received a credit transfer. User id and amount in message text
+    'credit_refund_received'        => 211, //User received a credit refund. User id and amount in message text
+    'payment_success'               => 220, //A credit transfer was funded. User id and payment method id in message text
+  );
+
   /** @var payments constructor */
   function __construct()
   {

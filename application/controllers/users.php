@@ -173,6 +173,9 @@ class Users extends CI_Controller {
     $this->user->notifications = $this->user->defaultNotifications('all');
     if( $this->user->save() )
     {
+      // Log that the user is created
+      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
+
       // Subscribe the user to the jobs and contests
       $this->user->searchAcceptance();
       if( $this->input->post('newsletter') ) $this->user->newsletterSubscription(true);
@@ -193,6 +196,10 @@ class Users extends CI_Controller {
       $data['user'] = $this->user;
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
+
+      //Log that confirmation email was sent
+      $this->load->model('systemlog', 'systemlog', true);
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
       sendEmail($data);
 
       if( $this->session->userdata('project_id') )
@@ -218,7 +225,6 @@ class Users extends CI_Controller {
 
       //When the user is registered, add a subscription for "job will expire" emails
       $this->load->model('subscription', 'subscription', true);
-      $this->load->model_only('systemlog');
       $this->load->model('job', 'job', true);
       $job_class = get_class($this->job);
       $this->subscription->add($this->user->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
@@ -430,6 +436,7 @@ class Users extends CI_Controller {
     $this->session->set_flashdata('confirmed', $this->auth_user->confirmed);
 
     $this->session->set_userdata('auth_user_id', $this->auth_user->id);
+
     $this->auth_user->searchAcceptance();
 
     $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
@@ -620,6 +627,7 @@ class Users extends CI_Controller {
           $this->auth_user->email_address === $decrypted_items->old_email_address and
           !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed'], json_encode(array('new_email' => $decrypted_items->email_address)));
         // Save the old email address here, because we'll need it to
         // update the forum with it
         $old_email_address = $this->auth_user->email_address;
@@ -664,6 +672,9 @@ class Users extends CI_Controller {
 
     if ( $authenticated and $valid_email )
     {
+
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['change_email_attempt'], json_encode(array('new_email' => $new_email)));
+
       $old_email_addr = $this->auth_user->email_address;
 
       // temporarily store the posted email into the auth_user object so
@@ -684,6 +695,8 @@ class Users extends CI_Controller {
       $email['subject'] = 'HiretheWorld Confirmation Email';
       $email['view'] = 'emails/confirmation';
       $this->load->helper('email');
+      $this->load->model('systemlog', 'systemlog', true);
+      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $email['view'], 'receiver_id' => $email['user']->id)));
       sendEmail($email);
       $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
     }
@@ -729,9 +742,6 @@ class Users extends CI_Controller {
       $this->auth_user->populate($this->input);
       $this->auth_user->save();
       $this->auth_user->searchAcceptance();
-
-      if(($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
-        $this->fr_user->releaseIncompleteApplications();
 
       if( $this->auth_user->isInterestedIn('video') )
       {
@@ -2139,6 +2149,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+
       $this->load->model('withdrawalMethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->read($id);
       $this->withdrawalMethod->deleted = 1;
@@ -2188,6 +2199,7 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->auth_user->email_address = $this->input->post('email_address');
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed_preconfirm'], json_encode(array('new_email' => $this->auth_user->email_address)));
       $this->auth_user->confirmed = 0;
       $this->auth_user->save();
       $this->load->helper('email');

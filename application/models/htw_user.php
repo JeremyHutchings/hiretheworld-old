@@ -97,6 +97,18 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
+  static $_LOG_TYPES = array(
+      'new_user'                      => 10,  //New user account has been created
+      'user_confirmed'                => 11,  //User account confirmed
+      'new_private_message'           => 20,  //User has received a new private message
+      'password_changed'              => 50,  //Password Changed
+      'password_reset'                => 51,  //Password Reset
+      'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
+      'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
+      'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
+      'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+    );
+
   /**
    * constructor
    *
@@ -169,7 +181,7 @@ class HTW_User extends BaseModel
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
       $this->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
-    
+
     // Search by name: username, first or last name
     if ( isset($conditions['name']) )
     {
@@ -187,6 +199,7 @@ class HTW_User extends BaseModel
         $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
       unset($conditions['skill']);
     }
+
 
     // Search by anything
     if ( isset($conditions['search']) )
@@ -427,7 +440,7 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -444,7 +457,7 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -537,7 +550,7 @@ class HTW_User extends BaseModel
    */
   public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    
+
       $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
       if( !isset($this->_custom_vars[$index]) )
       {
@@ -1963,8 +1976,8 @@ class HTW_User extends BaseModel
   public function mustSee($message)
   {
     if( !$this->exists() or $this->isAdministrator() ) return false;
-    
-    if( !is_numeric($message) ) 
+
+    if( !is_numeric($message) )
     {
       $ci = &get_instance();
       $ci->load->model('SystemMessage');

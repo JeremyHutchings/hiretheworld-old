@@ -71,7 +71,7 @@
       elseif( $proj->obj->isPerUnit() )
       {
         $proj_type_string = 'Per Unit Freelance Job';
-        $perHourLabel = ' / unit';
+        $perHourLabel = ' / '.(empty($proj->obj->unit_name) ? 'unit' : $proj->obj->unit_name);
 
         // don't count per-unit jobs in prize total
         $prizeTotal -= $proj->project_total;
