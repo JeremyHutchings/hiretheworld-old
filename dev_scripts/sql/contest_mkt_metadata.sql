@@ -56,30 +56,35 @@ COMMENT = 'List of marketing types';
 
 
 
-create or replace view `mkt_metadata_contest_summary` as
+create OR replace view `mkt_metadata_contest_summary` AS
   select
   mkt_metadata_contest.id,
   mkt_metadata_contest.contest_id,
   mkt_metadata_contest.entry_id,
+  mkt_metadata_all_niches.mkt_metadata_niche_id,
   dt_entries.rating,
   dt_projects_winners.prize_rank
   from mkt_metadata_contest
-  inner join dt_entries on dt_entries.id = mkt_metadata_contest.entry_id
-  left outer join dt_projects_winners on mkt_metadata_contest.entry_id = dt_projects_winners.entry_id
+  inner join dt_entries ON dt_entries.id = mkt_metadata_contest.entry_id
+  left outer join dt_projects_winners ON mkt_metadata_contest.entry_id = dt_projects_winners.entry_id
+  left outer join mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
 ;
 
-create or replace view `mkt_metadata_job_summary` as
+create OR replace view `mkt_metadata_job_summary` AS
   select
   mkt_metadata_job.id,
   mkt_metadata_job.job_id,
-  COUNT(fr_candidates.job_id) AS num_applicants,
+  mkt_metadata_all_niches.mkt_metadata_niche_id,
+  count(fr_candidates.job_id) AS num_applicants,
   fr_jobs.budget,
   fr_jobs.type
   from mkt_metadata_job
-  inner join fr_jobs on fr_jobs.id = mkt_metadata_job.job_id
-  inner join fr_candidates on fr_candidates.job_id = fr_jobs.id
-  GROUP BY fr_candidates.job_id
+  inner join fr_jobs ON fr_jobs.id = mkt_metadata_job.job_id
+  inner join fr_candidates ON fr_candidates.job_id = fr_jobs.id
+  left outer join mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_job.job_id
+  group by fr_candidates.job_id
 ;
+
 
 /*
   Insert data for mkt types table
