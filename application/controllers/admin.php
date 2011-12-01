@@ -722,6 +722,7 @@ class Admin extends CI_Controller {
       if( $this->withdrawal->exists() )
       {
         $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
+        $this->withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdrawal_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
         $this->withdrawal->save();
       }
       redirect('admin/withdrawals');

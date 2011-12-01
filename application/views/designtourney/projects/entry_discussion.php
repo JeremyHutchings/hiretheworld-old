@@ -1,6 +1,5 @@
 <div class="content">
   <div id="container">
-
   <? if($this->auth_user->loggedIn() and ($this->auth_user->owns($project) or $this->auth_user->id == $designer->id)): ?>
     <!-- project description and comment part -->
     <? if( isset($single_entry) ): ?>
@@ -10,17 +9,32 @@
 
       <hr />
       <div class="span-24 last">
-        <div class="span-12">
+        <div class="span-16 pad-projectDiscussion-title">
           <? if( $this->auth_user->owns($project) ): ?>
           <strong class="font-dark">Private Discussion with Designer</strong>
           <? else: ?>
           <strong class="font-dark">Private Discussion with Contest Holder</strong>
           <? endif ?>
-        </div>
-        <div class="span-5 prepend-7 last font-dark">
+        <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
+          </div>
+        <div class="span-5 prepend-3 last font-dark padding-dropDown">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only project holder")) ?>
         </div>
       </div>
+      <? if( $this->auth_user->loggedIn() ): ?>
+        <div class="span-24 last">
+          <form id="formcomment-form" action="<?= site_url('designtourney/design/add/comment') ?>" method="post">
+            <?= form_textarea('body', '', 'class="span-24"') ?>
+            <?= form_hidden('project_id',$project->id) ?>
+            <?= form_hidden('user_id',$this->auth_user->id) ?>
+            <?= form_hidden('designer_id',$designer->id) ?>
+            <?= form_hidden('entry_id',$entry->id) ?>
+            <div class="span-24 prepend-top align-right append-bottom last">
+              <a class="btn-post-comment action" href="#">Submit</a>
+            </div>
+            </form>
+        </div>
+      <? endif ?>
       <div class="span-24 last comments">
         <? foreach($comments as $comment): ?>
           <?
@@ -42,7 +56,11 @@
               </div>
             </div>
             <div class="span-15 append-bottom">
-              <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
+              <? $entry_numbers = $comment->entry_numbers(); ?>
+              <? $entries = $project->getEntryByNumber($entry_numbers); ?>
+              <? $usernames = $comment->usernames(); ?>
+              <? $users = $project->getValidUsers($usernames); ?>
+              <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
             </div>
             <? if( $this->auth_user->owns($comment) ): ?>
               <div class="span-2 last">
@@ -52,21 +70,6 @@
           </div>
         <? endforeach ?>
       </div>
-
-      <? if( $this->auth_user->loggedIn() ): ?>
-        <div class="span-24 last">
-          <form id="formcomment-form" action="<?= site_url('designtourney/design/add/comment') ?>" method="post">
-            <?= form_textarea('body', '', 'class="span-24"') ?>
-            <?= form_hidden('project_id',$project->id) ?>
-            <?= form_hidden('user_id',$this->auth_user->id) ?>
-            <?= form_hidden('designer_id',$designer->id) ?>
-            <?= form_hidden('entry_id',$entry->id) ?>
-            <div class="span-24 prepend-top align-right last">
-              <a class="btn-post-comment action" href="#">Submit</a>
-            </div>
-            </form>
-        </div>
-      <? endif ?>
     </div>
   <? endif ?>
   </div>

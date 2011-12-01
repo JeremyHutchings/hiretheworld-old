@@ -23,7 +23,7 @@ class Candidate extends BaseModel
   var $cover_letter;
   /** @var {string} employer's invitation message */
   var $invite_msg;
-  /** @var {boolean} sets to true if the candidate was invited to apply for this job */
+  /** @var {boolean} sets true if the candidate was invited to apply for this job */
   var $invited;
   /** @var {date} last activity date */
   var $activity_date;
@@ -34,16 +34,34 @@ class Candidate extends BaseModel
 
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
-    'draft'          => 1,  // A draft application visible only for the contractor
+    'draft'          => 1,  // A draft application visible only for the contractor 
+    'ready'          => 2,  // An application is teady to be sent, but the system doesn't allow it yet
+                            // (i.e. the user doesn't confirm his email address)
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
-    'interviewing'   => 7,  // An interview process has started. 
+    'interviewing'   => 7,  // An interview process has started.
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // A job offer was accepted
+
+    /* Following are technical statuses. They are not directly related to the application workflow
+       and only indicate the status of the related assignment. We keep this information in the application
+       model only for database sorting/filtering purposes
+     */
     'completed'      => 10, // The job assignment is completed. A contractor needs to provide feedback
     'finalized'      => 11  // Feedback is provided by both sides
+  );
+
+  static $_LOG_TYPES = array(
+    'invitation_accepted'     => 120,   //An invitation has been accepted. Check message text for job id
+    'new_candidate'           => 130,   //A new candidate has arrived. Check message text for job id.
+    'chat_message'            => 140,   //A chat message has been sent. Check message text for job id and sender user name.
+    'job_bid_changed'         => 141,   //A candidate has changed their bid. Check message text for job id.
+    'job_offer_sent'          => 150,   //A contract offer has been sent. Check message text for job id.
+    'application_declined'    => 151,   //An application has been declined. Check message text for job id.
+    'application_restored'    => 152,   //An application has been restored. Check message text for job id.
+    'job_offer_declined'      => 161,   //A job offer has been declined. Check message text for job id.
   );
 
   /**
@@ -297,7 +315,7 @@ class Candidate extends BaseModel
     elseif( $this->status == self::$_STATUS['invited'] )
       return 'Invited';
 
-    elseif( $this->status == self::$_STATUS['draft'] )
+    elseif( ($this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready']) )
       return 'Draft';
     else
       return 'Applied';
@@ -312,7 +330,7 @@ class Candidate extends BaseModel
   {
     if( !$this->exists()) return 'icon-status-red';
 
-    if ($this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['finalized'] )
+    if( $this->status == self::$_STATUS['withdrawn'] or $this->status == self::$_STATUS['rejected'] or $this->status == self::$_STATUS['finalized'] )
       return 'icon-status-red';
 
     elseif( $this->status == self::$_STATUS['pending'] or $this->status == self::$_STATUS['hired'] or $this->status == self::$_STATUS['completed'] )
@@ -321,7 +339,7 @@ class Candidate extends BaseModel
     elseif( !$this->job()->acceptsApplications() )
       return 'icon-status-red';
 
-    elseif( $this->status == self::$_STATUS['applied'] or $this->status == self::$_STATUS['interviewing'] )
+    elseif( ($this->status == self::$_STATUS['applied']) or ($this->status == self::$_STATUS['interviewing']) )
       return 'icon-status-yellow';
 
     else
@@ -343,7 +361,7 @@ class Candidate extends BaseModel
       $diff = diffToString(diff($now, $this->assignment()->start_date));
       return 'Work started '.$diff;
     }
-    elseif( $this->status == self::$_STATUS['completed'] or $this->status == self::$_STATUS['finalized'] )
+    elseif( ($this->status == self::$_STATUS['completed']) or ($this->status == self::$_STATUS['finalized']) )
     {
       $diff = diffToString(diff($now, $this->assignment()->end_date));
       return 'Work completed '.$diff;
@@ -363,7 +381,7 @@ class Candidate extends BaseModel
       elseif( $this->status == self::$_STATUS['withdrawn'] )
         return 'Withdrawn '.$diff;
 
-      elseif( $this->status == self::$_STATUS['draft'] )
+      elseif( ($this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready']) )
         return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
@@ -376,7 +394,6 @@ class Candidate extends BaseModel
     return 'No activity';
   }
 
-
   /**
    * Returns 'true' if a the application has the given status.
    * If the applcation doesn't exist it has no status
@@ -387,30 +404,21 @@ class Candidate extends BaseModel
    */
   public function is($status)
   {
-    if (!$this->exists())
+    if( !$this->exists() or empty($this->status) )
     {
       return false;
     }
 
-    if(isset(self::$_STATUS[$status]))
+    $status = $this->statusFilter($status);
+    foreach( $status as $cur )
     {
-      $status = self::$_STATUS[$status];
+      if( isset(self::$_STATUS[$cur]) )
+        $cur = self::$_STATUS[$cur];
+      
+      if( $this->status == $cur ) return true;
     }
 
-    return ($this->status == $status);
-  }
-
-  /**
-   * Returns true if this candidate has "archived" status
-   * (rejected or withdrawn, represented as 3 or 6)
-   *
-   * @return boolean
-   */
-  public function isArchived()
-  {
-    return ($this->exists()
-       and ($this->status == self::$_STATUS['rejected']
-         or $this->status == self::$_STATUS['withdrawn']));
+    return false;
   }
 
   /**
@@ -431,37 +439,30 @@ class Candidate extends BaseModel
 
   /**
    * Checks if this application can be rejected.
-   * Draft, withdrawn, rejected, pending and hired applications cannot be rejected
+   * Only applications in 'applied' and 'interviewing' states can be rejected
    *
    * @return boolean
    */
   public function allowReject()
   {
     return ($this->exists()
-        and $this->status != self::$_STATUS['draft']
-        and $this->status != self::$_STATUS['rejected']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['pending']
-        and $this->status != self::$_STATUS['hired']
-        and $this->status != self::$_STATUS['completed']
-        and $this->status != self::$_STATUS['finalized']);
+        and ($this->status == self::$_STATUS['applied']
+         or $this->status == self::$_STATUS['interviewing']));
   }
 
   /**
    * Checks if the bid for this application can be changed.
-   * Pending, withdrawn, rejected and hired applications cannot be changed
+   * Only applications in 'draft', 'applied' and 'interviewing' states can be rejected
    *
    * @return boolean
    */
   public function allowBidChange()
   {
-    return ($this->exists() 
-        and $this->status != self::$_STATUS['pending']
-        and $this->status != self::$_STATUS['hired']
-        and $this->status != self::$_STATUS['completed']
-        and $this->status != self::$_STATUS['finalized']
-        and $this->status != self::$_STATUS['withdrawn']
-        and $this->status != self::$_STATUS['rejected']);
+    return ($this->exists()
+        and ($this->status == self::$_STATUS['draft']
+         or $this->status == self::$_STATUS['ready']
+         or $this->status == self::$_STATUS['applied']
+         or $this->status == self::$_STATUS['interviewing']));
   }
 
   /**
@@ -475,20 +476,21 @@ class Candidate extends BaseModel
   {
     if( !$this->exists() ) return false;
 
+    if( $this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready'] ) return false;
+
     if( is_object($user) ) $userId = $user->id;
     else $userId = $user;
 
-    if( $this->job()->owner_id ==  $userId )
-      return ($this->status != self::$_STATUS['draft']);
-    elseif( $this->provider_id ==  $userId )
-      return ($this->status != self::$_STATUS['draft'] and $this->status != self::$_STATUS['withdrawn'] 
-          and $this->status != self::$_STATUS['applied'] and $this->status != self::$_STATUS['rejected']);
+    if( $this->provider_id ==  $userId )
+      return ($this->status != self::$_STATUS['withdrawn'] 
+          and $this->status != self::$_STATUS['applied'] 
+          and $this->status != self::$_STATUS['rejected']);
     else
       return false;
   }
 
-  /** 
-   * returns job posting brief files 
+  /**
+   * returns job posting brief files
    */
   public function files()
   {
@@ -541,7 +543,7 @@ class Candidate extends BaseModel
   public function changeTerms($newTerms, $comment = null)
   {
     $terms_id = $this->terms()->set($newTerms, $this->id, $comment);
-    if( $this->terms_id != $terms_id ) 
+    if( $this->terms_id != $terms_id )
     {
       $this->terms_id = $terms_id;
       $this->save();
@@ -563,7 +565,12 @@ class Candidate extends BaseModel
   public function createNew($jobId, $user, $coverLetter, $terms, $draft = false)
   {
     if( is_object($user) ) $userId = $user->getPK();
-    $userId = $user;
+    else 
+    {
+      $userId = $user; 
+      $user = $this->load->model_temp('htw_user', true);
+      $user->read($userId);
+    }
 
     // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
@@ -577,15 +584,19 @@ class Candidate extends BaseModel
     $this->provider_id = $userId;
     $this->cover_letter = $coverLetter;
 
-    // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
+    // New status will be set to 'applied'. We assume that this function is not being called directly from UI,
     // so we don't check here if this applicant has been rejected before.
-    if( !$draft )
-      $this->status = self::$_STATUS['applied'];
+    // Following functions will save the model so we don't need to call 'save' explicitly
+    if( $draft )
+      $this->saveDraft();
     else
-      $this->status = self::$_STATUS['draft'];
-
-    // Save the record here to get an id if it is new
-    $this->save();
+    {
+      // If the applicant wants to send the application out but he did not confirm his email, save the application as a 'ready' draft
+      if( !$user->hasCompleted('email') )
+        $this->queueUp();
+      else
+        $this->apply();
+    }
 
     // If any contract terms were proposed - save them. This will also save current record once again.
     if( count($terms) > 0 ) $this->changeTerms($terms);
@@ -603,7 +614,7 @@ class Candidate extends BaseModel
   public function invite($jobId, $user, $msg = '')
   {
     if( is_object($user) ) $userId = $user->getPK();
-    $userId = $user;
+    else $userId = $user;
 
     // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
@@ -617,6 +628,7 @@ class Candidate extends BaseModel
     $this->provider_id = $userId;
     $this->invite_msg = $msg;
     $this->invited = 1;
+
     $this->status = self::$_STATUS['invited'];
 
     // Save the record here to get an id if it is new
@@ -641,7 +653,7 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "rejected"
+   * updates the status of this aplication to "rejected"
    */
   public function reject()
   {
@@ -650,7 +662,42 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "withdrawn"
+   * sets the application status to 'draft'
+   */
+  public function saveDraft()
+  {
+    $this->status = self::$_STATUS['draft'];
+    $this->save();
+  }
+
+  /**
+   * sets the application status to 'ready'
+   */
+  public function queueUp()
+  {
+    $this->status = self::$_STATUS['ready'];
+    $this->save();
+  }
+
+  /**
+   * sets the application status to 'draft'. Call this method to release queued application
+   */
+  public function apply()
+  {
+    $this->status = self::$_STATUS['applied'];
+    $this->save();
+
+    // Trigger the 'new applicant' event
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    if( $this->invited )
+      $ci->notification->invitationAccepted($this);
+    else
+      $ci->notification->newCandidate($this);
+  }
+
+  /**
+   * updates the status of this aplication to "withdrawn"
    */
   public function withdraw()
   {
@@ -660,7 +707,7 @@ class Candidate extends BaseModel
   }
 
   /**
-   * updates the status of this aplication for a job to "rejected"
+   * updates the status of this aplication to "pending"
    */
   public function makeJobOffer()
   {

@@ -14,6 +14,12 @@ use \Mockery as m;
  */
 class JobTest extends CIUnit_TestCase
 {
+  static $_JOB_STATUS = array(
+    'draft',
+    'closed',
+    'pending',
+    'open'
+  );
 
   /**
    * __construct
@@ -24,7 +30,7 @@ class JobTest extends CIUnit_TestCase
   public function __construct()
   {
     // Name this test bundle
-    parent::__construct('jobModel, isPrivate, isHourly, and isFixed functions only');
+    parent::__construct('jobModel');
 
     $this->CI->load->model('Job');
 
@@ -49,24 +55,6 @@ class JobTest extends CIUnit_TestCase
   /************************************
     Test cases
   *************************************/
-  public function testIsPrivate()
-  {
-
-    // private jobs == 1
-    global $job;
-
-    // newly created job should not be private
-    $this->assertFalse($job->isPrivate());
-
-    // private jobs should be private
-    $job->private = 1;
-    $this->assertTrue($job->isPrivate());
-
-    // settting the job to public and recheck
-    $job->private = 0;
-    $this->assertFalse($job->isPrivate());
-  }
-
   public function testOwner()
   {
     $mockedJob = $this->getMock('Job',array('getRelatedModel'));
@@ -115,24 +103,6 @@ class JobTest extends CIUnit_TestCase
     // default job should be fixed rate
     $this->assertFalse($job->isHourly());
 
-    $jobStatus =
-      array(
-        'draft',
-        'canceled',
-        'pending',
-        'open',
-        'hired',
-        'ended'
-      );
-
-    // no matter what status this job has, unless the type is changed manually
-    // the job type should always be fixed
-    foreach ($jobStatus as $status)
-    {
-      $job->status = $status;
-      $this->assertFalse($job->isHourly());
-    }
-
     // manually set the job to hourly rate
     // this job should be hourly
     $job->type = 'h';
@@ -142,7 +112,6 @@ class JobTest extends CIUnit_TestCase
     // this job should not be hourly
     $job->type = 'f';
     $this->assertFalse($job->isHourly());
-
   }
 
   public function testIsFixed()
@@ -151,24 +120,6 @@ class JobTest extends CIUnit_TestCase
 
     // default job should be fixed rate
     $this->assertTrue($job->isFixed());
-
-    $jobStatus =
-        array(
-          'draft',
-          'canceled',
-          'pending',
-          'open',
-          'hired',
-          'ended'
-        );
-
-    // no matter what status this job has, unless the type is changed manually
-    // the job type should always be fixed
-    foreach ($jobStatus as $status)
-    {
-      $job->status = $status;
-      $this->assertTrue($job->isFixed());
-    }
 
     // manually set the job to hourly rate
     // this job should not be fixed rate
@@ -192,8 +143,6 @@ class JobTest extends CIUnit_TestCase
     $this->CI->load->model('HTW_User','u',true);
     $u = $this->CI->u->read(12);
     //$job->open_restricted($u);
-
-
   }
 
   public function testVisibility()
@@ -365,114 +314,33 @@ class JobTest extends CIUnit_TestCase
     // newly created job has null status
     $this->assertEquals(null, $job->status);
 
-    // draft
-    $job->status = Job::$_STATUS['draft'];
-    $this->assertTrue($job->exists());
-    $this->assertTrue($job->is('draft'));
-    $jobStatus =
-        array(
-          //'draft',
-          'canceled',
-          'pending',
-          'open',
-          'hired',
-          'ended'
-        );
+    foreach (self::$_JOB_STATUS as $jobStatus)
+    {
+      $job->status = Job::$_STATUS[$jobStatus];
 
-    foreach ($jobStatus as $status){
-      $this->assertFalse($job->is($status));
+      foreach (self::$_JOB_STATUS as $testedStatus)
+      {
+        // for all the statuses except for the current one 'is' function should return false
+        if( $jobStatus != $testedStatus )
+          $this->assertFalse($job->is($testedStatus));
+        else
+          $this->assertTrue($job->is($testedStatus));
+      }
     }
 
-    // canceled
-    $job->status = Job::$_STATUS['canceled'];
-    $this->assertTrue($job->is('canceled'));
-    $jobStatus =
-        array(
-          'draft',
-          //'canceled',
-          'pending',
-          'open',
-          'hired',
-          'ended'
-        );
+    // 'active' status alias == 'open' + 'pending'
+    foreach (self::$_JOB_STATUS as $jobStatus)
+    {
+      $job->status = Job::$_STATUS[$jobStatus];
+      $res = $job->is('active');
 
-    foreach ($jobStatus as $status){
-      $this->assertFalse($job->is($status));
+      if( $jobStatus == 'open' )
+        $this->assertTrue($res);
+      elseif( $jobStatus == 'pending' )
+        $this->assertTrue($res);
+      else
+        $this->assertFalse($res);
     }
-
-    // pending
-    $job->status = Job::$_STATUS['pending'];
-    $this->assertTrue($job->is('pending'));
-    $jobStatus =
-        array(
-          'draft',
-          'canceled',
-          //'pending',
-          'open',
-          'hired',
-          'ended'
-        );
-
-    foreach ($jobStatus as $status){
-      $this->assertFalse($job->is($status));
-    }
-
-    // open
-    $job->status = Job::$_STATUS['open'];
-    $this->assertTrue($job->is('open'));
-    $jobStatus =
-        array(
-          'draft',
-          'canceled',
-          'pending',
-          //'open',
-          'hired',
-          'ended'
-        );
-
-    foreach ($jobStatus as $status){
-      $this->assertFalse($job->is($status));
-    }
-
-    // hired
-    $job->status = Job::$_STATUS['hired'];
-    $this->assertTrue($job->is('hired'));
-    $jobStatus =
-        array(
-          'draft',
-          'canceled',
-          'pending',
-          'open',
-          //'hired',
-          'ended'
-        );
-
-    foreach ($jobStatus as $status){
-      $this->assertFalse($job->is($status));
-    }
-
-    // ended
-    $job->status = Job::$_STATUS['ended'];
-    $this->assertTrue($job->is('ended'));
-    $jobStatus =
-        array(
-          'draft',
-          'canceled',
-          'pending',
-          'open',
-          'hired',
-          //'ended'
-        );
-
-    foreach ($jobStatus as $status){
-      $this->assertFalse($job->is($status));
-    }
-
-    // negotiation
-    $job->status = 3; //pending
-    $this->assertTrue($job->is('negotiation'));
-    $job->status = 4; //open
-    $this->assertTrue($job->is('negotiation'));
   }
 
   public function testStatus()
@@ -566,7 +434,7 @@ class JobTest extends CIUnit_TestCase
     $job->id = 12;
 
     // user is the owner but job's status is still not in negotiation should not be able to invite
-    $jobStatus = array('draft', 'canceled', 'ended');
+    $jobStatus = array('draft', 'closed');
     foreach ($jobStatus as $status)
     {
       $job->status = Job::$_STATUS[$status];
@@ -619,7 +487,7 @@ class JobTest extends CIUnit_TestCase
     $job->id = 12;
 
     // check every job status except draft
-    $jobStatus = array('canceled', 'open', 'hired', 'ended');
+    $jobStatus = array('closed', 'open');
     foreach($jobStatus as $status)
     {
       $job->status = Job::$_STATUS[$status];
@@ -667,7 +535,7 @@ class JobTest extends CIUnit_TestCase
 
     // owner can always message on hired, ended, and canceled job
     // candidates that are hired, interviewing, or pending should be able to message
-    $jobStatus = array('hired', 'ended', 'canceled');
+    $jobStatus = array('closed');
     foreach($jobStatus as $status)
     {
       /*****************
@@ -831,7 +699,7 @@ class JobTest extends CIUnit_TestCase
         foreach( $users as $name => $user )
         {
           if( $job->status == job::$_STATUS['draft']
-           or $job->status == job::$_STATUS['canceled'] )
+           or $job->status == job::$_STATUS['closed'] )
              $this->assertFalse( $job->allowApplication($user) );
           elseif( $name == 'nonexist_user' or $name == 'nonexist_user_id' )
             $this->assertFalse( $job->allowApplication($user) );
@@ -874,26 +742,6 @@ class JobTest extends CIUnit_TestCase
     $this->assertObjectHasAttribute('job_id', $arr[0]);
     $this->assertObjectHasAttribute('skill_id', $arr[0]);
 
-  }
-  public function testFile()
-  {
-    global $job;
-    // fr_jobs_files currently has nothing in it, if there will be content in that file in the future, maybe uncomment the fixture?
-    // $this->dbfixt(array('fr_jobs_files' => 'JobTest/fr_jobs_files'));
-    // $this->CI->load->model('Job','j',true);
-    // $job = $this->CI->j->read(1);
-
-    $job->id = 1;
-    $temp = $job->file();
-    $this->assertEmpty($temp);
-    // $this->assertContains( job_id , $temp); // Uncomment this lines when the fixtures/database file actually contain data and comment out assertEmpty above
-    // $this->assertContains( file, $temp); // Uncomment this lines when the fixtures/database file actually contain data and comment out assertEmpty above
-    // If above contains an object use assertObjectHasAttribute
-  }
-  public function testFileBucket()
-  {
-    global $job;
-    $this->assertSame('fr-jobs-files', $job->fileBucket(), "Testing for the same field in fileBucket to be returned");
   }
 
   public function testCandidates()
@@ -994,36 +842,6 @@ class JobTest extends CIUnit_TestCase
     }
   }
 
-  public function testCancel()
-  {
-    global $job;
-    $job->id = 1;
-    $job->status = 1;
-    $test = $job->cancel();
-    $this->assertTrue($test);
-    $this->assertEquals(2, $job->status);
-  }
-
-  public function testStart()
-  {
-    global $job;
-    $job->id = 1;
-    $job->status = 1;
-    $test = $job->start();
-    $this->assertTrue($test);
-    $this->assertEquals(5, $job->status);
-  }
-
-  public function testEnd()
-  {
-    global $job;
-    $job->id = 1;
-    $job->status = 1;
-    $test = $job->end();
-    $this->assertTrue($test);
-    $this->assertEquals(6, $job->status);
-  }
-
   public function testDelete()
   {
     global $job;
@@ -1084,21 +902,6 @@ class JobTest extends CIUnit_TestCase
   {
     global $job;
     //Get back to this
-  }
-
-  public function testFeeRate()
-  {
-    global $job;
-    $job->id = 1;
-    $this->assertEquals( 0.15, $job->feeRate() );
-  }
-
-  public function testFee()
-  {
-    global $job;
-    $job->budget = 12345.978;
-    $calculatedFee = $job->budget * $job->feeRate();
-    $this->assertEquals($calculatedFee, $job->fee());
   }
 
   public function testFilterOptions()

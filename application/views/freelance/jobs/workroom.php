@@ -47,7 +47,7 @@
       </div>
       <div class="span-8 align-right prepend-top last">
         <a href="<?= site_url('freelance/applications/view/'.$job->id.'/'.$candidate->id).'/#message-form' ?>" title="interview candidate" class="preface action small">Send Message</a>
-      <? if( !$application->is('hired') and !$application->is('invited') and !$application->isArchived() ): ?>
+      <? if( !$application->is('hired') and !$application->is('invited') and !$application->is('archived') ): ?>
         <a href="<?= site_url('freelance/applications/hire/'.$job->id.'/'.$application->provider_id).'/#hire-form-div' ?>" title="hire candidate" class="action small">Hire</a>
         <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="reject application" class="action rejectApplication small">Reject</a>
         <?= form_hidden('candidate_name',$candidate->displayName()) ?>

@@ -67,12 +67,16 @@ class Project extends BaseProject
   var $status;
   /** @var integer */
   var $promo_code_id;
-  /** @var integer */
-  var $mkt_material_checked;
+  /** @var integer */  var $mkt_material_checked;  /** @var integer */
+  var $deleted;
   /** @var integer */
   var $refunded;
-  /** @var integer */
-  var $deleted;
+  /** @var string */
+  var $owner_url;
+  /** @var string */
+  var $owner_url_title;
+  /** @var string */
+  var $owner_url_page_redirect;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -109,10 +113,16 @@ class Project extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
-    'new_project' => 0,
-    'feature_upgrade' => 100,
-    'paid_extension' => 101,
-    'higher_total_prizes' => 102
+    'new_project'                 => 10,    //New Contest has been made
+    'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
+    'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
+    'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
+    'new_entries'                 => 110,   //Contest has received new entries
+    'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
+    'contest_closed'              => 200,   //Contest has closed naturally
+    'contest_closed_early'        => 201,   //Contest owner has closed contest early
+    'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
+    'contest_complete'            => 240    //Contest Complete.
   );
 
   /** dt_projects constructor */
@@ -2434,6 +2444,38 @@ class Project extends BaseProject
   }
 
  /**
+  * Gives the budget type name for the budget type id
+  *
+  * @param int
+  * @return string
+  */
+  public function getBudgetNameFromID($id = null)
+  {
+    $id = (is_null($id)) ? $this->budget_type_id : $id;
+    return $this->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
+  }
+
+  /**
+  * Set the project featured status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_featured()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+  /**
+  * Set the project highlight status to true if the budget type is Pro
+  *
+  * @return bool
+  */
+  public function project_get_display()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+ /**
   * Checks to see if the project is in it's last day before it ends.
   * @return bool
   */
@@ -2447,6 +2489,29 @@ class Project extends BaseProject
       return true;
     }
     return false;
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $entry_numbers
+   * Exludes deleted entries
+   *
+   * @param array $entry_numbers
+   * @return array of stdObject
+   */
+  public function getEntryByNumber($entry_numbers)
+  {
+    return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $usernames
+   *
+   * @param array $usernames
+   * @return array of stdObject
+   */
+  public function getValidUsers($usernames)
+  {
+    return (empty($usernames)) ? array() : $this->db->where_in('user_name',$usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   public function validateChild()
