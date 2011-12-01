@@ -122,13 +122,13 @@
         </li>
       </ul>
     </div>
-    <!-- [if lt IE 8]-->
+    <!-- [if lt IE 8]>
     <a href="#">
       <div id="want_standards">
         <img src="<?= site_url('application/images/new-browser-icons.png') ?>" alt="new browsers" />
       </div>
     </a>
-    <!--[!endif]-->
+    <![!endif]-->
   </div>
 
 </div>
