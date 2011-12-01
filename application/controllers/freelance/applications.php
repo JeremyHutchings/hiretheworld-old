@@ -252,8 +252,6 @@ class Applications extends CI_Controller {
         $this->form_validation->set_rules('upfront_payment', 'Your Upfront Payment', 'required|abs|round[2]|clamp_range[0, 1000000]');
       if ($this->form_validation->run())
       {
-        $invited = $this->job->candidate($this->auth_user->id)->is('invited');
-
         //TODO: Make the file upload section correspond to P2P logic
         $this->load->model('file');
         $errors = false;
@@ -279,7 +277,7 @@ class Applications extends CI_Controller {
 
           // Save application
           $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, $saveDraft );
-          
+
           // Save file if necessary
           if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
 
@@ -693,7 +691,7 @@ class Applications extends CI_Controller {
     if( !is_null($id) )
     {
       $this->application->read($id);
-      $this->application->release();
+      $this->application->apply();
     }
     elseif( $this->auth_user->mustSee('release_drafts') )
     {
@@ -701,7 +699,7 @@ class Applications extends CI_Controller {
       foreach( $list as $cur )
       {
         $this->application->read($cur->id);
-        $this->application->release();
+        $this->application->apply();
       }
       $this->auth_user->recordSystemMessageAction('release_drafts', 'confirm');
     }

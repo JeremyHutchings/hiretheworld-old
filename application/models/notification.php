@@ -960,7 +960,7 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('candidate', 'application', true);
         $ci->application->read($this->source_id);
-        return site_url('freelance/jobs/view/'. $application->job()->id, true);
+        return site_url('freelance/jobs/view/'. $ci->application->job()->id, true);
       break;
 
     }

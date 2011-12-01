@@ -33,6 +33,8 @@ class Job extends BaseProject
   var $duration;
   /** @var integer */
   var $workload;
+  /** @var string */
+  var $unit_name;
   /** @var integer */
   var $budget;
   /** @var datetime */
@@ -408,7 +410,7 @@ class Job extends BaseProject
    */
   public function isFixed()
   {
-    return ($this->type == self:: $_FIXED_BUDGET_TYPE)||(!$this->type);
+    return ($this->type == self:: $_FIXED_BUDGET_TYPE);
   }
 
   /**
@@ -419,6 +421,16 @@ class Job extends BaseProject
   public function isPerUnit()
   {
     return ($this->type == self:: $_PER_UNIT_TYPE);
+  }
+
+  /**
+   * Returns 'true' if the job type isn't set
+   *
+   * @return boolean
+   */
+  public function isNoType()
+  {
+    return (!$this->type);
   }
 
   /**
@@ -732,11 +744,11 @@ class Job extends BaseProject
     }
     elseif( $this->isHourly() )
     {
-      return 'Hourly - '.money($this->budget);
+      return money($this->budget).' / hr';
     }
     elseif( $this->isPerUnit() )
     {
-      return 'Per unit - '.money( $this->budget );
+      return money( $this->budget ).' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
     }
   }
 
@@ -975,14 +987,18 @@ class Job extends BaseProject
    */
   public function save()
   {
-    if( $this->type == self::$_HOURLY_TYPE )
+    if( $this->type != self::$_FIXED_BUDGET_TYPE )
     {
-      $this->estimated_end_date = null;
+      $this->estimated_end_date = '(null)';
     }
-    elseif( $this->type == self::$_FIXED_BUDGET_TYPE )
+    if( $this->type != self::$_HOURLY_TYPE )
     {
-      $this->duration = null;
-      $this->workload = null;
+      $this->duration = '(null)';
+      $this->workload = '(null)';
+    }
+    if( $this->type != self::$_PER_UNIT_TYPE )
+    {
+      $this->unit_name = '(null)';
     }
 
     if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
