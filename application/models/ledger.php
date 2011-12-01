@@ -475,7 +475,7 @@ class Ledger extends BaseModel
    *
    * Returns an array of obect:
    * - pairs: transaction pairs
-   * - route: source user, source project id, target user, payment method => balance object
+   * - route: source user, source project id, target user, payment method => ...
    * - charges: user, payment method => amount
    * target project id => balance
    */
@@ -527,7 +527,12 @@ class Ledger extends BaseModel
         $obj->global_discount = 0;
 
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances'] = $obj;
+
+        // transaction ids are tracked too
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'] = array();
       }
+
+      $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'][] = $source->transaction_id;
 
       // $charges
       if (!isset($charges[$source->user_id][$source->payment_method_id]))
@@ -2485,7 +2490,7 @@ class Ledger extends BaseModel
 
     // now that transfer processing is complete, we can undo pending
     // transfers and mark them as done
-    $pending_transaction_ids = array_keys($pending->pairs);
+    $pending_transaction_ids = self::completeTransferPendingRouteTransactionIds($pending);
     $undo_transaction_ids = self::undoTransactionIds($pending_transaction_ids);
     $undo_pending_transaction_ids = self::setTransactionAttr(array_merge($pending_transaction_ids, $undo_transaction_ids), self::$_ATTR['completed']);
   }
@@ -2792,6 +2797,51 @@ class Ledger extends BaseModel
 
     }
 
+  }
+
+  /**
+   * charge payment methods
+   *
+   * Run pending charges.  Log each transaction id as each charge goes
+   * through.  If any charge fails, log that user as failed by moving
+   * that user's route to $pending->failed.
+   *
+   * @param array
+   * @return array
+   */
+  protected function completeTransferRunCharges(&$pending)
+  {
+  }
+
+  /**
+   * get transaction ids from $pending->route
+   *
+   * @param object
+   * @return array
+   */
+  protected function completeTransferPendingRouteTransactionIds($pending)
+  {
+    $transaction_ids = array();
+
+    $xroute = &$pending->route;
+    foreach ($xroute as $source_user_id => &$source_projects)
+    {
+      foreach ($source_projects as $source_project_id => &$target_users)
+      {
+        foreach ($target_users as $target_user_id => &$target_projects)
+        {
+          foreach ($target_projects as $target_project_id => &$payment_methods)
+          {
+            $transaction_ids = array_merge($transaction_ids, $payment_methods['transaction_ids']);
+          }
+
+        }
+
+      }
+
+    }
+
+    return $transaction_ids;
   }
 
   /**
