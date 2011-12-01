@@ -436,7 +436,7 @@ class Ledger extends BaseModel
    *
    * @return array (user, project => balances objct)
    */
-  public static function balanceByUserProjectAttr($user_id = false, $project_id = false, $currency = null, $zero_balances = false)
+  public static function balanceByUserProjectAttr($user_id = false, $project_id = false, $currency = null, $use_credits = true, $zero_balances = false)
   {
     $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['completed'], $currency, false);
     $temp = self::groupBySummaryHelper($db, 'user_id, project_id, attr', true, $zero_balances, true);
@@ -454,6 +454,11 @@ class Ledger extends BaseModel
         $obj->default = (isset($temp_attrs[self::$_ATTR['default']])) ? $temp_attrs[self::$_ATTR['default']] : 0;
         $obj->credits = (isset($temp_attrs[self::$_ATTR['htwcredit']])) ? $temp_attrs[self::$_ATTR['htwcredit']] : 0;
         $obj->discount = (isset($temp_attrs[self::$_ATTR['htwdiscount']])) ? $temp_attrs[self::$_ATTR['htwdiscount']] : 0;
+
+        if (!$use_credits)
+        {
+          $obj->credits = 0;
+        }
 
         $arr[$temp_user_id][$temp_project_id] = $obj;
       }
@@ -2458,7 +2463,7 @@ class Ledger extends BaseModel
     $pending = self::pendingTransferRoutes($user_id, $project_id, $currency);
 
     // book-keeping for all the completed balances we'll be using
-    $balances = self::balanceByUserProjectAttr($user_id, $project_id, $currency);
+    $balances = self::balanceByUserProjectAttr($user_id, $project_id, $currency, $use_credits);
 
     // use any project balances first
     self::completeTransferProcessProjects($pending, $balances);
@@ -2471,6 +2476,9 @@ class Ledger extends BaseModel
 
     // process charges on payment methods
     self::completeTransferProcessCharges($pending);
+
+    // process overages
+    self::completeTransferProcessOverages($pending, $balances);
 
     print_r($pending);
     print_r($balances);
@@ -2742,6 +2750,44 @@ class Ledger extends BaseModel
       foreach ($payment_methods as $payment_method_id => &$amount)
       {
         $amount = $original_charges[$user_id][$payment_method_id] - $amount;
+      }
+
+    }
+
+  }
+
+  /**
+   * resolve overages
+   *
+   * Overages are any accounts with a default amount less than 0.  Bring
+   * those accounts up to 0 by charging the default payment method.
+   *
+   * @param object
+   * @param array
+   * @return void
+   */
+  protected static function completeTransferProcessOverages(&$pending, &$balances)
+  {
+    $charges = &$pending->charges;
+
+    foreach ($balances as $user_id => &$projects)
+    {
+      foreach ($projects as $project_id => &$balance)
+      {
+        if ($balance->default < 0)
+        {
+          $default_payment_method_id = self::paymentMethodId($user_id);
+          if (!isset($charges[$user_id][$default_payment_method_id]))
+          {
+            $charges[$user_id][$default_payment_method_id] = 0;
+          }
+
+          // subtract negative $balance->default to increase the amount
+          // to charge on the payment id
+          $charges[$user_id][$default_payment_method_id] -= $balance->default;
+          $balance->default = 0;
+        }
+
       }
 
     }

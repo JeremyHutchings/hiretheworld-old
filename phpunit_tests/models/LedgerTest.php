@@ -2559,6 +2559,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(2, 1, 99));
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.20, 1, 99));
 
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(-55.55, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 97));
+
     Ledger::completeTransfer();
 return;
     Ledger::completeTransfer_type1(false);
