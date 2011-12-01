@@ -41,7 +41,7 @@ class Candidate extends BaseModel
     'rejected'       => 4,  // Declined by the employer
     'invited'        => 5,  // A contractor was invited by the job owner, but did not reply yet
     'applied'        => 6,  // An application was submitted or an invitation was accepted by the contractor
-    'interviewing'   => 7,  // An interview process has started. 
+    'interviewing'   => 7,  // An interview process has started.
     'pending'        => 8,  // A job offer was made by the employer (usually after a successful interview)
     'hired'          => 9,  // A job offer was accepted
 
@@ -51,6 +51,17 @@ class Candidate extends BaseModel
      */
     'completed'      => 10, // The job assignment is completed. A contractor needs to provide feedback
     'finalized'      => 11  // Feedback is provided by both sides
+  );
+
+  static $_LOG_TYPES = array(
+    'invitation_accepted'     => 120,   //An invitation has been accepted. Check message text for job id
+    'new_candidate'           => 130,   //A new candidate has arrived. Check message text for job id.
+    'chat_message'            => 140,   //A chat message has been sent. Check message text for job id and sender user name.
+    'job_bid_changed'         => 141,   //A candidate has changed their bid. Check message text for job id.
+    'job_offer_sent'          => 150,   //A contract offer has been sent. Check message text for job id.
+    'application_declined'    => 151,   //An application has been declined. Check message text for job id.
+    'application_restored'    => 152,   //An application has been restored. Check message text for job id.
+    'job_offer_declined'      => 161,   //A job offer has been declined. Check message text for job id.
   );
 
   /**
@@ -478,8 +489,8 @@ class Candidate extends BaseModel
       return false;
   }
 
-  /** 
-   * returns job posting brief files 
+  /**
+   * returns job posting brief files
    */
   public function files()
   {
@@ -532,7 +543,7 @@ class Candidate extends BaseModel
   public function changeTerms($newTerms, $comment = null)
   {
     $terms_id = $this->terms()->set($newTerms, $this->id, $comment);
-    if( $this->terms_id != $terms_id ) 
+    if( $this->terms_id != $terms_id )
     {
       $this->terms_id = $terms_id;
       $this->save();
@@ -573,7 +584,7 @@ class Candidate extends BaseModel
     $this->provider_id = $userId;
     $this->cover_letter = $coverLetter;
 
-    // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
+    // New status will be set to 'applied'. We assume that this function is not being called directly from UI,
     // so we don't check here if this applicant has been rejected before.
     // Following functions will save the model so we don't need to call 'save' explicitly
     if( $draft )

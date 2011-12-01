@@ -716,6 +716,7 @@ class Jobs extends CI_Controller {
         $data['paymentMethod'] = $this->paymentMethod;
         $data['paymentConfident'] = $paymentConfident;
         $data['view'] = 'emails/admin/new-job-posted';
+        $this->job->logClassMessage($this->job->status, 'No payment method');
         sendEmail($data, false);
       }
       redirect('freelance/jobs/view/'.$this->job->id);
@@ -970,6 +971,9 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
 
     $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
+
+    //Log should be here and not in notification model, so that it is only processed once per job edit
+    $this->job->logClassMessage(Job::$_LOG_TYPES['job_criteria_changed']);
 
     foreach( $candidates as $candidate )
     {

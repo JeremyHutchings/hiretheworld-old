@@ -131,6 +131,9 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
+      // Log that the user is created
+      $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
+
       if( $this->tweet->logged_in() )
       {
         $this->user->saveToken( $this->tweet->oauth_token(), 'twitter_oauth' );
@@ -245,6 +248,7 @@ class Users extends CI_Controller {
     $this->session->set_flashdata('confirmed', $this->auth_user->confirmed);
 
     $this->session->set_userdata('auth_user_id', $this->auth_user->id);
+
     $this->auth_user->searchAcceptance();
 
     $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
@@ -421,6 +425,7 @@ class Users extends CI_Controller {
           $this->auth_user->email_address === $decrypted_items->old_email_address and
           !$this->auth_user->checkEmailExists($decrypted_items->email_address))
       {
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed'], json_encode(array('new_email' => $decrypted_items->email_address)));
         // Save the old email address here, because we'll need it to
         // update the forum with it
         $old_email_address = $this->auth_user->email_address;
@@ -1730,6 +1735,7 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+
       $this->load->model('withdrawalMethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->read($id);
       $this->withdrawalMethod->deleted = 1;
@@ -1779,6 +1785,7 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->auth_user->email_address = $this->input->post('email_address');
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['email_changed_preconfirm'], json_encode(array('new_email' => $this->auth_user->email_address)));
       $this->auth_user->confirmed = 0;
       $this->auth_user->save();
       $this->load->helper('email');

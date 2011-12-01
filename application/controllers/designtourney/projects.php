@@ -287,7 +287,7 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
 
       // succeed the 'moderation' message on approve
-      $this->load->model_only('SystemLog');
+      $this->load->model('SystemLog', 'systemlog', true);
       $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
       $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
 
@@ -300,6 +300,7 @@ class Projects extends CI_Controller {
         $data['subject'] = 'HiretheWorld Contest has been Approved';
         $data['view'] = 'emails/contest-approve';
         $data['project'] = $this->project;
+        $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
         sendEmail($data);
 
         // also tweet contest because we didn't do it before
@@ -538,6 +539,8 @@ class Projects extends CI_Controller {
       $this->notification->contestEnded($this->project);
       $all = $this->project->listParticipants();
       $this->load->model('HTW_user', 'user', true);
+
+      $this->project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
       foreach($all as $guy)
       {
         $user = $this->user->load($guy); // @todo: I don't get it... Should we be using $user instead of $guy in the next statement?
@@ -641,8 +644,8 @@ class Projects extends CI_Controller {
 
         $data['assets'] = get_assets('projects/viewEntries');
         $data['assets']['code'] .= self::getConversionCode();
-        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name;
-        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
+        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
+        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
 
         if(!$this->project->ended()){
           $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
@@ -1588,7 +1591,7 @@ class Projects extends CI_Controller {
       $this->file->save($data, true);
 
       $this->load->model('notification', 'notification', true);
-      $this->notification->filesUploaded($this->entry);
+      $this->notification->filesUploaded($this->file);
 
       $this->session->set_usermsg(2, 'Great! Your file has been uploaded, and the employer has been notified.');
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
@@ -1696,6 +1699,7 @@ class Projects extends CI_Controller {
     $this->checkType();
     if($this->auth_user->owns($this->project) and !$this->project->isConfirmed($prize_rank))
     {
+
       $this->project->setConfirmed($prize_rank);
       $winner = $this->project->winners($prize_rank);
 
@@ -1709,6 +1713,7 @@ class Projects extends CI_Controller {
 
       if( !$this->projectWinner->requiresRating() )
       {
+        $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
         $this->project->payWinner($prize_rank);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1770,6 +1775,7 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
+        $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_client'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1779,6 +1785,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           $this->project->payWinner($this->projectWinner->prize_rank);
+          $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_provider'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
           $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
         }
         else
@@ -1795,23 +1802,6 @@ class Projects extends CI_Controller {
         }
       }
 
-      foreach( $this->project->winners() as $winner )
-      {
-
-        $this->projectWinner->load($winner);
-        if(
-           !$this->projectWinner->requiresRating()
-           or !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
-           or ( count($this->project->prizes(true)) > 0 ) )
-        {
-          $this->project->status = project::$_STATUS['Wrap Up'];
-          break;
-        }
-        else
-        {
-          $this->project->status = project::$_STATUS['Complete'];
-        }
-      }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
 
