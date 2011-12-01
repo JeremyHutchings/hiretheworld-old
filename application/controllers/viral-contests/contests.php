@@ -58,7 +58,7 @@ class Contests extends CI_Controller
 
   function create($type)
   {
-    if ( $this->auth_user->hasRole('Client') )
+    if ( $this->auth_user->loggedIn() )
     {
       $data['assets'] = get_assets('contests/create');
       if ( $type == 'video')
@@ -105,12 +105,6 @@ class Contests extends CI_Controller
       $data['fileObj'] = $this->file;
       $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
       $this->load->view('includes/main', $data);
-    }
-    elseif ( $this->auth_user->loggedIn() )
-    {
-      $this->auth_user->addType('Client');
-      $this->session->set_usermsg(9, 'Please fill out your company information.');
-      redirect('users/contactInformation');
     }
     else
     {
@@ -833,7 +827,7 @@ class Contests extends CI_Controller
 	function approvePitches($id)
 	{
 		$this->contest->read($id);
-		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')))
+		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
 		{
 			$data['page'] = 'approve-pitches';
 			$this->load->model('pitch', 'pitch', true);
@@ -883,7 +877,7 @@ class Contests extends CI_Controller
   function approveVideos($id)
   {
     $this->contest->read($id);
-    if ( $this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')) )
+    if ( $this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
     {
       $data['page'] = 'approve-videos';
       $this->load->model('vt_entry', 'entry', true);
@@ -983,7 +977,7 @@ class Contests extends CI_Controller
   function clientAnalytics($id)
   {
     $this->contest->read($id);
-    if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')))
+    if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
     {
       $data['page'] = 'client-analytics';
       $this->load->model('vt_entry', 'entry', true);

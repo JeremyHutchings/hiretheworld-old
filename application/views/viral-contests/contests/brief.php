@@ -406,7 +406,7 @@
                     </table>
                     <div class="append-bottom">
                       Each week the video with the most "View Points," the video with the most "Social Points," and the video with the most "Feedback Points" will earn a bonus for that category of points.
-                      The bonus will increase in magnitude with each passing week by <?= $contest->bonusPerWeek() ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
+                      The bonus will increase in magnitude with each passing week by <?= number_format( $contest->bonusPerWeek(), 2 )  ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
                     </div>
                     <div>
                       <div class="bold">
