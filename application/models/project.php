@@ -67,7 +67,9 @@ class Project extends BaseProject
   var $status;
   /** @var integer */
   var $promo_code_id;
-  /** @var integer */  var $mkt_material_checked;  /** @var integer */
+  /** @var integer */
+  var $mkt_material_checked;
+  /** @var integer */
   var $deleted;
   /** @var integer */
   var $refunded;
