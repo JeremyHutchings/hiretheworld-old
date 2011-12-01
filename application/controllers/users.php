@@ -2115,7 +2115,8 @@ class Users extends CI_Controller {
 
   public function setNoStandards()
   {
-    //Add something into DB to not show window again
+    if(!$this->input->cookie('no_standards'))
+      $this->input->set_cookie('no_standards', 'true', '40000000');
   }
 
   public function STANDARDS_TEST()

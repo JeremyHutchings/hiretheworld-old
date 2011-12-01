@@ -171,7 +171,7 @@ ul.dropdown li.hover a.aTop {
   color: #ffffff;
   visibility: hidden;
   z-index: 10;
-  
+
   -webkit-border-radius: 2px;
   -moz-border-radius: 2px;
   border-radius: 2px;
@@ -925,7 +925,7 @@ a.extra-large {
   width: 300px;
   box-shadow: inset #bbb 0px 0px 5px;
   -moz-box-shadow: inset #bbb 0px 0px 5px;
-  -webkit-box-shadow: inset #bbb 0px 0px 5px; 
+  -webkit-box-shadow: inset #bbb 0px 0px 5px;
   margin-bottom: 10px;
 }
 
@@ -956,4 +956,21 @@ a.extra-large {
   color: #8a1f11;
   border-color: #fbc2c4;
   display: inline-block;
+}
+
+#want_standards {
+  padding: 2px 5px;
+  border-color: #353637;
+  position: fixed;
+  z-index: 10;
+  top: 30%;
+  top: position-static;
+  right: -5px;
+  left: expression(parentNode.offsetWidth - offsetWidth - 5 + 'px');
+}
+
+#want_new_browser {
+  color: #ececec;
+  font-weight:bold;
+  vertical-align: 100%;
 }

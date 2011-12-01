@@ -270,7 +270,13 @@ $(function() {
     confirmEmail();
   });
 
-  getNewBrowser();
+  //If they are using an old browser and they haven't chosen to press on vainly with obsolesence, offer them respite
+  if (!$('input#want_no_standards').val() && $.browser.msie && parseInt($.browser.version) < 8) //also need IE check
+    getNewBrowser();
+
+  $('#want_standards').click( function () {
+    getNewBrowser();
+  });
 
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;

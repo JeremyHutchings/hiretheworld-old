@@ -20,6 +20,7 @@
   <input type="hidden" id="base_url" value="<?= base_url() ?>" />
   <input type="hidden" id="htw_url" value="<?= site_url() ?>" />
   <input type="hidden" id="current_url" value="<?= current_page() ?>" />
+  <input type="hidden" id="want_no_standards" value="<?= $this->input->cookie('no_standards') ?>" />
 
   <div class="container" id="header-nav">
     <div id="logo" class="span-5">
@@ -121,6 +122,13 @@
         </li>
       </ul>
     </div>
+    <!-- [if lt IE 8]-->
+    <a href="#">
+      <div id="want_standards">
+        <img src="<?= site_url('application/images/new-browser-icons.png') ?>" alt="new browsers" />
+      </div>
+    </a>
+    <!--[!endif]-->
   </div>
 
 </div>
