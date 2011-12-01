@@ -575,19 +575,17 @@ class Candidate extends BaseModel
 
     // New status will be set to 'applied'. We assume that this function is not being called directly from UI, 
     // so we don't check here if this applicant has been rejected before.
+    // Following functions will save the model so we don't need to call 'save' explicitly
     if( $draft )
-      $this->status = self::$_STATUS['draft'];
+      $this->saveDraft();
     else
     {
       // If the applicant wants to send the application out but he did not confirm his email, save the application as a 'ready' draft
       if( !$user->hasCompleted('email') )
-        $this->status = self::$_STATUS['ready'];
+        $this->queueUp();
       else
-        $this->status = self::$_STATUS['applied'];
+        $this->apply();
     }
-
-    // Save the record here to get an id if it is new
-    $this->save();
 
     // If any contract terms were proposed - save them. This will also save current record once again.
     if( count($terms) > 0 ) $this->changeTerms($terms);
@@ -653,12 +651,38 @@ class Candidate extends BaseModel
   }
 
   /**
-   * releases queued application
+   * sets the application status to 'draft'
    */
-  public function release()
+  public function saveDraft()
+  {
+    $this->status = self::$_STATUS['draft'];
+    $this->save();
+  }
+
+  /**
+   * sets the application status to 'ready'
+   */
+  public function queueUp()
+  {
+    $this->status = self::$_STATUS['ready'];
+    $this->save();
+  }
+
+  /**
+   * sets the application status to 'draft'. Call this method to release queued application
+   */
+  public function apply()
   {
     $this->status = self::$_STATUS['applied'];
     $this->save();
+
+    // Trigger the 'new applicant' event
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    if( $this->invited )
+      $ci->notification->invitationAccepted($this);
+    else
+      $ci->notification->newCandidate($this);
   }
 
   /**

@@ -13,7 +13,7 @@
     <? endif ?>
   </div>
 
-  <form id="application" name="application" action="" method="post" enctype="multipart/form-data">
+  <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
     <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
 
     <?= form_hidden('draft', 0) ?>
