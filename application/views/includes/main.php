@@ -21,6 +21,9 @@
           }, 1);
         }
         _kms('//i.kissmetrics.com/i.js');_kms('//doug1izaerwt3.cloudfront.net/25170061b584ceb062312fb5ad65df875c30e62f.1.js');
+        <? if ($this->auth_user->loggedIn()): ?>
+        _kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
+        <? endif ?>
       </script>
     <? endif ?>
 
