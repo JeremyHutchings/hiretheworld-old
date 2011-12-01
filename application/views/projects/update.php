@@ -99,11 +99,11 @@
 
       $resultClasses[] = 'result';
       $resultClasses[] = $isOpen ? 'open' : 'closed';
-      if ($proj->project_featured)
-      {
-        $resultClasses[] = 'featured';
+      if ($proj->project_featured)  {
         $featuredOverlay = '<div class="overlay">Featured</div>';
+        $resultClasses[] = 'featured';
       }
+
       if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
       {
         $resultClasses[] = 'highlight';
@@ -313,8 +313,8 @@
 <? else: ?>
   <div class="span-4 last" id="user-filters">
     <div class="logged-out-spacer"></div>
-    <a class="action span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
-    <a class="action span-3" href="<?= site_url("/users/register/?register_action=post-a-job") ?>">Post Your<br>Job Now</a>
+    <a class="action wrap span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
+    <a class="action wrap span-3" href="<?= site_url("/users/register/?register_action=post-a-job") ?>">Post Your<br>Job Now</a>
   </div>
 <? endif ?>
 <!-- END CONTENT -->

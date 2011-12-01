@@ -68,7 +68,7 @@ class File extends BaseModel
       'purpose'=>'messages_files',
       'code'=>'mf',
       'bucket'=>'messages-files'
-    ),      
+    ),
     array(
       'id'=>9,
       'purpose'=>'comment_files',
@@ -102,6 +102,10 @@ class File extends BaseModel
       'name'=>'certified-freelancer.jpg',
       'type'=>3
     )
+  );
+
+  static $_LOG_TYPES = array(
+    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
   );
 
   var $_table;
@@ -207,7 +211,7 @@ class File extends BaseModel
   public function delete($deleteFromS3 = false)
   {
     $this->deleted = 1;
-    
+
     if ( $deleteFromS3 == true ) {
       $ci = &get_instance();
       $ci->load->library('s3');
@@ -216,7 +220,7 @@ class File extends BaseModel
         return $this->save();
       }
     }
-    else 
+    else
     {
       return $this->save();
     }
