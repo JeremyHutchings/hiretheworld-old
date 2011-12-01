@@ -5,31 +5,6 @@
     </div>
   </div>
   <div id="content" class="container">
-    <? if ( $this->auth_user->confirmed ): ?>
-      <div class="portalBlock span-24">
-        <div class="portalHeader">
-          <h3>Email Address</h3>
-        </div>
-        <div class="portalContent">
-          <?= form_open(site_url('users/changeEmail'), array('id'=>'email')) ?>
-            <div class="span-24">
-              <div class = "span-10 align-right bold">Current confirmed email:</div>
-              <div><?= $this->auth_user->email_address ?></div>
-            </div>
-            <div class="span-24">
-              <div class = "span-10 align-right bold">Change your email:</div>
-              <div><?= form_input('email_address', $this->auth_user->email_address, 'class="span-7"') ?></div>
-            </div>
-            <div class="span-24">
-              <div class = "span-10 align-right bold">Your HiretheWorld password:</div>
-              <div><?= form_password('password', null, 'class="span-7"') ?></div>
-            </div>
-            <a href="#" class="action right append-bottom prepend-top">Change Email</a>
-          <?= form_close() ?>
-        </div>
-      </div>
-    <? endif ?>
-
     <?= form_open(site_url('users/processContact'), array('id'=>'contact-form')) ?>
       <div class="portalBlock span-24">
         <div class="portalHeader">

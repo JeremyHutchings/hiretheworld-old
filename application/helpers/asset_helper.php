@@ -580,10 +580,6 @@ function get_assets($path)
       break;
 
       /* assets for home controller */
-    case 'home/index':
-      $assets['style_sheets'] = array('home/index.css');
-      $assets['category'] = 'home';
-      break;
     case 'home/howItWorks':
       $assets['style_sheets'] = array('home/how-it-works.css');
       $assets['category'] = 'how-it-works';
@@ -647,16 +643,6 @@ function get_assets($path)
       $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css', 'users/profile-approval.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'jquery/tooltip.js', 'users/browse.js', 'users/relationship.js');
       $assets['category'] = 'browse';
-      break;
-    case 'users/changeAvatar':
-      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/avatar.js');
-      $assets['category'] = 'settings';
-      break;
-    case 'users/changePassword':
-      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/password.js');
-      $assets['category'] = 'settings';
       break;
     case 'users/mine':
       $assets['style_sheets'] = array('HTW/portal.css', 'HTW/icons.css');

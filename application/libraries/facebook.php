@@ -95,11 +95,11 @@ class Facebook extends BaseFacebook
   }
   
   // checks if we have valid user
-  public function logged_in($token=null)
+  public function logged_in($token = null)
   {
     $profile = null;
     try {
-      if( $token != null )
+      if( !empty($token) )
         $profile = $this->api('/me?fields=id,first_name,last_name,email', array('access_token'=>$token));
       else
         $profile = $this->api('/me?fields=id,first_name,last_name,email');

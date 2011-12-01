@@ -2,26 +2,6 @@
   <div class="span-24 append-1 prepend-top prepend-3 append-bottom last">
     <form id="register-form" action="<?= site_url('users/add') ?>" method="post">
       <div class="span-18">
-        <div class="register-box hidden">
-          <div class="span-3">
-            <legend>Select Your Account</legend>
-          </div>
-          <div class="span-1 last">
-            <? if( $selected_user_type == htw_user::$_USER_TYPES['Client']) $checked = true; else $checked = false; ?>
-            <?= form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_1', 'value'=>htw_user::$_USER_TYPES['Client'], 'checked'=>$checked)); ?>
-          </div>
-          <div class="span-6 last">
-            <label for="user_type_id_1">Employer<br /> I want to post a job or start a contest</label>
-          </div>
-          <div class="span-1 last">
-            <? if( $selected_user_type == htw_user::$_USER_TYPES['Provider']) $checked = true; else $checked = false; ?>
-            <?= form_radio(array('name'=>'user_type_id', 'id'=>'user_type_id_2', 'value'=>htw_user::$_USER_TYPES['Provider'], 'checked'=>$checked)); ?>
-          </div>
-          <div class="span-6">
-            <label for="user_type_id_2">Contractor<br /> I want to work or compete in a contest</label>
-          </div>
-        </div>
-         
         <div class="register-header span-19">
           <h1>Sign Up for a Free Account in Seconds!</h1>
           <h2>Get ready to change the way you work.</h2>  

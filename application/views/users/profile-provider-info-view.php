@@ -6,14 +6,6 @@
        $editable = 'editable';
      endif ?>
 
-  <? if( $edit ): ?>
-    <div class="span-24 infoEdit align-right  append-bottom">
-      <a href="<?= site_url('settings') ?>" class="action">
-        <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;edit your personal information
-      </a>
-    </div>
-  <? endif ?>
-
   <div class="span-3">
     <div class="span-3 approval-profile-box" id="profile-edit">
       <? if( $edit ): ?>
