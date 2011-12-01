@@ -13,6 +13,7 @@
     <?= $assets['head_code'] ?>
     <? if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' ): ?>
       <script type="text/javascript">
+      //<![CDATA[
         var _kmq = _kmq || [];
         function _kms(u){
           setTimeout(function(){
@@ -24,6 +25,7 @@
         <? if ($this->auth_user->loggedIn()): ?>
         _kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
         <? endif ?>
+      //]]>
       </script>
     <? endif ?>
 
@@ -50,13 +52,6 @@
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
-    <? if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' ): ?>
-      <script type="text/javascript">var _kiq = _kiq || [];</script>
-      <script type="text/javascript" src="//s3.amazonaws.com/ki.js/26985/5lA.js" async="true"></script>
-      <? if( $this->auth_user->loggedIn() ): ?>
-          <script type="text/javascript"> _kiq.push(['identify', <?= $this->auth_user->user_name ?>]); </script>
-      <? endif ?>
-    <? endif ?>
 
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
