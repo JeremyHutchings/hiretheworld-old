@@ -644,8 +644,8 @@ class Projects extends CI_Controller {
 
         $data['assets'] = get_assets('projects/viewEntries');
         $data['assets']['code'] .= self::getConversionCode();
-        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name;
-        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
+        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
+        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
 
         if(!$this->project->ended()){
           $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
@@ -2143,11 +2143,11 @@ class Projects extends CI_Controller {
 
       if( $type == 'publish' )
       {
-        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'extend' )
       {
-        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'prizes' )
       {
