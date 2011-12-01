@@ -143,7 +143,7 @@ class Users extends CI_Controller {
     redirect();
   }
 
-  function subscribe()
+  public function subscribe()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -218,7 +218,7 @@ class Users extends CI_Controller {
   }
 
   // user clicked skip link or unchecked everything
-  function skip()
+  public function skip()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -239,7 +239,7 @@ class Users extends CI_Controller {
    *
    * @todo shouldn't it be checking if activate() is successful?
    */
-  function activate($info)
+  public function activate($info)
   {
     $this->auth_user->activate($info);
     $this->session->set_flashdata('confirmed', $this->auth_user->confirmed);
@@ -255,7 +255,7 @@ class Users extends CI_Controller {
    * Login:
    * displays the log in page.
    */
-  function login($error = null)
+  public function login($error = null)
   {
     // sanity check: the login page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
@@ -284,7 +284,7 @@ class Users extends CI_Controller {
    * Logout:
    * displays the log in page.
    */
-  function logout()
+  public function logout()
   {
     $this->session->sess_destroy();
     $this->load->helper('cookie');
@@ -299,7 +299,7 @@ class Users extends CI_Controller {
    * logs user in, sticks the user data in the session under
    * if login fails, it'll redirect to the login page.
    */
-  function processLogin()
+  public function processLogin()
   {
     $user_name = $this->input->post('user_name');
     $password = $this->input->post('password');
@@ -316,24 +316,10 @@ class Users extends CI_Controller {
     {
       $this->session->set_userdata('auth_user_id', $this->auth_user->id);
 
-      if( $this->session->userdata('project_id') )
-      {
-        $this->load->model('project');
-        $this->project->read( $this->session->userdata('project_id') );
-        $this->project->owner_id = $this->auth_user->id;
-        $this->project->save();
-        $this->session->unset_userdata('project_id');
-      }
-      // If there is a job floating in the session,
-      // Assign it to the new user
-      elseif( $this->session->userdata('job_id') )
-      {
-        $this->load->model('job');
-        $this->job->read( $this->session->userdata('job_id') );
-        $this->job->owner_id = $this->user->id;
-        $this->job->save();
-        $this->session->unset_userdata('job_id');
-      }
+      // If there is a job or a contest floating in the session, assign it to the new user
+      $this->load->helper('session');
+      assignFloatingProjects();
+
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
         redirect('home');
@@ -363,7 +349,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function contactInformation($redirect = 'profile')
+  public function contactInformation($redirect = 'profile')
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -419,7 +405,7 @@ class Users extends CI_Controller {
    * @param string $encrypted_items: this is the pre_ci_encode_encrypt_object of the logged in user's user_name
    *
    */
-  function confirmNewEmail( $encrypted_items )
+  public function confirmNewEmail( $encrypted_items )
   {
     if ( !$this->auth_user->loggedIn() )
     {
@@ -453,7 +439,7 @@ class Users extends CI_Controller {
     redirect();
   }
 
-  function processContact()
+  public function processContact()
   {
 
     if( $this->auth_user->loggedIn() )
@@ -1151,15 +1137,16 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function inviteContractor($job_id){
-
+  public function inviteContractor($job_id)
+  {
     $this->load->model('job', 'job', true);
     $this->job->read($job_id);
     $data['data'] = $this->job->status;
     $this->load->view('ajax-response', $data);
   }
 
-  public function processBasicContact(){
+  public function processBasicContact()
+  {
     if( $this->auth_user->loggedIn() )
     {
       if ( $this->auth_user->prefers('55') )
@@ -1176,6 +1163,7 @@ class Users extends CI_Controller {
       {
         $this->auth_user->set_usermsg(4, "Unexpected input parameter");
         redirect();
+        exit;
       }
       $this->load->model('address', 'address', true);
       $this->input->set_post('date', date('Y-m-d H:i:s'));
@@ -1186,6 +1174,7 @@ class Users extends CI_Controller {
       {
         $this->auth_user->set_usermsg(4, "Unexpected input parameter");
         redirect();
+        exit;
       }
 
       $this->address->save();
@@ -1206,6 +1195,7 @@ class Users extends CI_Controller {
       redirect('users/login');
     }
   }
+
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
     $this->load->helper('array');
@@ -1271,6 +1261,7 @@ class Users extends CI_Controller {
        OR ( users.first_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
        OR ( users.last_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
        OR skills.name like \'%'.$keyword.'%\'
+       OR users_skills.description like \'%'.$keyword.'%\'
       )';
     }
     if( $ratings = $this->input->post('rate') )
@@ -1462,7 +1453,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function savePaymentMethod()
+  public function savePaymentMethod()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -1508,7 +1499,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function sendVerificationAmounts($id)
+  public function sendVerificationAmounts($id)
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->paymentMethod->read($id);
@@ -1535,7 +1526,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function verifyPaymentMethod()
+  public function verifyPaymentMethod()
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->paymentMethod->read($this->input->post('id'));
@@ -1575,7 +1566,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function choosePrimaryPaymentMethod($id)
+  public function choosePrimaryPaymentMethod($id)
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->paymentMethod->read($id);
@@ -1594,7 +1585,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function deletePaymentMethod($id, $order_number)
+  public function deletePaymentMethod($id, $order_number)
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->paymentMethod->read($id);
@@ -1620,7 +1611,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function withdrawalMethods()
+  public function withdrawalMethods()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -1646,7 +1637,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function withdrawalMethodForm($typeId)
+  public function withdrawalMethodForm($typeId)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -1666,7 +1657,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function saveWithdrawalMethods()
+  public function saveWithdrawalMethods()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -1694,7 +1685,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function withdrawMoney()
+  public function withdrawMoney()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -1735,7 +1726,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function deleteWithdrawalMethod($id)
+  public function deleteWithdrawalMethod($id)
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -1756,7 +1747,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function forgot()
+  public function forgot()
   {
     $data['view'] = 'users/forgot';
     $data['assets'] = get_assets('users/forgot');
@@ -1765,7 +1756,7 @@ class Users extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function reset()
+  public function reset()
   {
     $user = $this->user->get( array('email_address'=>$this->input->post('email_address')) );
     if(count($user) > 0)

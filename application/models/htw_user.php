@@ -2708,25 +2708,9 @@ class HTW_User extends BaseModel
 
         $this->searchAcceptance();
 
-        // If there is a job or a contest floating in the session,
-        // assign it to the new user
-        if( $ci->session->userdata('project_id') )
-        {
-          $ci->load->model('project');
-          $ci->project->read( $ci->session->userdata('project_id') );
-          $ci->project->owner_id = $this->id;
-          $ci->project->save();
-          $ci->session->unset_userdata('project_id');
-        }
-        
-        if( $ci->session->userdata('job_id') )
-        {
-          $ci->load->model('job');
-          $ci->job->read( $ci->session->userdata('job_id') );
-          $ci->job->owner_id = $this->id;
-          $ci->job->save();
-          $ci->session->unset_userdata('job_id');
-        }
+        // If there is a job or a contest floating in the session, assign it to the new user
+        $this->load->helper('session');
+        assignFloatingProjects();
 
         //When the user is registered, add a subscription for "job will expire" emails
         $ci->load->model('subscription', 'subscription', true);
