@@ -2464,9 +2464,10 @@ class Ledger extends BaseModel
     self::completeTransferProcessProjects($pending, $balances);
 
     // use global credits on type 2 transfers only
-    //self::complateTransferProcessGlobalType2($pending, $balances);
+    self::completeTransferProcessGlobalType2($pending, $balances);
 
     // use global credits on type 1 transfers only
+    self::completeTransferProcessGlobalType1($pending, $balances);
 
     print_r($pending);
     print_r($balances);
@@ -2476,6 +2477,42 @@ class Ledger extends BaseModel
     $pending_transaction_ids = array_keys($pending->pairs);
     $undo_transaction_ids = self::undoTransactionIds($pending_transaction_ids);
     $undo_pending_transaction_ids = self::setTransactionAttr(array_merge($pending_transaction_ids, $undo_transaction_ids), self::$_ATTR['completed']);
+  }
+
+  /**
+   * transfer amounts
+   *
+   * Transfer $source to $target and update $diff with the transfer
+   * amount.  All parameters are passed in by reference.  $source and
+   * $target are both positive numbers, and $source is subtracted from
+   * $target after the transfer.
+   *
+   * @param double
+   * @param double
+   * @param double
+   * @return void
+   */
+  protected static function completeTransferProcessTransfer(&$source, &$target, &$diff)
+  {
+    if (($source > 0) && ($target > 0))
+    {
+      if ($source < $target)
+      {
+        $diff += $source;
+
+        $target -= $source;
+        $source = 0;
+      }
+      else
+      {
+        $diff += $target;
+
+        $source -= $target;
+        $target = 0;
+      }
+
+    }
+
   }
 
   /**
@@ -2533,66 +2570,149 @@ class Ledger extends BaseModel
                 continue;
               }
 
-              // credit
-              if (($project_balance->credits > 0) && ($amount > 0))
+              self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->project_credits);
+              self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->project_discount);
+              self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->project_default);
+            }
+
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+  /**
+   * process type 2 global transfers
+   *
+   * Helper method for completeTransferByCurrency.  Only do type 2
+   * transfers between users.
+   *
+   * Parameters are passed in by reference and will be modified to
+   * account for any transfers.
+   *
+   * @param object
+   * @param array
+   * @return void
+   */
+  protected static function completeTransferProcessGlobalType2(&$pending, &$balances)
+  {
+    $xroute = &$pending->route;
+    $charges = &$pending->charges;
+
+    // re-order payment methods
+    $xroute = self::reorderXRoutePaymentMethods($xroute);
+    $charges = self::reorderChargesPaymentMethods($charges);
+
+    foreach ($xroute as $source_user_id => &$source_projects)
+    {
+      // skip if there are no balances to apply
+      if (!isset($balances[$source_user_id]['NULL']))
+      {
+        continue;
+      }
+
+      $project_balance = &$balances[$source_user_id]['NULL'];
+
+      foreach ($source_projects as $source_project_id => &$target_users)
+      {
+        foreach ($target_users as $target_user_id => &$target_projects)
+        {
+          // we can only do type 2 transfers if the source user is
+          // different from the target user
+          if ($source_user_id == $target_user_id)
+          {
+            continue;
+          }
+
+          foreach ($target_projects as $target_project_id => &$payment_methods)
+          {
+            $transaction_balance = &$payment_methods['balances'];
+
+            foreach ($payment_methods as $payment_method_id => &$amount)
+            {
+              // don't process balance objects
+              if (!is_numeric($amount))
               {
-                if ($project_balance->credits < $amount)
-                {
-                  $transaction_balance->project_credits += $project_balance->credits;
-
-                  $amount -= $project_balance->credits;
-                  $project_balance->credits = 0;
-                }
-                else
-                {
-                  $transaction_balance->project_credits += $amount;
-
-                  $project_balance->credits -= $amount;
-                  $amount = 0;
-                }
-
+                continue;
               }
 
-              // discount
-              if (($project_balance->discount > 0) && ($amount > 0))
+              self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->global_credits);
+              self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->global_discount);
+              self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->global_default);
+            }
+
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+  /**
+   * process type 1 global transfers
+   *
+   * Helper method for completeTransferByCurrency.  Only do type 1
+   * user transfers between projects.
+   *
+   * Parameters are passed in by reference and will be modified to
+   * account for any transfers.
+   *
+   * @param object
+   * @param array
+   * @return void
+   */
+  protected static function completeTransferProcessGlobalType1(&$pending, &$balances)
+  {
+    $xroute = &$pending->route;
+    $charges = &$pending->charges;
+
+    // re-order payment methods
+    $xroute = self::reorderXRoutePaymentMethods($xroute);
+    $charges = self::reorderChargesPaymentMethods($charges);
+
+    foreach ($xroute as $source_user_id => &$source_projects)
+    {
+      // skip if there are no balances to apply
+      if (!isset($balances[$source_user_id]['NULL']))
+      {
+        continue;
+      }
+
+      $project_balance = &$balances[$source_user_id]['NULL'];
+
+      foreach ($source_projects as $source_project_id => &$target_users)
+      {
+        foreach ($target_users as $target_user_id => &$target_projects)
+        {
+          // we can only do type 1 transfers if the source user is
+          // the same as the target user
+          if ($source_user_id != $target_user_id)
+          {
+            continue;
+          }
+
+          foreach ($target_projects as $target_project_id => &$payment_methods)
+          {
+            $transaction_balance = &$payment_methods['balances'];
+
+            foreach ($payment_methods as $payment_method_id => &$amount)
+            {
+              // don't process balance objects
+              if (!is_numeric($amount))
               {
-                if ($project_balance->discount < $amount)
-                {
-                  $transaction_balance->project_discount += $project_balance->discount;
-
-                  $amount -= $project_balance->discount;
-                  $project_balance->discount = 0;
-                }
-                else
-                {
-                  $transaction_balance->project_discount += $amount;
-
-                  $project_balance->discount -= $amount;
-                  $amount = 0;
-                }
-
+                continue;
               }
 
-              // default
-              if (($project_balance->default > 0) && ($amount > 0))
-              {
-                if ($project_balance->default < $amount)
-                {
-                  $transaction_balance->project_default += $project_balance->default;
-
-                  $amount -= $project_balance->default;
-                  $project_balance->default = 0;
-                }
-                else
-                {
-                  $transaction_balance->project_default += $amount;
-
-                  $project_balance->default -= $amount;
-                  $amount = 0;
-                }
-
-              }
-
+              self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->global_credits);
+              self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->global_discount);
+              self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->global_default);
             }
 
           }
