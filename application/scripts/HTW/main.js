@@ -68,6 +68,32 @@ function confirmEmail() {
   });
 }
 
+function setNoStandards() {
+  var url = $('#base_url').val() + 'users/setNoStandards/';
+  $('form#no-standards').ajaxSubmit({
+    url: url,
+    success: function(data) {
+      $.fallr('hide');
+    }
+  });
+}
+
+function getNewBrowser() {
+  $.get('/ajax/form', {
+    form_name: 'users/get-new-browser'
+  }, function(data) {
+    $.fallr('show', {
+      icon    : 'info',
+      position: 'center',
+      width   : '470px',
+      content : data,
+      buttons : {
+        'no-standards' : { text : 'Let me continue without standards', onclick : setNoStandards }
+      }
+    });
+  });
+}
+
 /*
  * Hide the top nav header notifications dropdown
  */
@@ -228,7 +254,7 @@ function resendEmailConfirmation() {
             $.fallr('hide');
           }
         });
-      } 
+      }
     });
   }
 }
@@ -243,7 +269,9 @@ $(function() {
   $('a#confirm-email').live('click', function(ev) {
     confirmEmail();
   });
-  
+
+  getNewBrowser();
+
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
   $("ul.dropdown > li").hover(function() {

@@ -2113,6 +2113,20 @@ class Users extends CI_Controller {
     }
   }
 
+  public function setNoStandards()
+  {
+    //Add something into DB to not show window again
+  }
+
+  public function STANDARDS_TEST()
+  {
+    $data['page_title'] = 'STANDARDS MODAL TEST';
+    $data['page_description'] = 'STANDARDS MODAL TEST';
+    $data['view'] = 'users/get-new-browser';
+    $data['assets'] = get_assets('users/home');
+    $this->load->view('includes/main', $data);
+  }
+
   public function myContests($user_type = 'client', $tab = 'all')
   {
     if( !$this->auth_user->loggedIn() )
