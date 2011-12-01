@@ -288,7 +288,7 @@ class Jobs extends CI_Controller {
     $data['workloads'] = $this->workloads();
     $data['skills'] = $this->skills();
     $data['job'] = $this->job;
-    $data['job_types'] = job:: $_TYPES;
+    $data['job_types'] = $this->job_types();
     $this->load->model_only('paymentmethod');
     $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
     $data['years'] = array();
@@ -385,6 +385,12 @@ class Jobs extends CI_Controller {
       {
         $this->job->estimated_start_date = date('Y-m-d', $current_date);
       }
+    }
+
+    //Values for these fields do not update as null when empty on save
+    if ( $this->input->post('unit_name') == '')
+    {
+      $this->job->unit_name = '(null)';
     }
 
     // If the job doesn't exist yet, set the budget type
@@ -717,165 +723,6 @@ class Jobs extends CI_Controller {
     }
   }
 
-  /**
-   * Takes the inputs from the jobs/create form and saves the job object.
-   * Because the parent save() function can insert or update depending on
-   * whether the primary key id is defined, this function is actually used
-   * for both adding and editing jobs.
-   *
-   * @access public
-   * @return void
-   */
-  function add()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      if( is_numeric( $this->input->post('id') ) )
-        $this->job->read($this->input->post('id') );
-      $errors = false;
-
-      if( $this->job->exists() ) $edit = true;
-      else $edit = false;
-
-      // Remember the status of this job before populating from the post data
-      $prevStatus = $this->job->status;
-
-      // Automatically activates your employer account when you post a job
-      $this->auth_user->addType('Client');
-
-      // sanitize budget amount
-      if ($this->input->post('type') == job:: $_FIXED_BUDGET_TYPE)
-        $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[5, 1000000]|abs|round[2]');
-      if ($this->input->post('type') == job:: $_HOURLY_TYPE)
-        $this->form_validation->set_rules('budget', 'Estimated Budget', 'required|parseNumber|clamp_range[1, 1000000]|abs|round[2]');
-
-      if( $this->form_validation->run() or ($this->input->post('draft') == '1') )
-      {
-        $this->job->populate($this->input);
-        if( isNull($this->job->publish_date) ) $this->job->publish_date = null;
-
-        if( $_FILES['attachment']['name'] != '' )
-        {
-          $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = 51200; // 50 MB
-          $config['encrypt_name'] = true;
-          $config['allowed_types'] = '*';
-          $this->load->library('upload', $config);
-
-          if( !$this->upload->do_upload('attachment') )
-          {
-            $errors = $this->upload->display_errors(); // this gets the standard display error
-            if ($_FILES['attachment']['size'] >= $config['max_size']) // if it is a file size error, use this message instead
-              $errors = 'There was a problem uploading your file. Please make sure your file is less than 4MB in size and try again.';
-          }
-        }
-
-        if( !$errors )
-        {
-          if( !$this->input->post('private') ) $this->job->private = 0;
-          // Bug Fix 1499: If the job already has an id, do not update the owner id. If it is not set, then update the owner id.
-          //if( !$this->job->owner()->exists() ) $this->job->owner_id = $this->auth_user->id;
-
-          // Set the job status. Direct status change is not allowed
-          if( !is_null($prevStatus) and $prevStatus != job::$_STATUS['draft'] )
-            $this->job->status = $prevStatus;
-          elseif( isNull($this->job->publish_date, true) )
-          {
-            $this->job->publish_date = null;
-            $this->job->status = job::$_STATUS['draft'];
-          }
-          else
-            $this->job->status = job::$_STATUS['pending'];
-
-          // If the employer picks an option from the dropdown
-          // we will save their choice into the database.
-          // If they specify an 'other' option, then make sure it
-          // is not blank, and then save it.
-          if( $source = $this->input->post('heard-about-us') )
-          {
-            $other_source = $this->input->post( 'heard-elsewhere' );
-
-            // We're only saving if the employer filled out the other field ( non empty )
-            // or selected a pre-filled option
-            if( ( $other_source !== false and trim( $other_source ) !== ''  ) )
-              $this->auth_user->saveHeardSource( $other_source );
-            elseif( $other_source === false )
-              $this->auth_user->saveHeardSource( $source );
-          }
-
-          // Save the job
-          $this->job->save();
-          if( $_FILES['attachment']['name'] != '' )
-          {
-            $this->load->model('file');
-            $this->file->clear();
-            $this->file->type = $this->file->type('fjpf')->id;
-            $this->file->source_id = $this->job->id;
-            $this->file->save( $this->upload->data() );
-          }
-          $this->job->saveSkills($this->input->post('skills'));
-          if( $_FILES['attachment']['name'] != '' )
-            $this->job->saveFile( $this->upload->data() );
-
-          // if it's a draft, contractors should not be notified
-          if( $this->job->is('draft') )
-          {
-            $this->session->set_usermsg(2, 'Your job has been saved as a draft.');
-            $this->history->push('freelance/jobs/mine/draft');
-          }
-          else
-          {
-            if (!$this->auth_user->hasCompleted('company'))
-            {
-              $this->session->set_usermsg(1, 'Your job posting is looking great! Please fill in your contact info so that applicants can know who you are.');
-              $this->history->push('users/contactInformation/');
-            }
-            else
-              $this->history->push('freelance/jobs/view/'.$this->job->id.'/');
-
-            if( ENVIRONMENT == 'production')
-            {
-              $this->load->helper('email');
-              $data['user']->email_address = 'moderation@hiretheworld.com';
-              $data['job'] = $this->job;
-              $data['subject'] = 'New Job Posted';
-              $data['view'] = 'emails/admin/new-job-posted';
-              $this->job->logClassMessage($this->job->status);
-              sendEmail($data, false);
-            }
-
-            if( $edit )// Notify all active applicants that the job criteria has been changed
-            {
-              $this->jobChangeNotification($this->job->id);
-              $this->session->set_usermsg(2, 'Your job posting has been saved.');
-            }
-            elseif( $this->job->status == job::$_STATUS['open'] )
-              $this->session->set_usermsg(2, 'Congratulations, your job has now been posted!');
-          }
-
-          redirect();
-        }
-        else
-        {
-          $this->session->set_usermsg(4, $errors);
-          $this->create( $errors );
-        }
-      }
-      else
-      {
-        // shouldn't get to here
-        $this->session->set_usermsg(4, 'You have supplied an invalid budget.');
-        $this->create( $errors );
-      }
-
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in first.');
-      redirect('users/login');  // checked message and aware of problems
-    }
-  }
-
   public function deleteFile($id, $file_id)
   {
     $this->job->read($job_id);
@@ -1103,6 +950,11 @@ class Jobs extends CI_Controller {
   {
     $this->load->model('skill', 'skill', true);
     return $this->skill->all();
+  }
+
+  private function job_types()
+  {
+    return array(''=>'Select One') + job:: $_TYPES;
   }
 
   /**
