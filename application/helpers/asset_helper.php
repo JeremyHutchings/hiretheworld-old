@@ -52,8 +52,8 @@ function get_assets($path)
     {
       /* assets for entries controller */
     case 'entries/add':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/discussion.css', 'designtourney/header.css');
-      $assets['scripts'] = array('jquery/prompt.js', 'jquery/tooltip.js', 'designtourney/entries/form.js', 'jquery/modal.js', 'designtourney/projects/view.js', 'HTW/contact-form.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/discussion.css', 'designtourney/header.css'));
+      $assets['scripts'] = array('HTW/form-helper.js', 'jquery/prompt.js', 'designtourney/entries/form.js', 'jquery/modal.js', 'designtourney/projects/view.js');
       $assets['category'] = 'projects';
       break;
     case 'entries/view':
@@ -748,7 +748,7 @@ function get_assets($path)
       /* assets for applications controller */
     case 'freelance/applications/form':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/form.css'));
-      $assets['scripts'] = array('jquery/tooltip.js', 'freelance/applications/create.js', 'jquery/modal.js', 'HTW/contact-form.js');
+      $assets['scripts'] = array('jquery/tooltip.js', 'HTW/form-helper.js', 'freelance/applications/create.js', 'jquery/modal.js');
       break;
     case 'freelance/applications/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));

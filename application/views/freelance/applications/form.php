@@ -17,14 +17,10 @@
     <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
 
     <?= form_hidden('draft', 0) ?>
-    <? if( $this->application->is('ready') and !$this->auth_user->hasCompleted('email') ): ?>
-    <?= form_hidden('show-email-popup', 1) ?>
-    <? endif ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
-    <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
     <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
 
     <div class="span-24 last prepend-top append-bottom">

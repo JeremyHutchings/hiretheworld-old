@@ -1,37 +1,37 @@
 function EntrySubmit(ev){  
   ev.preventDefault();
-  checkUser(function(){
-    var price = 0;
-    var message = 'I have used Clip Art and Stock images in my design. Source URLs are :\n ';
-    var i = 0;
-    if( $('input[type="radio"]:checked').val() === 'original' )
+
+  var price = 0;
+  var message = 'I have used Clip Art and Stock images in my design. Source URLs are :\n ';
+  var i = 0;
+
+  if( $('input[type="radio"]:checked').val() === 'original' )
+  {
+    $('div.source','div#clipart').remove();
+  }
+
+  if( $('input[name="originality"]:checked').val() === 'clip-stock' && ( $.trim($('input[name="url[]"]').val()) !=='' ) )
+  {
+    for(i=0; i<$('input[name="url[]"]').length; i++)
     {
-      $('div.source','div#clipart').remove();
-    }
-    ev.preventDefault();
-    if( $('input[name="originality"]:checked').val() === 'clip-stock' && ( $.trim($('input[name="url[]"]').val()) !=='' ) )
-    {
-      for(i=0; i<$('input[name="url[]"]').length; i++)
+      message += $.trim($('input[name="url[]"]').eq(i).val());
+      if( $('input[name="must_purchase[]"]').eq(i).is(':checked') )
       {
-        message += $.trim($('input[name="url[]"]').eq(i).val());
-        if( $('input[name="must_purchase[]"]').eq(i).is(':checked') )
+        price = $.trim( $('input[name="price[]"]').eq(i).val() );
+        if( price !== '' )
         {
-          price = $.trim( $('input[name="price[]"]').eq(i).val() );
-          if( price !== '' )
-          {
-            message += ' ( Must be Purchased at $'+price+' )';
-          }
-          else
-          {
-            message += ' ( Must be Purchased - Amount not specified )';
-          }
+          message += ' ( Must be Purchased at $'+price+' )';
         }
-        message += '\n';
+        else
+        {
+          message += ' ( Must be Purchased - Amount not specified )';
+        }
       }
-      $('input[name="disclaimer"]').val(message);
+      message += '\n';
     }
-    $('form#entry-form').submit();
-  });
+    $('input[name="disclaimer"]').val(message);
+  }
+  $('form#entry-form').submit();
 }
 
 function addURLField()
@@ -68,8 +68,6 @@ function addURLField()
 
 $(function()
 {
-  contactForm.email = $('input[name = "email-confirm"]').val();
-  contactForm.contact = $('input[name = "contact-complete"]').val();
   $('form#entry-form').validate();
 	var source = $('div.source:first');
 
@@ -102,24 +100,10 @@ $(function()
     $(this).parents('div.source').remove();
   });
 
-	$('a#submit-entry').click(EntrySubmit);
-
-  $('input.char-count , textarea.char-count','form#entry-form').keyup(function(ev)
-  {
-    var current_length = $(this).val().length;
-    var max_length = $(this).attr('maxlength');
-    var length_remaining = max_length - current_length;
-    var name = $(this).attr('name');
-    var span = $('.char-count','label[for="'+name+'"]');
-    span.text(max_length - current_length);
-    if( length_remaining < 10 && !span.hasClass('error') )
-    {
-      span.addClass('error');
-    }
-    else if( length_remaining > 10 )
-    {
-      span.removeClass('error');
-    }
+	$('a#submit-entry').click(function(ev){
+    ev.preventDefault();
+    $('form#entry-form').submit();
   });
-  
+
+  $('input.char-count , textarea.char-count','form#entry-form').keyup(countChars).keyup();
 });

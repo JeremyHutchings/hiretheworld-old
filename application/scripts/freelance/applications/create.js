@@ -1,7 +1,4 @@
 $(function(){
-  contactForm.email = $('input[name = "email-confirm"]').val();
-  contactForm.contact = $('input[name = "contact-complete"]').val();
-
   $('form#application').validate({
     rules: {
       bid: {
@@ -130,22 +127,6 @@ $(function(){
     });
   });
 
-  $('.help').tooltip({
-    position:"center right",
-    offset: [0,10]
-  });
-
-  $('a.btn-submit').click(function(ev){
-    ev.preventDefault();
-    $('input[name="draft"]').val(0);
-    $('form#application').submit();
-  });
-  $('a#save-for-later').click(function(ev){
-    ev.preventDefault();
-    $('input[name="draft"]').val(1);
-    $('form#application').submit();
-  });
-
   $('input[name="bid"]').keyup(function(ev)
   {
     var bid = $(this).val().replace(/,/g, '');
@@ -188,36 +169,18 @@ $(function(){
   $('input.help').tooltip({position:"center right", offset: [0,10]});
   $('textarea.help').tooltip({position:"center right", offset: [0,10]});
 
-  $('input.char-count , textarea.char-count').keyup(function(ev)
-  {
-    var current_length = $(this).val().length;
-    var max_length = $(this).attr('maxlength');
-    var length_remaining = max_length - current_length;
-    var name = $(this).attr('name');
-    var span = $('.char-count', 'label[for="'+name+'"]');
-    span.text(max_length - current_length);
-    if( length_remaining < 10 && !span.hasClass('error') )
-      $(this).val() = field.val().substring(0,maxlen);
-    else if( length_remaining > 10 )
-      span.removeClass('error');
-  }).keyup();
+  $('input.char-count , textarea.char-count').keyup(countChars).keyup();
 
-  if( $('input[name="show-email-popup"]').length > 0 ){
-  $.get('/ajax/form', {
-      form_name: 'users/confirm-email-freelance-application'
-    }, function(data) {
-      $.fallr('show', {
-        icon    : 'info',
-        position: 'center',
-        width   : '470px',
-        content : data,
-        buttons : {
-          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
-          'email-cancel' : { text : 'Cancel' }
-        }
-      });
-    });
-  }  
+  $('a.btn-submit').click(function(ev){
+    ev.preventDefault();
+    $('input[name="draft"]').val(0);
+    $('form#application').submit();
+  });
+  $('a#save-for-later').click(function(ev){
+    ev.preventDefault();
+    $('input[name="draft"]').val(1);
+    $('form#application').submit();
+  });
 });
 
 

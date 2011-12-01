@@ -50,6 +50,19 @@ class Entries extends CI_Controller {
     redirect();
   }
 
+  protected function checkEntriesLimit()
+  {
+    if( !$this->project->inLastDay() and !$this->project->extended )
+    {
+      if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
+      {
+        $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
+        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        exit;
+      }
+     }
+  }
+
   function add($project_id)
   {
     if ( $this->auth_user->loggedIn() )
@@ -57,38 +70,34 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read( $project_id );
 
-      if( !$this->project->inLastDay() &&
-          !$this->project->extended)
-      {
-        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
-        {
-          $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-          exit;
-        }
-       }
+      $this->checkEntriesLimit();
 
       if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
       {
         $this->history->push($this->uri->uri_string());
         redirect('designtourney/code-of-conduct');
+        return;
       }
 
       if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
       {
         $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
         redirect('designtourney/projects/nda/'.$this->project->id);
+        return;
       }
       elseif( $this->project->ended() )
       {
         $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        return;
       }
       elseif( $this->auth_user->owns($this->project) )
       {
         $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        return;
       }
+
       $this->load->model('comment', 'comment', true);
       $this->load->model('dt_user', 'designer', true);
 
@@ -126,17 +135,37 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read($this->input->post('project_id'));
 
-      if( !$this->project->inLastDay() &&
-          !$this->project->extended)
-      {
-        if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
-        {
-          $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day.  This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-          redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-          exit;
-        }
-      }
+      $this->checkEntriesLimit();
+
       $this->entry->populate( $this->input );
+
+        var_dump($this->input->post('url'));
+        var_dump($this->input->post('must_purchase'));
+        var_dump($this->input->post('price'));
+      $message = '';
+      if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
+      {
+        $price = 0;
+        $message = 'I have used Clip Art and Stock images in my design. Source URLs are :\n ';
+        // foreach($this->input->post('url') as $url)
+        // {
+        //   $message .= trim($url);
+        //   if( $('input[name="must_purchase[]"]').eq(i).is(':checked') )
+        //   {
+        //     price = $.trim( $('input[name="price[]"]').eq(i).val() );
+        //     if( price !== '' )
+        //     {
+        //       $message += ' ( Must be Purchased at $'+price+' )';
+        //     }
+        //     else
+        //     {
+        //       $message += ' ( Must be Purchased - Amount not specified )';
+        //     }
+        //   }
+        //   $message += '\n';
+        // }
+      }
+      $this->entry->disclaimer = $message;
 
       $config['upload_path'] = './application/tmp/';
       $config['allowed_types'] = 'gif|jpg|png';

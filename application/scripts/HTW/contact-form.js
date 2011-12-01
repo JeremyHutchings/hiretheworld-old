@@ -7,8 +7,8 @@ function checkUser(onSuccess){
     contactForm.email = data;
     if(contactForm.email == '1' && contactForm.contact == '1')
       onSuccess();
-    else if(contactForm.contact != 1 )
-      contactForm(checkUser);
+    // else if(contactForm.contact != 1 )
+    //   contactForm(checkUser);
     else if(contactForm.email != 1)
       confirmEmail();
   })  
