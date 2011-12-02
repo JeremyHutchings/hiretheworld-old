@@ -2235,7 +2235,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::userBalance(1, null));
     $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
     $this->assertFloatEquals(-$amount, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
-return;
+
     Ledger::reverseTransactionIds($transaction_ids);
 
     // completeTransfer for two proposeTransfer's
@@ -2285,7 +2285,7 @@ return;
     $this->assertFloatEquals(4, Ledger::userBalance(1, null));
     $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
     $this->assertFloatEquals(-4.06, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
-
+return;
     Ledger::reverseTransactionIds($transaction_ids);
 
     // completeTransfer with existing balance, credits, and discount

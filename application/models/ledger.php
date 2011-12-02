@@ -2467,6 +2467,11 @@ class Ledger extends BaseModel
     // charges are all processed
     $pending = self::pendingTransferRoutes($user_id, $project_id, $currency);
 
+    if (is_null($pending->route))
+    {
+      return false;
+    }
+
     // book-keeping for all the completed balances we'll be using
     $balances = self::balanceByUserProjectAttr($user_id, $project_id, $currency, $use_credits);
 
@@ -2570,6 +2575,11 @@ class Ledger extends BaseModel
     $xroute = &$pending->route;
     $charges = &$pending->charges;
 
+    if (is_null($xroute))
+    {
+      return;
+    }
+
     // re-order payment methods
     $xroute = self::reorderXRoutePaymentMethods($xroute);
     $charges = self::reorderChargesPaymentMethods($charges);
@@ -2649,6 +2659,11 @@ class Ledger extends BaseModel
     $xroute = &$pending->route;
     $charges = &$pending->charges;
 
+    if (is_null($xroute))
+    {
+      return;
+    }
+
     // re-order payment methods
     $xroute = self::reorderXRoutePaymentMethods($xroute);
     $charges = self::reorderChargesPaymentMethods($charges);
@@ -2724,6 +2739,11 @@ class Ledger extends BaseModel
 
     $xroute = &$pending->route;
     $charges = &$pending->charges;
+
+    if (is_null($xroute))
+    {
+      return;
+    }
 
     // re-order payment methods
     $xroute = self::reorderXRoutePaymentMethods($xroute);
@@ -2870,13 +2890,17 @@ class Ledger extends BaseModel
    * run pending transactions
    *
    * Return an array of transaction ids.
-   *
    */
   protected function completeTransferRunPending(&$pending, $currency = null)
   {
     $transaction_ids = array();
 
     $xroute = &$pending->route;
+    if (is_null($xroute))
+    {
+      return false;
+    }
+
     foreach ($xroute as $source_user_id => &$source_projects)
     {
       foreach ($source_projects as $source_project_id => &$target_users)
