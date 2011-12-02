@@ -26,6 +26,7 @@ function addURLField() {
 $(function() {
   var formValidator = registrationValidator || {};
   $('form#entry-form').validate(formValidator);
+  
 	var source = $('div.source:first');
 
 	$('input[type="radio"]').click(function(ev)
