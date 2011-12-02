@@ -3387,6 +3387,13 @@ class Ledger extends BaseModel
    */
   protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null)
   {
+    // if $amount is 0 and we don't have a note, there is probably an
+    // error somewhere, so we should log this
+    if (($amount == 0) && is_null($note))
+    {
+      self::nullTransaction(self::stackTrace(5));
+    }
+
     // handle empty parameters
     $source_user_id = empty($source_user_id) ? null : $source_user_id;
     $source_project_id = empty($source_project_id) ? null : $source_project_id;

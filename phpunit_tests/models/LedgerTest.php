@@ -2219,7 +2219,7 @@ class LedgerTest extends CIUnit_TestCase
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger',
     ));
-
+/*
     // propose and accept a transfer, autofunded
     $transaction_ids = array();
     $amount = 12.34;
@@ -2262,7 +2262,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(-$amount, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
 
     Ledger::reverseTransactionIds($transaction_ids);
-
+*/
     // completeTransfer with existing balance, credits, and discount
     // (don't use credits)
     $transaction_ids = array();
