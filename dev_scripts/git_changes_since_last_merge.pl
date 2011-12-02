@@ -12,7 +12,7 @@ chomp($branch);
 system('git fetch > /dev/null');
 
 # get log changes since last merge
-my $changes = `git log --pretty=oneline HEAD..origin/$branch`;
+my $changes = `git log --pretty=oneline --no-merges HEAD..origin/$branch`;
 my @changes = split /\n/, $changes;
 
 # store any #\d+ patterns
@@ -26,11 +26,7 @@ foreach my $change (@changes)
   # extract change log text
   if ($change =~ /\w+\s+(.*)$/)
   {
-    if ($1 !~ /^Merge branch\s/)
-    {
-      push(@changelog, $1);
-    }
-
+    push(@changelog, $1);
   }
 
   # extract matching reference numbers
