@@ -26,7 +26,11 @@ foreach my $change (@changes)
   # extract change log text
   if ($change =~ /\w+\s+(.*)$/)
   {
-    push(@changelog, $1);
+    if ($1 !~ /^Merge branch\s/)
+    {
+      push(@changelog, $1);
+    }
+
   }
 
   # extract matching reference numbers
