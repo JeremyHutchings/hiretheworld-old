@@ -15,7 +15,7 @@
             <?= form_textarea(array('name'=>'question_details', 'value'=>'', 'class'=>'jesusbig required', 'id'=>'question_details', 'placeholder'=>"Fill in the details here. Please try to be as specific as possible")) ?>
           </li>
           <li class="fieldrow">
-          <? $this->auth_user->loggedIn()? $full_name = $this->auth_user->first_name." ".$this->auth_user->last_name : $username = '' ?>
+          <? $this->auth_user->loggedIn()? $full_name = $this->auth_user->first_name." ".$this->auth_user->last_name : $full_name = '' ?>
             <?= form_label('Full Name:', 'full_name') ?>
             <?= form_input(array('name'=>'full_name', 'value'=>set_value('full_name', $full_name), 'class'=>'jesusbig required', 'id'=>'full_name', 'placeholder'=>"Enter your full name")) ?>
           </li>
