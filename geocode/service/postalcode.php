@@ -47,6 +47,7 @@
           break;
         default :
           $this->obj->reason = 'not supported';
+          return false;
       }
 
       return true;
