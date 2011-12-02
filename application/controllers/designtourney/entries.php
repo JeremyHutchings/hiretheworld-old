@@ -104,6 +104,9 @@ class Entries extends CI_Controller {
       $this->load->model('dt_user', 'author', true);
       $this->comment->project_id = $this->project->id;
 
+      $this->load->model('country', 'country', true);
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+
       $data['comments'] = $this->project->comments();
       $data['author'] = $this->author;
       $data['entryObject'] = $this->entry;
@@ -139,33 +142,31 @@ class Entries extends CI_Controller {
 
       $this->entry->populate( $this->input );
 
-        var_dump($this->input->post('url'));
-        var_dump($this->input->post('must_purchase'));
-        var_dump($this->input->post('price'));
-      $message = '';
+      $disclaimer = '';
       if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
       {
         $price = 0;
-        $message = 'I have used Clip Art and Stock images in my design. Source URLs are :\n ';
-        // foreach($this->input->post('url') as $url)
-        // {
-        //   $message .= trim($url);
-        //   if( $('input[name="must_purchase[]"]').eq(i).is(':checked') )
-        //   {
-        //     price = $.trim( $('input[name="price[]"]').eq(i).val() );
-        //     if( price !== '' )
-        //     {
-        //       $message += ' ( Must be Purchased at $'+price+' )';
-        //     }
-        //     else
-        //     {
-        //       $message += ' ( Must be Purchased - Amount not specified )';
-        //     }
-        //   }
-        //   $message += '\n';
-        // }
+        $disclaimer = 'I have used Clip Art and Stock images in my design.<br/>Source URLs are:<br/>';
+
+        $urls = $this->input->post('url');
+        $prices = $this->input->post('price');
+        $must_purchase = $this->input->post('must_purchase');
+
+        $br = '';
+        for( $i = 0; $i < count($urls); $i++ )
+        {
+          $disclaimer .= $br.trim($urls[$i]);
+          if( in_array($i, $must_purchase) )
+          {
+            $price = trim( $prices[$i] );
+            if( $price != '' )
+              $disclaimer .= ' ( Must be Purchased at $'.$price.' )';
+            else
+              $disclaimer .= ' ( Must be Purchased - Amount not specified )';
+          }
+          $br = '<br/>';
+        }
       }
-      $this->entry->disclaimer = $message;
 
       $config['upload_path'] = './application/tmp/';
       $config['allowed_types'] = 'gif|jpg|png';
@@ -202,10 +203,9 @@ class Entries extends CI_Controller {
         $this->entry->number = $this->entry->number();
         $this->entry->position = $this->project->numberOfEntries('unrated');
         $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-        $this->entry->disclaimer = $this->input->post('disclaimer');
-
         $this->entry->date = date('Y-m-d H:i:s');
         $this->entry->rating = 0;
+        $this->entry->disclaimer = $disclaimer;
         $this->entry->save();
         $this->load->model('notification', 'notification', true);
         $this->notification->newEntries($this->entry->project());

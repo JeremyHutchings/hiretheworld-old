@@ -1,4 +1,5 @@
 var i;
+var baseURL = $('#base_url').val();
 
 /**
  * functions for the default validator callbacks.  See the style guide for
@@ -214,6 +215,16 @@ jQuery.validator.addMethod("has", function(value, element, param) {
 jQuery.validator.addMethod("currency", function(value, element) {
   return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{2})?$/.test(value);
 }, "Please enter a valid amount"
+);
+
+jQuery.validator.addMethod("alfanumeric", function(value, element) {
+  return this.optional(element) || /^[0-9A-Za-z]*$/.test(value);
+}, "Please use letters and numbers only"
+);
+
+jQuery.validator.addMethod("alfa", function(value, element) {
+  return this.optional(element) || /^[A-Za-z]*$/.test(value);
+}, "Please use letters only"
 );
 
 // setting defaults for le validator
