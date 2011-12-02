@@ -518,13 +518,13 @@ class Ledger extends BaseModel
         //   project
         $obj = new stdClass;
 
-        $obj->project_default = 0;
-        $obj->project_credits = 0;
-        $obj->project_discount = 0;
-
-        $obj->global_default = 0;
         $obj->global_credits = 0;
         $obj->global_discount = 0;
+        $obj->global_default = 0;
+
+        $obj->project_credits = 0;
+        $obj->project_discount = 0;
+        $obj->project_default = 0;
 
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances'] = $obj;
 
@@ -2485,14 +2485,35 @@ class Ledger extends BaseModel
     // process overages
     self::completeTransferProcessOverages($pending, $balances);
 
-    print_r($pending);
-    print_r($balances);
+    // run charges
+    // - if there are any failures, $pending->failed will exist
+    // - even though completeTransferRunCharges returns an array of
+    //   transaction ids, do not pass this list back because we don't
+    //   want anything to reverse these transactions
+    self::completeTransferRunCharges($pending, $currency);
+
+    // run transactions (left in $pending->route)
+    $transaction_ids = self::completeTransferRunPending($pending, $currency);
+    if ($transaction_ids === false)
+    {
+      return false;
+    }
 
     // now that transfer processing is complete, we can undo pending
     // transfers and mark them as done
     $pending_transaction_ids = self::completeTransferPendingRouteTransactionIds($pending);
     $undo_transaction_ids = self::undoTransactionIds($pending_transaction_ids);
-    $undo_pending_transaction_ids = self::setTransactionAttr(array_merge($pending_transaction_ids, $undo_transaction_ids), self::$_ATTR['completed']);
+    $completed_pending_transaction_ids = self::setTransactionAttr(array_merge($pending_transaction_ids, $undo_transaction_ids), self::$_ATTR['completed']);
+    if ($completed_pending_transaction_ids === false)
+    {
+      self::reverseTransactionIds($transaction_ids);
+      return false;
+    }
+
+    // return transaction ids, but any reversal of these transactions
+    // should also unset the 'completed' flag from any pending
+    // transactions in the list
+    return array_merge($transaction_ids, $completed_pending_transaction_ids);
   }
 
   /**
@@ -2806,11 +2827,133 @@ class Ledger extends BaseModel
    * through.  If any charge fails, log that user as failed by moving
    * that user's route to $pending->failed.
    *
+   * Return an array of transaction ids.
+   *
    * @param array
    * @return array
    */
-  protected function completeTransferRunCharges(&$pending)
+  protected function completeTransferRunCharges(&$pending, $currency = null)
   {
+    $transaction_ids = array();
+
+    $xroute = &$pending->route;
+    $charges = &$pending->charges;
+
+    foreach ($charges as $user_id => &$payment_methods)
+    {
+      foreach ($payment_methods as $payment_method_id => &$amount)
+      {
+        $last_transaction_ids = self::fundUser($amount, $user_id, $payment_method_id, $currency);
+        if ($last_transaction_ids === false)
+        {
+          if (!property_exists($pending, 'failed'))
+          {
+            $pending->failed = array();
+          }
+
+          $pending->failed[$user_id] = $xroute[$user_id];
+          unset($xroute[$user_id]);
+
+          // break out to the top level foreach
+          continue 2;
+        }
+
+        // $amount successfully charged
+        $amount = 0;
+      }
+
+    }
+
+  }
+
+  /**
+   * run pending transactions
+   *
+   * Return an array of transaction ids.
+   *
+   */
+  protected function completeTransferRunPending(&$pending, $currency = null)
+  {
+    $transaction_ids = array();
+
+    $xroute = &$pending->route;
+    foreach ($xroute as $source_user_id => &$source_projects)
+    {
+      foreach ($source_projects as $source_project_id => &$target_users)
+      {
+        foreach ($target_users as $target_user_id => &$target_projects)
+        {
+          foreach ($target_projects as $target_project_id => &$payment_methods)
+          {
+            $isType1 = ($source_user_id == $target_user_id);
+            $balance = &$payment_methods['balances'];
+
+            $source_user_id = ($source_user_id ==  'NULL') ? null : $source_user_id;
+            $source_project_id = ($source_project_id == 'NULL') ? null : $source_project_id;
+            $target_user_id = ($target_user_id ==  'NULL') ? null : $target_user_id;
+            $target_project_id = ($target_project_id == 'NULL') ? null : $target_project_id;
+
+            // global credits may be type 1 or type 2
+
+            if ($balance->global_credits > 0)
+            {
+              $target_attr = ($isType1) ? self::$_ATTR['htwcredits'] : self::$_ATTR['default'];
+              $transaction_ids[] = self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredits'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency);
+
+              $balance->global_credits = 0;
+            }
+
+            if ($balance->global_discount > 0)
+            {
+              $target_attr = ($isType1) ? self::$_ATTR['htwdiscount'] : self::$_ATTR['default'];
+              $transaction_ids[] = self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency);
+
+              $balance->global_discount = 0;
+            }
+
+            // cash transfers work the same for type 1 or type 2
+            if ($balance->global_default > 0)
+            {
+              $transaction_ids[] = self::transferHelper($balance->global_default, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
+              $balance->global_default = 0;
+            }
+
+            // project credits are always a type 2 transfer
+
+            if ($balance->project_credits > 0)
+            {
+              $transaction_ids[] = self::transferHelper($balance->project_credits, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredits'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
+              $balance->project_credits = 0;
+            }
+
+            if ($balance->project_discount > 0)
+            {
+              $transaction_ids[] = self::transferHelper($balance->project_discount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
+              $balance->project_discount = 0;
+            }
+
+            if ($balance->project_default > 0)
+            {
+              $transaction_ids[] = self::transferHelper($balance->project_default, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
+              $balance->project_default = 0;
+            }
+
+          }
+
+        }
+
+      }
+
+    }
+
+    // patch status to completed
+    $self = new self;
+    $ci = &get_instance();
+    $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->update($self->_table);
+
+    // ok to return false on fail because the requested transfer will
+    // still be 'undefined'
+    return ($status) ? $transaction_ids : false;
   }
 
   /**

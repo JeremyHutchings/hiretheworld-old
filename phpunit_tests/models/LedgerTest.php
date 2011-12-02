@@ -2212,8 +2212,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCompleteTransfer_type1()
   {
-    return;
-    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
@@ -2236,7 +2235,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::userBalance(1, null));
     $this->assertFloatEquals($amount, Ledger::userBalance(1, 99));
     $this->assertFloatEquals(-$amount, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
-
+return;
     Ledger::reverseTransactionIds($transaction_ids);
 
     // completeTransfer for two proposeTransfer's
@@ -2518,7 +2517,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCompleteTransfer_mixed()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
@@ -2559,14 +2558,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::addCredits(2, 1, 99));
     $transaction_ids = array_merge($transaction_ids, Ledger::addDiscount(0.20, 1, 99));
 
-    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(-55.55, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 97));
+    //$transaction_ids = array_merge($transaction_ids, Ledger::transfer(-55.55, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 97));
 
-    Ledger::completeTransfer();
-return;
-    Ledger::completeTransfer_type1(false);
-    Ledger::completeTransfer_type2(false);
-
-return;
     $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(1, false, true));
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
