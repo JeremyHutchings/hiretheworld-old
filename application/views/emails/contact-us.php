@@ -1,0 +1,10 @@
+<p><?= $message ?><p>
+<br />
+<p> --- <p>
+<p>Contact Information<br />
+  Name: <?= $name ?><br />
+  <? if( isset( $user_name ) and !empty($user_name) ): ?>
+    Username: <?= $user_name ?><br />
+  <? endif ?>
+  Email: <?= $email ?>
+</p>

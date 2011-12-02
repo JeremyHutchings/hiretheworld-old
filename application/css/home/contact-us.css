@@ -1,103 +1,90 @@
-/* CONTACT US */
-
-#contact-us h3 {
-	font-size: 24px;
+#contact-us label {
+  display: inline-block;
+  width: 235px;
 }
 
-#contact-us header
-{
-  padding-bottom: 15px;
+#contact-us fieldset ul {
+  margin-left: 27px;
 }
 
-#contact-us fieldset
-{
-  padding: 10px 0 1.4em 2.4em;
+#contact-us input[type=text],
+#contact-us textarea {
+  width: 400px;
 }
 
-#contact-us label
-{
-  font-size: 18px;
+#contact-us textarea {
+  max-width: 400px;
+  max-height: 150px;
+  font-size: 1.5em;
+  padding: 0.4em 1.9em 0.4em 0.4em;
 }
 
-#contact-us abbr
-{
-  border: none;
+#contact-us fieldset {
+  padding: 0;
+  margin-bottom: 5px;
 }
 
-#contact-us #subject-div, #contact-us #description-div
-{
-  padding: 10px 0 10px 0;
-}
-
-#contact-us textarea#description
-{
-  width: 700px;
-  position: relative;
-  left: 30px;
-}
-
-
-#contact-us #dropbox_content input#subject
-{
-  width: 710px;
-  height: 30px;
-  position: relative;
-  left: 30px;
-}
-
-#contact-us #name-div
-{
-  width: 350px;
+.contact-box {
+  background-color: #fcfcfc;
+  border: 1px #cecece solid;
+  border-radius: 5px;
+  -moz-border-radius: 5px;
+  padding: 10px;
+  margin-left: 60px;
+  width: 850px;
   float: left;
 }
 
-#contact-us #email-div
-{
-  width: 485px;
-  float: left;
+label[for="question"],
+label[for="question_details"],
+label[for="full_name"],
+label[for="user_name"],
+label[for="email_address"] {
+  font-size: 2em;
+  color: #777777;
+  font-weight: normal;
+}
+
+::-webkit-input-placeholder {
+    color: #C8C8C8;
+    font-style: italic;
+}
+
+:-moz-placeholder {
+    color: #C8C8C8;
+    font-style: italic;
+}
+
+.text-align-right {
   text-align: right;
 }
 
-#contact-us input#name
-{
-  width: 170px;
-  height: 20px;
-  position: relative;
-  left: 87px;
+.margin-bottom-small {
+  margin-bottom: 5px;
 }
 
-#contact-us input#email
-{
-  width: 285px;
-  height: 20px;
-  position: relative;
-  left: 28px;
-  background-color: white;
-  border: 1px solid #BBB;
+#contact-us header {
+  width: 850px;
+  margin-left: 60px;
+  text-align: center;
 }
 
-#contact-us #submit-footer
-{
-  position: relative;
-  top: 30px;
-  padding-bottom: 20px;
+#contact-us header h1 {
+  margin: 10px 0;
 }
 
-#contact-us #dropbox_submit
-{
-  width: 120px;
-  height: 30px;
-  position: relative;
-  left: 743px;
-  top: -20px;
+#contact-us header  h2 {
+  color: #777777;
+  margin-top: 0;
+  font-size: 1.8em;
+  font-weight: normal;
 }
 
 #contact-us footer.powered_by
 {
-  position: relative;
-  left: 775px;
-  top: -15px;
-  padding-bottom: 20px;
+  margin-left: 60px;
+  padding-bottom: 10px;
+  text-align: right;
   color: #ADADAD;
 }
 

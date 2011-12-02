@@ -596,6 +596,7 @@ function get_assets($path)
     case 'home/contactUs':
       $assets['style_sheets'] = array('home/contact-us.css', 'home/help.css');
       $assets['category'] = 'contact';
+      $assets['scripts'] = array('home/contact.js');
       break;
     case 'home/help':
       $assets['scripts'] = array('home/help.js');

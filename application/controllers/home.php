@@ -100,7 +100,7 @@ class Home extends CI_Controller {
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $data['sidebar'] = '';      
+      $data['sidebar'] = '';
 
       $this->load->view('includes/main', $data);
     }
@@ -135,11 +135,11 @@ class Home extends CI_Controller {
         $data['assets'] = get_assets('users/home-freelance');
         $data['page_title'] ='My Home';
         $data['page_description'] = '';
-        $data['sidebar'] = '';      
+        $data['sidebar'] = '';
 
         $this->load->view('includes/main', $data);
       }
-      else 
+      else
         $this->dashboard();
     }
     else
@@ -171,44 +171,24 @@ class Home extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function contactUsSubmit()
-  {
-    $url = "http://hiretheworld.zendesk.com/requests/embedded/create.json";
-
+  function contactUsSubmit() {
+    $this->load->helper('HTW_email_helper');
     $fields = $this->input->post();
-    // These fields are the account information for Zendesk
-    $fields['data-email-to']="dropbox@hiretheworld.zendesk.com";
-    $fields['data-account-id']="68840";
-    $fields['data-metric-modules']="Dropbox";
-
-    //url-ify the data for the POST
-    $fields_string = '';
-    foreach($fields as $key=>$value) { $fields_string .= $key.'='.$value.'&'; }
-    rtrim($fields_string, '&');
-
-    //open connection
-    $ch = curl_init();
-
-    curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_POST, count($fields));
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $fields_string);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-
-    //execute post
-    $result = curl_exec($ch);
-    curl_close($ch);
-
-    $status = json_decode($result);
-    if (isset($status->error))
-    {
-      $this->session->set_usermsg(4, 'Sorry, something went wrong and your question has not been submitted. Please try again.');
-      redirect('contact-us');
-    }
-    else
-    {
-      $this->session->set_usermsg(2, 'Thank you, your question has been submitted and we will get back to you shortly.');
-      redirect('contact-us');
-    }
+    $user = new stdClass();
+    $user->email_address = 'farzin.faghihi@hiretheworld.com';
+    $data['user'] = $user;
+    $data['subject'] = $this->input->post('question');
+    $data['message'] = $this->input->post('question_details');
+    $data['name'] = $this->input->post('full_name');
+    $data['user_name'] = $this->input->post('user_name');
+    $data['email'] = $this->input->post('email_address');
+    $data['from'] = $this->input->post('email_address');
+    $data['reply_to'] = $this->input->post('email_address');
+    $data['view'] = 'emails/contact-us';
+    $data['exclude_footer'] = true;
+    sendEmail($data, false);
+    $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
+    redirect('contact-us');
   }
 
   function startContest()
