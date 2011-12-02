@@ -1022,9 +1022,9 @@ class Projects extends CI_Controller {
           {
             $amount = $this->paypal_lib->ipn_data['custom'];
             $amount = json_decode( $amount );
-            $amount = $amount->amount;
+            $amount = to_number( $amount->amount );
 
-            $amount_paid = $this->paypal_lib->ipn_data['mc_gross'];
+            $amount_paid = to_number( $this->paypal_lib->ipn_data['mc_gross'] );
             $balance_credit = $amount - $amount_paid;
 
             $this->auth_user->read($this->project->owner()->id);
