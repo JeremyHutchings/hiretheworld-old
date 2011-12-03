@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -983,7 +983,7 @@ class LedgerTest extends CIUnit_TestCase
         'currency' => 'us',
         'debit' => $amount,
         'credit' => 0,
-        'attr' => 1,
+        'attr' => Ledger::$_ATTR['default'] | Ledger::$_ATTR['external'],
         'payment_method_id' => null
       ),
       4 => array(
@@ -994,7 +994,7 @@ class LedgerTest extends CIUnit_TestCase
         'currency' => 'us',
         'debit' => 0,
         'credit' => $amount,
-        'attr' => 1,
+        'attr' => Ledger::$_ATTR['default'] | Ledger::$_ATTR['external'],
         'payment_method_id' => 2
       ),
       5 => array(
@@ -1005,7 +1005,7 @@ class LedgerTest extends CIUnit_TestCase
         'currency' => 'us',
         'debit' => $amount,
         'credit' => 0,
-        'attr' => 1,
+        'attr' => Ledger::$_ATTR['default'],
         'payment_method_id' => 2
       ),
       6 => array(
@@ -1016,7 +1016,7 @@ class LedgerTest extends CIUnit_TestCase
         'currency' => 'us',
         'debit' => 0,
         'credit' => $amount,
-        'attr' => 1,
+        'attr' => Ledger::$_ATTR['default'],
         'payment_method_id' => null
       ),
     );
@@ -1045,7 +1045,7 @@ class LedgerTest extends CIUnit_TestCase
         'currency' => 'us',
         'debit' => $amount,
         'credit' => 0,
-        'attr' => 1,
+        'attr' => Ledger::$_ATTR['default'] | Ledger::$_ATTR['external'],
         'payment_method_id' => null
       ),
       8 => array(
@@ -1056,7 +1056,7 @@ class LedgerTest extends CIUnit_TestCase
         'currency' => 'us',
         'debit' => 0,
         'credit' => $amount,
-        'attr' => 1,
+        'attr' => Ledger::$_ATTR['default'] | Ledger::$_ATTR['external'],
         'payment_method_id' => 1
       ),
       9 => array(
@@ -1067,7 +1067,7 @@ class LedgerTest extends CIUnit_TestCase
         'currency' => 'us',
         'debit' => $amount,
         'credit' => 0,
-        'attr' => 1,
+        'attr' => Ledger::$_ATTR['default'],
         'payment_method_id' => 1
       ),
       10 => array(
@@ -1078,7 +1078,7 @@ class LedgerTest extends CIUnit_TestCase
         'currency' => 'us',
         'debit' => 0,
         'credit' => $amount,
-        'attr' => 1,
+        'attr' => Ledger::$_ATTR['default'],
         'payment_method_id' => null
       ),
     );
@@ -2529,7 +2529,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCompleteTransfer_mixed()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
