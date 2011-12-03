@@ -475,7 +475,6 @@ class Ledger extends BaseModel
    * See method ledgerFilter for parameter definitions.
    *
    * Returns an array of obect:
-   * - pairs: transaction pairs
    * - route: source user, source project id, target user, payment method => ...
    * - charges: user, payment method => amount
    * target project id => balance
@@ -545,7 +544,6 @@ class Ledger extends BaseModel
     }
 
     return (object)array(
-      'pairs' => $transaction_pairs,
       'route' => $xroute,
       'charges' => $charges
     );
@@ -2468,7 +2466,7 @@ class Ledger extends BaseModel
   public static function completeTransfer($user_id = false, $project_id = false, $use_credits = true)
   {
     // TODO: need to deal with all currencies later...
-    return self::completeTransferByCurrency($user_id, $project_id, null, false, false, null, false, $use_credits);
+    return self::completeTransferByCurrency($user_id, $project_id, null, $use_credits);
   }
 
   /**
@@ -2513,6 +2511,7 @@ class Ledger extends BaseModel
 
     // run charges
     // - if there are any failures, $pending->failed will exist
+
     $transaction_ids = self::completeTransferRunCharges($pending, $currency);
 
     // run transactions (left in $pending->route)
@@ -2943,8 +2942,8 @@ class Ledger extends BaseModel
 
             if ($balance->global_credits > 0)
             {
-              $target_attr = ($isType1) ? self::$_ATTR['htwcredits'] : self::$_ATTR['default'];
-              $transaction_ids[] = self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredits'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency);
+              $target_attr = ($isType1) ? self::$_ATTR['htwcredit'] : self::$_ATTR['default'];
+              $transaction_ids[] = self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency);
 
               $balance->global_credits = 0;
             }
@@ -2968,7 +2967,7 @@ class Ledger extends BaseModel
 
             if ($balance->project_credits > 0)
             {
-              $transaction_ids[] = self::transferHelper($balance->project_credits, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredits'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
+              $transaction_ids[] = self::transferHelper($balance->project_credits, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
               $balance->project_credits = 0;
             }
 
