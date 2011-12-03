@@ -158,6 +158,7 @@ class Ledger extends BaseModel
     'htwcredit'   => 2,     // htw credit
     'htwdiscount' => 4,     // htw discount
 
+    'external'    => 8192,  // set if this is an external transation that should not normally be reversed
     'completed'   => 16384, // set if a pending transaction has been completed
     'reversed'    => 32768  // set if a transaction has been reversed
   );
@@ -1061,12 +1062,17 @@ class Ledger extends BaseModel
    * visible.
    *
    * See method listTransactionRows for parameter definitions.
+   *
+   * If $includeExternals is true, also reverse transaction marked with
+   * the 'external' attribute.
+   *
    * Return the list of new transactions, or false on error.
    *
    * @param mixed integer|string|array
+   * @param bool
    * @return mixed array|false
    */
-  public static function undoTransactionIds($transaction_ids)
+  public static function undoTransactionIds($transaction_ids, $includeExternals = false)
   {
     $transaction_pairs = self::listTransactionPairs($transaction_ids);
     if (empty($transaction_pairs))
@@ -1094,6 +1100,12 @@ class Ledger extends BaseModel
       // next iteration if the reversed flag is detected in either
       // $source or $target
       if (($source->attr & self::$_ATTR['reversed']) || ($target->attr & self::$_ATTR['reversed']))
+      {
+        continue;
+      }
+
+      // if not $includeExternals
+      if ((!$includeExternals) && (($source->attr & self::$_ATTR['external']) || $target->attr & self::$_ATTR['external']))
       {
         continue;
       }
@@ -1132,14 +1144,18 @@ class Ledger extends BaseModel
    * visible.
    *
    * See method listTransactionRows for parameter definitions.
+   *
+   * If $includeExternals is true, also reverse transaction marked with
+   * the 'external' attribute.
+   *
    * Return the number of transactions successfully reversed.
    *
    * @param mixed integer|string|array
    * @return mixed integer|false
    */
-  public static function reverseTransactionIds($transaction_ids)
+  public static function reverseTransactionIds($transaction_ids, $includeExternals = false)
   {
-    $new_transaction_ids = self::undoTransactionIds($transaction_ids);
+    $new_transaction_ids = self::undoTransactionIds($transaction_ids, $includeExternals);
     if (empty($new_transaction_ids))
     {
       return false;
@@ -1151,8 +1167,13 @@ class Ledger extends BaseModel
     $self = new self;
 
     $ci = &get_instance();
-    $status = $ci->db->set('attr', 'attr|' . self::$_ATTR['reversed'], false)->where_in('transaction_id', $transaction_ids)->update($self->_table);
 
+    if (!$includeExternals)
+    {
+      $ci->db->where('(attr & ' . self::$_ATTR['external'] . ') = 0');
+    }
+
+    $status = $ci->db->set('attr', 'attr|' . self::$_ATTR['reversed'], false)->where_in('transaction_id', $transaction_ids)->update($self->_table);
     return ($status) ? count($new_transaction_ids) : false;
   }
 
@@ -1444,7 +1465,7 @@ class Ledger extends BaseModel
     // - this is recorded as a credit from htw to the user's xdebit
     //   type, and from the user's xdebit type to the user's default
     //   type
-    $transaction_id = self::transferHelper($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelper($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'] | self::$_ATTR['external'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -2492,17 +2513,16 @@ class Ledger extends BaseModel
 
     // run charges
     // - if there are any failures, $pending->failed will exist
-    // - even though completeTransferRunCharges returns an array of
-    //   transaction ids, do not pass this list back because we don't
-    //   want anything to reverse these transactions
-    self::completeTransferRunCharges($pending, $currency);
+    $transaction_ids = self::completeTransferRunCharges($pending, $currency);
 
     // run transactions (left in $pending->route)
-    $transaction_ids = self::completeTransferRunPending($pending, $currency);
-    if ($transaction_ids === false)
+    $last_transaction_ids = self::completeTransferRunPending($pending, $currency);
+    if ($last_transaction_ids === false)
     {
+      self::reverseTransactionIds($transaction_ids);
       return false;
     }
+    $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
 
     // now that transfer processing is complete, we can undo pending
     // transfers and mark them as done
@@ -2518,7 +2538,7 @@ class Ledger extends BaseModel
     // return transaction ids, but any reversal of these transactions
     // should also unset the 'completed' flag from any pending
     // transactions in the list
-    return array_merge($transaction_ids, $completed_pending_transaction_ids);
+    return array_merge($transaction_ids, $undo_transaction_ids);
   }
 
   /**
@@ -2877,6 +2897,7 @@ class Ledger extends BaseModel
           // break out to the top level foreach
           continue 2;
         }
+        $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
 
         // $amount successfully charged
         $amount = 0;
@@ -2884,6 +2905,7 @@ class Ledger extends BaseModel
 
     }
 
+    return $transaction_ids;
   }
 
   /**
