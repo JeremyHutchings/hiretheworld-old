@@ -2917,7 +2917,7 @@ class Ledger extends BaseModel
     $transaction_ids = array();
 
     $xroute = &$pending->route;
-    if (is_null($xroute))
+    if (is_null($xroute) || empty($xroute))
     {
       return false;
     }

@@ -2525,9 +2525,9 @@ class LedgerTest extends CIUnit_TestCase
   /**
    * test completeTransfer
    *
-   * test mixed transfers
+   * test mixed transfers (1)
    */
-  public function testCompleteTransfer_mixed()
+  public function testCompleteTransfer_mixed_1()
   {
     /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
@@ -2593,6 +2593,59 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(-77.80, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
     $this->assertFloatEquals(44.47, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
     $this->assertFloatEquals(33.33, Ledger::balance(2, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test mixed transfers (2)
+   */
+  public function testCompleteTransfer_mixed_2()
+  {
+    return; // don't test this case yet (dec. 5, 2011)
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // transfer into and out of the same project account
+    $transaction_ids = array();
+
+    $tx_id = Ledger::proposeTransfer(12.34, 3, null, Ledger::$_TYPE['default'], 1, 98);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+
+    $tx_id = Ledger::proposeTransfer(23.45, 2, 98, Ledger::$_TYPE['default'], 1, 98);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+
+    $tx_id = Ledger::proposeTransfer(34.56, 1, 98, Ledger::$_TYPE['default'], 2, 99);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+/*
+    $tx_id = Ledger::proposeTransfer(45.67, 2, 99, Ledger::$_TYPE['default'], 3, null);
+    $tx_id = $tx_id[0];
+    $transaction_ids[] = $tx_id;
+    $transaction_ids = array_merge($transaction_ids, Ledger::acceptTransfer($tx_id, false, true));
+*/
+
+    Ledger::nullTransaction('completeTransfer begin');
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(false, false, true));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(12.34 + 23.45 - 34.56, Ledger::userBalance(1, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99));
+    $this->assertFloatEquals(0, Ledger::userBalance(3, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(3, 98));
+    $this->assertFloatEquals(0, Ledger::userBalance(3, 99));
   }
 
 }
