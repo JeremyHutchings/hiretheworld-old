@@ -160,6 +160,25 @@ class Scripts extends CI_Controller {
     }
   }
 
+  function creatreEntryThumb($entryId)
+  {
+    $this->load->model('entry');
+    $this->load->library('s3');
+    $this->load->helper('s3_auth');
+
+    $this->entry->read($entryId);
+
+    $bucket = $this->entry->project()->bucket();
+    $container = $this->config->item('container_bucket');
+
+    $image = $this->s3->getObject($this->entry->name(), $bucket);
+    $link = './application/tmp/'.$this->entry->name();
+    file_put_contents($link, $image);
+
+    $this->entry->createThumb($link);
+    unlink($link);
+  }
+
   /*function sendMail()
   {
     $this->load->helper('email');
