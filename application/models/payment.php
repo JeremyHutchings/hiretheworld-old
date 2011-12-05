@@ -30,8 +30,6 @@ class Payment extends BaseModel
   var $subtype;
   /** @var string */
   var $note;
-  /* @var @todo this field is not in the db, why is this in the fields list */
-  var $project_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -422,11 +420,6 @@ class Payment extends BaseModel
     if( !$this->_ov->is_natural_not_required( $this->subtype ) )
     {
       $this->session->set_validationmsg('Invalid subtype');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->project_id ) )
-    {
-      $this->session->set_validationmsg('Invalid contest');
       $valid = false;
     }
     return $valid;
