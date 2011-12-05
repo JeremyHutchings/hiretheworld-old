@@ -963,4 +963,54 @@ class BaseModel extends CI_Model
     return false;
   }
 
+  /**
+   * get debug stack
+   *
+   * Get limited debug stack without the call arguments.
+   *
+   * $limit: number for frames to return
+   * $fields: fields to extract
+   * $compactFields: collapse fields into a comma separated list
+   * $compactTrace: collapse trace into a semicolon separated list
+   *
+   * @param integer
+   * @param array|string
+   * @param bool
+   * @param bool
+   * @return array|string
+   */
+  protected static function stackTrace($limit = 0, $fields = null, $compactFields = true, $compactTrace = true)
+  {
+    $fields = (is_null($fields)) ? array('file', 'line', 'function') : $fields;
+    $fields = (is_string($fields)) ? preg_split('/[\s,]+/', $fields, null, PREG_SPLIT_NO_EMPTY) : $fields;
+
+    $compactFields = ($compactFields === true) ? ', ' : $compactFields;
+    $compactTrace = ($compactTrace === true) ? '; ' : $compactTrace;
+
+    $debug = debug_backtrace();
+    $trace = array();
+    foreach ($debug as $level => $frame)
+    {
+      $temp = array();
+      foreach ($fields as $field)
+      {
+        if (isset($frame[$field]))
+        {
+          $temp[$field] = $frame[$field];
+        }
+
+      }
+
+      $trace[] = ($compactFields) ? join($compactFields, $temp) : $temp;
+
+      if ($level >= $limit)
+      {
+        break;
+      }
+
+    }
+
+    return ($compactTrace) ? join($compactTrace, $trace) : $trace;
+  }
+
 }
