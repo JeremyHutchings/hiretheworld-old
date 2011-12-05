@@ -930,6 +930,13 @@ class Users extends CI_Controller {
     }
   }
 
+  function edit_about()
+  {
+    $data['view'] = 'profile/about-edit';
+    $data['user'] = $this->auth_user;
+    $this->load->view($data['view'], $data);
+  }
+
   function processAbout()
   {
     if($this->auth_user->loggedIn())
@@ -1143,6 +1150,11 @@ class Users extends CI_Controller {
     $data['date'] = date("Y-m-d");
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
+  }
+
+  function test()
+  {
+    var_dump($this->auth_user->isSectionVisible('About'));
   }
 
   function edit_education($id = null)
@@ -1387,6 +1399,7 @@ class Users extends CI_Controller {
     $this->load->model('project', 'project', true);
     $this->load->model('job', 'job', true);
     $this->load->model('category', 'category', true);
+    $this->load->model('profile');
 
     $data['systemProjectObj'] = $this->systemproject;
     

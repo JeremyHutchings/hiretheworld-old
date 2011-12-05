@@ -61,7 +61,7 @@ class HTW_User extends BaseModel
   /** @var string */
   var $title;
   /** @var string */
-  var $description;
+  var $about;
   /** @var integer */
   var $forum_flag;
   /** @var integer */
@@ -107,6 +107,13 @@ class HTW_User extends BaseModel
       'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
       'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
       'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+    );
+
+    static $_PROFILE_SECTIONS = array(
+      'education' => '4',
+      'employment' => '3',
+      'skills' => '2',
+      'about' => '1'
     );
 
   /**
@@ -1597,9 +1604,9 @@ class HTW_User extends BaseModel
   public function saveInterests()
   {
     if( $this->db->where('users.id = '.$this->id)->get('users')->num_rows() == 1 )
-      $this->db->update('users', array('role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'description'=>$this->description), array('id'=>$this->id));
+      $this->db->update('users', array('role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'about'=>$this->about), array('id'=>$this->id));
     else
-      $this->db->insert('users', array('id'=>$this->id, 'role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'description'=>$this->description));
+      $this->db->insert('users', array('id'=>$this->id, 'role_id'=>$this->role_id, 'hourly_rate'=>$this->hourly_rate, 'availability'=>$this->availability, 'title'=>$this->title, 'about'=>$this->about));
   }
 
   /**
@@ -1610,6 +1617,11 @@ class HTW_User extends BaseModel
   public function role()
   {
     return $this->getRelatedModel('role', 'role_id');
+  }
+
+  public function profile()
+  {
+    return $this->getRelatedModel('profile', 'id');
   }
 
   /**
@@ -1653,7 +1665,7 @@ class HTW_User extends BaseModel
     $rate += !empty($this->availability) ? 0.05 : 0;
     $rate += !empty($this->title) ? 0.05 : 0;
     $rate += !empty($this->role_id) ? 0.05 : 0;
-    $rate += !empty($this->description) ? 0.05 : 0;
+    $rate += !empty($this->about) ? 0.05 : 0;
     $rate += !empty($this->hourly_rate) ? 0.05 : 0;
     $rate += !empty($this->english_lvl) ? 0.05 : 0;
 
@@ -1687,7 +1699,7 @@ class HTW_User extends BaseModel
     case 'role':
       return !empty($this->role_id);
     case 'about':
-      return !empty($this->description);
+      return !empty($this->about);
     case 'hourlyRate':
       return !empty($this->hourly_rate);
     case 'english':
@@ -1720,7 +1732,7 @@ class HTW_User extends BaseModel
         and !empty($this->role_id)
         and !empty($this->availability)
         and !empty($this->hourly_rate)
-        and !empty($this->description)
+        and !empty($this->about)
         and !empty($this->english_lvl) );
   }
 
@@ -1830,7 +1842,7 @@ class HTW_User extends BaseModel
 
     if( !isset($this->_custom_vars['_portfolio']) )
     {
-      $this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio')->result();
+      $this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio_item')->result();
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
@@ -2728,6 +2740,61 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  /**
+  * Returns 'true' if this user is able to see the auth_user's $section of profile page
+  *
+  *
+  * @param string $section, object $user
+  *
+  * @return boolean
+  */
+  public function isSectionVisible($section)
+  {
+
+    $privacy = $this->privacyLevel($section, $this->id);
+    // if privacy level is undefined, return false
+    if( $privacy == 0 ) return false;
+    // everyone should be able to see public profile
+    if( $privacy == 4 ) return true;
+
+    if( !$this->auth_user->loggedIn() )
+      return false;
+    
+    // auth_user logged in
+
+    // owner should always be able to see their profile
+    if( $this->auth_user->id == $this->id ) return true;
+
+    if( $privacy == 3 )
+      return true;
+    // people this user has worked with
+    elseif ( $privacy == 2 )
+      return $this->hasRelationship('provider') || $this->hasRelationship('client');
+    return false;
+  }
+
+  /**
+  * Returns $user's privacy level on $section
+  *
+  *
+  * @param string $section, $user the user that profile belongs to
+  *
+  * @return int, 0 means undefined
+  */
+  public function privacyLevel($section, $user)
+  {
+    $user_id = self::checkId($user);
+    if(!$user_id) return 0;
+
+    $section = strtolower($section);
+    if( array_key_exists($section, self::$_PROFILE_SECTIONS) )
+      $section_id = self::$_PROFILE_SECTIONS[$section];
+    else
+      return 0; // undefined section
+
+    return $this->db->where(array('user_id'=>$user_id, 'profile_section_id'=>$section_id))->get('users_profile_sections')->row()->privacy_level_id;
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
@@ -2893,9 +2960,9 @@ class HTW_User extends BaseModel
       $this->session->set_validationmsg('Title cannot exceed max length of 75');
       $valid = false;
     }
-    if( !$this->_ov->max_length( $this->description, 750 ) )
+    if( !$this->_ov->max_length( $this->about, 16777215 ) )
     {
-      $this->session->set_validationmsg('Description cannot exceed max length of 750');
+      $this->session->set_validationmsg('About cannot exceed max length of 16777215');
       $valid = false;
     }
     return $valid;

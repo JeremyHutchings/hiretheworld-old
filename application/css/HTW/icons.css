@@ -86,12 +86,14 @@
 	display: inline-block;
 	min-height: 20px;
 }
+
 .icon-repost {
 	background: url("/application/images/icon/toolbars-icons-repost.png") no-repeat left;
 	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;
 }
+
 .icon-statistics {
 	background: url("/application/images/icon/toolbars-icons-statistics.png") no-repeat left;
 	padding-left: 28px;
@@ -204,9 +206,81 @@
 
 .icon-pencil {
 	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+}
+
+.icon-profile-edit.active {
+	background: url("/application/images/icon/profile-icons-blue-edit.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+	font-weight: normal;
+	color: #0987BE !important;
+}
+
+.icon-profile-edit {
+	background: url("/application/images/icon/profile-icons-grey-edit.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+}
+
+.icon-profile-add {
+	background: url("/application/images/icon/profile-icons-grey-add.png") no-repeat left;
 	padding-left: 18px;
 	display: inline-block;
 }
+
+.icon-profile-add.active {
+	background: url("/application/images/icon/profile-icons-blue-add.png") no-repeat left;
+	padding-left: 18px;
+	display: inline-block;
+	color: #0987BE !important;
+}
+
+.icon-profile-lock {
+	background: url("/application/images/icon/profile-icons-grey-lock.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+}
+
+.icon-profile-lock.active {
+	background: url("/application/images/icon/profile-icons-blue-lock.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+	color: #0987BE !important;
+}
+
+.icon-move-up {
+	background: url("/application/images/icon/profile-icons-grey-up.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+	min-height: 20px;
+}
+
+.icon-move-down {
+	background: url("/application/images/icon/profile-icons-grey-down.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+	min-height: 20px;
+}
+
+.icon-move-up.active {
+	background: url("/application/images/icon/profile-icons-blue-up.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+	min-height: 20px;
+	color: #0987BE !important;
+}
+
+.icon-move-down.active {
+	background: url("/application/images/icon/profile-icons-blue-down.png") no-repeat left;
+	padding-left: 16px;
+	display: inline-block;
+	min-height: 20px;
+	color: #0987BE !important;
+}
+
+
 /*----------------------------------------
  *
  * Small status icons

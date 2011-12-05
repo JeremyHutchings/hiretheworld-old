@@ -47,7 +47,7 @@
         <strong>Skills:&nbsp;</strong><?= commaDelimit($contractor->skills(),'name') ?>
       </div>
       <div class="span-14">
-        <strong>About:&nbsp;</strong><?= $contractor->_html->description ?>
+        <strong>About:&nbsp;</strong><?= $contractor->_html->about ?>
       </div>
     </div>
   <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0): ?>

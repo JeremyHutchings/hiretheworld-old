@@ -29,7 +29,7 @@ div .divider {
 
 #profile #education-form select,
 #profile #employment-form select {
-  width: 100px; 
+  width: 104px; 
 }
 
 #profile input[name="present"] {
@@ -114,6 +114,8 @@ div .divider {
 #profile .icon {
   color: #8C8F94;
   text-decoration: none;
+  position: relative;
+  z-index:;
 }
 
 #profile #sub-section .icon {
@@ -139,6 +141,7 @@ div .divider {
   left: -120px;
   top: -4px;
   display: none;
+  z-index: 999;
 }
 
 #profile .privacy-setting .not-last {
@@ -151,6 +154,10 @@ div .divider {
   color: #8C8F94;
   font-weight: bold;
   cursor: pointer;
+}
+
+#profile .privacy-setting :hover{
+  text-decoration: underline;
 }
 
 #profile #sidebar-container li.portfolioPlaceholder

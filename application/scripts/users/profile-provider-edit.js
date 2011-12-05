@@ -15,8 +15,9 @@ $(function(){
       });
       $('a.cancel-'+name).click(function(ev){
         ev.preventDefault();
-        section.hide();
+        section.hide().html('');
         section.prev('#body').show();
+        section.parents('div#section-container').find('a.add-info#add-info').show();
       }); 
     });     
   }
@@ -32,8 +33,22 @@ $(function(){
       dataType: 'json',
       success: function(data) {
         if(data.success == true) {
-          section.prev('#body').show().html(data.view);
+          if(name == 'about')
+            section.parents('div#sub-section').show().html(data.view);
+          else{
+            if(section.attr('id') == 'body-edit')
+              section.prev('#body').show().html(data.view);
+            else if(section.attr('id') == 'body-add') {
+              if(section.parents('div#sub-section').find('#body').length > 0)
+                section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
+              section.parents('div#sub-section').show().append(data.view);
+            }
+          }
+            
           section.hide();
+          section.parents('div#section-container').find('a.add-info#add-info').remove();
+          mouseoverAction();
+          mouseoutAction();
         }
         else {
           if( data.action == 'login' ) window.location = base_url+'/users/login';
@@ -72,65 +87,74 @@ $(function(){
     $('input[name="end_date"]').val(end_date);
   };
 
+  var mouseoverAction = function() {
+    $('div#sub-section').find('#body').mouseover(function(){
+      $(this).addClass('highlight');
+      $(this).css('cursor', 'pointer');
+      $(this).find('.icon').addClass('active');
+    }).click(function(){
+      closeOther();
+      updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
+      $(this).hide();
+    });
+  }
+
+  var mouseoutAction = function() {
+    $('div#sub-section').find('#body').mouseout(function(){
+      $(this).removeClass('highlight');
+      $(this).css('cursor', 'auto');
+      $(this).find('.icon').removeClass('active');
+    });
+  }
+  
+  $('a.icon').mouseover(function(){
+    $(this).addClass('active');  
+  });
+
+  $('a.icon').mouseout(function(){
+    if($(this).hasClass('icon-profile-lock'))
+      if($(this).parent().find('.privacy-setting').is(':visible'))
+        return;
+    $(this).removeClass('active');  
+  });
+
+  $('a#edit-info').click(function(ev){
+    ev.preventDefault();
+    closeOther();
+    parent = $(this).parents('div#section-container');
+    parent.find('a#add-info.add-info').hide();
+    updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());
+    parent.find('#sub-section').find('#body').hide();
+  });
+
   $('a#add-info').click(function(ev){
     ev.preventDefault();
     closeOther();
-    parent = $(this).parent().parent().parent();
+    parent = $(this).parents('div#section-container');
+    parent.find('a#add-info.add-info').hide();
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
 
-  $('div#sub-section').find('#body').mouseover(function(){
-    $(this).addClass('highlight');
-    $(this).css('cursor', 'pointer');
-  }).click(function(){
-    closeOther();
-    updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
-    $(this).hide();
-  });
-
-  $('div#sub-section').find('#body').mouseout(function(){
-    $(this).removeClass('highlight');
-    $(this).css('cursor', 'auto');
-  });
+  mouseoverAction();
+  mouseoutAction();
 
   // privacy setting
   $('a#privacy').click(function(ev){
     ev.preventDefault();
     var setting = $(this).parent().find('div.privacy-setting');
     setting.toggle();
-    
+    $(this).toggle(
+      function(){
+        $(this).addClass('active');
+      },
+      function(){
+        $(this).removeClass('active');
+      }
+    )
     // align the current selected item with the arrow
     var current = setting.find('div.current');
     var offset = $(this).position().top - current.position().top;
     current.parent().css('top', offset - 4);
-  });
-
-  // About section
-  $('#about-sub-section #body').mouseover(function(){
-    $(this).addClass('highlight');
-    $(this).css('cursor', 'pointer');
-  });
-
-  $('#about-sub-section #body').mouseout(function(){
-    $(this).removeClass('highlight');
-    $(this).css('cursor', 'auto');
-  });
-
-  $('#about-sub-section #body, a#about-edit').click(function(ev){
-    ev.preventDefault();
-    $('div#about-body-edit').show();
-    $('#about-sub-section #body').hide();
-  });
-
-  $('a.cancel-about').click(function(ev){
-    ev.preventDefault();
-    $('#about-sub-section #body').show();
-    $('div#about-body-edit').hide();
-  });
-
-  $('a.btn-submit-about').click(function(ev){
-    ev.preventDefault();
-    submitForm('about', $('#about-sub-section #about-body-edit'));
   });
 
   //$('textarea').autoResize();

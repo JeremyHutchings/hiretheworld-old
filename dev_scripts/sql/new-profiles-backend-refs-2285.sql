@@ -32,7 +32,7 @@ CREATE  TABLE `privacy_level` (
   PRIMARY KEY (`id`) )
 COMMENT = 'List of privacy levels';
 
-insert into `privacy_level` (id, name, description) values
+INSERT INTO `privacy_level` (id, NAME, description) VALUES
 (1, 'Only Me', 'Only you will be able to see this item, no-one else.'),
 (2, 'People I Work With', 'Only people that you work with on HiretheWorld will be able to see this item.'),
 (3, 'HiretheWorld Members', 'Other HiretheWorld members will be able to see this item.'),
@@ -43,27 +43,27 @@ insert into `privacy_level` (id, name, description) values
 -- does 'Only people I work with' mean 'Everyone I've ever worked with on HTW', or 'Everyone I'm currently working with on HTW'?
 
 CREATE TABLE `skills_and_subcategories` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(50) NOT NULL,
-  `category_id` int(11) DEFAULT NULL,
-  `is_subcategory` tinyint(1) NULL DEFAULT 0,
-  `fr_ready` tinyint(1) not null default 0,
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(50) NOT NULL,
+  `category_id` INT(11) DEFAULT NULL,
+  `is_subcategory` TINYINT(1) NULL DEFAULT 0,
+  `fr_ready` TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `id_category` (`id`,`category_id`)
 )
 COMMENT = 'Merged list of Skills and SubCategories';
 
 CREATE TABLE `portfolio_skills` (
-  `skill_id` int(11) NOT NULL,
-  `portfolio_item_id` int(11) NOT NULL,
+  `skill_id` INT(11) NOT NULL,
+  `portfolio_item_id` INT(11) NOT NULL,
   PRIMARY KEY (`skill_id`,`portfolio_item_id`)
 )
 COMMENT = 'Link portfolio items to skills_and_subcategories table';
 
 CREATE TABLE `portfolio_comments` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `comment_id` int(11) NOT NULL,
-  `portfolio_item_id` int(11) NOT NULL,
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `comment_id` INT(11) NOT NULL,
+  `portfolio_item_id` INT(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `portfolio_comment` (`portfolio_item_id`,`comment_id`),
   KEY `comment` (`comment_id`)
@@ -81,20 +81,20 @@ CREATE  TABLE `portfolio_sets` (
 
 CREATE  TABLE `portfolio_sections` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
-  `title` varchar(100) not null,
+  `title` VARCHAR(100) NOT NULL,
   PRIMARY KEY (`id`) )
 COMMENT = 'Lists available profile sections';
 
-insert into `portfolio_sections` (id, title) values
+INSERT INTO `portfolio_sections` (id, title) VALUES
 (1, 'About'),
 (2, 'Skills'),
 (3, 'Work Experience'),
 (4, 'Education');
 
-CREATE  TABLE `users_portfolio_sections` (
+CREATE  TABLE `users_profile_sections` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
   `user_id` INT(11) NOT NULL ,
-  `portfolio_section_id` TINYINT NOT NULL ,
+  `profile_section_id` TINYINT NOT NULL ,
   `privacy_level_id` INT(11) NULL ,
   `sort_order` INT NULL COMMENT 'Sort order of this section within the profile.' ,
   PRIMARY KEY (`id`, `user_id`) )
@@ -110,37 +110,37 @@ COMMENT = 'One row per profile section, per user.';
 
 
 -- About, id == 1
-insert into `users_portfolio_sections` (user_id, portfolio_section_id, privacy_level_id, sort_order)
-select
-id as user_id,
-1 as portfolio_section_id,
-4 as privacy_level_id,
-1 as sort_order
-from users;
+INSERT INTO `users_profile_sections` (user_id, profile_section_id, privacy_level_id, sort_order)
+SELECT
+id AS user_id,
+1 AS profile_section_id,
+4 AS privacy_level_id,
+1 AS sort_order
+FROM users;
 -- Skills, id == 2
-insert into `users_portfolio_sections` (user_id, portfolio_section_id, privacy_level_id, sort_order)
-select
-id as user_id,
-2 as portfolio_section_id,
-4 as privacy_level_id,
-1 as sort_order
-from users;
+INSERT INTO `users_profile_sections` (user_id, profile_section_id, privacy_level_id, sort_order)
+SELECT
+id AS user_id,
+2 AS profile_section_id,
+4 AS privacy_level_id,
+1 AS sort_order
+FROM users;
 -- Work Experience, id == 3
-insert into `users_portfolio_sections` (user_id, portfolio_section_id, privacy_level_id, sort_order)
-select
-id as user_id,
-3 as portfolio_section_id,
-4 as privacy_level_id,
-1 as sort_order
-from users;
+INSERT INTO `users_profile_sections` (user_id, profile_section_id, privacy_level_id, sort_order)
+SELECT
+id AS user_id,
+3 AS profile_section_id,
+4 AS privacy_level_id,
+1 AS sort_order
+FROM users;
 -- Education, id == 4
-insert into `users_portfolio_sections` (user_id, portfolio_section_id, privacy_level_id, sort_order)
-select
-id as user_id,
-4 as portfolio_section_id,
-4 as privacy_level_id,
-1 as sort_order
-from users;
+INSERT INTO `users_profile_sections` (user_id, profile_section_id, privacy_level_id, sort_order)
+SELECT
+id AS user_id,
+4 AS profile_section_id,
+4 AS privacy_level_id,
+1 AS sort_order
+FROM users;
 
 
 /*****************************************************
@@ -150,22 +150,22 @@ from users;
 *****************************************************/
 
 -- migrate skills over
-insert into `skills_and_subcategories`
-(id, name, category_id)
-select * from skills;
+INSERT INTO `skills_and_subcategories`
+(id, NAME, category_id)
+SELECT * FROM skills;
 
 -- migrate subcategories over
-insert into `skills_and_subcategories`
-(id, name, category_id, is_subcategory, fr_ready)
-select id, name, category_id, 1 as subcategory_flag, fr_ready from subcategories;
+INSERT INTO `skills_and_subcategories`
+(id, NAME, category_id, is_subcategory, fr_ready)
+SELECT id, NAME, category_id, 1 AS subcategory_flag, fr_ready FROM subcategories;
 
 /*****************************************************
 
     Drop old tables
 
 *****************************************************/
-drop table skills;
-drop table subcategories;
+DROP TABLE skills;
+DROP TABLE subcategories;
 
 /*****************************************************
 
@@ -173,16 +173,16 @@ drop table subcategories;
 
 *****************************************************/
 
-create or replace view subcategories as
+CREATE OR REPLACE VIEW subcategories AS
 (
-    select id, name, category_id, fr_ready from `skills_and_subcategories`
-    where is_subcategory = 1
+    SELECT id, NAME, category_id, fr_ready FROM `skills_and_subcategories`
+    WHERE is_subcategory = 1
 );
 
-create or replace view skills as
+CREATE OR REPLACE VIEW skills AS
 (
-    select id, name, category_id from `skills_and_subcategories`
-    where is_subcategory = 0
+    SELECT id, NAME, category_id FROM `skills_and_subcategories`
+    WHERE is_subcategory = 0
 );
 
 
