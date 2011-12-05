@@ -116,23 +116,23 @@
       <? else: ?>
         <?= form_hidden('private', '0') ?>
       <? endif ?>
+      
+      <? if( !$this->auth_user->hasCompleted('contact') ): ?>
+        <div id="account-info" class="span-24 last prepend-top frame grey align-center">
+          <div class="span-16">
+            <h3>We need a little extra information since this is your first contest entry.</h3>
+            <? if( !$this->auth_user->loggedIn() ): ?>
+              <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
+            <? endif ?>
+          </div>
+          <? $this->load->view('users/registration-widget'); ?>
+          <div class="hint span-15 append-bottom">
+            We will only contact you when needed to make sure your application is successful. Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        
+          </div>
+        </div>
+      <? endif ?>
     </form>
   </div>
-
-  <? if( !$this->auth_user->hasCompleted('contact') ): ?>
-    <div id="account-info" class="span-24 last prepend-top frame grey align-center">
-      <div class="span-16">
-        <h3>We need a little extra information since this is your first contest entry.</h3>
-        <? if( !$this->auth_user->loggedIn() ): ?>
-          <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
-        <? endif ?>
-      </div>
-      <? $this->load->view('users/registration-widget'); ?>
-      <div class="hint span-15 append-bottom">
-        We will only contact you when needed to make sure your application is successful. Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        
-      </div>
-    </div>
-  <? endif ?>
 
   <div class="span-3 append-19 last">
     <a href="#" class="action" id="submit-entry">Submit</a>
