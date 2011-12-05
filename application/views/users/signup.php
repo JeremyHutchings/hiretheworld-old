@@ -91,7 +91,7 @@
             <? endif ?>
           </div>
           <div class="span-15 last">
-            <a class="btn-submit action-right medium right" href="#">Register</a>
+            <a class="btn-submit action-right medium right" href="#">Sign Up</a>
           </div>
           <div class="login-link span-15 text-align-right">
             <p>Already have an account? <a href="<?= site_url('users/login') ?>">Login here</a></p>

@@ -5,7 +5,7 @@
       <div id="pitch">
 
         <div id="pitch-contests" class="big-pitch-box">
-          <a href="<?= HTW.'users/register/?register_action=start-a-contest' ?>" class="big-pitch-buttons rounded-buttons">
+          <a href="<?= HTW.'users/signup/?register_action=start-a-contest' ?>" class="big-pitch-buttons rounded-buttons">
             <p class="button-header">
               start a contest
             </p>
@@ -16,7 +16,7 @@
         </div>
 
         <div id="pitch-freelance" class="big-pitch-box">
-          <a href="<?= HTW.'users/register/?register_action=post-a-job' ?>" class="big-pitch-buttons rounded-buttons">
+          <a href="<?= HTW.'users/signup/?register_action=post-a-job' ?>" class="big-pitch-buttons rounded-buttons">
             <p class="button-header">
               post a job
             </p>
@@ -122,7 +122,7 @@
             </ul>
           </div>
           <div id="CTA-box-freelance">
-            <a id="CTA-box-freelance-register-button" href="<?= HTW.'users/register/?register_action=post-a-job' ?>">
+            <a id="CTA-box-freelance-register-button" href="<?= HTW.'users/signup/?register_action=post-a-job' ?>">
               Post a job now!
             </a>
           </div>
@@ -130,7 +130,7 @@
 
         <div class="span-24 prepend-top append-bottom center end-pitch">
           Compete in contests or look for freelance opportunities.
-          <a id="find-work-button" href="<?= HTW.'users/register/?register_action=find-work' ?>">
+          <a id="find-work-button" href="<?= HTW.'users/signup/?register_action=find-work' ?>">
             find work
           </a>
         </div>
