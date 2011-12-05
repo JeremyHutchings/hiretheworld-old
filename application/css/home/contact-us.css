@@ -95,3 +95,7 @@ label[for="email_address"] {
   text-decoration: none;
   color: #ADADAD;
 }
+
+#contact-us .recaptcha {
+  margin: 0 0 10px 375px;
+}

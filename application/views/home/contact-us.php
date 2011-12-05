@@ -32,7 +32,9 @@
             </li>
           </ul>
         </fieldset>
-        <? $this->load->view('recaptcha', array('recaptcha' => $captcha)); ?>
+        <div class="recaptcha">
+          <? $this->load->view('recaptcha', array('recaptcha' => $captcha)); ?>
+        </div>
         <div class="span-17 prepend-half last">
           <a class="btn-submit action-right medium right" href="#">Ask Us!</a>
         </div>
