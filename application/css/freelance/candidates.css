@@ -48,14 +48,6 @@
   text-align: center;
 }
 
-.candidate .interview {
-  height: 205px;
-}
-
-.candidate .interview.tall {
-  height: 365px;
-}
-
 .candidate .left-col {
   height: 365px;
   float: left;

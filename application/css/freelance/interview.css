@@ -18,6 +18,32 @@
   padding: 0 10px;
 }
 
+.candidate .interview {
+  height: 205px;
+}
+
+.candidate .interview.tall {
+  height: 365px;
+}
+
+.application-form .interview.tall {
+  height: 453px; /*+95*/
+}
+
+.application-form .interview.full {
+  height: 588px; /*+203*/
+}
+
+.chat-box .interview.tall {
+  height: 453px; /*+95*/
+  border-right: 1px solid #dedede;
+}
+
+.chat-box .interview.full {
+  height: 588px; /*+203*/
+  border-right: 1px solid #dedede;
+}
+
 .warning {
   color: red;
   font-size: 11px;
