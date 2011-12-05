@@ -81,7 +81,7 @@ class Entries extends CI_Controller {
 
       if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
       {
-        $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
+        $this->session->set_usermsg(3, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
         redirect('designtourney/projects/nda/'.$this->project->id);
         return;
       }

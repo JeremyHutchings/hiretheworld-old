@@ -24,7 +24,7 @@ function addURLField() {
 }
 
 $(function() {
-  var formValidator = registrationValidator || {};
+  var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
   $('form#entry-form').validate(formValidator);
   
 	var source = $('div.source:first');

@@ -1,6 +1,6 @@
 $(function(){
   /* Form validation rules should inherit from the registration widget validator if it exists on the page */
-  var formValidator = registrationValidator || {};
+  var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
   formValidator.rules.bid = {min: 0};
   formValidator.rules.upfront_percent = {min: 0, max: 100};
   formValidator.messages.bid = {min: 'Amount paid must be greater than 0'};
