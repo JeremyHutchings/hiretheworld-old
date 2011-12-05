@@ -65,8 +65,7 @@
         $notification_messages = array_merge($notification_messages, $session_messages);
         $this->session->clear_usermsg();
       }
-
-      if (count($notification_messages))
+      if (count($notification_messages) > 0)
       {
         echo "<div id=\"global-message\" class=\"hidden\">";
 
