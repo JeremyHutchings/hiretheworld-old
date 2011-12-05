@@ -1,7 +1,5 @@
 /*
-
   Create the tables for the mkt metadata system
-
 */
 drop table if exists `mkt_metadata_contest`;
 CREATE  TABLE `mkt_metadata_contest` (
@@ -82,6 +80,7 @@ create OR replace view `mkt_metadata_job_summary` AS
   inner join fr_jobs ON fr_jobs.id = mkt_metadata_job.job_id
   inner join fr_candidates ON fr_candidates.job_id = fr_jobs.id
   left outer join mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_job.job_id
+  where fr_candidates.status >= 5
   group by fr_candidates.job_id
 ;
 
@@ -96,9 +95,7 @@ insert into `mkt_metadata_types` (`type`) values
 ;
 
 /*
-
   Copy over all the existing mkt metadata from the dt_projects table
-
 */
 insert into `mkt_metadata_contest`
 (contest_id, entry_id)
@@ -109,11 +106,9 @@ from dt_projects
 where mkt_material = 1;
 
 /*
-
   Change the old mkt_material flag in dt_projects from a flag to say
   if the contest was good mkt material, to be a flag that just says if we've looked
   at it and decided if it's good mkt material or not.
-
 */
 update `dt_projects` set `mkt_material` = 1 where `mkt_material` is not null;
 update `dt_projects` set `mkt_material` = 0 where `mkt_material` is null;
@@ -133,9 +128,7 @@ ALTER TABLE `fr_jobs` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE `users` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 
 /*
-
   Create the list of niches for which we currently have examples
-
 */
 insert into `mkt_metadata_niches` (id, niche_name) values
   (1, 'Media'),
@@ -154,9 +147,7 @@ insert into `mkt_metadata_niches` (id, niche_name) values
 ;
 
 /*
-
   Insert the new mkt ready contests from Farzin's spreadsheet, that haven't already been copied over from dt_projects
-
 */
 insert into `mkt_metadata_contest`
 (contest_id, entry_id)
@@ -167,9 +158,7 @@ from dt_projects
 where id in (101, 138, 160, 169, 184, 195, 221, 249, 265, 290, 333, 377, 406, 420, 429, 433, 48, 51, 530, 536, 538, 55, 601, 66, 77, 80, 98);
 
 /*
-
   Insert any mkt ready contests that we're currently using in landing pages, that aren't already here somewhere.
-
 */
 insert into `mkt_metadata_contest`
 (contest_id, entry_id) values
@@ -186,9 +175,7 @@ insert into `mkt_metadata_contest`
 ;
 
 /*
-
   Assign a niche to all the mkt ready contests
-
 */
 insert into `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) values
   -- Media
