@@ -34,16 +34,6 @@
   height: 588px; /*+203*/
 }
 
-.chat-box .interview.tall {
-  height: 453px; /*+95*/
-  border-right: 1px solid #dedede;
-}
-
-.chat-box .interview.full {
-  height: 588px; /*+203*/
-  border-right: 1px solid #dedede;
-}
-
 .warning {
   color: red;
   font-size: 11px;
@@ -58,20 +48,6 @@
 .candidate .message-box {
   padding: 5px 10px 25px 10px;
   height: 130px;
-}
-
-.message-box textarea {
-  width: 375px;
-  height: 80px;
-  padding: 0 22px 0 0;
-  margin-bottom: 3px;
-}
-
-.message-box .textarea2 {
-  width: 440px;
-  max-width: 440px;
-  height: 80px;
-  padding: 0 22px 0 0;
 }
 
 .message-box input[name = "upfront_payment"],

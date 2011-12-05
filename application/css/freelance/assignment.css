@@ -42,6 +42,19 @@
 }
 
 #workroom textarea {
-  width: 640px;
+  width: 720px;
   float: left;
+  height: 80px;
+  padding: 0 22px 0 0;
+  margin-bottom: 3px;
+}
+
+.chat-box .interview.tall {
+  height: 453px; /*+95*/
+  border-right: 1px solid #dedede;
+}
+
+.chat-box .interview.full {
+  height: 588px; /*+203*/
+  border-right: 1px solid #dedede;
 }

@@ -20,7 +20,7 @@
         <div>
         <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
         </div>
-        <a class="btn-submit action small" href="#" >Send</a>
+        <a class="btn-submit action small right" href="#" >Send</a>
        </div>
       </div>
     </form>

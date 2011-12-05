@@ -229,7 +229,7 @@
             <?= form_hidden('application_id', $application->id) ?>
             <div class="span-12 bg-dark-grey message-box">
               <div class = "span-12 red bold" id = "error-box">&nbsp</div>
-              <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body textarea2"') ?>
+              <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
               </div>
               
               <div class="span-10 last fileinputs">
