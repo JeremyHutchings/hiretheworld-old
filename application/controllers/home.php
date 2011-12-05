@@ -164,18 +164,28 @@ class Home extends CI_Controller {
 
   function contactUs()
   {
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
     $data['view'] = 'home/contact-us';
     $data['assets'] = get_assets('home/contactUs');
     $data['page_title'] ='Contact Us';
     $data['page_description'] = 'Contact us through our community or our helpdesk';
+
+    $data['captcha'] = $this->recaptcha->get_html();
+
     $this->load->view('includes/main', $data);
   }
 
   function contactUsSubmit() {
+
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
     $this->load->helper('HTW_email_helper');
     $fields = $this->input->post();
     $user = new stdClass();
-    $user->email_address = 'support@hiretheworld.com';
+    $user->email_address = 'farzin.faghihi@hiretheworld.com';
     $data['user'] = $user;
     $data['subject'] = $this->input->post('question');
     $data['message'] = $this->input->post('question_details');
@@ -186,9 +196,34 @@ class Home extends CI_Controller {
     $data['reply_to'] = $this->input->post('email_address');
     $data['view'] = 'emails/contact-us';
     $data['exclude_footer'] = true;
-    sendEmail($data, false);
-    $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
-    redirect('contact-us');
+
+    $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|callback_check_captcha');
+
+    if ($this->form_validation->run() == FALSE)
+    {
+    $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
+      redirect('contact-us');
+    }
+    else
+    {
+      sendEmail($data, false);
+      $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
+      redirect('contact-us');
+    }
+  }
+
+  function check_captcha($val)
+  {
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
+      if ($this->recaptcha->check_answer($this->input->ip_address(), $this->input->post('recaptcha_challenge_field'), $val))
+    {
+        return TRUE;
+      }
+
+      $this->form_validation->set_message('check_captcha', $this->lang->line('recaptcha_incorrect_response'));
+      return FALSE;
   }
 
   function startContest()
