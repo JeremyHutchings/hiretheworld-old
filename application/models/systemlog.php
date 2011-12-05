@@ -60,18 +60,32 @@ class SystemLog extends BaseModel
 
   /** @var array - mapping table to give each base model object an id */
   protected static $_OBJECT_TYPES = array(
-    'Project'       => 2,   // contests (both design and idea contests)
-    'Job'           => 3,   // freelance jobs
-    'VT_Contest'    => 5,   // video contests
-    'SystemProject' => 50,  // system projects
-    'UserFilter'    => 100, // custom user filters
-    'SystemLog'     => 999, // allow the system log to log itself (for unit testing only)
+    'Project'           => 2,   // contests (both design and idea contests)
+    'Job'               => 3,   // freelance jobs
+    'VT_Contest'        => 5,   // video contests
+    'HTW_User'          => 10,  // General Users
+    'DT_User'           => 11,  // Designtourney Specific user
+    'FR_User'           => 12,  // Freelance jobs user
+    'Entry'             => 20,  // Contest entry
+    'ProjectWinner'     => 21,  // Winning contest entry
+    'File'              => 25,  // Uploaded File
+    'Candidate'         => 30,  // Freelance job application
+    'Assignment'        => 31,  // Freelance Assignment
+    'SystemProject'     => 50,  // system projects
+    'PaymentMethod'     => 60,  // Payment Methods
+    'Payment'           => 61,  // Payments
+    'WithdrawalMethod'  => 62,  // Withdrawal Methods
+    'Withdrawal'        => 63,  // Withdrawals
+    'Comment'           => 70,  // Comments
+    'UserFilter'        => 100, // custom user filters
+    'SystemLog'         => 999, // allow the system log to log itself (for unit testing only)
   );
 
   /** @var array - mapping table to give each global model object an id */
   protected static $_GLOBAL_TYPES = array(
     'BaseModel'     => 0,  // base model
     'BaseProject'   => 1,  // jobs (contests, freelance, video)
+    'CI_Email'      => 10, // Emails
   );
 
   /** @var array - predefined message types (belongs to base model) */

@@ -52,7 +52,7 @@ function get_assets($path)
     {
       /* assets for entries controller */
     case 'entries/add':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/discussion.css');
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/discussion.css', 'designtourney/header.css');
       $assets['scripts'] = array('jquery/prompt.js', 'jquery/tooltip.js', 'designtourney/entries/form.js', 'jquery/modal.js', 'designtourney/projects/view.js', 'HTW/contact-form.js');
       $assets['category'] = 'projects';
       break;
@@ -323,7 +323,7 @@ function get_assets($path)
     case 'contests/entries':
       $assets['scripts']=
         array(
-          'jquery/jquery.ui.datepicker.js',          
+          'jquery/jquery.ui.datepicker.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
           'jquery/sharethis.js',
@@ -351,7 +351,7 @@ function get_assets($path)
     case 'contests/clientAnalytics':
       $assets['scripts']=
         array(
-          'jquery/jquery.ui.datepicker.js',          
+          'jquery/jquery.ui.datepicker.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
           'jquery/sharethis.js',
@@ -379,7 +379,7 @@ function get_assets($path)
     case 'contests/myPitches':
       $assets['scripts']=
         array(
-          'jquery/jquery.ui.datepicker.js',          
+          'jquery/jquery.ui.datepicker.js',
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -451,7 +451,7 @@ function get_assets($path)
       break;
     case 'contests/approvePitches':
       $assets['scripts']=
-        array(        
+        array(
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -475,7 +475,7 @@ function get_assets($path)
       break;
     case 'contests/approveVideos':
       $assets['scripts']=
-        array(  
+        array(
           'jquery/tooltip.js',
           'jquery/jqdialog.js',
           'jquery/modal.js',
@@ -507,7 +507,7 @@ function get_assets($path)
     {
     case 'projects/browse':
       $assets['scripts']=
-        array(          
+        array(
           'jquery/jquery.ui.slider.js',
           'jquery/modal.js',
           'projects/browse.js'
@@ -747,7 +747,7 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = $viewCSS;
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/form.css'));
       $assets['scripts'] = array('jquery/tooltip.js', 'freelance/applications/create.js', 'jquery/modal.js', 'HTW/contact-form.js');
       break;
     case 'freelance/applications/view':
@@ -757,7 +757,7 @@ function get_assets($path)
 
       /* assets for jobs controller */
     case 'freelance/jobs/create':
-      $assets['style_sheets'] = 
+      $assets['style_sheets'] =
         array(
           'HTW/autocomplete.css',
           'HTW/modal.css',
@@ -765,10 +765,10 @@ function get_assets($path)
           'HTW/qtip.css',
           'freelance/posting-level.css'
         );
-      $assets['scripts'] = 
+      $assets['scripts'] =
         array(
-          'jquery/jquery.ui.datepicker.js', 
-          'jquery/autocomplete.js', 
+          'jquery/jquery.ui.datepicker.js',
+          'jquery/autocomplete.js',
           'jquery/modal.js',
           'freelance/jobs/create.js'
         );
@@ -776,13 +776,17 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));
+      $assets['style_sheets'] = $viewCSS;
+      $assets['scripts'] = array('freelance/jobs/view.js');
+      break;
+    case 'freelance/jobs/applicants':
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/candidates.css', 'freelance/interview.css'));
       $assets['scripts'] = array('freelance/jobs/view.js');
       break;
 
       /* assets for assignments controller */
     case 'freelance/assignments/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/portal.css', 'HTW/sidebar.css', 'users/profile.css', 'freelance/assignment.css', 'freelance/application.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/application.css'));
       $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/view.js');
       break;
     case 'freelance/assignments/form-pay':

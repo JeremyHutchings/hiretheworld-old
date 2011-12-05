@@ -1,0 +1,107 @@
+.owner {
+  color: #3cb878;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.respondent {
+  color: #f06eaa;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.interview, #chat-box {
+  display: block;
+  vertical-align: top;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 10px;
+}
+
+.warning {
+  color: red;
+  font-size: 11px;
+}
+/*
+.message-box label{
+  vertical-align: middle;
+  font-weight: normal;
+  margin-top: 5px;
+}
+*/
+.candidate .message-box {
+  padding: 5px 10px 25px 10px;
+  height: 130px;
+}
+
+.message-box textarea {
+  width: 375px;
+  height: 80px;
+  padding: 0 22px 0 0;
+  margin-bottom: 3px;
+}
+
+.message-box .textarea2 {
+  width: 440px;
+  max-width: 440px;
+  height: 80px;
+  padding: 0 22px 0 0;
+}
+
+.message-box input[name = "upfront_payment"],
+.message-box input[name = "upfront_percent"] {
+  width: 52px;
+  margin-right: 2px;
+  padding-right: 2px;
+}
+
+.message-box select[name = "delivery"] {
+  width: 166px;
+  padding-right: 2px;
+  margin-bottom: 0;
+}
+
+.message-box #send-butt{
+  margin-left:10px;
+}
+
+div.fileinputs {
+  position: relative;
+}
+
+div.fakefile {
+  padding-top: 6px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.message-box input.file {
+  position: relative;
+  text-align: right;
+  -moz-opacity:0 ;
+  filter: alpha(opacity: 0);
+  opacity: 0;
+  z-index: 2;
+  width: 80px;
+}
+
+a#comment-file {
+  color: #0987BE;
+}
+
+a#comment-file:hover {
+  text-decoration: underline;
+}
+
+span.freelancer-attachment {
+  width: 205px;
+  float: left;
+}
+
+span.client-attachement {
+  width: 150px;
+  float: left;
+}

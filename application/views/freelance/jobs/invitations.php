@@ -14,7 +14,7 @@
     ?>
 
     <div class="span-24 candidate append-bottom" id = "candidate">
-      <div id = "candidate-header" class = "span-24 last grey-background">
+      <div id = "candidate-header" class = "span-24 last bg-dark-grey">
         <div class="span-3 last container align-center" id = "avatar-container">
           <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
             <img width = "60px" src="<?= $candidate->avatar() ?>" />
@@ -65,7 +65,7 @@
             </div>
 
         <? if( $application->is('rejected') ): ?>
-        <div class = "span-3 last prepend-top1 prepend-8">
+        <div class = "span-3 last prepend-8">
           <a href="<?= site_url('freelance/applications/restore/'.$application->id) ?>" class="action-tab span-3 align-right first">Restore</a>
         </div>
         <? endif ?>

@@ -1,0 +1,116 @@
+/*----------------------------------------
+ *
+ * Employer's Candidate
+ *
+ ----------------------------------------*/
+.candidate {  
+  border: 1px solid #E6E6E6;
+  display: block;
+  float: left;
+  margin-bottom: 15px;
+}
+
+.candidate .candidate-header {
+  min-height: 65px;
+  vertical-align: middle;
+  padding-top: 5px;
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+.candidate .candidate-header .right {
+  float: right;
+  text-align: right;
+}
+
+.candidate .candidate-header .right a,
+.candidate .candidate-header .right a:visited  {
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  color: #0987BE;
+}
+
+.candidate span#divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 4px 8px -4px 8px;
+  padding: 0;
+  height: 14px;
+}
+
+.candidate #hire-button {
+  min-width: 0px;
+  width: 90px;
+  margin-top: 5px;
+  margin-left: 15px;
+  display: block;
+  float: right;
+  text-align: center;
+}
+
+.candidate .interview {
+  height: 205px;
+}
+
+.candidate .interview.tall {
+  height: 365px;
+}
+
+.candidate .left-col {
+  height: 365px;
+  float: left;
+  display: block;
+  overflow-x: hidden;
+  border-right: 1px solid #E6E6E6;;
+  background-color: #FAFAFA;
+  overflow-y: auto;
+}
+
+.candidate .coverletter {
+  padding: 10px;
+}
+
+.candidate #hire-page {
+  background-color: #FFF5A5;
+  padding: 8px 15px;
+  border: 1px solid #FFCD55;
+  border-right: 1px solid #CECECE;
+  height: 322px;
+}
+
+.candidate #sub-total {
+  border-top: 1px solid black;
+}
+
+.candidate .money {
+  font-size: 15px;
+  word-wrap: normal;
+  white-space: nowrap;
+}
+
+.candidate div#ratings {
+  width: 120px;
+}
+
+img.approval_badge {
+  position: absolute;
+  left: 55px;
+  top: 37px;
+}
+
+.approval_badge_tooltip
+{
+  float: left;
+  display: none;
+  z-index: 999;
+  left: 78px;
+  top: 40px;
+  white-space: nowrap;
+  position: absolute;
+  overflow: visible;
+  background: #383230;
+  color: white;
+  font-size: 9pt;
+  padding: 0px 2px 0px 2px;
+}
+

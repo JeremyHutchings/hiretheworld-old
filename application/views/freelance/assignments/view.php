@@ -290,7 +290,7 @@
         <div class="span-24 last">
           <form id="message-form" action="<?= site_url('freelance/applications/contractCommentSubmit/'.$assignment->id) ?>" method="post" enctype="multipart/form-data">
             <div class="span-24 last">
-              <?= form_textarea('body', set_value('body'), 'class="span-24 grey-background required"') ?>
+              <?= form_textarea('body', set_value('body'), 'class="span-24 bg-dark-grey required"') ?>
             </div>
             <div class="span-4 font-dark">
               <?= form_label('Attachment', 'attachment') ?>
