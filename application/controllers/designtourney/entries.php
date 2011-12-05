@@ -57,7 +57,7 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read( $project_id );
 
-      if( !$this->project->inLastDay() && 
+      if( !$this->project->inLastDay() &&
           !$this->project->extended)
       {
         if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
@@ -66,14 +66,14 @@ class Entries extends CI_Controller {
           redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
           exit;
         }
-       } 
+       }
 
       if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
       {
         $this->history->push($this->uri->uri_string());
         redirect('designtourney/code-of-conduct');
       }
-      
+
       if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
       {
         $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
@@ -263,7 +263,7 @@ class Entries extends CI_Controller {
       $data['mktBanner'] = false;
       $data['assets'] = get_assets('entries/view');
       $data['view'] = 'entries/view';
-      $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design by '.$this->entry->designer()->_html->user_name;
+      $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design No. '. $this->entry->number .' by '.$this->entry->designer()->_html->user_name;
       $data['page_description'] = 'Original submission of design entry #'.$this->entry->number.' by '.$this->entry->designer()->_html->user_name.' for &quot;'.$this->entry->project()->_html->name.'&quot; listed under '.$this->entry->project()->projectType()->category()->_html->name.' - '.$this->entry->project()->projectType()->_html->name.'.';
       $this->load->view('includes/main', $data);
     }

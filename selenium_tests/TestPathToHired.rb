@@ -96,10 +96,10 @@ class TestPathToHired < Test::Unit::TestCase
 
   end
   
-  def test_deposit_job_logged_out
+  def test_deposit_job_logged_out 
     browse_to_new_job
 
-    form_fill_first_page
+    form_fill_first_page 'good hourly'
     first_page_asserts
     click $driver[:id => 'from-job-description']
 
@@ -117,10 +117,10 @@ class TestPathToHired < Test::Unit::TestCase
     profile_asserts 'Canada'
   end
 
-  def test_highlighted_job_logged_out
+  def test_highlighted_job_logged_out 
     browse_to_new_job
 
-    form_fill_first_page
+    form_fill_first_page 'good per_unit'
     first_page_asserts
     click $driver[:id => 'from-job-description']
 
@@ -158,7 +158,7 @@ class TestPathToHired < Test::Unit::TestCase
     
     browse_to_new_job
 
-    form_fill_first_page
+    form_fill_first_page 'hourly'
     first_page_asserts
     click $driver[:id => 'from-job-description']
 
@@ -198,7 +198,7 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    form_fill_first_page
+    form_fill_first_page 'good per_unit'
     first_page_asserts
     click $driver[:id => 'from-job-description']
 
@@ -448,6 +448,7 @@ class TestPathToHired < Test::Unit::TestCase
     assert_equal 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle', $driver[:id => 'deliverables'].attribute('value')
     assert_true $driver[:id => 'skills'].attribute('value').include? "Photoshop"
     assert_true $driver[:id => 'skills'].attribute('value').include? "Adobe Illustrator"
+    assert_equal '300.00', $driver[:id => 'budget_general'].attribute('value')
     if type.include? 'private'
       assert_equal 'true', $driver[:id => 'private'][:checked]
     end
