@@ -104,7 +104,7 @@
         <div class="span-21 last">
           <?= form_label('I agree with the terms of the Hiretheworld.com user agreement', 'user_agreement') ?>
         </div>
-        <div class="span-21 prepend-1 append-bottom last">
+        <div class="span-21 prepend-1 last">
           <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a>
         </div>
       </div>
@@ -118,7 +118,7 @@
       <? endif ?>
       
       <? if( !$this->auth_user->hasCompleted('contact') ): ?>
-        <div id="account-info" class="span-24 last prepend-top frame grey align-center">
+        <div id="account-info" class="span-18 last prepend-top frame grey align-center">
           <div class="span-16">
             <h3>We need a little extra information since this is your first contest entry.</h3>
             <? if( !$this->auth_user->loggedIn() ): ?>
@@ -134,7 +134,7 @@
     </form>
   </div>
 
-  <div class="span-3 append-19 last">
+  <div class="span-3 append-19 prepend-top last">
     <a href="#" class="action" id="submit-entry">Submit</a>
   </div>
 

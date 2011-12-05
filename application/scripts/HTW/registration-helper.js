@@ -22,7 +22,7 @@ var registrationValidator = {
       required: true,
       equalTo: $('input[name="password"]')
     },
-    number: {
+    phone_number: {
       required: true,
       minlength: 4,
       maxlength: 15
@@ -45,7 +45,7 @@ var registrationValidator = {
       required: 'Please enter an area code',
       maxlength: 'Please enter a valid area code'
     },
-    number: {
+    phone_number: {
       required: 'Please enter a local number',
       minlength: 'This is not a valid phone number',
       maxlength: 'This phone number is too long'
@@ -63,9 +63,9 @@ var registrationValidator = {
     {
       case 'country_code' :
       case 'area_code' :
-      case 'number' :
+      case 'phone_number' :
       {
-        feedbackPlacement(error, $('input[name=number]'));
+        feedbackPlacement(error, $('input[name=phone_number]'));
       }
       break;
       default :
@@ -77,7 +77,7 @@ var registrationValidator = {
 };
 
 $(function(){
-  $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
+  $('input[name="country_code"], input[name="area_code"], input[name="phone_number"]').change(function(ev) {
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
     $('input[name="phone"]').val( number );
   });

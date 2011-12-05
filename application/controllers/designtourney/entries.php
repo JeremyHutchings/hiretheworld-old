@@ -132,122 +132,146 @@ class Entries extends CI_Controller {
 
   function process()
   {
-    if( $this->auth_user->loggedIn() )
+    $this->load->helper(array('path', 'file'));
+    $this->load->model('project', 'project', true);
+    $this->project->read($this->input->post('project_id'));
+
+    $this->checkEntriesLimit();
+
+    // Saving user's contact info if necessary
+    if( $this->input->post('save_user_info') )
     {
-      $this->load->helper(array('path', 'file'));
-      $this->load->model('project', 'project', true);
-      $this->project->read($this->input->post('project_id'));
+      $this->load->model('country');
 
-      $this->checkEntriesLimit();
+      if( !$this->auth_user->loggedIn() )
+        $ret = $this->auth_user->createNew($this->input->post('email'), $this->input);
 
-      $this->entry->populate( $this->input );
-
-      $disclaimer = '';
-      if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
+      if( $ret === false )
       {
-        $price = 0;
-        $disclaimer = 'I have used Clip Art and Stock images in my design.<br/>Source URLs are:<br/>';
-
-        $urls = $this->input->post('url');
-        $prices = $this->input->post('price');
-        $must_purchase = $this->input->post('must_purchase');
-
-        $br = '';
-        for( $i = 0; $i < count($urls); $i++ )
-        {
-          $disclaimer .= $br.trim($urls[$i]);
-          if( in_array($i, $must_purchase) )
-          {
-            $price = trim( $prices[$i] );
-            if( $price != '' )
-              $disclaimer .= ' ( Must be Purchased at $'.$price.' )';
-            else
-              $disclaimer .= ' ( Must be Purchased - Amount not specified )';
-          }
-          $br = '<br/>';
-        }
+        $this->session->set_usermsg(4, 'This user name or email address is already in use!');
+        redirect('designtourney/entries/add/'.$this->project->id);
+        return;
       }
 
-      $config['upload_path'] = './application/tmp/';
-      $config['allowed_types'] = 'gif|jpg|png';
-      $config['max_size'] = 51200; // 50 MB
-      $config['max_width'] = '20000';
-      $config['max_height'] = '20000';
-      $config['encrypt_name'] = true;
+      $this->auth_user->first_name = $this->input->post('first_name');
+      $this->auth_user->last_name = $this->input->post('last_name');
+      $this->auth_user->save();
 
-      // Activate the freelancer and design contest account views
-      $this->load->model('dt_user', 'dt_user', true);
-      $this->dt_user->read($this->auth_user->id);
-      $this->dt_user->addInterest();
-      $this->auth_user->addType('Provider');
-
-      $this->upload->initialize($config) ;
-      if ( $this->upload->do_upload('upload') )
+      if( $this->input->post('countryCode') )
       {
-        $data = $this->upload->data();
-        $designer_id = $this->auth_user->id;
-
-        unset($config);
-        $config['image_library'] = 'gd2';
-        $config['quality'] = 100;
-        $config['source_image'] = $data['full_path'];
-        $this->load->library('image_lib');
-        $this->image_lib->clear();
-        $this->image_lib->initialize($config);
-        $this->image_lib->convert('png');
-        $original = $data['file_path'].$data['raw_name'].'.png';
-        if( strtolower( $original )  != strtolower( $data['full_path'] ) )
-          unlink($data['full_path']);
-
-        $this->entry->extension = '.png';
-        $this->entry->number = $this->entry->number();
-        $this->entry->position = $this->project->numberOfEntries('unrated');
-        $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-        $this->entry->date = date('Y-m-d H:i:s');
-        $this->entry->rating = 0;
-        $this->entry->disclaimer = $disclaimer;
-        $this->entry->save();
-        $this->load->model('notification', 'notification', true);
-        $this->notification->newEntries($this->entry->project());
-
-        $this->auth_user->watch($this->project);
-
-        $this->entry->createThumb($original);
-        $this->load->library('image_lib');
-        $this->load->library('s3');
-        $file_size = filesize($original);
-        $memory_limit = ini_get('memory_limit');
-        if (preg_match('/(\d+)M/u', $memory_limit, $matches))
-        {
-          $memory_limit = $matches[1] * 1024 * 1024;
-        }
-
-        $old_memory_limit = $memory_limit;
-        $memory_limit += ($file_size * 3);
-        ini_set('memory_limit', $memory_limit);
-        $contents = file_get_contents($original);
-
-        if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
-        {
-          unlink($original);
-          $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
-          $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
-        }
-        // restore old memory limit to make sure we don't leak
-        ini_set('memory_limit', $old_memory_limit);
+        $this->country->readByCode( $this->input->post('countryCode') );
+        $this->auth_user->address()->state = $this->input->post('state');
       }
-      else
+
+      $this->auth_user->address()->user_id = $this->auth_user->id;
+      $this->auth_user->address()->phone_number = $this->input->post('phone');
+      $this->auth_user->address()->country_id = $this->country->id;
+      $this->auth_user->address()->date = date('Y-m-d H:i:s');
+      $this->auth_user->address()->save();
+    }
+
+    $this->entry->populate( $this->input );
+
+    $disclaimer = '';
+    if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
+    {
+      $price = 0;
+      $disclaimer = 'I have used Clip Art and Stock images in my design.<br/>Source URLs are:<br/>';
+
+      $urls = $this->input->post('url');
+      $prices = $this->input->post('price');
+      $must_purchase = $this->input->post('must_purchase');
+
+      $br = '';
+      for( $i = 0; $i < count($urls); $i++ )
       {
-        $this->session->set_usermsg(4, $this->upload->display_errors());
-        $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
+        $disclaimer .= $br.trim($urls[$i]);
+        if( in_array($i, $must_purchase) )
+        {
+          $price = trim( $prices[$i] );
+          if( $price != '' )
+            $disclaimer .= ' ( Must be Purchased at $'.$price.' )';
+          else
+            $disclaimer .= ' ( Must be Purchased - Amount not specified )';
+        }
+        $br = '<br/>';
       }
-      redirect();
+    }
+
+    $config['upload_path'] = './application/tmp/';
+    $config['allowed_types'] = 'gif|jpg|png';
+    $config['max_size'] = 51200; // 50 MB
+    $config['max_width'] = '20000';
+    $config['max_height'] = '20000';
+    $config['encrypt_name'] = true;
+
+    // Activate the freelancer and design contest account views
+    $this->load->model('dt_user', 'dt_user', true);
+    $this->dt_user->read($this->auth_user->id);
+    $this->dt_user->addInterest();
+    $this->auth_user->addType('Provider');
+
+    $this->upload->initialize($config) ;
+    if ( $this->upload->do_upload('upload') )
+    {
+      $data = $this->upload->data();
+      $designer_id = $this->auth_user->id;
+
+      unset($config);
+      $config['image_library'] = 'gd2';
+      $config['quality'] = 100;
+      $config['source_image'] = $data['full_path'];
+      $this->load->library('image_lib');
+      $this->image_lib->clear();
+      $this->image_lib->initialize($config);
+      $this->image_lib->convert('png');
+      $original = $data['file_path'].$data['raw_name'].'.png';
+      if( strtolower( $original )  != strtolower( $data['full_path'] ) )
+        unlink($data['full_path']);
+
+      $this->entry->extension = '.png';
+      $this->entry->number = $this->entry->number();
+      $this->entry->position = $this->project->numberOfEntries('unrated');
+      $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
+      $this->entry->date = date('Y-m-d H:i:s');
+      $this->entry->rating = 0;
+      $this->entry->disclaimer = $disclaimer;
+      $this->entry->save();
+      $this->load->model('notification', 'notification', true);
+      $this->notification->newEntries($this->entry->project());
+
+      $this->auth_user->watch($this->project);
+
+      $this->entry->createThumb($original);
+      $this->load->library('image_lib');
+      $this->load->library('s3');
+      $file_size = filesize($original);
+      $memory_limit = ini_get('memory_limit');
+      if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+      {
+        $memory_limit = $matches[1] * 1024 * 1024;
+      }
+
+      $old_memory_limit = $memory_limit;
+      $memory_limit += ($file_size * 3);
+      ini_set('memory_limit', $memory_limit);
+      $contents = file_get_contents($original);
+
+      if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
+      {
+        unlink($original);
+        $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
+        $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
+      }
+      // restore old memory limit to make sure we don't leak
+      ini_set('memory_limit', $old_memory_limit);
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in to submit an entry.');
-      redirect('users/login');
+      $this->session->set_usermsg(4, $this->upload->display_errors());
+      $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
     }
+    redirect();
   }
 
   function view($id)
