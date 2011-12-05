@@ -175,7 +175,7 @@ class Home extends CI_Controller {
     $this->load->helper('HTW_email_helper');
     $fields = $this->input->post();
     $user = new stdClass();
-    $user->email_address = 'farzin.faghihi@hiretheworld.com';
+    $user->email_address = 'support@hiretheworld.com';
     $data['user'] = $user;
     $data['subject'] = $this->input->post('question');
     $data['message'] = $this->input->post('question_details');
