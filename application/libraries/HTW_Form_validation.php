@@ -179,12 +179,12 @@ class HTW_Form_validation extends CI_Form_validation {
 
     return TRUE;
   }
-  
-  function parseMoney(&$str) 
+
+  function parseMoney(&$str)
   {
     $str = str_replace(',', '', $str);
     $str = str_replace('$', '', $str);
-    
+
     return true;
   }
 
@@ -472,6 +472,21 @@ class HTW_Form_validation extends CI_Form_validation {
   {
     to_number( $num );
     return ( is_numeric($num) );
+  }
+
+  function check_captcha($val)
+  {
+    $CI = &get_instance();
+    $CI->load->library('recaptcha');
+    $CI->lang->load('recaptcha');
+
+      if ($CI->recaptcha->check_answer($CI->input->ip_address(), $CI->input->post('recaptcha_challenge_field'), $val))
+    {
+        return TRUE;
+      }
+
+      $CI->form_validation->set_message('check_captcha', $CI->lang->line('recaptcha_incorrect_response'));
+      return FALSE;
   }
 
   // --------------------------------------------------------------------

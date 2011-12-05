@@ -34,7 +34,7 @@
 if ( ! function_exists('set_value'))
 {
 	function set_value($field = '', $default = '')
-	{
+	{ exit;
 		if (FALSE === ($OBJ =& _get_validation_object()))
 		{
 			$ci = & get_instance();

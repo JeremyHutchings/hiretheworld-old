@@ -197,7 +197,7 @@ class Home extends CI_Controller {
     $data['view'] = 'emails/contact-us';
     $data['exclude_footer'] = true;
 
-    $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|callback_check_captcha');
+    $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
 
     if ($this->form_validation->run() == FALSE)
     {
@@ -210,20 +210,6 @@ class Home extends CI_Controller {
       $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
       redirect('contact-us');
     }
-  }
-
-  function check_captcha($val)
-  {
-    $this->load->library('recaptcha');
-    $this->lang->load('recaptcha');
-
-      if ($this->recaptcha->check_answer($this->input->ip_address(), $this->input->post('recaptcha_challenge_field'), $val))
-    {
-        return TRUE;
-      }
-
-      $this->form_validation->set_message('check_captcha', $this->lang->line('recaptcha_incorrect_response'));
-      return FALSE;
   }
 
   function startContest()

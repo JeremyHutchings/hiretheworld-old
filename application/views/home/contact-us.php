@@ -9,11 +9,11 @@
           <ul>
             <li class="fieldrow">
               <?= form_label('Question:', 'question', '<span style="color: red;"> *</span>') ?>
-              <?= form_input(array('name'=>'question', 'value'=>'', 'class'=>'jesusbig required', 'id'=>'question', 'placeholder'=>"Briefly describe your question")) ?>
+              <?= form_input(array('name'=>'question', 'value'=>set_value('question'), 'class'=>'jesusbig required', 'id'=>'question', 'placeholder'=>"Briefly describe your question")) ?>
             </li>
             <li class="fieldrow">
               <?= form_label('Details:', 'question_details', '<span style="color: red;"> *</span>') ?>
-              <?= form_textarea(array('name'=>'question_details', 'value'=>'', 'class'=>'jesusbig required', 'id'=>'question_details', 'placeholder'=>"Fill in the details here. Please try to be as specific as possible")) ?>
+              <?= form_textarea(array('name'=>'question_details', 'value'=>set_value('question_details'), 'class'=>'jesusbig required', 'id'=>'question_details', 'placeholder'=>"Fill in the details here. Please try to be as specific as possible")) ?>
             </li>
             <li class="fieldrow">
             <? $this->auth_user->loggedIn()? $full_name = $this->auth_user->first_name." ".$this->auth_user->last_name : $full_name = '' ?>
@@ -33,7 +33,7 @@
           </ul>
         </fieldset>
         <div class="recaptcha">
-          <? $this->load->view('recaptcha', array('recaptcha' => $captcha)); ?>
+          <?= $captcha ?>
         </div>
         <div class="span-17 prepend-half last">
           <a class="btn-submit action-right medium right" href="#">Ask Us!</a>
