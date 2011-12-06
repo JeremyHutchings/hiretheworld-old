@@ -40,9 +40,9 @@
             $comment = $commentObject->load($comment);
           ?>
         <? if ($comment->author()->owns($project, true)): ?>
-          <div class="span-24 comment clear owner">
+          <div class="span-24 comment owner">
         <? else: ?>
-          <div class="span-24 comment clear">
+          <div class="span-24 comment">
         <? endif ?>
           <div class="comment-avatar">
             <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
