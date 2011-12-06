@@ -2638,6 +2638,47 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test pendingTransfer and completeTransfer
+   *
+   * Call completeTransfer after pendingTransfer.
+   */
+  public function testPendingTransferComplete()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // type 2 transfer; use credits, discount, default
+    // - autofund
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(2, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.30, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true));
+
+    $this->assertEquals(4, count($transaction_ids), "transaction should be pending");
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer(false, false, true));
+
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertEquals($amount, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    $this->assertFloatEquals(-0.04, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+
+    Ledger::reverseTransactionIds($transaction_ids);
+  }
+
+  /**
    * test completeTransfer
    *
    * test mixed transfers (1)
