@@ -137,7 +137,7 @@
           <? $this->load->view('users/registration-widget'); ?>
 
           <div class="hint span-15 append-bottom">
-            We will only contact you when needed to make sure your application is successful. Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        
+            This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        
           </div>
         </div>
       <? endif ?>
