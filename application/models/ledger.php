@@ -1094,6 +1094,8 @@ class Ledger extends BaseModel
    */
   public static function reverseTransactionIds($transaction_ids, $includeExternals = false)
   {
+    $transaction_ids = (is_array($transaction_ids)) ? $transaction_ids : array($transaction_ids);
+
     $new_transaction_ids = self::undoTransactionIds($transaction_ids, $includeExternals);
     if (empty($new_transaction_ids))
     {
@@ -1924,6 +1926,72 @@ class Ledger extends BaseModel
   }
 
   /**
+   * directly create a pending transfer
+   *
+   * Directly create a pending transfer by effectively doing what
+   * proposeTransfer and acceptTransfer do together, except that
+   * transfers of status 'proposed' are not created.
+   *
+   * If $autofund is false and there is not enough in the account to
+   * cover the pendingTransfer, reverse any transactions and return
+   * false.
+   *
+   * See method transferHelper for documentation on parameters and
+   * return value.
+   */
+  public static function pendingTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
+  {
+    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note, $invoice_id);
+    if ($transaction_id === false)
+    {
+      return false;
+    }
+
+    $source = new self;
+    if ($autofund)
+    {
+      $source->readTransaction($transaction_id);
+      $source->payment_method_id = self::paymentMethodId($source_user_id, $autofund);
+      $source->save();
+    }
+
+    // patch status to proposed
+    $ci = &get_instance();
+    $status = $ci->db->set('status', self::$_STATUS['pending'])->where('transaction_id', $transaction_id)->update($source->_table);
+
+    if (!$status)
+    {
+      return false;
+    }
+
+    // call acceptTransfer to either fund the pendingTransfer directly
+    // or leave it in pending
+    $transaction_ids = self::acceptTransfer($transaction_id, $use_credits, $autofund);
+    if ($transaction_ids === false)
+    {
+      self::reverseTransactionIds($transaction_id);
+      return false;
+    }
+
+    if (empty($transaction_ids))
+    {
+      if (empty($autofund))
+      {
+        $transaction_ids = array();
+      }
+      else
+      {
+      }
+
+    }
+
+    // include the original transaction id
+    array_unshift($transaction_ids, $transaction_id);
+
+    return $transaction_ids;
+  }
+
+  /**
    * accept a proposed transfer
    *
    * Accept proposed (or pending) transfer with $transaction_id.  If the
@@ -2040,7 +2108,7 @@ class Ledger extends BaseModel
     // funding success
     if ($transaction_ids !== false)
     {
-      // reverse pending transfer to balance it out
+      // undo pending transfer to balance it out
       $last_transaction_ids = self::undoTransactionIds($transaction_id);
       if (!$last_transaction_ids)
       {
@@ -2054,6 +2122,15 @@ class Ledger extends BaseModel
 
     // if there are not enough funds available:
     $payment_method_id = self::paymentMethodId($source->user_id, $autofund);
+    if
+      (
+        ($payment_method_id === false) ||
+        (empty($autofund) && empty($payment_method_id))
+      )
+    {
+      return false;
+    }
+
     switch ($source->status)
     {
       case self::$_STATUS['proposed'] :

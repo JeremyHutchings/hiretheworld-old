@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -2203,6 +2203,121 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['htwdiscount']), "htwdiscounts are never pending");
 
     Ledger::reverseTransactionIds($transaction_ids, true);
+  }
+
+  /**
+   * test pendingTransfer
+   *
+   * Since pendingTransfer calls acceptTransfer, it should be ok to only
+   * do one test of each type.
+   */
+  public function testPendingTransfer()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+
+    // type 1 transfer; don't use credits; transaction pending
+    // - don't autofund
+    $transaction_ids = array();
+    $amount = 12.34;
+
+    $status = Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, false, false);
+
+    $this->assertFalse($status, "transaction should fail");
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // type 1 transfer; don't use credits; transaction pending
+    // - autofund
+    $transaction_ids = array();
+    $amount = 23.45;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, false, true));
+
+    $this->assertEquals(1, count($transaction_ids), "transaction should be pending");
+    $this->assertEquals(-$amount, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals($amount, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    $ledger->readTransaction($transaction_ids[0]);
+    $this->assertEquals(2, $ledger->payment_method_id, "payment method is set");
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // type 2 transfer; use credits; transaction pending
+    // - don't autofund
+    $transaction_ids = array();
+    $amount = 34.56;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(30, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99));
+    $status = Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, false);
+
+    $this->assertFalse($status, "transaction should fail");
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // type 2 transfer; use credits; transaction pending
+    // - autofund
+    $transaction_ids = array();
+    $amount = 45.67;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(40, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true));
+
+    $this->assertEquals(2, count($transaction_ids), "transaction should be pending");
+    $this->assertEquals(-$amount, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals($amount, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    $ledger->readTransaction($transaction_ids[1]);
+    $this->assertEquals(2, $ledger->payment_method_id, "payment method is set");
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // type 1 transfer; use credits; transaction amount covered
+    // - don't autofund
+    $transaction_ids = array();
+    $amount = 56.78;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, true, false));
+
+    $this->assertEquals(4, count($transaction_ids), "transaction should be completed");
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertEquals($amount, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // type 2 transfer; use credits, discount, default
+    // - autofund
+    $transaction_ids = array();
+    $amount = 67.89;
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(60, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(7, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.89, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true));
+
+    $this->assertEquals(11, count($transaction_ids), "transaction should be completed");
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertEquals($amount, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    Ledger::reverseTransactionIds($transaction_ids);
   }
 
   /**
