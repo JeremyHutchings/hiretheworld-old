@@ -63,7 +63,6 @@
   <hr class="span-14 prepend-1 prepend-top" />
 
   <div class="span-19 header-xlg">Account Settings</div>
-  <? if ( $this->auth_user->confirmed ): ?>
     <div class = "span-19 last prepend-top">
       <div class = "prepend-third span-5 align-right bold">Your Email Address:
       </div>
@@ -82,7 +81,6 @@
       <?= form_password('passw', null, 'class="span-8"') ?>
     </div>
     <hr class = "span-11 push-4 prepend-top">
-  <? endif ?>
   
 
   <div class = "avatar-container span-19 last prepend-top append-bottom"> 
@@ -97,7 +95,7 @@
   <hr class = "span-11 push-4">
 
   <div class = "span-19 last">
-    <div class = "prepend-third span-5 align-right bold">Private Setting:
+    <div class = "prepend-third span-5 align-right bold">Private Profle:
     </div>
     <div class = "span-13">
     <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>

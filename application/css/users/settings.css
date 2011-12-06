@@ -35,7 +35,7 @@ div#setting .prepend-top1{
 
 #setting #check-icon {
   background: url("/application/images/check.png") no-repeat;
-  background-position: center;
+  background-position: left;
   padding-left: 20px;
   margin-left: 5px;
 }

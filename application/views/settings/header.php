@@ -9,7 +9,7 @@
       <a href="<?= site_url('settings/password') ?>" title="Password">Password</a>
     </li>
     <li class="last <?= ($filter_tab == 'email') ? 'current' : '' ?>">
-      <a href="<?= site_url('settings/email') ?>" title="Email Settings">Email Settings</a>
+      <a href="<?= site_url('settings/email') ?>" title="Email Settings">Notification Settings</a>
     </li>
   </ul>
 </div>
