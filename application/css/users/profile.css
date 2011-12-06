@@ -34,6 +34,12 @@ div .divider {
   margin-bottom: 0px;
 }
 
+#profile .approval_badge {
+  position: absolute;
+  left: 60px;
+  top: 55px;
+}
+
 #profile #education-form select,
 #profile #employment-form select {
   width: 104px; 
@@ -60,6 +66,7 @@ div .divider {
   z-index: 0;
   min-height: 20px;
   margin-bottom: 8px;
+  resize: none;
 }
 
 

@@ -3,8 +3,12 @@
   <? // top part ?>
   <form id="profileHeader-form" action="<?= site_url('users/processProfileHeader') ?>" method="post">
   <div class = "span-15 frame grey last append-bottom">
-    <div class = "span-2" id = "avatar-container">
+    <div class = "span-2 relative" id = "avatar-container">
       <img src="<?= $this->auth_user->avatar() ?>" alt ="&nbsp"/>
+      <? $badge = $user->htwApproved(); ?>
+      <? if( $badge ): ?>
+        <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
+      <? endif ?>
     </div>
     <div class ="span-12 prepend-small2 last">
       <div class = "span-12 last header-xlg">
