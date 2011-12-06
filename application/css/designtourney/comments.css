@@ -3,9 +3,9 @@
  * Comment Box Styles
  *
  ----------------------------------------*/
-.content textarea {
+.content textarea.chat {
   height: 150px;
-  max-width: 900px;
+  max-width: 885px;
   max-height: 250px;
   padding-bottom: 0;
   padding-right: 10px;
@@ -16,6 +16,10 @@
 .content .padding-dropDown
 {
   padding-bottom: 5px;
+}
+
+.content .padding-dropDown select {
+  margin-right: 0;
 }
 
 .content .pad-projectDiscussion-title
