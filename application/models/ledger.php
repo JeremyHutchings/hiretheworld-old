@@ -3621,7 +3621,8 @@ class Ledger extends BaseModel
       }
 
       // charge profile
-      $status = $payment_method->chargeProfile($amount);
+      $status = true;
+      //$status = $payment_method->chargeProfile($amount);
     }
 
     return ($status) ? $payment_method->id : false;

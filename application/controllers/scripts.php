@@ -71,7 +71,8 @@ function subscribeUsersContestExtension()
     {
       $this->project->load( $contest );
       $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
-      $this->operation->startNewDC( $this->project, null, true ); 
+      $payment_method = $this->project->owner()->primaryPaymentMethod();
+      $this->operation->startNewDC( $this->project, $payment_method->id ); 
       foreach( $this->project->winners() as $winner )
       {
         $this->winner->load($winner); 
@@ -98,7 +99,8 @@ function subscribeUsersContestExtension()
     {
       $this->job->load( $job );
       $this->job->initialize( $this->job->budget_type_id ); 
-      $this->operation->postNewJob( $this->job, null, true );
+      $payment_method = $this->job->owner()->primaryPaymentMethod();
+      $this->operation->postNewJob( $this->job, $payment_method->id );
     }
   }
 
@@ -115,6 +117,25 @@ function subscribeUsersContestExtension()
     {
       $this->withdrawal->load( $withdrawal );
       $this->operation->requestWithdrawal( $this->withdrawal ); 
+    }
+  }
+
+  /*
+  * Transfer all assignment payments to the ledger model
+  *
+  */
+  function a2l()
+  {
+    $this->load->model('assignment');
+    $this->load->library('operation');
+    $assignments = $this->assignment->all();
+    foreach( $assignments as $assignment )
+    {
+      $this->assignment->load( $assignment );
+      $payment_method = $this->assignment->job()->owner()->primaryPaymentMethod();
+      foreach( $this->assignment->payments() as $payment )
+        $this->operation->payFRContractor( $this->assignment, $payment->amount, $payment->date, $payment_method->id );
+       
     }
   }
 
