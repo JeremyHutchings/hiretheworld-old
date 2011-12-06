@@ -202,7 +202,7 @@
 }
 
 /* Style for comment speech bubble */
-.box {
+.content .box {
 	position: relative;
 	background: none repeat scroll 0 0 #FFFFFF;
 	border: 1px solid #CECECE;
