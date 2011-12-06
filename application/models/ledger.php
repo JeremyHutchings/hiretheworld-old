@@ -2299,7 +2299,6 @@ class Ledger extends BaseModel
 
     // run charges
     // - if there are any failures, $pending->failed will exist
-
     $transaction_ids = self::completeTransferRunCharges($pending, $currency);
 
     // run transactions (left in $pending->route)
