@@ -239,5 +239,10 @@ insert into `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_n
 
 ;
 
-
--- TODO: add sql in to make sure that the dt_project flag is ticked for everything in the mkt_metadata_contests table
+/*
+  Makes sure the dt_project mkt_material_checked flag is ticked for all contests that exist in the mkt_metadata_contests table
+*/
+update `dt_projects`
+inner join `mkt_metadata_contest` on `dt_projects`.`id` = `mkt_metadata_contest`.`contest_id`
+set `mkt_material_checked` = 1
+where `mkt_material_checked` = 0;
