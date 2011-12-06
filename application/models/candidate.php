@@ -35,7 +35,6 @@ class Candidate extends BaseModel
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the contractor 
-    'ready'          => 2,  // An application is teady to be sent, but the system doesn't allow it yet
                             // (i.e. the user doesn't confirm his email address)
     'withdrawn'      => 3,  // An application has been withdrawn before the end of the interview process
     'rejected'       => 4,  // Declined by the employer
@@ -315,7 +314,7 @@ class Candidate extends BaseModel
     elseif( $this->status == self::$_STATUS['invited'] )
       return 'Invited';
 
-    elseif( ($this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready']) )
+    elseif( ($this->status == self::$_STATUS['draft']) )
       return 'Draft';
     else
       return 'Applied';
@@ -381,7 +380,7 @@ class Candidate extends BaseModel
       elseif( $this->status == self::$_STATUS['withdrawn'] )
         return 'Withdrawn '.$diff;
 
-      elseif( ($this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready']) )
+      elseif( ($this->status == self::$_STATUS['draft'] ) )
         return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
@@ -460,7 +459,6 @@ class Candidate extends BaseModel
   {
     return ($this->exists()
         and ($this->status == self::$_STATUS['draft']
-         or $this->status == self::$_STATUS['ready']
          or $this->status == self::$_STATUS['applied']
          or $this->status == self::$_STATUS['interviewing']));
   }
@@ -476,7 +474,7 @@ class Candidate extends BaseModel
   {
     if( !$this->exists() ) return false;
 
-    if( $this->status == self::$_STATUS['draft'] or $this->status == self::$_STATUS['ready'] ) return false;
+    if( $this->status == self::$_STATUS['draft'] ) return false;
 
     if( is_object($user) ) $userId = $user->id;
     else $userId = $user;
@@ -590,13 +588,7 @@ class Candidate extends BaseModel
     if( $draft )
       $this->saveDraft();
     else
-    {
-      // If the applicant wants to send the application out but he did not confirm his email, save the application as a 'ready' draft
-      if( !$user->hasCompleted('email') )
-        $this->queueUp();
-      else
-        $this->apply();
-    }
+      $this->apply();
 
     // If any contract terms were proposed - save them. This will also save current record once again.
     if( count($terms) > 0 ) $this->changeTerms($terms);
@@ -667,15 +659,6 @@ class Candidate extends BaseModel
   public function saveDraft()
   {
     $this->status = self::$_STATUS['draft'];
-    $this->save();
-  }
-
-  /**
-   * sets the application status to 'ready'
-   */
-  public function queueUp()
-  {
-    $this->status = self::$_STATUS['ready'];
     $this->save();
   }
 

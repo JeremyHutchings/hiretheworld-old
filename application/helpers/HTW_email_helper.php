@@ -21,13 +21,19 @@
     $ci->load->library('email');
     $ci->email->clear();
     $ci->email->initialize($config);
-    $ci->email->from('noreply@hiretheworld.com','HiretheWorld Team');
+    if( array_key_exists('from', $data) )
+      $ci->email->from($data['from']);
+    else
+      $ci->email->from('support@hiretheworld.com','HiretheWorld Team');
     if( $bcc === TRUE )
       $ci->email->bcc('noreply@hiretheworld.com');
     elseif( $bcc )
       $ci->email->bcc( $bcc );
     $ci->email->to($data['user']->email_address);
-    $ci->email->reply_to('noreply@hiretheworld.com','HiretheWorld Team');
+    if( array_key_exists('reply_to', $data) )
+      $ci->email->reply_to = $data['reply_to'];
+    else
+      $ci->email->reply_to('support@hiretheworld.com','HiretheWorld Team');
     $ci->email->subject($data['subject']);
     $ci->email->message( $ci->load->view('emails/email',$data,true) );
     if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
