@@ -177,15 +177,21 @@ class Home extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function contactUsSubmit() {
+  function contactUsSubmit()
+  {
+    $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+    $this->input->post();
 
-    $this->load->library('recaptcha');
-    $this->lang->load('recaptcha');
+    if ($this->form_validation->run() == FALSE)
+    {
+      $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
+      redirect('contact-us');
+      exit;
+    } 
 
-    $this->load->helper('HTW_email_helper');
-    $fields = $this->input->post();
+    $this->load->helper('email');
     $user = new stdClass();
-    $user->email_address = 'farzin.faghihi@hiretheworld.com';
+    $user->email_address = 'support@hiretheworld.com';
     $data['user'] = $user;
     $data['subject'] = $this->input->post('question');
     $data['message'] = $this->input->post('question_details');
@@ -197,19 +203,13 @@ class Home extends CI_Controller {
     $data['view'] = 'emails/contact-us';
     $data['exclude_footer'] = true;
 
-    $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+    sendEmail($data, false);
+    $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
 
-    if ($this->form_validation->run() == FALSE)
-    {
-    $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
-      redirect('contact-us');
-    }
-    else
-    {
-      sendEmail($data, false);
-      $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
-      redirect('contact-us');
-    }
+    // Clear the data on success
+    foreach( $this->input->post() as $field => $value)
+      $this->input->unset_post($field);
+    redirect('contact-us');
   }
 
   function startContest()

@@ -715,4 +715,32 @@ class HTW_Form_validation extends CI_Form_validation {
       }
     }
   }
+
+  // --------------------------------------------------------------------
+
+	/**
+	 * Override the default set_value function 
+   * to get the value out of the session flashdata
+   * if it exists
+  */
+	function set_value($field = '', $default = '')
+	{
+    $ci = & get_instance();
+    $session_data = $ci->session->flashdata('form_field_'.$field);
+    if( $session_data )
+      $this->_field_data[$field]['postdata'] = $session_data;
+		if ( ! isset($this->_field_data[$field]))
+		{
+			return $default;
+		}
+
+		// If the data is an array output them one at a time.
+		//     E.g: form_input('name[]', set_value('name[]');
+		if (is_array($this->_field_data[$field]['postdata']))
+		{
+			return array_shift($this->_field_data[$field]['postdata']);
+		}
+    
+		return $this->_field_data[$field]['postdata'];
+	}
 }
