@@ -47,16 +47,10 @@
  * definition to decimal(8,2) or less than abs 1e6.  If we ever have
  * million dollar transactions, someone can afford to update this limit.
  *
- * Employers are allowed to fund projects with HTW credits.  Freelancers
- * are not allowed to access those credits until there are no pending
- * cash trasactions to the project account containing those HTW credits.
- * HTW credit amounts retain the HTW credit flag until:
- * a) they are transferred to another user's project account
- * b) the project account's proposed and pending transactions are all
- *    cleared
- *
- * Clearing the HTW credit flag should be done right after the periodic
- * task that completes pending transactions.
+ * Employers are allowed to fund projects with HTW credits.  These
+ * will remain as credits until they are transferred to another user.
+ * In general, credits only turn into cash when they are transferred to
+ * another user.
  *
  * All public methods that return transaction ids will return an array
  * of all transaction ids that have been posted as a result of the
@@ -64,6 +58,22 @@
  * false, it will reverse all the transactions it was responsible for so
  * that the state of the ledger is consistent with the state of the
  * ledger before the method call.
+ *
+ * On a call to completeTransfer, all pending transactions attempt to
+ * resolve.  Available credits, discounts, and default amounts are used
+ * in order.  Any outstanding balance is funded from the specified
+ * payment method.
+ *
+ * Account balances are not recalculated on each charge to a payment
+ * method.  This means that a user may not use funds that he is in the
+ * process of receiving, so if he needs to transfer $x to another user,
+ * that amount will be charged to his payment method even if he will
+ * receive the same amount in the same call to completeTransfer.
+ *
+ * If a charge to a payment method fails, all transactions related to
+ * that payment method will not complete, and transactions that use that
+ * payment method remain pending.  All other transactions will complete
+ * normally.
  *
  * @package Application
  * @subpackage Models
@@ -2650,8 +2660,8 @@ class Ledger extends BaseModel
    * charge payment methods
    *
    * Run pending charges.  Log each transaction id as each charge goes
-   * through.  If any charge fails, log that user as failed by moving
-   * that user's route to $pending->failed.
+   * through.  If any charge fails, log that payment method as failed by
+   * creating an entry in the 'failed' array.
    *
    * Return an array of transaction ids.
    *
