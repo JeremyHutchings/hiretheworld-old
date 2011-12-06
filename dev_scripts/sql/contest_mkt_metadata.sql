@@ -80,7 +80,7 @@ create OR replace view `mkt_metadata_job_summary` AS
   inner join fr_jobs ON fr_jobs.id = mkt_metadata_job.job_id
   inner join fr_candidates ON fr_candidates.job_id = fr_jobs.id
   left outer join mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_job.job_id
-  where fr_candidates.status >= 5
+  where fr_candidates.status >= 6
   group by fr_candidates.job_id
 ;
 
@@ -238,3 +238,6 @@ insert into `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_n
 (62, 13, 1)
 
 ;
+
+
+-- TODO: add sql in to make sure that the dt_project flag is ticked for everything in the mkt_metadata_contests table
