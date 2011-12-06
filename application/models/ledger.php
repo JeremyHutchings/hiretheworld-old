@@ -75,6 +75,8 @@
  * payment method remain pending.  All other transactions will complete
  * normally.
  *
+ * See the end of this file for expected usage scenarios.
+ *
  * @package Application
  * @subpackage Models
  */
@@ -173,7 +175,7 @@ class Ledger extends BaseModel
     'reversed'    => 32768  // set if a transaction has been reversed
   );
 
-  // tolerance when compairng floating point numbers
+  // tolerance when comparing floating point numbers
   /** @var static float */
   protected static $_TOLERANCE = 1e-10;
 
@@ -194,7 +196,7 @@ class Ledger extends BaseModel
    * loaded ledger row.  If there is no other row, or if the current
    * object does not exist, return null.
    *
-   * This function returns a new object.  The currently loaded object is
+   * This method returns a new object.  The currently loaded object is
    * not modified.
    *
    * @return object
@@ -1183,7 +1185,7 @@ class Ledger extends BaseModel
   /**
    * transfer funds between accounts
    *
-   * General transfer function creates a transaction pair and transfers
+   * General transfer method creates a transaction pair and transfers
    * funds from the source account to the target account.  The
    * transaction will be marked complete if the method returns with a
    * non-null value.
@@ -1535,7 +1537,7 @@ class Ledger extends BaseModel
     $remaining_amount = $amount;
 
     // check to see if enough funds are available
-    if (($credits_balance + $discount_balance + $default_balance) < $remaining_amount)
+    if (($credits_balance + $discount_balance + $default_balance) < ($remaining_amount + self::$_TOLERANCE))
     {
       // try to charge payment method
       $segment_amount = $amount - ($credits_balance + $discount_balance + $default_balance);
@@ -1562,7 +1564,7 @@ class Ledger extends BaseModel
     }
 
     // use user credits
-    if (($credits_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
+    if (($credits_balance > (0 - self::$_TOLERANCE)) && ($remaining_amount > (0 - self::$_TOLERANCE)))
     {
       $segment_amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
       $remaining_amount -= $segment_amount;
@@ -1578,7 +1580,7 @@ class Ledger extends BaseModel
     }
 
     // use discount
-    if (($discount_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
+    if (($discount_balance > (0 - self::$_TOLERANCE)) && ($remaining_amount > (0 - self::$_TOLERANCE)))
     {
       $segment_amount = ($discount_balance < $remaining_amount) ? $discount_balance : $remaining_amount;
       $remaining_amount -= $segment_amount;
@@ -1594,7 +1596,7 @@ class Ledger extends BaseModel
     }
 
     // use user default
-    if (($default_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
+    if (($default_balance > (0 - self::$_TOLERANCE)) && ($remaining_amount > (0 - self::$_TOLERANCE)))
     {
       // nothing is happening here, but $remaining_amount should be zero
       // after this
@@ -1613,7 +1615,7 @@ class Ledger extends BaseModel
     }
 
     // sanity check on remaining amount
-    if ($remaining_amount > self::$_TOLERANCE)
+    if ($remaining_amount > (0 - self::$_TOLERANCE))
     {
       self::reverseTransactionIds($transaction_ids);
       return false;
@@ -1658,7 +1660,7 @@ class Ledger extends BaseModel
     $remaining_amount = $amount;
 
     // check to see if enough funds are available
-    if (($credits_balance + $discount_balance + $default_balance) < $amount)
+    if (($credits_balance + $discount_balance + $default_balance) < ($amount + self::$_TOLERANCE))
     {
       // try to fund project first
       $segment_amount = $amount - ($credits_balance + $discount_balance + $default_balance);
@@ -1688,7 +1690,7 @@ class Ledger extends BaseModel
     }
 
     // use credits
-    if (($credits_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
+    if (($credits_balance > (0 - self::$_TOLERANCE)) && ($remaining_amount > (0 - self::$_TOLERANCE)))
     {
       $segment_amount = ($credits_balance < $remaining_amount) ? $credits_balance : $remaining_amount;
       $remaining_amount -= $segment_amount;
@@ -1704,7 +1706,7 @@ class Ledger extends BaseModel
     }
 
     // use discount
-    if (($discount_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
+    if (($discount_balance > (0 - self::$_TOLERANCE)) && ($remaining_amount > (0 - self::$_TOLERANCE)))
     {
       $segment_amount = ($discount_balance < $remaining_amount) ? $discount_balance : $remaining_amount;
       $remaining_amount -= $segment_amount;
@@ -1720,7 +1722,7 @@ class Ledger extends BaseModel
     }
 
     // use user default
-    if (($default_balance > self::$_TOLERANCE) && ($remaining_amount > self::$_TOLERANCE))
+    if (($default_balance > (0 - self::$_TOLERANCE)) && ($remaining_amount > (0 - self::$_TOLERANCE)))
     {
       // nothing is happening here, but $remaining_amount should be zero
       // after this
@@ -1729,7 +1731,7 @@ class Ledger extends BaseModel
     }
 
     // sanity check on remaining amount
-    if ($remaining_amount > self::$_TOLERANCE)
+    if ($remaining_amount > (0 - self::$_TOLERANCE))
     {
       self::reverseTransactionIds($transaction_ids);
       return false;
@@ -1771,7 +1773,7 @@ class Ledger extends BaseModel
    */
   public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
   {
-    if (($amount <= 0) || empty($project_id))
+    if (($amount <= self::$_TOLERANCE) || empty($project_id))
     {
       return false;
     }
@@ -1782,7 +1784,7 @@ class Ledger extends BaseModel
     {
       // withdraw entire amount
       $amount = $default_balance;
-      if ($amount <= 0)
+      if ($amount <= self::$_TOLERANCE)
       {
         return false;
       }
@@ -1791,7 +1793,7 @@ class Ledger extends BaseModel
     elseif (is_numeric($amount))
     {
       // can't withdraw more than the balance
-      if ($amount > $default_balance)
+      if ($default_balance < ($amount + self::$_TOLERANCE))
       {
         return false;
       }
@@ -1831,7 +1833,7 @@ class Ledger extends BaseModel
    */
   public static function withdrawUser($amount, $withdrawal_method, $currency = null, $note = null, $invoice_id = null)
   {
-    if (($amount <= 0) || empty($withdrawal_method))
+    if (($amount <= self::$_TOLERANCE) || empty($withdrawal_method))
     {
       return false;
     }
@@ -1857,7 +1859,7 @@ class Ledger extends BaseModel
     {
       // withdraw entire amount
       $amount = $default_balance;
-      if ($amount <= 0)
+      if ($amount <= self::$_TOLERANCE)
       {
         return false;
       }
@@ -1866,7 +1868,7 @@ class Ledger extends BaseModel
     elseif (is_numeric($amount))
     {
       // can't withdraw more than the balance
-      if ($amount > $default_balance)
+      if ($default_balance < ($amount + self::$_TOLERANCE))
       {
         return false;
       }
@@ -1920,7 +1922,7 @@ class Ledger extends BaseModel
   /**
    * propose transfer of funds between accounts
    *
-   * This function is almost the same as transfer except that the
+   * This method is almost the same as transfer except that the
    * transaction record is in the 'proposed' state.
    *
    * The proposed transfers from a freelancer to an employer should
@@ -2054,7 +2056,7 @@ class Ledger extends BaseModel
    * transfer transitions to the accepted state, and for return values.
    *
    * See method fundProject for a discussion on $autofund, except for
-   * this function, $autofund MUST be either an integer, or a payment
+   * this method, $autofund MUST be either an integer, or a payment
    * method object.
    *
    * @param integer
@@ -2372,7 +2374,7 @@ class Ledger extends BaseModel
    */
   protected static function completeTransferProcessTransfer(&$source, &$target, &$diff1, &$diff2)
   {
-    if (($source > 0) && ($target > 0))
+    if (($source > (0 - self::$_TOLERANCE)) && ($target > (0 - self::$_TOLERANCE)))
     {
       if ($source < $target)
       {
@@ -2615,7 +2617,7 @@ class Ledger extends BaseModel
                 (
                   (!is_numeric($amount)) ||
                   (!isset($charges[$source_user_id][$payment_method_id])) ||
-                  ($charges[$source_user_id][$payment_method_id] <= 0)
+                  ($charges[$source_user_id][$payment_method_id] <= self::$_TOLERANCE)
                 )
               {
                 continue;
@@ -2791,7 +2793,7 @@ class Ledger extends BaseModel
 
             // global credits may be type 1 or type 2
 
-            if ($balance->global_credits > 0)
+            if ($balance->global_credits > (0 - self::$_TOLERANCE))
             {
               $target_attr = ($isType1) ? self::$_ATTR['htwcredit'] : self::$_ATTR['default'];
               $transaction_ids[] = self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency);
@@ -2799,7 +2801,7 @@ class Ledger extends BaseModel
               $balance->global_credits = 0;
             }
 
-            if ($balance->global_discount > 0)
+            if ($balance->global_discount > (0 - self::$_TOLERANCE))
             {
               $target_attr = ($isType1) ? self::$_ATTR['htwdiscount'] : self::$_ATTR['default'];
               $transaction_ids[] = self::transferHelper($balance->global_discount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency);
@@ -2808,7 +2810,7 @@ class Ledger extends BaseModel
             }
 
             // cash transfers work the same for type 1 or type 2
-            if ($balance->global_default > 0)
+            if ($balance->global_default > (0 - self::$_TOLERANCE))
             {
               $transaction_ids[] = self::transferHelper($balance->global_default, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
               $balance->global_default = 0;
@@ -2816,19 +2818,19 @@ class Ledger extends BaseModel
 
             // project credits are always a type 2 transfer
 
-            if ($balance->project_credits > 0)
+            if ($balance->project_credits > (0 - self::$_TOLERANCE))
             {
               $transaction_ids[] = self::transferHelper($balance->project_credits, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
               $balance->project_credits = 0;
             }
 
-            if ($balance->project_discount > 0)
+            if ($balance->project_discount > (0 - self::$_TOLERANCE))
             {
               $transaction_ids[] = self::transferHelper($balance->project_discount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
               $balance->project_discount = 0;
             }
 
-            if ($balance->project_default > 0)
+            if ($balance->project_default > (0 - self::$_TOLERANCE))
             {
               $transaction_ids[] = self::transferHelper($balance->project_default, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency);
               $balance->project_default = 0;
@@ -2894,7 +2896,7 @@ class Ledger extends BaseModel
   }
 
   /**
-   * utility function to set the 'modified' field
+   * utility method to set the 'modified' field
    *
    * Return date string for 'now'.
    *
@@ -3641,7 +3643,7 @@ class Ledger extends BaseModel
    */
   protected static function chargePaymentMethod($amount, $user_id, $payment_method = true)
   {
-    if (($amount <= 0) || empty($payment_method))
+    if (($amount <= self::$_TOLERANCE) || empty($payment_method))
     {
       return false;
     }
@@ -3746,3 +3748,15 @@ class Ledger extends BaseModel
   }
 
 }
+/**
+ * Expected usage scenarios:
+ *
+ * - Use nullTransaction for debugging support, and to leave notes in
+ *   ledger table.
+ *
+ * - summary and balance may be used at any time to get the current
+ *   state of the ledger.  These methods may optionally be filtered
+ *   according to the parameter set in the protected method
+ *   ledgerFilter.
+ *
+ */
