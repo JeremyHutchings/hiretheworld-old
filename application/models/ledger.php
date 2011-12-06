@@ -461,99 +461,6 @@ class Ledger extends BaseModel
   }
 
   /**
-   * get routing for pending transfers
-   *
-   * See method ledgerFilter for parameter definitions.
-   *
-   * Returns an array of obect:
-   * - route: source user, source project id, target user, payment method => ...
-   * - charges: user, payment method => amount
-   * target project id => balance
-   */
-  protected static function pendingTransferRoutes($user_id = false, $project_id = false, $currency = null)
-  {
-    $transaction_ids = self::listTransactionIds($user_id, $project_id, false, self::$_STATUS['pending'], $currency = null);
-    if ($transaction_ids === false)
-    {
-      return false;
-    }
-
-    // multi-dimensional array of transaction routes and charges
-    $xroute = array();
-    $charges = array();
-
-    $transaction_pairs = self::listTransactionPairs($transaction_ids);
-    foreach ($transaction_pairs as $transaction_id => $transaction_pair)
-    {
-      $source = $transaction_pair[0];
-      $target = $transaction_pair[1];
-
-      $source->project_id = (is_null($source->project_id)) ? 'NULL' : $source->project_id;
-      $target->project_id = (is_null($target->project_id)) ? 'NULL' : $target->project_id;
-
-      // $xroute
-      if (!isset($xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id]))
-      {
-        // keep track of what should eventually be transferred from the
-        // source user-project to the target user-project (by payment
-        // method id)
-        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] = 0;
-
-        // track how much goes into offsetting each payment method
-        $obj = new stdClass;
-
-        $obj->global_credits = 0;
-        $obj->global_discount = 0;
-        $obj->global_default = 0;
-
-        $obj->project_credits = 0;
-        $obj->project_discount = 0;
-        $obj->project_default = 0;
-
-        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['payments'][$source->payment_method_id] = $obj;
-      }
-
-      $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] += $source->debit;
-
-      if (!isset($xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances']))
-      {
-        // - project balances are transfers from the source project
-        // - global balances are transfers from the source user's null
-        //   project
-        $obj = new stdClass;
-
-        $obj->global_credits = 0;
-        $obj->global_discount = 0;
-        $obj->global_default = 0;
-
-        $obj->project_credits = 0;
-        $obj->project_discount = 0;
-        $obj->project_default = 0;
-
-        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances'] = $obj;
-
-        // transaction ids are tracked too
-        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'] = array();
-      }
-
-      $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'][$source->transaction_id] = $source->payment_method_id;
-
-      // $charges
-      if (!isset($charges[$source->user_id][$source->payment_method_id]))
-      {
-        $charges[$source->user_id][$source->payment_method_id] = 0;
-      }
-
-      $charges[$source->user_id][$source->payment_method_id] += $source->debit;
-    }
-
-    return (object)array(
-      'route' => $xroute,
-      'charges' => $charges
-    );
-  }
-
-  /**
    * get consolidated summaries by payment method
    *
    * Pass $user_id and $project_id into the ledger filter and group by
@@ -1264,42 +1171,6 @@ class Ledger extends BaseModel
   }
 
   /**
-   * transfer and replace htw credits
-   *
-   * Transfer HTW credits and use the transferred amount as replacement
-   * for a default amount.  This should be done in preparation for a
-   * call to completeTransferConvertPending which will over-credit an
-   * account.
-   *
-   * @param double
-   * @param integer
-   * @param integer
-   * @param integer
-   * @param string
-   * @param string
-   * @param integer
-   * @return mixed array|false
-   */
-  protected static function transferAndReplaceWithCredits($amount, $user_id, $source_project_id = null, $target_project_id = null, $currency = null, $note = null, $invoice_id = null)
-  {
-    $transaction_ids = self::transfer($amount, $user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $target_project_id, null, null, $currency, $note, $invoice_id);
-    if ($transaction_ids === false)
-    {
-      return false;
-    }
-
-    $last_transaction_ids = self::transfer($amount, $user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $source_project_id);
-    if ($last_transaction_ids === false)
-    {
-      self::reverseTransactionIds($transaction_ids);
-      return false;
-    }
-    $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-    return $transaction_ids;
-  }
-
-  /**
    * use discount
    *
    * Use discount to pay for something.  This method should be called
@@ -1349,42 +1220,6 @@ class Ledger extends BaseModel
   public static function addDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
   {
     return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id);
-  }
-
-  /**
-   * transfer and replace htw Discount
-   *
-   * Transfer HTW discount and use the transferred amount as replacement
-   * for a default amount.  This should be done in preparation for a
-   * call to completeTransferConvertPending which will over-credit an
-   * account.
-   *
-   * @param double
-   * @param integer
-   * @param integer
-   * @param integer
-   * @param string
-   * @param string
-   * @param integer
-   * @return mixed array|false
-   */
-  protected static function transferAndReplaceWithDiscount($amount, $user_id, $source_project_id = null, $target_project_id = null, $currency = null, $note = null, $invoice_id = null)
-  {
-    $transaction_ids = self::transfer($amount, $user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $target_project_id, null, null, $currency, $note, $invoice_id);
-    if ($transaction_ids === false)
-    {
-      return false;
-    }
-
-    $last_transaction_ids = self::transfer($amount, $user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $source_project_id);
-    if ($last_transaction_ids === false)
-    {
-      self::reverseTransactionIds($transaction_ids);
-      return false;
-    }
-    $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
-
-    return $transaction_ids;
   }
 
   /**
@@ -2378,6 +2213,99 @@ class Ledger extends BaseModel
     // should also unset the 'completed' flag from any pending
     // transactions in the list
     return array_merge($transaction_ids, $undo_transaction_ids);
+  }
+
+  /**
+   * get routing for pending transfers
+   *
+   * See method ledgerFilter for parameter definitions.
+   *
+   * Returns an array of obect:
+   * - route: source user, source project id, target user, payment method => ...
+   * - charges: user, payment method => amount
+   * target project id => balance
+   */
+  protected static function pendingTransferRoutes($user_id = false, $project_id = false, $currency = null)
+  {
+    $transaction_ids = self::listTransactionIds($user_id, $project_id, false, self::$_STATUS['pending'], $currency = null);
+    if ($transaction_ids === false)
+    {
+      return false;
+    }
+
+    // multi-dimensional array of transaction routes and charges
+    $xroute = array();
+    $charges = array();
+
+    $transaction_pairs = self::listTransactionPairs($transaction_ids);
+    foreach ($transaction_pairs as $transaction_id => $transaction_pair)
+    {
+      $source = $transaction_pair[0];
+      $target = $transaction_pair[1];
+
+      $source->project_id = (is_null($source->project_id)) ? 'NULL' : $source->project_id;
+      $target->project_id = (is_null($target->project_id)) ? 'NULL' : $target->project_id;
+
+      // $xroute
+      if (!isset($xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id]))
+      {
+        // keep track of what should eventually be transferred from the
+        // source user-project to the target user-project (by payment
+        // method id)
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] = 0;
+
+        // track how much goes into offsetting each payment method
+        $obj = new stdClass;
+
+        $obj->global_credits = 0;
+        $obj->global_discount = 0;
+        $obj->global_default = 0;
+
+        $obj->project_credits = 0;
+        $obj->project_discount = 0;
+        $obj->project_default = 0;
+
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['payments'][$source->payment_method_id] = $obj;
+      }
+
+      $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] += $source->debit;
+
+      if (!isset($xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances']))
+      {
+        // - project balances are transfers from the source project
+        // - global balances are transfers from the source user's null
+        //   project
+        $obj = new stdClass;
+
+        $obj->global_credits = 0;
+        $obj->global_discount = 0;
+        $obj->global_default = 0;
+
+        $obj->project_credits = 0;
+        $obj->project_discount = 0;
+        $obj->project_default = 0;
+
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances'] = $obj;
+
+        // transaction ids are tracked too
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'] = array();
+      }
+
+      $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'][$source->transaction_id] = $source->payment_method_id;
+
+      // $charges
+      if (!isset($charges[$source->user_id][$source->payment_method_id]))
+      {
+        $charges[$source->user_id][$source->payment_method_id] = 0;
+      }
+
+      $charges[$source->user_id][$source->payment_method_id] += $source->debit;
+    }
+
+    return (object)array(
+      'route' => $xroute,
+      'charges' => $charges
+    );
   }
 
   /**
