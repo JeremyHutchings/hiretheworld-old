@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -2803,7 +2803,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCompleteTransferFailPayment_3()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
@@ -2827,7 +2827,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.20, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, 99));
     $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.02, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99));
 
-    // force a failure on payment method 1
+    // force a failure on payment method 2
     $this->CI->db->where('id', 2)->delete('payment_methods');
 
     $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer());
@@ -2857,6 +2857,136 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
 
     $this->assertFloatEquals(36.67, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test failure of completeTransfer
+   *
+   * Test what happens when completeTransfer fails on a payment method.
+   * Include credits and discounts.  Variant of test 2 with a forced
+   * failure on a payment method charge attempt.
+   */
+  public function testCompleteTransferFailPayment_4()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // call pendingTransfer to initialize pending transfers
+    // - total transfer of 100 from two payment methods
+    // - add credits and discounts to see if they are used properly
+    $transaction_ids = array();
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 1));
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 2));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(1.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(2.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.20, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.02, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99));
+
+    // force a failure on payment method 1
+    Ledger::chargePaymentMethodForceFail(array(1));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer());
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    $this->assertFloatEquals(-40, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(40, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(60, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
+
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+
+    $this->assertFloatEquals(0, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
+
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+
+    $this->assertFloatEquals(56.67, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test failure of completeTransfer
+   *
+   * Variant of test 4 with failure on the primary payment method.
+   */
+  public function testCompleteTransferFailPayment_5()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // call pendingTransfer to initialize pending transfers
+    // - total transfer of 100 from two payment methods
+    // - add credits and discounts to see if they are used properly
+    $transaction_ids = array();
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 1));
+    $transaction_ids = array_merge($transaction_ids, Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 2));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(1.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(2.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.20, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, 99));
+    $transaction_ids = array_merge($transaction_ids, Ledger::transfer(0.02, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99));
+
+    // force a failure on payment method 2
+    Ledger::chargePaymentMethodForceFail(array(2));
+
+    $transaction_ids = array_merge($transaction_ids, Ledger::completeTransfer());
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    $this->assertFloatEquals(-60, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(60, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    $this->assertFloatEquals(1.11, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    $this->assertFloatEquals(2.22, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(40, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    $this->assertFloatEquals(1.00, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwcredit']));
+
+    $this->assertFloatEquals(2.00, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwcredit']));
+
+    $this->assertFloatEquals(0.10, Ledger::userBalance(1, null, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, null, null, Ledger::$_ATTR['htwdiscount']));
+
+    $this->assertFloatEquals(0.20, Ledger::userBalance(1, 99, null, Ledger::$_ATTR['htwdiscount']));
+    $this->assertFloatEquals(0, Ledger::userBalance(2, 99, null, Ledger::$_ATTR['htwdiscount']));
+
+    $this->assertFloatEquals(40, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
     $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
   }
 

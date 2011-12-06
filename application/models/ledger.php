@@ -177,6 +177,9 @@ class Ledger extends BaseModel
   /** @var static float */
   protected static $_TOLERANCE = 1e-10;
 
+  // list of payment method ids to fail - unit testing support only
+  private static $_PAYMENT_METHOD_FAIL_LIST = array();
+
   /** @var ledger constructor */
   function __construct()
   {
@@ -3705,6 +3708,11 @@ class Ledger extends BaseModel
       // special exception for unit testing
       if (defined('CIUnit_Version'))
       {
+        if (in_array($payment_method->id, self::$_PAYMENT_METHOD_FAIL_LIST))
+        {
+          return false;
+        }
+
         return $payment_method->id;
       }
 
@@ -3720,6 +3728,21 @@ class Ledger extends BaseModel
     // @TODO: validateChild not implement yet...
     $valid = true;
     return $valid;
+  }
+
+  /**
+   * Support for unit testing: all payment method ids in the fail list
+   * will fail on the chargeProfile step (or right before it).
+   */
+  public static function chargePaymentMethodForceFail($fail_list)
+  {
+    if (!defined('CIUnit_Version'))
+    {
+      echo "DO NOT CALL THIS METHOD IN PRODUCTION CODE: UNIT TESTING SUPPORT ONLY!";
+      exit();
+    }
+
+    self::$_PAYMENT_METHOD_FAIL_LIST = $fail_list;
   }
 
 }
