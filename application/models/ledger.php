@@ -3512,6 +3512,18 @@ class Ledger extends BaseModel
   {
     $default_payment_method_id = self::paymentMethodId($user_id);
 
+    // take out non-numeric elements and replace them after sorting
+    $temp_elements = array();
+    foreach ($payment_amounts as $key => $value)
+    {
+      if (!is_numeric($key))
+      {
+        $temp_elements[$key] = $value;
+        unset($payment_amounts[$key]);
+      }
+
+    }
+
     if (array_key_exists($default_payment_method_id, $payment_amounts))
     {
       $temp = $payment_amounts[$default_payment_method_id];
@@ -3540,6 +3552,12 @@ class Ledger extends BaseModel
         arsort($payment_amounts);
       }
 
+    }
+
+    // replace non-numeric elements
+    foreach ($temp_elements as $key => $value)
+    {
+      $payment_amounts[$key] = $value;
     }
 
     return $payment_amounts;
