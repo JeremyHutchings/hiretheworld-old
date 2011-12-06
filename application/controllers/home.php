@@ -154,8 +154,12 @@ class Home extends CI_Controller {
     $data['assets'] = get_assets('home/contactUs');
     $data['page_title'] ='Contact Us';
     $data['page_description'] = 'Contact us through our community or our helpdesk';
-
-    $data['captcha'] = $this->recaptcha->get_html();
+    
+    // If we're on production use the secure connection
+    if( ENVIRONMENT == 'production' )
+      $data['captcha'] = $this->recaptcha->get_html('en', true);
+    else
+      $data['captcha'] = $this->recaptcha->get_html('en', false);
 
     $this->load->view('includes/main', $data);
   }
