@@ -453,7 +453,7 @@ class Ledger extends BaseModel
   }
 
   /**
-   * get routing for pending transfres
+   * get routing for pending transfers
    *
    * See method ledgerFilter for parameter definitions.
    *
@@ -490,6 +490,19 @@ class Ledger extends BaseModel
         // source user-project to the target user-project (by payment
         // method id)
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] = 0;
+
+        // track how much goes into offsetting each payment method
+        $obj = new stdClass;
+
+        $obj->global_credits = 0;
+        $obj->global_discount = 0;
+        $obj->global_default = 0;
+
+        $obj->project_credits = 0;
+        $obj->project_discount = 0;
+        $obj->project_default = 0;
+
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['payments'][$source->payment_method_id] = $obj;
       }
 
       $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id][$source->payment_method_id] += $source->debit;
@@ -515,7 +528,7 @@ class Ledger extends BaseModel
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'] = array();
       }
 
-      $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'][] = $source->transaction_id;
+      $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'][$source->transaction_id] = $source->payment_method_id;
 
       // $charges
       if (!isset($charges[$source->user_id][$source->payment_method_id]))
@@ -2305,7 +2318,8 @@ class Ledger extends BaseModel
     self::completeTransferProcessCharges($pending);
 
     // process overages
-    self::completeTransferProcessOverages($pending, $balances);
+    //xyzzy - overages do not track reversals yet
+    //self::completeTransferProcessOverages($pending, $balances);
 
     // run charges
     // - if there are any failures, $pending->failed will exist
@@ -2345,25 +2359,31 @@ class Ledger extends BaseModel
    * $target are both positive numbers, and $source is subtracted from
    * $target after the transfer.
    *
+   * The two 'diff' parameters have the same difference added on to
+   * them.
+   *
+   * @param double
    * @param double
    * @param double
    * @param double
    * @return void
    */
-  protected static function completeTransferProcessTransfer(&$source, &$target, &$diff)
+  protected static function completeTransferProcessTransfer(&$source, &$target, &$diff1, &$diff2)
   {
     if (($source > 0) && ($target > 0))
     {
       if ($source < $target)
       {
-        $diff += $source;
+        $diff1 += $source;
+        $diff2 += $source;
 
         $target -= $source;
         $source = 0;
       }
       else
       {
-        $diff += $target;
+        $diff1 += $target;
+        $diff2 += $target;
 
         $source -= $target;
         $target = 0;
@@ -2433,9 +2453,11 @@ class Ledger extends BaseModel
                 continue;
               }
 
-              self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->project_credits);
-              self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->project_discount);
-              self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->project_default);
+              $payment_balance = &$payment_methods['payments'][$payment_method_id];
+
+              self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->project_credits, $payment_balance->project_credits);
+              self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->project_discount, $payment_balance->project_discount);
+              self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->project_default, $payment_balance->project_default);
             }
 
           }
@@ -2519,9 +2541,11 @@ class Ledger extends BaseModel
                 continue;
               }
 
-              self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->global_credits);
-              self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->global_discount);
-              self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->global_default);
+              $payment_balance = &$payment_methods['payments'][$payment_method_id];
+
+              self::completeTransferProcessTransfer($project_balance->credits, $amount, $transaction_balance->global_credits, $payment_balance->global_credits);
+              self::completeTransferProcessTransfer($project_balance->discount, $amount, $transaction_balance->global_discount, $payment_balance->global_discount);
+              self::completeTransferProcessTransfer($project_balance->default, $amount, $transaction_balance->global_default, $payment_balance->global_default);
             }
 
           }
@@ -2535,7 +2559,7 @@ class Ledger extends BaseModel
   }
 
   /**
-   * process charges and update transfres to projects
+   * process charges and update transfers to projects
    *
    * Helper method for completeTransferByCurrency.  When this method
    * returns, $pending->charges will reflect the actual amount to charge
@@ -2595,7 +2619,9 @@ class Ledger extends BaseModel
                 continue;
               }
 
-              self::completeTransferProcessTransfer($charges[$source_user_id][$payment_method_id], $amount, $transaction_balance->global_default);
+              $payment_balance = &$payment_methods['payments'][$payment_method_id];
+
+              self::completeTransferProcessTransfer($charges[$source_user_id][$payment_method_id], $amount, $transaction_balance->global_default, $payment_balance->global_default);
             }
 
           }
@@ -2687,11 +2713,11 @@ class Ledger extends BaseModel
             $pending->failed = array();
           }
 
-          $pending->failed[$user_id] = $xroute[$user_id];
-          unset($xroute[$user_id]);
+          $pending->failed[$payment_method_id] = $amount;
 
-          // break out to the top level foreach
-          continue 2;
+          // next iteration of foreach without add to the list of
+          // transaction_ids
+          continue;
         }
         $transaction_ids = array_merge($transaction_ids, $last_transaction_ids);
 
@@ -2719,6 +2745,9 @@ class Ledger extends BaseModel
       return false;
     }
 
+    $failed = (property_exists($pending, 'failed')) ? $pending->failed : array();
+    $balance_properties = array('global_credits', 'global_discount', 'global_default', 'project_credits', 'project_discount', 'project_default');
+
     foreach ($xroute as $source_user_id => &$source_projects)
     {
       foreach ($source_projects as $source_project_id => &$target_users)
@@ -2727,8 +2756,25 @@ class Ledger extends BaseModel
         {
           foreach ($target_projects as $target_project_id => &$payment_methods)
           {
-            $isType1 = ($source_user_id == $target_user_id);
             $balance = &$payment_methods['balances'];
+
+            // undo any failed payment method ids
+            foreach ($payment_methods['payments'] as $payment_method_id => &$payment_balance)
+            {
+              if (isset($pending->failed[$payment_method_id]))
+              {
+                foreach ($balance_properties as $property)
+                {
+                  $balance->$property -= $payment_balance->$property;
+                  $payment_balance->$property = 0;
+                }
+
+              }
+
+            }
+
+            // transfer funds
+            $isType1 = ($source_user_id == $target_user_id);
 
             $source_user_id = ($source_user_id ==  'NULL') ? null : $source_user_id;
             $source_project_id = ($source_project_id == 'NULL') ? null : $source_project_id;
@@ -2806,6 +2852,8 @@ class Ledger extends BaseModel
    */
   protected function completeTransferPendingRouteTransactionIds($pending)
   {
+    $failed = (property_exists($pending, 'failed')) ? $pending->failed : array();
+
     $transaction_ids = array();
 
     $xroute = &$pending->route;
@@ -2817,7 +2865,15 @@ class Ledger extends BaseModel
         {
           foreach ($target_projects as $target_project_id => &$payment_methods)
           {
-            $transaction_ids = array_merge($transaction_ids, $payment_methods['transaction_ids']);
+            foreach ($payment_methods['transaction_ids'] as $transaction_id => $payment_method_id)
+            {
+              if (!isset($failed[$payment_method_id]))
+              {
+                $transaction_ids[] = $transaction_id;
+              }
+
+            }
+
           }
 
         }
