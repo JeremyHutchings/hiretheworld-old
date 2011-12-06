@@ -1,6 +1,6 @@
-<div id="content" class="container">
+<div id="content" class="container prepend-top">
   <? // SIDEBAR ?>
-  <div class="span-5 prepend-top">
+  <div class="span-5">
   <? $this->load->view('includes/sidebar'); ?>
   </div>
   <div id="page-content" class="span-18 last">  
