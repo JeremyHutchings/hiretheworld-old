@@ -1,5 +1,5 @@
 <form id="preferences-form" action="<?= site_url('settings/savePreference') ?>" method="post">
-  <div class = "span-18 append-bottom"> Choose when you would like HiretheWorld to send you emails</div>
+  <div class = "span-18 append-bottom"> Choose when and how often HiretheWorld sends emails to <?= $this->auth_user->email_address ?> (<a href="<?= site_url('settings') ?>#account-settings">change</a>)</div>
   <? foreach($notifications as $groupCode => $group): ?>
     <div class="span-19 last groupHeader">
       <strong class="settings-category span-7 notification-settings-pointer-cursor header-lg"><span class="expandToggle"></span> <?= ucfirst( $group['name'] ) ?></strong>
@@ -10,7 +10,7 @@
     <div class="span-19 last hidden">
       <? foreach( $group['content'] as $key => $value ): ?>
         <div class = "span-19 last">
-          <div class="span-7 align-right"><?= form_label($value['label'].':',$key) ?></div>
+          <div class="span-7"><?= form_label($value['label'].':',$key) ?></div>
           <div class="span-10 last" id = "sub_group">
             
             <? $mandatory = array_key_exists('email_forced', $value)?'mand hidden':''

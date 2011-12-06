@@ -62,7 +62,7 @@
 
   <hr class="span-14 prepend-1 prepend-top" />
 
-  <div class="span-19 header-xlg">Account Settings</div>
+  <div class="span-19 header-xlg" id="account-settings">Account Settings</div>
     <div class = "span-19 last prepend-top">
       <div class = "prepend-third span-5 align-right bold">Your Email Address:
       </div>

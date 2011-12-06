@@ -29,10 +29,10 @@ class Notification extends BaseModel
   static $_GROUPS = array(
     '1' => 'My Account',
     '8' => 'New Jobs and Contests',
-    '2' => 'Jobs I Applied to',
-    '3' => 'Jobs I Am Managing',
-    '4' => 'Contests I am Competing in',
-    '5' => 'Contests I am Managing',
+    '2' => 'Jobs I have applied to',
+    '3' => 'Jobs I am managing',
+    '4' => 'Contests I am competing in',
+    '5' => 'Contests I am managing',
     '6' => 'Forum',
     //'v' => 'Video Contests',
     '7' => 'Newsletters'
