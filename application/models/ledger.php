@@ -2318,8 +2318,7 @@ class Ledger extends BaseModel
     self::completeTransferProcessCharges($pending);
 
     // process overages
-    //xyzzy - overages do not track reversals yet
-    //self::completeTransferProcessOverages($pending, $balances);
+    self::completeTransferProcessOverages($pending, $balances);
 
     // run charges
     // - if there are any failures, $pending->failed will exist
@@ -2649,6 +2648,12 @@ class Ledger extends BaseModel
    *
    * Overages are any accounts with a default amount less than 0.  Bring
    * those accounts up to 0 by charging the default payment method.
+   *
+   * Don't need to do anything more if the default payment method fails
+   * because there was already a negative amount on the account.  It
+   * means that the negative amount will remain on the account until the
+   * default payment method succeeds (or if something else brings the
+   * account positive).
    *
    * @param object
    * @param array
