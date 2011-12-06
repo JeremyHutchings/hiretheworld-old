@@ -179,6 +179,9 @@ class Ledger extends BaseModel
   /** @var static float */
   protected static $_TOLERANCE = 1e-10;
 
+  // cache of payment method ids
+  private static $_PAYMENT_METHOD_ID_CACHE = array();
+
   // list of payment method ids to fail - unit testing support only
   private static $_PAYMENT_METHOD_FAIL_LIST = array();
 
@@ -3514,10 +3517,9 @@ class Ledger extends BaseModel
       return ($payment_method->user_id == $user_id) ? $payment_method->id : null;
     }
 
-    static $cache = array();
-    if (isset($cache[$user_id]))
+    if (isset(self::$_PAYMENT_METHOD_ID_CACHE[$user_id]))
     {
-      return $cache[$user_id];
+      return self::$_PAYMENT_METHOD_ID_CACHE[$user_id];
     }
 
     // get default payment method
@@ -3528,9 +3530,9 @@ class Ledger extends BaseModel
     if ($user->exists())
     {
       $payment_method = $user->primaryPaymentMethod();
-      $cache[$user_id] = ($payment_method->exists()) ? $payment_method->id : null;
+      self::$_PAYMENT_METHOD_ID_CACHE[$user_id] = ($payment_method->exists()) ? $payment_method->id : null;
 
-      return $cache[$user_id];
+      return self::$_PAYMENT_METHOD_ID_CACHE[$user_id];
     }
 
     // error...
@@ -3812,6 +3814,15 @@ class Ledger extends BaseModel
       return 1;
     }
 
+  }
+
+  /**
+   * reset static variables
+   */
+  public static function reset()
+  {
+    self::$_PAYMENT_METHOD_ID_CACHE = array();
+    self::$_PAYMENT_METHOD_FAIL_LIST = array();
   }
 
   /**

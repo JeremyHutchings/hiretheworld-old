@@ -54,11 +54,15 @@ class LedgerTest extends CIUnit_TestCase
   {
     parent::setUp();
 
+    // reset ledger
+    Ledger::reset();
+
     // Declare globals so all the test functions below can use them
     global $ledger;
 
     // Do not mock the class under test
     $ledger = $this->CI->Ledger;
+    $ledger->clear();
   }
 
   /**
