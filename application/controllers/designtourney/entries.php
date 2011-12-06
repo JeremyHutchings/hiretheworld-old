@@ -29,7 +29,7 @@ class Entries extends CI_Controller {
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
         exit;
       }
-     }
+    }
   }
 
   function add($project_id)

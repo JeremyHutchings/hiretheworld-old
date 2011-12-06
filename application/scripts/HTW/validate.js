@@ -217,12 +217,12 @@ jQuery.validator.addMethod("currency", function(value, element) {
 }, "Please enter a valid amount"
 );
 
-jQuery.validator.addMethod("alfanumeric", function(value, element) {
+jQuery.validator.addMethod("alphanumeric", function(value, element) {
   return this.optional(element) || /^[0-9A-Za-z]*$/.test(value);
 }, "Please use letters and numbers only"
 );
 
-jQuery.validator.addMethod("alfa", function(value, element) {
+jQuery.validator.addMethod("alpha", function(value, element) {
   return this.optional(element) || /^[A-Za-z]*$/.test(value);
 }, "Please use letters only"
 );

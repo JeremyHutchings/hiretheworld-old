@@ -1,14 +1,16 @@
+var baseURL = $('#base_url').val();
+
 var registrationValidator = {
   rules: {
     first_name: {
       required: true,
       minlength: 2,
-      alfa: true
+      alpha: true
     },
     last_name: {
       required: true,
       minlength: 2,
-      alfa: true
+      alpha: true
     },
     user_name: {
       required: true,
