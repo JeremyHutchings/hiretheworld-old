@@ -244,7 +244,7 @@ class Projects extends CI_Controller
         if (!$this->auth_user->hasCompleted('company'))
         {
           $this->session->set_usermsg(1, 'Your contest brief is looking great! Please fill in your contact info so that you can be notified when applicants enter your contest!');
-          $this->history->push( 'users/contactInformation/');
+          $this->history->push('settings');
         }
       }
         redirect();

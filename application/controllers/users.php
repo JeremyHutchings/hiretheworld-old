@@ -353,47 +353,6 @@ class Users extends CI_Controller {
     }
   }
 
-  public function contactInformation($redirect = 'profile')
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('role', 'role', true);
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->load->model('vt_user', 'vt_user', true);
-      $this->fr_user->read($this->auth_user->id);
-      $this->vt_user->read($this->auth_user->id);
-      $this->auth_user = $this->fr_user;
-
-      $this->load->model('location', 'location', true);
-      $data['locations'] = $this->location->all();
-      $data['locationObject'] = $this->location;
-
-      $data['countries'] = $this->getCountries();
-      $data['roles'] = $this->getRoles();
-      $data['user'] = $this->auth_user;
-      $data['fr_user'] = $this->fr_user;
-      $data['vt_user'] = $this->vt_user;
-      $data['view'] = 'users/contact';
-      $data['assets'] = get_assets('users/contactInformation');
-      $data['page_title'] = 'Complete Your Personal Information';
-      $data['page_description'] = '';
-      $data['page'] = 'contact';
-      if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
-      {
-        $this->load->model('province', 'province', true);
-        $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
-        $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
-      }
-      $data['redirect'] = $redirect;
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in or create an account before entering your personal information.');
-      redirect('users/login');
-    }
-  }
-
   /*
    * confirmNewEmail:
    *
@@ -442,77 +401,6 @@ class Users extends CI_Controller {
     }
     $this->session->set_usermsg(4, 'Invalid information.');
     redirect();
-  }
-
-  public function processContact()
-  {
-
-    if( $this->auth_user->loggedIn() )
-    {
-      if ( $this->auth_user->prefers('55') )
-      {
-        //MailChimp
-        $this->load->library('MCAPI');
-        //Test List ID
-        $listID = htw_user::$_MAILING_LIST_ID['htw'];
-        $emailAddr = $this->input->post('email_addr');
-        $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
-        $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
-      }
-      if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
-      {
-        $this->auth_user->set_usermsg(4, "Unexpected input parameter");
-        redirect();
-      }
-      $this->load->model('address', 'address', true);
-      $this->input->set_post('date', date('Y-m-d H:i:s'));
-      $this->address->populate($this->input);
-      if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
-      {
-        $this->auth_user->set_usermsg(4, "Unexpected input parameter");
-        redirect();
-      }
-
-      $this->address->save();
-
-      $this->auth_user->populate($this->input);
-      $this->auth_user->save();
-      $this->auth_user->searchAcceptance();
-
-      if( $this->auth_user->isInterestedIn('video') )
-      {
-        $this->load->model('vt_user', 'vt_user', true);
-        $this->load->model('organisation', 'organisation', true);
-        $this->vt_user->read( $this->auth_user->id );
-        $organisation_id = $this->input->post('organisation_id');
-
-        if( $organisation_id == 'other' )
-        {
-          $this->organisation->name = $this->input->post('organisation');
-          if( trim($this->organisation->name) !== '' )
-          {
-            $this->organisation->save();
-            $this->organisation->id;
-          }
-        }
-        elseif( is_numeric($organisation_id) )
-          $this->organisation->read($organisation_id);
-
-        if( $this->organisation->exists() )
-        {
-          $this->vt_user->saveOrganisation($this->organisation);
-        }
-      }
-
-      $this->session->set_usermsg(2, 'Your personal information has been saved.');
-
-      redirect();
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in to save your personal information.');
-      redirect('users/login');
-    }
   }
 
   /*
@@ -1472,7 +1360,7 @@ class Users extends CI_Controller {
         if( $paymentMethod->is('active') )
           $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
         elseif( $paymentMethod->is('inProgress') )
-          $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
+          $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('settings'). '">email address and the phone number</a> listed in your profile are correct.');
 
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
