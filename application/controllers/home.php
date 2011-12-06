@@ -179,19 +179,23 @@ class Home extends CI_Controller {
 
   function contactUsSubmit()
   {
-    $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
-    $this->input->post();
-
-    if ($this->form_validation->run() == FALSE)
+    $this->load->library('form_validation');
+    if (!$this->auth_user->loggedIn())
     {
-      $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
-      redirect('contact-us');
-      exit;
-    } 
+      $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+      $this->input->post();
+
+      if ($this->form_validation->run() == FALSE)
+      {
+        $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
+        redirect('contact-us');
+        exit;
+      }
+    }
 
     $this->load->helper('email');
     $user = new stdClass();
-    $user->email_address = 'support@hiretheworld.com';
+    $user->email_address = 'farzin.faghihi@hiretheworld.com';
     $data['user'] = $user;
     $data['subject'] = $this->input->post('question');
     $data['message'] = $this->input->post('question_details');

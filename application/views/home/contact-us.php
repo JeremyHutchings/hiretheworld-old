@@ -32,9 +32,11 @@
             </li>
           </ul>
         </fieldset>
-        <div class="recaptcha">
-          <?= $captcha ?>
-        </div>
+        <? if (!$this->auth_user->loggedIn()): ?>
+          <div class="recaptcha">
+            <?= $captcha ?>
+          </div>
+        <? endif ?>
         <div class="span-17 prepend-half last">
           <a class="btn-submit action-right medium right" href="#">Ask Us!</a>
         </div>
