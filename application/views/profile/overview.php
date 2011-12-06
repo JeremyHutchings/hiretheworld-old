@@ -1,17 +1,31 @@
+<? 
+  $empty_about = strlen($user->_html->about) <= 0;
+  $empty_skills = true;
+  $employments = $user->employments();
+  $empty_employment = empty($employments);
+  $educations = $user->education();
+  $empty_education = empty($educations);
+  $empty_links = true;
+?>
+
+
 <div class="span-15" id = "overview">
   <? //About ?>
+  <? if( $edit or (!$empty_about and $user->sectionVisible('about')) ): ?>
   <div class = "span-15 append-bottom" id = "section-container">
     <div class = "span-15">
       <div class = "span-8 last header-lg">About</div>
       <? if( $edit ): ?>
-        <div class = "span-7 last align-right relative">
-          <div class="span-4 privacy-setting align-left" id="about">
-            <div class = "span-4 not-last">Only Me</div>
-            <div class = "span-4 not-last">People I Work With</div>
-            <div class = "span-4 not-last">HiretheWorld Members</div>
-            <div class = "span-4">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+        <div class = "span-7 last align-right">
+          <span class = "relative">
+            <div class="span-4 privacy-setting align-left" id="about">
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('about', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('about', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('about', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
+              <div class = "span-4 clickable <?= $user->privacyLevel('about', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
+            </div>
+            <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          </span>
           <a href="#" class = "icon icon-move-down">Move Down</a>
           <a href="#" class = "icon icon-move-up">Move Up</a>
           <a href="#" class = "icon icon-profile-edit" id = "edit-info">Edit</a>
@@ -35,21 +49,24 @@
       <? endif ?>
     </div>
   </div>
-  
+  <? endif ?>
 
+  <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
   <? //Skills ?>
   <div class = "span-15 append-bottom" id = "section-container">
     <div class = "span-15">
       <div class = "span-8 last header-lg">Skills</div>
       <? if( $edit ): ?>
         <div class = "span-7 last align-right relative">
-          <div class="span-4 privacy-setting align-left" id="skills">
-            <div class = "span-4 not-last">Only Me</div>
-            <div class = "span-4 not-last">People I Work With</div>
-            <div class = "span-4 not-last">HiretheWorld Members</div>
-            <div class = "span-4">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          <span class = "relative">
+            <div class="span-4 privacy-setting align-left" id="skills">
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('skills', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('skills', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('skills', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
+              <div class = "span-4 clickable <?= $user->privacyLevel('skills', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
+            </div>
+            <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          </span>
           <a href="#" class = "icon icon-move-down">Move Down</a>
           <a href="#" class = "icon icon-move-up">Move Up</a>
           <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
@@ -65,20 +82,24 @@
       <? endif ?>
     </div>
   </div>
+  <? endif ?>
   
   <? //Work Experience ?>
+  <? if( $edit or (!$empty_employment and $user->sectionVisible('employment')) ): ?>
   <div class = "span-15 append-bottom" id = "section-container">
     <div class = "span-15">
       <div class = "span-8 last header-lg">Work Experience</div>
       <? if( $edit ): ?>
         <div class = "span-7 last align-right relative">
-          <div class="span-4 privacy-setting align-left" id="employment">
-            <div class = "span-4 not-last">Only Me</div>
-            <div class = "span-4 not-last">People I Work With</div>
-            <div class = "span-4 not-last">HiretheWorld Members</div>
-            <div class = "span-4">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          <span class = "relative">
+            <div class="span-4 privacy-setting align-left" id="employment">
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
+              <div class = "span-4 clickable <?= $user->privacyLevel('employment', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
+            </div>
+            <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          </span>
           <a href="#" class = "icon icon-move-down">Move Down</a>
           <a href="#" class = "icon icon-move-up">Move Up</a>
           <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
@@ -92,7 +113,6 @@
         <div class = "span-15 highlight hidden" id = "body-add">
         </div>
       <? endif ?>
-    <? $employments = $user->employments() ?>
       <? if( !empty($employments) ): ?>
         <? $prepend = '' ?>
         <? foreach($employments as $employment): $employment = $employmentObject->load($employment) ?>
@@ -122,20 +142,24 @@
        <? endif ?>
     </div>
   </div>
+  <? endif ?>
   
   <? //Education ?>
+  <? if( $edit or (!$empty_education and $user->sectionVisible('education')) ): ?>
   <div class = "span-15 append-bottom" id = "section-container">
     <div class = "span-15">
       <div class = "span-8 last header-lg">Education</div>
       <? if( $edit ): ?>
         <div class = "span-7 last align-right relative">
-          <div class="span-4 privacy-setting align-left" id="education">
-            <div class = "span-4 not-last">Only Me</div>
-            <div class = "span-4 not-last">People I Work With</div>
-            <div class = "span-4 not-last">HiretheWorld Members</div>
-            <div class = "span-4">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          <span class = "relative">
+            <div class="span-4 privacy-setting align-left" id="education">
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
+              <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
+              <div class = "span-4 clickable <?= $user->privacyLevel('education', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
+            </div>
+            <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          </span>
           <a href="#" class = "icon icon-move-down">Move Down</a>
           <a href="#" class = "icon icon-move-up">Move Up</a>
           <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
@@ -143,7 +167,6 @@
       <? endif ?>
     </div>
     <hr class = "section-divider">
-    <? $educations = $user->education() ?>
     <div class = "span-15" id = "sub-section">
     <?= form_hidden('section_name', 'education') ?>
       <? if( $edit ): ?>
@@ -179,21 +202,25 @@
       <? endif ?>
     </div>
   </div>
+  <? endif ?>
 
 
   <? //User links ?>
+  <? if( $edit or (!$empty_links and $user->sectionVisible('about')) ): ?>
   <div class = "span-15 append-bottom" id = "section-container">
     <div class = "span-15">
       <div class = "span-8 last header-lg">Contact Information</div>
       <? if( $edit ): ?>
         <div class = "span-7 last align-right relative">
-          <div class="span-4 privacy-setting align-left" id="links">
-            <div class = "span-4 not-last ">Only Me</div>
-            <div class = "span-4 not-last">People I Work With</div>
-            <div class = "span-4 not-last">HiretheWorld Members</div>
-            <div class = "span-4 current">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          <span class = "relative">
+            <div class="span-4 privacy-setting align-left" id="links">
+              <div class = "span-4 not-last clickable" value = "1">Only Me</div>
+              <div class = "span-4 not-last clickable" value = "2">People I Work With</div>
+              <div class = "span-4 not-last clickable" value = "3">HiretheWorld Members</div>
+              <div class = "span-4 clickable" value = "4">Everyone</div>
+            </div>
+            <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+          </span>
           <a href="#" class = "icon icon-move-down">Move Down</a>
           <a href="#" class = "icon icon-move-up">Move Up</a>
           <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
@@ -218,5 +245,6 @@
     <? endif ?>
     </div>
   </div>
+  <? endif ?>
 
 </div>

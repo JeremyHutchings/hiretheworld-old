@@ -663,31 +663,11 @@ function get_assets($path)
       $assets['category'] = 'mine';
       break;
     case 'users/profile':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css');
+      $assets['style_sheets'] = array('HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/frames.css', 'HTW/pagination.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/profile.js', 'users/activity-list.js', 'jquery/sortElements.js', 'users/relationship.js');
       $assets['category'] = 'settings';
       break;
-    case 'provider/portfolio':
-      $assets['style_sheets'] = array('HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/portfolio.css', 'users/profile-approval.css');
-      $assets['scripts'] = array('jquery/tooltip.js', 'users/portfolio.js');
-      $assets['category'] = 'settings';
-      break;
-    case 'provider/portfolioEdit':
-      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/portfolio.css', 'users/profile-approval.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'jquery/tooltip.js', 'users/portfolio.js', 'users/profile-provider-edit.js');
-      $assets['category'] = 'settings';
-      break;
-    case 'provider/portfolioItem':
-      $assets['style_sheets'] = array('HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css');
-      $assets['scripts'] = array('jquery/tooltip.js');
-      $assets['category'] = 'settings';
-      break;
-    case 'employer/profileEdit':
-      $assets['style_sheets'] = array('HTW/autocomplete.css', 'HTW/portal.css', 'users/profile.css', 'HTW/tooltip.css', 'users/profile-approval.css');
-      $assets['scripts'] = array('jquery/autocomplete.js', 'jquery/tooltip.js', 'users/profile-employer-edit.js', 'users/activity-list.js', 'jquery/sortElements.js');
-      $assets['category'] = 'settings';
-      break;
-    case 'provider/profileEdit':
+    case 'users/profileEdit':
       $assets['style_sheets'] = array('HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/autocomplete.css', 'HTW/portal.css', 'users/profile.css', 'HTW/tooltip.css', 'users/profile-approval.css', 'HTW/frames.css', 'HTW/pagination.css');
       $assets['scripts'] = array('jquery/autocomplete.js', 'jquery/tooltip.js', 'users/profile-provider-edit.js', 'users/activity-list.js', 'jquery/sortElements.js', 'jquery/modal.js');
       $assets['category'] = 'settings';

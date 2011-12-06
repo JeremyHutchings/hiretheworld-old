@@ -152,15 +152,79 @@ $(function(){
       }
     )
     // align the current selected item with the arrow
-    var current = setting.find('div.current');
+    var current = setting.find('div.black');
     var offset = $(this).position().top - current.position().top;
-    current.parent().css('top', offset - 4);
+    current.parent().css('top', offset - 5);
+  });
+
+  $('div.privacy-setting').find('div').click(function(ev)
+  {
+    if($(this).hasClass('black')) {
+      $(this).parent().hide();
+      return;
+    }
+    $('#ajax-loader').modal({
+        close: false,
+        maxHeight: 70,
+        maxWidth: 120
+    });
+    var section = $(this).parent().attr('id');
+    var level = $(this).attr('value');
+    var self = $(this);
+    $.get($('#base_url').val()+'users/changePrivacyLevel/'+ section +'/'+level, function(data){
+      if(data == 1)
+      {
+        self.parent().hide().find('div').removeClass('black');
+        self.addClass('black');
+      }
+      else
+        alert('There is something wrong changing your privacy level, please try to change again or refresh the page.');
+      $.modal.close();
+      self.parent().parent().find('a#privacy').removeClass('active');
+    });
   });
 
   //$('textarea').autoResize();
 
-
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
-  
+
+  $('a.btn-update').click(function(ev){
+    ev.preventDefault();
+    $('#ajax-loader').modal({
+      close: false,
+      maxHeight: 70,
+      maxWidth: 120
+    });
+    $('form#profileHeader-form').ajaxSubmit({
+      
+      success: function(data) {
+        $('#page-header .placeholder').show().html(data);
+        $('textarea#status').val('');
+        $('div#update-status').hide();
+        $.modal.close();
+        $('textarea#status').height($('#page-header .placeholder').height());
+      },
+      error: function(){$.modal.close();}
+    });
+   
+  });
+
+
+  // customized placeholder since placeholder doesnt work for IE 8!!!!
+  /*********** START ***************/
+  $('div#status-box').css('cursor', 'pointer');
+  $('textarea#status').focus(function(){
+    $('#page-header .placeholder').hide();
+     $('div#update-status').show();
+  });
+
+  $('#page-header .placeholder').click(function(ev){
+    $(this).hide();
+    $('textarea#status').focus();
+  });
+  if($('#page-header .placeholder').height() > $('textarea#status').height())
+    $('textarea#status').height($('#page-header .placeholder').height());
+
+  /********** END *******************/
 })

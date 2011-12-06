@@ -66,6 +66,8 @@ class HTW_User extends BaseModel
   var $forum_flag;
   /** @var integer */
   var $reset_password;
+  /** $var_string */
+  var $status;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -110,10 +112,17 @@ class HTW_User extends BaseModel
     );
 
     static $_PROFILE_SECTIONS = array(
-      'education' => '4',
+      'education'  => '4',
       'employment' => '3',
-      'skills' => '2',
-      'about' => '1'
+      'skills'     => '2',
+      'about'      => '1'
+    );
+
+    static $_PRIVACY_LEVELS = array(
+      '1' => 'only_me',
+      '2' => 'people_I_work_with',
+      '3' => 'hiretheworld_members',
+      '4' => 'everyone',
     );
 
   /**
@@ -2748,7 +2757,7 @@ class HTW_User extends BaseModel
   *
   * @return boolean
   */
-  public function isSectionVisible($section)
+  public function sectionVisible($section)
   {
 
     $privacy = $this->privacyLevel($section, $this->id);
@@ -2793,6 +2802,32 @@ class HTW_User extends BaseModel
       return 0; // undefined section
 
     return $this->db->where(array('user_id'=>$user_id, 'profile_section_id'=>$section_id))->get('users_profile_sections')->row()->privacy_level_id;
+  }
+
+  /**
+  * change the user's privacy level on $section of profile page
+  *
+  * @param string $section, $level, the level to change to
+  * 
+  * @return: false if the user doesn't exitst, true if update successfully
+  */
+  public function changePrivacyLevel($section, $level)
+  {
+    if(!$this->exists()) return false;
+
+    if(!is_numeric($level)) return false;
+    $section = strtolower($section);
+    if( array_key_exists($section, self::$_PROFILE_SECTIONS) )
+      $section_id = self::$_PROFILE_SECTIONS[$section];
+    else
+      return false; // undefined section
+
+    if( !array_key_exists($level, self::$_PRIVACY_LEVELS) )
+      return false;
+
+    $this->db->where(array('user_id' => $this->id, 'profile_section_id' => $section_id));
+    $this->db->update('users_profile_sections', array('privacy_level_id' => $level));
+    return true;
   }
 
   /**********************************************
