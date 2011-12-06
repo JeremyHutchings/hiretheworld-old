@@ -102,12 +102,21 @@
           <?= form_checkbox(array('name'=>'user_agreement', 'id'=>'user_agreement', 'value'=>1, 'checked'=>false, 'class'=>'required')) ?>
         </div>
         <div class="span-21 last">
-          <?= form_label('I agree with the terms of the Hiretheworld.com user agreement', 'user_agreement') ?>
-        </div>
-        <div class="span-21 prepend-1 last">
-          <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a>
+          <label for="user_agreement">I agree with the terms of the HiretheWorld.com <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">User agreement</a></label>
         </div>
       </div>
+
+      <? // Agree to follow Code of Conduct ?>
+      <? if( !$this->auth_user->hasAgreedCodeOfConduct('designtourney') ): ?>
+      <div class="span-22 last">
+        <div class="span-1">
+          <?= form_checkbox(array('name'=>'code_of_conduct', 'id'=>'code_of_conduct', 'value'=>'code_of_conduct', 'checked'=>false, 'class'=>'required')) ?>
+        </div>
+        <div class="span-21 last">
+          <label for="code_of_conduct">I have read accepted HiretheWorld.com <a href="http://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" target="_blank">Code of Conduct</a></label>
+        </div>
+      </div>
+      <? endif ?>
       <?= form_hidden('disclaimer') ?>
       <?= form_hidden('project_id', $project->id) ?>
       <?= form_hidden('designer_id', $this->auth_user->id) ?>
@@ -118,7 +127,7 @@
       <? endif ?>
       
       <? if( !$this->auth_user->hasCompleted('contact') ): ?>
-        <div id="account-info" class="span-18 last prepend-top frame grey align-center">
+        <div class="span-18 last prepend-top frame grey align-center">
           <div class="span-16">
             <h3>We need a little extra information since this is your first contest entry.</h3>
             <? if( !$this->auth_user->loggedIn() ): ?>
@@ -126,6 +135,7 @@
             <? endif ?>
           </div>
           <? $this->load->view('users/registration-widget'); ?>
+
           <div class="hint span-15 append-bottom">
             We will only contact you when needed to make sure your application is successful. Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        
           </div>

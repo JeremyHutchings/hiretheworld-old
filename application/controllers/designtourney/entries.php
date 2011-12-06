@@ -19,37 +19,6 @@ class Entries extends CI_Controller {
     $this->load->model('entry', 'entry', true);
   }
 
-  /**
-   * Displays the code of conduct page if the user has not yet agreed to it.
-   */
-  function showCodeOfConduct()
-  {
-    if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
-    {
-      $data['view'] = 'designtourney/entries/codeofconduct';
-      $data['assets'] = get_assets('entries/codeofconduct');
-      $data['page_title'] = 'Code of Conduct';
-      $data['page_description'] = '';
-
-      $this->load->view('includes/main', $data);
-    }
-    else //They have agreed, don't show it again
-    {
-      redirect();
-    }
-  }
-
-  /**
-   * Sets a code of conduct table entry for the active user for the designtourney site.
-   * Does not check whether it should.
-   */
-  function setCodeOfConduct()
-  {
-    $this->auth_user->isAgreeingCodeOfConduct('designtourney');
-    $this->session->set_usermsg(2, 'Thanks for agreeing to the code of conduct.');
-    redirect();
-  }
-
   protected function checkEntriesLimit()
   {
     if( !$this->project->inLastDay() and !$this->project->extended )
@@ -65,69 +34,62 @@ class Entries extends CI_Controller {
 
   function add($project_id)
   {
-    if ( $this->auth_user->loggedIn() )
+    $this->load->model('project', 'project', true);
+    $this->project->read( $project_id );
+
+    $this->checkEntriesLimit();
+
+    if( $this->project->ended() )
     {
-      $this->load->model('project', 'project', true);
-      $this->project->read( $project_id );
-
-      $this->checkEntriesLimit();
-
-      if(!$this->auth_user->hasAgreedCodeOfConduct('designtourney'))
+      $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
+      redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      return;
+    }
+    elseif( $this->project->has('nda') )
+    {
+      if( !$this->auth_user->loggedIn() )
       {
-        $this->history->push($this->uri->uri_string());
-        redirect('designtourney/code-of-conduct');
-        return;
+        $this->session->set_usermsg(3, 'This contest is Private. You must be logged in to submit an entry');
+        redirect('users/login');
       }
-
-      if( $this->project->has('nda') and !$this->auth_user->signedNDA($this->project) )
+      elseif( !$this->auth_user->signedNDA($this->project) )
       {
         $this->session->set_usermsg(3, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
         redirect('designtourney/projects/nda/'.$this->project->id);
-        return;
       }
-      elseif( $this->project->ended() )
-      {
-        $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
-        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-        return;
-      }
-      elseif( $this->auth_user->owns($this->project) )
-      {
-        $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
-        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
-        return;
-      }
-
-      $this->load->model('comment', 'comment', true);
-      $this->load->model('dt_user', 'designer', true);
-
-      $this->load->model('dt_user', 'author', true);
-      $this->comment->project_id = $this->project->id;
-
-      $this->load->model('country', 'country', true);
-      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-
-      $data['comments'] = $this->project->comments();
-      $data['author'] = $this->author;
-      $data['entryObject'] = $this->entry;
-      $data['commentObject'] = $this->comment;
-      $data['project'] = $this->project;
-      $data['page'] = 'add';
-      $data['content_file'] = 'entries/form';
-      $data['error'] = $this->upload->display_errors();
-      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
-      $data['assets'] = get_assets('entries/add');
-      $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
-      $data['page_description'] = '';
-      $data['view'] = 'projects/view';
-
-      $this->load->view('includes/main', $data);
+      return;
     }
-    else
+    elseif( $this->auth_user->owns($this->project) )
     {
-      $this->session->set_usermsg(9, 'Please log in to submit an entry.');
-      redirect('users/login');
+      $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
+      redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      return;
     }
+
+    $this->load->model('comment', 'comment', true);
+    $this->load->model('dt_user', 'designer', true);
+
+    $this->load->model('dt_user', 'author', true);
+    $this->comment->project_id = $this->project->id;
+
+    $this->load->model('country', 'country', true);
+    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+
+    $data['comments'] = $this->project->comments();
+    $data['author'] = $this->author;
+    $data['entryObject'] = $this->entry;
+    $data['commentObject'] = $this->comment;
+    $data['project'] = $this->project;
+    $data['page'] = 'add';
+    $data['content_file'] = 'entries/form';
+    $data['error'] = $this->upload->display_errors();
+    $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
+    $data['assets'] = get_assets('entries/add');
+    $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
+    $data['page_description'] = '';
+    $data['view'] = 'projects/view';
+
+    $this->load->view('includes/main', $data);
   }
 
   function process()
@@ -135,8 +97,6 @@ class Entries extends CI_Controller {
     $this->load->helper(array('path', 'file'));
     $this->load->model('project', 'project', true);
     $this->project->read($this->input->post('project_id'));
-
-    $this->checkEntriesLimit();
 
     // Saving user's contact info if necessary
     if( $this->input->post('save_user_info') )
@@ -170,7 +130,10 @@ class Entries extends CI_Controller {
       $this->auth_user->address()->save();
     }
 
-    $this->entry->populate( $this->input );
+    if( !$this->auth_user->hasAgreedCodeOfConduct('designtourney') )
+      $this->auth_user->isAgreeingCodeOfConduct('designtourney'); 
+
+    $this->checkEntriesLimit();
 
     $disclaimer = '';
     if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
@@ -215,7 +178,9 @@ class Entries extends CI_Controller {
     if ( $this->upload->do_upload('upload') )
     {
       $data = $this->upload->data();
-      $designer_id = $this->auth_user->id;
+
+      $this->entry->populate( $this->input );
+      $this->entry->designer_id = $this->auth_user->id;
 
       unset($config);
       $config['image_library'] = 'gd2';
