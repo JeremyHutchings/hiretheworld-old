@@ -1601,7 +1601,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['external']));
 
     Ledger::reverseTransactionIds($transaction_ids, true);
- }
+  }
 
   /**
    * test proposeTransfer
