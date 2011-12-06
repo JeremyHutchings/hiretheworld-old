@@ -678,7 +678,7 @@ class Project extends BaseProject
       return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
         ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
         ->where('mkt_material_checked', 1)
-        ->like('dt_project_types.name', 'web page')
+        ->where('dt_project_types.name', 'web page')
         ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
         ->where('dt_projects.deleted', 0)
         ->order_by("start_date", "desc")
