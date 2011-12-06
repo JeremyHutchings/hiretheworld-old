@@ -1356,6 +1356,12 @@ class Users extends CI_Controller {
     }
   }
 
+  function changeSectionOrder($origin, $next)
+  {
+    $data['data']=$this->auth_user->changeProfileSectionOrder($origin, $next);
+    $this->load->view('ajax-response', $data);
+  }
+
   function team($status = 'active')
   {
     if( $this->auth_user->loggedIn() )
@@ -1404,6 +1410,8 @@ class Users extends CI_Controller {
       $data['edit'] = false;
 
     $data['owns'] = $this->auth_user->id === $this->user->id;
+    $data['sections'] = $this->user->getProfileSectionOrder();
+    $data['numberOfSections'] = count($data['sections']);
 
     $this->fr_user = $this->user->childModel('fr_user');
     $this->dt_user = $this->user->childModel('dt_user');

@@ -184,6 +184,57 @@ $(function(){
     });
   });
 
+  // change order of display
+  $('a.icon-move-down').click(function(ev){
+    ev.preventDefault();
+    var size = $('input[name="numberOfSections"]').val();
+    var position = $(this).parent().find('input[name="sort_order"]').val();
+    if(position == size) return;
+    var nextposition = Number(position) + 1;
+    var element1 = $(this).parents('div#section-container');
+    var element2 = element1.next('div#section-container');
+    $.get($('#base_url').val()+'users/changeSectionOrder/'+position+'/'+nextposition, function(data){
+      if(data == 1){
+        element2.insertBefore(element1);
+        element1.find('input[name="sort_order"]').val(nextposition);
+        element2.find('input[name="sort_order"]').val(position);
+        if(position == 1){
+          element1.find('a.icon-move-up').show();
+          element2.find('a.icon-move-up').hide();
+        }
+        if(nextposition == size){
+          element1.find('a.icon-move-down').hide();
+          element2.find('a.icon-move-down').show();
+        }
+      }
+    });
+  });
+
+  $('a.icon-move-up').click(function(ev){
+    ev.preventDefault();
+    var size = $('input[name="numberOfSections"]').val();
+    var position = $(this).parent().find('input[name="sort_order"]').val();
+    if(position == 1) return;
+    var nextposition = Number(position) - 1;
+    var element1 = $(this).parents('div#section-container');
+    var element2 = element1.next('div#section-container');
+    $.get($('#base_url').val()+'users/changeSectionOrder/'+position+'/'+nextposition, function(data){
+      if(data == 1){
+        element2.insertAfter(element1);
+        element1.find('input[name="sort_order"]').val(nextposition);
+        element2.find('input[name="sort_order"]').val(position);
+        if(position == 1){
+          element1.find('a.icon-move-up').show();
+          element2.find('a.icon-move-up').hide();
+        }
+        if(nextposition == size){
+          element1.find('a.icon-move-down').hide();
+          element2.find('a.icon-move-down').show();
+        }
+      }
+    });
+  });
+
   //$('textarea').autoResize();
 
   var w = $(".progressFill").parent().width()*$("#completeness").val();

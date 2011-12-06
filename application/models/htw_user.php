@@ -112,6 +112,7 @@ class HTW_User extends BaseModel
     );
 
     static $_PROFILE_SECTIONS = array(
+      'links'      => '5',
       'education'  => '4',
       'employment' => '3',
       'skills'     => '2',
@@ -2827,6 +2828,33 @@ class HTW_User extends BaseModel
 
     $this->db->where(array('user_id' => $this->id, 'profile_section_id' => $section_id));
     $this->db->update('users_profile_sections', array('privacy_level_id' => $level));
+    return true;
+  }
+
+  public function getProfileSectionOrder()
+  {
+    $order = array();
+    if(!$this->exists()) return $order;
+    $order = $this->db->select('sort_order, profile_section_id')->from('users_profile_sections')->where('user_id = ' .$this->id)->order_by('sort_order')->get()->result_array();
+    return $order;
+  }
+
+  public function changeProfileSectionOrder($origin, $next)
+  {
+    if(!$this->exists()) return false;
+
+    // we can only move a section one step a time
+    if(abs($origin-$next) != 1) return false;
+
+    
+    $section_id = $this->db->where(array('user_id'=>$this->id, 'sort_order'=>$next))->get('users_profile_sections')->row()->profile_section_id;
+
+    // update current section
+    $this->db->update('users_profile_sections', array('sort_order'=>$next), array('user_id'=>$this->id, 'sort_order'=>$origin));
+    
+    // update the section swapped with
+    $this->db->update('users_profile_sections', array('sort_order'=>$origin), array('user_id'=>$this->id, 'sort_order'=>$next, 'profile_section_id'=>$section_id));
+
     return true;
   }
 

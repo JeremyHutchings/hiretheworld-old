@@ -89,7 +89,8 @@ INSERT INTO `portfolio_sections` (id, title) VALUES
 (1, 'About'),
 (2, 'Skills'),
 (3, 'Work Experience'),
-(4, 'Education');
+(4, 'Education'),
+(5, 'Contact Information');
 
 CREATE  TABLE `users_profile_sections` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
@@ -123,7 +124,7 @@ SELECT
 id AS user_id,
 2 AS profile_section_id,
 4 AS privacy_level_id,
-1 AS sort_order
+2 AS sort_order
 FROM users;
 -- Work Experience, id == 3
 INSERT INTO `users_profile_sections` (user_id, profile_section_id, privacy_level_id, sort_order)
@@ -131,7 +132,7 @@ SELECT
 id AS user_id,
 3 AS profile_section_id,
 4 AS privacy_level_id,
-1 AS sort_order
+3 AS sort_order
 FROM users;
 -- Education, id == 4
 INSERT INTO `users_profile_sections` (user_id, profile_section_id, privacy_level_id, sort_order)
@@ -139,8 +140,17 @@ SELECT
 id AS user_id,
 4 AS profile_section_id,
 4 AS privacy_level_id,
-1 AS sort_order
+4 AS sort_order
 FROM users;
+-- Contact Information, id == 5
+INSERT INTO `users_profile_sections` (user_id, profile_section_id, privacy_level_id, sort_order)
+SELECT
+id AS user_id,
+5 AS profile_section_id,
+4 AS privacy_level_id,
+5 AS sort_order
+FROM users;
+
 
 
 /*****************************************************
