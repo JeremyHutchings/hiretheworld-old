@@ -58,12 +58,18 @@ create OR replace view `mkt_metadata_contest_summary` AS
   select
   mkt_metadata_contest.id,
   mkt_metadata_contest.contest_id,
+  dt_projects.name,
   mkt_metadata_contest.entry_id,
+  dt_projects.owner_id,
+  dt_projects.start_date,
   mkt_metadata_all_niches.mkt_metadata_niche_id,
   dt_entries.rating,
-  dt_projects_winners.prize_rank
+  dt_projects_winners.prize_rank,
+  dt_projects.project_type_id,
+  dt_projects.deleted
   from mkt_metadata_contest
   inner join dt_entries ON dt_entries.id = mkt_metadata_contest.entry_id
+  left outer join dt_projects on mkt_metadata_contest.contest_id = dt_projects.id
   left outer join dt_projects_winners ON mkt_metadata_contest.entry_id = dt_projects_winners.entry_id
   left outer join mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
 ;
@@ -246,3 +252,21 @@ update `dt_projects`
 inner join `mkt_metadata_contest` on `dt_projects`.`id` = `mkt_metadata_contest`.`contest_id`
 set `mkt_material_checked` = 1
 where `mkt_material_checked` = 0;
+
+/*
+  Testing SQL to select the same contests as old SQL for mkt contest page based off new tables
+*/
+select `contest_id`, `mkt_metadata_contest_summary`.`name`, `owner_id`, `project_type_id`
+from `mkt_metadata_contest_summary`
+inner join `dt_project_types` on `mkt_metadata_contest_summary`.`project_type_id` = `dt_project_types`.`id`
+and `dt_project_types`.`name` = 'Logo'
+and `mkt_metadata_contest_summary`.`contest_id` not in
+  (
+    select `source_id` from `projects_features`
+    inner join `features_available` on `features_available`.`id` = `projects_features`.`feature_id`
+    where `projects_features`.`site` = 2
+    and `features_available`.`code` in ('see', 'nda')
+  )
+and `mkt_metadata_contest_summary`.`deleted` = 0
+group by `mkt_metadata_contest_summary`.`start_date` desc limit 5
+;
