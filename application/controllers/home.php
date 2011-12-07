@@ -78,29 +78,12 @@ class Home extends CI_Controller {
       if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
         $data['view'] = 'users/home-choose';
       else
-      {
         $data['view'] = 'users/home';
-
-        // Offer the user to release draft job applications if he has any
-        if( $this->auth_user->hasCompleted('email') and $this->auth_user->mustSee('release_drafts') )
-        {
-          $this->load->model('candidate', 'application');
-          $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'ready'));
-          if( count($list) > 0 )
-          {
-            $data['applications'] = $list;
-            $data['applicationObject'] = $this->application;
-            $data['view'] = 'freelance/applications/release-drafts';
-          }
-          else
-            $this->auth_user->recordSystemMessageAction('release_drafts', 'close');
-        }
-      }
 
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
-      $data['sidebar'] = '';      
+      $data['sidebar'] = '';
 
       $this->load->view('includes/main', $data);
     }
@@ -135,11 +118,11 @@ class Home extends CI_Controller {
         $data['assets'] = get_assets('users/home-freelance');
         $data['page_title'] ='My Home';
         $data['page_description'] = '';
-        $data['sidebar'] = '';      
+        $data['sidebar'] = '';
 
         $this->load->view('includes/main', $data);
       }
-      else 
+      else
         $this->dashboard();
     }
     else
@@ -164,51 +147,60 @@ class Home extends CI_Controller {
 
   function contactUs()
   {
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
     $data['view'] = 'home/contact-us';
     $data['assets'] = get_assets('home/contactUs');
     $data['page_title'] ='Contact Us';
     $data['page_description'] = 'Contact us through our community or our helpdesk';
+    
+    // If we're on production use the secure connection
+    if( ENVIRONMENT == 'production' )
+      $data['captcha'] = $this->recaptcha->get_html('en', true);
+    else
+      $data['captcha'] = $this->recaptcha->get_html('en', false);
+
     $this->load->view('includes/main', $data);
   }
 
   function contactUsSubmit()
   {
-    $url = "http://hiretheworld.zendesk.com/requests/embedded/create.json";
-
-    $fields = $this->input->post();
-    // These fields are the account information for Zendesk
-    $fields['data-email-to']="dropbox@hiretheworld.zendesk.com";
-    $fields['data-account-id']="68840";
-    $fields['data-metric-modules']="Dropbox";
-
-    //url-ify the data for the POST
-    $fields_string = '';
-    foreach($fields as $key=>$value) { $fields_string .= $key.'='.$value.'&'; }
-    rtrim($fields_string, '&');
-
-    //open connection
-    $ch = curl_init();
-
-    curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_POST, count($fields));
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $fields_string);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-
-    //execute post
-    $result = curl_exec($ch);
-    curl_close($ch);
-
-    $status = json_decode($result);
-    if (isset($status->error))
+    $this->load->library('form_validation');
+    if (!$this->auth_user->loggedIn())
     {
-      $this->session->set_usermsg(4, 'Sorry, something went wrong and your question has not been submitted. Please try again.');
-      redirect('contact-us');
+      $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+      $this->input->post();
+
+      if ($this->form_validation->run() == FALSE)
+      {
+        $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
+        redirect('contact-us');
+        exit;
+      }
     }
-    else
-    {
-      $this->session->set_usermsg(2, 'Thank you, your question has been submitted and we will get back to you shortly.');
-      redirect('contact-us');
-    }
+
+    $this->load->helper('email');
+    $user = new stdClass();
+    $user->email_address = 'support@hiretheworld.com';
+    $data['user'] = $user;
+    $data['subject'] = $this->input->post('question');
+    $data['message'] = $this->input->post('question_details');
+    $data['name'] = $this->input->post('full_name');
+    $data['user_name'] = $this->input->post('user_name');
+    $data['email'] = $this->input->post('email_address');
+    $data['from'] = $this->input->post('email_address');
+    $data['reply_to'] = $this->input->post('email_address');
+    $data['view'] = 'emails/contact-us';
+    $data['exclude_footer'] = true;
+
+    sendEmail($data, false);
+    $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
+
+    // Clear the data on success
+    foreach( $this->input->post() as $field => $value)
+      $this->input->unset_post($field);
+    redirect('contact-us');
   }
 
   function startContest()

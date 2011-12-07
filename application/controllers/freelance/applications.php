@@ -65,7 +65,7 @@ class Applications extends CI_Controller {
     if( $this->application->exists() )
     {
       // Redirect draft applications to the application form
-      if( $this->application->is('draft') or $this->application->is('ready') ) 
+      if( $this->application->is('draft') ) 
         return redirect('freelance/applications/create/'.$job_id);
 
       $this->load->model('assignment', 'assignment', true);
@@ -146,7 +146,6 @@ class Applications extends CI_Controller {
       if( !$this->application->status 
         or $this->application->is('withdrawn') 
         or $this->application->is('draft')
-        or $this->application->is('ready')
         or $this->application->is('invited') ) 
       {
         $this->load->model('contract_terms');
@@ -273,7 +272,7 @@ class Applications extends CI_Controller {
           // Save file if necessary
           if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
 
-          if( $this->application->is('draft') or $this->application->is('ready') )
+          if( $this->application->is('draft') )
             $this->session->set_usermsg(2, 'Your application draft has been saved.');
           else
           {
@@ -674,35 +673,6 @@ class Applications extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in as a contractor before accepting this job offer.');
       redirect('users/login');  // checked message and aware of problems
     }
-  }
-
-  public function releaseDrafts($id = null)
-  {
-    $this->load->model('candidate', 'application');
-
-    if( !is_null($id) )
-    {
-      $this->application->read($id);
-      $this->application->apply();
-    }
-    elseif( $this->auth_user->mustSee('release_drafts') )
-    {
-      $list = $this->application->get(array('provider_id' => $this->auth_user->id, 'status' => 'ready'));
-      foreach( $list as $cur )
-      {
-        $this->application->read($cur->id);
-        $this->application->apply();
-      }
-      $this->auth_user->recordSystemMessageAction('release_drafts', 'confirm');
-    }
-    redirect('home/dashboard');
-  }
-
-  public function keepDrafts()
-  {
-    if( $this->auth_user->mustSee('release_drafts') )
-      $this->auth_user->recordSystemMessageAction('release_drafts', 'close');
-    redirect('home/dashboard');
   }
 }
 ?>
