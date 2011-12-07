@@ -339,15 +339,25 @@ a.mdd-top:hover {
 .inactive-option {
   color: #aaaaaa;
 }
+.header-xlg {
+  font-size: 18px;
+  font-weight: bold;
+  color: #383838;
+}
+.header-xxlg {
+  font-size: 22px;
+  font-weight: bold;
+  color: #383838;
+}
 .header-lg {
   font-size: 14px;
   font-weight: bold;
   color: #444444;
 }
-.header-xlg {
-  font-size: 18px;
-  font-weight: bold;
-  color: #383838;
+.header-normal {
+  font-size: 13px;
+  font-weight: normal;
+  color: #444444;
 }
 .header-sm {
   font-size: 12px;

@@ -20,23 +20,15 @@
   </div>
 
   <div class="span-10 last prepend-small" id"user-title">
-    <div class = "span-10 header-lg last">
-    <?= $candidate->_html->displayName(false) ?>
-    </div>
+    <span class = "header-xlg last">
+      <?= $candidate->_html->displayName(false) ?>
+    </span>
+
     <div class = "span-18">
-      <div class="span-1 last"><img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_uri->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" /></div>
-      <div class="span-3 header-sm"><?= $candidate->address()->country()->_html->name ?></div>
-        <? if( $application->invited ): ?>
-          <div class = "span-6 last icon-invitation-applied">
-            <? if( $application->is('hired') ): ?>
-            <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
-            <? elseif($application->is('pending')): ?>
-            <?= 'Job Offer Sent.'?>
-            <? else: ?>
-            <?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
-            <? endif ?>
-          </div>
-        <? endif ?>
+      <img src="<?= site_url('application/images/flags/'.$candidate->address()->country()->_uri->flag()) ?>" alt="flag of <?= $candidate->address()->country()->_html->name ?>" title="<?= $candidate->address()->country()->_html->name ?>" />
+      <span class="header-sm"><?= $candidate->address()->country()->_html->name ?></span>
+      <span class="divider">&nbsp;</span>
+      <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>">View Profile</a>
     </div>
   </div>
 </div>

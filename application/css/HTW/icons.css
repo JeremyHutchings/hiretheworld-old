@@ -74,6 +74,18 @@
 	display: inline-block;
 	min-height: 20px;
 }
+.icon-money {
+	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
+.icon-comment {
+	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+	padding-left: 28px;
+	display: inline-block;
+	min-height: 20px;
+}
 .icon-lock {
 	background: url("/application/images/icon/toolbars-icons-locked.png") no-repeat left;
 	padding-left: 28px;
