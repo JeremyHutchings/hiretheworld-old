@@ -13,35 +13,34 @@
     <? endif ?>
   </div>
 
-  <form id="application" name="application" action="" method="post" enctype="multipart/form-data">
+  <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
+    <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
+
     <?= form_hidden('draft', 0) ?>
-    <?= form_hidden('silent', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
-    <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
-    <?= form_hidden('job-payment-tail', $job->isHourly() ? '/hr' : ($job->isPerUnit() ? '/unit' : '')) ?>
+    <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
 
     <div class="span-24 last prepend-top append-bottom">
       <div class="span-6 align-right header-xlg">
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
-        <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? 'unit' : '') ?>
         <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
       </div>
     </div>
     <div class="span-24 last">
       <strong class="span-6 align-right header-sm">- 10% HiretheWorld fee:</strong>
-      <div class="span-3" id="htw-fee"><?= money(0)?></div>
+      <div class="span-6" id="htw-fee"><?= money(0)?></div>
     </div>
     <div class="span-20 prepend-2">
       <hr class="span-9"/>
     </div>
     <div class="span-24 last append-bottom">
       <strong class="span-6 align-right header-sm">Paid to you:</strong>
-      <div class="span-3" id="paid-to-contractor"><?= money(0)?></div>
+      <div class="span-6" id="paid-to-contractor"><?= money(0)?></div>
     </div>
     <? if( $job->isFixed() ): ?>
       <div class="span-24 last prepend-top append-bottom">
@@ -74,7 +73,6 @@
       </div>
       <div class="span-11 last">
         <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
-        
       </div>
 
       <div class="tooltip">
@@ -100,13 +98,30 @@
       </div>
     </div>
 
+    <? if( !$this->auth_user->hasCompleted('contact') ): ?>
+      <div id="account-info" class="span-24 last prepend-top frame grey align-center">
+        <div class="prepend-1 span-18">
+          <h3>We need a little extra information since this is your first job application.</h3>
+          <? if( !$this->auth_user->loggedIn() ): ?>
+            <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
+          <? endif ?>
+        </div>
+        <? $this->load->view('users/registration-widget'); ?>
+        <div class="hint prepend-2 span-15 append-bottom">
+          This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        
+        </div>
+      </div>
+    <? endif ?>
+
     <? if( $application->is('draft') ): ?>
-    <div class="prepend-5 span-12 align-left prepend-top append-bottom">
+    <div class="prepend-4 span-13 align-left prepend-top append-bottom">
       <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>
     <? else: ?>
     <div class="prepend-8 span-9 align-left prepend-top append-bottom">
     <? endif ?>
+    <? if( $this->auth_user->loggedIn() ): ?>
       <a href="#" class="action save silver" id="save-for-later">Save for later</a>
+    <? endif ?>
       <a href="#" class="btn-submit action right confirm" id="submit">Apply to this Job</a>
     </div>
   </form>

@@ -66,6 +66,19 @@ $(function(){
     $('form#form').submit();
   });
 
+  $('input[name="reason_id"]').change(function(ev)
+  {
+	var t = $('input[name="amount_number"]');
+    if ($(this).val() != 1) //Assignment not completed or cancelled
+    {
+      t.val(0.00).keyup();
+    }
+    else
+    {
+      t.val($('input[name=initial-remaining]').val()).keyup();
+    }
+  });
+
   $('input[name="amount_number"]').keyup(function(ev)
   {
     var tax_rate = $('input[name="tax-rate"]').val();

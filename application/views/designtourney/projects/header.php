@@ -17,7 +17,7 @@
       <?= form_upload('attachment') ?><br />
       <span class="hint">File size should be less than 50 MB.</span>
     </div>
-    <?= form_hidden('receiver_name',$project->owner()->_html->displayName()) ?>
+    <?= form_hidden('receiver_name',$project->owner()->displayName()) ?>
     <?= form_hidden('receiver_id',$project->owner()->id) ?>
     <?= form_hidden('ajax','1') ?>
   </form>
@@ -114,7 +114,7 @@
           <td>
             <?= money( $project->combinedPrizeAmounts(),true) ?>
           </td>
-          <td><?= $project->numberOfEntries() ?></td>
+          <td><?= $project->winnersSelected() ? $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $project->numberOfEntries() ?></td>
           <? if( $project->ended() ): ?>
           <td><?= dateShort($project->end_date()) ?></td>
           <? else: ?>
@@ -147,7 +147,13 @@
             <? endif ?>
           </td>
           <td></td>
-          <td></td>
+          <td><? if( $project->extended ): ?>
+                <a href="#" id="contest-extension">Contest Extended!</a>
+                <div class="hidden" id="contest-extension-content">
+                <p>The contest holder has purchased a 5 days extension!</p>
+              </div>
+              <? endif ?>
+          </td>
           <td class = "last-child"></td>
         </tr>
       </tbody>

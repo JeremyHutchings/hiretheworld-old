@@ -1,33 +1,69 @@
-a.action:hover, a.action-right:hover {
-  cursor: pointer;
-  text-decoration: underline;
-  color: #fff;
-/*  background-color: #0ca1ff;*/
-}
-a.action:visited, a.action-right:visited {
-  color: #fff;
-}
 a.action, a.action-right {
-  background: #0978BE url('/application/images/cta-blue-button-bg.png') repeat-x 50% 0;
+  background: #0978BE url('/application/images/buttons/cta-blue-button-bg.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #86d8f7 0%, #2dbbf1 3%, #00aced 5%, #02a2e4 26%, #0784c9 74%, #0978be 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#86d8f7), color-stop(3%,#2dbbf1), color-stop(5%,#00aced), color-stop(26%,#02a2e4), color-stop(74%,#0784c9), color-stop(100%,#0978be)); /* Chrome,Safari4+ */_
+  background: -webkit-linear-gradient(top, #86d8f7 0%,#2dbbf1 3%,#00aced 5%,#02a2e4 26_%,#0784c9 74%,#0978be 100%); /* Chrome10+,Safari5.1+ */_
+  background: -o-linear-gradient(top, #86d8f7 0%,#2dbbf1 3%,#00aced 5%,#02a2e4 26%,#0784c9 74%,#0978be 100%); /* Opera 11.10+ */_
+  background: -ms-linear-gradient(top, #86d8f7 0%,#2dbbf1 3%,#00aced 5%,#02a2e4 26%,#0784c9 74%,#0978be 100%); /* IE10+ */
+  background: linear-gradient(top, #86d8f7 0%,#2dbbf1 3%,#00aced 5%,#02a2e4 26%,#0784c9 74%,#0978be 100%); /* W3C */
+
+  border: 1px solid #0978BE;
+  border-bottom: 1px solid #4B4B4B;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+
   text-decoration: none;
   color: #fff;
   padding: 0.2em 1.5em;
   display: inline-block;
   text-align: center;
+  text-shadow: 1px 1px 2px #333;
   font-weight: bold;
   font-size: 130%;
   margin-right: 10px;
   white-space: nowrap;
-  border: 1px solid #0e76bc;
-
-  -webkit-border-radius: 5px;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
 }
+
+a.action:hover,
+a.action-right:hover {
+  background: #0D679F url('/application/images/buttons/cta-blue-button-bg-hover.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #86d0ec 0%, #2daddd 3%, #019bd5 5%, #038fc9 29%, #0b6fa7 79%, #0d679f 97%, #0978be 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#86d0ec), color-stop(3%,#2daddd), color-stop(5%,#019bd5), color-stop(29%,#038fc9), color-stop(79%,#0b6fa7), color-stop(97%,#0d679f), color-stop(100%,#0978be)); /* Chrome,Safari4+ */_
+  background: -webkit-linear-gradient(top, #86d0ec 0%,#2daddd 3%,#019bd5 5%,#038fc9 29%,#0b6fa7 79%,#0d679f 97%_,#0978be 100%); /* Chrome10+,Safari5.1+_ */
+  background: -o-linear-gradient(top, #86d0ec 0%,#2daddd 3%,#019bd5 5%,#038fc9 29%,#0b6fa7 79%,#0d679f 97%,#0978be 100%); /* Opera 11.10+ */_
+  background: -ms-linear-gradient(top, #86d0ec 0%,#2daddd 3%,#019bd5 5%,#038fc9 29%,#0b6fa7 79%,#0d679f 97%,#0978be 100%); /* IE10+ */
+  background: linear-gradient(top, #86d0ec 0%,#2daddd 3%,#019bd5 5%,#038fc9 29%,#0b6fa7 79%,#0d679f 97%,#0978be 100%); /* W3C */
+
+  cursor: pointer;
+  color: #fff;
+}
+a.action:active,
+a.action.current,
+a.action.current:hover,
+a.action-right:active,
+a.action-right.current,
+a.action-right.current:hover {
+  background: #009CD6 url('/application/images/buttons/cta-blue-button-bg-active.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #06304b 0%, #0b5583 3%, #0c68a0 5%, #0b6fa7 21%, #0293ce 79%, #009cd6 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#06304b), color-stop(3%,#0b5583), color-stop(5%,#0c68a0), color-stop(21%,#0b6fa7), color-stop(79%,#0293ce), color-stop(100%,#009cd6)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* IE10+ */
+  background: linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* W3C */
+}
+
+
 .align-right a.action, a.action-right {
   margin-right: 0;
   margin-left: 10px;
 }
+
 
 /*    Variations    */
 
@@ -48,6 +84,7 @@ a.action.tiny, a.action-right.tiny {
   font-size: 70%;
   font-weight: bold;
   line-height: 1em;
+  padding-bottom: 0.3em;
 }
 a.action.narrow, a.action-right.narrow {
   padding: 0.2em 0.6em;
@@ -58,17 +95,81 @@ a.action.top-right, a.action-right.top-right {
   font-weight: bold;
   float: right;
 }
+a.action.wrap, a.action-right.wrap {
+  white-space: normal;
+  line-height: 1;
+  padding-top: 0.4em;
+  padding-bottom: 0.4em;
+}
 
 /* Colours */
 a.action.silver, a.action-right.silver {
-  background: #e6e6e6 url('/application/images/cta-silver-button-bg.png') repeat-x 50% 0;
-  color: #017fc4;
-  border: 1px solid #ccc;
+  background: #E5E6E6 url('/application/images/buttons/cta-silver-button-bg.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #fefefe 0%, #fbfbfb 5%, #e5e6e6 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#fefefe), color-stop(5%,#fbfbfb), color-stop(100%,#e5e6e6)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #fefefe 0%,#fbfbfb 5%,#e5e6e6 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #fefefe 0%,#fbfbfb 5%,#e5e6e6 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #fefefe 0%,#fbfbfb 5%,#e5e6e6 100%); /* IE10+ */
+  background: linear-gradient(top, #fefefe 0%,#fbfbfb 5%,#e5e6e6 100%); /* W3C */
+
+  color: #0064B3;
+  border: 1px solid #e5e6e6;
+  text-shadow: 1px 1px 2px #fff;
 }
+a.action.silver.current,
+a.action.silver.current:hover,
+a.action-right.silver:active {
+  background: #E5E6E6 url('/application/images/buttons/cta-silver-button-bg-active.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #6d6d6d 0%, #bdbebe 3%, #e6e7e7 5%, #f9f9f9 82%, #fbfbfb 97%, #e5e6e6 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#6d6d6d), color-stop(3%,#bdbebe), color-stop(5%,#e6e7e7), color-stop(82%,#f9f9f9), color-stop(97%,#fbfbfb), color-stop(100%,#e5e6e6)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* IE10+ */
+  background: linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* W3C */
+
+  border: 1px solid #e5e6e6;
+}
+a.action.silver:hover, a.action-right.silver:hover {
+  background: #C5C5C5 url('/application/images/buttons/cta-silver-button-bg-hover.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #f4f4f4 0%, #ebebeb 3%, #e6e6e6 5%, #e4e4e4 16%, #c9c9c9 84%, #c5c5c5 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#f4f4f4), color-stop(3%,#ebebeb), color-stop(5%,#e6e6e6), color-stop(16%,#e4e4e4), color-stop(84%,#c9c9c9), color-stop(100%,#c5c5c5)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #f4f4f4 0%,#ebebeb 3%,#e6e6e6 5%,#e4e4e4 16%,#c9c9c9 84%,#c5c5c5 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #f4f4f4 0%,#ebebeb 3%,#e6e6e6 5%,#e4e4e4 16%,#c9c9c9 84%,#c5c5c5 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #f4f4f4 0%,#ebebeb 3%,#e6e6e6 5%,#e4e4e4 16%,#c9c9c9 84%,#c5c5c5 100%); /* IE10+ */
+  background: linear-gradient(top, #f4f4f4 0%,#ebebeb 3%,#e6e6e6 5%,#e4e4e4 16%,#c9c9c9 84%,#c5c5c5 100%); /* W3C */
+
+  color: #017fc4;
+  border: 1px solid #c5c5c5;
+}
+
 a.action.yellow, a.action-right.yellow {
-  background: #fecc02 url('/application/images/cta-yellow-button-bg.png') repeat-x 50% 0;
+  background: #FDBD04 url('/application/images/buttons/cta-yellow-button-bg.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #ffda00 0%, #fdbd04 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#ffda00), color-stop(100%,#fdbd04)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* IE10+ */
+  background: linear-gradient(top, #ffda00 0%,#fdbd04 100%); /* W3C */
+
   color: #192029;
   border: 1px solid #fdbc04;
+  text-shadow: none;
+}
+a.action.yellow.current,
+a.action.yellow.current:hover,
+a.action-right.yellow:active {
+
+}
+a.action.yellow:hover, a.action-right.yellow:hover {
+  background: #EC9E04 url('/application/images/buttons/cta-yellow-button-bg-hover.png') repeat-x 50% 0; /* Old browsers */
+  background: -moz-linear-gradient(top, #f9c000 0%, #ec9e04 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#f9c000), color-stop(100%,#ec9e04)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #f9c000 0%,#ec9e04 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #f9c000 0%,#ec9e04 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #f9c000 0%,#ec9e04 100%); /* IE10+ */
+  background: linear-gradient(top, #f9c000 0%,#ec9e04 100%); /* W3C */
+
+  border: 1px solid #eb9c04;
 }
 
 /* Disabled */
@@ -82,44 +183,18 @@ a.action.disabled:hover, a.action-right.disabled:hover {
   text-decoration: none;
 }
 
-/* Icons */
-.align-right a.action, a.action-right {
-  margin-right: 0;
-  margin-left: 10px;
-}
 
-/* Tiny actions */
-.action.yellow.tiny 
-{
-  white-space: normal;
-  font-weight: normal; 
-  font-size: 60%;
-  -webkit-border-radius: 3px;
-  -moz-border-radius: 3px;
-  border-radius: 3px;
-}
-
-/* Action links (not-button actions) */
-.action.link, .action.link:visited
-{
-  display: inline-block;
-  color: #0978BE;
+/* Action links (non-button actions) */
+a.action.link, a.action.link:visited {
   background: none;
-  padding-right: 0;
-  padding-left: 0;
-  padding-top: 12px;
-  margin: 0;
+  color: #0978BE;
   border: none;
-  text-decoration: none;
-  text-align: center;
-  font-weight: bold;
-  font-size: 130%;
-  margin-right: 10px;
-  white-space: nowrap;
+  -webkit-box-shadow: none;
+     -moz-box-shadow: none;
+          box-shadow: none;
+  text-shadow: none;
 }
-
-.action.link:hover
-{
+a.action.link:hover {
   color: #0978BE;
   text-decoration: underline;
 }

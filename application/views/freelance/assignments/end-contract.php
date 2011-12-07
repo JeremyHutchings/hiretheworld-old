@@ -4,6 +4,7 @@
   </div>
 </div>
 <div id="content" class="container">
+  <?= form_hidden('initial-remaining', ($paid>0) ? $paid : 0) ?>
   <form class="span-15 last" id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
     <div class="portalBlock span-24 prepend-top" id="payment">
       <div class="portalContent span-24">

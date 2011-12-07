@@ -1,12 +1,12 @@
 <div id="content" itemscope="itemscope" itemType="http://schema.org/CreativeWork" >
   <div id="entry-page" class="container">
     <? $this->load->view('projects/header') ?>
-
     <h2>
       <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
       <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_uri->user_name) ?>">
         <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
       </a>
+      - Entry No. <?= $entry->number ?>
     </h2>
 
     <? $name = strtolower($project->projectType()->_html->name) ?>

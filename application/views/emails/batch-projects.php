@@ -70,7 +70,11 @@
       }
       elseif( $proj->obj->isPerUnit() )
       {
-        $proj_type_string = 'Per Unit Freelance Job'; 
+        $proj_type_string = 'Per Unit Freelance Job';
+        $perHourLabel = ' / '.(empty($proj->obj->unit_name) ? 'unit' : $proj->obj->unit_name);
+
+        // don't count per-unit jobs in prize total
+        $prizeTotal -= $proj->project_total;
       }
 
       $proj_url = site_url('freelance/applications/create/'.$proj->obj->id);
