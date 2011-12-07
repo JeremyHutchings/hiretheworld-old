@@ -2686,6 +2686,13 @@ class Ledger extends BaseModel
 
           $pending->failed[$payment_method_id] = $amount;
 
+          // clear payment method id from the cache in case someone
+          // tries to use it again
+          if (isset(self::$_PAYMENT_METHOD_ID_CACHE[$user_id]) && (self::$_PAYMENT_METHOD_ID_CACHE[$user_id] == $payment_method_id))
+          {
+            unset(self::$_PAYMENT_METHOD_ID_CACHE[$user_id]);
+          }
+
           // next iteration of foreach without add to the list of
           // transaction_ids
           continue;
