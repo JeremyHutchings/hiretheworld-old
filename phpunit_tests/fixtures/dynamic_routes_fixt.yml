@@ -1,4 +1,0 @@
-- id: 1
-  uri: bassano
-  controller: redirect
-  method: toPage

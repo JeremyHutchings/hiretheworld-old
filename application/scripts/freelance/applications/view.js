@@ -1,7 +1,7 @@
 $(function(){
-  var base_url = $('#base_url').val();  
-  var job_id = $('input[name="job_id"]').val();  
-  var application_id = $('input[name="application_id"]').val();    
+  var base_url = $('#base_url').val();
+  var job_id = $('input[name="job_id"]').val();
+  var application_id = $('input[name="application_id"]').val();
   $('a.withdraw').click(function(ev){
     if( !confirm('Are you sure you want to withdraw your application?') )
       ev.preventDefault();
@@ -33,7 +33,7 @@ $(function(){
     }
     else
       percent.val('');
-    
+
   });
 
   percent.keyup(function(ev)
@@ -49,7 +49,7 @@ $(function(){
     }
     if(bid.val().replace(/ /g, '') != '')
       var amount = ( prc / 100 ) * bid.val().replace(/,/g, '');
-    else 
+    else
       var amount = ( prc / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
     payment.val(amount.toFixed(2));
   });
@@ -61,12 +61,12 @@ $(function(){
     else
       var amount = $('input[name="view-bid"]').val().replace(/,/g, '');
     if( amount>0 )
-    { 
+    {
       if($(this).val().replace(/ /g, '') != ''){
         var prc = ( $(this).val() / amount ) * 100;
         percent.val(Math.ceil(prc).toFixed(0));
       }
-      else 
+      else
         percent.val('');
     }
   });
@@ -74,7 +74,7 @@ $(function(){
   var originalHeight = $('div#coverletter-content').height()-20;
   var allowedHeight = $('div#left-col').parent().height() - $('div#application-header').height() - 60;
   var currentHeight = 0;
-  if( $('div#coverletter-content').height() > allowedHeight ) 
+  if( $('div#coverletter-content').height() > allowedHeight )
   {
     $('div#coverletter-content').height(allowedHeight);
     $('a#read-more').show();
@@ -95,12 +95,12 @@ $(function(){
 
   $('a.btn-submit').click(function(ev){
     ev.preventDefault();
-    
+
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
     var errorBox = form.parent().find('div#error-box');
-    
+
     if( $('input[name="bid"]').val() != null )
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,| /g, ''));
     if( $('input[name="upfront_percent"]').val() == '')
@@ -123,7 +123,8 @@ $(function(){
                 var bid = temp.toFixed(0);
               else
                 var bid = temp.toFixed(2);
-              $('div#view-bid').html('$'+ bid); 
+              var tail = $('input[name="bid-increment"]').val();
+              $('div#view-bid').html('$'+ bid + tail);
               $('input[name="bid"]').val('');
               $('input[name="view-bid"]').val(data.bid);
             }
@@ -136,7 +137,7 @@ $(function(){
               $('div#view-delivery').html(data.delivery);
               $('select[name="delivery"]').val(0);
             }
-            
+
             var ts = new Date().getTime();
             $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
               msgs.html(data).change();
@@ -148,7 +149,7 @@ $(function(){
             errorBox.html('&nbsp');
             $('input[name ="upfront_percent"]').val('');
           }
-          else {          
+          else {
             if( data.action == 'login' ) window.location = base_url+'/users/login';
             else errorBox.html(data.message);
           }

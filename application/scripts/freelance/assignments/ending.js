@@ -75,7 +75,7 @@ $(function(){
     }
     else
     {
-      t.val($('input[name=initial-remaining]').val()+'.00').keyup();
+      t.val($('input[name=initial-remaining]').val()).keyup();
     }
   });
 
