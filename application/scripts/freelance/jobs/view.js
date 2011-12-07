@@ -51,8 +51,7 @@ $(function(){
     hide: 'blur'
   });
 
-  $('a.btn-send').click(function(ev)
-  {
+  $('a.btn-send').click(function(ev) {
     ev.preventDefault();
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
@@ -124,8 +123,7 @@ $(function(){
     coverletter.show();
     hire.hide()
     // change the left column height, show hire action button
-    // change interview
-    
+    // change interview    
     
     rightCol.parents('div#candidate').find('a#hire-button').show();
     rightCol.find('a.btn-send').show();

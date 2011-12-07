@@ -1,8 +1,8 @@
 <div class="sidebar">
   <div class="section">
     <div class="list">
-      <h5 <?= ($view == 'assignments/overview')? 'class="current"' : '' ?>>
-        <a href="<?= site_url('freelance/assignments/overview/').$assignment->id ?>">Contract Terms</a>
+      <h5 <?= ($view == 'assignments/view')? 'class="current"' : '' ?>>
+        <a href="<?= site_url('freelance/assignments/view/').$assignment->id ?>">Contract Terms</a>
       </h5>
       <h5 <?= ($view == 'assignments/payments')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/payments/').$assignment->id ?>">Payments</a>

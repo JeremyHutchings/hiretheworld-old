@@ -1,8 +1,12 @@
-<div id="content" class="container prepend-top">
-  <div class="white-background span-24 last prepend-top">
+<div id="workroom" class="container prepend-top">
+  <div class="span-24">
+    <? $this->load->view('freelance/assignments/header'); ?>
+  </div>
+
   <div class="span-5">
     <? $this->load->view('freelance/assignments/sidebar'); ?>
   </div>
+
   <div class="span-14">
     <div class="white-background span-24 last prepend-top">
       <? // Determining the user you are in contract with ?>

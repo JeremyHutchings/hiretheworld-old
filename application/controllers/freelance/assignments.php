@@ -19,46 +19,118 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
-  public function view($id, $tab = 'messages')
+  // public function view($id, $tab = 'messages')
+  // {
+  //   if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+  //   {
+  //     $this->load->model('payment', 'payment', true);
+  //     $this->load->model('candidate', 'candidate', true);
+  //     $this->load->model('rating', 'rating', true);
+  //     $this->load->model('reason', 'reason', true);
+  //     $this->load->model('comment', 'comment', true);
+
+  //     $this->assignment->read($id);
+  //     $this->job->read($this->assignment->job_id);
+  //     $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
+
+  //     if( $this->candidate->is('pending') )
+  //     {
+  //       redirect('freelance/jobs/view/'.$this->job->id);
+  //     }
+  //     else 
+  //     {
+  //       $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
+  //       $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
+  //       $data['client_ratings'] = $this->assignment->feedbackRatings('client');
+  //       $data['provider_comments'] = $this->assignment->feedbackCommentsProvider();
+  //       $data['client_comments'] = $this->assignment->feedbackCommentsClient();
+  //       $data['assignment'] = $this->assignment;
+  //       $data['job'] = $this->job;
+  //       $data['candidate'] = $this->candidate;
+  //       $data['application'] = $this->assignment->application();
+  //       $data['comments'] = $this->comment->application( $this->candidate );
+  //       $data['commentObject'] = $this->comment;
+  //       $data['paymentObject'] = $this->payment;
+
+  //       $data['view'] = 'assignments/view';
+  //       $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+  //       $data['page_description'] = '';
+  //       $data['assets'] = get_assets('freelance/assignments/view');
+
+  //       $this->load->view('includes/main', $data);
+  //     }
+  //   }
+  //   else
+  //   {
+  //     $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+  //     redirect('users/login');
+  //   }
+  // }
+
+  public function view($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
-      $this->load->model('payment', 'payment', true);
-      $this->load->model('candidate', 'candidate', true);
-      $this->load->model('rating', 'rating', true);
-      $this->load->model('reason', 'reason', true);
-      $this->load->model('comment', 'comment', true);
-
       $this->assignment->read($id);
-      $this->job->read($this->assignment->job_id);
-      $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
+      $application = $this->assignment->application();
 
-      if( $this->candidate->is('pending') )
+      if( $application->is('pending') )
       {
         redirect('freelance/jobs/view/'.$this->job->id);
+        return;
       }
-      else 
+
+      $this->load->model('comment', 'comment', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+      $data['comments'] = $this->comment->application( $application );
+      $data['commentObject'] = $this->comment;
+
+      $data['view'] = 'assignments/view';
+      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/assignments/view');
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function payments($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
       {
-        $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
-        $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
-        $data['client_ratings'] = $this->assignment->feedbackRatings('client');
-        $data['provider_comments'] = $this->assignment->feedbackCommentsProvider();
-        $data['client_comments'] = $this->assignment->feedbackCommentsClient();
-        $data['assignment'] = $this->assignment;
-        $data['job'] = $this->job;
-        $data['candidate'] = $this->candidate;
-        $data['application'] = $this->assignment->application();
-        $data['comments'] = $this->comment->application( $this->candidate );
-        $data['commentObject'] = $this->comment;
-        $data['paymentObject'] = $this->payment;
-
-        $data['view'] = 'assignments/view';
-        $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
-        $data['page_description'] = '';
-        $data['assets'] = get_assets('freelance/assignments/view');
-
-        $this->load->view('includes/main', $data);
+        redirect('freelance/jobs/view/'.$this->job->id);
+        return;
       }
+
+      $this->load->model('comment', 'comment', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+      $data['comments'] = $this->comment->application( $application );
+      $data['commentObject'] = $this->comment;
+
+      $data['view'] = 'assignments/payments';
+      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/assignments/view');
+
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -90,6 +162,42 @@ class Assignments extends CI_Controller {
       $data['commentObject'] = $this->comment;
 
       $data['view'] = 'assignments/discussion';
+      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/assignments/view');
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function files($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/'.$this->job->id);
+        return;
+      }
+
+      $this->load->model('comment', 'comment', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+      $data['comments'] = $this->comment->application( $application );
+      $data['commentObject'] = $this->comment;
+
+      $data['view'] = 'assignments/files';
       $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/assignments/view');
