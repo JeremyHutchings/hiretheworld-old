@@ -5,7 +5,7 @@ categories
 group by id, name, type, fr_ready
 order by fr_ready desc;
 
-select * from dt_project_types;
+select * from fr_jobs_skills;
 
 select * from subcategories;
 
@@ -25,7 +25,7 @@ skills.category_id,
 (select count(*) from users_skills where users_skills.skill_id = skills.id) as total_users,
 (select id from users_skills where users_skills.skill_id = skills.id limit 1) as first_or_only_user_id
 from skills
-where name like '% and %'
+where name like '%html%'
 order by total_users desc
 ;
 
