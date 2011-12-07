@@ -61,6 +61,14 @@
 
     $sql = "SELECT * FROM `$table`";
     $result = mysql_query($sql);
+
+    // bad query?
+    if (!$result)
+    {
+      echo "bad query: $sql\n";
+      return;
+    }
+
     while ($row = mysql_fetch_array($result, MYSQL_ASSOC))
     {
       // getting field names from database (because of MYSQL_ASSOC)
@@ -97,10 +105,22 @@
   // argument processor: each argument is a table name to generate
   // - no arguments generates all
   require_once('generate_fixtures_tables.php');
-  $argTables = $tables;
   if (count($argv) > 1)
   {
-    $argTables = array_slice($argv, 1);
+    if ($argv[1] == 'all')
+    {
+      $argTables = $tables;
+    }
+    else
+    {
+      $argTables = array_slice($argv, 1);
+    }
+
+  }
+  else
+  {
+    echo "use \"{$argv[0]} all\" to generate all fixtures\n";
+    exit();
   }
 
   // loop through each table and generate fixture files

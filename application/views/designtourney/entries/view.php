@@ -6,6 +6,7 @@
       <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_uri->user_name) ?>">
         <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
       </a>
+      - Entry No. <?= $entry->number ?>
     </h2>
 
     <? $name = strtolower($project->projectType()->_html->name) ?>

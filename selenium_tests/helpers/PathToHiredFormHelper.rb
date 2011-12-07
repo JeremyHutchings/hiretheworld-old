@@ -21,7 +21,39 @@ module PathToHiredFormHelper
 
     sendKeys $driver[:id => 'skills'], 'Photoshop, Adobe Illustrator'
 
-    sendKeys $driver[:id => 'budget_fixed'], '300'
+    job_type = $driver[:id => 'choose_job_type']
+    click job_type
+    if type.include? 'hourly'
+      job_type.find_elements( :tag_name => 'option' ).find do |option|
+        option.text == 'Hourly'
+      end.click
+      
+      duration = $driver[:id => 'duration']
+      click duration
+      duration.find_elements(:tag_name => 'option').find do |option|
+        option.text == '1 to 3 months'
+      end.click
+      
+      workload = $driver[:id => 'workload']
+      click workload 
+      workload.find_elements(:tag_name => 'option').find do |option|
+        option.text == '10 to 30 hours a week'
+      end.click
+
+    elsif type.include? 'per_unit'
+      job_type.find_elements( :tag_name => 'option' ).find do |option|
+        option.text == 'Per Unit'
+      end.click
+      sendKeys $driver[:id => 'unit_name'], 'Dinasour'
+    else
+      job_type.find_elements( :tag_name => 'option' ).find do |option|
+        option.text == 'Fixed Budget'
+      end.click
+    end
+      
+    sendKeys $driver[:id => 'budget_general'], '300.00'
+    click $driver[:id => 'copyright']
+
     if type.include? 'private'
       if !$driver[:id => 'private'].displayed?
         click $driver[:id => 'advanced_options_toggle']
