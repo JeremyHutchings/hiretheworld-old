@@ -813,6 +813,25 @@ class Users extends CI_Controller {
     }
   }
 
+  function processProfileKeyword()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $array = array_unique(explode('|', $this->input->post('input_keyword')));
+      var_dump($array);
+      $keyword = add_symbol($this->input->post('keyword_description'), $array, '[[', ']]');
+      $this->auth_user->keyword_description = $keyword;
+      $this->auth_user->save();
+      $data['data'] = $this->input->post('keyword_description');
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in to change your keyword description.');
+      redirect('users/login');
+    }
+  }
+
   function processProfileStatus()
   {
     if( $this->auth_user->loggedIn() )
@@ -824,7 +843,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in to save your personal information.');
+      $this->session->set_usermsg(4, 'Please log in to change your personal status.');
       redirect('users/login');
     }
   }
@@ -1025,6 +1044,31 @@ class Users extends CI_Controller {
           'success' => false,
           'action' => 'login'
       );
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
+  }
+
+  // use when user type a skill in the skill box
+  function addSkill($skill)
+  {
+    if($this->auth_user->loggedIn())
+    {
+     $skill_id = $this->auth_user->saveSkill(
+        $skill,
+        array(
+          'level'       => 0,
+          'featured'    => 0
+          )
+        );
+      $data['section'] = 'skills';
+      $data['level'] = 0;
+      $data['id'] = $skill_id;
+      $data['skill'] = $skill;
+      $ret = array(
+        'success' => true,
+        'view' => $this->load->view('profile/updateSection', $data, true)
+      ); 
+    }
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
     return;
   }
@@ -1465,6 +1509,7 @@ class Users extends CI_Controller {
       $data['employmentObject'] = $this->employment;
       $data['educationObject'] = $this->education;
       $data['users_links'] = $this->users_links->all($this->user->id);
+      $data['keyword_description'] = add_html_tag($this->user->keyword_description, '[[', ']]', '<strong>', '</strong>');
     }
     elseif ($page == 'portfolio')
     {

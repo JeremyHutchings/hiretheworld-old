@@ -55,7 +55,7 @@ div .divider {
 }
 
 #profile textarea#status {
-  height: 20px;
+  height: 15px;
   border: solid 2px #0892C6;
   width: 545px;
   padding: 5px 12px;
@@ -64,17 +64,17 @@ div .divider {
   font-weight: bold;
   color: #0892C6;
   z-index: 0;
-  min-height: 20px;
+  min-height: 15px;
   margin-bottom: 8px;
   resize: none;
+  overflow: hidden;
 }
 
 #profile textarea#keyword_description {
   min-height: 60px;
   height: 60px;
-  width: 453px;
+  width: 468px;
   border-width: 2px;
-  padding: 5px 12px;
   font-size: 14px;
   font-weight: bold;
   color: #BBB;
@@ -86,12 +86,17 @@ div .divider {
 #profile #page-header .placeholder#keyword {
   width: 453px;
   font-size: 14px;
+  color: #666;
+  top: 2px;
+  left: 7px;
+}
+
+#profile #page-header .placeholder#keyword strong {
+  color: black;
 }
 
 #profile #page-header .placeholder {
   position: absolute;
-  top: 5px;
-  left: 14px;
   font-weight: bold;
   z-index: 1;
   cursor: text;
@@ -101,7 +106,9 @@ div .divider {
   font-style: italic;
   color: #0892C6;
   width: 545px;
-    font-size: 13px;
+  font-size: 13px;
+  top: 6px;
+  left: 14px;
 }
 
 #profile #page-header #keyword-container {

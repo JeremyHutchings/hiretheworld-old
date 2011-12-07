@@ -1,5 +1,5 @@
 <? 
-  $skills = $user->skills();
+  $skills = $user->skills(null, 'desc');
   $empty_skills = empty($skills);
 ?>
 
@@ -27,7 +27,7 @@
     <? endif ?>
   </div>
   <hr class = "section-divider">
-  <div class = "span-15" id = "sub-section">
+  <div class = "span-15 skills-section" id = "sub-section">
   <?= form_hidden('section_name', 'skills') ?>
     <? if( $edit ): ?>
       <div class = "span-15 highlight hidden" id = "body-add">

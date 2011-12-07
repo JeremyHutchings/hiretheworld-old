@@ -28,6 +28,29 @@
     return url_title(strtolower($var));
   }
 
+  function add_html_tag($string, $open_symbol, $close_symbol, $open_tag, $close_tag)
+  {
+    $string = str_replace($open_symbol, $open_tag, $string);
+    $string = str_replace($close_symbol, $close_tag, $string);
+    return $string;
+  }
+
+  function add_symbol($string, $array, $open_symbol, $close_symbol)
+  {
+    if(!is_array($array)) return $string;
+    foreach($array as $val)
+    {
+      if(!empty($val))
+        $string = preg_replace('/\b'.$val.'\b/i', $open_symbol.$val.$close_symbol, $string);
+    }
+    return $string;
+  }
+
+  function remove_symbol($string, $open_symbol, $close_symbol)
+  {
+    return str_replace(array($open_symbol, $close_symbol), '', $string);
+  }
+
   function excerpt($var,$length=200)
   {
     return strip_tags( nl2br( substr($var,0,$length) ) );

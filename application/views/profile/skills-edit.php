@@ -4,6 +4,7 @@
       <div class="span-2 bold prepend-top1 last">
         Skill:
       </div>
+      <?= form_input('skill_id', empty($skillData)?'':$skillData->id, 'class="hidden"') ?>
       <?= form_input('skill',empty($skillData)?'':$skillData->name,'class="required span-4" maxlength="50"') ?>
       <div class="span-2 bold prepend-top1 last">Level:</div>
       <?= form_dropdown('level',skill::$_LEVELS, empty($skillData)?'':$skillData->level, 'class="span-4"') ?>

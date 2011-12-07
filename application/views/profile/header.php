@@ -1,7 +1,6 @@
 <? // PAGE HEADER ?>
 <div id="page-header">
   <? // top part ?>
-  
   <div class = "span-15 frame grey last append-bottom">
     <div class = "span-2 relative" id = "avatar-container">
       <img src="<?= $this->auth_user->avatar() ?>" alt ="&nbsp"/>
@@ -25,13 +24,15 @@
       <? if($edit): ?>
         <?= form_hidden('all_skills',json_encode($skills) ) ?>
         <div class = "relative span-15">
+        <form id="keywordDescription-form" action="<?= site_url('users/processProfileKeyword') ?>" method="post">
+        <?= form_hidden('input_keyword') ?>
         <?= form_textarea(array('name' => 'keyword_description', 'id' => 'keyword_description', 'maxlength'=>200, 'class'=>'span-12')) ?>
-
-        <!--
-        <span class = "placeholder" id = "keyword"><?= empty($user->keyword_description)?'I am working on...':$user->keyword_description?></span>
-        -->
+        </form>
+        
+        <span class = "placeholder" id = "keyword"><?= empty($keyword_description)?'I am working on...':$keyword_description?></span>
+        
         </div>
-        <div class = "span-3 align-right last prepend-small2 hidden" id = "save-key">
+        <div class = "span-3 align-right last prepend-small2" id = "save-key">
           <a href = "#" class = "action small btn-key-save">save</a>
         </div>
       <? else: ?>

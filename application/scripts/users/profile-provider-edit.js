@@ -39,7 +39,8 @@ $(function(){
             if(section.attr('id') == 'body-edit')
               section.prev('#body').show().html(data.view);
             else if(section.attr('id') == 'body-add') {
-              if(section.parents('div#sub-section').find('#body').length > 0)
+              if(section.parents('div#sub-section').find('#body').length > 0 && name != 'skills'
+              || (section.parents('div#sub-section').find('#body').length >0 && section.parents('div#sub-section').find('#body').length % 2 == 0))
                 section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
               section.parents('div#sub-section').show().append(data.view);
             }
@@ -248,17 +249,31 @@ $(function(){
       maxWidth: 120
     });
     $('form#profileStatus-form').ajaxSubmit({
-      
       success: function(data) {
         $('#page-header .placeholder#status').show().html(data);
         $('textarea#status').val('');
         $('div#update-status').hide();
         $.modal.close();
-        $('textarea#status').height($('#page-header .placeholder#status').height());
+        $('textarea#status').height($('#page-header .placeholder#status').height()-4);
       },
       error: function(){$.modal.close();}
     });
-   
+  });
+
+  $('a.btn-key-save').click(function(ev){
+    ev.preventDefault();
+    $('#ajax-loader').modal({
+      close: false,
+      maxHeight: 70,
+      maxWidth: 120
+    });
+    $('input[name="input_keyword"]').val(input_keyword);
+    $('form#keywordDescription-form').ajaxSubmit({
+      success: function(data) {
+        $.modal.close();
+      },
+      error: function(){$.modal.close();}
+    });
   });
 
 
@@ -274,7 +289,7 @@ $(function(){
     $('textarea#status').focus();
   });
   if($('#page-header .placeholder#status').height() > $('textarea#status').height())
-    $('textarea#status').height($('#page-header .placeholder#status').height());
+    $('textarea#status').height($('#page-header .placeholder#status').height()-4);
 
   /********** END *******************/
 
@@ -285,8 +300,10 @@ $(function(){
   });
 
   // get the selected value
+  var input_keyword = $('input[name="input_keyword"]').val();
   $('textarea#keyword_description').result(function(event, data, formatted) {
-
+    input_keyword += formatted + '|';
+    addSkill(formatted);
   });
 
   var addAutocomplete = function(){
@@ -299,12 +316,23 @@ $(function(){
       minChars: 2,
       formatItem: function(row) 
       {
-        return '<em>'+row.name+'</em>';
+        return row.name;
       },
       formatResult: function(row)
       {
-        return '<em>'+row.name+'</em>'; 
+        return row.name; 
       }
+    });
+  }
+
+  var addSkill = function(name){
+    var parent = $('div.skills-section');
+    var length = parent.find('#body').length;
+    $.getJSON($('#base_url').val()+'users/addSkill/'+name, function(data)
+    {
+      if( length > 0 && length % 2 == 0 )
+        parent.append('<div class="span-15">&nbsp</div>');
+      parent.append(data.view);
     });
   }
 })
