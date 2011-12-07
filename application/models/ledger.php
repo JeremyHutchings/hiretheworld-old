@@ -3780,4 +3780,74 @@ class Ledger extends BaseModel
  *   according to the parameter set in the protected method
  *   ledgerFilter.
  *
+ * - listTransactions may be used to get matching transactions.  These
+ *   methods are an interface to the ledgerFilter.  listTransactionPairs
+ *   should be noted because it returns records grouped by transaction
+ *   pair.  This allows the ledger table to be used like a single row
+ *   per transaction format table (instead of the double row per
+ *   transaction format).
+ *
+ * - undoTransactionIds and reverseTransactionIds are used to revert
+ *   transactions.  Undo leaves the records 'visible' in the ledger,
+ *   but reverse marks the affected records as not normally visible.
+ *
+ * - transfer is the most basic operation in the ledger: it moves an
+ *   amount from one user/account/state to another.  E.g., this method
+ *   may be used to transfer funds from a user's default account to a
+ *   project account, or from a user's project account to another user's
+ *   project account.  When using the transfer function, there is only
+ *   one parameter for $amount, so that value is enforced to be the same
+ *   on both sides of the transaction.  All the other fields may be set
+ *   with custom values.  Transfers may be specified in a currency other
+ *   than the default (USD), and may include an optional note or invoice
+ *   id.
+ *
+ *   - Add/use credits/discounts are convenience methods that call
+ *     transfer.
+ *
+ * - The set of methods fundUser, fundProject, and transferProject are
+ *   immediate in that they attempt to charge a payment method if there
+ *   are not enough funds available.  Existing funds are transferred if
+ *   they are available.
+ *
+ *   - fundUser funds a user's default account
+ *
+ *   - fundProject funds a user's project account through his default
+ *     account
+ *
+ *   - transferProject funds another user's project account through the
+ *     source user's project account (which may also be backed by the
+ *     source user's default account)
+ *
+ * - withdrawProject and withdrawUser transfer funds out of a user's
+ *   project account to his default account, and from his default
+ *   account to his external account (respectively).
+ *
+ * - The set of methods proposeTransfer, pendingTransfer,
+ *   acceptTransfer, rejectTransfer, completeTransfer are used to
+ *   queue up transfer requests.
+ *
+ *   - proposeTransfer queues up transfers that may be accepted or
+ *     rejected (using acceptTransfer and rejectTransfer respectively).
+ *     When a proposed transfer is accepted, the transfer goes into the
+ *     pending state where it will get processed by completeTransfer.
+ *
+ *   - pendingTransfer queues up a transfer to be processed later by
+ *     completeTransfer.
+ *
+ *   - completeTransfer should be run periodically by a cron job.  This
+ *     method will charge payment methods through the payment method
+ *     class.  Successful transactions are always recorded in the ledger
+ *     so that we always have a record of how much money a user has in
+ *     his account.  completeTransfer is implemented by a series of
+ *     smaller helper methods.
+ *
+ * --------------------------------------------------------------------
+ *
+ * - The reset method is used to reset the internal state of the leger
+ *   model's static variables (necessary because most of the ledger
+ *   model's functions are static.
+ *
+ * - The method chargePaymentMethodForceFail is used to force a failure
+ *   on a payment method.  This is necessary to support unit testing.
  */
