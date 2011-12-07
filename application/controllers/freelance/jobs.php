@@ -366,11 +366,15 @@ class Jobs extends CI_Controller {
     $data['response'] = true;
 
     // Read from the cookie, if there is one
-    $cookie = $this->input->cookie('htw_freelance_job');
-    //if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
-//      $this->job->read( $cookie_job->id );
-  
-    if( $this->input->post('id') ) $this->job->read($this->input->post('id'));
+    if( $this->input->post('id') ) 
+      $this->job->read($this->input->post('id'));
+    else
+    {
+      $cookie = $this->input->cookie('htw_freelance_job');
+      if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+        $this->job->read( $cookie_job->id );
+    }
+      
     $this->job->populate( $this->input );
 
     if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
