@@ -57,10 +57,16 @@ update skills set category_id = 1 where id in (993, 1058, 292, 232);
 
 //////////////////////////////////////////*/
 -- Consolidate HTML
-update users_skills set skill_id = 292 where skill_id in (146);
+update users_skills   set skill_id = 292 where skill_id in (146);
+-- Special case - there's one job using 146 (XHTML) and it's also using 292 (HTML), so just delete rows like this
+delete from fr_jobs_skills where job_id = 164 and skill_id = 146;
+-- Do the rest
+update fr_jobs_skills set skill_id = 292 where skill_id in (146);
+
 delete from skills where id in (146);
 -- Consolidate javascript
-update users_skills set skill_id = 292 where skill_id in (146);
+update users_skills   set skill_id = 292 where skill_id in (146);
+update fr_jobs_skills set skill_id = 292 where skill_id in (146);
 delete from skills where id in (146);
 
 
@@ -70,16 +76,20 @@ delete from skills where id in (146);
 
 //////////////////////////////////////////*/
 -- Consolidate Logo Design
-update users_skills set skill_id = 1049 where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
+update users_skills   set skill_id = 1049 where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
+update fr_jobs_skills set skill_id = 1049 where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
 delete from skills where id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
 -- Consolidate Branding
-update users_skills set skill_id = 1062 where skill_id in (1303);
+update users_skills   set skill_id = 1062 where skill_id in (1303);
+update fr_jobs_skills set skill_id = 1062 where skill_id in (1303);
 delete from skills where id in (1303);
 -- Consolidate Illustration
-update users_skills set skill_id = 274 where skill_id in (1226);
+update users_skills   set skill_id = 274 where skill_id in (1226);
+update fr_jobs_skills set skill_id = 274 where skill_id in (1226);
 delete from skills where id in (1226);
 -- Consolidate Print Design
-update users_skills set skill_id = 1097 where skill_id in (1249, 1285, 1162);
+update users_skills   set skill_id = 1097 where skill_id in (1249, 1285, 1162);
+update fr_jobs_skills set skill_id = 1097 where skill_id in (1249, 1285, 1162);
 delete from skills where id in (1249, 1285, 1162);
 
 
@@ -89,36 +99,46 @@ delete from skills where id in (1249, 1285, 1162);
 
 //////////////////////////////////////////*/
 -- Consolidate Creative Suite
-update users_skills set skill_id = 1192 where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
+update users_skills   set skill_id = 1192 where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
+update fr_jobs_skills set skill_id = 1192 where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
 delete from skills where id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
 -- Consolidate Photoshop
-update users_skills set skill_id = 42 where skill_id in (1140, 998, 1259);
+update users_skills   set skill_id = 42 where skill_id in (1140, 998, 1259);
+update fr_jobs_skills set skill_id = 42 where skill_id in (1140, 998, 1259);
 delete from skills where id in (1140, 998, 1259);
 -- Consolidate Illustrator
-update users_skills set skill_id = 43 where skill_id in (997, 1257);
+update users_skills   set skill_id = 43 where skill_id in (997, 1257);
+update fr_jobs_skills set skill_id = 43 where skill_id in (997, 1257);
 delete from skills where id in (997, 1257);
 -- Consolidate InDesign
-update users_skills set skill_id = 131 where skill_id in (1099);
+update users_skills   set skill_id = 131 where skill_id in (1099);
+update fr_jobs_skills set skill_id = 131 where skill_id in (1099);
 delete from skills where id in (1099);
 -- Consolidate Flash
-update users_skills set skill_id = 27 where skill_id in (1262);
+update users_skills   set skill_id = 27 where skill_id in (1262);
+update fr_jobs_skills set skill_id = 27 where skill_id in (1262);
 delete from skills where id in (1262);
 -- Consolidate Dreamweaver
-update users_skills set skill_id = 993 where skill_id in (1151, 1308);
+update users_skills   set skill_id = 993 where skill_id in (1151, 1308);
+update fr_jobs_skills set skill_id = 993 where skill_id in (1151, 1308);
 delete from skills where id in (1151, 1308);
 -- Consolidate PageMaker
-update users_skills set skill_id = 1293 where skill_id in (1437);
+update users_skills   set skill_id = 1293 where skill_id in (1437);
+update fr_jobs_skills set skill_id = 1293 where skill_id in (1437);
 delete from skills where id in (1437);
 -- Consolidate After Effects
-update users_skills set skill_id = 1083 where skill_id in (1318);
+update users_skills   set skill_id = 1083 where skill_id in (1318);
+update fr_jobs_skills set skill_id = 1083 where skill_id in (1318);
 delete from skills where id in (1318);
 
 
 -- Consolidate CorelDraw
-update users_skills set skill_id = 161 where skill_id in (169, 1012, 1436);
+update users_skills   set skill_id = 161 where skill_id in (169, 1012, 1436);
+update fr_jobs_skills set skill_id = 161 where skill_id in (169, 1012, 1436);
 delete from skills where id in (169, 1012, 1436);
 -- Consolidate QuarkXPress
-update users_skills set skill_id = 992 where skill_id in (1069, 1235);
+update users_skills   set skill_id = 992 where skill_id in (1069, 1235);
+update fr_jobs_skills set skill_id = 992 where skill_id in (1069, 1235);
 delete from skills where id in (1069, 1235);
 
 
@@ -128,19 +148,24 @@ delete from skills where id in (1069, 1235);
 
 //////////////////////////////////////////*/
 -- Consolidate Office
-update users_skills set skill_id = 1033 where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
+update users_skills   set skill_id = 1033 where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
+update fr_jobs_skills set skill_id = 1033 where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
 delete from skills where id in (1128, 1129, 1193, 1163, 1031, 1029);
 -- Consolidate Excel
-update users_skills set skill_id = 388 where skill_id in (1344, 1175);
+update users_skills   set skill_id = 388 where skill_id in (1344, 1175);
+update fr_jobs_skills set skill_id = 388 where skill_id in (1344, 1175);
 delete from skills where id in (1344, 1175);
 -- Consolidate Word
-update users_skills set skill_id = 1423 where skill_id in (1345);
+update users_skills   set skill_id = 1423 where skill_id in (1345);
+update fr_jobs_skills set skill_id = 1423 where skill_id in (1345);
 delete from skills where id in (1345);
 -- Consolidate Powerpoint
-update users_skills set skill_id = 1339 where skill_id in (1346);
+update users_skills   set skill_id = 1339 where skill_id in (1346);
+update fr_jobs_skills set skill_id = 1339 where skill_id in (1346);
 delete from skills where id in (1346);
 -- Consolidate Access
-update users_skills set skill_id = 31 where skill_id in (1347);
+update users_skills   set skill_id = 31 where skill_id in (1347);
+update fr_jobs_skills set skill_id = 31 where skill_id in (1347);
 delete from skills where id in (1347);
 
 /*//////////////////////////////////////////
@@ -149,7 +174,8 @@ delete from skills where id in (1347);
 
 //////////////////////////////////////////*/
 -- Consolidate Java
-update users_skills set skill_id = 98 where skill_id in (1006);
+update users_skills   set skill_id = 98 where skill_id in (1006);
+update fr_jobs_skills set skill_id = 98 where skill_id in (1006);
 delete from skills where id in (1006);
 
 /*//////////////////////////////////////////
