@@ -1418,6 +1418,7 @@ class Users extends CI_Controller {
     $this->load->model('project', 'project', true);
     $this->load->model('job', 'job', true);
     $this->load->model('category', 'category', true);
+    $this->load->model('skill', 'skill', true);
     $this->load->helper( 'encoding_helper' );
 
     $data['systemProjectObj'] = $this->systemproject;
@@ -1427,6 +1428,7 @@ class Users extends CI_Controller {
     $data['dt_user'] = $this->dt_user;
     $data['roles'] = $this->getRoles();
     $data['countries'] = $this->getCountries();
+    $data['skills'] = $this->skill->all();
 
     $this->load->model('assignment', 'assignment', true);
     $data['assignmentObject'] = $this->assignment;
@@ -1452,7 +1454,6 @@ class Users extends CI_Controller {
     {
       $this->load->model('category', 'category', true);
       $this->load->model('subcategory', 'subcategory', true);
-      $this->load->model('skill', 'skill', true);
       $this->load->model('employment', 'employment', true);
       $this->load->model('education', 'education', true);
       $this->load->model('users_links', 'users_links', true);

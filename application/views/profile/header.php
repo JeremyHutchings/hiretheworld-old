@@ -23,6 +23,7 @@
       <hr>
 
       <? if($edit): ?>
+        <?= form_hidden('all_skills',json_encode($skills) ) ?>
         <div class = "relative span-15">
         <?= form_textarea(array('name' => 'keyword_description', 'id' => 'keyword_description', 'maxlength'=>200, 'class'=>'span-12')) ?>
 

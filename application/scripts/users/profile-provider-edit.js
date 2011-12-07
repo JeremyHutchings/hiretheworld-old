@@ -277,4 +277,34 @@ $(function(){
     $('textarea#status').height($('#page-header .placeholder#status').height());
 
   /********** END *******************/
+
+
+  // keyword description
+  $('textarea#keyword_description').click(function(){
+    addAutocomplete();
+  });
+
+  // get the selected value
+  $('textarea#keyword_description').result(function(event, data, formatted) {
+
+  });
+
+  var addAutocomplete = function(){
+    var skills = $('input[name="all_skills"]').val();
+    skills = eval('(' + skills + ')');
+    $('textarea#keyword_description').autocomplete(skills,
+    {
+      multiple:true,
+      matchContains:true,
+      minChars: 2,
+      formatItem: function(row) 
+      {
+        return '<em>'+row.name+'</em>';
+      },
+      formatResult: function(row)
+      {
+        return '<em>'+row.name+'</em>'; 
+      }
+    });
+  }
 })
