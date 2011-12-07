@@ -252,21 +252,3 @@ update `dt_projects`
 inner join `mkt_metadata_contest` on `dt_projects`.`id` = `mkt_metadata_contest`.`contest_id`
 set `mkt_material_checked` = 1
 where `mkt_material_checked` = 0;
-
-/*
-  Testing SQL to select the same contests as old SQL for mkt contest page based off new tables
-*/
-select `contest_id`, `mkt_metadata_contest_summary`.`name`, `owner_id`, `project_type_id`
-from `mkt_metadata_contest_summary`
-inner join `dt_project_types` on `mkt_metadata_contest_summary`.`project_type_id` = `dt_project_types`.`id`
-and `dt_project_types`.`name` = 'Logo'
-and `mkt_metadata_contest_summary`.`contest_id` not in
-  (
-    select `source_id` from `projects_features`
-    inner join `features_available` on `features_available`.`id` = `projects_features`.`feature_id`
-    where `projects_features`.`site` = 2
-    and `features_available`.`code` in ('see', 'nda')
-  )
-and `mkt_metadata_contest_summary`.`deleted` = 0
-group by `mkt_metadata_contest_summary`.`start_date` desc limit 5
-;
