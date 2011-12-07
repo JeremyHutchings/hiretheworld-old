@@ -70,7 +70,7 @@
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
         <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?>
-        <div class="span-12 grey-background message-box <?= $message_box ?>">
+        <div class="span-12 bg-dark-grey message-box <?= $message_box ?>">
           <div class = "span-12 red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
 
           <? if( $message ): ?>
@@ -120,12 +120,12 @@
       </form>
 
       <? elseif( $withdrawn ): ?>
-      <div class="span-12 grey-background message-box short align-center ">
+      <div class="span-12 bg-dark-grey message-box short align-center ">
         <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
         <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Re-apply</a>
       </div>
       <? elseif ($rejected): ?>
-        <div class="span-12 grey-background message-box short align-center ">
+        <div class="span-12 bg-dark-grey message-box short align-center ">
         <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
       </div>
       <? endif ?>

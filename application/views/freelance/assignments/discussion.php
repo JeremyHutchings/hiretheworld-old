@@ -12,18 +12,18 @@
       <? $this->load->view('jobs/interview-thread'); ?>
     </div>
 
-    <? if( $application->allowMessage($this->auth_user) ): ?>
+    <? //if( $application->allowMessage($this->auth_user) ): ?>
     <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
       <?= form_hidden('assignment_id', $assignment->id) ?>
-      <div class="grey-background message-box">
+      <div class="bg-dark-grey message-box">
         <div class = "red bold" id = "error-box">&nbsp</div>
         <div>
         <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
         </div>
-        <a class="btn-submit action small" href="#" >Send</a>
+        <a class="btn-submit action small right" href="#" >Send</a>
        </div>
       </div>
     </form>
-    <? endif ?>
+    <? //endif ?>
   </div>
 </div>

@@ -25,7 +25,7 @@ $(function(){
   
   $('a#expand-collapse').click(function(ev){
     ev.preventDefault();
-    var page = $(this).parents('div#candidate').find('div#collapse');
+    var page = $(this).parents('div.candidate').find('div#collapse');
     if(page.is(":visible")){
       $(this).removeClass('icon-collapse-right').addClass('icon-expand-right');
       page.hide('fast');
@@ -36,33 +36,6 @@ $(function(){
       page.show('fast');
       $(this).parents('div#candidate').find('div.interview').scrollTop($(this).parents('div#candidate').find('div.interview-thread').height());
     }    
-  });
-
-  $('div#coverletter-content').each(function(index){
-    var self = this;
-
-    var allowedHeight = $(this).parents('div#left-col').height()-$(this).parents('div#left-col').find('div#application-header').height()-58;
-    var originalHeight = $(this).height()-20;
-    var currentHeight = 0;
-    var fncExpand = function(ev){
-      ev.preventDefault();
-      currentHeight = $(self).height();
-      if(currentHeight > allowedHeight){
-        currentHeight = allowedHeight;
-        $(self).next('a#read-more').html('Read More');
-      }
-      else {
-        currentHeight = originalHeight;
-        $(self).next('a#read-more').html('Close');
-      }
-      $(self).height(currentHeight);
-    }
-
-    if( originalHeight > allowedHeight ){
-      currentHeight = allowedHeight;
-      $(this).height(currentHeight);
-      $(this).next('a#read-more').show().click(fncExpand);
-    }
   });
 
   $('input[name="provider_title"]').qtip({
