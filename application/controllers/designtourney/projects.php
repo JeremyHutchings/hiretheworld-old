@@ -2018,6 +2018,12 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function sendNewsletter()
+  {
+    $data['contests'] = $this->project->newsletterContests();
+    $this->load->view('emails/newsletter', $data);
+  }
+
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/

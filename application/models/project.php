@@ -732,6 +732,19 @@ class Project extends BaseProject
       ->result();
   }
 
+  public function newsletterContests( $limit=5 )
+  {
+    return $this->db->select('contest_id, name, niche_name, owner_id, entry_id, prize_amount, count(dt_entries.project_id) as num_entries')
+      ->join('dt_entries', 'mkt_metadata_contest_summary.contest_id = dt_entries.project_id', 'inner')
+      ->join('mkt_metadata_niches', 'mkt_metadata_contest_summary.mkt_metadata_niche_id = mkt_metadata_niches.id', 'left outer')
+      ->group_by('dt_entries.project_id')
+      ->order_by('start_date', 'desc')
+      ->limit($limit)
+      ->get('mkt_metadata_contest_summary')
+      ->result();
+  }
+
+
   /**
    * Returns paid projects, filtered by $project_type and $status if set.
    * Paid projects are projects in the design contest (dt_projects) table.

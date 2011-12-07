@@ -54,8 +54,8 @@ COMMENT = 'List of marketing types';
 
 
 
-create OR replace view `mkt_metadata_contest_summary` AS
-  select
+CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
+  SELECT
   mkt_metadata_contest.id,
   mkt_metadata_contest.contest_id,
   dt_projects.name,
@@ -64,30 +64,33 @@ create OR replace view `mkt_metadata_contest_summary` AS
   dt_projects.start_date,
   mkt_metadata_all_niches.mkt_metadata_niche_id,
   dt_entries.rating,
-  dt_projects_winners.prize_rank,
+  SUM(dt_prizes.amount) AS prize_amount,
   dt_projects.project_type_id,
   dt_projects.deleted
-  from mkt_metadata_contest
-  inner join dt_entries ON dt_entries.id = mkt_metadata_contest.entry_id
-  left outer join dt_projects on mkt_metadata_contest.contest_id = dt_projects.id
-  left outer join dt_projects_winners ON mkt_metadata_contest.entry_id = dt_projects_winners.entry_id
-  left outer join mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
+  FROM mkt_metadata_contest
+  INNER JOIN dt_entries ON dt_entries.id = mkt_metadata_contest.entry_id
+  INNER JOIN dt_prizes ON mkt_metadata_contest.contest_id = dt_prizes.project_id
+  LEFT OUTER JOIN dt_projects ON mkt_metadata_contest.contest_id = dt_projects.id
+  LEFT OUTER JOIN mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
+  WHERE dt_prizes.prize_rank = 1
+  GROUP BY dt_prizes.project_id
 ;
 
-create OR replace view `mkt_metadata_job_summary` AS
-  select
+CREATE OR REPLACE VIEW `mkt_metadata_job_summary` AS
+  SELECT
   mkt_metadata_job.id,
   mkt_metadata_job.job_id,
+  fr_jobs.title,
   mkt_metadata_all_niches.mkt_metadata_niche_id,
-  count(fr_candidates.job_id) AS num_applicants,
+  COUNT(fr_candidates.job_id) AS num_applicants,
   fr_jobs.budget,
   fr_jobs.type
-  from mkt_metadata_job
-  inner join fr_jobs ON fr_jobs.id = mkt_metadata_job.job_id
-  inner join fr_candidates ON fr_candidates.job_id = fr_jobs.id
-  left outer join mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_job.job_id
-  where fr_candidates.status >= 6
-  group by fr_candidates.job_id
+  FROM mkt_metadata_job
+  INNER JOIN fr_jobs ON fr_jobs.id = mkt_metadata_job.job_id
+  INNER JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
+  LEFT OUTER JOIN mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_job.job_id
+  WHERE fr_candidates.status >= 6
+  GROUP BY fr_candidates.job_id
 ;
 
 
@@ -161,7 +164,7 @@ select
   id as contest_id,
   (select entry_id from dt_projects_winners where project_id = dt_projects.id and prize_rank = 1) as entry_id
 from dt_projects
-where id in (101, 138, 160, 169, 184, 195, 221, 249, 265, 290, 333, 377, 406, 420, 429, 433, 48, 51, 530, 536, 538, 55, 601, 66, 77, 80, 98);
+where id in (101, 138, 160, 169, 184, 195, 221, 249, 265, 290, 333, 377, 406, 420, 429, 433, 48, 51, 530, 536, 538, 55, 601, 66, 77, 80, 98, 1200, 1069, 1092);
 
 /*
   Insert any mkt ready contests that we're currently using in landing pages, that aren't already here somewhere.
@@ -261,11 +264,37 @@ where `mkt_material_checked` = 0;
 
 /*
   Script for returning the 5 most recent mkt material contests highlighting (name, niche, owner, winning entry, prize, number of entries)
-/*
+*/
+select
+`contest_id`,
+`name`,
+`niche_name`,
+`owner_id`,
+`entry_id`,
+`prize_amount`,
+count(`dt_entries`.`project_id`) as `num_entries`
+from `mkt_metadata_contest_summary`
+inner join `dt_entries` on `mkt_metadata_contest_summary`.`contest_id` = `dt_entries`.`project_id`
+left outer join `mkt_metadata_niches` on `mkt_metadata_contest_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
+group by `dt_entries`.`project_id`
+order by `start_date` DESC
+limit 5
+;
 
 /*
   Script for returning the 5 most recent mkt material jobs highlighting (name, niche budget, type, applicants)
 */
+select
+`job_id`,
+`title`,
+`niche_name`,
+`num_applicants`,
+`budget`,
+`type`
+from `mkt_metadata_job_summary`
+left outer join `mkt_metadata_niches` on `mkt_metadata_job_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
+;
+
 
 /*
   Script for returning the 5 most recent mkt material freelancers highlighting (insert what to be highlighted here)
