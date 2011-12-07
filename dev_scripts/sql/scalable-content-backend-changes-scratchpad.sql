@@ -10,20 +10,23 @@ select * from dt_project_types;
 select * from subcategories;
 
 select * from skills
-where category_id = 5
+-- where category_id = 25
+where name like '%baz%'
 ;
 
-SELECT
+select * from users_skills
+where skill_id = 1355
+;
+
+select
 skills.id as skill_id,
 skills.name as skill_name,
 skills.category_id,
-count(*) as total_users,
-user_id
-FROM `htw`.`skills`
-inner join users_skills on skills.id = users_skills.skill_id
-where name like '%java%'
-group by skills.id, skills.name, skills.category_id
-order by user_id, total_users desc
+(select count(*) from users_skills where users_skills.skill_id = skills.id) as total_users,
+(select id from users_skills where users_skills.skill_id = skills.id limit 1) as first_or_only_user_id
+from skills
+where name like '% and %'
+order by total_users desc
 ;
 
 select
@@ -31,4 +34,4 @@ users_skills.*,
 skills.name as skill_name
 from users_skills
 inner join skills on skills.id = users_skills.skill_id
-where user_id = 6409;
+where user_id = 1989;
