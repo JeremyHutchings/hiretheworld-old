@@ -26,13 +26,10 @@
           <div class="mkt_contest">
             <h2> Past Great Contests </h2>
             <? foreach( $contests as $contest ): ?>
-              <?= "Contest ID: ".$contest->contest_id ?><br />
-              <?= "Name: ".$contest->name ?><br />
-              <?= "Niche: ".$contest->niche_name ?><br />
-              <?= "Owner ID: ".$contest->owner_id ?><br />
-              <?= "Entry ID: ".$contest->entry_id ?><br />
-              <?= "Prize Amount: ".$contest->prize_amount ?><br />
-              <?= "# of Entries: ".$contest->num_entries ?><br />
+              <p>
+                <?= "$".$contest->prize_amount." ".$contest->niche_name." Contest with ".$contest->num_entries." entries: " ?>
+                <a href=<?= site_url('designtourney/project/' . url_title($contest->name) . '/entries/' . $contest->contest_id)?> ><?= $contest->name ?></a><br />
+                <a href=<?= site_url('designtourney/entries/view/'.$contest->entry_id) ?> >Winning entry</a> by <a href=<?= site_url('profile/'.$contest->winner_name) ?> ><?= $contest->winner_name ?></a>
               <br />
             <? endforeach ?>
           </div>

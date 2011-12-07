@@ -265,34 +265,35 @@ where `mkt_material_checked` = 0;
 /*
   Script for returning the 5 most recent mkt material contests highlighting (name, niche, owner, winning entry, prize, number of entries)
 */
-select
+SELECT
 `contest_id`,
 `name`,
 `niche_name`,
-`owner_id`,
+`user_name` AS winner_name,
 `entry_id`,
+`owner_id`,
 `prize_amount`,
-count(`dt_entries`.`project_id`) as `num_entries`
-from `mkt_metadata_contest_summary`
-inner join `dt_entries` on `mkt_metadata_contest_summary`.`contest_id` = `dt_entries`.`project_id`
-left outer join `mkt_metadata_niches` on `mkt_metadata_contest_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
-group by `dt_entries`.`project_id`
-order by `start_date` DESC
-limit 5
+COUNT(`dt_entries`.`project_id`) AS `num_entries`
+FROM `mkt_metadata_contest_summary`
+INNER JOIN `dt_entries` ON `mkt_metadata_contest_summary`.`contest_id` = `dt_entries`.`project_id`
+LEFT OUTER JOIN `mkt_metadata_niches` ON `mkt_metadata_contest_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
+INNER JOIN `users` ON `dt_entries`.`designer_id` = `users`.`id`
+GROUP BY `dt_entries`.`project_id`
+ORDER BY `start_date` DESC
+LIMIT 5
 ;
-
 /*
   Script for returning the 5 most recent mkt material jobs highlighting (name, niche budget, type, applicants)
 */
-select
+SELECT
 `job_id`,
 `title`,
 `niche_name`,
 `num_applicants`,
 `budget`,
 `type`
-from `mkt_metadata_job_summary`
-left outer join `mkt_metadata_niches` on `mkt_metadata_job_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
+FROM `mkt_metadata_job_summary`
+LEFT OUTER JOIN `mkt_metadata_niches` ON `mkt_metadata_job_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
 ;
 
 
