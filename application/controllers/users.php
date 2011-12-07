@@ -813,7 +813,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function processProfileHeader()
+  function processProfileStatus()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -981,18 +981,11 @@ class Users extends CI_Controller {
     {
       $this->load->model('skill', 'skill', true);
       $data['skills'] = $this->skill->all();
-      if ($skillId == '')
-      {
-        $data['page'] = 'profile-provider-skill-add';
-        $data['view'] = 'users/profile-provider-skill-add';
-      }
-      else
-      {
+      if ($skillId)
         $data['skillData'] = &$this->auth_user->getSkill($skillId);
-        $data['page'] = 'profile-provider-skill-edit';
-        $data['view'] = 'users/profile-provider-skill-edit';
-      }
-
+     
+      $data['page'] = 'profile-provider-skill-edit';
+      $data['view'] = 'profile/skills-edit';
       $data['page_title'] = '';
       $data['page_description'] = '';
       $data['assets'] = get_assets('users/skills');
@@ -1009,25 +1002,31 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
-      $this->auth_user->saveSkill(
+      $skill_id = $this->auth_user->saveSkill(
           $this->input->post('skill'),
           array(
-            "skill_id"    => $this->input->post('skill_id'),
-            "experience"  => $this->input->post('experience'),
-            "level"       => $this->input->post('level'),
-            "last_used"   => $this->input->post('last_used'),
-            "description" => $this->input->post('description')
+            'skill_id'    => $this->input->post('skill_id'),
+            'level'       => $this->input->post('level'),
+            'featured'    => $this->input->post('featured')
             )
           );
       $this->auth_user->searchAcceptance();
-      $this->session->set_usermsg(2, 'Success! Your skills have been saved.');
-      redirect('freelancer-profile/'.$this->auth_user->user_name);
+      $data['section'] = 'skills';
+      $data['level'] = $this->input->post('level');
+      $data['id'] = $skill_id;
+      $data['skill'] = $this->input->post('skill');
+      $ret = array(
+        'success' => true,
+        'view' => $this->load->view('profile/updateSection', $data, true)
+      );
     }
     else
-    {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before saving your skills.');
-      redirect('users/login');
-    }
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   function delete_skills($skill_id, $user_id = null)
@@ -1412,12 +1411,14 @@ class Users extends CI_Controller {
     $data['owns'] = $this->auth_user->id === $this->user->id;
     $data['sections'] = $this->user->getProfileSectionOrder();
     $data['numberOfSections'] = count($data['sections']);
+    $data['featuredSkills'] = $this->user->getFeaturedSkills();
 
     $this->fr_user = $this->user->childModel('fr_user');
     $this->dt_user = $this->user->childModel('dt_user');
     $this->load->model('project', 'project', true);
     $this->load->model('job', 'job', true);
     $this->load->model('category', 'category', true);
+    $this->load->helper( 'encoding_helper' );
 
     $data['systemProjectObj'] = $this->systemproject;
 
@@ -2337,7 +2338,6 @@ class Users extends CI_Controller {
 
   private function getUserFeedback( $user, $page = null, $conditions = null, $order_by = null, $base_url = null)
   {
-    $this->load->helper( 'encoding_helper' );
     if( $page )
       $per_page = $page;
     else

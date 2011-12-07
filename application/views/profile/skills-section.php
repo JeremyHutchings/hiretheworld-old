@@ -1,5 +1,6 @@
 <? 
-  $empty_skills = true;
+  $skills = $user->skills();
+  $empty_skills = empty($skills);
 ?>
 
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
@@ -27,8 +28,28 @@
   </div>
   <hr class = "section-divider">
   <div class = "span-15" id = "sub-section">
-    <? if ( false ): ?>
-      <?= $user->_html->about ?>
+  <?= form_hidden('section_name', 'skills') ?>
+    <? if( $edit ): ?>
+      <div class = "span-15 highlight hidden" id = "body-add">
+      </div>
+    <? endif ?>
+    <? if ( !$empty_skills ): ?>
+    <? $counter = 0 ?>
+    <? $prepend = '' ?>
+      <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
+      <?= $prepend ?>
+      <? $counter++ ?>
+      <div class = "skills-container" id = "body">
+        <?= form_hidden('field_id', $skill->id) ?>
+        <div class = "span-4"><?= $skill->_html->name ?></div>
+        <div class="span-3 align-right"><?= starRating(round($skill->level)) ?></div>
+      </div>
+      <? if( $edit ): ?>
+        <div class = "span-15 highlight hidden" id = "body-edit">
+        </div>
+      <? endif ?>
+      <? $prepend = $counter%2 == 0?'<div class="span-15">&nbsp</div>':'' ?>
+      <? endforeach ?>
     <? elseif ( $edit ): ?>
       <a href="#" class = "add-info">+Help the world find you when they research for a specific skill set</a>
     <? endif ?>

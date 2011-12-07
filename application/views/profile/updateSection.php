@@ -5,7 +5,16 @@
 </div>
 <div class = "span-15 highlight hidden" id = "body-edit">
 </div>
-    
+
+<? elseif($section == 'skills'): ?>
+<div class = "skills-container" id = "body">
+  <?= form_hidden('field_id', $id) ?>
+  <div class = "span-4"><?= $skill ?></div>
+  <div class="span-3 align-right"><?= starRating(round($level)) ?></div>
+</div>
+<div class = "span-15 highlight hidden" id = "body-edit">
+</div>
+
 
 <? elseif($section == 'employment'): ?>
 <div class="span-15" id = "body">

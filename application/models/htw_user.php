@@ -68,6 +68,8 @@ class HTW_User extends BaseModel
   var $reset_password;
   /** $var_string */
   var $status;
+  /** $var_string */
+  var $keyword_description;
   /**#@-*/
 
   // Any NON-DB Attribute MUST start with _
@@ -1391,10 +1393,15 @@ class HTW_User extends BaseModel
   public function getSkill($skillId)
   {
     $query = "
-      SELECT skills.id, skills.name, users_skills.level, users_skills.experience, users_skills.last_used, users_skills.description
-      FROM users_skills left outer join skills on skills.id=users_skills.skill_id
-      WHERE skills.id = $skillId and users_skills.user_id = ".$this->id;
+      SELECT skills_and_subcategories.id, skills_and_subcategories.name, users_skills.level, users_skills.featured
+      FROM users_skills left outer join skills_and_subcategories on skills_and_subcategories.id=users_skills.skill_id
+      WHERE skills_and_subcategories.id = $skillId and users_skills.user_id = ".$this->id;
     return $this->db->query($query)->row();
+  }
+
+  public function getFeaturedSkills()
+  {
+    return $this->db->select('skills_and_subcategories.name')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit(5)->get()->result();
   }
 
   /**
@@ -1423,7 +1430,7 @@ class HTW_User extends BaseModel
     $data['skill_id'] = $CI->$name->id;
     $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$CI->$name->id);
     $this->db->insert('users_skills', $data);
-
+    return $data['skill_id'];
   }
 
   /**
@@ -1783,11 +1790,11 @@ class HTW_User extends BaseModel
     }
 
     if( isset($category) and $category->exists() )
-      $this->db->where('skills.category_id = '.$category->id);
+      $this->db->where('skills_and_subcategories.category_id = '.$category->id);
     elseif( isset($category) )
-      $this->db->where('skills.category_id IS null');
+      $this->db->where('skills_and_subcategories.category_id IS null');
 
-    $this->_skills = $this->db->select('skills.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->get('skills')->result();
+    $this->_skills = $this->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;
     return $this->_skills;
   }

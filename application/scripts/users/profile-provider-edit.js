@@ -217,10 +217,10 @@ $(function(){
     if(position == 1) return;
     var nextposition = Number(position) - 1;
     var element1 = $(this).parents('div#section-container');
-    var element2 = element1.next('div#section-container');
+    var element2 = element1.prev('div#section-container');
     $.get($('#base_url').val()+'users/changeSectionOrder/'+position+'/'+nextposition, function(data){
       if(data == 1){
-        element2.insertAfter(element1);
+        element1.insertBefore(element2);
         element1.find('input[name="sort_order"]').val(nextposition);
         element2.find('input[name="sort_order"]').val(position);
         if(position == 1){
@@ -247,14 +247,14 @@ $(function(){
       maxHeight: 70,
       maxWidth: 120
     });
-    $('form#profileHeader-form').ajaxSubmit({
+    $('form#profileStatus-form').ajaxSubmit({
       
       success: function(data) {
-        $('#page-header .placeholder').show().html(data);
+        $('#page-header .placeholder#status').show().html(data);
         $('textarea#status').val('');
         $('div#update-status').hide();
         $.modal.close();
-        $('textarea#status').height($('#page-header .placeholder').height());
+        $('textarea#status').height($('#page-header .placeholder#status').height());
       },
       error: function(){$.modal.close();}
     });
@@ -264,18 +264,17 @@ $(function(){
 
   // customized placeholder since placeholder doesnt work for IE 8!!!!
   /*********** START ***************/
-  $('div#status-box').css('cursor', 'pointer');
   $('textarea#status').focus(function(){
-    $('#page-header .placeholder').hide();
-     $('div#update-status').show();
+    $('#page-header .placeholder#status').hide();
+    $('div#update-status').show();
   });
 
-  $('#page-header .placeholder').click(function(ev){
+  $('#page-header .placeholder#status').click(function(ev){
     $(this).hide();
     $('textarea#status').focus();
   });
-  if($('#page-header .placeholder').height() > $('textarea#status').height())
-    $('textarea#status').height($('#page-header .placeholder').height());
+  if($('#page-header .placeholder#status').height() > $('textarea#status').height())
+    $('textarea#status').height($('#page-header .placeholder#status').height());
 
   /********** END *******************/
 })

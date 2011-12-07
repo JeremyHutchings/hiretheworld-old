@@ -45,7 +45,7 @@ div .divider {
   width: 104px; 
 }
 
-#profile input[name="present"] {
+#profile input[type="checkbox"] {
   margin-top: 7px;
 }
 
@@ -57,9 +57,9 @@ div .divider {
 #profile textarea#status {
   height: 20px;
   border: solid 2px #0892C6;
-  width: 471px;
+  width: 545px;
   padding: 5px 12px;
-  font-size: 14px;
+  font-size: 13px;
   font-style: italic;
   font-weight: bold;
   color: #0892C6;
@@ -69,18 +69,45 @@ div .divider {
   resize: none;
 }
 
+#profile textarea#keyword_description {
+  min-height: 60px;
+  height: 60px;
+  width: 453px;
+  border-width: 2px;
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #BBB;
+  z-index: 0;
+  margin-bottom: 8px;
+  resize: none;
+}
+
+#profile #page-header .placeholder#keyword {
+  width: 453px;
+  font-size: 14px;
+}
 
 #profile #page-header .placeholder {
   position: absolute;
   top: 5px;
   left: 14px;
-  font-size: 14px;
-  font-style: italic;
   font-weight: bold;
-  color: #0892C6;
-  width: 471px;
   z-index: 1;
   cursor: text;
+}
+
+#profile #page-header .placeholder#status {
+  font-style: italic;
+  color: #0892C6;
+  width: 545px;
+    font-size: 13px;
+}
+
+#profile #page-header #keyword-container {
+  color: #666;
+  font-size: 15px;
+  font-weight: bold;
 }
 
 #profile #overview hr.section-divider {
@@ -95,8 +122,8 @@ div .divider {
   padding-top: 5px;
 }
 
-#profile .prepend-top1{
-  padding-top: 5px;
+#profile .append-bottom1{
+  margin-bottom: 5px;
 }
 
 #profile .span-sidebar{
@@ -104,7 +131,14 @@ div .divider {
   float: left;
 }
 
-
+#profile .skills-container {
+  padding: 0px 12px 10px 0px;
+  float: left;
+  margin-bottom: -10px;
+  width: 280px;
+  position: relative;
+  z-index: 0;
+}
 
 #profile .add-info {
   text-decoration: none;
@@ -169,6 +203,8 @@ div .divider {
   background-color: #FFFC9F;
   padding: 10px;
   margin: -12px 0px -12px -12px;
+  position: relative;
+  z-index: 999;
 }
 
 #profile #body-add.highlight {

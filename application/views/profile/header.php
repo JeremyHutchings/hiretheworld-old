@@ -1,7 +1,7 @@
 <? // PAGE HEADER ?>
 <div id="page-header">
   <? // top part ?>
-  <form id="profileHeader-form" action="<?= site_url('users/processProfileHeader') ?>" method="post">
+  
   <div class = "span-15 frame grey last append-bottom">
     <div class = "span-2 relative" id = "avatar-container">
       <img src="<?= $this->auth_user->avatar() ?>" alt ="&nbsp"/>
@@ -20,38 +20,50 @@
         <span class = "divider"></span>
         Local Time: 10:47am
       </div>
-      
+      <hr>
+
       <? if($edit): ?>
         <div class = "relative span-15">
-          <?= form_textarea(array('name' => 'status', 'id' => 'status', 'maxlength'=>140, 'class'=>'span-13')) ?>
-          <span class = "placeholder"><?= empty($user->status)?'I am working on...':$user->status?></span>
+        <?= form_textarea(array('name' => 'keyword_description', 'id' => 'keyword_description', 'maxlength'=>200, 'class'=>'span-12')) ?>
+
+        <!--
+        <span class = "placeholder" id = "keyword"><?= empty($user->keyword_description)?'I am working on...':$user->keyword_description?></span>
+        -->
+        </div>
+        <div class = "span-3 align-right last prepend-small2 hidden" id = "save-key">
+          <a href = "#" class = "action small btn-key-save">save</a>
         </div>
       <? else: ?>
-        <div class = "span-12" id = "status-box">
+        <div class = "span-12" id = "keyword-container">
+          <?= $user->keyword_description?>
+        </div>
+      <? endif ?>
+
+      
+    </div>
+    <? if($edit): ?>
+      <div class = "relative span-12" id = "status-container">
+      <form id="profileStatus-form" action="<?= site_url('users/processProfileStatus') ?>" method="post">
+        <?= form_textarea(array('name' => 'status', 'id' => 'status', 'maxlength'=>140, 'class'=>'span-12')) ?>
+      </form>
+        <span class = "placeholder" id = "status"><?= empty($user->status)?'I am working on...':$user->status?></span>
+      </div>
+      <div class = "span-3 align-right last prepend-small2 hidden" id = "update-status">
+        <a href = "#" class = "action small btn-update">Update</a>
+      </div>
+    <? else: ?>
+      <div class = "span-14" id = "status-box">
         <?= $user->status ?>
       </div>
-      <? endif ?>
-    </div>
-    <div class = "span-12 last prepend-top1">
-      <span class = "header-lg">Specialization: 
-      </span>
-      <a href = "#" class = "icon icon-profile-edit">Edit</a>
-    </div>
-    <div class = "span-3 align-right last prepend-small2 hidden" id = "update-status">
-      <a href = "#" class = "action small btn-update">Update</a>
-    </div>
-    <div class = "span-15 last">
-      Website design blahblah blah
-    </div>
-    <div class = "span-15 last">
-      <div class = "header-lg">Other areas of expertise:
-      </div>
-    </div>
-    <div class = "span-15 last">
-      Website design blahblah blah
+    <? endif ?>
+    <div class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</div>
+    <div class = "span-15">
+    <? foreach($featuredSkills as $skill): ?>
+      <a class = "action yellow sticky small append-bottom1"><?= $skill->name ?></a>
+    <? endforeach ?>
     </div>
   </div>
-  </form>
+  
   
   <? // Tabs ?>
   <? $viewPublic = $edit ? '' : '/true' ?>
