@@ -80,14 +80,10 @@ class Assignments extends CI_Controller {
         return;
       }
 
-      $this->load->model('comment', 'comment', true);
-
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
-      $data['comments'] = $this->comment->application( $application );
-      $data['commentObject'] = $this->comment;
 
       $data['view'] = 'assignments/view';
       $data['page_title'] = 'Contract &raquo; ' .$this->job->title;

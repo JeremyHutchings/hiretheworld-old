@@ -3,27 +3,19 @@
     <? $this->load->view('freelance/assignments/header'); ?>
   </div>
 
-  <div class="span-5">
+  <div class="span-5 last">
     <? $this->load->view('freelance/assignments/sidebar'); ?>
   </div>
 
-  <div class="chat-box">
-    <div class = "interview tall">
-      <? $this->load->view('jobs/interview-thread'); ?>
+  <div id= "workroom-content" class="span-19 last append-bottom">
+    <div id="files-header" class="span-17 prepend-top prepend-1 append-1">
+      <span class="header-xlg span-12">Files</span>
+      <a href="<?= site_url('freelance/jobs/view/').$job->id ?>" class="action small right span-3">Upload Files</a>
+      <hr />
     </div>
 
-    <? //if( $application->allowMessage($this->auth_user) ): ?>
-    <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
-      <?= form_hidden('assignment_id', $assignment->id) ?>
-      <div class="bg-dark-grey message-box">
-        <div class = "red bold" id = "error-box">&nbsp</div>
-        <div>
-        <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
-        </div>
-        <a class="btn-submit action small right" href="#" >Send</a>
-       </div>
-      </div>
-    </form>
-    <? //endif ?>
+    <div id="files" class="span-17 prepend-1 append-1">
+      
+    </div>
   </div>
 </div>

@@ -3,11 +3,11 @@
     <? $this->load->view('freelance/assignments/header'); ?>
   </div>
 
-  <div class="span-5">
+  <div class="span-5 last">
     <? $this->load->view('freelance/assignments/sidebar'); ?>
   </div>
 
-  <div class="chat-box">
+  <div id="workroom-content" class="span-19 last append-bottom">
     <div class = "interview tall">
       <? $this->load->view('jobs/interview-thread'); ?>
     </div>

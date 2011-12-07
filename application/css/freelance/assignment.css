@@ -1,13 +1,20 @@
+#workroom {
+  width: 960px;
+  min-height: 700px;
+}
+
 #workroom .sidebar {
   margin-top: 1px;
-  min-height: 0px;
+  min-height: 400px;
 }
 
 /* Container, for the black header */
 #workroom .section-header {
   background: #363535 url('/application/images/sidebar/sidebar-bg.png') repeat-x 50% 0;
-  padding: 5px;
+  padding: 0px;
   border: 1px solid #2E2727;
+  width: 958px;
+  float: left;
 }
 
 /* Header */
@@ -15,7 +22,7 @@
   color: #FFFFFF;
   font-size: 16px;
   font-weight: bold;
-  margin: 5px;
+  margin: 10px;
   line-height: 15px;
 }
 
@@ -23,16 +30,16 @@
 #workroom .section-header span {
   color: #FFFFFF;
   font-size: 12px;
+  float: right;
 }
 
-#workroom {
-  width: 960px;
-}
-
-#workroom .chat-box {
-  width: 760px;
-  margin: 0px;
-  float: left;
+#workroom #workroom-content {
+  min-height: 453px;
+  width: 768px;
+  border: 1px solid #dedede;
+  -moz-box-shadow: 3px 3px 3px #ccc;
+  -webkit-box-shadow: 3px 3px 3px #ccc;
+  box-shadow: 3px 3px 3px #ccc;
 }
 
 #workroom .message-box {
@@ -49,14 +56,16 @@
   margin-bottom: 3px;
 }
 
-.chat-box .interview.tall {
-  height: 453px; /*+95*/
-  border-right: 1px solid #dedede;
+#status-bar li {
+  margin: 2px;
 }
 
-.chat-box .interview.full {
+#workroom .interview.tall {
+  height: 453px; /*+95*/
+}
+
+#workroom .interview.full {
   height: 588px; /*+203*/
-  border-right: 1px solid #dedede;
 }
 
 #workroom .divider {
@@ -75,7 +84,11 @@
   padding-top: 10px;
 }
 
-#workroom #overview-header hr {
+#workroom #files-header span {
+  height: 35px;
+}
+
+#workroom hr {
   margin-top: 8px;
 }
 

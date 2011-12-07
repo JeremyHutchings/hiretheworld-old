@@ -1,7 +1,7 @@
 <? // STATUS-BAR ?>
 <div id="status-bar"  class="frame toolbar grey span-24 last append-bottom">
   <? if( $this->auth_user->owns($job) ): ?>
-    <ul class="links right">
+    <ul class="links">
       <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-comment">Send a Message</a></li>
       <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-money">Make Payment</a></li>
       <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-delete">End Contract</a></li>
@@ -33,6 +33,6 @@
   </div>
 </div>
 
-<div class="section-header span-24">
+<div class="section-header">
   <h4>Workroom:&nbsp;<?= $application->_html->title() ?></h4>
 </div>
