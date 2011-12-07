@@ -252,3 +252,25 @@ update `dt_projects`
 inner join `mkt_metadata_contest` on `dt_projects`.`id` = `mkt_metadata_contest`.`contest_id`
 set `mkt_material_checked` = 1
 where `mkt_material_checked` = 0;
+
+/*
+
+  Testing SQL Scripts to generate content for newsletter
+
+*/
+
+/*
+  Script for returning the 5 most recent mkt material contests highlighting (name, niche, owner, winning entry, prize, number of entries)
+/*
+
+/*
+  Script for returning the 5 most recent mkt material jobs highlighting (name, niche budget, type, applicants)
+*/
+
+/*
+  Script for returning the 5 most recent mkt material freelancers highlighting (insert what to be highlighted here)
+*/
+
+/*
+  Script for returning the 3 top niches with recent marketing material, including jobs, contests, freelancers
+*/
