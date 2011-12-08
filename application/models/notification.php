@@ -704,7 +704,7 @@ class Notification extends BaseModel
 
   public function userWantsShare($user_id, $preferenceCode)
   {
-   // if the code does not exist in the array or the item is not shareable, return false
+    // if the code does not exist in the array or the item is not shareable, return false
     if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) or !array_key_exists('shareable', self::$_SUB_GROUPS[$preferenceCode]) ) return false;
 
     $res = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
@@ -1708,8 +1708,8 @@ class Notification extends BaseModel
   // this function is only for sharing
   public function pickWinner($entry)
   {
-    $data['user'] = $entry->project()->owner();
     $data['project'] = $entry->project();
+    $data['user'] = $entry->project()->owner();
     $data['source_id'] = $entry->project->id;
     $this->event('60', $entry->project()->site(), $data);
   }
