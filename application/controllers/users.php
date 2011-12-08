@@ -813,23 +813,31 @@ class Users extends CI_Controller {
     }
   }
 
+  function cmp($a, $b)
+  {
+    return strlen($b)-strlen($a);
+  }
+
   function processProfileKeyword()
   {
     if( $this->auth_user->loggedIn() )
     {
       $array = array_unique(explode('|', $this->input->post('input_keyword')));
-      var_dump($array);
-      $keyword = add_symbol($this->input->post('keyword_description'), $array, '[[', ']]');
+      $array = array_filter($array);
+      usort($array, array("users", "cmp"));
+      $keyword = add_symbol($this->input->post('keyword_description'), $array);
       $this->auth_user->keyword_description = $keyword;
       $this->auth_user->save();
-      $data['data'] = $this->input->post('keyword_description');
-      $this->load->view('ajax-response', $data);
+      $ret['keyword_description_html'] = add_html_tag($this->auth_user->keyword_description, '<strong>', '</strong>');
+      $ret['keyword_description'] = $this->input->post('keyword_description');
+      $ret['input_keyword'] = get_keywords($this->auth_user->keyword_description);
+      $this->load->view('ajax-response', array('data'=>json_encode($ret)));
     }
     else
-    {
-      $this->session->set_usermsg(4, 'Please log in to change your keyword description.');
-      redirect('users/login');
-    }
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
   }
 
   function processProfileStatus()
@@ -1509,7 +1517,9 @@ class Users extends CI_Controller {
       $data['employmentObject'] = $this->employment;
       $data['educationObject'] = $this->education;
       $data['users_links'] = $this->users_links->all($this->user->id);
-      $data['keyword_description'] = add_html_tag($this->user->keyword_description, '[[', ']]', '<strong>', '</strong>');
+      $data['keyword_description_html'] = add_html_tag($this->user->keyword_description, '<strong>', '</strong>');
+      $data['keyword_description'] = remove_symbol($this->user->keyword_description);
+      $data['input_keyword'] = get_keywords($this->user->keyword_description);
     }
     elseif ($page == 'portfolio')
     {

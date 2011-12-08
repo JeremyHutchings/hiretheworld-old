@@ -28,28 +28,37 @@
     return url_title(strtolower($var));
   }
 
-  function add_html_tag($string, $open_symbol, $close_symbol, $open_tag, $close_tag)
+  /********* THIS PART IS FOR PROFILE KEYWORD DESCRIPTION *****/
+  function add_html_tag($string, $open_tag, $close_tag)
   {
-    $string = str_replace($open_symbol, $open_tag, $string);
-    $string = str_replace($close_symbol, $close_tag, $string);
+    $string = str_replace('[[', $open_tag, $string);
+    $string = str_replace(']]', $close_tag, $string);
     return $string;
   }
 
-  function add_symbol($string, $array, $open_symbol, $close_symbol)
+  function add_symbol($string, $array)
   {
     if(!is_array($array)) return $string;
     foreach($array as $val)
     {
       if(!empty($val))
-        $string = preg_replace('/\b'.$val.'\b/i', $open_symbol.$val.$close_symbol, $string);
+        $string = preg_replace("/(?<!\[\[)($val)(?!\]\])/", '[[$1]]', $string);
     }
     return $string;
   }
 
-  function remove_symbol($string, $open_symbol, $close_symbol)
+  function remove_symbol($string)
   {
-    return str_replace(array($open_symbol, $close_symbol), '', $string);
+    return str_replace(array('[[', ']]'), '', $string);
   }
+
+  function get_keywords($string)
+  {
+    preg_match_all('/\[\[([^\[\]]+)\]\]/', $string, $matches);
+    return join('|', $matches[1]).'|';
+  }
+
+  /********* PROFILE KEYWORD DESCRIPTION ENDS *********/
 
   function excerpt($var,$length=200)
   {

@@ -75,31 +75,36 @@ div .divider {
   height: 60px;
   width: 468px;
   border-width: 2px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: bold;
-  color: #BBB;
+  color: #666;
   z-index: 0;
   margin-bottom: 8px;
   resize: none;
 }
 
 #profile #page-header .placeholder#keyword {
-  width: 453px;
-  font-size: 14px;
+  width: 468px;
+  font-size: 13px;
   color: #666;
-  top: 2px;
+  top: 3px;
   left: 7px;
+  cursor: pointer;
+  min-height: 76px;
 }
 
 #profile #page-header .placeholder#keyword strong {
   color: black;
 }
 
+#profile #page-header form#keywordDescription-form {
+  min-height: 76px;
+}
+
 #profile #page-header .placeholder {
   position: absolute;
   font-weight: bold;
   z-index: 1;
-  cursor: text;
 }
 
 #profile #page-header .placeholder#status {
@@ -109,13 +114,9 @@ div .divider {
   font-size: 13px;
   top: 6px;
   left: 14px;
+    cursor: text;
 }
 
-#profile #page-header #keyword-container {
-  color: #666;
-  font-size: 15px;
-  font-weight: bold;
-}
 
 #profile #overview hr.section-divider {
   margin-bottom: 10px;

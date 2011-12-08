@@ -269,13 +269,16 @@ $(function(){
     });
     $('input[name="input_keyword"]').val(input_keyword);
     $('form#keywordDescription-form').ajaxSubmit({
+      dataType: 'json',
       success: function(data) {
+        $('textarea#keyword_description').hide().val(data.keyword_description);
+        $('div.placeholder#keyword').show().html(data.keyword_description_html);
+        $('input[name="input_keyword"]').val(data.input_keyword);
         $.modal.close();
       },
       error: function(){$.modal.close();}
     });
   });
-
 
   // customized placeholder since placeholder doesnt work for IE 8!!!!
   /*********** START ***************/
@@ -298,6 +301,16 @@ $(function(){
   $('textarea#keyword_description').click(function(){
     addAutocomplete();
   });
+
+  $('div.placeholder#keyword').click(function(){
+    $(this).hide();
+    $('textarea#keyword_description').show();
+  }).mouseover(function(){
+    $('textarea#keyword_description').show();
+  }).mouseout(function(){
+    if($(this).is(':visible'))
+      $('textarea#keyword_description').hide();
+  })
 
   // get the selected value
   var input_keyword = $('input[name="input_keyword"]').val();
