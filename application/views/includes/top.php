@@ -58,10 +58,10 @@
       <div class="menu dropdown">
         <b>Help <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
         <ul class="list">
-          <li class="first-element"><a href="<?= site_url('/contests-vs-freelance') ?>">Looking for Workers?</a></li>
-          <li><a href="<?= site_url('/users/register') ?>">Looking for Work?</a></li>
+          <li class="first-element"><a href="http://hiretheworld.zendesk.com/entries/470873-for-employers" target="_blank">Help with Hiring</a></li>
+          <li><a href="http://hiretheworld.zendesk.com/entries/470991-for-freelancers" target="_blank">Help with Working</a></li>
           <li><a href="<?= site_url('graphic-design') ?>">How Design Contests Work</a></li>
-            <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
+          <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
           <li class="last-element"><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
           </ul>
       </div>
