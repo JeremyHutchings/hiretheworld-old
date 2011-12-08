@@ -131,7 +131,7 @@ class Entries extends CI_Controller {
     }
 
     if( !$this->auth_user->hasAgreedCodeOfConduct('designtourney') )
-      $this->auth_user->isAgreeingCodeOfConduct('designtourney'); 
+      $this->auth_user->isAgreeingCodeOfConduct('designtourney');
 
     $this->checkEntriesLimit();
 
@@ -418,12 +418,24 @@ class Entries extends CI_Controller {
     }
     else
     {
-      $this->entry->deleted = 1;
+      $diff = diff('now', $this->entry->date);
+      if (($diff->days > 0) || ($diff->hours > 0))
+      {
+        $this->entry->withdrawn = 1;
+        $action = 'withdrawn';
+      }
+      else
+      {
+        $this->entry->delete = 1;
+        $action = 'deleted';
+      }
+
       $this->entry->save();
 
-      $this->session->set_usermsg(2, 'You have successfully withdrawn your entry.');
+      $this->session->set_usermsg(2, "You have successfully $action your entry.");
       redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
     }
+
   }
 
   public function generatePDF()
