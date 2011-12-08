@@ -434,6 +434,8 @@ class Entries extends CI_Controller {
       {
         $this->entry->withdrawn = 1;
         $action = 'withdrawn';
+
+        $this->entry->watermark('withdrawn');
       }
       else
       {
@@ -442,8 +444,6 @@ class Entries extends CI_Controller {
       }
 
       $this->entry->save();
-
-      $this->entry->watermark('withdrawn');
 
       $this->session->set_usermsg(2, "You have successfully $action your entry.");
       redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
