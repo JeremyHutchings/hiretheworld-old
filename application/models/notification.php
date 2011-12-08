@@ -1699,6 +1699,7 @@ class Notification extends BaseModel
   // this function is only for sharing
   public function pickWinner($entry)
   {
+    $data['user'] = $entry->designer();
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->project->id;
     $this->event('60', $entry->project()->site(), $data);
