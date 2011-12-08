@@ -243,6 +243,17 @@ class Entries extends CI_Controller {
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->entry->read($id);
+
+    // redirect to project if entry is deleted or withdrawn
+    if ($this->entry->deleted || $this->entry->withdrawn)
+    {
+      $this->load->model('project', 'project', true);
+      $this->project->read($this->entry->project_id);
+
+      redirect('designtourney/project/' . url_title($this->project->name) . '/entries/' . $this->project->id . '/');
+      return;
+    }
+
     if( !$this->auth_user->canView($this->entry) )
     {
       $this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
@@ -426,7 +437,7 @@ class Entries extends CI_Controller {
       }
       else
       {
-        $this->entry->delete = 1;
+        $this->entry->deleted = 1;
         $action = 'deleted';
       }
 
