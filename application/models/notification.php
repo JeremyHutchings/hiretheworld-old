@@ -189,7 +189,7 @@ class Notification extends BaseModel
         'email_forced' => true
       ),
       '18' => array(
-        'label'        => 'Contest Comments',
+        'label'        => 'Comments on Entries',
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
