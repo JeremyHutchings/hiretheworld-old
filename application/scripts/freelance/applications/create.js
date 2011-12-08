@@ -58,9 +58,11 @@ $(function(){
     $('input[name="draft"]').val(1);
     $('form#application').submit();
   });
+
   $('a.file-remover').live('click', fileRemover);
-  $('input[name="attachment"]').live('change', save(1, 1, fileAdder));
+  $('input[name="attachment"]').live('change', function(ev){
+    ev.preventDefault();
+    $('input[name="draft"]').val(1);
+    $('form#application').submit();
+  });
 });
-
-
-
