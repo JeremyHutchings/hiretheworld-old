@@ -295,16 +295,14 @@ LIMIT 5
 /*
   Script for returning the 5 most recent mkt material jobs highlighting (name, niche budget, type, applicants)
 */
-select * from `mkt_metadata_job_summary`
-order by `publish_date` desc
-limit 5
+SELECT * FROM `mkt_metadata_job_summary`
+ORDER BY `publish_date` DESC
+LIMIT 5
 ;
 
 /*
   Script for returning the 5 most recent winners of design contests
 */
-
-
 
 /*
   Script for returning the 5 most recent mkt material freelancers highlighting (insert what to be highlighted here)
