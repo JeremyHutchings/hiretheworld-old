@@ -42,11 +42,16 @@
                 <? else: ?>
                   <?= "In General: " ?>
                 <? endif ?>
-                <?= "$".$job->budget."/".$job->type ?>
-                <?= " with ".$job->num_applicants." applicants" ?>
+                <? if( $job->type == 'h'): ?>
+                  <?= "$".$job->budget."/hour" ?>
+                <? elseif( $job->type == 'p'): ?>
+                  <?= "$".$job->budget."/unit" ?>
+                <? else: ?>
+                  <?= "$".$job->budget ?>
+                <? endif ?>
+                <?= " Job with ".$job->num_applicants." applicants" ?>
                 <a href=<?= site_url('freelance/jobs/view/'.$job->job_id) ?> ><?= $job->title ?></a>
-                <br />
-
+                </p>
             <? endforeach ?>
           </div>
         </div>
