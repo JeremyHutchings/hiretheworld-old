@@ -1701,7 +1701,7 @@ class Notification extends BaseModel
   {
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->project->id;
-    $this->event('60', $project->site(), $data);
+    $this->event('60', $entry->project()->site(), $data);
   }
 
   private function postSharing($parent, $data)
