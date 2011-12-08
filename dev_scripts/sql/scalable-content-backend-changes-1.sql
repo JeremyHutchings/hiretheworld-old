@@ -25,7 +25,12 @@ update skills set name = 'Javascript' where id = 994;
 update skills set name = '2D Animation' where id = 216;
 update skills set name = '3D Animation' where id = 1338;
 update skills set name = '3D Modelling' where id = 1305;
+update skills set name = '3Ds Max' where id = 1292;
 update skills set name = 'Infographics' where id = 1196;
+update skills set name = 'QuickBooks & Quicken' where id = 1172;
+update skills set name = 'Brochure Design' where id = 1207;
+update skills set name = 'Google SketchUp' where id = 1280;
+update skills set name = 'Packaging Design' where id = 332;
 
 -- Add some new skills
 insert into skills (id, name, category_id) values (1500, 'Adobe Premiere', 6);
@@ -41,13 +46,20 @@ insert into skills (id, name, category_id) values (1509, 'UNIX', 14);
 insert into skills (id, name, category_id) values (1510, 'Linux', 14);
 insert into skills (id, name, category_id) values (1511, 'Oracle Database', 11);
 insert into skills (id, name, category_id) values (1512, 'PL/SQL', 11);
+insert into skills (id, name, category_id) values (1513, 'Finance', 9);
+
+-- Delete some un-used junk
+-- delete from skills where name like 'Etc.%';
 
 -- Add categories for all skills
 
 -- Put Corel, InDesign, Creative Suite, Logo Design, Branding, Illustration,
--- Infographics
+-- Infographics, Grphic Design, Web Design, 'Packaging Design'
 -- into Design/Graphics
-update skills set category_id = 13 where id in (161, 131, 1192, 1049, 1062, 274, 1196);
+update skills set category_id = 13 where id in (161, 131, 1192, 1049, 1062, 274, 1196, 82, 33, 332);
+-- Put '2D Animation', '3D Animation', '3D Modelling', '3Ds Max', Maya
+-- into Design/Graphics
+update skills set category_id = 13 where id in (216, 1338, 1305, 1292, 1132);
 -- Put Dreamweaver, Joomla, HTML, HTML5 into Software & Web Development
 update skills set category_id = 1 where id in (993, 1058, 292, 232);
 
@@ -91,6 +103,18 @@ delete from skills where id in (1226);
 update users_skills   set skill_id = 1097 where skill_id in (1249, 1285, 1162);
 update fr_jobs_skills set skill_id = 1097 where skill_id in (1249, 1285, 1162);
 delete from skills where id in (1249, 1285, 1162);
+-- Consolidate Banner Ad Design
+update users_skills   set skill_id = 1283 where skill_id in (1037);
+update fr_jobs_skills set skill_id = 1283 where skill_id in (1037);
+delete from skills where id in (1037);
+-- Consolidate Cover Design
+update users_skills   set skill_id = 737 where skill_id in (1191, 1286, 1330);
+update fr_jobs_skills set skill_id = 737 where skill_id in (1191, 1286, 1330);
+delete from skills where id in (1191, 1286, 1330);
+-- Consolidate 'Packaging Design'
+update users_skills   set skill_id = 332 where skill_id in (1284);
+update fr_jobs_skills set skill_id = 332 where skill_id in (1284);
+delete from skills where id in (1284);
 
 
 /*//////////////////////////////////////////
@@ -115,9 +139,9 @@ update users_skills   set skill_id = 131 where skill_id in (1099);
 update fr_jobs_skills set skill_id = 131 where skill_id in (1099);
 delete from skills where id in (1099);
 -- Consolidate Flash
-update users_skills   set skill_id = 27 where skill_id in (1262);
-update fr_jobs_skills set skill_id = 27 where skill_id in (1262);
-delete from skills where id in (1262);
+update users_skills   set skill_id = 27 where skill_id in (1262, 1282);
+update fr_jobs_skills set skill_id = 27 where skill_id in (1262, 1282);
+delete from skills where id in (1262, 1282);
 -- Consolidate Dreamweaver
 update users_skills   set skill_id = 993 where skill_id in (1151, 1308);
 update fr_jobs_skills set skill_id = 993 where skill_id in (1151, 1308);
@@ -177,6 +201,53 @@ delete from skills where id in (1347);
 update users_skills   set skill_id = 98 where skill_id in (1006);
 update fr_jobs_skills set skill_id = 98 where skill_id in (1006);
 delete from skills where id in (1006);
+
+
+/*//////////////////////////////////////////
+
+    Consolidate Accounting stuff
+
+//////////////////////////////////////////*/
+-- Consolidate Quicken/QuickBooks
+update users_skills   set skill_id = 1172 where skill_id in (1182);
+update fr_jobs_skills set skill_id = 1172 where skill_id in (1182);
+delete from skills where id in (1182);
+-- Consolidate Accounts Payable, Accounting/Bookkeeping/Financial Analysis, Account Receivable, Accounting and Bookkeeping, Accounting software & accounts Payable, Accounting Experience - into Accounting
+-- Special case - some users using 702 (Accounts Payable) are also using 387 (Accounting), so just delete rows like this
+delete from users_skills where user_id in (5059, 5897) and skill_id in (702, 1184);
+update users_skills   set skill_id = 387 where skill_id in (702, 1168, 1184, 1337, 1424, 1148);
+-- Special case - there's one job using 702 (Accounts Payable) and also using 387 (Accounting), so just delete rows like this
+delete from fr_jobs_skills where job_id = 85 and skill_id = 702;
+update fr_jobs_skills set skill_id = 387 where skill_id in (702, 1168, 1184, 1337, 1424, 1148);
+delete from skills where id in (702, 1168, 1184, 1337, 1424, 1148);
+-- Consolidate 'Accounting/Bookkeeping/Financial Analysis', 'Financial Statement', 'Financial Reporting', 'Financial Management' - into 'Finance'
+update users_skills   set skill_id = 1513 where skill_id in (1168, 1177, 1183, 1316);
+update fr_jobs_skills set skill_id = 1513 where skill_id in (1168, 1177, 1183, 1316);
+delete from skills where id in (1168, 1177, 1183, 1316);
+
+
+/*//////////////////////////////////////////
+
+    Consolidate 3D skills
+
+//////////////////////////////////////////*/
+-- Consolidate '3D Modelling'
+update users_skills   set skill_id = 1305 where skill_id in (1281, 1090, 1126);
+update fr_jobs_skills set skill_id = 1305 where skill_id in (1281, 1090, 1126);
+delete from skills where id in (1281, 1090, 1126);
+-- Consolidate '3Ds Max'
+update users_skills   set skill_id = 1292 where skill_id in (1185, 1309, 1074, 1260, 1144);
+update fr_jobs_skills set skill_id = 1292 where skill_id in (1185, 1309, 1074, 1260, 1144);
+delete from skills where id in (1185, 1309, 1074, 1260, 1144);
+-- Consolidate 'Maya'
+update users_skills   set skill_id = 1132 where skill_id in (1134);
+update fr_jobs_skills set skill_id = 1132 where skill_id in (1134);
+delete from skills where id in (1134);
+-- Consolidate 'Google SketchUp'
+update users_skills   set skill_id = 1280 where skill_id in (1299);
+update fr_jobs_skills set skill_id = 1280 where skill_id in (1299);
+delete from skills where id in (1299);
+
 
 /*//////////////////////////////////////////
 
@@ -394,7 +465,7 @@ values
 (1477, 6, 3, 4, 2011, NULL)
 ;
 
-delete from users_skills where user_id = 1989 and skill_id = 1218;
+delete from users_skills where user_id = 1989;
 insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
@@ -403,9 +474,24 @@ values
 (1989, 1062, 6, 4, 2011, NULL),
 -- Infographics and Illustration
 (1989, 1196, 2, 5, 2011, NULL),
-(1989, 274, 2, 5, 2011, NULL)
+(1989, 274, 2, 5, 2011, NULL),
+-- Graphic Designs and Concept
+(1989, 82, 6, 5, 2011, NULL),
+-- Print Ads and Stationery Designs
+(1989, 1097, 5, 5, 2011, NULL),
+(1989, 1501, 5, 5, 2011, NULL),
+-- Web Pages Designs
+(1989, 33, 2, 5, 2011, NULL)
 ;
 
+delete from users_skills where user_id = 6047 and skill_id = 1230;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- Logo and Branding
+(6047, 1049, 4, 5, 2011, NULL),
+(6047, 1062, 4, 5, 2011, NULL)
+;
 
 /*//////////////////////////////////////
 
@@ -416,3 +502,4 @@ values
 			make user where clauses are specific enough in all cases
 
 ///////////////////////////////////////*/
+
