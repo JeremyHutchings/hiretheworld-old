@@ -2021,6 +2021,7 @@ class Projects extends CI_Controller {
   public function sendNewsletter()
   {
     $data['contests'] = $this->project->newsletterContests();
+    $data['jobs'] = $this->project->newsletterJobs();
     $this->load->view('emails/newsletter', $data);
   }
 

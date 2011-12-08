@@ -60,6 +60,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
   mkt_metadata_contest.contest_id,
   dt_projects.name,
   mkt_metadata_contest.entry_id,
+  dt_entries.designer_id,
   dt_projects.owner_id,
   dt_projects.start_date,
   mkt_metadata_all_niches.mkt_metadata_niche_id,
@@ -81,6 +82,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_job_summary` AS
   mkt_metadata_job.id,
   mkt_metadata_job.job_id,
   fr_jobs.title,
+  fr_jobs.publish_date,
   mkt_metadata_all_niches.mkt_metadata_niche_id,
   COUNT(fr_candidates.job_id) AS num_applicants,
   fr_jobs.budget,
@@ -93,6 +95,12 @@ CREATE OR REPLACE VIEW `mkt_metadata_job_summary` AS
   GROUP BY fr_candidates.job_id
 ;
 
+/*
+create or replace view `mkt_metadata_freelancer_summary` as
+  select
+  mkt_metadata_freelancer.id,
+  mkt_metadata_freelancer.freelancer_id,
+*/
 
 /*
   Insert data for mkt types table
@@ -277,24 +285,25 @@ COUNT(`dt_entries`.`project_id`) AS `num_entries`
 FROM `mkt_metadata_contest_summary`
 INNER JOIN `dt_entries` ON `mkt_metadata_contest_summary`.`contest_id` = `dt_entries`.`project_id`
 LEFT OUTER JOIN `mkt_metadata_niches` ON `mkt_metadata_contest_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
-INNER JOIN `users` ON `dt_entries`.`designer_id` = `users`.`id`
+INNER JOIN `users` ON `mkt_metadata_contest_summary`.`designer_id` = `users`.`id`
+WHERE `dt_entries`.`deleted` = 0
 GROUP BY `dt_entries`.`project_id`
-ORDER BY `start_date` DESC
+ORDER BY `start_date` desc
 LIMIT 5
 ;
+
 /*
   Script for returning the 5 most recent mkt material jobs highlighting (name, niche budget, type, applicants)
 */
-SELECT
-`job_id`,
-`title`,
-`niche_name`,
-`num_applicants`,
-`budget`,
-`type`
-FROM `mkt_metadata_job_summary`
-LEFT OUTER JOIN `mkt_metadata_niches` ON `mkt_metadata_job_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
+select * from `mkt_metadata_job_summary`
+order by `publish_date` desc
+limit 5
 ;
+
+/*
+  Script for returning the 5 most recent winners of design contests
+*/
+
 
 
 /*

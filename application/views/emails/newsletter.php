@@ -27,9 +27,21 @@
             <h2> Past Great Contests </h2>
             <? foreach( $contests as $contest ): ?>
               <p>
-                <?= "$".$contest->prize_amount." ".$contest->niche_name." Contest with ".$contest->num_entries." entries: " ?>
+                <?= "$".$contest->prize_amount." ".$contest->niche_name." Design Contest with ".$contest->num_entries." designs: " ?>
                 <a href=<?= site_url('designtourney/project/' . url_title($contest->name) . '/entries/' . $contest->contest_id)?> ><?= $contest->name ?></a><br />
-                <a href=<?= site_url('designtourney/entries/view/'.$contest->entry_id) ?> >Winning entry</a> by <a href=<?= site_url('profile/'.$contest->winner_name) ?> ><?= $contest->winner_name ?></a>
+                <a href=<?= site_url('designtourney/entries/view/'.$contest->entry_id) ?> >Winning entry</a> by <a href=<?= site_url('profile/'.for_url($contest->winner_name)) ?> ><?= $contest->winner_name ?></a>
+              <br />
+            <? endforeach ?>
+          </div>
+          <div class="mkt_jobs">
+            <h2> Recent Jobs </h2>
+            <? foreach( $jobs as $job ): ?>
+              <?= "Job ID: ".$job->job_id ?><br />
+              <?= "Title: ".$job->title ?><br />
+              <?= "Niche: ".$job->mkt_metadata_niche_id ?><br />
+              <?= "# of Applicants :".$job->num_applicants ?><br />
+              <?= "Budget: ".$job->budget ?><br />
+              <?= "Type: ".$job->type ?><br />
               <br />
             <? endforeach ?>
           </div>
