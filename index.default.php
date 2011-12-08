@@ -80,9 +80,12 @@ if (defined('ENVIRONMENT'))
 {
   switch (ENVIRONMENT)
   {
-    case 'development':
     case 'local':
       error_reporting(E_ALL);
+    break;
+
+    case 'development':
+      error_reporting(E_ALL & ~E_DEPRECATED);
     break;
 
     case 'stage':
