@@ -728,6 +728,7 @@ class Notification extends BaseModel
    */
   function event($type, $site, $data, $reuseId = false)
   {
+    $userId = $data['user']->id;
 
     // Generate notification message if the body was defined
     if( isset($data['body']) and !empty($data['body']) )
@@ -740,12 +741,12 @@ class Notification extends BaseModel
       $this->date = date('Y-m-d H:i:s');
       if( isset($data['source_id']) ) $this->source_id = $data['source_id'];
 
-      $this->user_id = $data['user']->id;
+      $this->user_id = $userId;
       $this->body = $data['body'];
       
       if( $reuseId )
       {
-        $result = $this->db->where( array('user_id'=>$this->user_id, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
+        $result = $this->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
         if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
       }
 
@@ -755,7 +756,7 @@ class Notification extends BaseModel
     $parent = self::$_NOTIFICATIONS[$type]['parent'];
     // @todo: need to store the messages somewhere
     // Post a news on the user facebook or/and twitter if the user wants to share this event
-    if( array_key_exists('shareable', self::$_SUB_GROUPS[$parent]) and $this->userWantsShare($this->user_id, $parent) )
+    if( array_key_exists('shareable', self::$_SUB_GROUPS[$parent]) and $this->userWantsShare($userId, $parent) )
     {
       $this->load->library( array('facebook', 'tweet') );
 
@@ -780,7 +781,7 @@ class Notification extends BaseModel
     }
 
     // Sending an email to the user if hf is wants to get email notifications about this event
-    if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($this->user_id, $parent) )
+    if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
       $this->load->model('SystemLog', 'systemlog', true);
