@@ -63,7 +63,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
   dt_entries.designer_id,
   dt_projects.owner_id,
   dt_projects.start_date,
-  mkt_metadata_all_niches.mkt_metadata_niche_id,
+  mkt_metadata_niches.niche_name,
   dt_entries.rating,
   SUM(dt_prizes.amount) AS prize_amount,
   dt_projects.project_type_id,
@@ -73,6 +73,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
   INNER JOIN dt_prizes ON mkt_metadata_contest.contest_id = dt_prizes.project_id
   LEFT OUTER JOIN dt_projects ON mkt_metadata_contest.contest_id = dt_projects.id
   LEFT OUTER JOIN mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
+  INNER JOIN mkt_metadata_niches ON mkt_metadata_all_niches.mkt_metadata_niche_id = mkt_metadata_niches.id
   WHERE dt_prizes.prize_rank = 1
   GROUP BY dt_prizes.project_id
 ;
@@ -83,7 +84,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_job_summary` AS
   mkt_metadata_job.job_id,
   fr_jobs.title,
   fr_jobs.publish_date,
-  mkt_metadata_all_niches.mkt_metadata_niche_id,
+  mkt_metadata_niches.niche_name,
   COUNT(fr_candidates.job_id) AS num_applicants,
   fr_jobs.budget,
   fr_jobs.type
@@ -91,6 +92,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_job_summary` AS
   INNER JOIN fr_jobs ON fr_jobs.id = mkt_metadata_job.job_id
   INNER JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
   LEFT OUTER JOIN mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_job.job_id
+  INNER JOIN mkt_metadata_niches ON mkt_metadata_all_niches.mkt_metadata_niche_id = mkt_metadata_niches.id
   WHERE fr_candidates.status >= 6
   GROUP BY fr_candidates.job_id
 ;
@@ -284,7 +286,6 @@ SELECT
 COUNT(`dt_entries`.`project_id`) AS `num_entries`
 FROM `mkt_metadata_contest_summary`
 INNER JOIN `dt_entries` ON `mkt_metadata_contest_summary`.`contest_id` = `dt_entries`.`project_id`
-LEFT OUTER JOIN `mkt_metadata_niches` ON `mkt_metadata_contest_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
 INNER JOIN `users` ON `mkt_metadata_contest_summary`.`designer_id` = `users`.`id`
 WHERE `dt_entries`.`deleted` = 0
 GROUP BY `dt_entries`.`project_id`
@@ -304,7 +305,6 @@ SELECT
 `budget`,
 `type`
 FROM `mkt_metadata_job_summary`
-LEFT OUTER JOIN `mkt_metadata_niches` ON `mkt_metadata_job_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
 ORDER BY `publish_date` DESC
 LIMIT 5
 ;

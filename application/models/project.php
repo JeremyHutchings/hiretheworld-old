@@ -736,7 +736,6 @@ class Project extends BaseProject
   {
     return $this->db->select('contest_id, name, niche_name, user_name as winner_name, entry_id, owner_id, prize_amount, count(dt_entries.project_id) as num_entries')
       ->join('dt_entries', 'mkt_metadata_contest_summary.contest_id = dt_entries.project_id', 'inner')
-      ->join('mkt_metadata_niches', 'mkt_metadata_contest_summary.mkt_metadata_niche_id = mkt_metadata_niches.id', 'left outer')
       ->join('users', 'mkt_metadata_contest_summary.designer_id = users.id', 'inner')
       ->where('dt_entries.deleted', 0)
       ->group_by('dt_entries.project_id')
@@ -749,7 +748,6 @@ class Project extends BaseProject
   public function newsletterJobs( $limit=5 )
   {
     return $this->db->select('job_id, title, publish_date, niche_name, num_applicants, budget, type')
-      ->join('mkt_metadata_niches', 'mkt_metadata_job_summary.mkt_metadata_niche_id = mkt_metadata_niches.id', 'left outer')
       ->order_by('publish_date')
       ->limit($limit)
       ->get('mkt_metadata_job_summary')
