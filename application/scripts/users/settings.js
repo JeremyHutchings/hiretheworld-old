@@ -190,12 +190,11 @@ $(function()
     }
   });
 
+  console.log($('#preferences-form .selectAll').length);
   $('#preferences-form .selectAll').prev('span.customcheck').click(function() {
     $(this).parent().next().show();
     $(this).parent().find('span.expandToggle').text('-');
   });
-
-  $('span.customcheck').css('margin-left','5px');
 
   $('.settings-category').children('span.expandToggle').text('+');
 

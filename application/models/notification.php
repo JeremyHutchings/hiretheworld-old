@@ -33,10 +33,11 @@ class Notification extends BaseModel
     '3' => 'Jobs I am managing',
     '4' => 'Contests I am competing in',
     '5' => 'Contests I am managing',
-    '6' => 'Forum',
-    //'v' => 'Video Contests',
     '7' => 'Newsletters'
   );
+    //'6' => 'Forum',
+    //'v' => 'Video Contests',
+
   /** @var static array */
   static $_PROVIDER_NOTIFICATIONS = array(
       'hiretheworld'=>array('private_message', 'financials', 'account_status', 'tips'),
@@ -219,20 +220,20 @@ class Notification extends BaseModel
         
         'email_forced' => true
       ),
-      '22' => array(
-        'label'        => 'New Topics',
-        'group'         => '6',
-        'default'      => true,
-        'display'      => true
+      // '22' => array(
+      //   'label'        => 'New Topics',
+      //   'group'         => '6',
+      //   'default'      => true,
+      //   'display'      => true
         
-      ),
-      '23' => array(
-        'label'        => 'My Topics',
-        'group'        => '6',
-        'default'      => true,
-        'display'      => true
+      // ),
+      // '23' => array(
+      //   'label'        => 'My Topics',
+      //   'group'        => '6',
+      //   'default'      => true,
+      //   'display'      => true
         
-      ),
+      // ),
       '24' => array(
         'label'        => 'Employer Newsletter',
         'group'        => '7',
@@ -594,7 +595,7 @@ class Notification extends BaseModel
 
   /**
   * update the users_setting table wants_email field
-  @param {array}  $notification: the new notifications
+  * @param {array}  $notification: the new notifications
   */
   function updateEmailSetting($user_id, $notifications)
   {
@@ -607,7 +608,7 @@ class Notification extends BaseModel
 
   /**
   * update the users_setting table wants_email field
-  @param {array}  $notification: the new notifications
+  * @param {array}  $notification: the new notifications
   */
   function updateSharingSetting($user_id, $sharings)
   {
@@ -693,12 +694,12 @@ class Notification extends BaseModel
     if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) ) return false;
     if ( array_key_exists('email_forced', self::$_SUB_GROUPS[$preferenceCode]) ) return true;
 
-    $return = false;
+    $res = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
 
-    $return = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->row()->wants_email == 1;
-    if ($return !== false) $return = true;
-
-    return $return;
+    if( count($res) > 0 and $res[0]->wants_email == 1 )
+      return true;
+    else
+      return false;
   }
 
   public function userWantsShare($user_id, $preferenceCode)
@@ -706,12 +707,12 @@ class Notification extends BaseModel
    // if the code does not exist in the array or the item is not shareable, return false
     if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) or !array_key_exists('shareable', self::$_SUB_GROUPS[$preferenceCode]) ) return false;
 
-    $return = false;
+    $res = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
 
-    $return = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->row()->wants_sharing == 1;
-    if ($return !== false) $return = true;
-
-    return $return;
+    if( count($res) > 0 and $res[0]->wants_sharing == 1 )
+      return true;
+    else
+      return false;
   }
 
   /**

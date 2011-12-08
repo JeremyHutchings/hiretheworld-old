@@ -1,10 +1,6 @@
-div#setting #optional {
+#optional {
   font-weight: normal;
   font-style: italic;
-}
-
-div#setting .prepend-top1{
-  padding-top: 5px;
 }
 
 .country-code {
@@ -13,6 +9,7 @@ div#setting .prepend-top1{
 .area-code {
   width: 55px;
 }
+
 .local-number{
   width: 130px;
 }
@@ -21,21 +18,21 @@ div#setting .prepend-top1{
   width: 88px;
 }
 
-#setting #connect label {
-  font-weight: normal;
-}
-
-#setting .header-lg {
-  color: black;
-}
-
-#setting label.normal {
-	font-weight: normal;
-}
-
-#setting #check-icon {
+#preferences-form .check-icon {
   background: url("/application/images/check.png") no-repeat;
   background-position: left;
   padding-left: 20px;
   margin-left: 5px;
+}
+
+#preferences-form .prepend-top {
+  margin-top: 5px;
+}
+
+span.customcheck {
+  margin-left: 5px;
+}
+
+#preferences-form .clickable:hover {
+  text-decoration: none;
 }
