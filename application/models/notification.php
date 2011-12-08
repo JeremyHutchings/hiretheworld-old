@@ -729,21 +729,28 @@ class Notification extends BaseModel
   function event($type, $site, $data, $reuseId = false)
   {
 
-    $this->clear();
-    $this->type = $type;
-    $this->read = 0;
-    $this->deleted = 0;
-    $this->site = config_item('sites')->$site;
-    $this->date = date('Y-m-d H:i:s');
-    if (array_key_exists('source_id', $data)) $this->source_id = $data['source_id'];
-    $this->user_id = $data['user']->id;
-    $this->body = $data['body'];
-    if ($reuseId)
+    // Generate notification message if the body was defined
+    if( isset($data['body']) and !empty($data['body']) )
     {
-      $result = $this->db->where( array('user_id'=>$this->user_id, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
-      if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
+      $this->clear();
+      $this->type = $type;
+      $this->read = 0;
+      $this->deleted = 0;
+      $this->site = config_item('sites')->$site;
+      $this->date = date('Y-m-d H:i:s');
+      if( isset($data['source_id']) ) $this->source_id = $data['source_id'];
+
+      $this->user_id = $data['user']->id;
+      $this->body = $data['body'];
+      
+      if( $reuseId )
+      {
+        $result = $this->db->where( array('user_id'=>$this->user_id, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
+        if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
+      }
+
+      $this->save();
     }
-    $this->save();
 
     $parent = self::$_NOTIFICATIONS[$type]['parent'];
     // @todo: need to store the messages somewhere
@@ -771,6 +778,7 @@ class Notification extends BaseModel
       // @todo: do something if $result is false
       }
     }
+
     // Sending an email to the user if hf is wants to get email notifications about this event
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($this->user_id, $parent) )
     {
@@ -1699,7 +1707,7 @@ class Notification extends BaseModel
   // this function is only for sharing
   public function pickWinner($entry)
   {
-    $data['user'] = $entry->project()->owner();
+    $data['user'] = $this->auth_user;
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->project->id;
     $this->event('60', $entry->project()->site(), $data);
