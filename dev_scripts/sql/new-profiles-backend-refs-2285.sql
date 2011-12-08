@@ -30,7 +30,8 @@ CREATE  TABLE `privacy_level` (
   `name` VARCHAR(45) NULL ,
   `description` VARCHAR(255) NULL COMMENT 'What does this level do?',
   PRIMARY KEY (`id`) )
-COMMENT = 'List of privacy levels';
+COMMENT = 'List of privacy levels'
+ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 INSERT INTO `privacy_level` (id, NAME, description) VALUES
 (1, 'Only Me', 'Only you will be able to see this item, no-one else.'),
@@ -43,22 +44,25 @@ INSERT INTO `privacy_level` (id, NAME, description) VALUES
 -- does 'Only people I work with' mean 'Everyone I've ever worked with on HTW', or 'Everyone I'm currently working with on HTW'?
 
 CREATE TABLE `skills_and_subcategories` (
-  `id` INT(11) NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(50) NOT NULL,
-  `category_id` INT(11) DEFAULT NULL,
-  `is_subcategory` TINYINT(1) NULL DEFAULT 0,
-  `fr_ready` TINYINT(1) NOT NULL DEFAULT 0,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `category_id` int(11) DEFAULT NULL,
+  `is_subcategory` tinyint(1) NULL DEFAULT 0,
+  `old_subcategory_id` int(11) DEFAULT NULL,
+  `fr_ready` tinyint(1) not null default 0,
   PRIMARY KEY (`id`),
   KEY `id_category` (`id`,`category_id`)
 )
-COMMENT = 'Merged list of Skills and SubCategories';
+COMMENT = 'Merged list of Skills and SubCategories'
+ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 CREATE TABLE `portfolio_skills` (
   `skill_id` INT(11) NOT NULL,
   `portfolio_item_id` INT(11) NOT NULL,
   PRIMARY KEY (`skill_id`,`portfolio_item_id`)
 )
-COMMENT = 'Link portfolio items to skills_and_subcategories table';
+COMMENT = 'Link portfolio items to skills_and_subcategories table'
+ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 CREATE TABLE `portfolio_comments` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
@@ -67,7 +71,8 @@ CREATE TABLE `portfolio_comments` (
   PRIMARY KEY (`id`),
   KEY `portfolio_comment` (`portfolio_item_id`,`comment_id`),
   KEY `comment` (`comment_id`)
-);
+)
+ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 CREATE  TABLE `portfolio_sets` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
@@ -75,15 +80,18 @@ CREATE  TABLE `portfolio_sets` (
   `cover_item_id` INT(11) NULL ,
   `title` VARCHAR(255) NULL ,
   `sort_order` INT NULL COMMENT 'Sort order of this set within the portfolio.' ,
-  `privacy_level_id` INT(11) NULL ,
-  PRIMARY KEY (`id`, `user_id`) );
+  `privacy_level_id` INT(11) NOT NULL DEFAULT 4 COMMENT 'Default privacy level to 4 - Everyone',
+  PRIMARY KEY (`id`, `user_id`)
+)
+ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 
 CREATE  TABLE `portfolio_sections` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
   `title` VARCHAR(100) NOT NULL,
   PRIMARY KEY (`id`) )
-COMMENT = 'Lists available profile sections';
+COMMENT = 'Lists available profile sections'
+ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 INSERT INTO `portfolio_sections` (id, title) VALUES
 (1, 'About'),
@@ -96,16 +104,20 @@ CREATE  TABLE `users_profile_sections` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
   `user_id` INT(11) NOT NULL ,
   `profile_section_id` TINYINT NOT NULL ,
-  `privacy_level_id` INT(11) NULL ,
+  `privacy_level_id` INT(11) NOT NULL DEFAULT 4 COMMENT 'Default privacy level to 4 - Everyone',
   `sort_order` INT NULL COMMENT 'Sort order of this section within the profile.' ,
   PRIMARY KEY (`id`, `user_id`) )
-COMMENT = 'One row per profile section, per user.';
+COMMENT = 'One row per profile section, per user.'
+ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 
 /**********************************************************
 
-	Migrate existing profiles over to use users_profile_sections
-	create default records for each existing users profile, one each for: About, Skills, Work Experience & Education
+  Migrate existing profiles over to use users_profile_sections
+
+  Create default records for each existing users profile, one each for: About, Skills, Work Experience & Education
+
+  Default the privacy level to Everyone, Zuckerberg style.
 
 **********************************************************/
 
@@ -159,15 +171,49 @@ FROM users;
 
 *****************************************************/
 
--- migrate skills over
+/*
+
+  Migrate skills over
+    - Do these first, so that skill records can keep their old ids
+
+*/
 INSERT INTO `skills_and_subcategories`
 (id, NAME, category_id)
 SELECT * FROM skills;
 
--- migrate subcategories over
-INSERT INTO `skills_and_subcategories`
-(id, NAME, category_id, is_subcategory, fr_ready)
-SELECT id, NAME, category_id, 1 AS subcategory_flag, fr_ready FROM subcategories;
+/*
+
+  Migrate subcategories over:
+    - Insert subcategory records into skills_and_services tables, assigning new id's automatically
+    - Record the old subcategory_id in old_subcategory_id
+    - Go through all the tables that reference the old subcategory_id and change it to point to the new id
+    - Drop old_subcategory_id column
+
+
+*/
+-- Insert subcategory records into skills_and_services tables, assigning new id's automatically
+-- Record the old subcategory_id in old_subcategory_id
+insert into `skills_and_subcategories`
+(name, category_id, is_subcategory, old_subcategory_id, fr_ready)
+select name, category_id, 1 as is_subcategory, id, fr_ready from subcategories
+order by category_id, name;
+
+-- Go through all the tables that reference the old subcategory_id and change it to point to the new id
+update `fr_jobs`, `skills_and_subcategories`
+set `fr_jobs`.subcategory_id = `skills_and_subcategories`.id
+where `fr_jobs`.subcategory_id = `skills_and_subcategories`.old_subcategory_id;
+
+update `projects`, `skills_and_subcategories`
+set `projects`.project_subcategory_id = `skills_and_subcategories`.id
+where `projects`.project_subcategory_id = `skills_and_subcategories`.old_subcategory_id;
+
+update `users_subcategories`, `skills_and_subcategories`
+set `users_subcategories`.subcategory_id = `skills_and_subcategories`.id
+where `users_subcategories`.subcategory_id = `skills_and_subcategories`.old_subcategory_id;
+
+-- Drop old_subcategory_id column
+alter table `skills_and_subcategories` drop column `old_subcategory_id`;
+
 
 /*****************************************************
 
@@ -202,4 +248,4 @@ CREATE OR REPLACE VIEW skills AS
 
 *****************************************************/
 
--- TODO
+-- TODO: map each old category to one or more skill_and_categories records
