@@ -1699,7 +1699,6 @@ class Notification extends BaseModel
   // this function is only for sharing
   public function pickWinner($entry)
   {
-    $data['user'] = $entry->designer();
     $data['project'] = $entry->project();
     $data['source_id'] = $entry->project->id;
     $this->event('60', $project->site(), $data);
@@ -1722,7 +1721,7 @@ class Notification extends BaseModel
         $message = 'I just won "'.$data['project']->_html->name.'" @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/'.$data['project']->id));
         break;
       case '30':
-        $message = 'I just picked a winner for my "'.$data['project']->_html->name. '" @HiretheWorld; take a look and let me know what you think!'.shorten(site_url('designtourney/'.$data['project']->id));
+        $message = 'I just picked a winner for my "'.$data['project']->_html->name. '" @HiretheWorld; take a look and let me know what you think!'.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
         break;
     }
     return $message;
