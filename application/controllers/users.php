@@ -825,12 +825,13 @@ class Users extends CI_Controller {
       $array = array_unique(explode('|', $this->input->post('input_keyword')));
       $array = array_filter($array);
       usort($array, array("users", "cmp"));
-      $keyword = add_symbol($this->input->post('keyword_description'), $array);
+      $order  = array("\r\n", "\n", "\r");
+      $keyword = add_symbol(str_replace($order, ' ', $this->input->post('keyword_description')), $array);
       $this->auth_user->keyword_description = $keyword;
       $this->auth_user->save();
-      $ret['keyword_description_html'] = add_html_tag($this->auth_user->keyword_description, '<strong>', '</strong>');
-      $ret['keyword_description'] = $this->input->post('keyword_description');
-      $ret['input_keyword'] = get_keywords($this->auth_user->keyword_description);
+      $ret['keyword_description_html'] = add_html_tag($keyword, '<strong>', '</strong>');
+      $ret['keyword_description'] = remove_symbol($keyword);
+      $ret['input_keyword'] = get_keywords($keyword);
       $this->load->view('ajax-response', array('data'=>json_encode($ret)));
     }
     else
@@ -844,9 +845,10 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->auth_user->status = $this->input->post('status');
+      $order  = array("\r\n", "\n", "\r");
+      $this->auth_user->status = str_replace($order, ' ', $this->input->post('status'));
       $this->auth_user->save();
-      $data['data'] = $this->auth_user->status;
+      $data['data'] = (($this->auth_user->status));
       $this->load->view('ajax-response', $data);
     }
     else
@@ -1002,6 +1004,28 @@ class Users extends CI_Controller {
     return;
   }
 
+  function delete_about()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->auth_user->about = '';
+      $this->auth_user->save();
+      $this->auth_user->searchAcceptance();
+      $ret = array(
+          'success' => true
+      );
+    }
+    else
+    {
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
+    }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
+  }
+
   function edit_skills($skillId = '')
   {
     if( $this->auth_user->loggedIn() )
@@ -1056,7 +1080,7 @@ class Users extends CI_Controller {
     return;
   }
 
-  // use when user type a skill in the skill box
+  // use when user type a skill in the keyword description box
   function addSkill($skill)
   {
     if($this->auth_user->loggedIn())
@@ -1081,26 +1105,25 @@ class Users extends CI_Controller {
     return;
   }
 
-  function delete_skills($skill_id, $user_id = null)
+  function delete_skills($skill_id)
   {
     if( $this->auth_user->loggedIn() )
     {
-      if( isset($user_id) )
-        $this->user->read($user_id);
-      else
-        $this->user = $this->auth_user;
-      $this->load->model('skill', 'skill', true);
-      $this->skill->read($skill_id);
-      $this->user->deleteSkill($this->skill);
+      $this->auth_user->deleteSkill($skill_id);
       $this->auth_user->searchAcceptance();
-      $this->session->set_usermsg(2, 'You have successfully deleted your skill.');
-      redirect('freelancer-profile/'.$this->auth_user->user_name);
+      $ret = array(
+          'success' => true
+      );
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before deleting your skill.');
-      redirect('users/login');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
     }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   function edit_employment($id = null)
@@ -1191,14 +1214,19 @@ class Users extends CI_Controller {
       $this->employment->read($employment_id);
       $this->employment->delete();
       $this->auth_user->searchAcceptance();
-      $this->session->set_usermsg(2, 'You have successfully deleted your employment history record.');
-      redirect('freelancer-profile/'.$this->auth_user->user_name);
+      $ret = array(
+          'success' => true
+      );
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before deleting your employment history record.');
-      redirect('users/login');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
     }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   /**
@@ -1295,14 +1323,19 @@ class Users extends CI_Controller {
       $this->education->read($education_id);
       $this->education->delete();
       $this->auth_user->searchAcceptance();
-      $this->session->set_usermsg(2, 'You have successfully deleted your education record.');
-      redirect('freelancer-profile/'.$this->auth_user->user_name);
+      $ret = array(
+          'success' => true
+      );
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before deleting your education record.');
-      redirect('users/login');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
     }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   function editPortfolioItem($id = null)
@@ -1498,6 +1531,9 @@ class Users extends CI_Controller {
     $data['page_title'] = 'Profile of '.$this->user->user_name;
     $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
     
+    $data['keyword_description_html'] = add_html_tag($this->user->keyword_description, '<strong>', '</strong>');
+    $data['keyword_description'] = remove_symbol($this->user->keyword_description);
+    $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
     $this->load->model('portfolio', 'portfolio', true);
     $data['portfolioObject'] = $this->portfolio;
@@ -1517,9 +1553,7 @@ class Users extends CI_Controller {
       $data['employmentObject'] = $this->employment;
       $data['educationObject'] = $this->education;
       $data['users_links'] = $this->users_links->all($this->user->id);
-      $data['keyword_description_html'] = add_html_tag($this->user->keyword_description, '<strong>', '</strong>');
-      $data['keyword_description'] = remove_symbol($this->user->keyword_description);
-      $data['input_keyword'] = get_keywords($this->user->keyword_description);
+      
     }
     elseif ($page == 'portfolio')
     {

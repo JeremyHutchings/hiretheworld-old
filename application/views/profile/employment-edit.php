@@ -41,8 +41,9 @@
       <?= form_textarea('description',$employment->description,'class="required span-15" maxlength=500') ?>
     </div>
   </div>
-  <div class="prepend-9 span-6 align-right">
+  <div class="span-15 align-right">
     <a href="#" class="action cancel-employment small">Cancel</a>
+    <a href="#" class="action delete-employment small">Delete</a>
     <a class="btn-submit-employment action small" href="#">Save</a>
   </div>
 </form>

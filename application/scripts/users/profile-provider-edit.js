@@ -1,6 +1,9 @@
 $(function(){
   var overview = $(this).find('div#overview');
 
+  var w = $(".progressFill").parent().width()*$("#completeness").val();
+  $(".progressFill").width(w).show();
+
   var updateSection = function(section, name, id) {
     id = typeof(id) == 'undefined' ? '' : id;
     $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
@@ -9,10 +12,18 @@ $(function(){
       onEditHandler();
         //$('textarea').autoResize();
       $('a.btn-submit-'+name).click(function(ev){
-        convertDates();
-        ev.preventDefault();
         submitForm(name, section);
+        ev.preventDefault();
       });
+      section.focusout(function(){
+        submitForm(name, section, id);
+      });
+
+      $('a.delete-'+name).click(function(ev){
+        deleteSection(name, section);
+        ev.preventDefault();
+      });
+
       $('a.cancel-'+name).click(function(ev){
         ev.preventDefault();
         section.hide().html('');
@@ -22,7 +33,21 @@ $(function(){
     });     
   }
 
+  var deleteSection = function(name, section, id) {
+    $('#ajax-loader').modal({
+      close: false,
+      maxHeight: 70,
+      maxWidth: 120
+    });
+
+    $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
+      if(data.success == true)
+        alert('hahaha');
+    });
+  }
+
   var submitForm = function(name, section) {
+    convertDates();
     $('#ajax-loader').modal({
       close: false,
       maxHeight: 70,
@@ -45,7 +70,6 @@ $(function(){
               section.parents('div#sub-section').show().append(data.view);
             }
           }
-            
           section.hide();
           section.parents('div#section-container').find('a.add-info#add-info').remove();
           mouseoverAction();
@@ -53,7 +77,8 @@ $(function(){
         }
         else {
           if( data.action == 'login' ) window.location = base_url+'/users/login';
-          else {}
+          // @todo: do something with other erros
+          else { }
         }
         $.modal.close();
       },
@@ -236,13 +261,13 @@ $(function(){
     });
   });
 
-  //$('textarea').autoResize();
+  $('textarea').autoResize({
+  });
 
-  var w = $(".progressFill").parent().width()*$("#completeness").val();
-  $(".progressFill").width(w).show();
-
-  $('a.btn-update').click(function(ev){
-    ev.preventDefault();
+  // have to have it here or the height will get overwrite
+  $('textarea#status').height($('div#status-box').height()-6);
+  
+  var update_status = function() {
     $('#ajax-loader').modal({
       close: false,
       maxHeight: 70,
@@ -250,18 +275,24 @@ $(function(){
     });
     $('form#profileStatus-form').ajaxSubmit({
       success: function(data) {
-        $('#page-header .placeholder#status').show().html(data);
-        $('textarea#status').val('');
-        $('div#update-status').hide();
+        console.log(data);
+        $('textarea#status').val(data);
+        $('div#status-box').html(data);
+        $('textarea#status').height($('div#status-box').height()-6);
         $.modal.close();
-        $('textarea#status').height($('#page-header .placeholder#status').height()-4);
       },
       error: function(){$.modal.close();}
     });
-  });
+  }
 
-  $('a.btn-key-save').click(function(ev){
-    ev.preventDefault();
+  $('textarea#status').focusout(function(){
+    update_status();
+  });
+  
+  // keyword description
+
+  $('textarea#keyword_description').height($('div.placeholder#keyword').height());
+  var save_keyword = function(){
     $('#ajax-loader').modal({
       close: false,
       maxHeight: 70,
@@ -275,41 +306,33 @@ $(function(){
         $('div.placeholder#keyword').show().html(data.keyword_description_html);
         $('input[name="input_keyword"]').val(data.input_keyword);
         $.modal.close();
+        $('div#keyword-container').height($('div.placeholder#keyword').height()+8);
+        $('textarea#keyword_description').height($('div.placeholder#keyword').height());
       },
       error: function(){$.modal.close();}
     });
-  });
+  }
 
-  // customized placeholder since placeholder doesnt work for IE 8!!!!
-  /*********** START ***************/
-  $('textarea#status').focus(function(){
-    $('#page-header .placeholder#status').hide();
-    $('div#update-status').show();
-  });
-
-  $('#page-header .placeholder#status').click(function(ev){
-    $(this).hide();
-    $('textarea#status').focus();
-  });
-  if($('#page-header .placeholder#status').height() > $('textarea#status').height())
-    $('textarea#status').height($('#page-header .placeholder#status').height()-4);
-
-  /********** END *******************/
-
-
-  // keyword description
-  $('textarea#keyword_description').click(function(){
+  $('textarea#keyword_description').focusin(function(){
     addAutocomplete();
+  });
+
+  $('textarea#keyword_description').focusout(function(){
+    save_keyword();
   });
 
   $('div.placeholder#keyword').click(function(){
     $(this).hide();
     $('textarea#keyword_description').show();
+    $('textarea#keyword_description').focus();
   }).mouseover(function(){
-    $('textarea#keyword_description').show();
+    $(this).css('border', 'solid 2px #8A8A8A');
+    $(this).css('cursor', 'pointer');
+    $(this).css('background', 'white');
   }).mouseout(function(){
-    if($(this).is(':visible'))
-      $('textarea#keyword_description').hide();
+    $(this).css('border', 'solid 2px transparent');
+    $(this).css('background', 'transparent');
+    $(this).css('cursor', 'default');
   })
 
   // get the selected value

@@ -14,8 +14,9 @@
         Featured
       </div>
   </div>
-  <div class="prepend-9 span-6 align-right prepend-top">
+  <div class="span-15 align-right prepend-top">
     <a href="#" class="action cancel-skills small">Cancel</a>
+    <a href="#" class="action delete-skills small">Delete</a>
     <a class="btn-submit-skills action small" href="#">Save</a>
   </div>
 </form>

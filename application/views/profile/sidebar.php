@@ -5,17 +5,17 @@
 <? elseif( $owns and !$edit): ?>
 <a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page) ?>" class="action-tab span-6 append-bottom">Edit Your Profile</a>
 <? else: ?>
-<a href="#" class="action-tab span-6 append-bottom">Invite or Post a Job</a>
+<a href="#" class="action span-6 append-bottom">Invite or Post a Job</a>
 <? endif ?>
 <? $completeness = $this->auth_user->profileCompleteness() ?>
 <input id="completeness" type="hidden" value="<?= $completeness ?>" />
 <? if($edit): ?>
   <? if ( round($completeness*100,0) < 100 ): ?>
-    <div class="span-sidebar progress"><div class="progressFill hide"></div></div>
+    <div class="span-7 progress"><div class="progressFill hide"></div></div>
     <strong class="left header-lg" id="progressLabel">
       Profile Completeness:&nbsp;<?= round($completeness*100,0) ?>%&nbsp;
     </strong>
-    <div class="span-sidebar small">To ensure a higher chance of getting an interview, complete the following:</div>
+    <div class="span-7 small">To ensure a higher chance of getting an interview, complete the following:</div>
     <div id="profile-completion-checklist" class="span-6">
       <? // this list has a specific order defined in Feature #1073, and only 3 show at a time ?>
       <ul>
@@ -61,11 +61,11 @@
 <? endif ?>
 
 <? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObject->all($user)) > 0 ) ): ?>
-<div class ="span-sidebar" id = "sidebar-container">
-  <div class = "span-sidebar header-lg header">
+<div class ="span-7" id = "sidebar-container">
+  <div class = "span-7 header-lg header">
     <div class = "prepend-half">Portfolio</div>
   </div>
-  <div class="span-sidebar last">
+  <div class="span-7 last">
     
     <? $image = $portfolioObject->featured($user); ?>
     <? if(!$image): ?>
@@ -88,11 +88,11 @@
 <? endif ?>
 
 
-<div class ="span-sidebar prepend-top" id = "sidebar-container">
-  <div class = "span-sidebar header-lg header">
+<div class ="span-7 prepend-top" id = "sidebar-container">
+  <div class = "span-7 header-lg header">
     <div class = "left15">Feedback &#38; History</div>
   </div>
-  <div class="span-sidebar last left15 prepend-top">
+  <div class="span-7 last left15 prepend-top">
     <? $feedback = $user->feedbackFull() ?>
     <? if(empty($feedback)): ?>
       <div class='span-7 last'>

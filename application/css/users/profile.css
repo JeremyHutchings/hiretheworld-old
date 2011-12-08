@@ -71,8 +71,8 @@ div .divider {
 }
 
 #profile textarea#keyword_description {
-  min-height: 60px;
-  height: 60px;
+  min-height: 37px;
+  height: 37px;
   width: 468px;
   border-width: 2px;
   font-size: 13px;
@@ -81,42 +81,31 @@ div .divider {
   z-index: 0;
   margin-bottom: 8px;
   resize: none;
+  line-height: 19px;
 }
 
 #profile #page-header .placeholder#keyword {
-  width: 468px;
-  font-size: 13px;
-  color: #666;
-  top: 3px;
-  left: 7px;
-  cursor: pointer;
-  min-height: 76px;
+  top: 0px;
+  left: 0px;
+  min-height: 37px;
+  border: solid 2px transparent;
+  margin-bottom: 8px;
+  position: relative;
+  font-weight: bold;
+  z-index: 1;
 }
 
 #profile #page-header .placeholder#keyword strong {
   color: black;
 }
 
-#profile #page-header form#keywordDescription-form {
-  min-height: 76px;
-}
-
-#profile #page-header .placeholder {
-  position: absolute;
-  font-weight: bold;
-  z-index: 1;
-}
-
-#profile #page-header .placeholder#status {
-  font-style: italic;
-  color: #0892C6;
-  width: 545px;
+#profile #page-header #keyword {
+  padding: 2px 5px;
+  width: 468px;
   font-size: 13px;
-  top: 6px;
-  left: 14px;
-    cursor: text;
+  color: #666;
+  font-weight: bold;
 }
-
 
 #profile #overview hr.section-divider {
   margin-bottom: 10px;
@@ -132,11 +121,6 @@ div .divider {
 
 #profile .append-bottom1{
   margin-bottom: 5px;
-}
-
-#profile .span-sidebar{
-  width: 252px;
-  float: left;
 }
 
 #profile .skills-container {

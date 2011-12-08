@@ -1873,9 +1873,9 @@ class HTW_User extends BaseModel
    *
    * @param skill object $skill
    */
-  public function deleteSkill($skill)
+  public function deleteSkill($skill_id)
   {
-    $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill->id);
+    $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill_id);
   }
 
   /**
