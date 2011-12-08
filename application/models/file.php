@@ -74,7 +74,7 @@ class File extends BaseModel
       'purpose'=>'messages_files',
       'code'=>'mf',
       'bucket'=>'messages-files'
-    ),      
+    ),
     array(
       'id'=>9,
       'purpose'=>'comment_files',
@@ -110,6 +110,11 @@ class File extends BaseModel
     )
   );
 
+  static $_LOG_TYPES = array(
+    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
+  );
+
+  var $_table;
   function __construct()
   {
     parent::__construct();

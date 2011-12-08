@@ -52,7 +52,9 @@ function getTopMessages(ev) {
 }
 
 function confirmEmail() {
-  $.get('/ajax/confirmEmail', function(data) {
+  $.get('/ajax/form', {
+      form_name: 'users/confirm-email'
+    }, function(data) {
     $.fallr('show', {
       icon    : 'info',
       position: 'center',
@@ -60,7 +62,7 @@ function confirmEmail() {
       content : data,
       buttons : {
         'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
-        'email-cancel' : { text : 'Cancel' }
+        'email-cancel' : { text : 'Close' }
       }
     });
   });

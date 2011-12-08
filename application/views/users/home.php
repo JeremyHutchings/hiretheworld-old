@@ -510,9 +510,9 @@
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
               <? if( $candidate->is('pending') ): ?>
-                <a class="action yellow tiny" href="<?= site_url('freelance/applications/hireConfirm/'.$job->id)?>">accept offer!</a>
+                <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/hireConfirm/'.$job->id)?>">accept offer!</a>
               <? elseif( $candidate->is('invited') ): ?>
-                <a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
+                <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
                 <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
               <? endif ?>
               </td>
@@ -532,7 +532,10 @@
     <? endif ?>
   </div>
   <div class="span-4 last">
-    <? //$this->load->view('announcements/dashboard-welcome'); ?>
-    <? $this->load->view('announcements/prices-dropped'); ?>
+    <? if($this->auth_user->isProvider()): ?>
+      <? $this->load->view('announcements/prices-dropped'); ?>
+    <? else: ?>
+      <? $this->load->view('announcements/dashboard-welcome'); ?>
+    <? endif ?>
   </div>
 </div>

@@ -382,19 +382,19 @@
   line-height: 12px;
 }
 
+#post-a-job div#job_types label.hint {
+  margin: 0 0 0 30px;
+  line-height: 1.5em;
+}
+
 #post-a-job div#job_types label.lite {
-  margin: 12px 0 0 30px;
+  margin: 12px 0 0 0;
   font-weight: normal;
 }
 
-#post-a-job div#job_types select,
-#post-a-job div#advanced_options input#estimated_start_date {
-  margin-left: 30px;
-}
-
 #post-a-job div#job_types span.dollar,
-#post-a-job label#no_search {
-  margin-left: 30px;
+#post-a-job label#no_search,
+#post-a-job input#unit_name {
   float: left;
 }
 

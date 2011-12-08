@@ -105,7 +105,7 @@
         <a class="notification-message-x" href="#">X</a>
         <div class="notification-message-content span-22">
           <? $invMsg = $job->candidate($this->auth_user)->inviteMsg() ?>
-          <strong>You are invited to apply for this job
+          <strong>You have been invited to apply for this job
           <? if( !empty($invMsg) ): ?>
            with the following message:</strong><br /><?= $invMsg ?>
           <? else: ?>
@@ -117,12 +117,12 @@
   <? endif ?>
 
   <? // SUBNAVIGATION ?>
-<? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job) ): ?>
+<? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>
     </li>
-    <? if ($this->auth_user->hasApplied($job)): ?>
+    <? if( $this->auth_user->hasApplied($job) ): ?>
       <li class="last <?= ($page == 'application')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
@@ -133,7 +133,7 @@
       <li class="<?= ($page == 'invited')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id. '/invited') ?>">Invitations<? $cnt = $job->numberOfInvitations(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
-      <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
+      <li class="<?= ($page == 'rejected')? 'current' :'' ?> last">
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id.'/rejected') ?>">Declined<? $cnt = $job->numberOfCandidates('rejected'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
     <? endif ?>
@@ -155,6 +155,10 @@
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
-  <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
+  <? if( $this->auth_user->childModel('fr_user')->isInvitedTo($job) ): ?>
+    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Decline Invitation</a>
+  <? else: ?>
+    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
+  <? endif ?>
 <? endif ?>
 </div>
