@@ -190,7 +190,6 @@ $(function()
     }
   });
 
-  console.log($('#preferences-form .selectAll').length);
   $('#preferences-form .selectAll').prev('span.customcheck').click(function() {
     $(this).parent().next().show();
     $(this).parent().find('span.expandToggle').text('-');
