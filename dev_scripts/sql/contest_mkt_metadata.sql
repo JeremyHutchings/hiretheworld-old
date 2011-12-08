@@ -295,7 +295,16 @@ LIMIT 5
 /*
   Script for returning the 5 most recent mkt material jobs highlighting (name, niche budget, type, applicants)
 */
-SELECT * FROM `mkt_metadata_job_summary`
+SELECT
+`job_id`,
+`title`,
+`publish_date`,
+`niche_name`,
+`num_applicants`,
+`budget`,
+`type`
+FROM `mkt_metadata_job_summary`
+LEFT OUTER JOIN `mkt_metadata_niches` ON `mkt_metadata_job_summary`.`mkt_metadata_niche_id` = `mkt_metadata_niches`.`id`
 ORDER BY `publish_date` DESC
 LIMIT 5
 ;

@@ -18,7 +18,7 @@
             We're back this week with some major improvements! Amazing new features, hot contests &amp; big winners!
           </p>
           <div class="new_features">
-            <h2> New Comment Design </h2>
+            <h2> New Features Go Here </h2>
             <p>
               Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam quis nulla mauris.
             </p>
@@ -30,19 +30,23 @@
                 <?= "$".$contest->prize_amount." ".$contest->niche_name." Design Contest with ".$contest->num_entries." designs: " ?>
                 <a href=<?= site_url('designtourney/project/' . url_title($contest->name) . '/entries/' . $contest->contest_id)?> ><?= $contest->name ?></a><br />
                 <a href=<?= site_url('designtourney/entries/view/'.$contest->entry_id) ?> >Winning entry</a> by <a href=<?= site_url('profile/'.for_url($contest->winner_name)) ?> ><?= $contest->winner_name ?></a>
-              <br />
+              </p>
             <? endforeach ?>
           </div>
           <div class="mkt_jobs">
             <h2> Recent Jobs </h2>
             <? foreach( $jobs as $job ): ?>
-              <?= "Job ID: ".$job->job_id ?><br />
-              <?= "Title: ".$job->title ?><br />
-              <?= "Niche: ".$job->mkt_metadata_niche_id ?><br />
-              <?= "# of Applicants :".$job->num_applicants ?><br />
-              <?= "Budget: ".$job->budget ?><br />
-              <?= "Type: ".$job->type ?><br />
-              <br />
+              <p>
+                <? if( !empty($job->niche_name) ): ?>
+                  <?= "In ".$job->niche_name.": " ?>
+                <? else: ?>
+                  <?= "In General: " ?>
+                <? endif ?>
+                <?= "$".$job->budget."/".$job->type ?>
+                <?= " with ".$job->num_applicants." applicants" ?>
+                <a href=<?= site_url('freelance/jobs/view/'.$job->job_id) ?> ><?= $job->title ?></a>
+                <br />
+
             <? endforeach ?>
           </div>
         </div>

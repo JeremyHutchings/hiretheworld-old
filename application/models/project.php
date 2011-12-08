@@ -748,7 +748,9 @@ class Project extends BaseProject
 
   public function newsletterJobs( $limit=5 )
   {
-    return $this->db->order_by('publish_date')
+    return $this->db->select('job_id, title, publish_date, niche_name, num_applicants, budget, type')
+      ->join('mkt_metadata_niches', 'mkt_metadata_job_summary.mkt_metadata_niche_id = mkt_metadata_niches.id', 'left outer')
+      ->order_by('publish_date')
       ->limit($limit)
       ->get('mkt_metadata_job_summary')
       ->result();
