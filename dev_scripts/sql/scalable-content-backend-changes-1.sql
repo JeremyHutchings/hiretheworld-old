@@ -33,23 +33,38 @@ update skills set name = 'Google SketchUp' where id = 1280;
 update skills set name = 'Packaging Design' where id = 332;
 
 -- Add some new skills
-insert into skills (id, name, category_id) values (1500, 'Adobe Premiere', 6);
-insert into skills (id, name, category_id) values (1501, 'Stationery Design', 6);
-insert into skills (id, name, category_id) values (1502, 'Visual Effects (VFX)', 13);
-insert into skills (id, name, category_id) values (1503, 'C#', 1);
-insert into skills (id, name, category_id) values (1504, 'Vegas Pro', 6);
-insert into skills (id, name, category_id) values (1505, 'Shopify', 1);
-insert into skills (id, name, category_id) values (1506, 'eCommerce', 1);
-insert into skills (id, name, category_id) values (1507, 'Zen Cart', 1);
-insert into skills (id, name, category_id) values (1508, 'Infosphere Datastage', 11);
-insert into skills (id, name, category_id) values (1509, 'UNIX', 14);
-insert into skills (id, name, category_id) values (1510, 'Linux', 14);
-insert into skills (id, name, category_id) values (1511, 'Oracle Database', 11);
-insert into skills (id, name, category_id) values (1512, 'PL/SQL', 11);
-insert into skills (id, name, category_id) values (1513, 'Finance', 9);
+insert into skills (name, category_id) values ('Adobe Premiere', 6);
+set @abobe_premier = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Stationery Design', 6);
+set @stationery_design = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Visual Effects (VFX)', 13);
+set @vfx = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('C#', 1);
+set @c_sharp = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Vegas Pro', 6);
+set @vegas_pro = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Shopify', 1);
+set @shopify = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('eCommerce', 1);
+set @ecommerce = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Zen Cart', 1);
+set @zen_cart = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Infosphere Datastage', 11);
+set @infosphere = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('UNIX', 14);
+set @unix = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Linux', 14);
+set @linux = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Oracle Database', 11);
+set @oracle = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('PL/SQL', 11);
+set @pl_sql = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Finance', 9);
+set @finance = LAST_INSERT_ID();
 
 -- Delete some un-used junk
--- delete from skills where name like 'Etc.%';
+delete from fr_jobs_skills where skill_id in (select id from skills where name like 'Etc.%');
+delete from skills where name like 'Etc.%';
 
 -- Add categories for all skills
 
@@ -221,8 +236,8 @@ delete from fr_jobs_skills where job_id = 85 and skill_id = 702;
 update fr_jobs_skills set skill_id = 387 where skill_id in (702, 1168, 1184, 1337, 1424, 1148);
 delete from skills where id in (702, 1168, 1184, 1337, 1424, 1148);
 -- Consolidate 'Accounting/Bookkeeping/Financial Analysis', 'Financial Statement', 'Financial Reporting', 'Financial Management' - into 'Finance'
-update users_skills   set skill_id = 1513 where skill_id in (1168, 1177, 1183, 1316);
-update fr_jobs_skills set skill_id = 1513 where skill_id in (1168, 1177, 1183, 1316);
+update users_skills   set skill_id = @finance where skill_id in (1168, 1177, 1183, 1316);
+update fr_jobs_skills set skill_id = @finance where skill_id in (1168, 1177, 1183, 1316);
 delete from skills where id in (1168, 1177, 1183, 1316);
 
 
@@ -299,7 +314,7 @@ values
 (129, 1058, 10, 5, 2011, NULL),
 -- after effect, adobe premier
 (129, 1083, 10, 5, 2011, NULL),
-(129, 1500, 10, 5, 2011, NULL)
+(129, @abobe_premier, 10, 5, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 179 and skill_id = 1393;
@@ -317,7 +332,7 @@ insert into users_skills
 values
 -- Logo, Stationery designer
 (2151, 1049, 5, 4, 2011, NULL),
-(2151, 1501, 5, 4, 2011, NULL)
+(2151, @stationery_design, 5, 4, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 2959;
@@ -345,7 +360,7 @@ values
 -- 3d modeling, Animation and VFX
 (5878, 1305, 8, 5, 2011, NULL),
 (5878, 1338, 8, 5, 2011, NULL),
-(5878, 1502, 8, 5, 2011, NULL)
+(5878, @vfx, 8, 5, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 5913 and skill_id = 1180;
@@ -354,7 +369,7 @@ insert into users_skills
 values
 -- Asp.net,c#
 (5913, 1020, 4, 3, 2011, NULL),
-(5878, 1503, 4, 3, 2011, NULL)
+(5878, @c_sharp, 4, 3, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 5996 and skill_id = 1204;
@@ -365,7 +380,7 @@ values
 (5996, 42, 6, 3, 2011, NULL),
 (5996, 162, 6, 3, 2011, NULL),
 (5996, 1083, 6, 3, 2011, NULL),
-(5996, 1504, 6, 3, 2011, NULL)
+(5996, @vegas_pro, 6, 3, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 6015 and skill_id = 1220;
@@ -373,9 +388,9 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Shopify,wordpress and e-commerce
-(6015, 1505, 8, 5, 2011, NULL),
+(6015, @shopify, 8, 5, 2011, NULL),
 (6015, 23, 8, 5, 2011, NULL),
-(6015, 1506, 8, 5, 2011, NULL)
+(6015, @ecommerce, 8, 5, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 6243;
@@ -417,7 +432,7 @@ values
 (6409, 292, 2, 3, 2011, NULL),
 (6409, 13, 2, 3, 2011, NULL),
 (6409, 33, 2, 3, 2011, NULL),
-(6409, 1507, 2, 3, 2011, NULL),
+(6409, @zen_cart, 2, 3, 2011, NULL),
 (6409, 98, 2, 3, 2011, NULL)
 ;
 
@@ -443,9 +458,9 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Infosphere Datastage, Unix, PL/SQL, HTML
-(6564, 1508, 3, 2, 2011, NULL),
-(6564, 1509, 3, 2, 2011, NULL),
-(6564, 1512, 3, 2, 2011, NULL),
+(6564, @infosphere, 3, 2, 2011, NULL),
+(6564, @unix, 3, 2, 2011, NULL),
+(6564, @pl_sql, 3, 2, 2011, NULL),
 (6564, 292, 3, 2, 2011, NULL)
 ;
 
@@ -479,7 +494,7 @@ values
 (1989, 82, 6, 5, 2011, NULL),
 -- Print Ads and Stationery Designs
 (1989, 1097, 5, 5, 2011, NULL),
-(1989, 1501, 5, 5, 2011, NULL),
+(1989, @stationery_design, 5, 5, 2011, NULL),
 -- Web Pages Designs
 (1989, 33, 2, 5, 2011, NULL)
 ;
