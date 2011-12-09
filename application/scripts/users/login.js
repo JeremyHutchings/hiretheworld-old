@@ -1,6 +1,6 @@
 $(function()
 {
-  $('input').keypress(function(ev){
+  $('form#login-form input').keypress(function(ev){
     if(ev.which == 13)
       $('form#login-form').submit();
   });
