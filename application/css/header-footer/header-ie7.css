@@ -1,0 +1,15 @@
+.navbar div.logo,
+.navbar div.menu,
+.navbar div.icon,
+.navbar div.dropdown {
+  display: inline;
+}
+
+.navbar div.right {
+  display: inline;
+  top: -20px;
+}
+
+.navbar .nav ul.list {
+  left: 0px;
+}

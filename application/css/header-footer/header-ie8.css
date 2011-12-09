@@ -1,3 +1,10 @@
-.navbar div.logo {
+.navbar div.logo,
+.navbar div.menu,
+.navbar div.icon {
   display: inline;
+}
+
+.navbar div.right {
+  display: inline;
+  top: -20px;
 }

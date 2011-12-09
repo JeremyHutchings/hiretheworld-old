@@ -2128,15 +2128,6 @@ class Users extends CI_Controller {
       $this->input->set_cookie('no_standards', 'true', '40000000');
   }
 
-  public function STANDARDS_TEST()
-  {
-    $data['page_title'] = 'STANDARDS MODAL TEST';
-    $data['page_description'] = 'STANDARDS MODAL TEST';
-    $data['view'] = 'users/get-new-browser';
-    $data['assets'] = get_assets('users/home');
-    $this->load->view('includes/main', $data);
-  }
-
   public function myContests($user_type = 'client', $tab = 'all')
   {
     if( !$this->auth_user->loggedIn() )
