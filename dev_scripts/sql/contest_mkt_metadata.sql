@@ -308,15 +308,3 @@ FROM `mkt_metadata_job_summary`
 ORDER BY `publish_date` DESC
 LIMIT 4
 ;
-
-/*
-  Script for returning the 5 most recent winners of design contests
-*/
-
-/*
-  Script for returning the 5 most recent mkt material freelancers highlighting (insert what to be highlighted here)
-*/
-
-/*
-  Script for returning the 3 top niches with recent marketing material, including jobs, contests, freelancers
-*/
