@@ -34,7 +34,8 @@ $(function(){
     {
       $(this).removeClass('icon-expand-right').addClass('icon-collapse-right');
       page.show('fast');
-      $(this).parents('div.candidate').find('div.interview').scrollTop($(this).parents('div.candidate').find('div.interview-thread').height());
+      var c = $(this).parents('div.candidate');
+      c.find('div.interview').scrollTop(c.find('div.interview-thread').height());
     }    
   });
 
