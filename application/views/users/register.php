@@ -53,7 +53,7 @@
               </a>
             <? //else: ?>
               <p class="connect">
-                Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+                Connected as <?= ''//$this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
                 <br />
                 <a href="<?= site_url('users/register?facebook_logout=1') ?>">Disconnect from Facebook</a>
               </p>
@@ -70,7 +70,8 @@
               </p>
             <? //endif ?>
           </div>
- -->          <div class="span-15 last">
+ -->          
+          <div class="span-15 last">
             <a class="btn-submit action-right medium right" href="#">Register</a>
           </div>
           <div class="login-link span-15 text-align-right">
