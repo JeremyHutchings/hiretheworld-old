@@ -69,6 +69,7 @@ function confirmEmail() {
     });
   });
 }
+
 /*
  * Hide the top nav header notifications dropdown
  */
@@ -229,7 +230,7 @@ function resendEmailConfirmation() {
             $.fallr('hide');
           }
         });
-      }
+      } 
     });
   }
 }
@@ -244,7 +245,7 @@ $(function() {
   $('a#confirm-email').live('click', function(ev) {
     confirmEmail();
   });
-
+  
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
   $("ul.dropdown > li").hover(function() {

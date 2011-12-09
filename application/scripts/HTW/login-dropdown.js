@@ -3,7 +3,8 @@ function dropdownSubmit() {
   $('form#login-dropdown').ajaxSubmit({
     url: url,
     success: function(data) {
-      $('form#login-dropdown').submit();
+      $('div#login-fail').addClass('success').html("Logging In...");
+      window.location = "/";
     },
     error: function(data) {
       $('div#login-fail').addClass('error').html("Invalid Username or Password");
@@ -15,7 +16,7 @@ $(function()
 {
   $('form#login-dropdown input').keydown(function(ev){
     if (!$('div#login-fail').html() == ""){
-      $('div#login-fail').removeClass('error').html("");
+      $('div#login-fail').removeClass('success error').html("");
     }
     if(ev.which == $.ui.keyCode.ENTER) {
       dropdownSubmit();

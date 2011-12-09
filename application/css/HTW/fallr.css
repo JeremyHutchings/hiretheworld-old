@@ -297,12 +297,3 @@
 .icon-wizard {
     background: url('/application/images/fallr/plasmagik.png');
 }
-
-
-/* custom for browser popup */
-
-#fallr-wrapper .new-browser-link {
-    vertical-align: 100%;
-    font-weight: bold;
-    margin-left: 5px;
-}

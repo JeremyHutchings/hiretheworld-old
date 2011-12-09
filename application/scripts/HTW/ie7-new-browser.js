@@ -1,5 +1,5 @@
 function setNoStandards() {
-  var url = $('#base_url').val() + 'users/setNoStandards/';
+  var url = $('#htw_url').val() + 'users/setNoStandards/';
   $('form#no-standards').ajaxSubmit({
     url: url,
     success: function(data) {
