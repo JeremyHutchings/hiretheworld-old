@@ -52,7 +52,6 @@ class Users extends CI_Controller {
     if( $this->input->get('save_token') )
     {
       redirect('users/register');
-      return;
     }
 
     $data['user_name'] = '';
@@ -67,14 +66,12 @@ class Users extends CI_Controller {
       $token = 'fb_'.$token['appId'].'_access_token';
       unset($this->session->userdata[$token]);
       redirect('users/register');
-      return;
     }
     if( $this->input->get('twitter_logout') )
     {
       $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
       $this->tweet->logout();
       redirect('users/register');
-      return;
     }
 
     if( $this->facebook->logged_in() )
