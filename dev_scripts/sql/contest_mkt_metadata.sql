@@ -60,7 +60,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
   mkt_metadata_contest.contest_id,
   dt_projects.name,
   mkt_metadata_contest.entry_id,
-  dt_entries.designer_id,
+  users.user_name,
   dt_projects.owner_id,
   dt_projects.start_date,
   mkt_metadata_niches.niche_name,
@@ -71,9 +71,10 @@ CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
   FROM mkt_metadata_contest
   INNER JOIN dt_entries ON dt_entries.id = mkt_metadata_contest.entry_id
   INNER JOIN dt_prizes ON mkt_metadata_contest.contest_id = dt_prizes.project_id
+  INNER JOIN users ON dt_entries.designer_id = users.id
   LEFT OUTER JOIN dt_projects ON mkt_metadata_contest.contest_id = dt_projects.id
   LEFT OUTER JOIN mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
-  INNER JOIN mkt_metadata_niches ON mkt_metadata_all_niches.mkt_metadata_niche_id = mkt_metadata_niches.id
+  LEFT OUTER JOIN mkt_metadata_niches ON mkt_metadata_all_niches.mkt_metadata_niche_id = mkt_metadata_niches.id
   WHERE dt_prizes.prize_rank = 1
   GROUP BY dt_prizes.project_id
 ;
@@ -92,7 +93,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_job_summary` AS
   INNER JOIN fr_jobs ON fr_jobs.id = mkt_metadata_job.job_id
   INNER JOIN fr_candidates ON fr_candidates.job_id = fr_jobs.id
   LEFT OUTER JOIN mkt_metadata_all_niches ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_job.job_id
-  INNER JOIN mkt_metadata_niches ON mkt_metadata_all_niches.mkt_metadata_niche_id = mkt_metadata_niches.id
+  LEFT OUTER JOIN mkt_metadata_niches ON mkt_metadata_all_niches.mkt_metadata_niche_id = mkt_metadata_niches.id
   WHERE fr_candidates.status >= 6
   GROUP BY fr_candidates.job_id
 ;
@@ -286,7 +287,6 @@ SELECT
 COUNT(`dt_entries`.`project_id`) AS `num_entries`
 FROM `mkt_metadata_contest_summary`
 INNER JOIN `dt_entries` ON `mkt_metadata_contest_summary`.`contest_id` = `dt_entries`.`project_id`
-INNER JOIN `users` ON `mkt_metadata_contest_summary`.`designer_id` = `users`.`id`
 WHERE `dt_entries`.`deleted` = 0
 GROUP BY `dt_entries`.`project_id`
 ORDER BY `start_date` desc
@@ -306,7 +306,7 @@ SELECT
 `type`
 FROM `mkt_metadata_job_summary`
 ORDER BY `publish_date` DESC
-LIMIT 5
+LIMIT 4
 ;
 
 /*

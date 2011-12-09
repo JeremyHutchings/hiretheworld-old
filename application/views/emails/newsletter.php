@@ -10,21 +10,22 @@
         <img class="m_logo" src="<?= HTW.'application/images/htw_b_sm.png'?>" alt="HiretheWorld" />
       </div>
       <div>
-        <header>
-          <h1> Here is this week's newsletter! </h1>
-        </header>
+        <p> Hi *|EMAIL|*,
         <div class="newsletter">
           <p>
-            We're back this week with some major improvements! Amazing new features, hot contests &amp; big winners!
+            It's been a while, but we're back this month with amazing new features, highlighting recent contests and jobs, and our hottest freelancers!
           </p>
           <div class="new_features">
-            <h2> New Features Go Here </h2>
+            <h2> New Features</h2>
+            <h3> Revamped Hiring Process </h3>
             <p>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam quis nulla mauris.
+              With completely revamping our process for hiring freelancers, we've made some major improvements in our goal to make using HiretheWorld as easy and efficent as possible.
+              <br />
+              Check out our preview below and <a href=<?= site_url('freelance/jobs/create') ?> ><strong>Post A Job</strong></a> yourself to see it in action!
             </p>
           </div>
           <div class="mkt_contest">
-            <h2> Past Great Contests </h2>
+            <h2> Recent Design Contests </h2>
             <? foreach( $contests as $contest ): ?>
               <p>
                 <?= "$".$contest->prize_amount." ".$contest->niche_name." Design Contest with ".$contest->num_entries." designs: " ?>
