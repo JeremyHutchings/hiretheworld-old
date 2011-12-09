@@ -6,7 +6,6 @@
  *
  * @package Application
  * @subpackage Models
- * @todo verification of documentation; check the saveNotifications function (it doesn't make sense)
  */
 class IT_User extends DT_User
 {

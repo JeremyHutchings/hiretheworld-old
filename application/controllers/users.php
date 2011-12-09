@@ -155,17 +155,11 @@ class Users extends CI_Controller {
       // check if use has select anything at all
       if( !empty($fr_categories) or !empty($contest_categories) )
       {
-        // need 26 to be in the notifications column
-        $notifications[0] = '26';
-        $notifications = array();
-        if($this->input->post('freq') == 0){
-          for($i = 1; $i < 8; $i++)
-            $notifications[$i] = '26_'.($i);
-        }
+        if($this->input->post('freq') == 0)
+          $this->auth_user->notifications = '26_1|26_2|26_3|26_4|26_5|26_6|26_7|';
         else
-        {
-          $notifications = $this->input->post('notifications');
-        }
+          $this->auth_user->notifications = implode($this->input->post('notifications'), '|');
+        $this->auth_user->save();
 
         $filter = $this->load->model_temp('userfilter', true);
         $subscription = $this->load->model_temp('subscription', true);
@@ -181,9 +175,8 @@ class Users extends CI_Controller {
           $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
         }
 
-
         foreach ($fr_categories as $key => $value)
-           $temp[$value] = $fr_categories[$key];
+          $temp[$value] = $fr_categories[$key];
         $fr_categories = $temp;
         unset($temp);
 
@@ -205,8 +198,7 @@ class Users extends CI_Controller {
         if( $filter->exists() )
           $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
 
-        $this->auth_user->subscribe($notifications);
-        $this->auth_user->saveNotifications();
+        $this->auth_user->subscribe(26);
         $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
         redirect('home/dashboard');
       }

@@ -49,9 +49,10 @@
           <div class="span-11 last"><?= form_checkbox('', '', false, 'id = "everyday-select"') ?><?= form_label('Everyday', 'everyday-select', array('class' => 'normal'))?></div>
           <div class = "span-7">&nbsp</div>
           <div class = "span-11">
+            <? $days = $this->auth_user->preferredNotificationDays(26); ?>
             <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
               <div class="span-9">
-                <?= form_checkbox('notification_days[]',$k,$this->auth_user->prefers('26_'.$dayValue),'id="26_'.$dayValue.'"') ?>
+                <?= form_checkbox('notification_days[]', $k, in_array($dayValue, $days), 'id="26_'.$dayValue.'"') ?>
                 <?= form_label($dayKey, '26_'.$dayValue, array('class' => 'normal'))?>
               </div>
             <? endforeach ?>

@@ -117,11 +117,13 @@ class Settings extends CI_Controller {
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $group => $name)
       $data['notifications'][$group] = array('name' => $name, 'content' => array());
+
     foreach (notification::$_SUB_GROUPS as $group => $cur)
     {
       if (!key_exists('display', $cur)) continue;
       $data['notifications'][$cur['group']]['content'][$group] = $cur;
     }
+    
     $data['filter_tab'] = 'email';
     $data['assets'] = get_assets('users/settings');
     $data['view'] = 'settings/view';
@@ -139,13 +141,15 @@ class Settings extends CI_Controller {
     // information everytime
     $email = $this->input->post('email_addr');
     $this->changePersonal();
+
     if( trim($_FILES['image']['name']) != '' )
       $this->changeAvatar();
+
     if( !empty($email) )
       $this->changeEmail();
+
     if($this->input->post('sharings'))
-      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');
-    
+      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');    
 
     redirect('settings');
   }
@@ -208,6 +212,7 @@ class Settings extends CI_Controller {
     $this->session->set_usermsg(2, 'Your notifications settings have been saved.');
     redirect('settings/email');
   }
+
   private function changePersonal()
   {
     if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
@@ -338,5 +343,4 @@ class Settings extends CI_Controller {
     return $temp;
   }
 }
-
 ?>

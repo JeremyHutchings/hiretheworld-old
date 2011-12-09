@@ -627,7 +627,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if($column_name == 'wants_email')
+    if( $column_name == 'wants_email' )
       $CI->notification->updateEmailSetting($this->id, $notifications);
     else
       $CI->notification->updateSharingSetting($this->id, $notifications);
