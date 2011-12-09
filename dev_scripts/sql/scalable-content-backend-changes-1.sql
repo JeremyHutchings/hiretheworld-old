@@ -15,68 +15,170 @@ ADD COLUMN `description` TEXT NULL  AFTER `long_name`
 
 //////////////////////////////////////////*/
 
+-- Assign named variables to some skills we'll be using a lot.
+
+set @coreldraw = 161;
+
+set @adobe_creative_suite = 1192;
+set @adobe_photoshop = 42;
+set @adobe_illustrator = 43;
+set @adobe_flash = 27;
+set @adobe_in_design = 131;
+set @adobe_pagemaker = 1293;
+set @adobe_fireworks = 349;
+set @adobe_dreamweaver = 993;
+set @adobe_after_effects = 1083;
+
+set @quarkxpress = 992;
+set @logo_design = 1049;
+set @branding = 1062;
+set @illustration = 274;
+set @infographics = 1196;
+
+set @brochure_design = 1207;
+set @graphic_design = 82;
+set @web_design = 147;
+set @print_design = 1097;
+set @packaging_design = 332;
+set @banner_ad_design = 1283;
+set @cover_design = 737;
+
+set @ms_office= 1033;
+set @ms_access = 31;
+set @ms_excel = 388;
+set @ms_word = 1423;
+set @ms_powerpoint = 1339;
+
+set @2d_animation = 216;
+set @3d_animation = 1338;
+set @3d_modelling = 1305;
+set @3ds_max = 1292;
+set @maya = 1132;
+set @google_sketchup = 1280;
+
+set @cms = 1152;
+set @joomla = 1058;
+set @wordpress = 23;
+
+set @html = 292;
+set @html5 = 232;
+set @ajax = 2;
+set @javascript = 994;
+set @jquery = 1511;
+set @css = 6;
+
+set @php = 13;
+set @asp_net = 1020;
+
+set @mysql = 33;
+set @ms_sql_server = 1015;
+
+set @java = 98;
+
+set @quickbooks_quicken = 1172;
+
+set @windows = 355;
+
+-- Assign named variables to categories
+
+set @cat_software_and_web = 1;
+set @cat_video_and_multimedia = 6;
+set @cat_finance_and_management = 9;
+set @cat_databases = 11;
+set @cat_design_graphics = 13;
+set @cat_system_admin = 14;
 
 -- Rename Some Skills
-update skills set name = 'Adobe PageMaker' where id = 1293;
-update skills set name = 'QuarkXPress' where id = 992;
-update skills set name = 'Microsoft Access' where id = 31;
-update skills set name = 'MySQL' where id = 31;
-update skills set name = 'Javascript' where id = 994;
-update skills set name = '2D Animation' where id = 216;
-update skills set name = '3D Animation' where id = 1338;
-update skills set name = '3D Modelling' where id = 1305;
-update skills set name = '3Ds Max' where id = 1292;
-update skills set name = 'Infographics' where id = 1196;
-update skills set name = 'QuickBooks & Quicken' where id = 1172;
-update skills set name = 'Brochure Design' where id = 1207;
-update skills set name = 'Google SketchUp' where id = 1280;
-update skills set name = 'Packaging Design' where id = 332;
+update skills set name = 'Adobe PageMaker' where id = @adobe_pagemaker;
+update skills set name = 'QuarkXPress' where id = @quarkxpress;
+update skills set name = 'Microsoft Access' where id = @ms_access;
+update skills set name = 'MySQL' where id = @mysql;
+update skills set name = 'Javascript' where id = @javascript;
+update skills set name = '2D Animation' where id = @2d_animation;
+update skills set name = '3D Animation' where id = @3d_animation;
+update skills set name = '3D Modelling' where id = @3d_modelling;
+update skills set name = '3Ds Max' where id = @3ds_max;
+update skills set name = 'Infographics' where id = @infographics;
+update skills set name = 'QuickBooks & Quicken' where id = @quickbooks_quicken;
+update skills set name = 'Brochure Design' where id = @brochure_design;
+update skills set name = 'Google SketchUp' where id = @google_sketchup;
+update skills set name = 'Packaging Design' where id = @packaging_design;
+update skills set name = 'Microsoft SQL Server' where id = @ms_sql_server;
 
 -- Add some new skills
-insert into skills (name, category_id) values ('Adobe Premiere', 6);
+insert into skills (name, category_id) values ('Adobe Premiere', @cat_video_and_multimedia);
 set @abobe_premier = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Stationery Design', 6);
-set @stationery_design = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Visual Effects (VFX)', 13);
+insert into skills (name, category_id) values ('Visual Effects (VFX)', @cat_design_graphics);
 set @vfx = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('C#', 1);
-set @c_sharp = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Vegas Pro', 6);
+insert into skills (name, category_id) values ('Vegas Pro', @cat_video_and_multimedia);
 set @vegas_pro = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Shopify', 1);
+
+insert into skills (name, category_id) values ('Stationery Design', @cat_design_graphics);
+set @stationery_design = LAST_INSERT_ID();
+
+insert into skills (name, category_id) values ('ZBrush', @cat_design_graphics);
+set @zbrush = LAST_INSERT_ID();
+
+insert into skills (name, category_id) values ('C#', @cat_software_and_web);
+set @c_sharp = LAST_INSERT_ID();
+
+insert into skills (name, category_id) values ('Shopify', @cat_software_and_web);
 set @shopify = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('eCommerce', 1);
+insert into skills (name, category_id) values ('eCommerce', @cat_software_and_web);
 set @ecommerce = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Zen Cart', 1);
+insert into skills (name, category_id) values ('Zen Cart', @cat_software_and_web);
 set @zen_cart = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Infosphere Datastage', 11);
+insert into skills (name, category_id) values ('Drupal', @cat_software_and_web);
+set @drupal = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('MODx', @cat_software_and_web);
+set @modx = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('DotNetNuke', @cat_software_and_web);
+set @dot_net_nuke = LAST_INSERT_ID();
+
+insert into skills (name, category_id) values ('Infosphere Datastage', @cat_databases);
 set @infosphere = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('UNIX', 14);
-set @unix = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Linux', 14);
-set @linux = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Oracle Database', 11);
+insert into skills (name, category_id) values ('Oracle Database', @cat_databases);
 set @oracle = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('PL/SQL', 11);
+insert into skills (name, category_id) values ('PL/SQL', @cat_databases);
 set @pl_sql = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Finance', 9);
+
+insert into skills (name, category_id) values ('UNIX', @cat_system_admin);
+set @unix = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Linux', @cat_system_admin);
+set @linux = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Linux', @cat_system_admin);
+set @linux = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Apache', @cat_system_admin);
+set @apache = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('IIS', @cat_system_admin);
+set @iis = LAST_INSERT_ID();
+
+insert into skills (name, category_id) values ('Finance', @cat_finance_and_management);
 set @finance = LAST_INSERT_ID();
 
--- Delete some un-used junk
-delete from fr_jobs_skills where skill_id in (select id from skills where name like 'Etc.%');
-delete from skills where name like 'Etc.%';
+/*//////////////////////////////////////////
 
--- Add categories for all skills
+   Add categories for all skills
 
--- Put Corel, InDesign, Creative Suite, Logo Design, Branding, Illustration,
--- Infographics, Grphic Design, Web Design, 'Packaging Design'
--- into Design/Graphics
-update skills set category_id = 13 where id in (161, 131, 1192, 1049, 1062, 274, 1196, 82, 33, 332);
--- Put '2D Animation', '3D Animation', '3D Modelling', '3Ds Max', Maya
--- into Design/Graphics
-update skills set category_id = 13 where id in (216, 1338, 1305, 1292, 1132);
--- Put Dreamweaver, Joomla, HTML, HTML5 into Software & Web Development
-update skills set category_id = 1 where id in (993, 1058, 292, 232);
+//////////////////////////////////////////*/
+
+-- Into Design/Graphics
+update skills set category_id = @cat_design_graphics where id in (@coreldraw, @adobe_in_design, @adobe_creative_suite, @logo_design, @branding, @illustration, @infographics, @graphic_design, @web_design, @packaging_design);
+
+update skills set category_id = @cat_design_graphics where id in (@2d_animation, @3d_animation, @3d_modelling, @3ds_max, @maya);
+
+-- Into Software & Web Development
+update skills set category_id = @cat_software_and_web where id in (@adobe_dreamweaver, @joomla, @html, @html5, @jquery);
+
+-- Into Databases
+update skills set category_id = @cat_databases where id in (@ms_sql_server);
+
+
+
+-- Delete some un-used junk, mostly from job #309
+delete from fr_jobs_skills where skill_id in (select id from skills where name like 'Etc.%' or name like 'bazaar)%' or name like 'Familiar with JSON%');
+delete from skills where name like 'Etc.%' or name like 'bazaar)%' or name like 'Familiar with JSON%';
+
 
 /*//////////////////////////////////////////
 
@@ -84,17 +186,17 @@ update skills set category_id = 1 where id in (993, 1058, 292, 232);
 
 //////////////////////////////////////////*/
 -- Consolidate HTML
-update users_skills   set skill_id = 292 where skill_id in (146);
--- Special case - there's one job using 146 (XHTML) and it's also using 292 (HTML), so just delete rows like this
+update users_skills   set skill_id = @html where skill_id in (146);
+-- Special case - there's one job using 146 (XHTML) and it's also using @html (HTML), so just delete rows like this
 delete from fr_jobs_skills where job_id = 164 and skill_id = 146;
 -- Do the rest
-update fr_jobs_skills set skill_id = 292 where skill_id in (146);
+update fr_jobs_skills set skill_id = @html where skill_id in (146);
+delete from skills where id in (146);
 
-delete from skills where id in (146);
 -- Consolidate javascript
-update users_skills   set skill_id = 292 where skill_id in (146);
-update fr_jobs_skills set skill_id = 292 where skill_id in (146);
-delete from skills where id in (146);
+update users_skills   set skill_id = @javascript where skill_id in (1502);
+update fr_jobs_skills set skill_id = @javascript where skill_id in (1502);
+delete from skills where id in (1502);
 
 
 /*//////////////////////////////////////////
@@ -103,32 +205,32 @@ delete from skills where id in (146);
 
 //////////////////////////////////////////*/
 -- Consolidate Logo Design
-update users_skills   set skill_id = 1049 where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
-update fr_jobs_skills set skill_id = 1049 where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
+update users_skills   set skill_id = @logo_design where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
+update fr_jobs_skills set skill_id = @logo_design where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
 delete from skills where id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
 -- Consolidate Branding
-update users_skills   set skill_id = 1062 where skill_id in (1303);
-update fr_jobs_skills set skill_id = 1062 where skill_id in (1303);
+update users_skills   set skill_id = @branding where skill_id in (1303);
+update fr_jobs_skills set skill_id = @branding where skill_id in (1303);
 delete from skills where id in (1303);
 -- Consolidate Illustration
-update users_skills   set skill_id = 274 where skill_id in (1226);
-update fr_jobs_skills set skill_id = 274 where skill_id in (1226);
+update users_skills   set skill_id = @illustration where skill_id in (1226);
+update fr_jobs_skills set skill_id = @illustration where skill_id in (1226);
 delete from skills where id in (1226);
 -- Consolidate Print Design
-update users_skills   set skill_id = 1097 where skill_id in (1249, 1285, 1162);
-update fr_jobs_skills set skill_id = 1097 where skill_id in (1249, 1285, 1162);
+update users_skills   set skill_id = @print_design where skill_id in (1249, 1285, 1162);
+update fr_jobs_skills set skill_id = @print_design where skill_id in (1249, 1285, 1162);
 delete from skills where id in (1249, 1285, 1162);
 -- Consolidate Banner Ad Design
-update users_skills   set skill_id = 1283 where skill_id in (1037);
-update fr_jobs_skills set skill_id = 1283 where skill_id in (1037);
+update users_skills   set skill_id = @banner_ad_design where skill_id in (1037);
+update fr_jobs_skills set skill_id = @banner_ad_design where skill_id in (1037);
 delete from skills where id in (1037);
 -- Consolidate Cover Design
-update users_skills   set skill_id = 737 where skill_id in (1191, 1286, 1330);
-update fr_jobs_skills set skill_id = 737 where skill_id in (1191, 1286, 1330);
+update users_skills   set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
+update fr_jobs_skills set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
 delete from skills where id in (1191, 1286, 1330);
 -- Consolidate 'Packaging Design'
-update users_skills   set skill_id = 332 where skill_id in (1284);
-update fr_jobs_skills set skill_id = 332 where skill_id in (1284);
+update users_skills   set skill_id = @packaging_design where skill_id in (1284);
+update fr_jobs_skills set skill_id = @packaging_design where skill_id in (1284);
 delete from skills where id in (1284);
 
 
@@ -138,46 +240,46 @@ delete from skills where id in (1284);
 
 //////////////////////////////////////////*/
 -- Consolidate Creative Suite
-update users_skills   set skill_id = 1192 where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
-update fr_jobs_skills set skill_id = 1192 where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
+update users_skills   set skill_id = @adobe_creative_suite where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
+update fr_jobs_skills set skill_id = @adobe_creative_suite where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
 delete from skills where id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
 -- Consolidate Photoshop
-update users_skills   set skill_id = 42 where skill_id in (1140, 998, 1259);
-update fr_jobs_skills set skill_id = 42 where skill_id in (1140, 998, 1259);
+update users_skills   set skill_id = @adobe_photoshop where skill_id in (1140, 998, 1259);
+update fr_jobs_skills set skill_id = @adobe_photoshop where skill_id in (1140, 998, 1259);
 delete from skills where id in (1140, 998, 1259);
 -- Consolidate Illustrator
-update users_skills   set skill_id = 43 where skill_id in (997, 1257);
-update fr_jobs_skills set skill_id = 43 where skill_id in (997, 1257);
+update users_skills   set skill_id = @adobe_illustrator where skill_id in (997, 1257);
+update fr_jobs_skills set skill_id = @adobe_illustrator where skill_id in (997, 1257);
 delete from skills where id in (997, 1257);
 -- Consolidate InDesign
-update users_skills   set skill_id = 131 where skill_id in (1099);
-update fr_jobs_skills set skill_id = 131 where skill_id in (1099);
+update users_skills   set skill_id = @adobe_in_design where skill_id in (1099);
+update fr_jobs_skills set skill_id = @adobe_in_design where skill_id in (1099);
 delete from skills where id in (1099);
 -- Consolidate Flash
-update users_skills   set skill_id = 27 where skill_id in (1262, 1282);
-update fr_jobs_skills set skill_id = 27 where skill_id in (1262, 1282);
+update users_skills   set skill_id = @adobe_flash where skill_id in (1262, 1282);
+update fr_jobs_skills set skill_id = @adobe_flash where skill_id in (1262, 1282);
 delete from skills where id in (1262, 1282);
 -- Consolidate Dreamweaver
-update users_skills   set skill_id = 993 where skill_id in (1151, 1308);
-update fr_jobs_skills set skill_id = 993 where skill_id in (1151, 1308);
+update users_skills   set skill_id = @adobe_dreamweaver where skill_id in (1151, 1308);
+update fr_jobs_skills set skill_id = @adobe_dreamweaver where skill_id in (1151, 1308);
 delete from skills where id in (1151, 1308);
 -- Consolidate PageMaker
-update users_skills   set skill_id = 1293 where skill_id in (1437);
-update fr_jobs_skills set skill_id = 1293 where skill_id in (1437);
+update users_skills   set skill_id = @adobe_pagemaker where skill_id in (1437);
+update fr_jobs_skills set skill_id = @adobe_pagemaker where skill_id in (1437);
 delete from skills where id in (1437);
 -- Consolidate After Effects
-update users_skills   set skill_id = 1083 where skill_id in (1318);
-update fr_jobs_skills set skill_id = 1083 where skill_id in (1318);
+update users_skills   set skill_id = @adobe_after_effects where skill_id in (1318);
+update fr_jobs_skills set skill_id = @adobe_after_effects where skill_id in (1318);
 delete from skills where id in (1318);
 
 
 -- Consolidate CorelDraw
-update users_skills   set skill_id = 161 where skill_id in (169, 1012, 1436);
-update fr_jobs_skills set skill_id = 161 where skill_id in (169, 1012, 1436);
+update users_skills   set skill_id = @coreldraw where skill_id in (169, 1012, 1436);
+update fr_jobs_skills set skill_id = @coreldraw where skill_id in (169, 1012, 1436);
 delete from skills where id in (169, 1012, 1436);
 -- Consolidate QuarkXPress
-update users_skills   set skill_id = 992 where skill_id in (1069, 1235);
-update fr_jobs_skills set skill_id = 992 where skill_id in (1069, 1235);
+update users_skills   set skill_id = @quarkxpress where skill_id in (1069, 1235);
+update fr_jobs_skills set skill_id = @quarkxpress where skill_id in (1069, 1235);
 delete from skills where id in (1069, 1235);
 
 
@@ -187,24 +289,24 @@ delete from skills where id in (1069, 1235);
 
 //////////////////////////////////////////*/
 -- Consolidate Office
-update users_skills   set skill_id = 1033 where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
-update fr_jobs_skills set skill_id = 1033 where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
+update users_skills   set skill_id = @ms_office where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
+update fr_jobs_skills set skill_id = @ms_office where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
 delete from skills where id in (1128, 1129, 1193, 1163, 1031, 1029);
 -- Consolidate Excel
-update users_skills   set skill_id = 388 where skill_id in (1344, 1175);
-update fr_jobs_skills set skill_id = 388 where skill_id in (1344, 1175);
+update users_skills   set skill_id = @ms_excel where skill_id in (1344, 1175);
+update fr_jobs_skills set skill_id = @ms_excel where skill_id in (1344, 1175);
 delete from skills where id in (1344, 1175);
 -- Consolidate Word
-update users_skills   set skill_id = 1423 where skill_id in (1345);
-update fr_jobs_skills set skill_id = 1423 where skill_id in (1345);
+update users_skills   set skill_id = @ms_word where skill_id in (1345);
+update fr_jobs_skills set skill_id = @ms_word where skill_id in (1345);
 delete from skills where id in (1345);
 -- Consolidate Powerpoint
-update users_skills   set skill_id = 1339 where skill_id in (1346);
-update fr_jobs_skills set skill_id = 1339 where skill_id in (1346);
+update users_skills   set skill_id = @ms_powerpoint where skill_id in (1346);
+update fr_jobs_skills set skill_id = @ms_powerpoint where skill_id in (1346);
 delete from skills where id in (1346);
 -- Consolidate Access
-update users_skills   set skill_id = 31 where skill_id in (1347);
-update fr_jobs_skills set skill_id = 31 where skill_id in (1347);
+update users_skills   set skill_id = @ms_access where skill_id in (1347);
+update fr_jobs_skills set skill_id = @ms_access where skill_id in (1347);
 delete from skills where id in (1347);
 
 /*//////////////////////////////////////////
@@ -213,10 +315,13 @@ delete from skills where id in (1347);
 
 //////////////////////////////////////////*/
 -- Consolidate Java
-update users_skills   set skill_id = 98 where skill_id in (1006);
-update fr_jobs_skills set skill_id = 98 where skill_id in (1006);
+update users_skills   set skill_id = @java where skill_id in (1006);
+update fr_jobs_skills set skill_id = @java where skill_id in (1006);
 delete from skills where id in (1006);
-
+-- Consolidate DotNetNuke
+update users_skills   set skill_id = @dot_net_nuke where skill_id in (1319);
+update fr_jobs_skills set skill_id = @dot_net_nuke where skill_id in (1319);
+delete from skills where id in (1319);
 
 /*//////////////////////////////////////////
 
@@ -224,8 +329,8 @@ delete from skills where id in (1006);
 
 //////////////////////////////////////////*/
 -- Consolidate Quicken/QuickBooks
-update users_skills   set skill_id = 1172 where skill_id in (1182);
-update fr_jobs_skills set skill_id = 1172 where skill_id in (1182);
+update users_skills   set skill_id = @quickbooks_quicken where skill_id in (1182);
+update fr_jobs_skills set skill_id = @quickbooks_quicken where skill_id in (1182);
 delete from skills where id in (1182);
 -- Consolidate Accounts Payable, Accounting/Bookkeeping/Financial Analysis, Account Receivable, Accounting and Bookkeeping, Accounting software & accounts Payable, Accounting Experience - into Accounting
 -- Special case - some users using 702 (Accounts Payable) are also using 387 (Accounting), so just delete rows like this
@@ -247,20 +352,20 @@ delete from skills where id in (1168, 1177, 1183, 1316);
 
 //////////////////////////////////////////*/
 -- Consolidate '3D Modelling'
-update users_skills   set skill_id = 1305 where skill_id in (1281, 1090, 1126);
-update fr_jobs_skills set skill_id = 1305 where skill_id in (1281, 1090, 1126);
+update users_skills   set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
+update fr_jobs_skills set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
 delete from skills where id in (1281, 1090, 1126);
 -- Consolidate '3Ds Max'
-update users_skills   set skill_id = 1292 where skill_id in (1185, 1309, 1074, 1260, 1144);
-update fr_jobs_skills set skill_id = 1292 where skill_id in (1185, 1309, 1074, 1260, 1144);
+update users_skills   set skill_id = @3ds_max where skill_id in (1185, 1309, 1074, 1260, 1144);
+update fr_jobs_skills set skill_id = @3ds_max where skill_id in (1185, 1309, 1074, 1260, 1144);
 delete from skills where id in (1185, 1309, 1074, 1260, 1144);
 -- Consolidate 'Maya'
-update users_skills   set skill_id = 1132 where skill_id in (1134);
-update fr_jobs_skills set skill_id = 1132 where skill_id in (1134);
+update users_skills   set skill_id = @maya where skill_id in (1134);
+update fr_jobs_skills set skill_id = @maya where skill_id in (1134);
 delete from skills where id in (1134);
 -- Consolidate 'Google SketchUp'
-update users_skills   set skill_id = 1280 where skill_id in (1299);
-update fr_jobs_skills set skill_id = 1280 where skill_id in (1299);
+update users_skills   set skill_id = @google_sketchup where skill_id in (1299);
+update fr_jobs_skills set skill_id = @google_sketchup where skill_id in (1299);
 delete from skills where id in (1299);
 
 
@@ -291,9 +396,20 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- AI, PSD, CDR
-(6222, 43, 6, 4, 2011, NULL),
-(6222, 42, 6, 4, 2011, NULL),
-(6222, 161, 6, 4, 2011, NULL)
+(6222, @adobe_illustrator, 6, 4, 2011, NULL),
+(6222, @adobe_photoshop, 6, 4, 2011, NULL),
+(6222, @coreldraw, 6, 4, 2011, NULL)
+;
+
+delete from users_skills where user_id = 6815;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- Maya, Zbrush, Photoshop, Illustrator
+(6815, @maya, 4, 5, 2011, NULL),
+(6815, @zbrush, 4, 5, 2011, NULL),
+(6815, @adobe_photoshop, 4, 5, 2011, NULL),
+(6815, @adobe_illustrator, 4, 5, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 129;
@@ -301,20 +417,34 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Photoshop,Illustrator,dreamweaver,flash,indesign
-(129, 42, 10, 5, 2011, NULL),
-(129, 43, 10, 5, 2011, NULL),
-(129, 27, 10, 5, 2011, NULL),
-(129, 993, 10, 5, 2011, NULL),
-(129, 131, 10, 5, 2011, NULL),
+(129, @adobe_photoshop, 10, 5, 2011, NULL),
+(129, @adobe_illustrator, 10, 5, 2011, NULL),
+(129, @adobe_flash, 10, 5, 2011, NULL),
+(129, @adobe_dreamweaver, 10, 5, 2011, NULL),
+(129, @adobe_in_design, 10, 5, 2011, NULL),
 -- Php, MSQL, Joomla, Wordpress, CSS
-(129, 13, 10, 5, 2011, NULL),
-(129, 31, 10, 5, 2011, NULL),
-(129, 23, 10, 5, 2011, NULL),
-(129, 6, 10, 5, 2011, NULL),
-(129, 1058, 10, 5, 2011, NULL),
+(129, @php, 10, 5, 2011, NULL),
+(129, @mysql, 10, 5, 2011, NULL),
+(129, @wordpress, 10, 5, 2011, NULL),
+(129, @css, 10, 5, 2011, NULL),
+(129, @joomla, 10, 5, 2011, NULL),
 -- after effect, adobe premier
-(129, 1083, 10, 5, 2011, NULL),
+(129, @adobe_after_effects, 10, 5, 2011, NULL),
 (129, @abobe_premier, 10, 5, 2011, NULL)
+;
+
+delete from users_skills where user_id = 6886;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- HTML (4-5), xHTML
+(6886, @html, 4, 4, 2011, NULL),
+(6886, @html5, 4, 4, 2011, NULL),
+-- Javascript / AJAX
+(6886, @javascript, 4, 4, 2011, NULL),
+(6886, @ajax, 4, 4, 2011, NULL),
+-- jQuery
+(6886, @jquery, 4, 4, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 179 and skill_id = 1393;
@@ -322,8 +452,8 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- html, css
-(179, 292, 3, 2, 2011, NULL),
-(179, 6, 3, 2, 2011, NULL)
+(179, @html, 3, 2, 2011, NULL),
+(179, @css, 3, 2, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 2151;
@@ -331,7 +461,7 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Logo, Stationery designer
-(2151, 1049, 5, 4, 2011, NULL),
+(2151, @logo_design, 5, 4, 2011, NULL),
 (2151, @stationery_design, 5, 4, 2011, NULL)
 ;
 
@@ -340,17 +470,17 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Microsoft Office (Excel,Word,PP ..)
-(2959, 1033, 10, 4, 2011, NULL),
-(2959, 388, 10, 4, 2011, NULL),
-(2959, 1423, 10, 4, 2011, NULL),
-(2959, 1339, 10, 4, 2011, NULL),
+(2959, @ms_office, 10, 4, 2011, NULL),
+(2959, @ms_excel, 10, 4, 2011, NULL),
+(2959, @ms_word, 10, 4, 2011, NULL),
+(2959, @ms_powerpoint, 10, 4, 2011, NULL),
 -- Adobe softwares (Photoshop, Illustrator, Indesign
-(2959, 42, 6, 4, 2011, NULL),
-(2959, 43, 6, 4, 2011, NULL),
-(2959, 131, 6, 4, 2011, NULL),
+(2959, @adobe_photoshop, 6, 4, 2011, NULL),
+(2959, @adobe_illustrator, 6, 4, 2011, NULL),
+(2959, @adobe_in_design, 6, 4, 2011, NULL),
 -- Javascript, CSS ..
-(2959, 994, 6, 1, 2011, NULL),
-(2959, 6, 6, 1, 2011, NULL)
+(2959, @javascript, 6, 1, 2011, NULL),
+(2959, @css, 6, 1, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 5878;
@@ -358,8 +488,8 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- 3d modeling, Animation and VFX
-(5878, 1305, 8, 5, 2011, NULL),
-(5878, 1338, 8, 5, 2011, NULL),
+(5878, @3d_modelling, 8, 5, 2011, NULL),
+(5878, @3d_animation, 8, 5, 2011, NULL),
 (5878, @vfx, 8, 5, 2011, NULL)
 ;
 
@@ -368,7 +498,7 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Asp.net,c#
-(5913, 1020, 4, 3, 2011, NULL),
+(5913, @asp_net, 4, 3, 2011, NULL),
 (5878, @c_sharp, 4, 3, 2011, NULL)
 ;
 
@@ -377,9 +507,9 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Adobe Photoshop, Corel Draw, After Effect, Vegas Pro
-(5996, 42, 6, 3, 2011, NULL),
-(5996, 162, 6, 3, 2011, NULL),
-(5996, 1083, 6, 3, 2011, NULL),
+(5996, @adobe_photoshop, 6, 3, 2011, NULL),
+(5996, @coreldraw, 6, 3, 2011, NULL),
+(5996, @adobe_after_effects, 6, 3, 2011, NULL),
 (5996, @vegas_pro, 6, 3, 2011, NULL)
 ;
 
@@ -389,7 +519,7 @@ insert into users_skills
 values
 -- Shopify,wordpress and e-commerce
 (6015, @shopify, 8, 5, 2011, NULL),
-(6015, 23, 8, 5, 2011, NULL),
+(6015, @wordpress, 8, 5, 2011, NULL),
 (6015, @ecommerce, 8, 5, 2011, NULL)
 ;
 
@@ -398,8 +528,8 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Corel draw, adobe illustrator
-(6243, 161, 8, 5, 2011, NULL),
-(6243, 43, 8, 5, 2011, NULL)
+(6243, @coreldraw, 8, 5, 2011, NULL),
+(6243, @adobe_illustrator, 8, 5, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 6272;
@@ -407,9 +537,9 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Corel Draw, Adobe Photoshop, Flash
-(6272, 161, 10, 1, 2011, NULL),
-(6272, 42, 10, 1, 2011, NULL),
-(6272, 27, 10, 1, 2011, NULL)
+(6272, @coreldraw, 10, 1, 2011, NULL),
+(6272, @adobe_photoshop, 10, 1, 2011, NULL),
+(6272, @adobe_flash, 10, 1, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 6369;
@@ -417,23 +547,43 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Adobe Photoshop, Illustrator
-(6369, 42, 5, 3, 2011, NULL),
-(6369, 43, 5, 3, 2011, NULL)
+(6369, @adobe_photoshop, 5, 3, 2011, NULL),
+(6369, @adobe_illustrator, 5, 3, 2011, NULL)
 ;
 
-
+delete from users_skills where user_id = 6868;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'LAMP'
+(6868, @linux, 6, 4, 2011, NULL),
+(6868, @apache, 6, 4, 2011, NULL),
+(6868, @mysql, 6, 4, 2011, NULL),
+-- Windows, IIS, MS SQL SERVER, ASP.NET
+(6868, @windows, 3, 4, 2011, NULL),
+(6868, @iis, 3, 4, 2011, NULL),
+(6868, @ms_sql_server, 3, 4, 2011, NULL),
+(6868, @asp_net, 3, 4, 2011, NULL),
+-- CMS [Drupal, Joomla, Wordpress, MODX, DotNet Nuke]
+(6868, @cms, 5, 5, 2011, NULL),
+(6868, @drupal, 5, 5, 2011, NULL),
+(6868, @joomla, 5, 5, 2011, NULL),
+(6868, @wordpress, 5, 5, 2011, NULL),
+(6868, @modx, 5, 5, 2011, NULL),
+(6868, @dot_net_nuke, 5, 5, 2011, NULL)
+;
 
 delete from users_skills where user_id = 6409 and skill_id = 1321;
 insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- CSS, HTML, PHP, MYSQL, ZENCART, JAVA
-(6409, 6, 2, 3, 2011, NULL),
-(6409, 292, 2, 3, 2011, NULL),
-(6409, 13, 2, 3, 2011, NULL),
-(6409, 33, 2, 3, 2011, NULL),
+(6409, @css, 2, 3, 2011, NULL),
+(6409, @html, 2, 3, 2011, NULL),
+(6409, @php, 2, 3, 2011, NULL),
+(6409, @mysql, 2, 3, 2011, NULL),
 (6409, @zen_cart, 2, 3, 2011, NULL),
-(6409, 98, 2, 3, 2011, NULL)
+(6409, @java, 2, 3, 2011, NULL)
 ;
 
 
@@ -442,15 +592,15 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Microsoft Office, Excel, Access, PowerPoint, Word
-(6507, 1033, 10, 4, 2011, NULL),
-(6507, 388, 10, 4, 2011, NULL),
-(6507, 31, 10, 4, 2011, NULL),
-(6507, 1339, 10, 4, 2011, NULL),
-(6507, 1423, 10, 4, 2011, NULL),
+(6507, @ms_office, 10, 4, 2011, NULL),
+(6507, @ms_excel, 10, 4, 2011, NULL),
+(6507, @ms_access, 10, 4, 2011, NULL),
+(6507, @ms_powerpoint, 10, 4, 2011, NULL),
+(6507, @ms_word, 10, 4, 2011, NULL),
 -- HTML 4.01 / HTML5 / XHTML 1.0 / CSS 2.0 / CSS 3.0
-(6507, 292, 3, 3, 2011, NULL),
-(6507, 232, 3, 3, 2011, NULL),
-(6507, 6, 3, 3, 2011, NULL)
+(6507, @html, 3, 3, 2011, NULL),
+(6507, @html5, 3, 3, 2011, NULL),
+(6507, @css, 3, 3, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 6564 and skill_id = 1416;
@@ -461,8 +611,9 @@ values
 (6564, @infosphere, 3, 2, 2011, NULL),
 (6564, @unix, 3, 2, 2011, NULL),
 (6564, @pl_sql, 3, 2, 2011, NULL),
-(6564, 292, 3, 2, 2011, NULL)
+(6564, @html, 3, 2, 2011, NULL)
 ;
+
 
 
 /*//////////////////////////////////////////
@@ -476,8 +627,8 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- HTML and CSS
-(1477, 292, 3, 4, 2011, NULL),
-(1477, 6, 3, 4, 2011, NULL)
+(1477, @html, 3, 4, 2011, NULL),
+(1477, @css, 3, 4, 2011, NULL)
 ;
 
 delete from users_skills where user_id = 1989;
@@ -485,15 +636,15 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Logo and Branding
-(1989, 1049, 6, 4, 2011, NULL),
-(1989, 1062, 6, 4, 2011, NULL),
+(1989, @logo_design, 6, 4, 2011, NULL),
+(1989, @branding, 6, 4, 2011, NULL),
 -- Infographics and Illustration
-(1989, 1196, 2, 5, 2011, NULL),
-(1989, 274, 2, 5, 2011, NULL),
+(1989, @infographics, 2, 5, 2011, NULL),
+(1989, @illustration, 2, 5, 2011, NULL),
 -- Graphic Designs and Concept
-(1989, 82, 6, 5, 2011, NULL),
+(1989, @graphic_design, 6, 5, 2011, NULL),
 -- Print Ads and Stationery Designs
-(1989, 1097, 5, 5, 2011, NULL),
+(1989, @print_design, 5, 5, 2011, NULL),
 (1989, @stationery_design, 5, 5, 2011, NULL),
 -- Web Pages Designs
 (1989, 33, 2, 5, 2011, NULL)
@@ -504,8 +655,8 @@ insert into users_skills
 (user_id, skill_id, experience, `level`, last_used, description)
 values
 -- Logo and Branding
-(6047, 1049, 4, 5, 2011, NULL),
-(6047, 1062, 4, 5, 2011, NULL)
+(6047, @logo_design, 4, 5, 2011, NULL),
+(6047, @branding, 4, 5, 2011, NULL)
 ;
 
 /*//////////////////////////////////////
