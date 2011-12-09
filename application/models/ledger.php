@@ -865,7 +865,7 @@ class Ledger extends BaseModel
     }
     elseif (is_numeric($transaction_ids))
     {
-      $transaction_ids = array($transaction_ids);
+      $transaction_ids = array($transaction_ids => $transaction_ids);
     }
     elseif (is_string($transaction_ids))
     {
@@ -1032,7 +1032,7 @@ class Ledger extends BaseModel
    */
   public static function reverseTransactionIds($transaction_ids, $include_externals = false)
   {
-    $transaction_ids = (is_array($transaction_ids)) ? $transaction_ids : array($transaction_ids);
+    $transaction_ids = (is_array($transaction_ids)) ? $transaction_ids : array($transaction_ids => $transaction_ids);
 
     $new_transaction_ids = self::undoTransactionIds($transaction_ids, $include_externals);
     if (empty($new_transaction_ids))
@@ -1127,7 +1127,7 @@ class Ledger extends BaseModel
 
     // ok to return false on fail because the requested transfer will
     // still be 'undefined'
-    return ($status) ? array($transaction_id) : false;
+    return ($status) ? array($transaction_id => $transaction_id) : false;
   }
 
   /**
@@ -1805,7 +1805,7 @@ class Ledger extends BaseModel
 
     // ok to return false on fail because the requested transfer will
     // still be 'undefined'
-    return ($status) ? array($transaction_id) : false;
+    return ($status) ? array($transaction_id => $transaction_id) : false;
   }
 
   /**
@@ -1869,9 +1869,7 @@ class Ledger extends BaseModel
     }
 
     // include the original transaction id
-    array_unshift($transaction_ids, $transaction_id);
-
-    return $transaction_ids;
+    return self::pushTransactions($transaction_id, $transaction_ids);
   }
 
   /**
@@ -3726,7 +3724,7 @@ class Ledger extends BaseModel
   {
     if (!is_array($transaction_ids))
     {
-      $transaction_ids = (is_numeric($transaction_ids) && ($transaction_ids > 0)) ? array($transaction_ids) : array();
+      $transaction_ids = (is_numeric($transaction_ids) && ($transaction_ids > 0)) ? array($transaction_ids => $transaction_ids) : array();
     }
 
     if (is_numeric($new_transaction_ids))
