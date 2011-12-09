@@ -1,4 +1,3 @@
-
 <div id="dashboard" class="container prepend-top">
   <div class="span-5">
     <? $this->load->view('includes/sidebar', $sidebar); ?>

@@ -601,7 +601,6 @@ class HTW_User extends BaseModel
     }
   }
 
-
   /**
    * Create a default setting in users_settings for a new user
    */
@@ -1473,6 +1472,7 @@ class HTW_User extends BaseModel
           $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
     }
+
     return false;
   }
 
