@@ -30,10 +30,12 @@ set @adobe_dreamweaver = 993;
 set @adobe_after_effects = 1083;
 
 set @quarkxpress = 992;
+
 set @logo_design = 1049;
 set @branding = 1062;
 set @illustration = 274;
 set @infographics = 1196;
+set @advertising = 1002;
 
 set @brochure_design = 1207;
 set @graphic_design = 82;
@@ -59,6 +61,7 @@ set @google_sketchup = 1280;
 set @cms = 1152;
 set @joomla = 1058;
 set @wordpress = 23;
+set @social_media = 592;
 
 set @html = 292;
 set @html5 = 232;
@@ -75,18 +78,34 @@ set @ms_sql_server = 1015;
 
 set @java = 98;
 
+set @accounting = 387;
 set @quickbooks_quicken = 1172;
+set @eforms = 1496;
 
 set @windows = 355;
 
 -- Assign named variables to categories
 
 set @cat_software_and_web = 1;
+set @cat_writing = 4;
+set @cat_office_admin = 5;
 set @cat_video_and_multimedia = 6;
-set @cat_finance_and_management = 9;
+set @cat_sales_and_marketing = 8;
+set @cat_business = 9;
 set @cat_databases = 11;
-set @cat_design_graphics = 13;
+set @cat_design = 13;
 set @cat_system_admin = 14;
+
+
+-- Rename Some Categories
+update categories set name = 'Design', long_name = 'Design & Graphics' where id = @cat_design;
+update categories set name = 'Websites, IT & Software' where id = @cat_software_and_web;
+update categories set name = 'Business, Accounting & Legal' where id = @cat_business;
+update categories set name = 'Writing & Research' where id = @cat_writing;
+update categories set name = 'Office & Admin Support' where id = @cat_office_admin;
+update categories set name = 'Sales & Marketing' where id = @cat_sales_and_marketing;
+
+
 
 -- Rename Some Skills
 update skills set name = 'Adobe PageMaker' where id = @adobe_pagemaker;
@@ -104,28 +123,32 @@ update skills set name = 'Brochure Design' where id = @brochure_design;
 update skills set name = 'Google SketchUp' where id = @google_sketchup;
 update skills set name = 'Packaging Design' where id = @packaging_design;
 update skills set name = 'Microsoft SQL Server' where id = @ms_sql_server;
+update skills set name = 'Electronic Forms' where id = @eforms;
+update skills set name = 'Social Networking & Social Media' where id = @social_media;
 
 -- Add some new skills
 insert into skills (name, category_id) values ('Adobe Premiere', @cat_video_and_multimedia);
 set @abobe_premier = LAST_INSERT_ID();
-insert into skills (name, category_id) values ('Visual Effects (VFX)', @cat_design_graphics);
+insert into skills (name, category_id) values ('Visual Effects (VFX)', @cat_design);
 set @vfx = LAST_INSERT_ID();
 insert into skills (name, category_id) values ('Vegas Pro', @cat_video_and_multimedia);
 set @vegas_pro = LAST_INSERT_ID();
 
-insert into skills (name, category_id) values ('Stationery Design', @cat_design_graphics);
+insert into skills (name, category_id) values ('Stationery Design', @cat_design);
 set @stationery_design = LAST_INSERT_ID();
 
-insert into skills (name, category_id) values ('ZBrush', @cat_design_graphics);
+insert into skills (name, category_id) values ('ZBrush', @cat_design);
 set @zbrush = LAST_INSERT_ID();
 
 insert into skills (name, category_id) values ('C#', @cat_software_and_web);
 set @c_sharp = LAST_INSERT_ID();
-
+insert into skills (name, category_id) values ('JSP', @cat_software_and_web);
+set @jsp = LAST_INSERT_ID();
 insert into skills (name, category_id) values ('Shopify', @cat_software_and_web);
 set @shopify = LAST_INSERT_ID();
 insert into skills (name, category_id) values ('eCommerce', @cat_software_and_web);
 set @ecommerce = LAST_INSERT_ID();
+
 insert into skills (name, category_id) values ('Zen Cart', @cat_software_and_web);
 set @zen_cart = LAST_INSERT_ID();
 insert into skills (name, category_id) values ('Drupal', @cat_software_and_web);
@@ -153,7 +176,7 @@ set @apache = LAST_INSERT_ID();
 insert into skills (name, category_id) values ('IIS', @cat_system_admin);
 set @iis = LAST_INSERT_ID();
 
-insert into skills (name, category_id) values ('Finance', @cat_finance_and_management);
+insert into skills (name, category_id) values ('Finance', @cat_business);
 set @finance = LAST_INSERT_ID();
 
 /*//////////////////////////////////////////
@@ -163,15 +186,22 @@ set @finance = LAST_INSERT_ID();
 //////////////////////////////////////////*/
 
 -- Into Design/Graphics
-update skills set category_id = @cat_design_graphics where id in (@coreldraw, @adobe_in_design, @adobe_creative_suite, @logo_design, @branding, @illustration, @infographics, @graphic_design, @web_design, @packaging_design);
+update skills set category_id = @cat_design where id in (@coreldraw, @adobe_in_design, @adobe_creative_suite, @logo_design, @branding, @illustration, @infographics, @graphic_design, @web_design, @packaging_design);
 
-update skills set category_id = @cat_design_graphics where id in (@2d_animation, @3d_animation, @3d_modelling, @3ds_max, @maya);
+update skills set category_id = @cat_design where id in (@2d_animation, @3d_animation, @3d_modelling, @3ds_max, @maya);
 
 -- Into Software & Web Development
-update skills set category_id = @cat_software_and_web where id in (@adobe_dreamweaver, @joomla, @html, @html5, @jquery);
+update skills set category_id = @cat_software_and_web where id in (@adobe_dreamweaver, @joomla, @html, @html5, @jquery, @eforms);
 
 -- Into Databases
 update skills set category_id = @cat_databases where id in (@ms_sql_server);
+
+-- Into Finance & Management
+update skills set category_id = @cat_business where id in (@accounting, @quickbooks_quicken);
+
+-- Into Sales & Marketing
+update skills set category_id = @cat_sales_and_marketing where id in (@social_media, @advertising);
+
 
 
 
@@ -197,6 +227,47 @@ delete from skills where id in (146);
 update users_skills   set skill_id = @javascript where skill_id in (1502);
 update fr_jobs_skills set skill_id = @javascript where skill_id in (1502);
 delete from skills where id in (1502);
+
+-- TODO: fr_jobs
+-- Consolidate and split 'HTML/CSS' - 1107
+-- Consolidate and split 'HTML/CSS coding' - 1421
+-- Consolidate and split 'HTML/CSS/Javascript' - 1264
+-- Consolidate and split 'Javascript/AJAX/jQuery' - 1234
+-- Consolidate and split 'JavaScript/jQuery' - 1108
+insert into users_skills (user_id, skill_id, experience, level, last_used)
+select user_id, @html, experience, level, last_used from users_skills where skill_id in (1107, 1421, 1264)
+union
+select user_id, @css, experience, level, last_used from users_skills where skill_id in (1107, 1421, 1264)
+union
+select user_id, @javascript, experience, level, last_used from users_skills where skill_id in (1264, 1234, 1108)
+union
+select user_id, @ajax, experience, level, last_used from users_skills where skill_id in (1234)
+union
+select user_id, @jquery, experience, level, last_used from users_skills where skill_id in (1234, 1108)
+;
+delete from skills where id in (1107, 1421, 1264, 1234, 1108);
+
+-- Consolidate and split 'PHP/MySQL' - 1190
+insert into users_skills (user_id, skill_id, experience, level, last_used)
+select user_id, @php, experience, level, last_used from users_skills where skill_id = 1190
+union
+select user_id, @mysql, experience, level, last_used from users_skills where skill_id = 1190
+;
+delete from skills where id in (1190);
+
+-- Consolidate and split 'Java/JSP' - 1046
+insert into users_skills (user_id, skill_id, experience, level, last_used)
+select user_id, @java, experience, level, last_used from users_skills where skill_id = 1046
+union
+select user_id, @jsp, experience, level, last_used from users_skills where skill_id = 1046
+;
+delete from skills where id in (1046);
+
+
+-- Consolidate Social Networking
+update users_skills   set skill_id = @social_media where skill_id in (591, 323, 999, 903, 1399);
+update fr_jobs_skills set skill_id = @social_media where skill_id in (591, 323, 999, 903, 1399);
+delete from skills where id in (591, 323, 999, 903, 1399);
 
 
 /*//////////////////////////////////////////
@@ -659,13 +730,58 @@ values
 (6047, @branding, 4, 5, 2011, NULL)
 ;
 
+
+
+/*//////////////////////////////////////////
+
+    Stuff with /'s
+
+//////////////////////////////////////////*/
+delete from users_skills where user_id = 570 and skill_id = 1098;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'Advertising/graphic design'
+(570, @advertising, 22, 5, 2011, NULL),
+(570, @graphic_design, 22, 5, 2011, NULL)
+;
+
+delete from users_skills where user_id = 2315;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'Website/graphic design'
+(2315, @web_design, 22, 5, 2011, NULL),
+(2315, @graphic_design, 22, 5, 2011, NULL)
+;
+
+delete from users_skills where user_id = 733 and skill_id = 988;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'Logo/ Branding using Adobe Illustrator'
+(733, @logo_design, 5, 4, 2011, NULL),
+(733, @branding, 5, 4, 2011, NULL)
+(733, @adobe_illustrator, 5, 4, 2011, NULL)
+;
+
+
+
+/*//////////////////////////////////////////
+
+    Stuff with &'s
+
+//////////////////////////////////////////*/
+
+
+
 /*//////////////////////////////////////
 
 
 	TODO:
 		- remove unused skills that are no longer being used because of the above
-		- check to make sure that the above section doesn;t delete users_skills rows where is shouldn't -
-			make user where clauses are specific enough in all cases
+		- check to make sure that the above section doesn';'t delete users_skills rows where is shouldn't -	make sure where clauses are specific enough in all cases
+    - fr_jobs?
 
 ///////////////////////////////////////*/
 

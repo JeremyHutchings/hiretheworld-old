@@ -20,11 +20,11 @@ where category_id = 3
 ;
 
 select * from users_skills
-where skill_id = 216
+where skill_id = 1107
 ;
 
 select * from skills
-where id = 23
+where id = 1108
 ;
 
 select
@@ -36,7 +36,7 @@ skills.category_id,
 (select count(*) from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id) as total_jobs,
 (select job_id from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id limit 1) as first_or_only_job_id
 from skills
-where name like '%adobe%'
+where name like '%social%'
 order by total_users desc
 ;
 
@@ -45,4 +45,4 @@ users_skills.*,
 skills.name as skill_name
 from users_skills
 inner join skills on skills.id = users_skills.skill_id
-where user_id = 6815;
+where user_id = 6407;
