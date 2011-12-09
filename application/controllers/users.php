@@ -64,15 +64,15 @@ class Users extends CI_Controller {
       $this->tweet->logout();
     }
 
-    if( $this->facebook->logged_in() )
-    {
-      $data['user_name'] = $this->facebook->user()->username;
-      $data['email_address'] = $this->facebook->user()->email;
-    }
-    elseif( $this->tweet->logged_in() )
-    {
-      $data['user_name'] = $this->tweet->user()->screen_name;
-    }
+    // if( $this->facebook->logged_in() )
+    // {
+    //   $data['user_name'] = $this->facebook->user()->username;
+    //   $data['email_address'] = $this->facebook->user()->email;
+    // }
+    // elseif( $this->tweet->logged_in() )
+    // {
+    //   $data['user_name'] = $this->tweet->user()->screen_name;
+    // }
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';

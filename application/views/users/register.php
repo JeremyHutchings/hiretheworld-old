@@ -45,7 +45,7 @@
               <label for="user_agreement">I agree to HiretheWorld's User Agreement.<br /> <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">Preview User Agreement</a></label>
             </div>
           </div>
-          <div id="social-connect" class="span-8 prepend-7 append-bottom ">
+<!--           <div id="social-connect" class="span-8 prepend-7 append-bottom ">
             <p>Be more sociable, connect to these networks:</p>
             <? if( !$this->facebook->logged_in() ): ?>
               <a href="<?= $this->facebook->login_url() ?>" class="connect">
@@ -70,7 +70,7 @@
               </p>
             <? endif ?>
           </div>
-          <div class="span-15 last">
+ -->          <div class="span-15 last">
             <a class="btn-submit action-right medium right" href="#">Register</a>
           </div>
           <div class="login-link span-15 text-align-right">
