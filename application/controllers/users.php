@@ -56,7 +56,7 @@ class Users extends CI_Controller {
     if( $this->input->get('facebook_logout') )
     {
       $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
-      //$this->facebook->logout();
+      $this->facebook->clearAllPersistentData();
     }
     if( $this->input->get('twitter_logout') )
     {
@@ -67,7 +67,7 @@ class Users extends CI_Controller {
     if( $this->facebook->logged_in() )
     {
       $data['user_name'] = $this->facebook->name();
-      //$data['email_address'] = $this->facebook->user()->email;
+      $data['email_address'] = $this->facebook->email();
     }
     elseif( $this->tweet->logged_in() )
     {

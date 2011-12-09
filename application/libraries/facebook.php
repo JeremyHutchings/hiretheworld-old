@@ -97,9 +97,7 @@ class Facebook extends BaseFacebook
 
   protected function constructSessionVariableName($key) 
   {
-    return implode('_', array('fb',
-                              $this->getAppId(),
-                              $key));
+    return implode('_', array('fb', $this->getAppId(), $key));
   }
   
   // checks if we have valid user
@@ -147,6 +145,12 @@ class Facebook extends BaseFacebook
   {
     $fb_data = $this->ci->session->userdata('fb_data');
     return $fb_data['me']['first_name'].' '.$fb_data['me']['last_name']; 
+  }
+
+  public function email()
+  {
+    $fb_data = $this->ci->session->userdata('fb_data');
+    return $fb_data['me']['email']; 
   }
 
   public function picture()

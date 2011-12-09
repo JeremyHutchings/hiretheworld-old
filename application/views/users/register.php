@@ -64,7 +64,7 @@
               </a>
             <? else: ?>
               <p class="connect">
-                Connected as <?= $this->tweet->user()->name  ?><img src="<?= twitter_picture() ?>" alt="avatar" />
+                Connected as <?= $this->tweet->user()->name  ?><img src="<?= $this->tweet->user()->profile_image_url_https ?>" alt="avatar" />
                 <br />
                 <a href="<?= site_url('users/register?twitter_logout=1') ?>">Disconnect from Twitter</a>
               </p>
