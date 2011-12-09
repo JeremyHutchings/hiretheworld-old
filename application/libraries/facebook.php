@@ -51,8 +51,10 @@ class Facebook extends BaseFacebook
    * a store for authorization codes, user ids, CSRF states, and
    * access tokens.
    */
-  protected function setPersistentData($key, $value) {
-    if (!in_array($key, self::$kSupportedKeys)) {
+  protected function setPersistentData($key, $value) 
+  {
+    if (!in_array($key, self::$kSupportedKeys)) 
+    {
       self::errorLog('Unsupported key passed to setPersistentData.');
       return;
     }
@@ -61,8 +63,10 @@ class Facebook extends BaseFacebook
     $this->ci->session->set_userdata($session_var_name, $value);
   }
 
-  protected function getPersistentData($key, $default = false) {
-    if (!in_array($key, self::$kSupportedKeys)) {
+  protected function getPersistentData($key, $default = false) 
+  {
+    if (!in_array($key, self::$kSupportedKeys)) 
+    {
       self::errorLog('Unsupported key passed to getPersistentData.');
       return $default;
     }
@@ -72,8 +76,10 @@ class Facebook extends BaseFacebook
       $this->ci->session->userdata($session_var_name) : $default;
   }
 
-  protected function clearPersistentData($key) {
-    if (!in_array($key, self::$kSupportedKeys)) {
+  protected function clearPersistentData($key) 
+  {
+    if (!in_array($key, self::$kSupportedKeys)) 
+    {
       self::errorLog('Unsupported key passed to clearPersistentData.');
       return;
     }
@@ -82,13 +88,15 @@ class Facebook extends BaseFacebook
     $this->ci->session->unset_userdata( $session_var_name );
   }
 
-  protected function clearAllPersistentData() {
+  protected function clearAllPersistentData() 
+  {
     foreach (self::$kSupportedKeys as $key) {
       $this->clearPersistentData($key);
     }
   }
 
-  protected function constructSessionVariableName($key) {
+  protected function constructSessionVariableName($key) 
+  {
     return implode('_', array('fb',
                               $this->getAppId(),
                               $key));
@@ -98,12 +106,15 @@ class Facebook extends BaseFacebook
   public function logged_in($token = null)
   {
     $profile = null;
-    try {
+    try 
+    {
       if( !empty($token) )
         $profile = $this->api('/me?fields=id,first_name,last_name,email', array('access_token'=>$token));
       else
         $profile = $this->api('/me?fields=id,first_name,last_name,email');
-    } catch (FacebookApiException $e) {
+    } 
+    catch (FacebookApiException $e) 
+    {
       error_log($e);
       return false;
     }
@@ -121,6 +132,7 @@ class Facebook extends BaseFacebook
   {
     
   }
+
   public function login_url()
   {
     return $this->getLoginUrl(array('scope'=>'email,publish_stream,offline_access'));
