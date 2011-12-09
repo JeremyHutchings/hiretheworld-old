@@ -940,7 +940,7 @@ class Ledger extends BaseModel
    *
    * See method listTransactionRows for parameter definitions.
    *
-   * If $includeExternals is true, also reverse transaction marked with
+   * If $include_externals is true, also reverse transaction marked with
    * the 'external' attribute.
    *
    * Return the list of new transactions, or false on error.
@@ -949,7 +949,7 @@ class Ledger extends BaseModel
    * @param bool
    * @return mixed array|false
    */
-  public static function undoTransactionIds($transaction_ids, $includeExternals = false)
+  public static function undoTransactionIds($transaction_ids, $include_externals = false)
   {
     $transaction_pairs = self::listTransactionPairs($transaction_ids);
     if (empty($transaction_pairs))
@@ -981,8 +981,8 @@ class Ledger extends BaseModel
         continue;
       }
 
-      // if not $includeExternals
-      if ((!$includeExternals) && (($source->attr & self::$_ATTR['external']) || $target->attr & self::$_ATTR['external']))
+      // if not $include_externals
+      if ((!$include_externals) && (($source->attr & self::$_ATTR['external']) || $target->attr & self::$_ATTR['external']))
       {
         continue;
       }
@@ -1022,7 +1022,7 @@ class Ledger extends BaseModel
    *
    * See method listTransactionRows for parameter definitions.
    *
-   * If $includeExternals is true, also reverse transaction marked with
+   * If $include_externals is true, also reverse transaction marked with
    * the 'external' attribute.
    *
    * Return the number of transactions successfully reversed.
@@ -1030,11 +1030,11 @@ class Ledger extends BaseModel
    * @param mixed integer|string|array
    * @return mixed integer|false
    */
-  public static function reverseTransactionIds($transaction_ids, $includeExternals = false)
+  public static function reverseTransactionIds($transaction_ids, $include_externals = false)
   {
     $transaction_ids = (is_array($transaction_ids)) ? $transaction_ids : array($transaction_ids);
 
-    $new_transaction_ids = self::undoTransactionIds($transaction_ids, $includeExternals);
+    $new_transaction_ids = self::undoTransactionIds($transaction_ids, $include_externals);
     if (empty($new_transaction_ids))
     {
       return false;
@@ -1047,7 +1047,7 @@ class Ledger extends BaseModel
 
     $ci = &get_instance();
 
-    if (!$includeExternals)
+    if (!$include_externals)
     {
       $ci->db->where('(attr & ' . self::$_ATTR['external'] . ') = 0');
     }
@@ -1391,21 +1391,18 @@ class Ledger extends BaseModel
       // charge payment method so that there is enough in the default
       // account to fund the project account
       $last_transaction_ids = self::fundUser($segment_amount, $user_id, $autofund, $currency, $note, $invoice_id);
-      if ($last_transaction_ids === false)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
 
       // transfer user default into project default
       $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
-      if (!$last_transaction_ids)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
+
     }
 
     // use user credits
@@ -1418,12 +1415,11 @@ class Ledger extends BaseModel
 
       // transfer user credits into project credits
       $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
-      if (!$last_transaction_ids)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
+
     }
 
     // use discount
@@ -1436,12 +1432,11 @@ class Ledger extends BaseModel
 
       // transfer user discount into project discount
       $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
-      if (!$last_transaction_ids)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
+
     }
 
     // use user default
@@ -1457,12 +1452,11 @@ class Ledger extends BaseModel
       // transfer the requested amount from the user's default account
       // to the project account
       $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
-      if (!$last_transaction_ids)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
+
     }
 
     // sanity check on remaining amount
@@ -1521,12 +1515,10 @@ class Ledger extends BaseModel
       // charge payment method so that there is enough in the default
       // account to transfer to the recipient's project account
       $last_transaction_ids = self::fundProject($segment_amount, $user_id, $project_id, $currency, $note, $invoice_id, $use_credits, $autofund);
-      if (!$last_transaction_ids)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
 
       // Need to re-query credit and discount balances because they
       // might have changed after fundProject.  Increase remaining
@@ -1551,12 +1543,11 @@ class Ledger extends BaseModel
 
       // convert htw credits to real funds first
       $last_transaction_ids = self::useCredits($segment_amount, $user_id, $project_id, $currency);
-      if (!$last_transaction_ids)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
+
     }
 
     // use discount
@@ -1569,12 +1560,11 @@ class Ledger extends BaseModel
 
       // convert discount to default funds first
       $last_transaction_ids = self::useDiscount($segment_amount, $user_id, $project_id, $currency);
-      if (!$last_transaction_ids)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
+
     }
 
     // use user default
@@ -1599,12 +1589,10 @@ class Ledger extends BaseModel
     // transfer the requested amount from the user's project account to
     // the recipient's project account
     $last_transaction_ids = self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $recipient, $project_id, null, null, $currency, $note, $invoice_id);
-    if (!$last_transaction_ids)
+    if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
     {
-      self::reverseTransactionIds($transaction_ids);
       return false;
     }
-    self::pushTransactions($transaction_ids, $last_transaction_ids);
 
     return $transaction_ids;
   }
@@ -1986,12 +1974,11 @@ class Ledger extends BaseModel
       if (($transaction_ids !== false) && is_null($target->project_id))
       {
         $last_transaction_ids = self::transfer($source->debit, $target->user_id, $source->project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $target->user_id, $target->project_id);
-        if (!$last_transaction_ids)
+        if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
         {
-          self::reverseTransactionIds($transaction_ids);
           return false;
         }
-        self::pushTransactions($transaction_ids, $last_transaction_ids);
+
       }
 
     }
@@ -2005,12 +1992,10 @@ class Ledger extends BaseModel
     {
       // undo pending transfer to balance it out
       $last_transaction_ids = self::undoTransactionIds($transaction_id);
-      if (!$last_transaction_ids)
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
-        self::reverseTransactionIds($transaction_ids);
         return false;
       }
-      self::pushTransactions($transaction_ids, $last_transaction_ids);
 
       return $transaction_ids;
     }
@@ -2086,22 +2071,18 @@ class Ledger extends BaseModel
     }
 
     $last_transaction_ids = self::transitionHelper($transaction_id, self::$_STATUS['cancelled']);
-    if (!$last_transaction_ids)
+    if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
     {
-      self::reverseTransactionIds($transaction_ids);
       return false;
     }
-    self::pushTransactions($transaction_ids, $last_transaction_ids);
 
     // Transaction has moved out of the proposed state, and into the
     // cancelled state.  Balance the cancelled state to 0.
     $last_transaction_id = self::transferHelper($target->credit, $target->user_id, $target->project_id, $target->type, $target->attr, $source->user_id, $source->project_id, $source->type, $source->attr, $source->currency, $note);
-    if (!$last_transaction_id)
+    if (self::pushTransactions($transaction_ids, $last_transaction_id) === false)
     {
-      self::reverseTransactionIds($transaction_ids);
       return false;
     }
-    self::pushTransactions($transaction_ids, $last_transaction_id);
 
     // patch status to cancelled
     $ci = &get_instance();
@@ -2198,12 +2179,10 @@ class Ledger extends BaseModel
 
     // run transactions (left in $pending->route)
     $last_transaction_ids = self::completeTransferRunPending($pending, $currency);
-    if ($last_transaction_ids === false)
+    if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
     {
-      self::reverseTransactionIds($transaction_ids);
       return false;
     }
-    self::pushTransactions($transaction_ids, $last_transaction_ids);
 
     // now that transfer processing is complete, we can undo pending
     // transfers and mark them as done
@@ -3724,11 +3703,19 @@ class Ledger extends BaseModel
    * $new_transaction_ids is an integer or an array.  If it is an array,
    * the values will be added into $transaction_ids.
    *
+   * If $new_transaction_ids is false (or is invalid transaction id),
+   * $transaction_ids will be reversed, and pushTransactions will return
+   * false.
+   *
+   * $include_externals is passed into reverseTransactionIds if
+   * $new_transaction_ids is false (or invalid).
+   *
    * @param array (by reference)
-   * @param integer|array
+   * @param integer|array|false
+   * @param bool
    * @return array
    */
-  protected static function pushTransactions(&$transaction_ids, $new_transaction_ids)
+  protected static function pushTransactions(&$transaction_ids, $new_transaction_ids, $include_externals = false)
   {
     if (!is_array($transaction_ids))
     {
@@ -3746,6 +3733,11 @@ class Ledger extends BaseModel
         $transaction_ids[$transaction_id] = $transaction_id;
       }
 
+    }
+    else
+    {
+      self::reverseTransactionIds($transaction_ids, $include_externals);
+      return false;
     }
 
     return $transaction_ids;
