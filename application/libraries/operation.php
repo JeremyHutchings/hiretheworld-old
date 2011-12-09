@@ -79,7 +79,11 @@ class Operation
     // Credit the project account the discount
     $adjustment = abs( $contest->adjustment() );
     if( $adjustment > 0 )
-      $transaction_ids += ledger::transfer( $adjustment, null, $global_project_id, ledger::$_TYPE['htwcredit'], null, $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, 'Discount for promo code '.$contest->promoCode()->code, $invoice->id );
+    {
+      $transaction_ids += ledger::addDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Discount for promo code '.$contest->promoCode()->code, $invoice->id);
+      $transaction_ids += ledger::useDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Convert Discount to cash');
+      $transaction_ids += ledger::transfer( $adjustment, $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, null, null, null, 'Transfer the discount to HTW for '.$contest->name);
+    }
 
     // Transfer the tax from the project account to HTW
     if( $contest->tax() > 0 )
@@ -95,7 +99,7 @@ class Operation
     {
       // And put the prize amounts back in the project account
       $amount = $contest->combinedPrizeAmounts() - $contest->combinedPrizeAmounts() * project::$_TOURNEY_PERCENT;
-      $transaction_ids += ledger::transfer( $amount, null, $global_project_id, ledger::$_TYPE['default'], $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, 'Transfering prizes to the project account' );
+      $transaction_ids += ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account');
       return true;
     }
   }
@@ -133,7 +137,7 @@ class Operation
     $invoice->save(); 
 
     // Transfer the extension fee from the project account to HTW
-    $transaction_ids += ledger::transfer( $contest->extensionFee(), $contest->owner_id, $global_project_id, ledger::$_TYPE['fees'], null, null, null, null, null, null, 'Extension fee for '.$contest->name, $invoice->id );
+    $transaction_ids += ledger::transfer( $contest->extensionFee(), $contest->owner_id, $global_project_id, ledger::$_TYPE['options'], null, null, null, null, null, null, 'Extension fee for '.$contest->name, $invoice->id );
 
     // Transfer the extension tax from the project account to HTW
     if( $contest->tax('extension_tax') > 0 )
@@ -321,7 +325,7 @@ class Operation
           return true;
       }
     }
-
+    return true;
   }
 
   /**
@@ -335,13 +339,22 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $method = $withdrawal->method();
     $fee = $withdrawal->fee( $method->type, $withdrawal->date );
-    $total = $withdrawal->amount + $fee;
-    
+    $total = $withdrawal->amount;
+    $transaction_ids = array();
+
     // Transfer the withdrawal fee from user's HTW acccount to HTW
-    ledger::transfer( $fee, $withdrawal->user_id, null, ledger::$_TYPE['fees'], null, null, null, null, null, 'Withdrawal fee for '.$method->name() ); 
+    if( $fee > 0 )
+      $transaction_ids += ledger::transfer( $fee, $withdrawal->user_id, null, ledger::$_TYPE['fees'], null, null, null, null, null, null, 'Withdrawal fee for '.$method->name() ); 
 
     // Record the withdrawal for the user
-    ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials() );
+    if( $total > 0 )
+    {
+      if( !ledger::withdrawUser( $total, $method, null, 'Withdrawal to '.$method->credentials() ) )
+      {
+        ledger::reverseTransactionIds( $transaction_ids );
+        return false; 
+      }
+    }
     return true;
   }
 
