@@ -47,28 +47,28 @@
           </div>
 <!--           <div id="social-connect" class="span-8 prepend-7 append-bottom ">
             <p>Be more sociable, connect to these networks:</p>
-            <? if( !$this->facebook->logged_in() ): ?>
+            <? //if( !$this->facebook->logged_in() ): ?>
               <a href="<?= $this->facebook->login_url() ?>" class="connect">
                 <img src="<?= site_url('application/images/facebook-connect-mini.png') ?>" alt="Connect with Facebook" />
               </a>
-            <? else: ?>
+            <? //else: ?>
               <p class="connect">
-                Connected as <?= $this->facebook->getUser()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+                Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
                 <br />
                 <a href="<?= site_url('users/register?facebook_logout=1') ?>">Disconnect from Facebook</a>
               </p>
-            <? endif ?>
-            <? if( !$this->tweet->logged_in() ):  ?>
+            <? //endif ?>
+            <? //if( !$this->tweet->logged_in() ):  ?>
               <a href="<?= $this->tweet->login_url()  ?>" class="connect last">
                 <img src="<?= site_url('application/images/twitter-connect-mini.png') ?>" alt="Connect with Twitter" />
               </a>
-            <? else: ?>
+            <? //else: ?>
               <p class="connect">
                 Connected as <?= $this->tweet->user()->name  ?><img src="<?= twitter_picture() ?>" alt="avatar" />
                 <br />
                 <a href="<?= site_url('users/register?twitter_logout=1') ?>">Disconnect from Twitter</a>
               </p>
-            <? endif ?>
+            <? //endif ?>
           </div>
  -->          <div class="span-15 last">
             <a class="btn-submit action-right medium right" href="#">Register</a>
