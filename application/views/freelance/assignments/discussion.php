@@ -9,7 +9,7 @@
 
   <div id="workroom-content" class="span-19 last append-bottom">
     <div class = "interview tall">
-      <? $this->load->view('jobs/interview-thread'); ?>
+      <? $this->load->view('chat/comment-thread'); ?>
     </div>
 
     <? //if( $application->allowMessage($this->auth_user) ): ?>

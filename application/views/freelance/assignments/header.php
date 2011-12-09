@@ -2,8 +2,8 @@
 <div id="status-bar"  class="frame toolbar grey span-24 last append-bottom">
   <? if( $this->auth_user->owns($job) ): ?>
     <ul class="links">
-      <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-comment">Send a Message</a></li>
-      <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-money">Make Payment</a></li>
+      <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-messages">Send a Message</a></li>
+      <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-payments">Make Payment</a></li>
       <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-delete">End Contract</a></li>
     </ul>
   <? endif ?>

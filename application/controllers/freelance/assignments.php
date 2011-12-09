@@ -160,7 +160,7 @@ class Assignments extends CI_Controller {
       $data['view'] = 'assignments/discussion';
       $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
       $data['page_description'] = '';
-      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['assets'] = get_assets('freelance/assignments/discussion');
 
       $this->load->view('includes/main', $data);
     }

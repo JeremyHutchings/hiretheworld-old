@@ -105,5 +105,9 @@ $(function()
     form = $('div#pay-outerbox').html()
     $('div#pay-outerbox').hide();
     $('div#actions').show();
-  })
+  });
+
+  $('div.interview').change(function(ev){
+    $(this).scrollTop($(this).find('div.interview-thread').height()+30);
+  }).change();
 });

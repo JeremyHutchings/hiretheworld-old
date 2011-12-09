@@ -62,7 +62,7 @@
         }
       ?>
       <div class = "span-12 last interview <?= $interview_height ?>">
-        <? $this->load->view('jobs/interview-thread'); ?>
+        <? $this->load->view('chat/comment-thread'); ?>
       </div>
 
       <? if( $message or $bidChange ): ?>

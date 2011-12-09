@@ -74,14 +74,14 @@
 	display: inline-block;
 	min-height: 20px;
 }
-.icon-money {
-	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+.icon-payments {
+	background: url("/application/images/icon/toolbars-icons-payments.png") no-repeat left;
 	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;
 }
-.icon-comment {
-	background: url("/application/images/icon/toolbars-icons-edit.png") no-repeat left;
+.icon-messages {
+	background: url("/application/images/icon/toolbars-icons-messages.png") no-repeat left;
 	padding-left: 28px;
 	display: inline-block;
 	min-height: 20px;
