@@ -53,7 +53,7 @@
               </a>
             <? else: ?>
               <p class="connect">
-                Connected as <?= $this->facebook->user()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
+                Connected as <?= $this->facebook->getUser()->name ?><img src="<?= facebook_picture() ?>" alt="avatar" />
                 <br />
                 <a href="<?= site_url('users/register?facebook_logout=1') ?>">Disconnect from Facebook</a>
               </p>
