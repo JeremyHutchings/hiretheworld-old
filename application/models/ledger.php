@@ -1114,16 +1114,49 @@ class Ledger extends BaseModel
    */
   public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null)
   {
-    $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note, $invoice_id);
-    if ($transaction_id === false)
+    $transaction_ids = array();
+
+    if (is_null($source_user_id))
     {
-      return false;
+      // case: transfer from HTW
+      $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note, $invoice_id);
+      if (self::pushTransactions($transaction_ids, $transaction_id) === false)
+      {
+        return false;
+      }
+
+    }
+    elseif (($source_type != $target_type) && (!is_null($target_type)))
+    {
+      // case: transfer between types
+      $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $source_user_id, $source_project_id, $target_type, $source_attr, $currency, $note, $invoice_id);
+      if (self::pushTransactions($transaction_ids, $transaction_id) === false)
+      {
+        return false;
+      }
+
+      $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $target_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, null, $invoice_id);
+      if (self::pushTransactions($transaction_ids, $transaction_id) === false)
+      {
+        return false;
+      }
+
+    }
+    else
+    {
+      // case: default
+      $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note, $invoice_id);
+      if (self::pushTransactions($transaction_ids, $transaction_id) === false)
+      {
+        return false;
+      }
+
     }
 
     // patch status to completed
     $self = new self;
     $ci = &get_instance();
-    $status = $ci->db->set('status', self::$_STATUS['completed'])->where('transaction_id', $transaction_id)->update($self->_table);
+    $status = $ci->db->set('status', self::$_STATUS['completed'])->where_in('transaction_id', $transaction_ids)->update($self->_table);
 
     // ok to return false on fail because the requested transfer will
     // still be 'undefined'

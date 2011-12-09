@@ -765,6 +765,72 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test transfer with type change
+   */
+  public function testTransfer_type_change()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array('ledger' => __CLASS__ . '/ledger'));
+
+    // transfer an amount from root to root
+    $amount = 123.45;
+    $tx_id = Ledger::transfer($amount, 1, 99, Ledger::$_TYPE['fees'], Ledger::$_ATTR['htwcredit'], 2, 99, Ledger::$_TYPE['default'], Ledger::$_ATTR['default']);
+    $tx_id = current($tx_id);
+
+    // verify that a two-step transaction happens
+    $expected = array(
+      3 => array(
+        'status' => 1,
+        'type' => 1024,
+        'user_id' => 1,
+        'project_id' => 99,
+        'debit' => 123.45,
+        'credit' => 0,
+        'attr' => 2,
+      ),
+      4 => array(
+        'status' => 1,
+        'type' => 0,
+        'user_id' => 1,
+        'project_id' => 99,
+        'debit' => 0,
+        'credit' => 123.45,
+        'attr' => 2,
+      ),
+      5 => array(
+        'status' => 1,
+        'type' => 0,
+        'user_id' => 1,
+        'project_id' => 99,
+        'debit' => 123.45,
+        'credit' => 0,
+        'attr' => 2,
+      ),
+      6 => array(
+        'status' => 1,
+        'type' => 0,
+        'user_id' => 2,
+        'project_id' => 99,
+        'debit' => 0,
+        'credit' => 123.45,
+        'attr' => 1,
+      ),
+    );
+
+    global $ledger;
+    foreach ($expected as $row_id => $row_expected)
+    {
+      $ledger->read($row_id);
+      foreach ($row_expected as $key => $value)
+      {
+        $this->assertEquals($value, $ledger->$key, "mismatch on $row_id, $key");
+      }
+
+    }
+
+  }
+
+  /**
    * test addCredits (and useCredits)
    *
    * Builds on testTransfer and makes sure that a target user is set
