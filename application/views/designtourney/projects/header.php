@@ -114,7 +114,7 @@
           <td>
             <?= money( $project->combinedPrizeAmounts(),true) ?>
           </td>
-          <td><?= $project->winnersSelected() ? $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $project->numberOfEntries() ?></td>
+          <td><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
           <? if( $project->ended() ): ?>
           <td><?= dateShort($project->end_date()) ?></td>
           <? else: ?>

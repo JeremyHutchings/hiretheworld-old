@@ -483,26 +483,18 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    $conditions = null;
+    $conditions = array('dt_entries.deleted'=>0);
 
     if( $page_number == 'null' )
     {
       unset($page_number);
-      $conditions = array('dt_entries.deleted'=>0);
     }
 
     $data['page'] = 'entries';
     if( !is_null($designer_id) )
     {
-      $conditions = array('dt_entries.designer_id'=>$designer_id);
+      $conditions['dt_entries.designer_id'] = $designer_id;
       $data['page'] = 'designer_entries';
-    }
-
-    // ended contests should not show deleted
-    if ($this->project->ended())
-    {
-      $conditions = is_null($conditions) ? array() : $conditions;
-      $conditions['dt_entries.deleted'] = 0;
     }
 
     if ( $this->input->get('rating')=='yes' )
@@ -1099,8 +1091,8 @@ class Projects extends CI_Controller {
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
 
-			  //More specific contest start message. Not meaningful yet, but if we want
-			  //A designtourney specific creation message, the type is here already.
+        //More specific contest start message. Not meaningful yet, but if we want
+        //A designtourney specific creation message, the type is here already.
               //$this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
 
               // additional processing if we're not confident in the
@@ -1120,9 +1112,9 @@ class Projects extends CI_Controller {
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
 
 
-			    //More specific contest start message. Not meaningful yet, but if we want
-			    //A designtourney specific creation message, the type is here already.
-			    //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
+          //More specific contest start message. Not meaningful yet, but if we want
+          //A designtourney specific creation message, the type is here already.
+          //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
