@@ -27,6 +27,10 @@
   <hr class = "section-divider">
   <div class = "span-15" id = "sub-section">
   <?= form_hidden('section_name', 'links') ?>
+  <? if( $edit ): ?>
+    <div class = "span-15 highlight hidden" id = "body-add">
+    </div>
+  <? endif ?>
   <? if( !empty($user_links) ): ?>
     <? $prepend = '' ?>
     <? foreach ($users_links as $link): ?>
@@ -36,10 +40,14 @@
           <a href = "<?= correct_url($link['url']) ?>"><?= $link->link_name ?></a>
         </div>
       </div>
+      <? if( $edit ): ?>
+        <div class = "span-15 highlight hidden" id = "body-edit">
+        </div>
+      <? endif ?>
       <? $prepend = 'prepend-top' ?>
     <? endforeach ?>
   <? elseif($edit): ?>
-    <a href="#" class="add-info">+Share your contact information</a>
+    <a href="#" id="add-info" class="add-info">+Share your contact information</a>
   <? endif ?>
   </div>
 </div>

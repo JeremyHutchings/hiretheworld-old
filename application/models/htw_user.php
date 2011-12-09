@@ -114,7 +114,7 @@ class HTW_User extends BaseModel
     );
 
     static $_PROFILE_SECTIONS = array(
-      'links'      => '5',
+      //'links'      => '5',
       'education'  => '4',
       'employment' => '3',
       'skills'     => '2',
@@ -1435,7 +1435,8 @@ class HTW_User extends BaseModel
         $this->db->insert('users_skills', $data);
         return $ret;
       }
-      // add an existing skill, do nothing
+      // add an existing skill, update the featured or level
+      $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
       return $ret;
     }
 

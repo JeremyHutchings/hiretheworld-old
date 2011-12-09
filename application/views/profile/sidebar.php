@@ -60,83 +60,85 @@
   <? endif ?>
 <? endif ?>
 
-<? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObject->all($user)) > 0 ) ): ?>
-<div class ="span-7" id = "sidebar-container">
-  <div class = "span-7 header-lg header">
-    <div class = "prepend-half">Portfolio</div>
-  </div>
-  <div class="span-7 last">
-    
-    <? $image = $portfolioObject->featured($user); ?>
-    <? if(!$image): ?>
-    <ul>
-      <li class="portfolioPlaceholder"></li>
-      <li class="portfolioPlaceholder"></li>
-      <li class="portfolioPlaceholder"></li>
-      <li class="portfolioPlaceholder"></li>
-    </ul>
-    <? else: ?>
-    <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
-    <? endif ?>
-  </div>
-  <div class="span-6 align-right last prepend-small">
-    <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>">
-    <b>View entire Portfolio</b>
-    </a>
-  </div>
-</div>
-<? endif ?>
-
-
-<div class ="span-7 prepend-top" id = "sidebar-container">
-  <div class = "span-7 header-lg header">
-    <div class = "left15">Feedback &#38; History</div>
-  </div>
-  <div class="span-7 last left15 prepend-top">
-    <? $feedback = $user->feedbackFull() ?>
-    <? if(empty($feedback)): ?>
-      <div class='span-7 last'>
-        This person did not work yet
-      </div>
-    <? else: ?>
-      <div class='span-7 last'>
-        <? $feedback = $user->feedbackFull() ?>
-        <? foreach ($feedback as $cur): ?>
-          <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
-            <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
-            <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
-            <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
-            <meta itemprop="bestRating" content="5" />
-            <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
-          </div>
-        <? endforeach ?>
-      </div>
-    <? endif ?>
-  </div>
-  <div class="span-6 align-right last prepend-small append-bottom">
-    <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/feedback') ?>">
-    <b>View All Feedback &#38; History</b>
-    </a>
-  </div>
-
-  <div class="span-7 last left15">
-      <div class="span-3 last bold">Contests Won</div>
-      <div class="span-3 last align-right bold"><?= $dt_user->numberOfTourneysWon() ?></div>
-      <hr>
-      <div class="span-3 last bold">Jobs Completed</div>
-      <div class="span-3 last align-right bold"><?= $fr_user->numberOfAssignments('completed') ?></div>
-      <hr>
-      <div class="span-3 last">Member Since</div>
-      <div class="span-3 last align-right"><?= dateShort($user->registration_date) ?></div>
-      <hr>
-      <div class="span-3 last">Last Worked</div>
-      <div class="span-3 last align-right"><?= dateShort($user->last_active) ?></div>
-      <hr>
-      <div class="span-3 last">Active Assignments</div>
-      <div class="span-3 last align-right"><?= $fr_user->numberOfAssignments('in progress') ?></div>
-      <hr>
-      <div class="span-3 last">Total Earned</div>
-      <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>
+<? if($page == 'overview'): ?>
+  <? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObject->all($user)) > 0 ) ): ?>
+  <div class ="span-7" id = "sidebar-container">
+    <div class = "span-7 header-lg header">
+      <div class = "prepend-half">Portfolio</div>
+    </div>
+    <div class="span-7 last">
+      
+      <? $image = $portfolioObject->featured($user); ?>
+      <? if(!$image): ?>
+      <ul>
+        <li class="portfolioPlaceholder"></li>
+        <li class="portfolioPlaceholder"></li>
+        <li class="portfolioPlaceholder"></li>
+        <li class="portfolioPlaceholder"></li>
+      </ul>
+      <? else: ?>
+      <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
+      <? endif ?>
+    </div>
+    <div class="span-6 align-right last prepend-small">
+      <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>">
+      <b>View entire Portfolio</b>
+      </a>
     </div>
   </div>
-</div>
+  <? endif ?>
+
+
+  <div class ="span-7 prepend-top" id = "sidebar-container">
+    <div class = "span-7 header-lg header">
+      <div class = "left15">Feedback &#38; History</div>
+    </div>
+    <div class="span-7 last left15 prepend-top">
+      <? $feedback = $user->feedbackFull() ?>
+      <? if(empty($feedback)): ?>
+        <div class='span-7 last'>
+          This person did not work yet
+        </div>
+      <? else: ?>
+        <div class='span-7 last'>
+          <? $feedback = $user->feedbackFull() ?>
+          <? foreach ($feedback as $cur): ?>
+            <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
+              <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+              <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
+              <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
+              <meta itemprop="bestRating" content="5" />
+              <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
+            </div>
+          <? endforeach ?>
+        </div>
+      <? endif ?>
+    </div>
+    <div class="span-6 align-right last prepend-small append-bottom">
+      <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/feedback') ?>">
+      <b>View All Feedback &#38; History</b>
+      </a>
+    </div>
+
+    <div class="span-7 last left15">
+        <div class="span-3 last bold">Contests Won</div>
+        <div class="span-3 last align-right bold"><?= $dt_user->numberOfTourneysWon() ?></div>
+        <hr>
+        <div class="span-3 last bold">Jobs Completed</div>
+        <div class="span-3 last align-right bold"><?= $fr_user->numberOfAssignments('completed') ?></div>
+        <hr>
+        <div class="span-3 last">Member Since</div>
+        <div class="span-3 last align-right"><?= dateShort($user->registration_date) ?></div>
+        <hr>
+        <div class="span-3 last">Last Worked</div>
+        <div class="span-3 last align-right"><?= dateShort($user->last_active) ?></div>
+        <hr>
+        <div class="span-3 last">Active Assignments</div>
+        <div class="span-3 last align-right"><?= $fr_user->numberOfAssignments('in progress') ?></div>
+        <hr>
+        <div class="span-3 last">Total Earned</div>
+        <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>
+      </div>
+    </div>
+  </div>
+<? endif ?>

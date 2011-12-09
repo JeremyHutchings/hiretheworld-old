@@ -4,6 +4,13 @@ $(function(){
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
 
+  var loader = function(){
+    $('#ajax-loader').modal({
+      close: false,
+      maxHeight: 70,
+      maxWidth: 120
+    });
+  }
   var updateSection = function(section, name, id) {
     id = typeof(id) == 'undefined' ? '' : id;
     $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
@@ -39,12 +46,7 @@ $(function(){
   }
 
   var deleteSection = function(name, section, id) {
-    // $('#ajax-loader').modal({
-    //   close: false,
-    //   maxHeight: 70,
-    //   maxWidth: 120
-    // });
-
+    loader();
     $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
       if(data.success == true)
       {
@@ -52,17 +54,13 @@ $(function(){
         section.next('div.span-15').remove();
         section.remove();
       }
-        
+       $.modal.close();
     });
   }
 
   var submitForm = function(name, section) {
     convertDates();
-    $('#ajax-loader').modal({
-      close: false,
-      maxHeight: 70,
-      maxWidth: 120
-    });
+    loader();
     var form = $('form#'+name+'-form');
     form.ajaxSubmit({
       dataType: 'json',
@@ -80,6 +78,10 @@ $(function(){
                     && section.parents('div#sub-section').find('#body').length % 2 == 0)
                     section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
                   section.parents('div#sub-section').show().append(data.view);
+                }
+                else {
+                  var replace = section.parents('div#sub-section').find('div#body input[name="field_id"][value="'+data.id+'"]');
+                  replace.parent().html(data.view);
                 }
               }
               else{
@@ -151,6 +153,8 @@ $(function(){
       $(this).find('.icon').removeClass('active');
     });
   }
+  mouseoverAction();
+  mouseoutAction();
   
   $('a.icon').mouseover(function(){
     $(this).addClass('active');  
@@ -180,9 +184,6 @@ $(function(){
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
 
-  mouseoverAction();
-  mouseoutAction();
-
   // privacy setting
   $('a#privacy').click(function(ev){
     ev.preventDefault();
@@ -208,11 +209,7 @@ $(function(){
       $(this).parent().hide();
       return;
     }
-    $('#ajax-loader').modal({
-        close: false,
-        maxHeight: 70,
-        maxWidth: 120
-    });
+    loader();
     var section = $(this).parent().attr('id');
     var level = $(this).attr('value');
     var self = $(this);
@@ -287,11 +284,7 @@ $(function(){
   $('textarea#status').height($('div#status-box').height()-6);
   
   var update_status = function() {
-    $('#ajax-loader').modal({
-      close: false,
-      maxHeight: 70,
-      maxWidth: 120
-    });
+    loader();
     $('form#profileStatus-form').ajaxSubmit({
       success: function(data) {
         console.log(data);
@@ -312,11 +305,7 @@ $(function(){
 
   $('textarea#keyword_description').height($('div.placeholder#keyword').height());
   var save_keyword = function(){
-    $('#ajax-loader').modal({
-      close: false,
-      maxHeight: 70,
-      maxWidth: 120
-    });
+    loader();
     $('input[name="input_keyword"]').val(input_keyword);
     $('form#keywordDescription-form').ajaxSubmit({
       dataType: 'json',
@@ -325,7 +314,7 @@ $(function(){
         $('div.placeholder#keyword').show().html(data.keyword_description_html);
         $('input[name="input_keyword"]').val(data.input_keyword);
         $.modal.close();
-        $('div#keyword-container').height($('div.placeholder#keyword').height()+8);
+        $('div#keyword-container').height($('div.placeholder#keyword').height()+16);
         $('textarea#keyword_description').height($('div.placeholder#keyword').height());
       },
       error: function(){$.modal.close();}
@@ -391,7 +380,6 @@ $(function(){
         parent.find('a.add-info#add-info').remove();
         parent.append(data.view);
       }
-      
     });
   }
 })

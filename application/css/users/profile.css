@@ -162,7 +162,7 @@ div .divider {
   border-top-left-radius: 5px;
 }
 
-#profile #portfolio #portfolio-box {
+#profile .portfolio #portfolio-box {
   width: 200px;
   height: 160px;
   display: inline-block;

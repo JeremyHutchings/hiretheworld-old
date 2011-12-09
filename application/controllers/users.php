@@ -1033,13 +1033,9 @@ class Users extends CI_Controller {
       $this->load->model('skill', 'skill', true);
       $data['skills'] = $this->skill->all();
       if ($skillId)
-        $data['skillData'] = &$this->auth_user->getSkill($skillId);
+        $data['skillData'] = $this->auth_user->getSkill($skillId);
      
-      $data['page'] = 'profile-provider-skill-edit';
       $data['view'] = 'profile/skills-edit';
-      $data['page_title'] = '';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('users/skills');
       $this->load->view($data['view'], $data);
     }
     else
@@ -1067,9 +1063,10 @@ class Users extends CI_Controller {
       $data['id'] = $skill_status['skill_id'];
       $data['skill'] = $this->input->post('skill');
       $ret = array(
-        'success' => true,
+        'success'   => true,
         'new_skill' => $skill_status['new_skill'],
-        'view' => $this->load->view('profile/updateSection', $data, true)
+        'id'        => $data['id'],
+        'view'      => $this->load->view('profile/updateSection', $data, true)
       );
     }
     else
@@ -1151,12 +1148,7 @@ class Users extends CI_Controller {
       $data['employment'] = $this->employment;
       $data['months'] = prepare_for_dropdown(months(), null, null, 'Month');
       $data['years'] = prepare_for_dropdown(years(1970), null, null, 'Year');
-      $data['page'] = 'profile-provider-employment-edit';
       $data['view'] = 'profile/employment-edit';
-
-      $data['page_title'] = '';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('users/employment');
       $this->load->view($data['view'], $data);
     }
     else
@@ -1244,6 +1236,24 @@ class Users extends CI_Controller {
     return;
   }
 
+  function edit_links($links_id = '')
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('users_links', 'users_links', true);
+      if ($links_id)
+        $data['linksData'] = $this->users_links->get($links_id);
+     
+      $data['view'] = 'profile/links-edit';
+      $this->load->view($data['view'], $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your skills.');
+      redirect('users/login');
+    }
+  }
+
   /**
    * Returns the current date.
    * Used for an AJAX call for date validation used on the employment and education sections in the profile.
@@ -1265,12 +1275,7 @@ class Users extends CI_Controller {
       $data['education'] = $this->education;
       $data['months'] = prepare_for_dropdown(months(), null, null, 'Month');
       $data['years'] = prepare_for_dropdown(years(1930), null, null, 'Year');
-      $data['page'] = 'profile-provider-education-edit';
       $data['view'] = 'profile/education-edit';
-
-      $data['page_title'] = '';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('provider/profileEdit');
       $this->load->view($data['view'], $data);
     }
     else

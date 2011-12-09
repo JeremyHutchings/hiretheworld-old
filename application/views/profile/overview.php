@@ -3,7 +3,8 @@
   echo form_hidden('numberOfSections', $numberOfSections);
   foreach($sections as $order)
   {
-    $this->load->view('profile/'.array_search($order['profile_section_id'],htw_user::$_PROFILE_SECTIONS).'-section', $order);
+  	if($section_name = array_search($order['profile_section_id'],htw_user::$_PROFILE_SECTIONS))
+    $this->load->view('profile/'.$section_name.'-section', $order);
   }
 ?>  
 </div>
