@@ -155,12 +155,12 @@ class Users extends CI_Controller {
       // check if use has select anything at all
       if( !empty($fr_categories) or !empty($contest_categories) )
       {
-        // need 37 to be in the notifications column
-        $notifications[0] = '37';
+        // need 26 to be in the notifications column
+        $notifications[0] = '26';
         $notifications = array();
         if($this->input->post('freq') == 0){
           for($i = 1; $i < 8; $i++)
-            $notifications[$i] = '37_'.($i);
+            $notifications[$i] = '26_'.($i);
         }
         else
         {
@@ -188,7 +188,7 @@ class Users extends CI_Controller {
         unset($temp);
 
         // if user subscribe anything relates to new job/contest
-        // 37 needs to be there
+        // 26 needs to be there
 
         $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
 
