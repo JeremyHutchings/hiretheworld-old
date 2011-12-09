@@ -67,7 +67,7 @@ class Users extends CI_Controller {
     if( $this->facebook->logged_in() )
     {
       $data['user_name'] = $this->facebook->name()->username;
-      $data['email_address'] = $this->facebook->user()->email;
+      //$data['email_address'] = $this->facebook->user()->email;
     }
     elseif( $this->tweet->logged_in() )
     {
