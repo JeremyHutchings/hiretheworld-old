@@ -1053,7 +1053,7 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
-      $skill_id = $this->auth_user->saveSkill(
+      $skill_status = $this->auth_user->saveSkill(
           $this->input->post('skill'),
           array(
             'skill_id'    => $this->input->post('skill_id'),
@@ -1064,10 +1064,11 @@ class Users extends CI_Controller {
       $this->auth_user->searchAcceptance();
       $data['section'] = 'skills';
       $data['level'] = $this->input->post('level');
-      $data['id'] = $skill_id;
+      $data['id'] = $skill_status['skill_id'];
       $data['skill'] = $this->input->post('skill');
       $ret = array(
         'success' => true,
+        'new_skill' => $skill_status['new_skill'],
         'view' => $this->load->view('profile/updateSection', $data, true)
       );
     }
@@ -1085,21 +1086,35 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
-     $skill_id = $this->auth_user->saveSkill(
+     $skill_status = $this->auth_user->saveSkill(
         $skill,
         array(
           'level'       => 0,
           'featured'    => 0
           )
         );
-      $data['section'] = 'skills';
-      $data['level'] = 0;
-      $data['id'] = $skill_id;
-      $data['skill'] = $skill;
+      if( $skill_status['new_skill'] )
+      {
+        $data['section'] = 'skills';
+        $data['level'] = 0;
+        $data['id'] = $skill_status['skill_id'];
+        $data['skill'] = $skill;
+        $ret = array(
+          'success' => true,
+          'view' => $this->load->view('profile/updateSection', $data, true)
+        ); 
+      }
+      else
+      {
+        $ret = array('success'=>false);
+      }
+    }
+    else
+    {
       $ret = array(
-        'success' => true,
-        'view' => $this->load->view('profile/updateSection', $data, true)
-      ); 
+          'success' => false,
+          'action' => 'login'
+      );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
     return;

@@ -1422,15 +1422,34 @@ class HTW_User extends BaseModel
       $CI->$name->name = $skill;
       $CI->$name->save();
     }
+    $ret['new_skill'] = false;
     $data['user_id'] = $this->id;
-    if (!empty($data['skill_id']))
+
+    if( empty($data['skill_id']) )
     {
-      $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$data['skill_id']);
+      $ret['skill_id'] = $data['skill_id'] = $CI->$name->id;
+      if( !$this->hasSkill($CI->$name->id) )
+      {
+        // adding a new skill
+        $ret['new_skill'] = true;
+        $this->db->insert('users_skills', $data);
+        return $ret;
+      }
+      // add an existing skill, do nothing
+      return $ret;
     }
-    $data['skill_id'] = $CI->$name->id;
-    $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$CI->$name->id);
-    $this->db->insert('users_skills', $data);
-    return $data['skill_id'];
+
+    // a passed in skill_id
+    $ret['skill_id'] = $CI->$name->id;
+    $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
+
+    return $ret;
+  }
+  
+
+  public function hasSkill($skill_id)
+  {
+    return $this->db->select('COUNT(*) cnt')->from('users_skills')->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get()->row()->cnt > 0;
   }
 
   /**

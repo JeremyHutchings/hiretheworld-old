@@ -51,7 +51,7 @@
       <? $prepend = $counter%2 == 0?'<div class="span-15">&nbsp</div>':'' ?>
       <? endforeach ?>
     <? elseif ( $edit ): ?>
-      <a href="#" class = "add-info">+Help the world find you when they research for a specific skill set</a>
+      <a href="#" id = "add-info" class = "add-info">+Help the world find you when they research for a specific skill set</a>
     <? endif ?>
   </div>
 </div>

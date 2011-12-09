@@ -16,7 +16,9 @@
   </div>
   <div class="span-15 align-right prepend-top">
     <a href="#" class="action cancel-skills small">Cancel</a>
-    <a href="#" class="action delete-skills small">Delete</a>
+    <? if(!empty($skillData)): ?>
+      <a href="#" class="action delete-skills small">Delete</a>
+    <? endif ?>
     <a class="btn-submit-skills action small" href="#">Save</a>
   </div>
 </form>

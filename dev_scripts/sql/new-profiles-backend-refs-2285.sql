@@ -31,9 +31,9 @@ CREATE  TABLE `privacy_level` (
   `description` VARCHAR(255) NULL COMMENT 'What does this level do?',
   PRIMARY KEY (`id`) )
 COMMENT = 'List of privacy levels'
-ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
-INSERT INTO `privacy_level` (id, NAME, description) VALUES
+INSERT INTO `privacy_level` (id, name, description) VALUES
 (1, 'Only Me', 'Only you will be able to see this item, no-one else.'),
 (2, 'People I Work With', 'Only people that you work with on HiretheWorld will be able to see this item.'),
 (3, 'HiretheWorld Members', 'Other HiretheWorld members will be able to see this item.'),
@@ -44,17 +44,17 @@ INSERT INTO `privacy_level` (id, NAME, description) VALUES
 -- does 'Only people I work with' mean 'Everyone I've ever worked with on HTW', or 'Everyone I'm currently working with on HTW'?
 
 CREATE TABLE `skills_and_subcategories` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(50) NOT NULL,
-  `category_id` int(11) DEFAULT NULL,
-  `is_subcategory` tinyint(1) NULL DEFAULT 0,
-  `old_subcategory_id` int(11) DEFAULT NULL,
-  `fr_ready` tinyint(1) not null default 0,
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(50) NOT NULL,
+  `category_id` INT(11) DEFAULT NULL,
+  `is_subcategory` TINYINT(1) NULL DEFAULT 0,
+  `old_subcategory_id` INT(11) DEFAULT NULL,
+  `fr_ready` TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `id_category` (`id`,`category_id`)
 )
 COMMENT = 'Merged list of Skills and SubCategories'
-ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 CREATE TABLE `portfolio_skills` (
   `skill_id` INT(11) NOT NULL,
@@ -62,7 +62,7 @@ CREATE TABLE `portfolio_skills` (
   PRIMARY KEY (`skill_id`,`portfolio_item_id`)
 )
 COMMENT = 'Link portfolio items to skills_and_subcategories table'
-ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 CREATE TABLE `portfolio_comments` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
@@ -72,7 +72,7 @@ CREATE TABLE `portfolio_comments` (
   KEY `portfolio_comment` (`portfolio_item_id`,`comment_id`),
   KEY `comment` (`comment_id`)
 )
-ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 CREATE  TABLE `portfolio_sets` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
@@ -83,7 +83,7 @@ CREATE  TABLE `portfolio_sets` (
   `privacy_level_id` INT(11) NOT NULL DEFAULT 4 COMMENT 'Default privacy level to 4 - Everyone',
   PRIMARY KEY (`id`, `user_id`)
 )
-ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 
 CREATE  TABLE `portfolio_sections` (
@@ -91,7 +91,7 @@ CREATE  TABLE `portfolio_sections` (
   `title` VARCHAR(100) NOT NULL,
   PRIMARY KEY (`id`) )
 COMMENT = 'Lists available profile sections'
-ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 INSERT INTO `portfolio_sections` (id, title) VALUES
 (1, 'About'),
@@ -108,7 +108,7 @@ CREATE  TABLE `users_profile_sections` (
   `sort_order` INT NULL COMMENT 'Sort order of this section within the profile.' ,
   PRIMARY KEY (`id`, `user_id`) )
 COMMENT = 'One row per profile section, per user.'
-ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 
 /**********************************************************
@@ -178,7 +178,7 @@ FROM users;
 
 */
 INSERT INTO `skills_and_subcategories`
-(id, NAME, category_id)
+(id, name, category_id)
 SELECT * FROM skills;
 
 /*
@@ -193,26 +193,26 @@ SELECT * FROM skills;
 */
 -- Insert subcategory records into skills_and_services tables, assigning new id's automatically
 -- Record the old subcategory_id in old_subcategory_id
-insert into `skills_and_subcategories`
+INSERT INTO `skills_and_subcategories`
 (name, category_id, is_subcategory, old_subcategory_id, fr_ready)
-select name, category_id, 1 as is_subcategory, id, fr_ready from subcategories
-order by category_id, name;
+SELECT name, category_id, 1 AS is_subcategory, id, fr_ready FROM subcategories
+ORDER BY category_id, name;
 
 -- Go through all the tables that reference the old subcategory_id and change it to point to the new id
-update `fr_jobs`, `skills_and_subcategories`
-set `fr_jobs`.subcategory_id = `skills_and_subcategories`.id
-where `fr_jobs`.subcategory_id = `skills_and_subcategories`.old_subcategory_id;
+UPDATE `fr_jobs`, `skills_and_subcategories`
+SET `fr_jobs`.subcategory_id = `skills_and_subcategories`.id
+WHERE `fr_jobs`.subcategory_id = `skills_and_subcategories`.old_subcategory_id;
 
-update `projects`, `skills_and_subcategories`
-set `projects`.project_subcategory_id = `skills_and_subcategories`.id
-where `projects`.project_subcategory_id = `skills_and_subcategories`.old_subcategory_id;
+UPDATE `projects`, `skills_and_subcategories`
+SET `projects`.project_subcategory_id = `skills_and_subcategories`.id
+WHERE `projects`.project_subcategory_id = `skills_and_subcategories`.old_subcategory_id;
 
-update `users_subcategories`, `skills_and_subcategories`
-set `users_subcategories`.subcategory_id = `skills_and_subcategories`.id
-where `users_subcategories`.subcategory_id = `skills_and_subcategories`.old_subcategory_id;
+UPDATE `users_subcategories`, `skills_and_subcategories`
+SET `users_subcategories`.subcategory_id = `skills_and_subcategories`.id
+WHERE `users_subcategories`.subcategory_id = `skills_and_subcategories`.old_subcategory_id;
 
 -- Drop old_subcategory_id column
-alter table `skills_and_subcategories` drop column `old_subcategory_id`;
+ALTER TABLE `skills_and_subcategories` DROP COLUMN `old_subcategory_id`;
 
 
 /*****************************************************
@@ -231,13 +231,13 @@ DROP TABLE subcategories;
 
 CREATE OR REPLACE VIEW subcategories AS
 (
-    SELECT id, NAME, category_id, fr_ready FROM `skills_and_subcategories`
+    SELECT id, name, category_id, fr_ready FROM `skills_and_subcategories`
     WHERE is_subcategory = 1
 );
 
 CREATE OR REPLACE VIEW skills AS
 (
-    SELECT id, NAME, category_id FROM `skills_and_subcategories`
+    SELECT id, name, category_id FROM `skills_and_subcategories`
     WHERE is_subcategory = 0
 );
 

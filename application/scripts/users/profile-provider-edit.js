@@ -10,17 +10,22 @@ $(function(){
     {
       section.show().html(data);
       onEditHandler();
+      if(name == 'skills') addAutocomplete(section.find('input[name="skill"]'), 0, false);
         //$('textarea').autoResize();
       $('a.btn-submit-'+name).click(function(ev){
         submitForm(name, section);
         ev.preventDefault();
       });
-      section.focusout(function(){
-        submitForm(name, section, id);
-      });
+
+      $('body').bind('click', function(e){
+        if(section.is(':visible') && $(e.target).closest('#body-edit').length == 0 && $(e.target).closest('#body-add').length == 0 ){
+          submitForm(name, section);
+          return;
+        }
+      })
 
       $('a.delete-'+name).click(function(ev){
-        deleteSection(name, section);
+        deleteSection(name, section, id);
         ev.preventDefault();
       });
 
@@ -34,15 +39,20 @@ $(function(){
   }
 
   var deleteSection = function(name, section, id) {
-    $('#ajax-loader').modal({
-      close: false,
-      maxHeight: 70,
-      maxWidth: 120
-    });
+    // $('#ajax-loader').modal({
+    //   close: false,
+    //   maxHeight: 70,
+    //   maxWidth: 120
+    // });
 
     $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
       if(data.success == true)
-        alert('hahaha');
+      {
+        section.prev('#body').remove();
+        section.next('div.span-15').remove();
+        section.remove();
+      }
+        
     });
   }
 
@@ -64,10 +74,19 @@ $(function(){
             if(section.attr('id') == 'body-edit')
               section.prev('#body').show().html(data.view);
             else if(section.attr('id') == 'body-add') {
-              if(section.parents('div#sub-section').find('#body').length > 0 && name != 'skills'
-              || (section.parents('div#sub-section').find('#body').length >0 && section.parents('div#sub-section').find('#body').length % 2 == 0))
-                section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
-              section.parents('div#sub-section').show().append(data.view);
+              if(name == 'skills'){
+                if( data.new_skill ){
+                  if(section.parents('div#sub-section').find('#body').length >0 
+                    && section.parents('div#sub-section').find('#body').length % 2 == 0)
+                    section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
+                  section.parents('div#sub-section').show().append(data.view);
+                }
+              }
+              else{
+                if( section.parents('div#sub-section').find('#body').length > 0 )
+                  section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
+                section.parents('div#sub-section').show().append(data.view);
+              }
             }
           }
           section.hide();
@@ -314,7 +333,7 @@ $(function(){
   }
 
   $('textarea#keyword_description').focusin(function(){
-    addAutocomplete();
+    addAutocomplete($(this), 2, true);
   });
 
   $('textarea#keyword_description').focusout(function(){
@@ -342,14 +361,14 @@ $(function(){
     addSkill(formatted);
   });
 
-  var addAutocomplete = function(){
+  var addAutocomplete = function(section, minChars, multiple){
     var skills = $('input[name="all_skills"]').val();
     skills = eval('(' + skills + ')');
-    $('textarea#keyword_description').autocomplete(skills,
+    section.autocomplete(skills,
     {
-      multiple:true,
+      multiple:multiple,
       matchContains:true,
-      minChars: 2,
+      minChars: minChars,
       formatItem: function(row) 
       {
         return row.name;
@@ -366,9 +385,13 @@ $(function(){
     var length = parent.find('#body').length;
     $.getJSON($('#base_url').val()+'users/addSkill/'+name, function(data)
     {
-      if( length > 0 && length % 2 == 0 )
-        parent.append('<div class="span-15">&nbsp</div>');
-      parent.append(data.view);
+      if(data.success){
+        if( length > 0 && length % 2 == 0 )
+          parent.append('<div class="span-15">&nbsp</div>');
+        parent.find('a.add-info#add-info').remove();
+        parent.append(data.view);
+      }
+      
     });
   }
 })
