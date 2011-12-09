@@ -2697,7 +2697,8 @@ class Ledger extends BaseModel
   /**
    * run pending transactions
    *
-   * Return an array of transaction ids.
+   * Return an array of transaction ids.  Return false if there are no
+   * transaction ids run.
    */
   protected function completeTransferRunPending(&$pending, $currency = null)
   {
@@ -2802,6 +2803,12 @@ class Ledger extends BaseModel
 
       }
 
+    }
+
+    // no transaction ids to run...
+    if (empty($transaction_ids))
+    {
+      return false;
     }
 
     // patch status to completed
