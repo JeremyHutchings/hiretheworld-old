@@ -9,21 +9,23 @@ function checkUserMsgs() {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
       if (unreadMessages !== 0) {
+        $('div#messages').show()
         $('#countUnreadMessages').html(unreadMessages).show();
-        $('#navMessages').removeClass('nothingNew');
+        // $('#navMessages').removeClass('nothingNew');
       } else {
+        $('div#messages').hide()
         $('#countUnreadMessages').html(unreadMessages).hide();
-        $('#navMessages').addClass('nothingNew');
+        // $('#navMessages').addClass('nothingNew');
       }
 
       unreadNotifications = parseInt(data.newNotifications, 10);
       unreadNotifications = isNaN(unreadNotifications) ? 0 : unreadNotifications;
       if (unreadNotifications !== 0) {
         $('#countUnreadNotifications').html(unreadNotifications).show();
-        $('#navNotifications').removeClass('nothingNew');
+        // $('#navNotifications').removeClass('nothingNew');
       } else {
         $('#countUnreadNotifications').html(unreadNotifications).hide();
-        $('#navNotifications').addClass('nothingNew');
+        // $('#navNotifications').addClass('nothingNew');
       }
       setTimeout(checkUserMsgs, checkTimeout);
     }
@@ -52,7 +54,9 @@ function getTopMessages(ev) {
 }
 
 function confirmEmail() {
-  $.get('/ajax/confirmEmail', function(data) {
+  $.get('/ajax/form', {
+      form_name: 'users/confirm-email'
+    }, function(data) {
     $.fallr('show', {
       icon    : 'info',
       position: 'center',
@@ -60,7 +64,7 @@ function confirmEmail() {
       content : data,
       buttons : {
         'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
-        'email-cancel' : { text : 'Cancel' }
+        'email-cancel' : { text : 'Close' }
       }
     });
   });
@@ -302,8 +306,7 @@ $(function() {
   $('#navMessages').hover(getTopMessages, hideTopMessages);
   $('#navNotifications').hover(getTopNotifications, hideTopNotifications);
 
-  $('.messageCount').css('visibility', 'visible');
-  setTimeout(checkUserMsgs, checkTimeout/2);
+  setTimeout(checkUserMsgs, 0);
 
   $('#goBack').click(function(ev) {
     ev.preventDefault();
@@ -312,6 +315,7 @@ $(function() {
 
   // Show the little red undread counter boxes, if required.
   if( $('#countUnreadMessages').html() !== '0' ) {
+    $('div#messages').show()
     $('#countUnreadMessages').show();
   }
   if( $('#countUnreadNotifications').html() !== '0' ) {
