@@ -76,7 +76,7 @@
           <li class="last-element"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
         </ul>
       </div>
-      <div class="home">
+      <div class="menu home">
         <a href="/">
           <img itemprop="image" class="home" src="<?= site_url('application/images/navigation/home.png') ?>" alt="home">
           </a>
