@@ -891,10 +891,10 @@ class Project extends BaseProject
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
-        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.withdrawn asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc',
-        'number'   => 'dt_entries.withdrawn asc, dt_entries.deleted asc, dt_entries.number asc',
-        'newest'   => 'dt_entries.withdrawn asc, dt_entries.deleted asc, dt_entries.date desc',
-        'feedback' => 'dt_entries.withdrawn asc, dt_entries.deleted asc, total desc'
+        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
+        'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
+        'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
+        'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc'
       );
     if ( !isset($user) )
     {
@@ -2206,7 +2206,7 @@ class Project extends BaseProject
    */
   public function getAllEntries()
   {
-    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.withdrawn asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc');
+    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc');
     $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
     $this->db->select('dt_entries.*, users.user_name as designer');

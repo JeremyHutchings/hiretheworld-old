@@ -156,14 +156,15 @@
       <? foreach ( $entries as $entry ): ?>
         <? $entry = $entryObject->load($entry) ?>
         <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
-          <li class="entries-block" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
+          <? $deleted_class = ($isAdmin && $entry->deleted) ? ' deleted' : ''; ?>
+          <li class="entries-block<?= $deleted_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
             <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
               <ul class="list-items">
                 <li class="num-div <?= $project->winnersSelected() ? 'closed-contests-num-div' : '' ?>">
                   <? $bucket = $entry->project()->thumbsBucket() ?>
                   <? $container = $this->config->item('container_bucket') ?>
-                  <? $rel = ($entry->deleted) ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
-                  <? $href = ($entry->deleted || $entry->withdrawn) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
+                  <? $rel = ((!$isAdmin) && $entry->deleted) ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
+                  <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
                   <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" <title="<?= $entry->description ?>">
                   <meta itemprop="description" content="<?= $entry->description ?>" />
                     <? // in closed contests pages: if the contest type and "Design" is too wide for the entry box, display only the contest type ?>

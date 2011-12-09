@@ -245,7 +245,7 @@ class Entries extends CI_Controller {
     $this->entry->read($id);
 
     // redirect to project if entry is deleted or withdrawn
-    if ($this->entry->deleted || $this->entry->withdrawn)
+    if ((!$this->auth_user->isAdministrator()) && ($this->entry->deleted || $this->entry->withdrawn))
     {
       $this->load->model('project', 'project', true);
       $this->project->read($this->entry->project_id);

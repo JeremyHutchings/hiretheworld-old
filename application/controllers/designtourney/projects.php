@@ -497,17 +497,30 @@ class Projects extends CI_Controller {
       $data['page'] = 'designer_entries';
     }
 
+    // administrators need to see deleted entries
+    $data['isAdmin'] = false;
+    if ($this->auth_user->isAdministrator())
+    {
+      unset($conditions['dt_entries.deleted']);
+      $data['isAdmin'] = true;
+    }
+
     if ( $this->input->get('rating')=='yes' )
+    {
       $data['rating'] = 'yes';
+    }
     else
     {
-      if( $this->auth_user->canViewRatings($this->project) or $this->session->userdata('canVote'.$this->project->id) )
+      if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
         $data['canViewRatings'] = true;
       }
       else
+      {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
+      }
+
       $data['rating'] = 'no';
     }
 
