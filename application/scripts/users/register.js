@@ -24,7 +24,7 @@ $(function()
       },
       confirm_password:
       {
-        equalTo: 'input[name="password"]' 
+        equalTo: 'input[name="password"].register-input'
       },
       interested:
       {
