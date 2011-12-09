@@ -1103,6 +1103,13 @@ class Ledger extends BaseModel
    * See method transferHelper for documentation on parameters and
    * return value.
    *
+   * Transfers from $source_user_id === null always go through as
+   * specified.  If the $source_user_id is an integer, the following
+   * rules are applied:
+   *
+   * - if the type changes, do a transfer to change types, then continue
+   *   with the specified transfer
+   *
    * @return mixed array|false
    */
   public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null)
