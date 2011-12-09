@@ -3714,6 +3714,44 @@ class Ledger extends BaseModel
   }
 
   /**
+   * stack transaction ids
+   *
+   * Stack transaction ids into an associative array of form (id => id).
+   *
+   * $transaction_ids is an existing array.  If it is not already an
+   * array, it is converted into an array if it is a positive integer.
+   *
+   * $new_transaction_ids is an integer or an array.  If it is an array,
+   * the values will be added into $transaction_ids.
+   *
+   * @param array (by reference)
+   * @param integer|array
+   * @return array
+   */
+  protected static function pushTransactions(&$transaction_ids, $new_transaction_ids)
+  {
+    if (!is_array($transaction_ids))
+    {
+      $transaction_ids = (is_numeric($transaction_ids) && ($transaction_ids > 0)) ? array($transaction_ids) : array();
+    }
+
+    if (is_numeric($new_transaction_ids))
+    {
+      $transaction_ids[$new_transaction_ids] = $new_transaction_ids;
+    }
+    elseif (is_array($new_transaction_ids))
+    {
+      foreach ($new_transaction_ids as $transaction_id)
+      {
+        $transaction_ids[$transaction_id] = $transaction_id;
+      }
+
+    }
+
+    return $transaction_ids;
+  }
+
+  /**
    * round to tolerance
    *
    * @param float (by reference)
