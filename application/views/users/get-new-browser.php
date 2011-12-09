@@ -1,5 +1,5 @@
-<p><strong>Look, it's not you, it's me</strong></p>
-<p>It's just that I have standards and your browser doesn't.<br />To save this relationship, just download any modern browser</p>
+<p><strong>Want to work smarter?</strong></p>
+<p>Download any of the modern browsers below to ensure the web works how it was designed to.</p>
 
 <div class="span-10 append-bottom">
   <a href="http://www.google.com/chrome"><div class="span-5"><img src="<?= site_url('application/images/chrome-icon.png') ?>" width="48" height="48" alt="chrome" /><span class="new-browser-link">Chrome</span></div></a>

@@ -18,7 +18,7 @@ function getNewBrowser() {
       width   : '470px',
       content : data,
       buttons : {
-        'no-standards' : { text : 'Let me continue without standards', onclick : setNoStandards }
+        'no-standards' : { text : 'Continue with my ancient browser', onclick : setNoStandards }
       }
     });
   });
@@ -26,7 +26,7 @@ function getNewBrowser() {
 
 $(function(){
   //If they are using an old browser and they haven't chosen to press on vainly with obsolesence, offer them respite
-  if (!$('input#want_no_standards').val() && $.browser.msie && parseInt($.browser.version) < 8)
+  if (!$('#want_no_standards').val() && $.browser.msie && parseInt($.browser.version) >= 7 && parseInt($.browser.version) < 8)
     getNewBrowser();
 
   $('#want_standards').click( function () {
