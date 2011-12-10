@@ -73,6 +73,7 @@
   padding: 0;
   height: 14px;
   width: 10px;
+  content: ' ';
 }
 
 #workroom #overview-header a {
@@ -103,3 +104,62 @@
 #workroom a.header-xxlg:hover {
   text-decoration: underline;
 }
+
+#workroom table {
+  width: 700px;
+}
+
+#workroom tbody {
+  display: block;
+  height: 350px;
+  width: 700px;
+  overflow: auto;
+}
+
+#workroom thead tr,
+#workroom tfoot tr {
+  display: block;
+}
+
+#workroom thead th,
+#workroom tfoot th {
+  background-color: #CEF;
+  font-size: 12px;
+  font-weight: normal;
+  font-style: normal;
+}
+
+#workroom tbody td {
+  background-color: #FFF;
+  vertical-align: top;
+}
+
+#workroom tbody td strong {
+  font-size: 11px;
+  font-weight: bold;
+  font-style: normal;
+}
+
+#workroom tbody td em {
+  font-size: 11px;
+  font-weight: normal;
+  font-style: italic;
+}
+
+#workroom .t-date {
+  width: 120px;
+}
+
+#workroom .t-description {
+  width: 230px;
+}
+
+#workroom .t-action {
+  width: 140px;
+}
+
+#workroom .t-money {
+  width: 80px;
+}
+
+#workroom .top-box 
