@@ -20,7 +20,7 @@
         <div class="bucket-inside-corner right-header-image"></div>
         <div class="bucket-box containsoverflow">
           <ul class="list" id="list<?= $i ?>">
-            <? foreach ( $project->entries(null, 1, array('dt_entries.rating'=>$i, 'dt_entries.deleted'=>0), null) as $entry ): ?>
+            <? foreach ( $project->entries(null, 1, array('dt_entries.rating'=>$i, 'dt_entries.deleted'=>0, 'dt_entries.withdrawn'=>0), null) as $entry ): ?>
               <? $entry = $entryObject->load($entry) ?>
               <? $bucket = $entry->project()->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
@@ -94,7 +94,7 @@
       <div class="list-container">
         <? for ( $i = 0; $i > -1; $i--): ?>
           <ul class="list" id="list<?= $i ?>" <?= $i == -1 ? 'style="display: none"' : '' ?>>
-            <? foreach ( $project->entries(null, 1, array('dt_entries.rating'=>$i, 'dt_entries.deleted'=>0)) as $entry ): ?>
+            <? foreach ( $project->entries(null, 1, array('dt_entries.rating'=>$i, 'dt_entries.deleted'=>0, 'dt_entries.withdrawn'=>0)) as $entry ): ?>
               <? $entry = $entryObject->load($entry) ?>
               <? $bucket = $entry->project()->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
