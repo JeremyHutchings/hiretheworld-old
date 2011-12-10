@@ -1,4 +1,5 @@
 <div id="contest-details">
+  <?= form_hidden('project_type',$project_type->name) ?>
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
@@ -160,6 +161,7 @@
             <?php
               echo form_radio(array('name'=>'budget_type_id', 'id'=>'budget', 'value'=>$project->budgetType('budget')->id, 'checked'=>$project->budget_type_id == $project->budgetType('budget')->id));
               echo form_hidden('prize_amount',round( $project->minimumPrize() * $project->budgetType( 'budget' )->prize_multiplier ));
+              echo form_hidden('budget_type', 'Budget');
               echo form_label('Budget', 'budget');
             ?>
           </div>
@@ -167,6 +169,7 @@
             <?php
               echo form_radio(array('name'=>'budget_type_id', 'id'=>'standard', 'value'=>$project->budgetType('standard')->id, 'checked'=>$project->budget_type_id == $project->budgetType('standard')->id));
               echo form_hidden('prize_amount',round( $project->minimumPrize() * $project->budgetType( 'standard' )->prize_multiplier ));
+              echo form_hidden('budget_type', 'Standard');
               echo form_label('Standard', 'standard');
             ?>
           </div>
@@ -174,6 +177,7 @@
             <?php
               echo form_radio(array('name'=>'budget_type_id', 'id'=>'pro', 'value'=>$project->budgetType('pro')->id, 'checked'=>$project->budget_type_id == $project->budgetType('pro')->id));
               echo form_hidden('prize_amount',round( $project->minimumPrize() * $project->budgetType( 'pro' )->prize_multiplier ));
+              echo form_hidden('budget_type', 'Pro');
               echo form_label('Pro', 'pro');
             ?>
           </div>
@@ -254,7 +258,7 @@
           $budgetType = $project->budgetType();
           $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
         ?>
-        <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.$project_type->name ?> Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
+        <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
 
         <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>
