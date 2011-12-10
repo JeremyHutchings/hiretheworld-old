@@ -487,9 +487,14 @@ class Users extends CI_Controller {
   /*
    * processLogin:
    * logs user in, sticks the user data in the session under
-   * if login fails, it'll redirect to the login page.
+   * if login fails, it'll redirect to the login page. If login fails
+   * on dropdown, it will throw an error for ajax to catch.
+   *
+   * @param bool
+   *
+   * @returns none|HTTP error
    */
-  function processLogin()
+  function processLogin($dropdown = false)
   {
     $user_name = $this->input->post('user_name');
     $password = $this->input->post('password');
@@ -545,6 +550,10 @@ class Users extends CI_Controller {
         redirect();
         exit;
       }
+    }
+    elseif($dropdown)
+    {
+      header('HTTP/1.0 500 Invalid username or password');
     }
     else
     {
@@ -2111,6 +2120,12 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before updating your email.');
       redirect('users/login');
     }
+  }
+
+  public function setNoStandards()
+  {
+    if(!$this->input->cookie('no_standards'))
+      $this->input->set_cookie('no_standards', 'true', '40000000');
   }
 
   public function myContests($user_type = 'client', $tab = 'all')
