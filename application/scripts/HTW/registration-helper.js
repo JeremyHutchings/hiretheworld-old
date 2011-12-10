@@ -22,7 +22,7 @@ var registrationValidator = {
     },
     confirm_password: {
       required: true,
-      equalTo: $('input[name="password"]')
+      equalTo: $('#account-info input[name="password"]')
     },
     phone_number: {
       required: true,
