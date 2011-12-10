@@ -2,26 +2,26 @@
   <?= form_hidden('save_user_info', '1') ?>
   <div class="span-14 prepend-top">
     <?= form_label('First Name:', 'first_name') ?>
-    <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'nosave'), $this->auth_user->first_name ) ?>
+    <?= form_input( array('name'=>'first_name', 'value'=>set_value('first_name'), 'id'=>'first_name', 'class'=>'nosave'), $this->auth_user->first_name ) ?>
     <span style = "color: red;"> *</span>
   </div>
 
   <div class="span-14 prepend-top">
     <?= form_label('Last Name:', 'last_name') ?>
-    <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'nosave'), $this->auth_user->last_name ) ?>
+    <?= form_input( array('name'=>'last_name', 'value'=>set_value('last_name'), 'id'=>'last_name', 'class'=>'nosave'), $this->auth_user->last_name ) ?>
     <span style = "color: red;"> *</span>
   </div>
 
   <? if( !$this->auth_user->loggedIn() ): ?>
     <div class="span-14 prepend-top">
       <?= form_label('Email:', 'email') ?>
-      <?= form_input( array('name'=>'email', 'class'=>'cc-info nosave', 'id'=>'email') ) ?>
+      <?= form_input( array('name'=>'email', 'value'=>set_value('email'), 'class'=>'cc-info nosave', 'id'=>'email') ) ?>
       <span style = "color: red;"> *</span>
     </div>
 
     <div class="span-14 prepend-top">
       <?= form_label('Username:', 'user_name') ?>
-      <?= form_input('user_name', '', 'class="nosave" id="user_name" maxlength="20"') ?>
+      <?= form_input('user_name', set_value('user_name'), 'class="nosave" id="user_name" maxlength="20"') ?>
       <span style = "color: red;"> *</span>
     </div>
 
@@ -64,9 +64,14 @@
     <?= form_hidden('phone', $this->auth_user->address()->phone_number) ?>
     <span style = "color: red;"> *</span>
   </div>
-  <div class="prepend-5 span-15 append-bottom">
+  <div class="prepend-5 span-15">
     <div class="country-code hint">(Country Code)</div>
     <div class="area-code hint">(Area Code)</div>
     <div class="local-number hint">(Dialing Number)</div>
   </div>
+  <? if (!$this->auth_user->loggedIn()): ?>
+    <div class="span-14 recaptcha">
+      <?= $captcha ?>
+    </div>
+  <? endif ?>
 </div>
