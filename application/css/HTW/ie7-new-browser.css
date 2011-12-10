@@ -1,0 +1,26 @@
+#fallr-wrapper .new-browser-link {
+    vertical-align: 100%;
+    font-weight: bold;
+    margin-left: 5px;
+}
+
+#fallr-wrapper #fallr-buttons {
+    text-align: center;
+}
+
+#want_standards {
+  padding: 2px 5px;
+  border-color: #353637;
+  position: fixed;
+  z-index: 10;
+  top: 30%;
+  top: position-static;
+  right: -5px;
+  ; left: -5;
+}
+
+#want_new_browser {
+  color: #ececec;
+  font-weight:bold;
+  vertical-align: 100%;
+}
