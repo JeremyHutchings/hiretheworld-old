@@ -70,7 +70,7 @@
     <div class="local-number hint">(Dialing Number)</div>
   </div>
   <? if (!$this->auth_user->loggedIn()): ?>
-    <div class="span-14 recaptcha" style="margin: 0 0 10px 204px;">
+    <div class="span-14 recaptcha">
       <?= $captcha ?>
     </div>
   <? endif ?>

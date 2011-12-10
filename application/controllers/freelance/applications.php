@@ -310,7 +310,6 @@ class Applications extends CI_Controller {
         $this->session->set_usermsg(4, 'You have supplied an invalid bid.');
       }
     }
-
     redirect('freelance/applications/create/'.$this->job->id);
   } // save
 
