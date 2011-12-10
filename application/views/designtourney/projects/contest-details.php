@@ -1,4 +1,5 @@
 <div id="contest-details">
+  <?= form_hidden('project_type',$project_type->name) ?>
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
@@ -249,12 +250,12 @@
 
         <hr class="space" />
         <h3>Prize Options</h3>
-        <p>Increase or add prizes to reward more designers for participating and doing a good job. Higher prize amounts will attract a higher quality and quantity of designers than other similar projects.</p>
+        <p>Secondary Prizes: Adding secondary prizes make contests more attractive to designers and will get you more designs.</p>
         <?
           $budgetType = $project->budgetType();
           $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
         ?>
-        <p id="prize-note">Note: You retain ownership of all designs that are awarded a prize of <?= money( $min_prize, true ) ?> or more. Thus, if you award a secondary prizes of over <?= money( $min_prize, true ) ?>, you would retain ownership of two designs.</p>
+        <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
 
         <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>
