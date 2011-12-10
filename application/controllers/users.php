@@ -1367,14 +1367,14 @@ class Users extends CI_Controller {
     return;
   }
 
-  function editPortfolioItem($id = null)
+  function edit_portfolio($portfolio_id = null)
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('portfolio', 'portfolio', true);
       $this->load->model('file');
-      if ( is_numeric($id) ) {
-        $this->portfolio->read($id);
+      if ( is_numeric($portfolio_id) ) {
+        $this->portfolio->read($portfolio_id);
       }
       else {
         $this->portfolio->file()->id = null;
@@ -1387,13 +1387,9 @@ class Users extends CI_Controller {
 
       $data['months'] = prepare_for_dropdown(months());
       $data['years'] = prepare_for_dropdown(years(1970));
-      $data['page'] = 'profile-provider-portfolio-edit';
-      $data['view'] = 'users/profile-provider-portfolio-edit';
 
-      $data['page_title'] = '';
-      $data['page_description'] = '';
       $data['assets'] = get_assets('provider/portfolioItem');
-      $this->load->view($data['view'], $data);
+      $this->load->view('profile/portfolio-edit', $data);
     }
     else
     {
@@ -1402,7 +1398,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function updatePortfolioItem()
+  function processPortfolio()
   {
     if($this->auth_user->loggedIn())
     {
@@ -1418,7 +1414,7 @@ class Users extends CI_Controller {
         $config['upload_path'] = './application/tmp/';
         $config['max_size'] = 51200; // 50 MB
         $config['encrypt_name'] = true;
-        $config['allowed_types'] = '*';
+        $config['allowed_types'] = 'gif|jpg|png';
         $this->load->library('upload', $config);
         if( !$this->upload->do_upload('image') )
           $errors = $this->upload->display_errors();
@@ -1435,17 +1431,32 @@ class Users extends CI_Controller {
           if( !$this->file->save($data, true) )
             $errors = 'Error uploading file. Please try again.';
         }
+        if($error){
+          $ret = array(
+            'success' => false,
+            'action'  => 'error',
+            'message' => $error
+          );
+          $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+          return;
+        }
       }
-      $data['data'] = true;
-      $this->session->set_usermsg(2, 'Success! Your portfolio has been saved.');
       $this->auth_user->searchAcceptance();
-      redirect('freelancer-profile/'.$this->auth_user->user_name.'/portfolio');
+      $ret = array(
+        'success' => true,
+        'view' => $this->load->view('profile/updateSection', $data, true)
+      );
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before saving your portfolio.');
-      redirect('users/login');
+      $this->session->set_usermsg(4, 'Please log in to edit your description.');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
     }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   function deletePortfolioItem($id)

@@ -1,9 +1,9 @@
 <a href="#" class="icon-facebook">Share on Facebook</a>
 <a href="#" class="icon-twitter">Share On Twitter</a>
 <? if($owns and $edit): ?>
-<a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page.'/true') ?>" class="action-tab span-6 append-bottom">View Your Public Profile</a>
+<a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page.'/true') ?>" class="action span-6 append-bottom">View Your Public Profile</a>
 <? elseif( $owns and !$edit): ?>
-<a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page) ?>" class="action-tab span-6 append-bottom">Edit Your Profile</a>
+<a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page) ?>" class="action span-6 append-bottom">Edit Your Profile</a>
 <? else: ?>
 <a href="#" class="action span-6 append-bottom">Invite or Post a Job</a>
 <? endif ?>

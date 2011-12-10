@@ -52,7 +52,7 @@
       <div class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</div>
       <div class = "span-15">
         <? if(empty($featuredSkills)): ?>
-          <a>Make some of your skills featured to show here</a>
+          <a class = "add-info">+Make some of your skills featured to show here</a>
         <? else: ?>
           <? foreach($featuredSkills as $skill): ?>
             <a class = "action yellow sticky small append-bottom1"><?= $skill->name ?></a>

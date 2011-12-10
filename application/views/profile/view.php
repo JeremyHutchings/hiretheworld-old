@@ -1,4 +1,4 @@
-<div id="content" class="container">
+<div id="content" class="container prepend-top">
 
   <div class="container" id = "profile">
     <div class="span-16 last">  

@@ -20,8 +20,8 @@ $(function(){
       if(name == 'skills') addAutocomplete(section.find('input[name="skill"]'), 0, false);
         //$('textarea').autoResize();
       $('a.btn-submit-'+name).click(function(ev){
-        submitForm(name, section);
         ev.preventDefault();
+        submitForm(name, section);
       });
 
       $('body').bind('click', function(e){
@@ -60,8 +60,9 @@ $(function(){
 
   var submitForm = function(name, section) {
     convertDates();
-    loader();
     var form = $('form#'+name+'-form');
+    if(!form.valid()) return;
+    loader();
     form.ajaxSubmit({
       dataType: 'json',
       success: function(data) {
