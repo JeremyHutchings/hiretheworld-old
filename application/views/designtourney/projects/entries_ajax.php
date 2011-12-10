@@ -215,7 +215,7 @@
               <? else: ?>
                 <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
               <? endif ?>
-              <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" ><img class="image_preview" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" /></a>
+              <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" ><img class="image_preview" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" /></a><?= $deleted_class ?>
               <div class="tooltip gray18_tooltip_adapter">
                 <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                 <div class="text-left font-white word-wrap">
