@@ -1260,6 +1260,11 @@ class Project extends BaseProject
    */
   public function combinedPrizeAmounts()
   {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
     return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 

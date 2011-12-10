@@ -37,6 +37,7 @@
   position: relative;
   top: 8px;
   width: 50px;
+  float: left;
   overflow: visible;
   white-space: nowrap;
   z-index: 999;
