@@ -1700,6 +1700,12 @@ class Users extends CI_Controller {
     }
   }
 
+  public function setNoStandards()
+  {
+    if(!$this->input->cookie('no_standards'))
+      $this->input->set_cookie('no_standards', 'true', '40000000');
+  }
+
   public function myContests($user_type = 'client', $tab = 'all')
   {
     if( !$this->auth_user->loggedIn() )
