@@ -364,7 +364,7 @@
 }
 #entries .entries-block.deleted
 {
-  background-color: red;
+  background-color: #000000;
 }
 #entries .word-wrap
 {
