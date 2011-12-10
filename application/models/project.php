@@ -907,12 +907,12 @@ class Project extends BaseProject
       $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.', `dt_entries`.`rating` + 1, "0") as isMine', false);
       $this->db->select('IF(`dt_projects_winners`.`prize_rank` is not null, `dt_projects_winners`.`prize_rank`, "0") as prizeRank', false);
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.withdrawn asc, dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
+      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
     else
     {
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('dt_entries.withdrawn asc, dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
+      $this->db->order_by('dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
 
     if( $filter == 'unrated' )
@@ -1112,6 +1112,7 @@ class Project extends BaseProject
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
+                  AND dt_entries.deleted = 0
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1130,6 +1131,7 @@ class Project extends BaseProject
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
+                  AND dt_entries.deleted = 0
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 

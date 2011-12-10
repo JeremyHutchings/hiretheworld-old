@@ -931,7 +931,7 @@ class Projects extends CI_Controller {
     $data['total_rated'] = $data['rated_5']+$data['rated_4']+$data['rated_3']+$data['rated_2']+$data['rated_1'];
     $data['project_comments'] = $this->project->commentsCount();
     $data['average_comments'] = $this->project->averageComments();
-    $data['project_entries'] = $this->project->numberOfEntries();
+    $data['project_entries'] = $this->project->numberOfEntries(null, array('dt_entries.deleted' => 0));
     $data['average_entries'] = $this->project->averageEntryCount();
     $data['project_designers'] = $this->project->designersCount();
     $data['average_designers'] = $this->project->averageDesignerCount();
