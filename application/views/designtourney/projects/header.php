@@ -49,6 +49,7 @@
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
       <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_uri->user_name) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
+    </span>
     </div>
     <!--
     <a href="#" class="icon-facebook span-3">Share on Facebook</a>
