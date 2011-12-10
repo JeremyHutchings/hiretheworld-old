@@ -85,3 +85,11 @@
   margin: 3px 0;
   font-size: 12px;
 }
+
+.navbar .signed-out .dropdown .login-box .success {
+  background: #E6EFC2 url('/application/images/ajax.gif') no-repeat left;
+  width: 72%;
+  padding: 8px 4px 8px 42px;
+  margin: 3px 0;
+  font-size: 14px;
+}
