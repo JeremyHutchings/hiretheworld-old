@@ -27,7 +27,7 @@ function unsetRequired() {
   $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
     $('span', $(this).prev('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  }); 
+  });
 }
 
 function fillCountryCode(oSel)
@@ -89,7 +89,7 @@ function saveBrief( onsuccess ) {
     success: function(data) {
       updateViews( data );
       if( onsuccess != null ) {
-        eval( onsuccess ); 
+        eval( onsuccess );
       }
     }
   });
@@ -115,7 +115,7 @@ function updateViews( data ) {
     $('.contest-summary').text( data.project.public_description );
   }
   else {
-    $('input[name="organization_name"]').valid(); 
+    $('input[name="organization_name"]').valid();
     // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
     setTimeout(function()
     {
@@ -495,11 +495,11 @@ $(function()
       if( type == 'credit-card' ) {
         state = $('input[name="state"]', '#new-card');
         if( state.length > 0 )
-          $('input[name="state"]', '#paypal-section').val( state.val() ); 
+          $('input[name="state"]', '#paypal-section').val( state.val() );
       } else {
         state = $('input[name="state"]', '#paypal-section');
         if( state.length > 0 )
-          $('input[name="state"]', '#new-card').val( state.val() ); 
+          $('input[name="state"]', '#new-card').val( state.val() );
       }
       registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>')
       payment_form = $('<form id="payment-form" method="post" action="'+pay_url+'"></form>');
@@ -621,6 +621,8 @@ $(function()
 
   $('input[name="budget_type_id"]').live('change', function(ev){
     var prize_amount = $(this).next('input[name="prize_amount"]').val();
+    var budget_type = $(this).siblings('label').html();
+    var project_type = $('input[name="project_type"]').val();
 
     if( $(this).attr('id') == 'budget' ) {
       $('label[for="ptd"]:first').html('Email notification to our top designers ($19)');
@@ -632,7 +634,7 @@ $(function()
     }
 
     $('#prize_1').val(prize_amount);
-    $('#prize-note').html('Note: You retain ownership of all designs that are awarded a prize of $' + prize_amount + ' or more. Thus, if you award a secondary prizes of over $' + prize_amount + ', you would retain ownership of two designs.')
+    $('#prize-note').html('Ownership: For your ' + budget_type + ' ' + project_type + ' Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than $' + prize_amount + '.');
     setup();
   });
 
@@ -645,7 +647,7 @@ $(function()
     }
   });
 
-  
+
   // Event handler for getting province / state details
   // if the country is canada or US
   $('select[name="countryCode"], select[name="paypal-country"]').change(function(ev) {
@@ -672,7 +674,7 @@ $(function()
         var label = '<label for="state">State / Province</label>';
         var input = $('<input type="text" name="state" class="account-info" />');
         // If the country is not CA or US, then we need to add a provinceCode
-        // With the value of -- for beanstream 
+        // With the value of -- for beanstream
         var provinceCode = $('<input type="hidden" name="provinceCode" value="--" class="cc-info" />');
         $('.province').append(label);
         $('.province').append(input);
@@ -680,7 +682,7 @@ $(function()
       }
       $('.province').show();
     });
-  }); 
+  });
 
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
