@@ -67,8 +67,5 @@
     <div class="span-9 prepend-half">&nbsp</div>
     <a class="action" href="#" id = "btn-pref-save">Save Settings</a>
   </div>
-  </div>
 	<?= form_hidden('email_addr', $this->auth_user->email_address) ?>
 </form>
-
-
