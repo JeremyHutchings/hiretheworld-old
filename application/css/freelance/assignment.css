@@ -162,4 +162,28 @@
   width: 80px;
 }
 
-#workroom .top-box 
+#workroom .top-box {
+  width: 200px;
+  margin-top: 15px;
+}
+
+#workroom .top-box.prepend-1 {
+  border-right: 1px solid #d5d5d5;
+  padding-right: 25px;
+  margin-right: 25px;
+}
+
+#workroom .top-box span {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+#workroom .top-box .action {
+  width: 120px;
+  margin-top: 10px;
+}
+
+#workroom .top-box.prepend-1 span {
+  font-size: 18px;
+  font-weight: normal;
+}

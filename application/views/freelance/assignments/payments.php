@@ -8,14 +8,14 @@
   </div>
 
   <div id= "workroom-content" class="span-19 last">
-    <div class="top-box span-5 prepend-top prepend-1">
-      <span class="header-xlg">In Escrow:</span>
-      <span class="header-xlg right"><?= money(100) ?></span>
+    <div class="top-box span-5 prepend-1">
+      <span>In Escrow:</span>
+      <span class="right"><?= money(100) ?></span>
       <a href="#" class="action small silver">Fund Escrow</a>
     </div>
-    <div class="top-box span-5 prepend-top">
-      <span class="header-xlg">Paid to Date:</span>
-      <span class="header-xlg right"><?= money($assignment->paidToDate()) ?></span>
+    <div class="top-box span-5">
+      <span>Paid to Date:</span>
+      <span class="right"><?= money($assignment->paidToDate()) ?></span>
       <a href="#" class="action small">Make a Payment</a>
     </div>
 
