@@ -161,7 +161,6 @@
             <?php
               echo form_radio(array('name'=>'budget_type_id', 'id'=>'budget', 'value'=>$project->budgetType('budget')->id, 'checked'=>$project->budget_type_id == $project->budgetType('budget')->id));
               echo form_hidden('prize_amount',round( $project->minimumPrize() * $project->budgetType( 'budget' )->prize_multiplier ));
-              echo form_hidden('budget_type', 'Budget');
               echo form_label('Budget', 'budget');
             ?>
           </div>
@@ -169,7 +168,6 @@
             <?php
               echo form_radio(array('name'=>'budget_type_id', 'id'=>'standard', 'value'=>$project->budgetType('standard')->id, 'checked'=>$project->budget_type_id == $project->budgetType('standard')->id));
               echo form_hidden('prize_amount',round( $project->minimumPrize() * $project->budgetType( 'standard' )->prize_multiplier ));
-              echo form_hidden('budget_type', 'Standard');
               echo form_label('Standard', 'standard');
             ?>
           </div>
@@ -177,7 +175,6 @@
             <?php
               echo form_radio(array('name'=>'budget_type_id', 'id'=>'pro', 'value'=>$project->budgetType('pro')->id, 'checked'=>$project->budget_type_id == $project->budgetType('pro')->id));
               echo form_hidden('prize_amount',round( $project->minimumPrize() * $project->budgetType( 'pro' )->prize_multiplier ));
-              echo form_hidden('budget_type', 'Pro');
               echo form_label('Pro', 'pro');
             ?>
           </div>

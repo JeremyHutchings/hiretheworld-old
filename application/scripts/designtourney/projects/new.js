@@ -621,7 +621,7 @@ $(function()
 
   $('input[name="budget_type_id"]').live('change', function(ev){
     var prize_amount = $(this).next('input[name="prize_amount"]').val();
-    var budget_type = $(this).siblings('input[name="budget_type"]').val();
+    var budget_type = $(this).siblings('label').html();
     var project_type = $('input[name="project_type"]').val();
 
     if( $(this).attr('id') == 'budget' ) {
