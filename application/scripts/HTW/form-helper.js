@@ -1,3 +1,5 @@
+var baseURL = $('#base_url').val();
+
 // Event handler for textareas that have maximum length
 function countChars(ev) {
   var current_length = $(this).val().length;
@@ -14,7 +16,7 @@ function countChars(ev) {
 }
 
 // Wrapper function for error pop-ups
-function showError(message) {
+function showMessage(message) {
   $.fallr('show', { content: message } );
 }
 
@@ -26,7 +28,7 @@ function fileRemover(ev){
   var ts = new Date().getTime();
   $.getJSON(url, {NoCache: ts}, function(data) {
     if( data.success ) link.parent().remove();
-    else showError(data.message);
+    else showMessage(data.message);
   });
 }
 
@@ -36,7 +38,7 @@ function fileAdder(data){
   $('div#files-container').append(
      '<div class="span-11 last file">'
     +'<a href="'+data.file.link+'" class="file" target="_blank">'+data.file.name+'</a>&nbsp;'
-    +'<a href="#" class="file-remover" id="'+data.file.id+'">(-) Remove file</a><hr />'
+    +'<a href="#" class="file-remover" id="'+data.file.id+'">(-) Remove file</a>'
     +'</div>');
   }
 

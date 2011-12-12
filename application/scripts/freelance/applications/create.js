@@ -53,10 +53,17 @@ $(function(){
     $('input[name="draft"]').val(0);
     $('form#application').submit();
   });
+
   $('a#save-for-later').click(function(ev){
     ev.preventDefault();
     $('input[name="draft"]').val(1);
-    $('form#application').submit();
+    $('form#application').ajaxSubmit({
+      url: baseURL+'freelance/applications/ajaxSave',
+      dataType: 'json',
+      success: function(data) {
+        showMessage(data.message);
+      }
+    });
   });
 
   $('a.file-remover').live('click', fileRemover);
@@ -64,6 +71,13 @@ $(function(){
   $('input[name="attachment"]').live('change', function(ev){
     ev.preventDefault();
     $('input[name="draft"]').val(1);
-    $('form#application').submit();
+    $('form#application').ajaxSubmit({
+      url: baseURL+'freelance/applications/ajaxSave',
+      dataType: 'json',
+      success: function(data) {
+        if(data.success) fileAdder(data);
+        else showMessage(data.message);
+      }
+    });
   });
 });
