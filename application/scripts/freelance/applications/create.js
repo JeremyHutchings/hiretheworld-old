@@ -60,6 +60,7 @@ $(function(){
   });
 
   $('a.file-remover').live('click', fileRemover);
+  
   $('input[name="attachment"]').live('change', function(ev){
     ev.preventDefault();
     $('input[name="draft"]').val(1);

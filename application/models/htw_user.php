@@ -2623,7 +2623,7 @@ class HTW_User extends BaseModel
 
       sendEmail($data);
 
-      $ci->load->helper('campaign_tracking_helper');
+      $ci->load->helper('user_helper');
       register_user_to_campaign($this);
 
       return $this;

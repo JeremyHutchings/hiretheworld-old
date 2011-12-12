@@ -218,6 +218,7 @@ class Applications extends CI_Controller {
       $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
       if($this->input->post('upfront_payment') != '')
         $this->form_validation->set_rules('upfront_payment', 'Your Upfront Payment', 'required|abs|round[2]|clamp_range[0, 1000000]');
+      
       if ($this->form_validation->run())
       {
         // Saving user's contact info if necessary
@@ -258,21 +259,19 @@ class Applications extends CI_Controller {
         $this->fr_user->addInterest(); // Automatically add freelance to your list of interests when you apply to a job
         $this->auth_user->addType('Provider'); // Automatically activate your freelancer account when you apply to a job
 
-      $saveDraft = $this->input->post('draft');
+        $saveDraft = $this->input->post('draft');
       
-      $this->form_validation->set_rules('bid', 'Your Bid', 'required|abs|round[2]|clamp_range[0, 1000000]');
-      $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
-      if($this->input->post('upfront_payment') != '')
-        $this->form_validation->set_rules('upfront_payment', 'Your Upfront Payment', 'required|abs|round[2]|clamp_range[0, 1000000]');
-      if ($this->form_validation->run())
-      {
         $invited = $this->job->candidate($this->auth_user->id)->is('invited');
 
         $terms = array('upfront_payment' => 0);
-        if( $this->input->post('upfront_payment') != '') $terms['upfront_payment'] = $this->input->post('upfront_payment');
-        if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
-        if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
-        if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
+        if( $this->input->post('upfront_payment') != '') 
+          $terms['upfront_payment'] = $this->input->post('upfront_payment');
+        if( $this->input->post('upfront_percent') !== false ) 
+          $terms['upfront_percent'] = $this->input->post('upfront_percent');
+        if( $this->input->post('bid') !== false ) 
+          $terms['bid'] = $this->input->post('bid');
+        if( $this->input->post('delivery') !== false ) 
+          $terms['delivery'] = $this->input->post('delivery');
         $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
         // Save application
