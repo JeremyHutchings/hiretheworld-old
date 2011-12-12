@@ -29,6 +29,8 @@ class Entry extends BaseModel
   /** @var integer */
   var $withdrawn;
   /** @var integer */
+  var $old_withdrawn;
+  /** @var integer */
   var $private;
   /** @var integer */
   var $total_vote;
