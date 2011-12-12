@@ -224,33 +224,12 @@ class Applications extends CI_Controller {
         // Saving user's contact info if necessary
         if( $this->input->post('save_user_info') )
         {
-          $this->load->model('country');
-
-          if( !$this->auth_user->loggedIn() )
-            $ret = $this->auth_user->createNew($this->input->post('email'), $this->input);
-
-          if( $ret === false )
+          $this->load->helper('user_helper')
+          if( !processUserInfo() )
           {
             $this->session->set_usermsg(4, 'This user name or email address is already in use!');
             redirect('freelance/applications/create/'.$this->job->id);
-            return;
           }
-
-          $this->auth_user->first_name = $this->input->post('first_name');
-          $this->auth_user->last_name = $this->input->post('last_name');
-          $this->auth_user->save();
-
-          if( $this->input->post('countryCode') )
-          {
-            $this->country->readByCode( $this->input->post('countryCode') );
-            $this->auth_user->address()->state = $this->input->post('state');
-          }
-
-          $this->auth_user->address()->user_id = $this->auth_user->id;
-          $this->auth_user->address()->phone_number = $this->input->post('phone');
-          $this->auth_user->address()->country_id = $this->country->id;
-          $this->auth_user->address()->date = date('Y-m-d H:i:s');
-          $this->auth_user->address()->save();
         }
 
         // Saving the application

@@ -563,12 +563,7 @@ class Candidate extends BaseModel
   public function createNew($jobId, $user, $coverLetter, $terms, $draft = false)
   {
     if( is_object($user) ) $userId = $user->getPK();
-    else 
-    {
-      $userId = $user; 
-      $user = $this->load->model_temp('htw_user', true);
-      $user->read($userId);
-    }
+    else $userId = $user; 
 
     // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
