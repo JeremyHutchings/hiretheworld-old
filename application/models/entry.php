@@ -239,8 +239,7 @@ class Entry extends BaseModel
     $watermark_config['wm_hor_alignment'] = 'center';
     $watermark_config['new_image'] = $wmthumb;
 
-    $contents = file_get_contents($wmthumb);
-    if( create_thumb($config, $this->name(), $contents, $this->project()->thumbsBucket(), get_mime_by_extension($thumb), $watermark_config) )
+    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket(), $watermark_config) )
     {
       unlink($thumb);
     }
@@ -255,8 +254,7 @@ class Entry extends BaseModel
     $config['height'] = 100;
 
     // Final tmp file cleanup
-    $contents = file_get_contents($thumb);
-    if( create_thumb($config, $this->name(), $contents, $this->project()->thumbsBucket('small'), get_mime_by_extension($thumb), $watermark_config) )
+    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket('small')) )
     {
       unlink($thumb);
       unlink($wmthumb);

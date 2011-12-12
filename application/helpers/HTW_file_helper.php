@@ -24,7 +24,7 @@ function delete_directory($directory)
   }
 
 
-  function create_thumb($image_config, $objectname, $objectdata, $bucketname, $content_type, $watermark_config = null)
+  function create_thumb($image_config, $objectname, $bucketname, $watermark_config = null)
   {
     $CI = &get_instance();
     $CI->load->library('image_lib');
@@ -34,12 +34,14 @@ function delete_directory($directory)
     $CI->image_lib->clear();
     $CI->image_lib->initialize($image_config);
     $CI->image_lib->resize();
-
+    $objectdata = $image_config['new_image'];
+    $content_type = get_mime_by_extension($image_config['new_image']);
     if( $watermark_config )
     {
       $CI->image_lib->clear();
       $CI->image_lib->initialize($watermark_config);
       $CI->image_lib->image_overlay();
+      $objectname = $watermark_config['new_image'];
     }
     
     return $CI->s3->putObject($objectname, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true);
