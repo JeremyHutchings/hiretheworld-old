@@ -307,7 +307,7 @@ class Applications extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
         redirect('freelance/applications/create/'.$this->job->id);
-        exit;
+        return;
       }
       else
       {
