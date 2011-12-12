@@ -25,97 +25,96 @@
   <![endif]-->
 
   <div class="navbar">
-  <div class="container">
-    <div class="nav">
-      <div class="logo span-4">
-        <a href="<?= site_url('') ?>" title="Dashboard"><img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /></a>
-      <meta itemprop="name" content="HiretheWorld" />
-      <meta itemprop="url" content="<?= HTW ?>" />
-      <meta itemprop="description" content="<?= $page_description ?>" />
-    </div>
-      <div class="menu dropdown">
-        <b>Hire <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
-        <ul class="list">
-          <li class="first-element"><a href="<?= site_url('/freelance/jobs/create/') ?>">Start a Project</a></li>
-          <li><a href="<?= site_url('/designtourney/projects/new/') ?>">Start a Design Contest</a></li>
-          <li><a href="<?= site_url('/contests-vs-freelance') ?>">How it Works</a></li>
-          <li class="last-element"><a href="<?= site_url('pricing') ?>">Pricing</a></li>
+    <div class="container">
+      <div class="nav">
+        <div class="logo span-4">
+          <a href="<?= site_url('') ?>" title="Dashboard"><img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /></a>
+          <meta itemprop="name" content="HiretheWorld" />
+          <meta itemprop="url" content="<?= HTW ?>" />
+          <meta itemprop="description" content="<?= $page_description ?>" />
+        </div>
+        <div class="menu dropdown">
+          <b>Hire <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <ul class="list">
+            <li class="first-element"><a href="<?= site_url('/freelance/jobs/create/') ?>">Start a Project</a></li>
+            <li><a href="<?= site_url('/designtourney/projects/new/') ?>">Start a Design Contest</a></li>
+            <li><a href="<?= site_url('/contests-vs-freelance') ?>">How it Works</a></li>
+            <li class="last-element"><a href="<?= site_url('pricing') ?>">Pricing</a></li>
           </ul>
-      </div>
-      <div class="menu dropdown">
-        <b>Earn Money <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
-        <ul class="list">
-          <li class="first-element last-element"><a href="<?= site_url('browse/OPEN') ?>">Find Work</a></li>
-      </ul>
-
-      </div>
-      <div class="menu dropdown">
-        <b>Browse <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
-        <ul class="list">
-          <li class="first-element"><a href="<?= site_url('browse/OPEN') ?>">Browse Projects</a></li>
-          <li><a href="<?= site_url('browse/Design-Contests~(DESIGN)" ') ?>">Browse Design Contests</a></li>
-          <li class="last-element"><a href="<?= site_url('contractors/browse-by-category/') ?>">Browse People</a></li>
-        </ul>
-      </div>
-      <div class="menu dropdown">
-        <b>Help <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
-        <ul class="list">
-          <li class="first-element"><a href="http://hiretheworld.zendesk.com/entries/470873-for-employers" target="_blank">Help with Hiring</a></li>
-          <li><a href="http://hiretheworld.zendesk.com/entries/470991-for-freelancers" target="_blank">Help with Working</a></li>
-          <li><a href="<?= site_url('graphic-design') ?>">How Design Contests Work</a></li>
-          <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
+        </div>
+        <div class="menu dropdown">
+          <b>Earn Money <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <ul class="list">
+            <li class="first-element last-element"><a href="<?= site_url('browse/OPEN') ?>">Find Work</a></li>
+          </ul>
+        </div>
+        <div class="menu dropdown">
+          <b>Browse <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <ul class="list">
+            <li class="first-element"><a href="<?= site_url('browse/OPEN') ?>">Browse Projects</a></li>
+            <li><a href="<?= site_url('browse/Design-Contests~(DESIGN)" ') ?>">Browse Design Contests</a></li>
+            <li class="last-element"><a href="<?= site_url('contractors/browse-by-category/') ?>">Browse People</a></li>
+          </ul>
+        </div>
+        <div class="menu dropdown">
+          <b>Help <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <ul class="list">
+            <li class="first-element"><a href="http://hiretheworld.zendesk.com/entries/470873-for-employers" target="_blank">Help with Hiring</a></li>
+            <li><a href="http://hiretheworld.zendesk.com/entries/470991-for-freelancers" target="_blank">Help with Working</a></li>
+            <li><a href="<?= site_url('graphic-design') ?>">How Design Contests Work</a></li>
+            <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
           <li><a href="<?= site_url('forum') ?>">Forum</a></li>
-          <li class="last-element"><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
+            <li class="last-element"><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
           </ul>
+        </div>
       </div>
-    </div>
-    <div class="right">
-      <div class="menu dropdown">
-        <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>"><?= $this->auth_user->_html->user_name ?> <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></a>
-        <ul class="list">
-          <li class="first-element"><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
-          <li><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
-          <li><a href="<?= site_url('notifications/settings/') ?>">Settings</a></li>
-          <li class="last-element"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
-        </ul>
-      </div>
-      <div class="menu home">
-        <a href="/">
-          <img itemprop="image" class="home" src="<?= site_url('application/images/navigation/home.png') ?>" alt="home">
+      <div class="right">
+        <div class="menu dropdown">
+          <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>"><?= $this->auth_user->_html->user_name ?> <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></a>
+          <ul class="list">
+            <li class="first-element"><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
+            <li><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
+            <li><a href="<?= site_url('notifications/settings/') ?>">Settings</a></li>
+            <li class="last-element"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
+          </ul>
+        </div>
+        <div class="menu home">
+          <a href="/">
+            <img itemprop="image" class="home" src="<?= site_url('application/images/navigation/home.png') ?>" alt="home">
           </a>
-      </div>
-      <div class="icon dropdown" id="financials">
-        <b><img class="nav-icon" src="<?= site_url('application/images/navigation/navigation-financials.png') ?>" alt="financials" /></b>
-        <ul class="list">
-          <li class="first-element"><a href="<?= site_url('financials/') ?>" title="Financial Transactions">Financial Activities</a></li>
-          <li><a href="<?= site_url('financials/payments/') ?>" title="Payment Methods">Payment Methods</a></li>
-          <li class="last-element"><a href="<?= site_url('financials/withdrawals/') ?>" title="Withdrawal Methods">Withdrawal Methods</a></li>
-        </ul>
-      </div>
-      <div class="icon dropdown messages" id="messages">
+        </div>
+        <div class="icon dropdown" id="financials">
+          <b><img class="nav-icon" src="<?= site_url('application/images/navigation/navigation-financials.png') ?>" alt="financials" /></b>
+          <ul class="list">
+            <li class="first-element"><a href="<?= site_url('financials/') ?>" title="Financial Transactions">Financial Activities</a></li>
+            <li><a href="<?= site_url('financials/payments/') ?>" title="Payment Methods">Payment Methods</a></li>
+            <li class="last-element"><a href="<?= site_url('financials/withdrawals/') ?>" title="Withdrawal Methods">Withdrawal Methods</a></li>
+          </ul>
+        </div>
+        <div class="icon dropdown messages" id="messages">
           <div id="countUnreadMessages" class="messageCount hidden"><?= $this->auth_user->newMessages() ?></div>
-        <a id="navMessages" href="<?= site_url('messages/') ?>"><img class="nav-icon normal" src="<?= site_url('application/images/navigation/navigation-messages.png') ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" /><img class="nav-icon invert" src="<?= site_url('application/images/navigation/navigation-messages-active.png') ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
+          <a id="navMessages" href="<?= site_url('messages/') ?>"><img class="nav-icon normal" src="<?= site_url('application/images/navigation/navigation-messages.png') ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" /><img class="nav-icon invert" src="<?= site_url('application/images/navigation/navigation-messages-active.png') ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
           </a>
           <div id="messagesDropdown" class="hide"></div>
-      </div>
-      <div class="icon dropdown notifications" id="notifications">
-        <a id="navNotifications" href="<?= site_url('notifications/') ?>">
-          <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
-          <img class="nav-icon normal" src="<?= site_url('application/images/navigation/navigation-notifications.png') ?>" alt="Notifications" />
-          <img class="nav-icon invert" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
+        </div>
+        <div class="icon dropdown notifications" id="notifications">
+          <a id="navNotifications" href="<?= site_url('notifications/') ?>">
+            <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
+            <img class="nav-icon normal" src="<?= site_url('application/images/navigation/navigation-notifications.png') ?>" alt="Notifications" />
+            <img class="nav-icon invert" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
           </a>
-        <div id="notificationsDropdown" class="hide"></div>
+          <div id="notificationsDropdown" class="hide"></div>
+        </div>
       </div>
+      <!--[if IE 7]>
+      <a href="#">
+        <div id="want_standards">
+          <img src="<?= site_url('application/images/new-browser-icons.png') ?>" alt="new browsers" />
+        </div>
+      </a>
+      <![endif]-->
     </div>
-    <!--[if IE 7]>
-    <a href="#">
-      <div id="want_standards">
-        <img src="<?= site_url('application/images/new-browser-icons.png') ?>" alt="new browsers" />
-      </div>
-    </a>
-    <![endif]-->
   </div>
-
 </div>
 <?
   } // end of if logged in

@@ -434,7 +434,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_register
     register_form_fill_hansolo
-    assert_equal 'hansolo', $driver[:xpath => "//li[@id='profileMenu']/a"].text
+    assert_equal 'hansolo', $driver[:xpath => "//div[@id='header']/div[1]/div/div[2]/div[1]/a"].text
     browse_to_logout
      
     browse_to_new_project

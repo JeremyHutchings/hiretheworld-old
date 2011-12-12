@@ -72,7 +72,7 @@
         <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
       </div>
       <div class="span-11 last">
-        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
+        <?= form_textarea('cover_letter', set_value('cover_letter', $application->cover_letter), 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
       </div>
 
       <div class="tooltip">
@@ -97,7 +97,6 @@
         </span>
       </div>
     </div>
-
     <? if( !$this->auth_user->hasCompleted('contact') ): ?>
       <div id="account-info" class="span-24 last prepend-top frame grey align-center">
         <div class="prepend-1 span-18">
@@ -107,12 +106,11 @@
           <? endif ?>
         </div>
         <? $this->load->view('users/registration-widget'); ?>
-        <div class="hint prepend-2 span-15 append-bottom">
-          This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        
+        <div class="hint prepend-2 span-16 append-bottom">
+          This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.
         </div>
       </div>
     <? endif ?>
-
     <? if( $application->is('draft') ): ?>
     <div class="prepend-4 span-13 align-left prepend-top append-bottom">
       <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>
