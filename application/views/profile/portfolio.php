@@ -21,9 +21,12 @@
     <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
       <div class="left" id = "portfolio-box">
         <? if (!$cur->file()->exists()): ?>
-          <div class="portfolioPlaceholder"></div>
+          <div class="portfolioFrame"></div>
         <? else: ?>
-          <a href="#" id="<?= $cur->id ?>"><img src="<?= $cur->file()->link() ?>" /></a>
+          <a href="#" id="<?= $cur->id ?>">
+          <div class = "left align-center portfolioFrame">
+            <img src="<?= $cur->file()->link() ?>" id = "portfolio-item"/></a>
+          </div>
         <? endif ?>
       </div>
       <? if( $edit ): ?>

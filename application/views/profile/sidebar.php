@@ -1,12 +1,13 @@
 <a href="#" class="icon-facebook">Share on Facebook</a>
 <a href="#" class="icon-twitter">Share On Twitter</a>
 <? if($owns and $edit): ?>
-<a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page.'/true') ?>" class="action span-6 append-bottom">View Your Public Profile</a>
+  <a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page.'/true') ?>" class="action span-6 append-bottom">View Your Public Profile</a>
 <? elseif( $owns and !$edit): ?>
-<a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page) ?>" class="action span-6 append-bottom">Edit Your Profile</a>
+  <a href="<?= site_url('users/profile/'.$user->user_name.'/'.$page) ?>" class="action span-6 append-bottom">Edit Your Profile</a>
 <? else: ?>
-<a href="#" class="action span-6 append-bottom">Invite or Post a Job</a>
+  <a href="#" class="action span-6 append-bottom">Invite or Post a Job</a>
 <? endif ?>
+
 <? $completeness = $this->auth_user->profileCompleteness() ?>
 <input id="completeness" type="hidden" value="<?= $completeness ?>" />
 <? if($edit): ?>
@@ -50,7 +51,7 @@
         <li class="add-portfolio-item"><a href="#" id="add-english_proficiency">Add your English proficiency</a></li>
         <? endif; ?>
         <? if ( !$user->profileSectionComplete('portfolio') ): ?>
-        <li class="add-portfolio-item"><a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
+        <li class="add-portfolio-item"><a href="<?= site_url('freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio#add-portfolio-item') ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
         <? endif; ?>
         <? if ( !$user->hasCompleted('contact') ): ?>
         <li class="add-portfolio-item"><a href="<?= site_url('users/contactInformation') ?>" id="add-contact-infomation">Add your Contact Information</a></li>
@@ -77,7 +78,9 @@
         <li class="portfolioPlaceholder"></li>
       </ul>
       <? else: ?>
-      <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
+      <div class = "span-7 align-center">
+        <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
+      </div>
       <? endif ?>
     </div>
     <div class="span-6 align-right last prepend-small">
@@ -86,9 +89,6 @@
       </a>
     </div>
   </div>
-  <? endif ?>
-
-
   <div class ="span-7 prepend-top" id = "sidebar-container">
     <div class = "span-7 header-lg header">
       <div class = "left15">Feedback &#38; History</div>
@@ -140,5 +140,5 @@
         <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>
       </div>
     </div>
-  </div>
+  <? endif ?>
 <? endif ?>

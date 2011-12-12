@@ -64,7 +64,7 @@
   
   
   <? // Tabs ?>
-  <? $viewPublic = $edit ? '' : '/true' ?>
+  <? $viewPublic = $edit ? '' : ($owns?'/true':'') ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'overview') ? 'current' : '' ?>">
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/overview'.$viewPublic) ?>" title="Overview">Overview</a>
