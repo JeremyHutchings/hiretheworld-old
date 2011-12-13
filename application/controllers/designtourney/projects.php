@@ -483,39 +483,44 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    $conditions = null;
+    $conditions = array('dt_entries.deleted' => 0);
 
     if( $page_number == 'null' )
     {
       unset($page_number);
-      $conditions = array('dt_entries.deleted'=>0);
     }
 
     $data['page'] = 'entries';
     if( !is_null($designer_id) )
     {
-      $conditions = array('dt_entries.designer_id'=>$designer_id);
+      $conditions['dt_entries.designer_id'] = $designer_id;
       $data['page'] = 'designer_entries';
     }
 
-    // ended contests should not show deleted
-    if ($this->project->ended())
+    // administrators need to see deleted entries
+    $data['isAdmin'] = false;
+    if ($this->auth_user->isAdministrator())
     {
-      $conditions = is_null($conditions) ? array() : $conditions;
-      $conditions['dt_entries.deleted'] = 0;
+      unset($conditions['dt_entries.deleted']);
+      $data['isAdmin'] = true;
     }
 
     if ( $this->input->get('rating')=='yes' )
+    {
       $data['rating'] = 'yes';
+    }
     else
     {
-      if( $this->auth_user->canViewRatings($this->project) or $this->session->userdata('canVote'.$this->project->id) )
+      if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
         $data['canViewRatings'] = true;
       }
       else
+      {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
+      }
+
       $data['rating'] = 'no';
     }
 
@@ -926,7 +931,7 @@ class Projects extends CI_Controller {
     $data['total_rated'] = $data['rated_5']+$data['rated_4']+$data['rated_3']+$data['rated_2']+$data['rated_1'];
     $data['project_comments'] = $this->project->commentsCount();
     $data['average_comments'] = $this->project->averageComments();
-    $data['project_entries'] = $this->project->numberOfEntries();
+    $data['project_entries'] = $this->project->numberOfEntries(null, array('dt_entries.deleted' => 0));
     $data['average_entries'] = $this->project->averageEntryCount();
     $data['project_designers'] = $this->project->designersCount();
     $data['average_designers'] = $this->project->averageDesignerCount();
@@ -1099,8 +1104,8 @@ class Projects extends CI_Controller {
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
 
-			  //More specific contest start message. Not meaningful yet, but if we want
-			  //A designtourney specific creation message, the type is here already.
+        //More specific contest start message. Not meaningful yet, but if we want
+        //A designtourney specific creation message, the type is here already.
               //$this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
 
               // additional processing if we're not confident in the
@@ -1120,9 +1125,9 @@ class Projects extends CI_Controller {
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
 
 
-			    //More specific contest start message. Not meaningful yet, but if we want
-			    //A designtourney specific creation message, the type is here already.
-			    //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
+          //More specific contest start message. Not meaningful yet, but if we want
+          //A designtourney specific creation message, the type is here already.
+          //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
