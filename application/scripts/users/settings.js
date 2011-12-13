@@ -46,26 +46,12 @@ $(function()
       first_name: {
         required: true,
         minlength: 2,
-        remote: {
-          url: $('#base_url').val() + 'validate/characters/letter/',
-          data: {
-            value: function() {
-              return $('input[name="first_name"]').val();
-            }
-          }
-        }
+        alpha: true
       },
       last_name: {
         required: true,
         minlength: 2,
-        remote: {
-          url: $('#base_url').val() + 'validate/characters/letter/',
-          data: {
-            value: function() {
-              return $('input[name="last_name"]').val();
-            }
-          }
-        }
+        alpha: true
       },
       number: {
         minlength: 4,
@@ -76,29 +62,6 @@ $(function()
       },
       area_code: {
         maxlength: 6
-      },
-      email_addr: {
-        email: true,
-        remote: {
-          url: $('#base_url').val()+'validate/unique/email_address',
-          type: "get",
-          data: {
-            email_address: function() {
-               return $('input[name="email_addr"]').val();
-            }
-          }
-        }
-      },
-      passw: {
-        remote: {
-          url: $('#base_url').val()+'validate/password',
-          type: "get",
-          data: {
-            password: function() {
-              return $('input[name="passw"]').val(); 
-            }
-          }
-        }
       }
     },
     messages: {
@@ -122,13 +85,6 @@ $(function()
       last_name: {
         minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
         remote: 'Please use only letters'
-      },
-      email_address: {
-        remote: 'This email address is already in use'
-      },
-      passw: {
-        remote: 'Invalid password',
-        required: 'Please enter your password'
       }
     },
     errorPlacement: function(error, element) {
@@ -218,16 +174,56 @@ $(function()
         width   : '470px',
         content : data,
         buttons : {
-          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
-          'email-cancel' : { text : 'Close' }
+          'email-resend' : { text : 'Change', onclick : changeEmail },
+          'email-cancel' : { text : 'Cancel' }
         }
+      }, function(){
+        $('form#change-email-form').validate({
+          rules: {
+            email_addr: {
+              email: true,
+              remote: {
+                url: $('#base_url').val()+'validate/unique/email_address',
+                type: "get",
+                data: {
+                  email_address: function() {
+                     return $('input[name="email_addr"]').val();
+                  }
+                }
+              }
+            },
+            passw: {
+              remote: {
+                url: $('#base_url').val()+'validate/password',
+                type: "get",
+                data: {
+                  password: function() {
+                    return $('input[name="passw"]').val(); 
+                  }
+                }
+              }
+            }
+          },
+          messages: {
+            email_address: {
+              remote: 'This email address is already in use'
+            },
+            passw: {
+              remote: 'Invalid password',
+              required: 'Please enter your password'
+            }
+          }
+        });          
       });
     });
   });
 });
 
-function fillCountryCode(oSel)
-{
+function changeEmail(){
+  $('form#change-email-form').submit();
+}
+
+function fillCountryCode(oSel) {
   var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
   $.getJSON(url, function(country){
     $('input[name="country_code"]').val(country.country_code);

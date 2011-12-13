@@ -657,7 +657,7 @@ function get_assets($path)
       break;
     case 'users/settings':
       $assets['scripts'] = array('jquery/tristatecheck.min.js', 'users/settings.js');
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/sidebar.css', 'HTW/tri-state-checkbox.css', 'HTW/completeness-bar.css', 'users/connect.css', 'users/settings.css');
+      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/sidebar.css', 'HTW/tri-state-checkbox.css', 'HTW/completeness-bar.css', 'users/connect.css', 'users/settings.css', 'HTW/popup.css');
       $assets['category'] = 'settings';
       break;
     case 'provider/portfolio':

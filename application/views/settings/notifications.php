@@ -1,6 +1,6 @@
 <form id="preferences-form" action="<?= site_url('settings/savePreference') ?>" method="post">
  <div class="span-19 header-xlg">Email Notifications</div>
-  <div class = "span-18 append-bottom"> Choose when and how often HiretheWorld sends emails to <?= $this->auth_user->email_address ?> (<a href="<?= site_url('settings') ?>#account-settings">change</a>)</div>
+  <div class = "span-18 append-bottom"> Choose when and how often HiretheWorld sends emails to <?= $this->auth_user->email_address ?> (<a id="change-email" href="#">change</a>)</div>
 
   <? foreach($notifications as $groupCode => $group): ?>
     <div class="span-19 last groupHeader">
@@ -41,7 +41,7 @@
             
           </div>
           <div class="span-11 last prepend-7 prepend-top">
-              <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
+            <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
           </div>
           <hr class = "span-11 push-4 prepend-top">
         </div>

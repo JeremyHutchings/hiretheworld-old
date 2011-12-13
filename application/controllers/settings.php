@@ -101,7 +101,6 @@ class Settings extends CI_Controller {
   {
     $this->checkLogged('Please log in to change your password');
     $data['filter_tab'] = 'password';
-    $data['assets'] = get_assets('users/settings');
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Password';
     $data['page_description'] = '';
@@ -111,7 +110,7 @@ class Settings extends CI_Controller {
   public function newEmail()
   {
     $this->checkLogged('Please log in to change your email');
-    $data['assets'] = get_assets('users/settings');
+    $data['assets'] = get_assets('users/settings-email');
     $data['page_title'] = 'Change Email';
     $data['page_description'] = '';
     $this->load->view('settings/email-change', $data);
@@ -243,7 +242,7 @@ class Settings extends CI_Controller {
     $this->session->set_usermsg(2, 'Your personal settings has been saved.');
   }
 
-  private function changeEmail()
+  public function changeEmail()
   {
     $this->load->library('form_validation');
 
@@ -310,6 +309,8 @@ class Settings extends CI_Controller {
     }
 
     $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
+
+    redirect('settings/');
   }
 
   private function changeAvatar()

@@ -36,3 +36,12 @@ span.customcheck {
 #preferences-form .clickable:hover {
   text-decoration: none;
 }
+ 
+label { 
+  color: #444444; 
+  display: block; 
+  font-weight: bold; 
+  margin-left: 20px; 
+  padding-top: 5px; 
+  padding-bottom: 5px;
+}

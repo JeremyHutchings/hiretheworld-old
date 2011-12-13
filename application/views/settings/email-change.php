@@ -1,16 +1,7 @@
-<?= form_open(site_url('settings/changeEmail'), array('id'=>'confirm-email-form'), array('user_id'=>$this->auth_user->id)) ?>
-  <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold">Your Email Address:</div>
-    <div class = "span-8"><?= $this->auth_user->email_address?></div>
-  </div>
-  <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold prepend-top1">Change Email Address to:
-    </div>
-    <?= form_input('email_addr', null, 'class="span-8"') ?>
-  </div>
-  <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold prepend-top1">Your HiretheWorld password:
-    </div>
-    <?= form_password('passw', null, 'class="span-8"') ?>
-  </div>
+<?= form_open(site_url('settings/changeEmail'), array('id'=>'change-email-form'), array('user_id'=>$this->auth_user->id)) ?>
+  <h4>Change Your Email Address</h4>
+  <?= form_label('New Email Address:', 'email_addr', array('class' => 'span-10')) ?>
+  <?= form_input('email_addr', $this->auth_user->email_address, 'class="span-7"') ?>
+  <?= form_label('Your HiretheWorld password:', 'passw', array('class' => 'span-10')) ?>
+  <?= form_password('passw', null, 'class="span-7"') ?>
 <?= form_close() ?>
