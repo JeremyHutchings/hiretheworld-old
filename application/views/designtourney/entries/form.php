@@ -20,7 +20,7 @@
       <div class="span-22 last append-bottom">
         <div class="span-9">
           <?= form_label('Description<br />( <span class="char-count">500</span> characters remaining )', 'description') ?><br />
-          <?= form_textarea('description','','class="char-count help" maxlength="500"') ?>
+          <?= form_textarea('description',set_value('description'),'class="char-count help" maxlength="500"') ?>
         </div>
       </div>
 
