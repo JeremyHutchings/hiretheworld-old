@@ -1,4 +1,5 @@
 <form id="preferences-form" action="<?= site_url('settings/savePreference') ?>" method="post">
+ <div class="span-19 header-xlg">Email Notifications</div>
   <div class = "span-18 append-bottom"> Choose when and how often HiretheWorld sends emails to <?= $this->auth_user->email_address ?> (<a href="<?= site_url('settings') ?>#account-settings">change</a>)</div>
 
   <? foreach($notifications as $groupCode => $group): ?>

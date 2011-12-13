@@ -108,7 +108,7 @@ class Settings extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function email()
+  public function notifications()
   {
     $this->checkLogged('Please log in to change your email settings');
     $this->load->model('notification', 'notification', true);
@@ -124,10 +124,10 @@ class Settings extends CI_Controller {
       $data['notifications'][$cur['group']]['content'][$group] = $cur;
     }
     
-    $data['filter_tab'] = 'email';
+    $data['filter_tab'] = 'notifications';
     $data['assets'] = get_assets('users/settings');
     $data['view'] = 'settings/view';
-    $data['page_title'] = 'Email Settings';
+    $data['page_title'] = 'Email Notifications';
     $data['page_description'] = '';
     $data['filters'] = $this->auth_user->filters();
     $data['filterObj'] = $this->userfilter;
@@ -244,52 +244,66 @@ class Settings extends CI_Controller {
     // Don't let an email change request go through unless we're sure
     // that the person making the change is actually the currently
     // logged on user.
-    $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('passw'));
-    // New email addresses are only valid if they do not already exist.
-    $new_email = $this->input->post('email_addr');
-    $valid_email = ( $this->form_validation->email($new_email) && !$this->auth_user->checkEmailExists($new_email) );
-
-    if ( $authenticated and $valid_email )
+    if( !$this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('passw')) )
     {
-      $old_email_addr = $this->auth_user->email_address;
-
-      // temporarily store the posted email into the auth_user object so
-      // that sendEmail can use it
-      // this email will not be saved
-      $this->auth_user->email_address = $new_email;
-
-      // create encyrpted object for confirmNewEmail
-      $encrypted_items = pre_ci_encode_encrypt_object(
-        array('old_email_address'=>$old_email_addr,
-              'email_address'=>$new_email,
-              'id'=>$this->auth_user->id));
-      $email['url'] = site_url('users/confirmNewEmail/'.$encrypted_items);
-      $email['user'] = $this->auth_user;
-
-      // parameter used to differentiate between the registration email and the change email request
-      $email['changing'] = true;
-      $email['subject'] = 'HiretheWorld Confirmation Email';
-      $email['view'] = 'emails/confirmation';
-      $this->load->helper('email');
-      sendEmail($email);
-
-      // Update the user's email on mailchimp
-      if ( $this->auth_user->prefers('24') )
-      {
-        //MailChimp
-        $this->load->library('MCAPI');
-        //Test List ID
-        $listID = htw_user::$_MAILING_LIST_ID['htw'];
-        $emailAddr = $this->input->post('email_addr');
-        $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
-        $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
-      }
-      $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
-    }
-    elseif( !$authenticated )
       $this->session->set_usermsg(4, 'Invalid password');
-    else
+      return;
+    }
+
+    // Preserve current email address
+    $old_email_addr = $this->auth_user->email_address;
+
+    // If the user is trying to change his current email address to the same one - nothing to do here
+    $new_email = trim($this->input->post('email_addr'));
+    if( $new_email == $old_email_addr ) return;
+
+    // Check if the new email address valid
+    if( !$this->form_validation->email($new_email) ) 
+    {
       $this->session->set_usermsg(4, 'Invalid email address.');
+      return;
+    }
+
+    // Check if the new email address is currently in use
+    if( $this->auth_user->checkEmailExists($new_email) )
+    {
+      $this->session->set_usermsg(4, 'The email address you provided is currently in use. Please, try another one.');
+      return;
+    }
+
+    // temporarily store the posted email into the auth_user object so
+    // that sendEmail can use it
+    // this email will not be saved
+    $this->auth_user->email_address = $new_email;
+
+    // create encyrpted object for confirmNewEmail
+    $encrypted_items = pre_ci_encode_encrypt_object(
+      array('old_email_address'=>$old_email_addr,
+            'email_address'=>$new_email,
+            'id'=>$this->auth_user->id));
+    $email['url'] = site_url('users/confirmNewEmail/'.$encrypted_items);
+    $email['user'] = $this->auth_user;
+
+    // parameter used to differentiate between the registration email and the change email request
+    $email['changing'] = true;
+    $email['subject'] = 'HiretheWorld Confirmation Email';
+    $email['view'] = 'emails/confirmation';
+    $this->load->helper('email');
+    sendEmail($email);
+
+    // Update the user's email on mailchimp
+    if ( $this->auth_user->prefers('24') )
+    {
+      //MailChimp
+      $this->load->library('MCAPI');
+      //Test List ID
+      $listID = htw_user::$_MAILING_LIST_ID['htw'];
+      $emailAddr = $this->input->post('email_addr');
+      $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
+      $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
+    }
+
+    $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
   }
 
   private function changeAvatar()

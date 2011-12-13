@@ -3,18 +3,15 @@
   <div id="page-content" class="span-19 last">
    	<div class="span-19 header-xlg">Change your password</div>
     <div class = "span-19 last prepend-top">
-      <div class = "prepend-third span-5 align-right bold prepend-top1">Current Password:
-      </div>
+      <div class = "prepend-third span-5 align-right bold prepend-top1">Current Password:</div>
       <?= form_password('password', null, 'class="span-8 forget required" maxlength = "50"') ?>
     </div>
     <div class = "span-19 last prepend-top">
-      <div class = "prepend-third span-5 align-right bold prepend-top1">New Password:
-      </div>
+      <div class = "prepend-third span-5 align-right bold prepend-top1">New Password:</div>
       <?= form_password('new_password', null, 'class="span-8 forget required" maxlength = "50"') ?>
     </div>
     <div class = "span-19 last prepend-top">
-      <div class = "prepend-third span-5 align-right bold prepend-top1">Confirm New Password:
-      </div>
+      <div class = "prepend-third span-5 align-right bold prepend-top1">Confirm New Password:</div>
       <?= form_password('confirm_password', null, 'class="span-8 forget required" maxlength = "50"') ?>
     </div>
 

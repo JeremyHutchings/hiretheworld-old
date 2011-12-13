@@ -80,7 +80,7 @@ $(function()
       email_addr: {
         email: true,
         remote: {
-          url: $('#base_url').val()+'validate/unique/email_address/current_user/',
+          url: $('#base_url').val()+'validate/unique/email_address',
           type: "get",
           data: {
             email_address: function() {
