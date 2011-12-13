@@ -14,13 +14,14 @@
     <div class="span-19 last hidden prepend-top">
       <? foreach( $group['content'] as $key => $value ): ?>
         <div class = "span-19 last">
-          <div class="span-7"><?= form_label($value['label'].':', $key) ?></div>
+          <div class="span-7"><?= form_label($value['label'], $key) ?></div>
           <div class="span-10 last" id = "sub_group">            
-            <? $mandatory = array_key_exists('email_forced', $value) ? 'mand hidden' : '' ?>
-            <?= form_checkbox('notifications[]',$key,$this->auth_user->prefers($key),'class = "'.$mandatory.'" id="'.$key.$mandatory.'"') ?>
-            <? if( $mandatory ): ?>
-            <div class = "span-4 hint check-icon">(not optional)</div>
-            <? endif ?>
+          <? if( isset($value['email_forced'])): ?>
+            <input type="checkbox" value="<?= $key ?>" name="notifications[]" checked="1" class="span-1 disabled" />
+            <div class = "span-4 hint">(not optional)</div>
+          <? else: ?>
+            <input type="checkbox" value="<?= $key ?>" name="notifications[]" <?= ($this->auth_user->prefers($key)) ? 'checked="1"' : '' ?> class="span-1" />
+          <? endif ?>
           </div>
         </div>
       <? endforeach ?>
