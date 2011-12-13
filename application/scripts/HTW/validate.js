@@ -238,5 +238,5 @@ jQuery.validator.setDefaults({
 
   errorPlacement: function(error, element) { feedbackPlacement(error, element); },
 
-  success: $.noop, // Odd workaround for errorPlacement not firing!
+  success: $.noop // Odd workaround for errorPlacement not firing!
 });

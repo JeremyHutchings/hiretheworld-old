@@ -62,6 +62,6 @@
     </a>
   <? endif ?>
   <div class="note span-24 prepend-top">We do not publish anything to your Facebook or Twitter feeds yet. You will be able to select your Facebook and Twitter settings in the near future!</div>
-<? */ ?>
 </div>
+<? */ ?>
 

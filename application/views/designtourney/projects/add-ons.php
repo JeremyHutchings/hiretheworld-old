@@ -52,7 +52,7 @@
               <h3>Add prizes</h3>
             </div>
             <div class="span-11 append-bottom last">
-              Add or increase your prizes to get higher quality and quantity of entries.
+              Increasing the prize and adding secondary prizes will attract more designers and get you more designs.
             </div>
             <? foreach( $project->prizes() as $prize ): ?>
               <div class="span-11 append-bottom last prize">
@@ -69,6 +69,11 @@
             <? endforeach ?>
             <div class="span-11 last">
               <a href="#" id="add-prizes">( + ) Add prize</a>
+            </div>
+            <div class="span-11 prepend-top last">
+              <? $budgetType = $project->budgetType() ?>
+              <b>Note:</b> You will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than
+              <?= money($budgetType['prize_multiplier'] * $project->minimumPrize(), true) ?>.
             </div>
           </div>
           <div class="span-24 prepend-top append-bottom align-right">
