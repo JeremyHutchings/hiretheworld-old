@@ -34,6 +34,8 @@ class Entries extends CI_Controller {
 
   function add($project_id)
   {
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
     $this->load->model('project', 'project', true);
     $this->project->read( $project_id );
 
@@ -89,6 +91,12 @@ class Entries extends CI_Controller {
     $data['page_description'] = '';
     $data['view'] = 'projects/view';
 
+    // If we're on production use the secure connection
+    if( ENVIRONMENT == 'production' )
+      $data['captcha'] = $this->recaptcha->get_html('en', true);
+    else
+      $data['captcha'] = $this->recaptcha->get_html('en', false);
+
     $this->load->view('includes/main', $data);
   }
 
@@ -97,6 +105,20 @@ class Entries extends CI_Controller {
     $this->load->helper(array('path', 'file'));
     $this->load->model('project', 'project', true);
     $this->project->read($this->input->post('project_id'));
+
+    $this->load->library('form_validation');
+    if (!$this->auth_user->loggedIn())
+    {
+      $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+      $this->input->post();
+
+      if ($this->form_validation->run() == FALSE)
+      {
+        $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
+        redirect('designtourney/entries/add/'.$this->project->id);
+        exit;
+      }
+    }
 
     // Saving user's contact info if necessary
     if( $this->input->post('save_user_info') )
@@ -131,7 +153,7 @@ class Entries extends CI_Controller {
     }
 
     if( !$this->auth_user->hasAgreedCodeOfConduct('designtourney') )
-      $this->auth_user->isAgreeingCodeOfConduct('designtourney'); 
+      $this->auth_user->isAgreeingCodeOfConduct('designtourney');
 
     $this->checkEntriesLimit();
 
