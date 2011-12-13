@@ -208,6 +208,22 @@ $(function()
   $('select[name="country_id"]').change(function(ev) {
     fillCountryCode($(this).val());
   });
+
+  $('a#change-email').click(function(ev){
+    ev.preventDefault();
+    $.get('/settings/newEmail', function(data) {
+      $.fallr('show', {
+        icon    : 'info',
+        position: 'center',
+        width   : '470px',
+        content : data,
+        buttons : {
+          'email-resend' : { text : 'Resend', onclick : resendEmailConfirmation },
+          'email-cancel' : { text : 'Close' }
+        }
+      });
+    });
+  });
 });
 
 function fillCountryCode(oSel)

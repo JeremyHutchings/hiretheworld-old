@@ -108,6 +108,15 @@ class Settings extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function newEmail()
+  {
+    $this->checkLogged('Please log in to change your email');
+    $data['assets'] = get_assets('users/settings');
+    $data['page_title'] = 'Change Email';
+    $data['page_description'] = '';
+    $this->load->view('settings/email-change', $data);
+  }
+
   public function notifications()
   {
     $this->checkLogged('Please log in to change your email settings');
@@ -144,9 +153,6 @@ class Settings extends CI_Controller {
 
     if( trim($_FILES['image']['name']) != '' )
       $this->changeAvatar();
-
-    if( !empty($email) )
-      $this->changeEmail();
 
     if($this->input->post('sharings'))
       $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');    
