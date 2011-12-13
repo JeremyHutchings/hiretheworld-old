@@ -15,46 +15,62 @@
           <p>
             It's been a while, but we're back this month with amazing new features, highlighting recent contests and jobs, and our hottest freelancers!
           </p>
-          <div class="new_features">
-            <h2> New Features</h2>
-            <h3> Revamped Hiring Process </h3>
-            <p>
-              With completely revamping our process for hiring freelancers, we've made some major improvements in our goal to make using HiretheWorld as easy and efficent as possible.
-              <br />
-              Check out our preview below and <a href=<?= site_url('freelance/jobs/create') ?> ><strong>Post A Job</strong></a> yourself to see it in action!
-            </p>
-          </div>
-          <div class="mkt_contest">
-            <h2> Recent Design Contests </h2>
-            <? foreach( $contests as $contest ): ?>
-              <p>
-                <?= "$".$contest->prize_amount." ".$contest->niche_name." Design Contest with ".$contest->num_entries." designs: " ?>
-                <a href=<?= site_url('designtourney/project/' . url_title($contest->name) . '/entries/' . $contest->contest_id)?> ><?= $contest->name ?></a><br />
-                <a href=<?= site_url('designtourney/entries/view/'.$contest->entry_id) ?> >Winning entry</a> by <a href=<?= site_url('profile/'.for_url($contest->winner_name)) ?> ><?= $contest->winner_name ?></a>
-              </p>
-            <? endforeach ?>
-          </div>
-          <div class="mkt_jobs">
-            <h2> Recent Jobs </h2>
-            <? foreach( $jobs as $job ): ?>
-              <p>
-                <? if( !empty($job->niche_name) ): ?>
-                  <?= "In ".$job->niche_name.": " ?>
-                <? else: ?>
-                  <?= "In General: " ?>
-                <? endif ?>
-                <? if( $job->type == 'h'): ?>
-                  <?= "$".$job->budget."/hour" ?>
-                <? elseif( $job->type == 'p'): ?>
-                  <?= "$".$job->budget."/unit" ?>
-                <? else: ?>
-                  <?= "$".$job->budget ?>
-                <? endif ?>
-                <?= " Job with ".$job->num_applicants." applicants" ?>
-                <a href=<?= site_url('freelance/jobs/view/'.$job->job_id) ?> ><?= $job->title ?></a>
-                </p>
-            <? endforeach ?>
-          </div>
+          <table border="1">
+            <div class="new_features">
+              <tr>
+                <th><h2> New Features</h2></th>
+              </tr>
+              <tr>
+                <th><h3> Revamped Hiring Process </h3></th>
+              </tr>
+              <tr>
+                <td>
+                  With completely revamping our process for hiring freelancers, we've made some major improvements in our goal to make using HiretheWorld as easy and efficent as possible.
+                  <br />
+                  Check out our preview below and <a href=<?= site_url('freelance/jobs/create') ?> ><strong>Post A Job</strong></a> yourself to see it in action!
+                </td>
+              </tr>
+            </div>
+            <div class="mkt_contest">
+              <tr>
+                <th><h2> Recent Design Contests </h2></th>
+              </tr>
+              <? foreach( $contests as $contest ): ?>
+                <tr>
+                  <td>
+                    <?= "$".$contest->prize_amount." ".$contest->niche_name." Design Contest with ".$contest->num_entries." designs: " ?>
+                    <a href=<?= site_url('designtourney/project/' . url_title($contest->name) . '/entries/' . $contest->contest_id)?> ><?= $contest->name ?></a><br />
+                    <a href=<?= site_url('designtourney/entries/view/'.$contest->entry_id) ?> >Winning entry</a> by <a href=<?= site_url('profile/'.for_url($contest->winner_name)) ?> ><?= $contest->winner_name ?></a>
+                  </td>
+                </tr>
+              <? endforeach ?>
+            </div>
+            <div class="mkt_jobs">
+              <tr>
+                <th><h2> Recent Jobs </h2></th>
+              </tr>
+              <? foreach( $jobs as $job ): ?>
+                <tr>
+                  <td>
+                    <? if( !empty($job->niche_name) ): ?>
+                      <?= "In ".$job->niche_name.": " ?>
+                    <? else: ?>
+                      <?= "In General: " ?>
+                    <? endif ?>
+                    <? if( $job->type == 'h'): ?>
+                      <?= "$".$job->budget."/hour" ?>
+                    <? elseif( $job->type == 'p'): ?>
+                      <?= "$".$job->budget."/unit" ?>
+                    <? else: ?>
+                      <?= "$".$job->budget ?>
+                    <? endif ?>
+                    <?= " Job with ".$job->num_applicants." applicants" ?>
+                    <a href=<?= site_url('freelance/jobs/view/'.$job->job_id) ?> ><?= $job->title ?></a>
+                    </td>
+                  </tr>
+              <? endforeach ?>
+            </div>
+          </table>
         </div>
         <? if( !isset($exclude_footer) ): ?>
           <p>Cheers,</p>
