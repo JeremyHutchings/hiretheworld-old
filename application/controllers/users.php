@@ -2001,8 +2001,8 @@ class Users extends CI_Controller {
         $data = $this->ip_validation->data_ipgeo();
 
         $this->withdrawalMethod->ip_addr = ip2long($ip_addr);
-        $this->withdrawalMethod->ip_lat = $data->ipgeo_lat;
-        $this->withdrawalMethod->ip_long = $data->ipgeo_long;
+        $this->withdrawalMethod->ip_lat = $data->lat;
+        $this->withdrawalMethod->ip_long = $data->long;
       }
 
       //we set deleted to default 0 so that we pass validation
