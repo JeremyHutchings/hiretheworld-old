@@ -314,7 +314,7 @@
                   </form>
                 </div>
                 <div class="span-22 prepend-top last">
-                  <? foreach( $commentObject->entry($projectWinner->entry()) as $comment ): $comment = $commentObject->load($comment) ?>
+                  <? foreach( $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()) as $comment ): $comment = $commentObject->load($comment) ?>
                       <? $deleted = ($comment->deleted == 1) ? 'deleted' : ''; ?>
                     <div class="comment clear">
                       <div class="comment-avatar">
