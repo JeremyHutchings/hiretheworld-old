@@ -483,7 +483,7 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    $conditions = array('dt_entries.deleted'=>0);
+    $conditions = array('dt_entries.deleted' => 0);
 
     if( $page_number == 'null' )
     {

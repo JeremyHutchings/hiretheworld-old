@@ -20,7 +20,7 @@
         <div class="bucket-inside-corner right-header-image"></div>
         <div class="bucket-box containsoverflow">
           <ul class="list" id="list<?= $i ?>">
-            <? foreach ( $project->entries(null, 1, array('dt_entries.rating'=>$i, 'dt_entries.deleted'=>0, 'dt_entries.withdrawn'=>0), null) as $entry ): ?>
+            <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), null) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
               <? $bucket = $entry->project()->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
@@ -38,7 +38,7 @@
                   </div>
                 </div>
                 <div class="ft">
-                  <? if ( isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn ): ?>
+                  <? if (isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                   <div class="not-interested">
                     <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
                       [ <a href="#" class="winner">winner</a> ]
@@ -65,7 +65,7 @@
                           </p>
                           <? endif ?>-->
                         </div>
-                      <? elseif ( $entry->rating >= -1 && !$entry->deleted && !$entry->withdrawn ): ?>
+                      <? elseif ($entry->rating >= -1 && !$entry->deleted && !$entry->withdrawn): ?>
                         <? for ( $k = 1; $k <= 5; $k++ ): ?>
                           <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star"') ?>
                         <? endfor ?>
@@ -94,7 +94,7 @@
       <div class="list-container">
         <? for ( $i = 0; $i > -1; $i--): ?>
           <ul class="list" id="list<?= $i ?>" <?= $i == -1 ? 'style="display: none"' : '' ?>>
-            <? foreach ( $project->entries(null, 1, array('dt_entries.rating'=>$i, 'dt_entries.deleted'=>0, 'dt_entries.withdrawn'=>0)) as $entry ): ?>
+            <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0)) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
               <? $bucket = $entry->project()->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
@@ -112,7 +112,7 @@
                   </div>
                 </div>
                 <div class="ft">
-                  <? if ( isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn ): ?>
+                  <? if (isset($project) && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                     <div class="not-interested">
                       <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
                         [ <a href="#" class="winner">winner</a> ]
@@ -126,7 +126,7 @@
                         <div class="font-dark last">
                           Winner <?= $entry->isWinner() ?>
                         </div>
-                      <? elseif ( $entry->rating >= -1 && !$entry->deleted && !$entry->withdrawn ): ?>
+                      <? elseif ($entry->rating >= -1 && !$entry->deleted && !$entry->withdrawn): ?>
                         <? for( $k = 1; $k <= 5; $k++ ): ?>
                           <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star"') ?>
                         <? endfor ?>
@@ -196,7 +196,7 @@
                   $action = (($diff->days > 0) || ($diff->hours > 0)) ? 'withdraw' : 'delete';
                 ?>
                 <li class="del-div" onClick ="return confirm('Are you sure you wish to <?= $action ?> this entry?')">
-                  <? if ( $this->auth_user->owns($entry) && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner() ): ?>
+                  <? if ($this->auth_user->owns($entry) && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
                     <a href="<?= site_url('designtourney/entries/delete/'.$entry->id) ?>" title="<?= $action ?>"><?= $action ?></a>
                   <? endif ?>
                 </li>
@@ -224,7 +224,7 @@
               </div>
             </div>
             <div class="ft">
-              <? if ( isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner() ): ?>
+              <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
                 <? if ( $project->ended() and !$project->status('Complete') ): ?>
                   <div class="not-interested">
                     [ <a href="#" class="winner">winner</a> ]
@@ -260,7 +260,7 @@
                   <li class="rating-div">
                     <? if ( $entry->isWinner() ): ?>
                       <div class="font-dark last">Winner <?= $entry->isWinner() ?></div>
-                    <? elseif ( $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn ): ?>
+                    <? elseif ($entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                       <? for ( $k = 1; $k <= 5; $k++ ): ?>
                         <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star"') ?>
                       <? endfor ?>
