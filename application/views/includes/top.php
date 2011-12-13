@@ -63,6 +63,7 @@
             <li><a href="http://hiretheworld.zendesk.com/entries/470991-for-freelancers" target="_blank">Help with Working</a></li>
             <li><a href="<?= site_url('graphic-design') ?>">How Design Contests Work</a></li>
             <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
+          <li><a href="<?= site_url('forum') ?>">Forum</a></li>
             <li class="last-element"><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
           </ul>
         </div>

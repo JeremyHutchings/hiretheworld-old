@@ -20,7 +20,7 @@
       <div class="span-22 last append-bottom">
         <div class="span-9">
           <?= form_label('Description<br />( <span class="char-count">500</span> characters remaining )', 'description') ?><br />
-          <?= form_textarea('description','','class="char-count help" maxlength="500"') ?>
+          <?= form_textarea('description',set_value('description'),'class="char-count help" maxlength="500"') ?>
         </div>
       </div>
 
@@ -125,7 +125,7 @@
       <? else: ?>
         <?= form_hidden('private', '0') ?>
       <? endif ?>
-      
+
       <? if( !$this->auth_user->hasCompleted('contact') ): ?>
         <div class="span-18 last prepend-top frame grey align-center">
           <div class="span-16">
@@ -137,7 +137,7 @@
           <? $this->load->view('users/registration-widget'); ?>
 
           <div class="hint span-15 append-bottom">
-            This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        
+            This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.
           </div>
         </div>
       <? endif ?>
