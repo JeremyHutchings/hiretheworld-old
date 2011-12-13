@@ -1992,6 +1992,19 @@ class Users extends CI_Controller {
       $this->withdrawalMethod->user_id = $this->auth_user->id;
       $this->withdrawalMethod->date = date('Y-m-d H:i:s');
 
+      // save ip geolocation only
+      $this->load->library('ip_validation');
+
+      $ip_addr = $this->input->ip_address();
+      if ($this->ip_validation->ip_geolocate($ip_addr))
+      {
+        $data = $this->ip_validation->data_ipgeo();
+
+        $this->withdrawalMethod->ip_addr = ip2long($ip_addr);
+        $this->withdrawalMethod->ip_lat = $data->ipgeo_lat;
+        $this->withdrawalMethod->ip_long = $data->ipgeo_long;
+      }
+
       //we set deleted to default 0 so that we pass validation
       $this->withdrawalMethod->deleted = 0;
 
