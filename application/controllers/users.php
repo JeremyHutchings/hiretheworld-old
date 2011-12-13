@@ -1563,7 +1563,7 @@ class Users extends CI_Controller {
 
     $data['owns'] = $this->auth_user->id === $this->user->id;
     $data['sections'] = $this->user->getProfileSectionOrder();
-    $data['numberOfSections'] = count($data['sections']);
+    $data['numberOfSections'] = count(htw_user::$_PROFILE_SECTIONS);
     $data['featuredSkills'] = $this->user->getFeaturedSkills();
 
     $this->fr_user = $this->user->childModel('fr_user');

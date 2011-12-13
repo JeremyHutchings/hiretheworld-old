@@ -6,7 +6,7 @@
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
 
 <div class = "span-15 append-bottom" id = "section-container">
-  <div class = "span-15">
+  <div class = "span-15" id = "add-new-featured-skill">
     <div class = "span-8 last header-lg">Skills</div>
     <? if( $edit ): ?>
       <div class = "span-7 last align-right relative">

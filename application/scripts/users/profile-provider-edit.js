@@ -41,6 +41,7 @@ $(function(){
         section.hide().html('');
         section.prev('#body').show();
         section.parents('div#section-container').find('a.add-info#add-info').show();
+        section.parents('div#section-container').find('a.icon').removeClass('active');
       }); 
     });     
   }
@@ -112,6 +113,10 @@ $(function(){
   var closeOther = function(){
     overview.find('div#body-edit, div#body-add').html('').hide();
     overview.find('div#body').show();
+    overview.find('div.privacy-setting').each(function(){
+      $(this).hide();
+      $(this).next('a#privacy').removeClass('active');
+    })
   }
 
   var onEditHandler = function(){  
@@ -165,6 +170,12 @@ $(function(){
     if($(this).hasClass('icon-profile-lock'))
       if($(this).parent().find('.privacy-setting').is(':visible'))
         return;
+    if($(this).hasClass('icon-profile-add'))
+      if($(this).parents('div#section-container').find('div#body-add').is(':visible'))
+        return;
+    if($(this).hasClass('icon-profile-edit'))
+      if($(this).parents('div#section-container').find('div#body-edit').is(':visible'))
+        return;
     $(this).removeClass('active');  
   });
 
@@ -179,6 +190,7 @@ $(function(){
 
   $('a#add-info').click(function(ev){
     ev.preventDefault();
+    $(this).addClass('active');
     closeOther();
     parent = $(this).parents('div#section-container');
     parent.find('a#add-info.add-info').hide();
@@ -246,8 +258,8 @@ $(function(){
           element2.find('a.icon-move-up').hide();
         }
         if(nextposition == size){
-          element1.find('a.icon-move-down').hide();
-          element2.find('a.icon-move-down').show();
+          element1.find('a.icon-move-down').show();
+          element2.find('a.icon-move-down').hide();
         }
       }
     });
@@ -266,13 +278,13 @@ $(function(){
         element1.insertBefore(element2);
         element1.find('input[name="sort_order"]').val(nextposition);
         element2.find('input[name="sort_order"]').val(position);
-        if(position == 1){
-          element1.find('a.icon-move-up').show();
-          element2.find('a.icon-move-up').hide();
+        if(position == 2){
+          element1.find('a.icon-move-up').hide();
+          element2.find('a.icon-move-up').show();
         }
-        if(nextposition == size){
-          element1.find('a.icon-move-down').hide();
-          element2.find('a.icon-move-down').show();
+        if(nextposition == size-1){
+          element1.find('a.icon-move-down').show();
+          element2.find('a.icon-move-down').hide();
         }
       }
     });
