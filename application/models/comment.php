@@ -74,7 +74,7 @@ class Comment extends BaseModel
   public function designs($designer, $order_by = array('comments.date'=>'desc'))
   {
     $this->db->join('dt_designs_comments', 'dt_designs_comments.comment_id=comments.id');
-    return $this->get( array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id, 'deleted'=>0), $order_by );
+    return $this->get( array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id), $order_by );
   }
 
   /**
@@ -113,7 +113,7 @@ class Comment extends BaseModel
   public function entry($entry, $order_by = array('comments.date'=>'desc'))
   {
     $this->db->join('dt_winners_comments', 'dt_winners_comments.comment_id=comments.id');
-    return $this->get( array('dt_winners_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
+    return $this->get( array('dt_winners_comments.entry_id'=>$entry->id), $order_by );
   }
 
   /**

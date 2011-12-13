@@ -1923,7 +1923,7 @@ class Project extends BaseProject
   {
     if( !isset($this->_custom_vars['_comments']) )
     {
-      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where( array('dt_projects_comments.project_id'=>$this->id, 'comments.deleted'=>0) )->order_by('comments.date', 'desc')->get()->result();
+      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where( array('dt_projects_comments.project_id'=>$this->id) )->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;
