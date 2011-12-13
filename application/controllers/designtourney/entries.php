@@ -77,6 +77,13 @@ class Entries extends CI_Controller {
     $this->load->model('country', 'country', true);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
+    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+    {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
+
     $data['comments'] = $this->project->comments();
     $data['author'] = $this->author;
     $data['entryObject'] = $this->entry;
