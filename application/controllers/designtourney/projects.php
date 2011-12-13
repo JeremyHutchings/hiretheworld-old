@@ -588,8 +588,8 @@ class Projects extends CI_Controller {
         if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
           redirect($this->project->owner_url, 302);
 
-        // ended contests should not show deleted
-        $conditions = ($this->project->ended() and !$this->auth_user->isAdministrator()) ? array('dt_entries.deleted' => 0) : null;
+        // administrators should show deleted
+        $conditions = ($this->auth_user->isAdministrator()) ? null : array('dt_entries.deleted' => 0);
 
         $this->load->model('paymentmethod', 'paymentMethod', true);
         $this->load->library('pagination');
