@@ -40,7 +40,7 @@ for cat in cats:
     cat_id = cat[0]
     name = cat[1]
 
-    print '  <option value="%d">%s</option>' % cat_id, name
+    print '  <option value="%d">%s</option>' % (cat_id, name)
 
     subcats_sql = """select
     id,
@@ -60,10 +60,10 @@ for subcatlist in subcats:
 
     for subcat in subcatlist:
 
-        subcat_id = subcatlist[0]
-        subcat_name = subcatlist[1]
+        subcat_id = subcat[0]
+        subcat_name = subcat[1]
 
-        print ' <option value="%d">%s</option>' % subcat_id, subcat_name
+        print ' <option value="%d">%s</option>' % (subcat_id, subcat_name)
 
     print '</select>'
 
