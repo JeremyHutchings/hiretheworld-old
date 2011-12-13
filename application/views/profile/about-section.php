@@ -32,7 +32,7 @@
         <?= nl2br($user->_html->about) ?>
       </div>
       <? elseif ( $edit ): ?>
-        <a href="#" class = "add-info" id = "add-info">+Tell the world yourself and why you are great to work with</a>
+        <a href="#" class = "add-info" id = "edit-info">+Tell the world yourself and why you are great to work with</a>
       <? endif ?>
       
       <? if($edit): ?>

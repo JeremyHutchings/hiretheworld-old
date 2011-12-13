@@ -7,27 +7,32 @@
   <? if($edit): ?>
     <div class="align-right span-18">
       <!-- <span class="icon-lock span-2 last">Privacy</span> -->
-      <a href ="#" class="action small last" id = "add-info">Upload Items</a>
+      <a href ="#" class="action small last append-bottom" id = "add-info">Upload Items</a>
     </div>
   <? endif ?>
 
 
-  <div class = "span-23 last" id="sub-section">
+  <div class = "span-23" id="sub-section">
     <?= form_hidden('section_name', 'portfolio') ?>
     <? if( $edit ): ?>
       <div class = "span-23 highlight hidden" id = "body-add">
       </div>
     <? endif ?>
+    <?
+      $bucket = $portfolioObj::$_FILE_BUCKET;
+      $thumbBucket = $portfolioObj::$_FILE_THUMB_BUCKET;
+      $container = $this->config->item('container_bucket');
+    ?>
     <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
-      <div class="left" id = "portfolio-box">
-        <? if (!$cur->file()->exists()): ?>
-          <div class="portfolioFrame"></div>
-        <? else: ?>
-          <a href="#" id="<?= $cur->id ?>">
-          <div class = "left align-center portfolioFrame">
-            <img src="<?= $cur->file()->link() ?>" id = "portfolio-item"/></a>
-          </div>
-        <? endif ?>
+      <div class = "center" id = "portfolio-box">
+        <? $thumbnail = get_link($container, $thumbBucket.'/'.$cur->id.'.png');
+        ?>
+        <?= form_hidden('link', $cur->file()->exists()?$cur->file()->link():'') ?>
+        <div class = "align-center portfolioFrame">
+          <a href="#" class = "portfolio-detail" id="<?= $cur->id ?>">
+            <img src = "<?=$thumbnail?>" />
+          </a>
+        </div>
       </div>
       <? if( $edit ): ?>
         <div class = "span-23 highlight hidden" id = "body-edit">
@@ -36,3 +41,8 @@
     <? endforeach ?>
   </div>
 </div>
+
+<div class = "span-23 idden" id = "portfolio-detail">
+</div>
+
+

@@ -67,23 +67,22 @@
     <div class = "span-7 header-lg header">
       <div class = "prepend-half">Portfolio</div>
     </div>
-    <div class="span-7 last">
-      
-      <? $image = $portfolioObject->featured($user); ?>
-      <? if(!$image): ?>
-      <ul>
+    <div class="span-7 align-center last">
+      <? $portfolio_id = $portfolioObject->featured($user); ?>
+      <!-- <ul>
         <li class="portfolioPlaceholder"></li>
         <li class="portfolioPlaceholder"></li>
         <li class="portfolioPlaceholder"></li>
         <li class="portfolioPlaceholder"></li>
-      </ul>
-      <? else: ?>
-      <div class = "span-7 align-center">
-        <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
+      </ul> -->
+
+      <div class = "portfolioFrame center prepend-top">
+        <? if($portfolio_id): ?>
+          <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_THUMB_BUCKET.'/'.$portfolio_id.'.png') ?>"  class="portfolioFeatured" />
+        <? endif ?>
       </div>
-      <? endif ?>
     </div>
-    <div class="span-6 align-right last prepend-small">
+    <div class="span-6 align-right last prepend-third">
       <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>">
       <b>View entire Portfolio</b>
       </a>

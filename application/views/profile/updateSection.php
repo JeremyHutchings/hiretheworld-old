@@ -46,4 +46,21 @@
 </div>
 <div class = "span-15 highlight hidden" id = "body-edit">
 </div>
+
+<? elseif($section == 'portfolio'): ?>
+  <?
+    $bucket = portfolio::$_FILE_BUCKET;
+    $thumbBucket = portfolio::$_FILE_THUMB_BUCKET;
+    $container = $this->config->item('container_bucket');
+  ?>
+  <div class = "center" id = "portfolio-box">
+    <? $thumbnail = get_link($container, $thumbBucket.'/'.$portfolio->id.'.png');
+    ?>
+    <?= form_hidden('link', $portfolio->file()->exists()?$portfolio->file()->link():'') ?>
+    <div class = "align-center portfolioFrame">
+      <a href="#" class = "portfolio-detail" id="<?= $portfolio->id ?>">
+        <img src = "<?=$thumbnail?>" />
+      </a>
+    </div>
+  </div>
 <? endif ?>

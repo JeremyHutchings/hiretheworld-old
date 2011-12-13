@@ -172,7 +172,7 @@ $(function(){
     ev.preventDefault();
     closeOther();
     parent = $(this).parents('div#section-container');
-    parent.find('a#add-info.add-info').hide();
+    parent.find('a#edit-info.add-info').hide();
     updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());
     parent.find('#sub-section').find('#body').hide();
   });

@@ -1408,7 +1408,7 @@ class Users extends CI_Controller {
       $this->portfolio->user_id = $this->auth_user->id;
       $this->portfolio->save();
       if ($this->input->post('featured')) $this->portfolio->makeFeatured();
-
+      $errors = null;
       if( $_FILES['image']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
@@ -1428,20 +1428,31 @@ class Users extends CI_Controller {
           }
           $this->file->type = $this->file->type('pf')->id;
           $this->file->source_id = $this->portfolio->id;
+          $config['image_library'] = 'gd2';
+          $config['quality'] = 100;
+          $config['source_image'] = $data['full_path'];
+          $this->load->library('image_lib');
+          $this->image_lib->clear();
+          $this->image_lib->initialize($config);
+          $this->image_lib->convert('png');
+          $original = $data['file_path'].$data['raw_name'].'.png';
+          $this->portfolio->createThumb($original);
           if( !$this->file->save($data, true) )
             $errors = 'Error uploading file. Please try again.';
         }
-        if($error){
+        if($errors){
           $ret = array(
             'success' => false,
             'action'  => 'error',
-            'message' => $error
+            'message' => $errors
           );
           $this->load->view('ajax-response', array('data'=>json_encode($ret)));
           return;
         }
       }
       $this->auth_user->searchAcceptance();
+      $data['section'] = 'portfolio';
+      $data['portfolio'] = $this->portfolio;
       $ret = array(
         'success' => true,
         'view' => $this->load->view('profile/updateSection', $data, true)
@@ -1455,6 +1466,23 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
+  }
+
+  function openPortfolioItem($id)
+  {
+    $this->load->model('portfolio', 'portfolio', true);
+    $this->load->model('category', 'category', true);
+    $this->portfolio->read($id);
+    $data['portfolio'] = $this->portfolio;
+    $data['category'] = $this->category;
+    $data['file'] = $this->portfolio->file();
+
+    $ret = array(
+        'success' => true,
+        'view' => $this->load->view('profile/portfolio-item', $data, true)
+      );
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
     return;
   }

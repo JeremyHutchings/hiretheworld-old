@@ -671,12 +671,12 @@ function get_assets($path)
       break;
     case 'users/profile':
       $assets['style_sheets'] = array('HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/frames.css', 'HTW/pagination.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/profile.js', 'users/activity-list.js', 'jquery/sortElements.js', 'users/relationship.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/profile.js', 'users/activity-list.js', 'users/portfolio.js');
       $assets['category'] = 'settings';
       break;
     case 'users/profileEdit':
       $assets['style_sheets'] = array('HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/autocomplete.css', 'HTW/portal.css', 'users/profile.css', 'HTW/tooltip.css', 'users/profile-approval.css', 'HTW/frames.css', 'HTW/pagination.css');
-      $assets['scripts'] = array('jquery/autocomplete.js', 'jquery/tooltip.js', 'users/profile-provider-edit.js', 'users/activity-list.js', 'jquery/sortElements.js', 'jquery/modal.js');
+      $assets['scripts'] = array('jquery/autocomplete.js', 'jquery/tooltip.js', 'users/profile-provider-edit.js', 'users/portfolio.js', 'users/activity-list.js', 'jquery/modal.js');
       $assets['category'] = 'settings';
       break;
 

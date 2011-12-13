@@ -35,6 +35,8 @@ class Portfolio extends BaseModel
   /** @var static string */
   public static $_FILE_BUCKET = 'porfolio-images';
 
+  public static $_FILE_THUMB_BUCKET = 'portfolio-images/thumbs';
+
   /** portfolio constructor */
   function __construct()
   {
@@ -86,44 +88,36 @@ class Portfolio extends BaseModel
 
   /**
    * Returns an image name for a featured portfolio item of the given user.
-   * If there is no featured item - returns the latest portfolio item.
+   * If there is no featured item - returns the latest portfolio item id.
    * If the portfolio is empty - returns false.
    *
    * @param {mixed} $owner : portfolio owner user object or integer id
    *
-   * @return string
+   * @return integer
    */
   public function featured($owner)
   {
-    if (is_object($owner))
-    {
-      if( $owner->exists() )
-        $owner_id = $owner->id;
-      else return false;
-    }
-    else $owner_id = $owner;
+    $owner_id = self::checkId($owner);
+    if(!$owner_id) return false;
 
     $index = '_featured_'.$owner_id;
-    if (isset($this->_custom_vars[$index])) return $this->$index;
-    else
+    if( !isset($this->_custom_vars[$index]) )
     {
-      $this->db->where( 'user_id = '.$owner_id)->where('featured = 1')->order_by('ddate', 'DESC');
-      $this->db->join( 'files', 'files.source_id = '.$this->_table.'.id'); 
+      $this->db->where( 'user_id = '.$owner_id)->where('featured = 1');
       $res = $this->db->get($this->_table)->result();
       if (count($res) > 0) 
-        $this->$index = $res[0]->hashed_name;
+        $this->$index = $res[0]->id;
       else
       {
         $this->db->where( 'user_id = '.$owner_id)->order_by('ddate', 'DESC');
-        $this->db->join( 'files', 'files.source_id = '.$this->_table.'.id'); 
         $res = $this->db->from($this->_table)->get()->result();
         if (count($res) > 0) 
-          $this->$index = $res[0]->hashed_name;
+          $this->$index = $res[0]->id;
         else 
-          return false;
+          $this->$index = false;
       }
-      return $this->$index;
     }
+   return $this->$index;
   }
 
   /**
@@ -153,6 +147,31 @@ class Portfolio extends BaseModel
     $this->db->update($this->_table, array('featured'=>0), array('user_id'=>$this->user_id));
     $this->featured = 1;
     $this->save();
+  }
+
+  public function createThumb($original)
+  {
+    $CI = &get_instance();
+    $CI->load->helper('file');
+    $folder_path = pathinfo($original);
+
+    $thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
+
+    // Resizes image to 190px max on height or width while maintaining aspect ratio
+    unset($config);
+    $config['image_library'] = 'gd2';
+    $config['quality'] = 100;
+    $config['source_image'] = $original;
+    $config['maintain_ratio'] = true;
+    $config['new_image'] = $thumb;
+    $config['width'] = 190;
+    $config['height'] = 190;
+
+    if( create_thumb($config, $this->id.'.'.$folder_path['extension'], self::$_FILE_THUMB_BUCKET) )
+    {
+      unlink($thumb);
+    }
+    // @todo: create a small thumbnail for sidebar portfolio section
   }
 
 	public function validateChild()
