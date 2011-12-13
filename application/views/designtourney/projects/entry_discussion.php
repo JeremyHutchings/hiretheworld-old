@@ -36,7 +36,7 @@
       <? endif ?>
       <div class="span-24 comments">
         <? foreach($comments as $comment): ?>
-            <? $toGrey = ($comment->deleted == 1) ? 'deleted"' : ''; ?>
+            <? $deleted = ($comment->deleted == 1) ? 'deleted"' : ''; ?>
             <? $comment = $commentObject->load($comment); ?>
           <? if ($comment->author()->owns($project, true)): ?>
             <div class="span-24 comment owner">
@@ -51,7 +51,7 @@
                 <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
               <? endif ?>
             </div>
-            <div class="span-21 last box <?= $toGrey ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
+            <div class="span-21 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
               <div class="span-19" id="comment-header">
                 <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
                 <? $label= '' ?>
