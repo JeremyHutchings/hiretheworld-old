@@ -332,7 +332,7 @@
 
         // include general helper
         include('mkt/helpers/general_helper.php');
-        
+
         // direct include
         include($static_file);
       }
