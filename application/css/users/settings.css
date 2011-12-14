@@ -18,7 +18,7 @@
   width: 88px;
 }
 
-#preferences-form .prepend-top {
+#preferences-form .prepend-top-half {
   margin-top: 5px;
 }
 
@@ -42,6 +42,12 @@
 
 #preferences-form label.days { 
   width: 248px;
+}
+
+#preferences-form a.filter-label { 
+  display: block;
+  float: left;
+  width: 258px;
 }
 
 #preferences-form label { 
