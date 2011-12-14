@@ -33,7 +33,7 @@ cursor.execute(categories_sql)
 cats = cursor.fetchall()
 subcats = []
 print '<select id="category_id" class="description_field" name="category_id">'
-
+print '  <option value="" selected="selected">Select a Category</option>'
 # loop through each category and fetch project types; output each
 for cat in cats:
 
@@ -56,14 +56,15 @@ for cat in cats:
 print '</select>'
 
 for subcatlist in subcats:
-    print '<select id="subcategory_id_%s" class="description_field">' % subcatlist[0][2]
+    print '<select id="suggested_job_id_%s" class="description_field sub_job hidden">' % subcatlist[0][2]
+    print '  <option value="" selected="selected">Select a Job</option>'
 
     for subcat in subcatlist:
 
         subcat_id = subcat[0]
         subcat_name = subcat[1]
 
-        print ' <option value="%d">%s</option>' % (subcat_id, subcat_name)
+        print '  <option value="%d">%s</option>' % (subcat_id, subcat_name)
 
     print '</select>'
 
