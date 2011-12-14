@@ -138,6 +138,7 @@
   font-size: 11px;
   font-weight: bold;
   font-style: normal;
+  display: block;
 }
 
 #workroom tbody td em {
@@ -151,11 +152,11 @@
 }
 
 #workroom .t-description {
-  width: 230px;
+  width: 215px;
 }
 
 #workroom .t-action {
-  width: 140px;
+  width: 150px;
 }
 
 #workroom .t-money {

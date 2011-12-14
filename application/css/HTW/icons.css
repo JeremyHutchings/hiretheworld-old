@@ -256,10 +256,10 @@
 	padding-left: 16px;
 }
 
-.icon-ok {
-	background: url("/application/images/icon/ok.png") no-repeat left;
+.icon-ok-small {
+	background: url("/application/images/icon/ok-small.png") no-repeat left;
 	padding-right: 0px;
-	padding-left: 16px;
+	padding-left: 20px;
 }
 
 .icon-right {

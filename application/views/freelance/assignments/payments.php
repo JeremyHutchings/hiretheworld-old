@@ -42,10 +42,12 @@
             <td class="t-description">
               <strong><?= $payment->getSubtype() ?> <?= money($amount) ?></strong>
               <? if( !empty($payment->note) ): ?>
-                <br/><em><?= $payment->note ?></em>
+                <em><?= $payment->note ?></em>
               <? endif ?>
             </td>
-            <td class="t-action">&nbsp;</td>
+            <td class="t-action">
+              <strong class="icon-ok-small">You approved payment</strong>
+            </td>
             <td class="t-money">&nbsp;</td>
             <td class="t-money"><?= money($amount) ?></td>
           </tr>
