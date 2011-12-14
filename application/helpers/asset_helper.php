@@ -586,10 +586,6 @@ function get_assets($path)
       break;
 
       /* assets for home controller */
-    case 'home/index':
-      $assets['style_sheets'] = array('home/index.css');
-      $assets['category'] = 'home';
-      break;
     case 'home/howItWorks':
       $assets['style_sheets'] = array('home/how-it-works.css');
       $assets['category'] = 'how-it-works';
@@ -632,11 +628,6 @@ function get_assets($path)
       $assets['style_sheets'] = array('home/login-registration.css', 'home/help.css');
       $assets['scripts'] = array('users/login.js');
       break;
-    case 'users/contactInformation':
-      $assets['style_sheets'] = array('users/new-profile.css', 'HTW/portal.css', 'HTW/tooltip.css');
-      $assets['scripts'] = array('users/contact.js', 'jquery/tooltip.js', 'jquery/modal.js');
-      $assets['category'] = 'settings';
-      break;
     case 'users/interests':
       $assets['style_sheets'] = array('users/interests.css', 'HTW/portal.css', 'HTW/tooltip.css');
       $assets['scripts'] = array('users/interests.js', 'jquery/tooltip.js');
@@ -654,16 +645,6 @@ function get_assets($path)
       $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css', 'users/profile-approval.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'jquery/tooltip.js', 'users/browse.js', 'users/relationship.js');
       $assets['category'] = 'browse';
-      break;
-    case 'users/changeAvatar':
-      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/avatar.js');
-      $assets['category'] = 'settings';
-      break;
-    case 'users/changePassword':
-      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/password.js');
-      $assets['category'] = 'settings';
       break;
     case 'users/mine':
       $assets['style_sheets'] = array('HTW/portal.css', 'HTW/icons.css');
@@ -700,7 +681,24 @@ function get_assets($path)
       $assets['category'] = 'settings';
       break;
 
-      /* assets for financial controller */
+    /* assets for settings controller */
+    case 'settings/settings':
+      $assets['style_sheets'] = array_merge($listCSS, array('users/connect.css', 'users/settings.css', 'HTW/popup.css'));
+      $assets['scripts'] = array('HTW/form-helper.js', 'settings/settings.js', 'settings/change-email.js');
+      $assets['category'] = 'settings';
+      break;
+    case 'settings/notifications':
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/tri-state-checkbox.css', 'users/settings.css', 'HTW/popup.css'));
+      $assets['scripts'] = array('HTW/form-helper.js', 'jquery/tristatecheck.htw.js', 'settings/notifications.js', 'settings/change-email.js');
+      $assets['category'] = 'settings';
+      break;
+    case 'settings/password':
+      $assets['style_sheets'] = array_merge($listCSS, array('users/settings.css'));
+      $assets['scripts'] = array('HTW/form-helper.js', 'settings/password.js');
+      $assets['category'] = 'settings';
+      break;
+
+    /* assets for financial controller */
     case 'users/financials':
       $assets['style_sheets'] = array_merge($listCSS, array('users/financials.css', 'HTW/portal.css'));
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/jquery.ui.draggable.js', 'users/financials.js', 'users/withdrawal-box.js');

@@ -14,7 +14,7 @@
       <? if( !$this->auth_user->loggedIn() ) : ?>
         <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
         <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
-        <p>Check out our <a href="#">Privacy Policy</a>.</p>
+        <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
         <? if( $total == 0 ): ?>
           <div class="span-12 prepend-top append-bottom">
             <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
