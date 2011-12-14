@@ -103,9 +103,8 @@
     </span>
   </div>
   <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold">Auto-share the following actions:
-    </div>
-    <div class = "span-13" id = "connect">
+    <div class = "prepend-third span-15 bold">Auto-share the following actions:</div>
+    <div class = "prepend-1 span-13" id = "connect">
       <? foreach($notifications as $key => $value): ?>
         <div class = "span-13">
           <?= form_checkbox(array('id' => 'sharing_'.$key, 'name' => 'sharings[]', 'value'=>$key, 'checked' => $this->auth_user->shares($key))) ?>
