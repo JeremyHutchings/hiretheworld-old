@@ -12,7 +12,7 @@ chomp($branch);
 system('git fetch > /dev/null');
 
 # get log changes since last merge
-my $changes = `git log --pretty=oneline HEAD..origin/$branch`;
+my $changes = `git log --pretty=oneline --no-merges HEAD..origin/$branch`;
 my @changes = split /\n/, $changes;
 
 # store any #\d+ patterns

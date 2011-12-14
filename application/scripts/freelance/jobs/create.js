@@ -82,7 +82,7 @@ function fillCountryCode(oSel)
 }
 
 $(function() {
-  $('#job-form').validate({
+  $('form#job-form').validate({
     rules: {
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -91,7 +91,7 @@ $(function() {
         remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
       },
       confirm_password: {
-        equalTo: $('input[name="password"]')
+        equalTo: $('form#job-form input[name="password"]')
       },
       number: {
         minlength: 4,
@@ -283,18 +283,6 @@ $(function() {
       $('input.dateISO#chosen_start_date').focus();
   });
 
-  // selecting options under job types clicks on appropriate job type radio
-  $('div#job_types').find('input.price').focus(function() {
-    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
-    $('.price').not($(this)).val('').removeClass('ok notok').prev('label').removeClass('ok notok');
-  });
-
-  // selecting options under job types clicks on appropriate job type radio
-  $('div#job_types').find('select').click(function() {
-    $(this).parents('li.job_type').children('input[type="radio"]').click().change();
-    $('.price').not('#hourly_budget').val('');
-  });
-
   // checking search engine box autoselects public radio button
   $('#no_search').click(function(ev) {
     if( $(this).is(':checked') ) {
@@ -342,16 +330,49 @@ $(function() {
   });
 
   // insert the budget into the hidden field
-  $('.price').change(function(ev) {
+  $('input.price').change(function(ev) {
     $('input[name="budget"]').val( $(this).val() );
   });
 
   // Adding validation for budget fields
   // When the radio button is checked
-  $('input[type="radio"][name="type"]').change(function(ev) {
-    $('.price, .job_type select').removeClass('required notok ').qtip('destroy').prev('label').removeClass('notok');
-    $('.price, .job_type select', $(this).parent()).addClass('required ');
+  $('select[id="choose_job_type"]').change(function(ev) {
+    var element = $('ul.job_type');
+        $('div.price').show();
+    switch ($(this).val()) {
+      case 'h':
+        element = $('div.hourly');
+        list_element = $('li.hourly');
+        pricing_text = 'rate per hour?';
+        break;
+      case 'f':
+        element = $('div.fixed');
+        list_element = $('li.fixed');
+        pricing_text = 'total budget?';
+        break;
+      case 'p':
+        element = $('div.per_unit');
+        list_element = $('li.per_unit');
+        pricing_text = 'per-unit price?';
+        break;
+      default:
+        $('div.price').hide();
+        list_element = $('li.job_type');
+        pricing_text = 'money?';
+        break;
+    }
+    $('.job_type select').removeClass('required').qtip('destroy');
+    $('div.job_type').hide();
+    element.find('select.job_type').addClass('required');
+    $('label[for="budget"]').html("What is your " + pricing_text);
+
+    $('li.job_type').children('label').addClass('hint');
+    list_element.children('label').removeClass('hint');
+    element.show();
   });
+
+  $('select[id="choose_job_type"]').change();
+
   $('input[type="radio"][name="now_or_later"]').change(function(ev) {
     if ($(this).val() == 1)
       $('input#chosen_start_date').removeClass('required notok').qtip('destroy').prev('label').removeClass('notok');

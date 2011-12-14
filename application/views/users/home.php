@@ -129,7 +129,7 @@
               <? endif ?>
               <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>
-            <td><a class="bluetext number" href = "<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>"><?= $contest->winnersSelected() ? $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)): $contest->numberOfEntries() ?></a></td>
+            <td><a class="bluetext number" href = "<?= site_url(contest_uri( $contest ) . 'project/' . url_title($contest->name) . '/entries/' . $contest->id) ?>"><?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a></td>
             <td><a class="bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>
 
             <? if ( $contest->status('Open') ): ?>
@@ -511,8 +511,6 @@
               <td><span><?= $candidate->lastActivity(); ?></span>
               <? if( $candidate->is('pending') ): ?>
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/hireConfirm/'.$job->id)?>">accept offer!</a>
-              <? elseif( $candidate->is('ready') and $this->auth_user->hasCompleted('email') ): ?>
-                <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/releaseDrafts/'.$job->candidate($this->auth_user)->id)?>">submit</a>
               <? elseif( $candidate->is('invited') ): ?>
                 <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
                 <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>

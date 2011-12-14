@@ -113,10 +113,16 @@ class Project extends BaseProject
   // All log types for this model
   /** @var static array **/
   static $_LOG_TYPES = array(
-    'new_project' => 0,
-    'feature_upgrade' => 100,
-    'paid_extension' => 101,
-    'higher_total_prizes' => 102
+    'new_project'                 => 10,    //New Contest has been made
+    'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
+    'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
+    'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
+    'new_entries'                 => 110,   //Contest has received new entries
+    'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
+    'contest_closed'              => 200,   //Contest has closed naturally
+    'contest_closed_early'        => 201,   //Contest owner has closed contest early
+    'all_winners_selected'        => 211,   //All winning entries have been selected (not used yet)
+    'contest_complete'            => 240    //Contest Complete.
   );
 
   /** dt_projects constructor */
@@ -885,10 +891,10 @@ class Project extends BaseProject
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
-        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc',
-        'number'   => 'dt_entries.deleted asc, dt_entries.number asc',
-        'newest'   => 'dt_entries.deleted asc, dt_entries.date desc',
-        'feedback' => 'dt_entries.deleted asc, total desc'
+        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
+        'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
+        'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
+        'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc'
       );
     if ( !isset($user) )
     {
@@ -901,12 +907,12 @@ class Project extends BaseProject
       $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.', `dt_entries`.`rating` + 1, "0") as isMine', false);
       $this->db->select('IF(`dt_projects_winners`.`prize_rank` is not null, `dt_projects_winners`.`prize_rank`, "0") as prizeRank', false);
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
+      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
     else
     {
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
+      $this->db->order_by('dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
 
     if( $filter == 'unrated' )
@@ -1106,6 +1112,7 @@ class Project extends BaseProject
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
+                  AND dt_entries.deleted = 0
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1124,6 +1131,7 @@ class Project extends BaseProject
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
+                  AND dt_entries.deleted = 0
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1254,6 +1262,11 @@ class Project extends BaseProject
    */
   public function combinedPrizeAmounts()
   {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
     return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
@@ -1906,11 +1919,17 @@ class Project extends BaseProject
    *
    * @return array : stdClass (comments)
    */
-  public function comments()
+  public function comments($deleted = 0)
   {
     if( !isset($this->_custom_vars['_comments']) )
     {
-      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where( array('dt_projects_comments.project_id'=>$this->id, 'comments.deleted'=>0) )->order_by('comments.date', 'desc')->get()->result();
+      $conditions = array('dt_projects_comments.project_id'=>$this->id);
+      if (empty($deleted) )
+      {
+        $conditions['comments.deleted'] = 0;
+      }
+
+      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;
@@ -2200,7 +2219,7 @@ class Project extends BaseProject
    */
   public function getAllEntries()
   {
-    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc');
+    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc');
     $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
     $this->db->select('dt_entries.*, users.user_name as designer');

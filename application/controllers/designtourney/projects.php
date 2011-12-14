@@ -287,7 +287,7 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(2, 'This contest brief has been successfully approved.');
 
       // succeed the 'moderation' message on approve
-      $this->load->model_only('SystemLog');
+      $this->load->model('SystemLog', 'systemlog', true);
       $logId = SystemLog::getLastMessage('SystemProject', $this->project->project_get_project_id(), 4, true)->id;
       $this->project->logSetClassSuccessor($logId, Project::$_STATUS['Moderation']);
 
@@ -300,6 +300,7 @@ class Projects extends CI_Controller {
         $data['subject'] = 'HiretheWorld Contest has been Approved';
         $data['view'] = 'emails/contest-approve';
         $data['project'] = $this->project;
+        $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
         sendEmail($data);
 
         // also tweet contest because we didn't do it before
@@ -482,39 +483,44 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     $this->checkType();
-    $conditions = null;
+    $conditions = array('dt_entries.deleted' => 0);
 
     if( $page_number == 'null' )
     {
       unset($page_number);
-      $conditions = array('dt_entries.deleted'=>0);
     }
 
     $data['page'] = 'entries';
     if( !is_null($designer_id) )
     {
-      $conditions = array('dt_entries.designer_id'=>$designer_id);
+      $conditions['dt_entries.designer_id'] = $designer_id;
       $data['page'] = 'designer_entries';
     }
 
-    // ended contests should not show deleted
-    if ($this->project->ended())
+    // administrators need to see deleted entries
+    $data['isAdmin'] = false;
+    if ($this->auth_user->isAdministrator())
     {
-      $conditions = is_null($conditions) ? array() : $conditions;
-      $conditions['dt_entries.deleted'] = 0;
+      unset($conditions['dt_entries.deleted']);
+      $data['isAdmin'] = true;
     }
 
     if ( $this->input->get('rating')=='yes' )
+    {
       $data['rating'] = 'yes';
+    }
     else
     {
-      if( $this->auth_user->canViewRatings($this->project) or $this->session->userdata('canVote'.$this->project->id) )
+      if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
         $data['canViewRatings'] = true;
       }
       else
+      {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
+      }
+
       $data['rating'] = 'no';
     }
 
@@ -538,6 +544,8 @@ class Projects extends CI_Controller {
       $this->notification->contestEnded($this->project);
       $all = $this->project->listParticipants();
       $this->load->model('HTW_user', 'user', true);
+
+      $this->project->logClassMessage(Project::$_LOG_TYPES['contest_closed_early']);
       foreach($all as $guy)
       {
         $user = $this->user->load($guy); // @todo: I don't get it... Should we be using $user instead of $guy in the next statement?
@@ -580,8 +588,8 @@ class Projects extends CI_Controller {
         if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
           redirect($this->project->owner_url, 302);
 
-        // ended contests should not show deleted
-        $conditions = ($this->project->ended() and !$this->auth_user->isAdministrator()) ? array('dt_entries.deleted' => 0) : null;
+        // administrators should show deleted
+        $conditions = ($this->auth_user->isAdministrator()) ? null : array('dt_entries.deleted' => 0);
 
         $this->load->model('paymentmethod', 'paymentMethod', true);
         $this->load->library('pagination');
@@ -617,7 +625,7 @@ class Projects extends CI_Controller {
         $data['budgetType'] = $this->project->budgetType();
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
-        $data['comments'] = $this->project->comments();
+        $data['comments'] = $this->project->comments($this->auth_user->isAdministrator());
         $data['budgetType'] = $this->project->budgetType();
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
@@ -641,8 +649,8 @@ class Projects extends CI_Controller {
 
         $data['assets'] = get_assets('projects/viewEntries');
         $data['assets']['code'] .= self::getConversionCode();
-        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name;
-        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
+        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
+        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
 
         if(!$this->project->ended()){
           $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
@@ -923,7 +931,7 @@ class Projects extends CI_Controller {
     $data['total_rated'] = $data['rated_5']+$data['rated_4']+$data['rated_3']+$data['rated_2']+$data['rated_1'];
     $data['project_comments'] = $this->project->commentsCount();
     $data['average_comments'] = $this->project->averageComments();
-    $data['project_entries'] = $this->project->numberOfEntries();
+    $data['project_entries'] = $this->project->numberOfEntries(null, array('dt_entries.deleted' => 0));
     $data['average_entries'] = $this->project->averageEntryCount();
     $data['project_designers'] = $this->project->designersCount();
     $data['average_designers'] = $this->project->averageDesignerCount();
@@ -1019,9 +1027,9 @@ class Projects extends CI_Controller {
           {
             $amount = $this->paypal_lib->ipn_data['custom'];
             $amount = json_decode( $amount );
-            $amount = $amount->amount;
+            $amount = to_number( $amount->amount );
 
-            $amount_paid = $this->paypal_lib->ipn_data['mc_gross'];
+            $amount_paid = to_number( $this->paypal_lib->ipn_data['mc_gross'] );
             $balance_credit = $amount - $amount_paid;
 
             $this->auth_user->read($this->project->owner()->id);
@@ -1096,8 +1104,8 @@ class Projects extends CI_Controller {
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
 
-			  //More specific contest start message. Not meaningful yet, but if we want
-			  //A designtourney specific creation message, the type is here already.
+        //More specific contest start message. Not meaningful yet, but if we want
+        //A designtourney specific creation message, the type is here already.
               //$this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
 
               // additional processing if we're not confident in the
@@ -1117,9 +1125,9 @@ class Projects extends CI_Controller {
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
 
 
-			    //More specific contest start message. Not meaningful yet, but if we want
-			    //A designtourney specific creation message, the type is here already.
-			    //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
+          //More specific contest start message. Not meaningful yet, but if we want
+          //A designtourney specific creation message, the type is here already.
+          //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
@@ -1588,7 +1596,7 @@ class Projects extends CI_Controller {
       $this->file->save($data, true);
 
       $this->load->model('notification', 'notification', true);
-      $this->notification->filesUploaded($this->entry);
+      $this->notification->filesUploaded($this->file);
 
       $this->session->set_usermsg(2, 'Great! Your file has been uploaded, and the employer has been notified.');
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
@@ -1696,6 +1704,7 @@ class Projects extends CI_Controller {
     $this->checkType();
     if($this->auth_user->owns($this->project) and !$this->project->isConfirmed($prize_rank))
     {
+
       $this->project->setConfirmed($prize_rank);
       $winner = $this->project->winners($prize_rank);
 
@@ -1709,6 +1718,7 @@ class Projects extends CI_Controller {
 
       if( !$this->projectWinner->requiresRating() )
       {
+        $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_no_feedback'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
         $this->project->payWinner($prize_rank);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1770,6 +1780,7 @@ class Projects extends CI_Controller {
       }
       if( $provider_rating )
       {
+        $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_client'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
         $this->load->model('notification', 'notification', true);
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
@@ -1779,6 +1790,7 @@ class Projects extends CI_Controller {
         if( !$this->project->refunded )
         {
           $this->project->payWinner($this->projectWinner->prize_rank);
+          $this->projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_complete_provider'], json_encode(array('contest_id' => $this->project->project_get_project_id())));
           $this->session->set_usermsg(2, 'The prize has been transferred to your account.');
         }
         else
@@ -1795,23 +1807,6 @@ class Projects extends CI_Controller {
         }
       }
 
-      foreach( $this->project->winners() as $winner )
-      {
-
-        $this->projectWinner->load($winner);
-        if(
-           !$this->projectWinner->requiresRating()
-           or !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner))
-           or ( count($this->project->prizes(true)) > 0 ) )
-        {
-          $this->project->status = project::$_STATUS['Wrap Up'];
-          break;
-        }
-        else
-        {
-          $this->project->status = project::$_STATUS['Complete'];
-        }
-      }
       $this->project->last_rated = date('Y-m-d H:i:s');
       $this->project->save();
 
@@ -2153,11 +2148,11 @@ class Projects extends CI_Controller {
 
       if( $type == 'publish' )
       {
-        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'extend' )
       {
-        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'prizes' )
       {

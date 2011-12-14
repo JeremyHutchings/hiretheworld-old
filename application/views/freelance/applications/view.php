@@ -12,11 +12,12 @@
         <? endif ?>
         </div>
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
-        <? $increment = $job->isHourly() ? '/hr' : ($job->isPerUnit() ? '/unit' : '') ?>
+        <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
         <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), true).$increment ?></div>
         <? if($job->isFixed()): ?>
         <div class = "header span-3 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         <? endif ?>
+        <?= form_hidden('bid-increment', $increment); ?>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
         <?= form_hidden('view-bid', $application->terms()->bid()) ?>
         <?= form_hidden('view-upfront-payment', $application->terms()->upfront_payment) ?>
@@ -25,7 +26,7 @@
             <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
           </div>
         <? endif ?>
-        
+
         <div class = "span-11">
         <? if( count( $application->files() ) ): ?>
           <div class="span-11 last header-lg prepend-top">Files:</div>
@@ -38,11 +39,11 @@
         <div class="span-11 last header-lg prepend-top">Cover Letter:</div>
       </div>
       <div class="span-11 last header-sm append-bottom" id = "coverletter-content"><?= auto_link(nl2br($application->_html->cover_letter)) ?></div>
-      
+
       <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
     </div>
 
-    <div class = "right-col span-12 last">      
+    <div class = "right-col span-12 last">
       <?
         $message = $application->allowMessage($this->auth_user);
         $bidChange = $application->allowBidChange();
@@ -99,8 +100,8 @@
               <?= form_label('Change delivery date? (optional)', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_dropdown('delivery', $deliveries, '', 'class="span-4"') ?>
             </div>
-          <? endif ?>          
-          
+          <? endif ?>
+
           <div class="span-12 last fileinputs">
             <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
             <? if( $message ): ?>

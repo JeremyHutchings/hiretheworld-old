@@ -140,7 +140,7 @@
       <li class="<?= ($page == 'invited')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id. '/invited') ?>">Invitations<? $cnt = $job->numberOfInvitations(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
-      <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
+      <li class="<?= ($page == 'rejected')? 'current' :'' ?> last">
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id.'/rejected') ?>">Declined<? $cnt = $job->numberOfCandidates('rejected'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
     <? endif ?>
