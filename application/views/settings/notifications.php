@@ -14,7 +14,7 @@
     </div>
     
     <? // EVENT TYPES within the current group ?>
-    <div class="span-19 last hidden prepend-top">
+    <div class="span-19 last hidden prepend-top-half">
       <? foreach( $group['content'] as $key => $value ): ?>
         <div class = "span-18 last prepend-quarter">
           <?= form_label($value['label'], $key) ?>
@@ -29,31 +29,31 @@
 
       <? // CUSTOM FILTERS for new projects digest emails ?>
       <? if( $groupCode == 8 ): ?>  
-        <div class="span-18 last prepend-top prepend-half">
-          <div class = "span-6 bold">
+        <div class="span-18 last prepend-half">
+          <div class = "span-8 append-10 bold">
             Here are your saved customized filters. Check the ones you would like to be emailed about:
           </div>
-          <div class = "span-11 last">
+          <div class = "span-11 last prepend-top">
             <? if( empty($filters) ): ?>
               You have no customized filters.
             <? endif ?>
             <? foreach($filters as $filter): ?>
               <? $filter = $filterObj->load($filter) ?>
               <div class="span-11 last">
-                <?= form_checkbox('filters[]', $filter->id,$this->auth_user->hasSubscribed($filter, 50004), 'id="filter_'.$filter->id.'"') ?>
-                <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work"><?= $filter->_html->name ?></a>
+                <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work" class="filter-label"><?= $filter->_html->name ?></a>
+                <?= form_checkbox('filters[]', $filter->id,$this->auth_user->hasSubscribed($filter, 50004), 'id="filter_'.$filter->id.'" class="span-1"') ?>
               </div>
             <? endforeach ?>            
           </div>
 
-          <div class="span-11 last prepend-6 prepend-top">
+          <div class="span-11 last append-6 prepend-top">
             <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
           </div>
           <hr class = "span-11 push-4 prepend-top">
 
           <? // WEEKDAYS for new projects digest emails ?>
           <div class="span-18 last days" id="<?= '_26'?>">
-            <strong class="span-18 last">What day(s) of the week:</strong>
+            <strong class="span-18 last">What day(s) of the week would you like to be notified?</strong>
             <div class = "span-11">
               <label for="everyday-select" class="days">Everyday</label>
               <?= form_checkbox('', '', false, 'id = "everyday-select"') ?>
