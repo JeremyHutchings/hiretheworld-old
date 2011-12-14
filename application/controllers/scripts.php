@@ -233,6 +233,13 @@ class Scripts extends CI_Controller {
     unlink($link);
   }
 
+  function saveJob($jobId)
+  {
+    $this->load->model('job');
+    $this->job->read($jobId);
+    $this->job->save();
+  }
+
   /*function sendMail()
   {
     $this->load->helper('email');
