@@ -79,27 +79,10 @@ var registrationValidator = {
 };
 
 $(function(){
+  $('select[name="countryCode"]').change(changeCountry);
+
   $('input[name="country_code"], input[name="area_code"], input[name="phone_number"]').change(function(ev) {
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
     $('input[name="phone"]').val( number );
-  });
-
-  $('select[name="countryCode"]').change(function(ev) {
-    var state_div = $('#state-div'),
-        url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $.getJSON(url, function(data) {
-      if ( data.length > 0 ) {
-        var options = '<select name="state" class="required account-info cc-info"><option value="">Select One ...</option>';
-        for ( i = 0; i < data.length; i++ ) {
-          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
-        }
-        options += '</select><span style = "color: red;"> *</span>';
-        state_div.html(options);
-      } else {
-        var input = $('<input type="text" name="state" class="account-info cc-info" maxlength = "50" />');
-        state_div.html('');
-        $('#state-div').append(input);
-      }
-    });
   });
 });
