@@ -1,18 +1,17 @@
 .portalBlock {
-  border: solid 1px #666666;
+  border: solid 1px #e5e6e6;
   border-radius: 6px;
   -moz-border-radius: 6px;
   margin-bottom: 20px;
 }
 .portalBlock .portalHeader {
   position: relative;
-  background-color: #222222;
+  background-color: #e5e6e6;
   color: #ffffff;
   font-size: 13pt;
   font-weight: bold;
   text-align: left;
-  padding-top: 2px;
-  padding-bottom: 1px;
+  padding: 7px 0;
   height: 30px;
   border-top-left-radius: 5px;
   border-top-right-radius: 5px;
@@ -20,12 +19,13 @@
   -moz-border-radius-topright: 5px;
 }
 .portalBlock .portalHeader h3 {
-  color: #fff;
-  margin-left: 15px;
-  padding-top: 3px;
+  color: #000;
+  font-size: 18px;
+  font-weight: normal;
+  margin-left: 20px;
 }
 .portalBlock .portalFoot {
-  background-color: #e0e3fc;
+  background-color: #e5e6e6;
   color: #ffffff;
   height: 50px;
   border-bottom-left-radius: 6px;
@@ -84,12 +84,12 @@
 }
 
 .portalBlock .sectionEdit {
-  border: solid 2px #fecc34;
+  border: solid 2px #e5e6e6;
   border-radius: 6px;
   -moz-border-radius: 6px;
 }
 .portalBlock .portalHeaderEdit {
-  background-color: #fecc34;
+  background-color: #e5e6e6;
   color: #313131;
   font-size: 13pt;
   font-weight: bold;
@@ -142,7 +142,8 @@
 }
 
 .portalBlock .portalHeaderEdit h3 {
-  margin-left: 15px;
+  font-size: 28px;
+  margin-left: 10px;
   padding-top: 3px;
 }
 .portalContent .action {

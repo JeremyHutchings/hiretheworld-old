@@ -1034,7 +1034,7 @@ class Users extends CI_Controller {
     $data['view'] = 'users/browse-view';
     $data['view_tab'] = 'users/browse-provider-category';
     $data['page'] = 'provider-category';
-    $data['page_title'] = 'Browse Contractors';
+    $data['page_title'] = 'Browse People';
     $data['page_subtitle'] = ' ';
     $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
 
@@ -1207,7 +1207,7 @@ class Users extends CI_Controller {
     $data['page_number'] = $page_number;
 
     $data['assets'] = get_assets('users/browse');
-    $data['page_title'] = 'Browse Contractors';
+    $data['page_title'] = 'Browse People';
     $data['page_subtitle'] = ' ';
     $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
