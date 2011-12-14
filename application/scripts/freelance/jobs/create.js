@@ -82,7 +82,7 @@ function fillCountryCode(oSel)
 }
 
 $(function() {
-  $('#job-form').validate({
+  $('form#job-form').validate({
     rules: {
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -91,7 +91,7 @@ $(function() {
         remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
       },
       confirm_password: {
-        equalTo: $('input[name="password"]')
+        equalTo: $('form#job-form input[name="password"]')
       },
       number: {
         minlength: 4,
