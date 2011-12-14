@@ -67,7 +67,6 @@ $(function()
   });
 
   /* Event handlers */
-  $("input.disabled").click(function(ev){ev.preventDefault();});
   $('a#change-email').click(newEmail);
   $("#private-profile").click(function(ev){
     ev.preventDefault();
