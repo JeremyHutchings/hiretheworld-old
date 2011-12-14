@@ -46,7 +46,7 @@
     <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
     <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
   </div>
-  <div class = "span-14 last prepend-4">
+  <div class = "span-14 last prepend-5">
     <span class="hint" id = "tooltip">(Country Code)</span>
     <span class="hint" id = "tooltip">(Area Code)</span>
     <span class="hint prepend-quarter" id = "tooltip">(Dialing Number)</span>

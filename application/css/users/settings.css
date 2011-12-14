@@ -23,7 +23,7 @@
 }
 
 #preferences-form span.customcheck {
-  margin-left: 6px;
+  margin-left: 7px;
 }
 
 #preferences-form .clickable:hover {
@@ -32,7 +32,7 @@
 
 #setting-form label,
 #password-form label { 
-  width: 204px;
+  width: 194px;
   float: left;
   text-align: right;
   margin-right: 10px; 
@@ -41,12 +41,12 @@
 }
 
 #preferences-form label.days { 
-  width: 228px;
+  width: 248px;
 }
 
 #preferences-form label { 
   display: block;
-  width: 269px;
+  width: 259px;
   float: left;
   margin-left: 10px; 
   padding-top: 5px; 

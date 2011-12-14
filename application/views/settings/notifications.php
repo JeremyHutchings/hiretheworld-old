@@ -16,7 +16,7 @@
     <? // EVENT TYPES within the current group ?>
     <div class="span-19 last hidden prepend-top">
       <? foreach( $group['content'] as $key => $value ): ?>
-        <div class = "span-19 last">
+        <div class = "span-18 last prepend-quarter">
           <?= form_label($value['label'], $key) ?>
           <? if( isset($value['email_forced'])): ?>
             <input type="checkbox" value="<?= $key ?>" name="notifications[]" checked="1" class="span-1 disabled" />
@@ -29,8 +29,8 @@
 
       <? // CUSTOM FILTERS for new projects digest emails ?>
       <? if( $groupCode == 8 ): ?>  
-        <div class="span-18 last prepend-top prepend-1">
-          <div class = "span-6 bold align-right">
+        <div class="span-18 last prepend-top prepend-half">
+          <div class = "span-6 bold">
             Here are your saved customized filters. Check the ones you would like to be emailed about:
           </div>
           <div class = "span-11 last">
