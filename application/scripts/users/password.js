@@ -5,7 +5,7 @@ $(function(){
         remote:$('#base_url').val()+'validate/password'
       },
       confirm_password:{
-        equalTo:'input[name="new_password"]'
+        equalTo:'form#password-form input[name="new_password"]'
       }
     },
     messages: {
