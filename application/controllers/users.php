@@ -56,33 +56,33 @@ class Users extends CI_Controller {
 
     $data['user_name'] = '';
     $data['email_address'] = '';
-    $this->load->library('facebook');
-    $this->load->library('tweet');
+    //$this->load->library('facebook');
+    //$this->load->library('tweet');
 
-    if( $this->input->get('facebook_logout') )
-    {
-      $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
-      $token = config_item('facebook');
-      $token = 'fb_'.$token['appId'].'_access_token';
-      unset($this->session->userdata[$token]);
-      redirect('users/register');
-    }
-    if( $this->input->get('twitter_logout') )
-    {
-      $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
-      $this->tweet->logout();
-      redirect('users/register');
-    }
+    // if( $this->input->get('facebook_logout') )
+    // {
+    //   $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
+    //   $token = config_item('facebook');
+    //   $token = 'fb_'.$token['appId'].'_access_token';
+    //   unset($this->session->userdata[$token]);
+    //   redirect('users/register');
+    // }
+    // if( $this->input->get('twitter_logout') )
+    // {
+    //   $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
+    //   $this->tweet->logout();
+    //   redirect('users/register');
+    // }
 
-    if( $this->facebook->logged_in() )
-    {
-      $data['user_name'] = $this->facebook->name();
-      $data['email_address'] = $this->facebook->email();
-    }
-    elseif( $this->tweet->logged_in() )
-    {
-      $data['user_name'] = $this->tweet->user()->screen_name;
-    }
+    // if( $this->facebook->logged_in() )
+    // {
+    //   $data['user_name'] = $this->facebook->name();
+    //   $data['email_address'] = $this->facebook->email();
+    // }
+    // elseif( $this->tweet->logged_in() )
+    // {
+    //   $data['user_name'] = $this->tweet->user()->screen_name;
+    // }
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
     $data['selected_product'] = '';

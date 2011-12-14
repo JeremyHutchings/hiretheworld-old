@@ -76,45 +76,6 @@
   </div>
 
   <hr class="span-14 prepend-1 prepend-top" />
-
-  <div class="span-19 header-xlg">Twitter and Facebook Accounts</div>
-  <div class="span-19 prepend-top">
-    <span class = "span-7">
-    <? if( $this->auth_user->isConnected('facebook') ): ?>
-      Connected as <?= $this->facebook->name() ?><img src="<?= $this->facebook->picture() ?>" alt="avatar" />
-      <br />
-      <a href="<?= $this->facebook->getLogoutUrl() ?>">Disconnect from Facebook</a>
-    <? else: ?>
-      <a href="<?= $this->facebook->login_url() ?>">
-        <img src="<?= site_url('/application/images/facebook-connect.png')?>">
-      </a>
-    <? endif ?>
-    </span>
-    <span class = "span-7">
-    <? if( $this->auth_user->isConnected('twitter') ): ?>
-      Connected as <?= $this->twitter->user( $this->auth_user )->name ?><img src="<?= $this->twitter->user( $this->auth_user )->profile_image_url_https ?>" alt="avatar" />
-      <br />
-      <a href="<?= site_url('settings/?twitter_logout=1') ?>">Disconnect from Twitter</a>
-    <? else: ?>
-      <a href="<?= $this->twitter->login_url() ?>">
-        <img src="<?= site_url('application/images/twitter-connect.png') ?>" alt="Connect to Twitter" />
-      </a>
-    <? endif ?>
-    </span>
-  </div>
-  <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-15 bold">Auto-share the following actions:</div>
-    <div class = "prepend-1 span-13" id = "connect">
-      <? foreach($notifications as $key => $value): ?>
-        <div class = "span-13">
-          <?= form_checkbox(array('id' => 'sharing_'.$key, 'name' => 'sharings[]', 'value'=>$key, 'checked' => $this->auth_user->shares($key))) ?>
-          <?= form_label($value['shareable'], 'sharing_'.$key) ?>
-        </div>
-      <? endforeach ?>
-    </div>
-  </div>
-
-  <hr class="span-14 prepend-1 prepend-top" />
   <div class="span-9 prepend-half">&nbsp</div>
     <a href="#" class="action span-3" id = "btn-setting-save">Save Settings</a>
   </form>
