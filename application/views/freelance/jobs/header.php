@@ -46,12 +46,12 @@
        &nbsp; in &nbsp;
        <?= $breadcrumbStr ?>
     </div>
-    <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is
+    <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
-      <a href="#" class="pending"><?= $job->status() ?></a>
+      <a href="#" class="pending">Job Posting is <?= $job->status() ?></a>
       <div class = "prepend-small span-6 hidden pending-content"> Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.</div>
     <? else: ?>
-      <?= $job->status();?>
+      Job Posting is <?= $job->status();?>
     <?endif?>
     </span>
   </div>

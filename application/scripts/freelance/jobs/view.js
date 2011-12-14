@@ -74,7 +74,7 @@ $(function(){
     position: {
       my: 'right center',
       at: 'left center',
-      adjust: {x : -80, y: 0},
+      adjust: {x : -2, y: 0}
     },
     show: 'mouseover',
     hide: {
@@ -91,7 +91,7 @@ $(function(){
     position: {
       my: 'top center',
       at: 'bottom center',
-      adjust: {x : 0, y: 4}
+      adjust: {x : 0, y: 2}
     },
     show: 'mouseover',
     hide: 'mouseout'
