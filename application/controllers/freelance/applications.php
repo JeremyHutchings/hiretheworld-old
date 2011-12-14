@@ -21,6 +21,11 @@ class Applications extends CI_Controller {
     $this->load->model('UserFilter', 'UserFilter', true);
   }
 
+  /**
+   * generates a list of current user's job applications
+   *
+   * @param {string} $tab : optional filter by the application status
+   */
   public function mine($tab = 'open')
   {
     if( $this->auth_user->loggedIn() )
@@ -49,6 +54,9 @@ class Applications extends CI_Controller {
     }
   }
 
+  /**
+   * default controller function
+   */
   public function index()
   {
     $this->mine('open');
@@ -189,8 +197,8 @@ class Applications extends CI_Controller {
   }
 
   /**
-   * ajaxSave
-   *
+   * save 
+   * 
    * Saves a job application.
    *
    * @param string $redirect
@@ -463,7 +471,7 @@ class Applications extends CI_Controller {
   }
 
   /**
-   * Handles AJAX form submission when employers send messages to contractors
+   * Handles AJAX form submission when employer sends a message to a contractor
    */
   public function interview()
   {
@@ -665,7 +673,7 @@ class Applications extends CI_Controller {
 
         $this->load->model('notification', 'notification', true);
         $this->notification->assignmentStarted($this->application->assignment());
-
+        $this->notification->assignmentStartedOwner($this->application->assignment());
         if( $this->application->terms()->upfront_payment > 0 )
         {
           $this->load->model('payment', 'payment', true);
