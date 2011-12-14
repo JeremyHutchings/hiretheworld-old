@@ -29,6 +29,18 @@ class WithdrawalMethod extends BaseModel
   var $credential2;
   /** @var string */
   var $credential3;
+  /** @var integer */
+  var $ip_addr;
+  /** @var double */
+  var $ip_lat;
+  /** @var double */
+  var $ip_long;
+  /** @var float */
+  var $confidence;
+  /** @var double */
+  var $geo_lat;
+  /** @var double */
+  var $geo_long;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -142,8 +154,8 @@ class WithdrawalMethod extends BaseModel
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -239,5 +251,5 @@ class WithdrawalMethod extends BaseModel
       }
     }
     return $valid;
-	}
+  }
 }

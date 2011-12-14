@@ -1,6 +1,6 @@
-$(function(){  
-  var base_url = $('#base_url').val();  
-  
+$(function(){
+  var base_url = $('#base_url').val();
+
   $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
@@ -42,7 +42,7 @@ $(function(){
   $('input[name="provider_title"]').qtip({
     content: 'Ex. Art Director, Junior Writer, Data Entry Assistant',
     style: {
-      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
     },
     position: {
       my: 'left center',
@@ -57,7 +57,7 @@ $(function(){
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
-    var application_id = form.find('input[name = "application_id"]').val(); 
+    var application_id = form.find('input[name = "application_id"]').val();
     var job_id = form.find('input[name = "job_id"]').val();
     var errorBox = form.parent().find('div#error-box');
     loader.show();
@@ -94,7 +94,7 @@ $(function(){
     var msgs = form.parent().find('div.interview');
     var contract = $(this).parents('div#candidate').find('form#hire-page');
     $(contract).submit();
-    
+
   })
 
   $('a#hire-button').click(function(ev)
@@ -154,7 +154,7 @@ $(function(){
     })
 });
 
-// allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message 
+// allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message
 $('.notification-message-x').live('click',function(ev)
 {
   ev.preventDefault();
