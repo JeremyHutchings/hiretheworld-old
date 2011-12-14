@@ -256,28 +256,15 @@
 	padding-left: 16px;
 }
 
+.icon-ok {
+	background: url("/application/images/icon/ok.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 16px;
+}
+
 .icon-right {
 	padding-right: 16px;
 	padding-left: 0px;
 	background-position: right;
 	text-align: right;
-}
-
-.icon-noti-error {
-	background: url("../images/icon/noti_error.png") no-repeat left;
-	padding-left: 40px !important;
-	display: inline-block;
-	min-height: 50px;
-}
-.icon-noti-success {
-	background: url("../images/icon/noti_success.png") no-repeat left;
-	padding-left: 40px !important;
-	display: inline-block;
-	min-height: 50px;
-}
-.icon-noti-warn {
-	background: url("../images/icon/noti_warn.png") no-repeat left;
-	padding-left: 40px !important;
-	display: inline-block;
-	min-height: 50px;
 }
