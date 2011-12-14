@@ -77,6 +77,13 @@ class Entries extends CI_Controller {
     $this->load->model('country', 'country', true);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
+    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+    {
+      $this->load->model('province', 'province', true);
+      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+    }
+
     $data['comments'] = $this->project->comments();
     $data['author'] = $this->author;
     $data['entryObject'] = $this->entry;
@@ -265,6 +272,17 @@ class Entries extends CI_Controller {
   {
     $this->load->model('paymentmethod', 'paymentMethod', true);
     $this->entry->read($id);
+
+    // redirect to project if entry is deleted or withdrawn
+    if ((!$this->auth_user->isAdministrator()) && ($this->entry->deleted || $this->entry->withdrawn))
+    {
+      $this->load->model('project', 'project', true);
+      $this->project->read($this->entry->project_id);
+
+      redirect('designtourney/project/' . url_title($this->project->name) . '/entries/' . $this->project->id . '/');
+      return;
+    }
+
     if( !$this->auth_user->canView($this->entry) )
     {
       $this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
@@ -288,7 +306,7 @@ class Entries extends CI_Controller {
       }
       $this->load->model('country', 'country', true);
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['comments'] = $this->comment->designs( $this->entry->designer() );
+      $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
       $data['author'] = $this->author;
       $data['description'] = $this->entry->description;
       $data['disclaimer'] = $this->entry->disclaimer;
@@ -440,12 +458,26 @@ class Entries extends CI_Controller {
     }
     else
     {
-      $this->entry->deleted = 1;
+      $diff = diff('now', $this->entry->date);
+      if (($diff->days > 0) || ($diff->hours > 0))
+      {
+        $this->entry->withdrawn = 1;
+        $action = 'withdrawn';
+
+        $this->entry->watermark('withdrawn');
+      }
+      else
+      {
+        $this->entry->deleted = 1;
+        $action = 'deleted';
+      }
+
       $this->entry->save();
 
-      $this->session->set_usermsg(2, 'You have successfully withdrawn your entry.');
+      $this->session->set_usermsg(2, "You have successfully $action your entry.");
       redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
     }
+
   }
 
   public function generatePDF()

@@ -362,6 +362,10 @@
   float: left;
 
 }
+#entries .entries-block.deleted
+{
+  background-color: #aaaaaa;
+}
 #entries .word-wrap
 {
   word-wrap: break-word;

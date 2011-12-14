@@ -27,6 +27,10 @@ class Entry extends BaseModel
   /** @var integer */
   var $deleted;
   /** @var integer */
+  var $withdrawn;
+  /** @var integer */
+  var $old_withdrawn;
+  /** @var integer */
   var $private;
   /** @var integer */
   var $total_vote;
@@ -332,6 +336,7 @@ class Entry extends BaseModel
     $filetype = get_mime_by_extension('./application/tmp/'.$this->name());
     $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
     unlink('./application/tmp/'.$this->name());
+
     //small image//
     unset($config);
     $CI->image_lib->clear();
@@ -347,7 +352,6 @@ class Entry extends BaseModel
 
     $contents = file_get_contents('./application/tmp/'.$this->name());
     $CI->s3->putObject($this->name(), $contents, $bucket_small, 'authenticated-read', $filetype, null, true);
-    //small image//
     unlink('./application/tmp/'.$this->name());
   }
 
