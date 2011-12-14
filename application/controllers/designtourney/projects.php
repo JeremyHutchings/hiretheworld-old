@@ -625,7 +625,7 @@ class Projects extends CI_Controller {
         $data['budgetType'] = $this->project->budgetType();
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
-        $data['comments'] = $this->project->comments();
+        $data['comments'] = $this->project->comments($this->auth_user->isAdministrator());
         $data['budgetType'] = $this->project->budgetType();
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
