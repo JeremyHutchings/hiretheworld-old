@@ -3,12 +3,13 @@
   $empty_skills = true;
 ?>
 <? if( $edit or (!$empty_about and $user->sectionVisible('about')) ): ?>
-  <div class = "span-15 append-bottom" id = "section-container">
+  <div class = "span-15 append-bottom about" id = "section-container">
     <div class = "span-15">
       <div class = "span-8 last header-lg">About</div>
       <? if( $edit ): ?>
         <div class = "span-7 last align-right">
           <span class = "relative">
+            <div class = "arrow-right"></div>
             <div class="span-4 privacy-setting align-left" id="about">
               <div class = "span-4 not-last clickable <?= $user->privacyLevel('about', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
               <div class = "span-4 not-last clickable <?= $user->privacyLevel('about', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
@@ -26,7 +27,7 @@
     </div>
     <hr class = "section-divider">
     <div class = "span-15" id = "sub-section">
-      <?= form_hidden('section_name', 'about') ?>
+      <?= form_hidden('section_name', 'about', 'class = "about"') ?>
       <? if ( strlen($user->_html->about) > 0 ): ?>
       <div class = "span-15" id = "body">
         <?= nl2br($user->_html->about) ?>

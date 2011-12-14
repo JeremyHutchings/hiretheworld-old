@@ -1,3 +1,4 @@
+<? header("Content-Type: text/plain"); ?>
 <? if($section == 'about'): ?>
 <?= form_hidden('section_name', 'about') ?>
 <div class = "span-15" id = "body">

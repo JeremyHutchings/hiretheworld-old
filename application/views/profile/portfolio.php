@@ -23,26 +23,30 @@
       $thumbBucket = $portfolioObj::$_FILE_THUMB_BUCKET;
       $container = $this->config->item('container_bucket');
     ?>
-    <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
-      <div class = "center" id = "portfolio-box">
-        <? $thumbnail = get_link($container, $thumbBucket.'/'.$cur->id.'.png');
-        ?>
-        <?= form_hidden('link', $cur->file()->exists()?$cur->file()->link():'') ?>
-        <div class = "align-center portfolioFrame">
-          <a href="#" class = "portfolio-detail" id="<?= $cur->id ?>">
-            <img src = "<?=$thumbnail?>" />
-          </a>
+    <div class = "span-23" id = "portfolio-item-container">
+      <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
+        <div class = "center" id = "portfolio-box">
+          <? $thumbnail = get_link($container, $thumbBucket.'/'.$cur->id.'.png');
+          ?>
+          <?= form_hidden('link', $cur->file()->exists()?$cur->file()->link():'') ?>
+          <div class = "align-center portfolioFrame">
+            <a href="#" class = "portfolio-detail" id="<?= $cur->id ?>">
+              <img src = "<?=$thumbnail?>" />
+            </a>
+          </div>
         </div>
+        <? if( $edit ): ?>
+          <div class = "span-23 highlight hidden" id = "body-edit">
+          </div>
+        <? endif ?>
+      <? endforeach ?>
       </div>
-      <? if( $edit ): ?>
-        <div class = "span-23 highlight hidden" id = "body-edit">
-        </div>
-      <? endif ?>
-    <? endforeach ?>
   </div>
 </div>
 
 <div class = "span-23 idden" id = "portfolio-detail">
 </div>
+
+<div id="overlay" class="overlay" style="background: black; opacity: 0.5; height: 100%; width: 100%; position: fixed; display: none; left: 0px; top: 0px; z-index: 2000; "></div>
 
 

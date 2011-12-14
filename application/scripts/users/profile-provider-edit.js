@@ -1,6 +1,7 @@
 $(function(){
   var overview = $(this).find('div#overview');
-
+  $('li.add-portfolio-item').slice(4).hide();
+  $('ul#tabs li#overview').addClass('current');
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
 
@@ -11,19 +12,41 @@ $(function(){
       maxWidth: 120
     });
   }
+
+  var showPortfolioDetail = function() {
+    $('a.portfolio-detail').click(function(ev){
+      ev.preventDefault();
+      var id = $(this).attr('id');
+      var parent = $(this).parents('#section-container');
+      $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
+      {
+        parent.hide();
+        parent.next('#portfolio-detail').html(data.view).show();
+        $('a#show-portfolio').click(function(ev){
+          ev.preventDefault();
+          parent.show();
+          parent.next('#portfolio-detail').html('').hide();
+        });
+      });
+    });
+  }
   var updateSection = function(section, name, id) {
     id = typeof(id) == 'undefined' ? '' : id;
+    section.parents('div#section-container').find('a.add-info').hide();
     $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
     {
       section.show().html(data);
       onEditHandler();
-      if(name == 'skills') addAutocomplete(section.find('input[name="skill"]'), 0, false);
+      if(name == 'skills'){
+        addAutocomplete(section.find('input[name="skill"]'), 0, false);
+      }
         //$('textarea').autoResize();
       $('a.btn-submit-'+name).click(function(ev){
         ev.preventDefault();
         submitForm(name, section);
       });
 
+      // do we want portfolio to be submitted as well when click away?
       $('body').bind('click', function(e){
         if(section.is(':visible') && $(e.target).closest('#body-edit').length == 0 && $(e.target).closest('#body-add').length == 0 ){
           submitForm(name, section);
@@ -40,7 +63,7 @@ $(function(){
         ev.preventDefault();
         section.hide().html('');
         section.prev('#body').show();
-        section.parents('div#section-container').find('a.add-info#add-info').show();
+        section.parents('div#section-container').find('a.add-info').show();
         section.parents('div#section-container').find('a.icon').removeClass('active');
       }); 
     });     
@@ -59,11 +82,34 @@ $(function(){
     });
   }
 
+  var formValidate = function(form)
+  {
+    form.validate({
+      errorPlacement: function(error, element)
+      {
+        switch (element.attr('name'))
+        {
+          case 'start_month' :
+            feedbackPlacement(error, $('select[name="start_year"]'));
+            break;
+          case 'end_month' :
+            feedbackPlacement(error, $('select[name="end_year"]'));
+            break;
+          default :
+            feedbackPlacement(error, element);
+        } 
+      }
+    });
+  }
+
   var submitForm = function(name, section) {
     convertDates();
+    section.parents('div#section-container').find('a.icon').removeClass('active');
     var form = $('form#'+name+'-form');
+    formValidate(form);
     if(!form.valid()) return;
     loader();
+    $('div#overlay').show();
     form.ajaxSubmit({
       dataType: 'json',
       success: function(data) {
@@ -86,6 +132,9 @@ $(function(){
                   replace.parent().html(data.view);
                 }
               }
+              else if(name == 'portfolio')
+                section.parents('div#sub-section').find('div#portfolio-item-container').prepend(data.view);
+                //alert(section.parents('div#sub-section').find('div#portfolio-item-container').length);
               else{
                 if( section.parents('div#sub-section').find('#body').length > 0 )
                   section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
@@ -97,6 +146,7 @@ $(function(){
           section.parents('div#section-container').find('a.add-info#add-info').remove();
           mouseoverAction();
           mouseoutAction();
+          showPortfolioDetail();
         }
         else {
           if( data.action == 'login' ) window.location = base_url+'/users/login';
@@ -104,10 +154,15 @@ $(function(){
           else { }
         }
         $.modal.close();
+        $('div#overlay').hide();
       },
-      error: function(){$.modal.close();}
+      // error: function(err){alert(err.StatusCode);$.modal.close();}
+      error:function (xhr, textStatus, thrownError){
+        console.log(arguments);
+        $.modal.close();
+        $('div#overlay').hide();
+      } 
     });
-    
   }
 
   var closeOther = function(){
@@ -161,6 +216,21 @@ $(function(){
   }
   mouseoverAction();
   mouseoutAction();
+  showPortfolioDetail();
+
+  $('ul#tabs li').click(function(ev){
+    ev.preventDefault();
+    $(this).parent().find('li').removeClass('current');
+    $(this).addClass('current');
+    $('div.page-container').hide();
+    var name = $(this).attr('id');
+    $(this).parents('div#page-header').nextAll('div.page-container#'+name).show();
+    if(name != 'overview')
+     $('div#sidebar-container').hide(); 
+
+    else
+      $('div#sidebar-container').show(); 
+  })  
   
   $('a.icon').mouseover(function(){
     $(this).addClass('active');  
@@ -183,7 +253,6 @@ $(function(){
     ev.preventDefault();
     closeOther();
     parent = $(this).parents('div#section-container');
-    parent.find('a#edit-info.add-info').hide();
     updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());
     parent.find('#sub-section').find('#body').hide();
   });
@@ -193,7 +262,6 @@ $(function(){
     $(this).addClass('active');
     closeOther();
     parent = $(this).parents('div#section-container');
-    parent.find('a#add-info.add-info').hide();
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
 
@@ -201,6 +269,7 @@ $(function(){
   $('a#privacy').click(function(ev){
     ev.preventDefault();
     var setting = $(this).parent().find('div.privacy-setting');
+    setting.prev('div.arrow-right').toggle();
     setting.toggle();
     $(this).toggle(
       function(){
@@ -220,6 +289,7 @@ $(function(){
   {
     if($(this).hasClass('black')) {
       $(this).parent().hide();
+      $(this).parent().prev('div.arrow-right').hide();
       return;
     }
     loader();
@@ -230,6 +300,7 @@ $(function(){
       if(data == 1)
       {
         self.parent().hide().find('div').removeClass('black');
+        self.parent().prev('div.arrow-right').hide();
         self.addClass('black');
       }
       else
@@ -395,4 +466,27 @@ $(function(){
       }
     });
   }
+
+  $('li.add-portfolio-item a.add').click(function(ev){
+    ev.preventDefault();
+    $('div.page-container').hide();
+    $('div.page-container#overview').show();
+    var section_name = $(this).attr('id');
+    var section = $('div#section-container.'+section_name);
+    var body = section.find('div#body-add');
+    if(section_name == 'about')
+      body = section.find('div#body-edit');
+    var top = section.offset().top;
+    $('html,body').scrollTop(top);
+    updateSection(body, section_name);
+  });
+
+  $('li.add-portfolio-item a#add-status').click(function(ev){
+    $('textarea[name="status"]').focus();
+  });
+
+  $('li.add-portfolio-item a#add-keyword').click(function(ev){
+    $('div.placeholder#keyword').click();
+    $('textarea[name="keyword_description"]').focus();
+  })
 })

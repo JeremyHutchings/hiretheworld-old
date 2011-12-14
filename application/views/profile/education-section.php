@@ -4,12 +4,13 @@
 ?>
 
 <? if( $edit or (!$empty_education and $user->sectionVisible('education')) ): ?>
-<div class = "span-15 append-bottom" id = "section-container">
+<div class = "span-15 append-bottom education" id = "section-container">
   <div class = "span-15">
     <div class = "span-8 last header-lg">Education</div>
     <? if( $edit ): ?>
       <div class = "span-7 last align-right relative">
         <span class = "relative">
+          <div class = "arrow-right"></div>
           <div class="span-4 privacy-setting align-left" id="education">
             <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
             <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>

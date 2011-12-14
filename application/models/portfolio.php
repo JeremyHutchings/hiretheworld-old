@@ -61,7 +61,7 @@ class Portfolio extends BaseModel
     }
     else $this->db->where( 'user_id = '.$owner);
 
-    $this->db->order_by('ddate', 'DESC');
+    $this->db->order_by('id', 'DESC');
 
     return $this->db->from($this->_table)->get()->result();
   }
@@ -166,7 +166,6 @@ class Portfolio extends BaseModel
     $config['new_image'] = $thumb;
     $config['width'] = 190;
     $config['height'] = 190;
-
     if( create_thumb($config, $this->id.'.'.$folder_path['extension'], self::$_FILE_THUMB_BUCKET) )
     {
       unlink($thumb);

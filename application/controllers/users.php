@@ -979,9 +979,17 @@ class Users extends CI_Controller {
 
   function edit_about()
   {
-    $data['view'] = 'profile/about-edit';
-    $data['user'] = $this->auth_user;
-    $this->load->view($data['view'], $data);
+    if($this->auth_user->loggedIn())
+    {
+      $data['view'] = 'profile/about-edit';
+      $data['user'] = $this->auth_user;
+      $this->load->view($data['view'], $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your profile.');
+      redirect('users/login');
+    }
   }
 
   function processAbout()
@@ -1041,6 +1049,7 @@ class Users extends CI_Controller {
     {
       $this->load->model('skill', 'skill', true);
       $data['skills'] = $this->skill->all();
+      $data['numberOfFeatured'] = $this->auth_user->numberOfFeaturedSkills();
       if ($skillId)
         $data['skillData'] = $this->auth_user->getSkill($skillId);
      
@@ -1434,13 +1443,16 @@ class Users extends CI_Controller {
           $this->load->library('image_lib');
           $this->image_lib->clear();
           $this->image_lib->initialize($config);
-          $this->image_lib->convert('png');
+          $this->image_lib->convert('png', true);
           $original = $data['file_path'].$data['raw_name'].'.png';
+          $data['full_path'] = $data['file_path'].$data['raw_name'].'.png';
+          $data['file_name'] = $data['raw_name'].'.png';
           $this->portfolio->createThumb($original);
           if( !$this->file->save($data, true) )
             $errors = 'Error uploading file. Please try again.';
         }
-        if($errors){
+        if($errors)
+        {
           $ret = array(
             'success' => false,
             'action'  => 'error',
@@ -1460,7 +1472,6 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in to edit your description.');
       $ret = array(
           'success' => false,
           'action' => 'login'
@@ -1536,7 +1547,7 @@ class Users extends CI_Controller {
     }
   }
 
-  function profile($username = '', $page = 'overview', $viewPublic = null)
+  function profile($username = '', $viewPublic = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
     {
@@ -1568,14 +1579,38 @@ class Users extends CI_Controller {
 
     $this->fr_user = $this->user->childModel('fr_user');
     $this->dt_user = $this->user->childModel('dt_user');
+
+    // models
     $this->load->model('project', 'project', true);
     $this->load->model('job', 'job', true);
     $this->load->model('category', 'category', true);
     $this->load->model('skill', 'skill', true);
+    $this->load->model('assignment', 'assignment', true);
+    $this->load->model('projectwinner', 'projectwinner', true);
+    $this->load->model('subcategory', 'subcategory', true);
+    $this->load->model('employment', 'employment', true);
+    $this->load->model('education', 'education', true);
+    $this->load->model('users_links', 'users_links', true);
+    $this->load->model('portfolio', 'portfolio', true);
+    $this->load->model('file');
+    $this->load->model('users_links', 'users_links', true);
+    
     $this->load->helper( 'encoding_helper' );
 
+    // Passing models to the view
+    $data['categoryObject'] = $this->category;
+    $data['subcategoryObject'] = $this->subcategory;
+    $data['skillObject'] = $this->skill;
+    $data['employmentObject'] = $this->employment;
+    $data['educationObject'] = $this->education;
+    $data['users_links'] = $this->users_links->all($this->user->id);
     $data['systemProjectObj'] = $this->systemproject;
-
+    $data['assignmentObject'] = $this->assignment;
+    $data['projectwinnerObject'] = $this->projectwinner;
+    $data['projectObject'] = $this->project;
+    $data['jobObject'] = $this->job;
+    $data['fileObj'] = $this->file;
+    $data['portfolioObj'] = $this->portfolio;
     $data['user'] = $this->user;
     $data['fr_user'] = $this->fr_user;
     $data['dt_user'] = $this->dt_user;
@@ -1583,19 +1618,10 @@ class Users extends CI_Controller {
     $data['countries'] = $this->getCountries();
     $data['skills'] = $this->skill->all();
 
-    $this->load->model('assignment', 'assignment', true);
-    $data['assignmentObject'] = $this->assignment;
-
-    $this->load->model('projectwinner', 'projectwinner', true);
-    $data['projectwinnerObject'] = $this->projectwinner;
-
     $data['view'] = 'profile/view';
 
-    $data['projectObject'] = $this->project;
-    $data['jobObject'] = $this->job;
     $data = array_merge($data, $this->getUserFeedback($this->user));
     
-    $data['page'] = $page;
     $data['page_title'] = 'Profile of '.$this->user->user_name;
     $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
     
@@ -1603,57 +1629,12 @@ class Users extends CI_Controller {
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
-    $this->load->model('portfolio', 'portfolio', true);
-    $data['portfolioObject'] = $this->portfolio;
-
-    if ($page == 'overview')
-    {
-      $this->load->model('category', 'category', true);
-      $this->load->model('subcategory', 'subcategory', true);
-      $this->load->model('employment', 'employment', true);
-      $this->load->model('education', 'education', true);
-      $this->load->model('users_links', 'users_links', true);
-
-      // Passing models to the view
-      $data['categoryObject'] = $this->category;
-      $data['subcategoryObject'] = $this->subcategory;
-      $data['skillObject'] = $this->skill;
-      $data['employmentObject'] = $this->employment;
-      $data['educationObject'] = $this->education;
-      $data['users_links'] = $this->users_links->all($this->user->id);
-      
-    }
-    elseif ($page == 'portfolio')
-    {
-      $this->load->model('category', 'category', true);
-      $this->load->model('file');
-      $data['fileObj'] = $this->file;
-      $data['portfolioObj'] = $this->portfolio;
-      $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
-      $data['portfolio'] = $this->portfolio->all($this->user->id);
-    }
-    elseif ($page == 'feedback')
-    {
-      $this->load->model('candidate');
-      $this->load->model('users_links', 'users_links', true);
-      $data['candidate'] = $this->candidate;
-    }
-
-    if( $this->auth_user->user_name && $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
-    {
-      $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
-      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
-      $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-    }
-    else $data['openJobs'] = array();
+    $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
+    $data['portfolio'] = $this->portfolio->all($this->user->id);
+    
 
     $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
-    
-    $data['page'] = $page;
-    $data['page_title'] = 'Profile of '.$this->user->user_name;
 
-    $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
-    
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
     $data['filter_type'] = 'all';

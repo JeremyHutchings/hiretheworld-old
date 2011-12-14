@@ -4,46 +4,32 @@
   <?= form_hidden('id',$education->id) ?>
   <div class="container span-15">
     <div class = "span-15">
-      <div class="span-3 last prepend-top1">
-        <?= form_label('School:','school') ?>
-      </div>
-      <?= form_input('school',$education->school,'class="required span-10"') ?>
+      <?= form_label('School', 'school', array('class'=>'span-3 last prepend-top1')) ?>
+      <?= form_input('school',$education->school,'class="required span-10" id = "school"') ?>
     </div>
-    <div class="span-3 last prepend-top1">
-      <?= form_label('Area of Study:','area_of_study') ?>
-    </div>
-    <?= form_input('area_of_study',$education->area_of_study,'class="required span-4 last"') ?>
-    <div class="span-2 last prepend-small prepend-top1">
-      <?= form_label('Degree:','degree') ?>
-    </div>
-    <div class="span-5 last">
-      <?= form_input('degree',$education->degree,'class="required span-4"') ?>
+    <div class = "span-15">
+      <?= form_label('Area of Study', 'area_of_study', array('class'=>'span-3 last prepend-top1')) ?>
+      <?= form_input('area_of_study',$education->area_of_study,'class="required span-4 last" id = "area_of_study"') ?>
+      <?= form_label('Degree', 'degree', array('class'=>'span-2 last prepend-top1 prepend-small')) ?>
+      <?= form_input('degree',$education->degree,'class="required span-4" id = "degree"') ?>
     </div>
     <div class = "span-15 prepend-top">
-      <div class = "left append-small prepend-top1">
-        <?= form_label('From:','start_month') ?>
-      </div>
+      <?= form_label('From:', 'start_month', array('class'=>'left last prepend-top1 append-small')) ?>
       <?= form_dropdown('start_month',$months,$education->start('month'),'class="required span-3"') ?>
       <?= form_dropdown('start_year',$years,$education->start('year'),'class="required span-3"') ?>
-      <div class = "left append-small prepend-top1">
-        <?= form_label('To:','end_month') ?>
-      </div>
+      <?= form_label('To:', 'end_month', array('class'=>'left append-small prepend-top1')) ?>
       <div class = "left" id ="to-date">
         <?= form_dropdown('end_month',$months,$education->end('month'),'class="required span-3"') ?>
         <?= form_dropdown('end_year',$years,$education->end('year'),'class="required span-3"') ?>
       </div>
       <div class="span-2 last dependancy">
-      <?= form_checkbox(array('name'=>'present','id'=>'present_education_'.$education->id,'value'=>1,'checked'=>is_null($education->end_date))) ?>
-      <?= form_label('Present','present_education_'.$education->id) ?>
+        <?= form_checkbox(array('name'=>'present','id'=>'present_education_'.$education->id,'value'=>1,'checked'=>is_null($education->end_date))) ?>
+        <?= form_label('Present','present_education_'.$education->id, array('class = "prepend-top1"')) ?>
+      </div>
     </div>
-    </div>
-    
-    
-    <div class="span-15 prepend-top">
-      <?= form_label('Description','description') ?>
-    </div>
+    <?= form_label('Description','description', array('class'=>'span-15 prepend-top')) ?>
     <div class="span-15 append-bottom last">
-      <?= form_textarea('description',$education->description,'class="required span-15" maxlength=500') ?>
+      <?= form_textarea('description',$education->description,'class="required span-15" maxlength=500 id="description"') ?>
     </div>
   </div>
   <div class="span-15 align-right">

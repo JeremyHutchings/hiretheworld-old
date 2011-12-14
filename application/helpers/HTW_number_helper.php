@@ -31,3 +31,8 @@
     $money = str_replace('$', '', $money);
     return floatval($money);
   }
+
+  function pivotNumber($maxValue, $number, $value)
+  {
+    return $number * $value > $maxValue ? $maxValue : $number * $value;
+  }

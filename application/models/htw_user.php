@@ -1401,7 +1401,23 @@ class HTW_User extends BaseModel
 
   public function getFeaturedSkills()
   {
-    return $this->db->select('skills_and_subcategories.name')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit(5)->get()->result();
+    return $this->db->select('skills_and_subcategories.name')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+  }
+
+  public function numberOfFeaturedSkills()
+  {
+    return $this->db->select('COUNT(*) cnt')->where(array('featured'=>1, 'user_id'=>$this->id))->get('users_skills')->row()->cnt;
+  }
+
+  public function isFeaturedSkill($skill_id)
+  {
+    return $this->db->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get('users_skills')->row()->featured == 1;
+  }
+
+  // @todo: allow different types of users to have different number of featured skills
+  public function numberOfFeaturedSkillAllowed()
+  {
+    return 5;
   }
 
   /**
@@ -1678,12 +1694,12 @@ class HTW_User extends BaseModel
     {
       return 0;
     }
-
-    $categoryCount   = count($this->categories());
-    $skillsCount     = count($this->skills());
-    $employmentCount = count($this->employments());
-    $educationCount  = count($this->education());
-    $portfolioCount  = count($this->portfolio());
+    // totally up to be more than 100% so user have the flexibility to fill in fields they want
+    $featuredSkillsCount = count($this->numberOfFeaturedSkills());
+    $skillsCount         = count($this->skills());
+    $employmentCount     = count($this->employments());
+    $educationCount      = count($this->education());
+    $portfolioCount      = count($this->portfolio());
 
     // start with 5% for registering
     $rate = 0.05;
@@ -1694,19 +1710,15 @@ class HTW_User extends BaseModel
     // confirm email is worth 5%
     $rate += $this->confirmed ? 0.05 : 0;
 
-    $rate += $categoryCount > 0 ? 0.05 : 0;
-    $rate += $skillsCount > 2 ? 0.15 : $skillsCount * 0.05;
-    $rate += $employmentCount > 1 ? 0.1 : $employmentCount * 0.05;
-    $rate += $educationCount > 0 ? 0.05 : 0;
-    $rate += $portfolioCount > 2 ? 0.15 : $portfolioCount * 0.05;
-    $rate += !empty($this->availability) ? 0.05 : 0;
-    $rate += !empty($this->title) ? 0.05 : 0;
-    $rate += !empty($this->role_id) ? 0.05 : 0;
-    $rate += !empty($this->about) ? 0.05 : 0;
-    $rate += !empty($this->hourly_rate) ? 0.05 : 0;
-    $rate += !empty($this->english_lvl) ? 0.05 : 0;
+    $rate += pivotNumber(0.25, $skillsCount, 0.05);
+    $rate += pivotNumber(0.15, $employmentCount, 0.05);
+    $rate += pivotNumber(0.1, $employmentCount, 0.05);
+    $rate += pivotNumber(0.15, $portfolioCount, 0.05);
+    $rate += pivotNumber(0.10, $featuredSkillsCount, 0.05);
+    $rate += !empty($this->status) ? 0.05 : 0;
+    $rate += !empty($this->about) ? 0.1 : 0;
 
-    return $rate;
+    return $rate > 1 ? 1 : $rate;
   }
 
   /**
@@ -1724,11 +1736,11 @@ class HTW_User extends BaseModel
     case 'categories':
       return ( count($this->categories()) > 0 );
     case 'skills':
-      return ( count($this->skills()) > 2 );
+      return ( count($this->skills()) > 4 );
     case 'employment':
-      return ( count($this->employments()) > 1 );
+      return ( count($this->employments()) > 2 );
     case 'education':
-      return ( count($this->education()) > 0 );
+      return ( count($this->education()) > 1 );
     case 'availability':
       return !empty($this->availability);
     case 'title':
@@ -1743,6 +1755,12 @@ class HTW_User extends BaseModel
       return !empty($this->english_lvl);
     case 'portfolio':
       return ( count($this->portfolio()) > 2 );
+    case 'keyword':
+      return !empty($this->keyword_description);
+    case 'status':
+      return !empty($this->status);
+    case 'featured_skill':
+      return (count($this->numberOfFeaturedSkills() > 2));
     default:
       return false;
     }

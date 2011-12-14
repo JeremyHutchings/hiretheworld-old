@@ -55,7 +55,7 @@
           <a href = "#add-new-featured-skill" class = "add-info">+Make some of your skills featured to show here</a>
         <? else: ?>
           <? foreach($featuredSkills as $skill): ?>
-            <a class = "action yellow sticky small append-bottom1"><?= $skill->name ?></a>
+            <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
           <? endforeach ?>
         <? endif ?>
       </div>
@@ -66,13 +66,13 @@
   <? // Tabs ?>
   <? $viewPublic = $edit ? '' : ($owns?'/true':'') ?>
   <ul id="tabs" class="buttons dark-grey">
-    <li class="first <?= ($page == 'overview') ? 'current' : '' ?>">
+    <li class="first" id = "overview">
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/overview'.$viewPublic) ?>" title="Overview">Overview</a>
     </li>
-    <li class="<?= ($page == 'feedback') ? 'current' : '' ?>">
+    <li class="" id = "feedback">
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/feedback'.$viewPublic) ?>" title="Feedback & History">Feedback &#38; History</a>
     </li>
-    <li class="last <?= ($page == 'portfolio') ? 'current' : '' ?>">
+    <li class="last" id = "portfolio">
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/portfolio'.$viewPublic) ?>" title="Portfolio">Portfolio</a>
     </li>
   </ul>

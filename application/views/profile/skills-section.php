@@ -5,12 +5,13 @@
 
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
 
-<div class = "span-15 append-bottom" id = "section-container">
+<div class = "span-15 append-bottom skills" id = "section-container">
   <div class = "span-15" id = "add-new-featured-skill">
     <div class = "span-8 last header-lg">Skills</div>
     <? if( $edit ): ?>
       <div class = "span-7 last align-right relative">
         <span class = "relative">
+          <div class = "arrow-right"></div>
           <div class="span-4 privacy-setting align-left" id="skills">
             <div class = "span-4 not-last clickable <?= $user->privacyLevel('skills', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
             <div class = "span-4 not-last clickable <?= $user->privacyLevel('skills', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
