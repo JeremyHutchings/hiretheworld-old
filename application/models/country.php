@@ -43,12 +43,16 @@ class Country extends BaseModel
   }
 
   /**
-   * Reads the values of the database row in based on the country code
+   * Reads the values of the database row in based on the country code or id
    *
    */
   function readByCode($code)
   {
-    $this->load( $this->db->where( array('code'=>$code) )->get($this->_table)->row() );
+    if(is_numeric($code))
+      $this->db->where(array('id' => $code));
+    else
+      $this->db->where(array('code' => $code));
+    $this->load( $this->db->get($this->_table)->row() );
   }
 
   public function validateChild()
