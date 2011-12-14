@@ -216,7 +216,7 @@ class Settings extends CI_Controller {
 
     $this->htw_user->saveNotifications();
     $this->session->set_usermsg(2, 'Your notifications settings have been saved.');
-    redirect('settings/email');
+    redirect('settings/notifications');
   }
 
   private function changePersonal()

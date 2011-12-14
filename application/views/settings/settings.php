@@ -7,8 +7,7 @@
 
   <? if ( $this->auth_user->hasRole('Client') ): ?>
   <div class = "span-19 last prepend-top ">
-    <?= form_label('Company Name', 'company_name') ?>
-    <span class="hint"> (Optional):</span>
+    <?= form_label('Company Name (optional):', 'company_name') ?>
     <?= form_input('company_name', $this->auth_user->company_name, 'maxlength = "50"') ?>
   </div>
   <? endif ?>
