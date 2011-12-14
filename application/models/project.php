@@ -1942,11 +1942,17 @@ class Project extends BaseProject
    *
    * @return array : stdClass (comments)
    */
-  public function comments()
+  public function comments($deleted = 0)
   {
     if( !isset($this->_custom_vars['_comments']) )
     {
-      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where( array('dt_projects_comments.project_id'=>$this->id, 'comments.deleted'=>0) )->order_by('comments.date', 'desc')->get()->result();
+      $conditions = array('dt_projects_comments.project_id'=>$this->id);
+      if (empty($deleted) )
+      {
+        $conditions['comments.deleted'] = 0;
+      }
+
+      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;

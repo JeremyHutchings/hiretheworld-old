@@ -306,7 +306,7 @@ class Entries extends CI_Controller {
       }
       $this->load->model('country', 'country', true);
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-      $data['comments'] = $this->comment->designs( $this->entry->designer() );
+      $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
       $data['author'] = $this->author;
       $data['description'] = $this->entry->description;
       $data['disclaimer'] = $this->entry->disclaimer;
