@@ -30,7 +30,8 @@
   text-decoration: none;
 }
 
-#setting-form label { 
+#setting-form label,
+#password-form label { 
   width: 204px;
   float: left;
   text-align: right;
@@ -56,7 +57,8 @@
   margin-top: 7px;
 }
 
-#setting-form input[type="text"] {
+#setting-form input[type="text"],
+#password-form input[type="password"] {
   width: 250px;
 }
 

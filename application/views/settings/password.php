@@ -3,20 +3,21 @@
   <div id="page-content" class="span-19 last">
    	<div class="span-19 header-xlg">Change your password</div>
     <div class = "span-19 last prepend-top">
-      <div class = "prepend-third span-5 align-right bold prepend-top1">Current Password:</div>
-      <?= form_password('password', null, 'class="span-8 forget required" maxlength = "50"') ?>
+      <?= form_label('Current Password:', 'password') ?>
+      <?= form_password('password', null, 'class="forget required" maxlength = "50"') ?>
     </div>
     <div class = "span-19 last prepend-top">
-      <div class = "prepend-third span-5 align-right bold prepend-top1">New Password:</div>
-      <?= form_password('new_password', null, 'class="span-8 forget required" maxlength = "50"') ?>
+      <?= form_label('New Password:', 'new_password') ?>
+      <?= form_password('new_password', null, 'class="forget required" maxlength = "50"') ?>
     </div>
     <div class = "span-19 last prepend-top">
-      <div class = "prepend-third span-5 align-right bold prepend-top1">Confirm New Password:</div>
-      <?= form_password('confirm_password', null, 'class="span-8 forget required" maxlength = "50"') ?>
+      <?= form_label('Confirm New Password:', 'confirm_password') ?>
+      <?= form_password('confirm_password', null, 'class="forget required" maxlength = "50"') ?>
     </div>
 
-  	<hr class="span-14 prepend-1 prepend-top" />
-    <div class="span-9 prepend-half">&nbsp</div>
-  	<a href="#" class="action" id = "btn-password-save">Change Password</a>
+  	<hr class="span-12 prepend-1 prepend-top" />
+    <div class="span-16 prepend-8">
+      <a href="#" class="action" id = "btn-password-save">Change Password</a>
+    </div>
   </div>
 </form>
