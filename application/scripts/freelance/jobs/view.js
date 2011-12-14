@@ -66,34 +66,35 @@ $(function(){
     }
   });
 
-  $('.invite').qtip({
-    content: $('.invite').next('.invite-content').html(),
-    style: {
-      classes: 'ui-tooltip-dark ui-tooltip-youtube'
-    },
-    position: {
-      my: 'left center',
-      at: 'right center'
-    },
-    show: 'mouseover',
-    hide: 'mouseout'
-  });
-
   $('.pending').qtip({
     content: $('.pending').next('.pending-content').html(),
     style: {
-      classes: 'ui-tooltip-dark ui-tooltip-youtube',
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
     },
     position: {
-      my: 'bottom right',
+      my: 'right center',
       at: 'left center',
-      adjust: {x : 0, y: 0}
+      adjust: {x : -80, y: 0},
     },
     show: 'mouseover',
     hide: {
       event: 'mouseout',
       delay: 2000
     }
+  });
+
+  $('.invite').qtip({
+    content: $('.invite').next('.invite-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+      adjust: {x : 0, y: 4}
+    },
+    show: 'mouseover',
+    hide: 'mouseout'
   });
 
   $('input[name="provider_title"]').qtip({
