@@ -22,7 +22,8 @@ module FormFillHelper
     sendKeys $driver[:xpath => "//form[@id='register-form']//input[@name='confirm_password']"], '1234'
     click $driver[:name => 'user_agreement']
     click $driver[:name => 'newsletter']
-    click $driver[:xpath => "//form[@id='register-form']/div/div[3]/div[4]/a"]
+    # click $driver[:xpath => "//form[@id='register-form']/div/div[3]/div[4]/a"]
+    click $driver[:class => 'btn-submit']
     wait_for_page_load
   end
 
