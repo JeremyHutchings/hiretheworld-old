@@ -6,9 +6,11 @@
   <body>
     <div class="container">
       <!-- Header Starts -->
-      <div>
-        <img class="m_logo" src="<?= HTW.'application/images/htw_b_sm.png'?>" alt="HiretheWorld" />
-      </div>
+      <? if( !isset($exclude_header) ): ?>
+        <div>
+          <img class="m_logo" src="<?= HTW.'application/images/htw_b_sm.png'?>" alt="HiretheWorld" />
+        </div>
+      <? endif ?>
       <div>
         <? $this->load->view($view); ?>
         <? if( !isset($exclude_footer) ): ?>

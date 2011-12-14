@@ -2025,9 +2025,12 @@ class Projects extends CI_Controller {
 
   public function sendNewsletter()
   {
-    $data['contests'] = $this->project->newsletterContests();
-    $data['jobs'] = $this->project->newsletterJobs();
-    $this->load->view('emails/newsletter', $data);
+    $data['contests'] = $this->project->newsletterContests(2);
+    $data['jobs'] = $this->project->newsletterJobs(4);
+    $data['view'] = 'emails/newsletter';
+    $data['exclude_header'] = true;
+    $data['exclude_footer'] = true;
+    $this->load->view('emails/email', $data);
   }
 
 /**********************************************************

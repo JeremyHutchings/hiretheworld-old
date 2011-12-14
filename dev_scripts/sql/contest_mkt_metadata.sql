@@ -31,6 +31,7 @@ CREATE  TABLE `mkt_metadata_niches` (
   `id` INT NOT NULL AUTO_INCREMENT ,
   `niche_name` VARCHAR(255) NOT NULL ,
   `targeted_keywords` TEXT NULL COMMENT 'one keyword phrase per line' ,
+  `niche_type` INT NULL,
   PRIMARY KEY (`id`) )
 COMMENT = 'List of marketing niches' ;
 
@@ -51,6 +52,13 @@ CREATE TABLE `mkt_metadata_types` (
   `type` VARCHAR(30) NOT NULL,
   PRIMARY KEY (`id`) )
 COMMENT = 'List of marketing types';
+
+drop table if exists `mkt_metadata_niches_types`;
+CREATE TABLE `mkt_metadata_niches_types` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `mkt_metadata_niche_type` VARCHAR(30) NOT NULL,
+  PRIMARY KEY (`id`) )
+COMMENT = 'List of marketing niche types';
 
 
 
