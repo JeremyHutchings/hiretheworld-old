@@ -36,7 +36,7 @@
       <? endif ?>
       <div class="span-24 comments">
         <? foreach($comments as $comment): ?>
-            <? $deleted = ($comment->deleted == 1) ? 'deleted"' : ''; ?>
+            <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
             <? $comment = $commentObject->load($comment); ?>
           <? if ($comment->author()->owns($project, true)): ?>
             <div class="span-24 comment owner">
