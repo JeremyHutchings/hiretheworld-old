@@ -1,24 +1,18 @@
 $(function(){
+  /* Form validation rules */
   $('form#password-form').validate({
-    rules: {
-      password: {
-        remote:$('#base_url').val()+'validate/password'
+    rules:{
+      password:{remote:$('#base_url').val()+'validate/password'},
+      confirm_password:{equalTo:'input[name="new_password"]'}
       },
-      confirm_password:{
-        equalTo:'input[name="new_password"]'
-      }
-    },
-    messages: {
-      password: {
-        remote:'Invalid password'
-      }
+    messages:{
+      password:{remote:'Invalid password'},
+      confirm_password:{equalTo: 'Please enter the same password'}
     }
   });
 
-  $('a#change-password').live('click',function(ev){
+  $('a#btn-password-save').live('click',function(ev){
     ev.preventDefault();
-    if ($('form#password-form').valid()){
-      $('form#password-form').submit();
-    }
+    $('form#password-form').submit();
   });
 });

@@ -75,7 +75,7 @@ class Settings extends CI_Controller {
     }
 
     $data['filter_tab'] = 'settings';
-    $data['assets'] = get_assets('users/settings');
+    $data['assets'] = get_assets('settings/settings');
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Settings';
     $data['page_description'] = '';
@@ -100,20 +100,12 @@ class Settings extends CI_Controller {
   public function password()
   {
     $this->checkLogged('Please log in to change your password');
+    $data['assets'] = get_assets('settings/password');
     $data['filter_tab'] = 'password';
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Password';
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
-  }
-
-  public function newEmail()
-  {
-    $this->checkLogged('Please log in to change your email');
-    $data['assets'] = get_assets('users/settings-email');
-    $data['page_title'] = 'Change Email';
-    $data['page_description'] = '';
-    $this->load->view('settings/email-change', $data);
   }
 
   public function notifications()
@@ -133,13 +125,22 @@ class Settings extends CI_Controller {
     }
     
     $data['filter_tab'] = 'notifications';
-    $data['assets'] = get_assets('users/settings');
+    $data['assets'] = get_assets('settings/notifications');
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Email Notifications';
     $data['page_description'] = '';
     $data['filters'] = $this->auth_user->filters();
     $data['filterObj'] = $this->userfilter;
     $this->load->view('includes/main', $data);
+  }
+
+  public function newEmail()
+  {
+    $this->checkLogged('Please log in to change your email');
+    $data['assets'] = get_assets('users/settings-email');
+    $data['page_title'] = 'Change Email';
+    $data['page_description'] = '';
+    $this->load->view('settings/email-change', $data);
   }
 
   public function saveSetting()

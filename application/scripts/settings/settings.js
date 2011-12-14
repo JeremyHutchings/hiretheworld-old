@@ -66,20 +66,15 @@ $(function()
     }
   });
 
-  $('form#password-form').validate({
-    rules:{
-      password:{remote:$('#base_url').val()+'validate/password'},
-      confirm_password:{equalTo:'input[name="new_password"]'}
-      },
-    messages:{
-      password:{remote:'Invalid password'},
-      confirm_password:{equalTo: 'Please enter the same password'}
-    }
+  /* Event handlers */
+  $("input.disabled").click(function(ev){ev.preventDefault();});
+  $('a#change-email').click(newEmail);
+  $("#private-profile").click(function(ev){
+    ev.preventDefault();
+    $('input[name="private"]').click();
   });
 
-  $("input.disabled").click(function(ev){ev.preventDefault();});
-
-	$('a#btn-setting-save').click(function(ev){
+  $('a#btn-setting-save').click(function(ev){
     ev.preventDefault();
     if($('input[name="email_addr"]').length == 1 && $('input[name="email_addr"]').val().replace(/ /g, '') != '')
       $('input[name="passw"]').addClass('required');
@@ -88,139 +83,13 @@ $(function()
     $('form#setting-form').submit();
   });
 
-  $('a#btn-password-save').live('click',function(ev){
-    ev.preventDefault();
-    $('form#password-form').submit();
-  });
-
-  $('a#btn-pref-save').click(function(ev){
-    ev.preventDefault();
-    $('form#preferences-form').submit();
-  });
-
+  $('select[name="country_id"]').change(changeCountry);
   $('select[name="country_id"]').change(function(ev) {
-    var state_div = $('#state-div'),
-    url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    label = '<div class = "prepend-third span-5 align-right bold prepend-top1" >State / Province</div>';
-    $.getJSON(url, function(data) {
-      var options = '<option value="">Select One ...</option>';
-      if ( data.length > 0 ) {
-        for ( i = 0; i < data.length; i++ ) {
-          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
-        }
-        var select = $('<select name="state" class="required span-5"></select>');
-        select.append(options);
-      } 
-      else {
-        var select = $('<input type="text" name="state" class="span-5" maxlength = "50" />');
-      }
-      state_div.html('');
-      state_div.append(label);
-      state_div.append(select);
-    });
+    fillCountryCode($(this).val());
   });
 
   $('input[name="country_code"],input[name="area_code"],input[name="number"]').change(function(ev) {
     var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
     $('input[name="phone_number"]').val(phone);
   });
-
-  $('#preferences-form .selectAll').each(function() {
-    $(this).tristate({
-      children: $(this).parent().parent().next().find('input[type="checkbox"]'),
-      classes: { checkbox: 'customcheck', checked: 'customcheckfull', partial: 'customcheckpartial', unchecked: 'customchecknone' }
-    });
-  });
-
-  $('#preferences-form #everyday-select').each(function() {
-    $(this).tristate({
-      children: $(this).parent().next().next().find('input[type="checkbox"]'),
-      classes: { checkbox: 'customcheck', checked: 'customcheckfull', partial: 'customchecknone', unchecked: 'customchecknone' }
-    });
-  });
-
-  $('#preferences-form .selectAll').prev('span.customcheck').click(function() {
-    $(this).parent().next().show();
-    $(this).parent().find('span.expandToggle').text('-');
-  });
-
-  $('.settings-category').children('span.expandToggle').text('+');
-
-  $('.settings-category').click(function() {
-    $(this).parent().next().toggle();
-    if( $(this).parent().find('span.expandToggle').text() == '+' )
-      $(this).parent().find('span.expandToggle').text('-');
-    else
-      $(this).parent().find('span.expandToggle').text('+');
-  });
-
-  $('select[name="country_id"]').change(function(ev) {
-    fillCountryCode($(this).val());
-  });
-
-  $('a#change-email').click(function(ev){
-    ev.preventDefault();
-    $.get('/settings/newEmail', function(data) {
-      $.fallr('show', {
-        icon    : 'info',
-        position: 'center',
-        width   : '470px',
-        content : data,
-        buttons : {
-          'email-resend' : { text : 'Change', onclick : changeEmail },
-          'email-cancel' : { text : 'Cancel' }
-        }
-      }, function(){
-        $('form#change-email-form').validate({
-          rules: {
-            email_addr: {
-              email: true,
-              remote: {
-                url: $('#base_url').val()+'validate/unique/email_address',
-                type: "get",
-                data: {
-                  email_address: function() {
-                     return $('input[name="email_addr"]').val();
-                  }
-                }
-              }
-            },
-            passw: {
-              remote: {
-                url: $('#base_url').val()+'validate/password',
-                type: "get",
-                data: {
-                  password: function() {
-                    return $('input[name="passw"]').val(); 
-                  }
-                }
-              }
-            }
-          },
-          messages: {
-            email_address: {
-              remote: 'This email address is already in use'
-            },
-            passw: {
-              remote: 'Invalid password',
-              required: 'Please enter your password'
-            }
-          }
-        });          
-      });
-    });
-  });
 });
-
-function changeEmail(){
-  $('form#change-email-form').submit();
-}
-
-function fillCountryCode(oSel) {
-  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
-  $.getJSON(url, function(country){
-    $('input[name="country_code"]').val(country.country_code);
-    var phone = $('input[name="country_code"]').val()+'-'+$('input[name="area_code"]').val()+'-'+$('input[name="number"]').val();
-    $('input[name="phone_number"]').val(phone);
-  });
-}

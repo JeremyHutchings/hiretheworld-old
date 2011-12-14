@@ -655,11 +655,6 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'jquery/tooltip.js', 'users/profile.js', 'users/activity-list.js', 'jquery/sortElements.js', 'users/relationship.js');
       $assets['category'] = 'settings';
       break;
-    case 'users/settings':
-      $assets['scripts'] = array('jquery/tristatecheck.min.js', 'users/settings.js');
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/sidebar.css', 'HTW/tri-state-checkbox.css', 'HTW/completeness-bar.css', 'users/connect.css', 'users/settings.css', 'HTW/popup.css');
-      $assets['category'] = 'settings';
-      break;
     case 'provider/portfolio':
       $assets['style_sheets'] = array('HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/portfolio.css', 'users/profile-approval.css');
       $assets['scripts'] = array('jquery/tooltip.js', 'users/portfolio.js');
@@ -686,7 +681,24 @@ function get_assets($path)
       $assets['category'] = 'settings';
       break;
 
-      /* assets for financial controller */
+    /* assets for settings controller */
+    case 'settings/settings':
+      $assets['style_sheets'] = array_merge($listCSS, array('users/connect.css', 'users/settings.css', 'HTW/popup.css'));
+      $assets['scripts'] = array('HTW/form-helper.js', 'settings/settings.js', 'settings/change-email.js');
+      $assets['category'] = 'settings';
+      break;
+    case 'settings/notifications':
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/tri-state-checkbox.css', 'users/settings.css', 'HTW/popup.css'));
+      $assets['scripts'] = array('HTW/form-helper.js', 'jquery/tristatecheck.min.js', 'settings/notifications.js', 'settings/change-email.js');
+      $assets['category'] = 'settings';
+      break;
+    case 'settings/password':
+      $assets['style_sheets'] = array_merge($listCSS, array('users/settings.css'));
+      $assets['scripts'] = array('HTW/form-helper.js', 'settings/password.js');
+      $assets['category'] = 'settings';
+      break;
+
+    /* assets for financial controller */
     case 'users/financials':
       $assets['style_sheets'] = array_merge($listCSS, array('users/financials.css', 'HTW/portal.css'));
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.js', 'jquery/jquery.ui.draggable.js', 'users/financials.js', 'users/withdrawal-box.js');

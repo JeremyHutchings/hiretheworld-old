@@ -2,6 +2,7 @@
  <div class="span-19 header-xlg">Email Notifications</div>
   <div class = "span-18 append-bottom"> Choose when and how often HiretheWorld sends emails to <?= $this->auth_user->email_address ?> (<a id="change-email" href="#">change</a>)</div>
 
+  <? // EVENT GROUPS ?>
   <? foreach($notifications as $groupCode => $group): ?>
     <div class="span-19 last groupHeader">
       <strong class="settings-category span-7 clickable header-lg">
@@ -11,23 +12,27 @@
         <div class="span-10 last"><?= form_checkbox('', '', false, 'class="selectAll"') ?></div>
       <? endif ?>
     </div>
+    
+    <? // EVENT TYPES within the current group ?>
     <div class="span-19 last hidden prepend-top">
       <? foreach( $group['content'] as $key => $value ): ?>
         <div class = "span-19 last">
-          <div class="span-7"><?= form_label($value['label'], $key) ?></div>
-          <div class="span-10 last" id = "sub_group">            
+          <?= form_label($value['label'], $key) ?>
           <? if( isset($value['email_forced'])): ?>
             <input type="checkbox" value="<?= $key ?>" name="notifications[]" checked="1" class="span-1 disabled" />
             <div class = "span-4 hint">(not optional)</div>
           <? else: ?>
             <input type="checkbox" value="<?= $key ?>" name="notifications[]" <?= ($this->auth_user->prefers($key)) ? 'checked="1"' : '' ?> class="span-1" />
           <? endif ?>
-          </div>
         </div>
       <? endforeach ?>
+
+      <? // CUSTOM FILTERS for new projects digest emails ?>
       <? if( $groupCode == 8 ): ?>  
-        <div class="span-19 last prepend-top">
-          <div class = "span-7 bold align-right">Here are your saved customized filters. Check the ones you would like to be emailed about:</div>
+        <div class="span-18 last prepend-top prepend-1">
+          <div class = "span-6 bold align-right">
+            Here are your saved customized filters. Check the ones you would like to be emailed about:
+          </div>
           <div class = "span-11 last">
             <? if( empty($filters) ): ?>
               You have no customized filters.
@@ -35,29 +40,29 @@
             <? foreach($filters as $filter): ?>
               <? $filter = $filterObj->load($filter) ?>
               <div class="span-11 last">
-              <?= form_checkbox('filters[]', $filter->id,$this->auth_user->hasSubscribed($filter, 50004), 'id="filter_'.$filter->id.'"') ?>
-              <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work"><?= $filter->_html->name ?></a>
+                <?= form_checkbox('filters[]', $filter->id,$this->auth_user->hasSubscribed($filter, 50004), 'id="filter_'.$filter->id.'"') ?>
+                <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work"><?= $filter->_html->name ?></a>
               </div>
-            <? endforeach ?>
-            
+            <? endforeach ?>            
           </div>
-          <div class="span-11 last prepend-7 prepend-top">
+
+          <div class="span-11 last prepend-6 prepend-top">
             <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
           </div>
           <hr class = "span-11 push-4 prepend-top">
-        </div>
-        <div class="span-19 last days" id="<?= '_26'?>">
-          <div class = "span-7 bold align-right">What day(s) of the week:</div>
-          <div class="span-11 last"><?= form_checkbox('', '', false, 'id = "everyday-select"') ?><?= form_label('Everyday', 'everyday-select', array('class' => 'normal'))?></div>
-          <div class = "span-7">&nbsp</div>
-          <div class = "span-11">
-            <? $days = $this->auth_user->preferredNotificationDays(26); ?>
-            <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
-              <div class="span-9">
-                <?= form_checkbox('notification_days[]', $k, in_array($dayValue, $days), 'id="26_'.$dayValue.'"') ?>
-                <?= form_label($dayKey, '26_'.$dayValue, array('class' => 'normal'))?>
-              </div>
-            <? endforeach ?>
+
+          <? // WEEKDAYS for new projects digest emails ?>
+          <div class="span-18 last days" id="<?= '_26'?>">
+            <strong class="span-18 last">What day(s) of the week:</strong>
+            <div class = "span-11">
+              <label for="everyday-select" class="days">Everyday</label>
+              <?= form_checkbox('', '', false, 'id = "everyday-select"') ?>
+              <? $days = $this->auth_user->preferredNotificationDays(26); ?>
+              <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
+                <label for="26_<?= $dayValue ?>" class="days"><?= $dayKey ?></label>
+                <?= form_checkbox('notification_days[]', $k, in_array($dayValue, $days), 'id="26_'.$dayValue.'" class="span-1"') ?>
+              <? endforeach ?>
+            </div>
           </div>
         </div>
       <? endif ?>

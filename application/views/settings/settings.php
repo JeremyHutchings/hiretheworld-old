@@ -1,37 +1,33 @@
 <form class = "span-19 last" id = "setting-form" action = "<?= site_url('settings/saveSetting') ?>" method="post" enctype="multipart/form-data">
-<?= form_hidden('user_id', $this->auth_user->id) ?>
- <div class="span-19 header-xlg">Personal Information</div>
- <div class = "span-19">
-  HiretheWorld will not share your personal information. Read our <a href = "http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy.</a>
+  <?= form_hidden('user_id', $this->auth_user->id) ?>
+  <div class="span-19 header-xlg">Personal Information</div>
+  <div class = "span-19">
+    HiretheWorld will not share your personal information. Read our <a href = "http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy.</a>
   </div>
-  <?
-    
-  ?>
+
   <? if ( $this->auth_user->hasRole('Client') ): ?>
   <div class = "span-19 last prepend-top ">
-    <div class = "prepend-third span-5 align-right prepend-top1">
-      <span class="bold">Company Name</span><span id='optional'> (Optional):</span>
-    </div>
-    <?= form_input('company_name', $this->auth_user->company_name, 'class="span-8" maxlength = "50"') ?>
+    <?= form_label('Company Name', 'company_name') ?>
+    <span class="hint"> (Optional):</span>
+    <?= form_input('company_name', $this->auth_user->company_name, 'maxlength = "50"') ?>
   </div>
   <? endif ?>
   <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold prepend-top1">First Name:</div>
-    <?= form_input('first_name', $this->auth_user->first_name, 'class="span-8" maxlength = "50"') ?>
+    <?= form_label('First Name:', 'first_name') ?>
+    <?= form_input('first_name', $this->auth_user->first_name, 'maxlength = "50"') ?>
   </div>
   <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold prepend-top1">Last Name:</div>
-    <?= form_input('last_name', $this->auth_user->last_name, 'class="span-8" maxlength = "50"') ?>
+    <?= form_label('Last Name:', 'last_name') ?>
+    <?= form_input('last_name', $this->auth_user->last_name, 'maxlength = "50"') ?>
   </div>
   <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold prepend-top1">Country:</div>
+    <?= form_label('Country:', 'country_id') ?>
     <?= form_dropdown('country_id', $countries, $this->auth_user->address()->country_id, 'class="required span-5"') ?>
   </div>
   
-  <div class = "span-19 last prepend-top" id = "state-div">
-    <div class = "prepend-third span-5 align-right bold prepend-top1" >
-      State / Province
-    </div>
+  <div class = "span-19 last prepend-top">
+    <?= form_label('State / Province:', 'state') ?>
+    <div id = "state-div">
     <? if ( $this->auth_user->address()->country()->exists() ): ?>
       <? if ( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' ): ?>
       <?= form_dropdown('state', $provinces, $this->auth_user->address()->_html->state, 'class="required span-5"') ?>
@@ -41,31 +37,32 @@
     <? else: ?>
       <?= form_dropdown('state', array('Select One ...'), null, 'class="required span-5"') ?>
     <? endif ?>
+    </div>
   </div>
   
   <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold prepend-top1">Phone Number:
-    </div>
+    <?= form_label('Phone Number:', 'country_code') ?>
     <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code required digits"') ?>
     <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code required digits"') ?>
     <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
     <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
   </div>
-  <div class = "span-14 last prepend-5">
-    <div class="span-3 last hint prepend-third" id = "tooltip">(Country Code)</div>
-    <div class="span-2 last hint" id = "tooltip">(Area Code)</div>
-    <div class="span-4 hint" id = "tooltip">(Dialing Number)</div>
+  <div class = "span-14 last prepend-4">
+    <span class="hint" id = "tooltip">(Country Code)</span>
+    <span class="hint" id = "tooltip">(Area Code)</span>
+    <span class="hint prepend-quarter" id = "tooltip">(Dialing Number)</span>
   </div>
 
   <div class = "span-19 last prepend-top">
-    <div class = "prepend-third span-5 align-right bold">Email Address:</div>
-    <div class = "span-8">
-      <?= $this->auth_user->email_address?>&nbsp;(<a id="change-email" href="#">Change</a>)
-    </div>
+    <?= form_label('Email Address:', '') ?>
+    <span id="email-address">
+      <?= $this->auth_user->email_address?>
+      &nbsp;(<a id="change-email" href="#">Change</a>)
+    </span>
   </div>
 
   <div class = "avatar-container span-19 last prepend-top append-bottom"> 
-    <div class = "prepend-third span-5 align-right bold">Avatar:</div>
+    <?= form_label('Avatar:', '') ?>
     <div class = "span-13 last">
       <img src = "<?= $this->auth_user->avatar() ?>" ><br />
       <?= form_upload('image') ?><br />
@@ -74,11 +71,9 @@
   </div>
 
   <div class = "span-19 last">
-    <div class = "prepend-third span-5 align-right bold">Private Profle:</div>
-    <div class = "span-13">
-      <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
-      <?= form_label('Don\'t show my profile in Browse','private',array('class'=>'normal')) ?>
-    </div>
+    <?= form_label('Private Profle:', 'private') ?>
+    <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
+    <span id="private-profile">Don't show my profile in Browse</span>
   </div>
 
   <hr class="span-14 prepend-1 prepend-top" />

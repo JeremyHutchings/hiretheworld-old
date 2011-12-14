@@ -18,30 +18,77 @@
   width: 88px;
 }
 
-#preferences-form .check-icon {
-  background: url("/application/images/check.png") no-repeat;
-  background-position: left;
-  padding-left: 20px;
-  margin-left: 5px;
-}
-
 #preferences-form .prepend-top {
   margin-top: 5px;
 }
 
-span.customcheck {
-  margin-left: 5px;
+#preferences-form span.customcheck {
+  margin-left: 6px;
 }
 
 #preferences-form .clickable:hover {
   text-decoration: none;
 }
- 
-label { 
-  color: #444444; 
-  display: block; 
-  font-weight: bold; 
-  margin-left: 20px; 
+
+#setting-form label { 
+  width: 154px;
+  float: left;
+  text-align: right;
+  margin-right: 10px; 
   padding-top: 5px; 
+  padding-bottom: 5px;
+}
+
+#preferences-form label.days { 
+  width: 228px;
+}
+
+#preferences-form label { 
+  display: block;
+  width: 263px;
+  float: left;
+  margin-left: 10px; 
+  padding-top: 5px; 
+  padding-bottom: 5px;
+}
+
+#setting-form input[type="checkbox"] {
+  margin-top: 7px;
+}
+
+#setting-form input[type="text"] {
+  width: 250px;
+}
+
+#setting-form select {
+  width: 278px;
+}
+
+#setting-form input[type="text"].country-code {
+  width: 43px;
+}
+
+#setting-form input[type="text"].area-code {
+  width: 43px;
+}
+
+#setting-form input[type="text"].local-number {
+  width: 102px;
+}
+
+#setting-form #email-address {
+  display: block;
+  float:left;
+  padding-top: 5px;
+}
+
+#setting-form #private-profile {
+  margin-top: 5px;
+  display: inline-block;
+  vertical-align: top;
+  cursor: default;
+}
+
+#preferences-form .days strong {  
   padding-bottom: 5px;
 }
