@@ -689,7 +689,7 @@ function get_assets($path)
       break;
     case 'settings/notifications':
       $assets['style_sheets'] = array_merge($listCSS, array('HTW/tri-state-checkbox.css', 'users/settings.css', 'HTW/popup.css'));
-      $assets['scripts'] = array('HTW/form-helper.js', 'jquery/tristatecheck.min.js', 'settings/notifications.js', 'settings/change-email.js');
+      $assets['scripts'] = array('HTW/form-helper.js', 'jquery/tristatecheck.htw.js', 'settings/notifications.js', 'settings/change-email.js');
       $assets['category'] = 'settings';
       break;
     case 'settings/password':
