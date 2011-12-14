@@ -1498,25 +1498,28 @@ class Users extends CI_Controller {
     return;
   }
 
-  function deletePortfolioItem($id)
+  function delete_portfolioItem($id)
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('portfolio', 'portfolio', true);
-      $this->load->model('file');
       $this->portfolio->read($id);
       $this->portfolio->delete();
       $this->portfolio->file()->delete(false);
-      $data['data'] = true;
-      $this->session->set_usermsg(2, 'You have successfully deleted your portfolio item.');
       $this->auth_user->searchAcceptance();
-      redirect('freelancer-profile/'.$this->auth_user->user_name.'/portfolio');
+      $ret = array(
+          'success' => true
+      );
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before deleting your portfolio item.');
-      redirect('users/login');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
     }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   function changeSectionOrder($origin, $next)
@@ -1644,6 +1647,7 @@ class Users extends CI_Controller {
   public function updateFeedback($username,  $entry_filter = null, $order_by = null)
   {
     $conditions = array();
+    $this->load->helper( 'encoding_helper' );
     switch($entry_filter)
     {
       case 'all':

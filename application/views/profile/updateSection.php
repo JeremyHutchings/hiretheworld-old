@@ -8,12 +8,11 @@
 </div>
 
 <? elseif($section == 'skills'): ?>
-<div class = "skills-container" id = "body">
+<div class = "skills-container"  id = "body">
   <?= form_hidden('field_id', $id) ?>
   <div class = "span-4"><?= $skill ?></div>
   <div class="span-3 align-right"><?= starRating(round($level)) ?></div>
-</div>
-<div class = "span-15 highlight hidden" id = "body-edit">
+  <div class="span-7">&nbsp</div>
 </div>
 
 
@@ -54,14 +53,17 @@
     $thumbBucket = portfolio::$_FILE_THUMB_BUCKET;
     $container = $this->config->item('container_bucket');
   ?>
-  <div class = "center" id = "portfolio-box">
+  <div class = "center align-center" id = "portfolio-box">
+    <?= form_hidden('field_id', $portfolio->id) ?>
     <? $thumbnail = get_link($container, $thumbBucket.'/'.$portfolio->id.'.png');
     ?>
     <?= form_hidden('link', $portfolio->file()->exists()?$portfolio->file()->link():'') ?>
     <div class = "align-center portfolioFrame">
-      <a href="#" class = "portfolio-detail" id="<?= $portfolio->id ?>">
+      <a href="#" class = "portfolio-detail">
         <img src = "<?=$thumbnail?>" />
       </a>
     </div>
+    <a href = "#" class = "action small edit-portfolio">Edit</a>
+    <a href = "#" class = "action small delete-portfolio">Delete</a>
   </div>
 <? endif ?>

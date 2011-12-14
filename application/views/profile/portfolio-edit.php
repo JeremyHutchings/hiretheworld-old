@@ -48,7 +48,7 @@
             </div>
           </div>
       <? endif ?>
-      <?= form_upload('image') ?><br />
+      <?= form_upload(array('name'=>'image', 'class'=>'required')) ?><br />
       <span class="hint">File size should be less than 50 MB.</span>
       </div>
     </div>

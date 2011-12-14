@@ -24,23 +24,32 @@
       $container = $this->config->item('container_bucket');
     ?>
     <div class = "span-23" id = "portfolio-item-container">
+    <? if(empty($portfolio)): ?>
+      <div class = "span-23 align-center header-xlg" id = "portfolio-text">+Upload samples of your past work to show the world what you can do!</div>
+    <? else: ?>
       <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
-        <div class = "center" id = "portfolio-box">
+        <div class = "center align-center" id = "portfolio-box">
+          <?= form_hidden('field_id', $cur->id) ?>
           <? $thumbnail = get_link($container, $thumbBucket.'/'.$cur->id.'.png');
           ?>
           <?= form_hidden('link', $cur->file()->exists()?$cur->file()->link():'') ?>
           <div class = "align-center portfolioFrame">
-            <a href="#" class = "portfolio-detail" id="<?= $cur->id ?>">
+            <a href="#" class = "portfolio-detail">
               <img src = "<?=$thumbnail?>" />
             </a>
           </div>
+          <? if( $edit ): ?>
+            <a href = "#" class = "action small edit-portfolio">Edit</a>
+            <a href = "#" class = "action small delete-portfolio">Delete</a>
+          <? endif ?>
         </div>
         <? if( $edit ): ?>
           <div class = "span-23 highlight hidden" id = "body-edit">
           </div>
         <? endif ?>
       <? endforeach ?>
-      </div>
+    <? endif ?>
+    </div>
   </div>
 </div>
 

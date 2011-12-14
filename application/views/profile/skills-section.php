@@ -35,21 +35,17 @@
       </div>
     <? endif ?>
     <? if ( !$empty_skills ): ?>
-    <? $counter = 0 ?>
-    <? $prepend = '' ?>
       <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
-      <?= $prepend ?>
-      <? $counter++ ?>
-      <div class = "skills-container" id = "body">
+      <div class = "skills-container"  id = "body">
         <?= form_hidden('field_id', $skill->id) ?>
         <div class = "span-4"><?= $skill->_html->name ?></div>
         <div class="span-3 align-right"><?= starRating(round($skill->level)) ?></div>
+        <div class="span-7">&nbsp</div>
       </div>
       <? if( $edit ): ?>
         <div class = "span-15 highlight hidden" id = "body-edit">
         </div>
       <? endif ?>
-      <? $prepend = $counter%2 == 0?'<div class="span-15">&nbsp</div>':'' ?>
       <? endforeach ?>
     <? elseif ( $edit ): ?>
       <a href="#" id = "add-info" class = "add-info">+Help the world find you when they research for a specific skill set</a>

@@ -176,7 +176,8 @@ div .divider {
 }
 
 #profile .portfolio #portfolio-box {
-  width: 225px;
+  margin-right: 25px;
+  width: 200px;
   height: 225px;
   display: inline-block;
   vertical-align: middle; 

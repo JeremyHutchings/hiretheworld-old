@@ -1,7 +1,6 @@
 $(function(){
   var overview = $(this).find('div#overview');
   $('li.add-portfolio-item').slice(4).hide();
-  $('ul#tabs li#overview').addClass('current');
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
 
@@ -16,7 +15,7 @@ $(function(){
   var showPortfolioDetail = function() {
     $('a.portfolio-detail').click(function(ev){
       ev.preventDefault();
-      var id = $(this).attr('id');
+      var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
       var parent = $(this).parents('#section-container');
       $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
       {
@@ -78,7 +77,7 @@ $(function(){
         section.next('div.span-15').remove();
         section.remove();
       }
-       $.modal.close();
+      $.modal.close();
     });
   }
 
@@ -118,13 +117,16 @@ $(function(){
             section.parents('div#sub-section').show().html(data.view);
           else{
             if(section.attr('id') == 'body-edit')
-              section.prev('#body').show().html(data.view);
+            {
+              if(name == 'portfolio')
+                section.prev('#portfolio-box').html(data.view);
+              else
+                section.prev('#body').show().html(data.view); 
+            }
+              
             else if(section.attr('id') == 'body-add') {
               if(name == 'skills'){
                 if( data.new_skill ){
-                  if(section.parents('div#sub-section').find('#body').length >0 
-                    && section.parents('div#sub-section').find('#body').length % 2 == 0)
-                    section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
                   section.parents('div#sub-section').show().append(data.view);
                 }
                 else {
@@ -132,9 +134,10 @@ $(function(){
                   replace.parent().html(data.view);
                 }
               }
-              else if(name == 'portfolio')
+              else if(name == 'portfolio'){
                 section.parents('div#sub-section').find('div#portfolio-item-container').prepend(data.view);
-                //alert(section.parents('div#sub-section').find('div#portfolio-item-container').length);
+                $('div#portfolio-text').remove();
+              }
               else{
                 if( section.parents('div#sub-section').find('#body').length > 0 )
                   section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
@@ -147,6 +150,7 @@ $(function(){
           mouseoverAction();
           mouseoutAction();
           showPortfolioDetail();
+          portfolioAction();
         }
         else {
           if( data.action == 'login' ) window.location = base_url+'/users/login';
@@ -216,21 +220,6 @@ $(function(){
   }
   mouseoverAction();
   mouseoutAction();
-  showPortfolioDetail();
-
-  $('ul#tabs li').click(function(ev){
-    ev.preventDefault();
-    $(this).parent().find('li').removeClass('current');
-    $(this).addClass('current');
-    $('div.page-container').hide();
-    var name = $(this).attr('id');
-    $(this).parents('div#page-header').nextAll('div.page-container#'+name).show();
-    if(name != 'overview')
-     $('div#sidebar-container').hide(); 
-
-    else
-      $('div#sidebar-container').show(); 
-  })  
   
   $('a.icon').mouseover(function(){
     $(this).addClass('active');  
@@ -427,6 +416,30 @@ $(function(){
     $(this).css('cursor', 'default');
   })
 
+  var portfolioAction = function() {
+    $('a.delete-portfolio').click(function(ev){
+      ev.preventDefault();
+      var id = $(this).parent().find('input[name="field_id"]').val();
+      var parent = $(this).parent();
+      loader();
+      $.getJSON($('#base_url').val()+'users/delete_portfolioItem/'+id, function(data)
+      {
+        if(data.success)
+          parent.remove();
+        $.modal.close();
+      });
+    });
+
+    $('a.edit-portfolio').click(function(ev){
+      ev.preventDefault();
+      var id = $(this).parent().find('input[name="field_id"]').val();
+      var parent = $(this).parent();
+      var section = parent.next('div#body-edit');
+      updateSection(section, 'portfolio', id);
+    });
+  }
+  
+  portfolioAction();
   // get the selected value
   var input_keyword = $('input[name="input_keyword"]').val();
   $('textarea#keyword_description').result(function(event, data, formatted) {
@@ -469,10 +482,22 @@ $(function(){
 
   $('li.add-portfolio-item a.add').click(function(ev){
     ev.preventDefault();
-    $('div.page-container').hide();
-    $('div.page-container#overview').show();
     var section_name = $(this).attr('id');
     var section = $('div#section-container.'+section_name);
+    var tab = section.parents('div.page-container');
+
+    // hide other tabs, and show this tab
+    $('div.page-container').hide();
+    tab.show();
+
+    $('ul#tabs li').removeClass('current');
+    $('ul#tabs li#'+tab.attr('id')).addClass('current');
+
+    if(tab.attr('id') != 'overview')
+     $('div#sidebar-container').hide(); 
+    else
+      $('div#sidebar-container').show(); 
+
     var body = section.find('div#body-add');
     if(section_name == 'about')
       body = section.find('div#body-edit');
@@ -488,5 +513,14 @@ $(function(){
   $('li.add-portfolio-item a#add-keyword').click(function(ev){
     $('div.placeholder#keyword').click();
     $('textarea[name="keyword_description"]').focus();
+  });
+
+  $('li.add-portfolio-item a#add-portfolio').click(function(ev){
+    $('div.page-container').hide();
+    $('div.page-container#portfolio').show();
+    $('ul#tabs li').removeClass('current');
+    $('ul#tabs li#portfolio').addClass('current');
+    $('div.portfolio#section-container a#add-info').click();
+    $('div#sidebar-container').hide(); 
   })
 })
