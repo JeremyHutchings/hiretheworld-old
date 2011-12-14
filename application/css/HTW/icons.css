@@ -262,3 +262,22 @@
 	background-position: right;
 	text-align: right;
 }
+
+.icon-noti-error {
+	background: url("../images/icon/noti_error.png") no-repeat left;
+	padding-left: 40px !important;
+	display: inline-block;
+	min-height: 50px;
+}
+.icon-noti-success {
+	background: url("../images/icon/noti_success.png") no-repeat left;
+	padding-left: 40px !important;
+	display: inline-block;
+	min-height: 50px;
+}
+.icon-noti-warn {
+	background: url("../images/icon/noti_warn.png") no-repeat left;
+	padding-left: 40px !important;
+	display: inline-block;
+	min-height: 50px;
+}
