@@ -7,6 +7,8 @@ CREATE TABLE `routes` (
   `mode` INTEGER  DEFAULT NULL COMMENT 'if mode is an integer http status (intended to be 301, 302, 403, 404), that status will be returned; if null, do an internal rerouting; http status modes take precedence',
   `key` TEXT  DEFAULT NULL COMMENT 'for internal rerouting: a key to code igniter\'s $routes array',
   `target` TEXT  DEFAULT NULL COMMENT 'data to support mode OR if internal rerouting, then value part of code igniter\'s $routes array',
+  `access_count` INTEGER  NOT NULL DEFAULT 0 COMMENT 'access count for this rule',
+  `access_time` DATETIME DEFAULT NULL COMMENT 'last time this rule was accessed',
   PRIMARY KEY (`id`),
   INDEX `uri`(`uri`)
 )
