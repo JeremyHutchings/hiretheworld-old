@@ -48,7 +48,7 @@
       <? endif ?>
       <? endforeach ?>
     <? elseif ( $edit ): ?>
-      <a href="#" id = "add-info" class = "add-info">+Help the world find you when they research for a specific skill set</a>
+      <a href="#" id = "add-info" class = "add-info">+Help the world find you when they search for a specific skill set</a>
     <? endif ?>
   </div>
 </div>

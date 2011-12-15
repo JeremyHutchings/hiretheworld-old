@@ -67,4 +67,9 @@
     <a href = "#" class = "action small edit-portfolio">Edit</a>
     <a href = "#" class = "action small delete-portfolio">Delete</a>
   </div>
+
+<? elseif($section == 'featuredSkills'): ?>
+  <? foreach($featuredSkills as $skill): ?>
+    <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
+  <? endforeach ?>
 <? endif ?>

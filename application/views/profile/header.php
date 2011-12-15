@@ -39,22 +39,23 @@
     <? if($edit): ?>
       <div class = "relative span-12" id = "status-container">
         <form id="profileStatus-form" action="<?= site_url('users/processProfileStatus') ?>" method="post">
-          <?= form_textarea(array('name' => 'status', 'id' => 'status', 'maxlength'=>140, 'class'=>'span-12', 'value'=>empty($user->status)?'Tell the world you current status or feelings...':$user->status)) ?>
+          <?= form_textarea(array('name' => 'status', 'id' => 'status', 'maxlength'=>140, 'class'=>'span-12')) ?>
         </form>
+        <div class = "span-14 <?= empty($user->status)?'':'hidden' ?>" id = "status-placeholder">Tell the world what you are working on...</div> 
         <div class = "span-14 hidden" id = "status-box">
          <?= empty($user->status)?'Tell the world you current status or feelings...':$user->status ?>
         </div>
       </div>
-    <? else: ?>
+    <? elseif(!empty($user->status)): ?>
       <div class = "span-14" id = "status-box">
         <?= $user->status ?>
       </div>
     <? endif ?>
     <? if($edit or !empty($featuredSkills)): ?>
       <div class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</div>
-      <div class = "span-15">
+      <div class = "span-15" id ="featured-skills-container">
         <? if(empty($featuredSkills)): ?>
-          <a href = "#add-new-featured-skill" class = "add-info">+Make some of your skills featured to show here</a>
+          <a href = "#add-new-featured-skill" class = "add-info">+Highlight your top skills by featuring them in Skills section</a>
         <? else: ?>
           <? foreach($featuredSkills as $skill): ?>
             <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>

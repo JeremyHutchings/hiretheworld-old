@@ -127,14 +127,12 @@ $(function(){
               if(name == 'portfolio')
                 section.prev('#portfolio-box').html(data.view);
               else
-                section.prev('#body').show().html(data.view); 
+                section.prev('#body').show().replaceWith(data.view); 
             }
-              
             else if(section.attr('id') == 'body-add') {
               if(name == 'skills'){
-                if( data.new_skill ){
+                if( data.new_skill )
                   section.parents('div#sub-section').show().append(data.view);
-                }
                 else {
                   var replace = section.parents('div#sub-section').find('div#body input[name="field_id"][value="'+data.id+'"]');
                   replace.parent().html(data.view);
@@ -149,6 +147,11 @@ $(function(){
                   section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
                 section.parents('div#sub-section').show().append(data.view);
               }
+            }
+            if( name == 'skills'){
+              $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
+                $('div#featured-skills-container').html(data);
+              })
             }
           }
           section.hide();
@@ -183,7 +186,8 @@ $(function(){
     overview.find('div.privacy-setting').each(function(){
       $(this).hide();
       $(this).next('a#privacy').removeClass('active');
-    })
+    });
+    overview.find('a.add-info').show();
   }
 
   var onEditHandler = function(){  
@@ -363,12 +367,14 @@ $(function(){
 
   // have to have it here or the height will get overwrite
   $('textarea#status').height($('div#status-box').height()-6);
-  
+  $('textarea#status').focus(function(){
+    $('div#status-placeholder').hide();
+  });
+
   var update_status = function() {
     loader();
     $('form#profileStatus-form').ajaxSubmit({
       success: function(data) {
-        console.log(data);
         $('textarea#status').val(data);
         $('div#status-box').html(data);
         $('textarea#status').height($('div#status-box').height()-6);
@@ -379,6 +385,7 @@ $(function(){
   }
 
   $('textarea#status').focusout(function(){
+    if($(this).val() == '') $('div#status-placeholder').show();
     update_status();
   });
   
@@ -422,7 +429,12 @@ $(function(){
     $(this).css('border', 'solid 2px transparent');
     $(this).css('background', 'transparent');
     $(this).css('cursor', 'default');
-  })
+  });
+
+  $('div#status-placeholder').click(function(){
+    $(this).hide();
+    $('textarea#status').show().focus();
+  });
 
   var portfolioAction = function() {
     $('a.delete-portfolio').click(function(ev){
@@ -513,15 +525,18 @@ $(function(){
     var top = section.offset().top;
     $('html,body').scrollTop(top);
     updateSection(body, section_name);
+    closeOther();
   });
 
   $('li.add-portfolio-item a#add-status').click(function(ev){
     $('textarea[name="status"]').focus();
+    closeOther();
   });
 
   $('li.add-portfolio-item a#add-keyword').click(function(ev){
     $('div.placeholder#keyword').click();
     $('textarea[name="keyword_description"]').focus();
+    closeOther();
   });
 
   $('li.add-portfolio-item a#add-portfolio').click(function(ev){
@@ -531,5 +546,6 @@ $(function(){
     $('ul#tabs li#portfolio').addClass('current');
     $('div.portfolio#section-container a#add-info').click();
     $('div#sidebar-container').hide(); 
+    closeOther();
   })
 })

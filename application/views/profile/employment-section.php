@@ -58,7 +58,7 @@
         <? $prepend = '<div class="span-15">&nbsp</div>' ?>
       <? endforeach ?>
     <? elseif( $edit ): ?>
-      <a href = "#" class="add-info" id = "add-info">+Show off your previous positions you've held. All work done on Hiretheworld will be listed in Feedback &#38; History</a>
+      <a href = "#" class="add-info" id = "add-info">+Show off your experience. All work you do on Hiretheworld will automatically be listed in Feedback &#38; History</a>
      <? endif ?>
   </div>
 </div>

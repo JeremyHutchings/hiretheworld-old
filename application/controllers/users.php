@@ -639,6 +639,23 @@ class Users extends CI_Controller {
     return;
   }
 
+  function addFeaturedSkill()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $data['featuredSkills'] = $this->auth_user->getFeaturedSkills();
+      $data['section'] = 'featuredSkills';
+      $this->load->view('profile/updateSection', $data);
+      return;
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your employment history.');
+      redirect('users/login');
+    }
+    
+  }
+
   function edit_employment($id = null)
   {
     if( $this->auth_user->loggedIn() )
