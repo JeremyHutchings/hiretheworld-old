@@ -3,7 +3,7 @@
     <? $comments = $this->comment->application( $application ) ?>
   <? endif ?>
   <? if( count($comments) == 0 ): ?>
-        <div class="span-12 prepend-small2 append-small">
+        <div class="span-12 prepend-quarter append-small">
         <?
           if($job->owner()->id == $this->auth_user->id)
             if($application->is('hired'))

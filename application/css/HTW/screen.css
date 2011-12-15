@@ -157,6 +157,8 @@ input.span-22, textarea.span-22 {width:858px;}
 input.span-23, textarea.span-23 {width:898px;}
 input.span-24, textarea.span-24 {width:938px;}
 .append-small {padding-right:5px !important;}
+.append-quarter {padding-right:10px !important;}
+.append-half {padding-right:20px !important;}
 .append-1 {padding-right:40px;}
 .append-2 {padding-right:80px;}
 .append-3 {padding-right:120px;}
@@ -181,7 +183,6 @@ input.span-24, textarea.span-24 {width:938px;}
 .append-22 {padding-right:880px;}
 .append-23 {padding-right:920px;}
 .prepend-small {padding-left:5px !important;}
-.prepend-small2 {padding-left:10px !important;}
 .prepend-quarter {padding-left:10px !important;}
 .prepend-half {padding-left:20px !important;}
 .prepend-third {padding-left:30px !important;}

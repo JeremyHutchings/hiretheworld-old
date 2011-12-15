@@ -195,12 +195,21 @@
   font-weight: normal;
 }
 
-#workroom label {
+#workroom label,
+#workroom .label {
   float: left;
+  display: block;
   width: 100px;
   text-align: right;
+}
+
+#workroom label {
+  margin-top: 5px; 
   margin-right: 10px;
-  margin-top: 5px;
+}
+
+#workroom .label {
+  margin-right: 16px;
 }
 
 #workroom textarea {
