@@ -40,7 +40,7 @@
         <?= form_hidden('field_id', $skill->id) ?>
         <div class = "span-4"><?= $skill->_html->name ?></div>
         <div class="span-3 align-right"><?= starRating(round($skill->level)) ?></div>
-        <div class="span-7">&nbsp</div>
+        
       </div>
       <? if( $edit ): ?>
         <div class = "span-15 highlight hidden" id = "body-edit">

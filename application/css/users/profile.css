@@ -147,15 +147,6 @@ div .divider {
   margin-bottom: 5px;
 }
 
-#profile .skills-container {
-  padding: 0px 12px 10px 0px;
-  float: left;
-  margin-bottom: -10px;
-  width: 280px;
-  position: relative;
-  z-index: 0;
-}
-
 #profile .add-info {
   text-decoration: none;
   font-style: italic;
@@ -214,6 +205,15 @@ div .divider {
   margin-left: 20px;
 }
 
+#profile .skills-container {
+  padding: 0px 12px 10px 0px;
+  float: left;
+  margin-bottom: 12px;
+  width: 280px;
+  position: relative;
+  z-index: 0;
+}
+
 #profile .highlight{
   border: solid 2px #FECC34;
   background-color: #FFFC9F;
@@ -221,6 +221,10 @@ div .divider {
   margin: -12px 0px -12px -12px;
   position: relative;
   z-index: 999;
+}
+
+#profile .skills-container.highlight{
+  margin-bottom: 10px;
 }
 
 #profile #body-add.highlight {

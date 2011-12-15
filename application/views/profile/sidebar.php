@@ -50,7 +50,7 @@
       <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
     </div>
   <? else: ?>
-  <a href="#" class="action span-6 append-bottom">Post a Job and Invite</a>
+  <a href="<?=site_url('freelance/jobs/create')?>" class="action span-6 append-bottom">Post a Job and Invite</a>
   <? endif ?>
 <? endif ?>
 
@@ -124,7 +124,7 @@
 <? endif ?>
 <? $feedback = $user->feedbackFull() ?>
 <? if ( $edit or ( !empty($feedback) ) ): ?>
-  <div class ="span-7 prepend-top" id = "sidebar-container">
+  <div class ="span-7 prepend-top feedback" id = "sidebar-container">
     <div class = "span-7 header-lg header">
       <div class = "left15">Feedback &#38; History</div>
     </div>

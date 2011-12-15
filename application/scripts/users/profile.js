@@ -28,8 +28,10 @@ $(function(){
     $(this).parents('div#page-header').nextAll('div.page-container#'+name).show();
     if(name == 'overview')
       $('div#sidebar-container').show(); 
-    else if(name == 'feedback')
-      $('div#sidebar-container.portfolio').hide(); 
+    else if(name == 'feedback'){
+      $('div#sidebar-container.portfolio').show();
+      $('div#sidebar-container.feedback').hide(); 
+    }
     else
       $('div#sidebar-container').hide(); 
       
