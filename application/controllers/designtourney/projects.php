@@ -317,6 +317,40 @@ class Projects extends CI_Controller {
   }
 
   /**
+   * Moves a contest into moderation (from open).  Intended for
+   * administrators.
+   *
+   * @param int
+   */
+  function adminModeration($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->read($id);
+
+      $this->checkType();
+
+      // do not set start date to null because we still need to keep
+      // track of it
+      $this->project->status = project::$_STATUS['Moderation'];
+      $this->project->save();
+
+      // succeed the 'open' message on moderation
+      $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
+      SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
+
+      $this->session->set_usermsg(2, 'This contest has been successfully put into moderation.');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+
+    redirect('admin/designContests');
+  }
+
+  /**
    * Deletes a contest. Intended for administrators
    *
    * @param int
