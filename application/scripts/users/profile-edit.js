@@ -47,7 +47,8 @@ $(function(){
 
       // do we want portfolio to be submitted as well when click away?
       $('body').bind('click', function(e){
-        if($(e.target).closest('div').hasClass('ui-datepicker')) return;
+        console.log($(e.target).closest('div'));
+        if($(e.target).closest('div').hasClass('ui-datepicker') || $(e.target).parents('div.ui-datepicker').length > 0) return;
         if(section.is(':visible') && $(e.target).closest('#body-edit').length == 0 && $(e.target).closest('#body-add').length == 0 ){
           submitForm(name, section);
           return;
