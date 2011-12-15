@@ -9,7 +9,10 @@ function checkUserMsgs() {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
       if (unreadMessages !== 0) {
-        $('div#messages').show()
+        // Due to the way that the css inheritance works for these, we can't just use .show(), otherwise we end up with a style="display: block"
+        // on the element which screws things up - so we need to explicitly set this.
+        // $('div#messages').show()
+        $('div#messages').css('display', 'inline-block');
         $('#countUnreadMessages').html(unreadMessages).show();
         // $('#navMessages').removeClass('nothingNew');
       } else {
