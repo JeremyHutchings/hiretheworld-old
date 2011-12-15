@@ -36,8 +36,8 @@
         <hr class="span-7 prepend-1" />
         
         <div class="span-15 append-bottom last">
-          <?= form_label('Amount charged to you:') ?>
-          <span class="span-3" id="total-charge"><?= money(0) ?></span>
+          <?= form_label('Total:') ?>
+          <span class="span-3 bold" id="total-charge"><?= money(0) ?></span>
         </div>
 
         <div class="span-15 append-bottom last">

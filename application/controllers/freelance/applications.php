@@ -507,7 +507,8 @@ class Applications extends CI_Controller {
       }
     }
 
-    redirect(site_url('freelance/assignments/view/'.$id).'#message-form');
+    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    return;
   }
 
   /**
