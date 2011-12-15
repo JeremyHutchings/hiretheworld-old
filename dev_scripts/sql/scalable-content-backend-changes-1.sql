@@ -105,6 +105,8 @@ update categories set name = 'Writing & Research' where id = @cat_writing;
 update categories set name = 'Office & Admin Support' where id = @cat_office_admin;
 update categories set name = 'Sales & Marketing' where id = @cat_sales_and_marketing;
 
+-- TODO: Merge some cetegories, maybe ?
+
 
 
 -- Rename Some Skills
