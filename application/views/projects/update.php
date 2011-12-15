@@ -172,7 +172,7 @@
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
             </div>
-            <div class="giant"><?= $proj->obj->winnersSelected() ? $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $proj->obj->numberOfEntries() ?></div>
+            <div class="giant"><?= $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></div>
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">
@@ -314,7 +314,7 @@
   <div class="span-4 last" id="user-filters">
     <div class="logged-out-spacer"></div>
     <a class="action wrap span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
-    <a class="action wrap span-3" href="<?= site_url("/users/register/?register_action=post-a-job") ?>">Post Your<br>Job Now</a>
+    <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Job Now</a>
   </div>
 <? endif ?>
 <!-- END CONTENT -->

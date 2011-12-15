@@ -35,9 +35,8 @@
     <? endif ?>
     <div class="span-24 comments">
       <? foreach($comments as $comment): ?>
-        <?
-        $comment = $commentObject->load($comment);
-        ?>
+        <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
+        <? $comment = $commentObject->load($comment) ?>
         <? if ($comment->author()->owns($project, true)): ?>
           <div class="span-24 comment owner">
         <? else: ?>
@@ -51,7 +50,7 @@
               <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
             <? endif ?>
           </div>
-          <div class="span-21 last box <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
+          <div class="span-21 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
             <div class="span-19" id="comment-header">
               <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
               <? $label= '' ?>
@@ -79,7 +78,7 @@
               <? endif ?>
               <p class="comment-time"><?= dateTime($comment->date)?> </p>
             </div>
-            <? if( $this->auth_user->owns($comment) ): ?>
+            <? if($this->auth_user->owns($comment) && ($deleted == '')): ?>
               <div class="span-2 last">
               <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete" title="delete">Delete</a>
               </div>

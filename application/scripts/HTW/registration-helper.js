@@ -22,7 +22,7 @@ var registrationValidator = {
     },
     confirm_password: {
       required: true,
-      equalTo: $('input[name="password"]')
+      equalTo: $('#account-info input[name="password"]')
     },
     phone_number: {
       required: true,
@@ -79,29 +79,10 @@ var registrationValidator = {
 };
 
 $(function(){
+  $('select[name="countryCode"]').change(changeCountry);
+
   $('input[name="country_code"], input[name="area_code"], input[name="phone_number"]').change(function(ev) {
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
     $('input[name="phone"]').val( number );
-  });
-
-  $('select[name="countryCode"]').change(function(ev) {
-    var state_div = $('#state-div'),
-        url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-    $.getJSON(url, function(data) {
-      var options = '<option value="">Select One ...</option>';
-      for ( i = 0; i < data.length; i++ ) {
-        options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
-      }
-      if ( data.length > 0 ) {
-        var select = $('<select name="state" class="required account-info cc-info"></select><span style = "color: red;"> *</span>');
-        select.append(options);
-        state_div.html('');
-        $('#state-div').append(select);
-      } else {
-        var input = $('<input type="text" name="state" class="account-info cc-info" maxlength = "50" />');
-        state_div.html('');
-        $('#state-div').append(input);
-      }
-    });
   });
 });

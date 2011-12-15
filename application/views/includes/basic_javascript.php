@@ -42,4 +42,5 @@
       echo '<script type="text/javascript" src="'.site_url('application/scripts/'.$script.'?vers='.$this->config->item('version'), true).'"></script>';
   }
 ?>
+<!--[if IE 7]><script type="text/javascript" src="/application/scripts/HTW/ie7-new-browser.js"></script><![endif]-->
 

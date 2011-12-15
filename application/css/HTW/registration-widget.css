@@ -53,3 +53,7 @@ div#account-info p.hint {
 div#account-info #address2 {
   margin-left: 160px;
 }
+
+.recaptcha {
+  margin: 0 0 10px 204px;
+}

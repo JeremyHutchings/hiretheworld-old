@@ -91,7 +91,9 @@ function getTopNotifications(ev) {
   }
 }
 
-
+/*
+ * Displays the system/sticky notifications at the top of the page
+ */
 function displaySystemMessage() {
   // hide the grey border on the last-child
   // this is done in JS because stuff doesn't work properly in IE8, as always
@@ -230,7 +232,7 @@ function resendEmailConfirmation() {
             $.fallr('hide');
           }
         });
-      } 
+      }
     });
   }
 }
@@ -245,7 +247,7 @@ $(function() {
   $('a#confirm-email').live('click', function(ev) {
     confirmEmail();
   });
-  
+
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
   $("ul.dropdown > li").hover(function() {
