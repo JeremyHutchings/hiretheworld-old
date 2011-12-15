@@ -258,9 +258,7 @@
     // also limit the length
     if (preg_match('/[^a-zA-Z0-9\.\-_\/]/', $request_file) || (strlen($request_file) > 255))
     {
-      header('HTTP/1.0 400 Bad Request', true);
-      include($full_mkt_path_app . '/errors/error_404.php');
-      exit();
+      return;
     }
 
     // Check if the file exists in static - first without an additional
