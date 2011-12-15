@@ -43,7 +43,6 @@
         </form>
         <div class = "span-14 <?= empty($user->status)?'':'hidden' ?>" id = "status-placeholder">Tell the world what you are working on...</div> 
         <div class = "span-14 hidden" id = "status-box">
-         <?= empty($user->status)?'Tell the world you current status or feelings...':$user->status ?>
         </div>
       </div>
     <? elseif(!empty($user->status)): ?>
