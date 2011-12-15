@@ -410,7 +410,7 @@ $(function(){
   }
 
   $('textarea#keyword_description').focusin(function(){
-    addAutocomplete($(this), 2, true);
+    addAutocomplete($(this), 1, true);
   });
 
   $('textarea#keyword_description').focusout(function(){
@@ -475,7 +475,7 @@ $(function(){
       multiple:multiple,
       matchContains:true,
       minChars: minChars,
-      multipleSeparator: ' ',
+      multipleSeparator: ', ',
       formatItem: function(row) 
       {
         return row.name;

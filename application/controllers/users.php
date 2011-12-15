@@ -476,6 +476,41 @@ class Users extends CI_Controller {
     }
   }
 
+  function processProfileStatus()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $this->auth_user->status = $this->input->post('status');
+      $this->auth_user->save();
+      $data['data'] = $this->auth_user->status;
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your profile.');
+      redirect('users/login');
+    }
+  }
+
+  function processProfileKeyword()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $input_array = explode('|', $this->input->post('input_keyword'));
+      $this->auth_user->keyword_description = add_symbol($this->input->post('keyword_description'), $input_array);
+      $this->auth_user->save();
+      $data['keyword_description_html'] = add_html_tag($this->auth_user->keyword_description, '<strong>', '</strong>');
+      $data['keyword_description'] = remove_symbol($this->auth_user->keyword_description);
+      $data['input_keyword'] = get_keywords($this->auth_user->keyword_description);
+      $this->load->view('ajax-response', array('data'=>json_encode($data)));
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your profile.');
+      redirect('users/login');
+    }
+  }
+
   function processAbout()
   {
     if($this->auth_user->loggedIn())
