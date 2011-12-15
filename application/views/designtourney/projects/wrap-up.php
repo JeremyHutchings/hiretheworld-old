@@ -36,7 +36,7 @@
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">

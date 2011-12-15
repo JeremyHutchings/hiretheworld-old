@@ -32,7 +32,7 @@
       <? endif ?>
 
       <div class="span-8 align-right append-bottom">
-        Winning <?= $name ?> design by <a href="<?= site_url('freelancer-profile/'.$winning_entry->designer()->_uri->user_name) ?>" class="bold"><?= $winning_entry->designer()->_html->user_name ?></a>
+        Winning <?= $name ?> design by <a href="<?= site_url('profile/'.$winning_entry->designer()->_uri->user_name) ?>" class="bold"><?= $winning_entry->designer()->_html->user_name ?></a>
       </div>
       <? if ( !is_null($project->owner_url )): ?>
         <div class="span-8 align-center header-lg append-bottom">

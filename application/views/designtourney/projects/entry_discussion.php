@@ -53,7 +53,7 @@
             </div>
             <div class="span-21 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
               <div class="span-19" id="comment-header">
-                <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
+                <? $profile = 'profile' ?>
                 <? $label= '' ?>
                 <? $highlight = '' ?>
                 <? $label_text = '' ?>

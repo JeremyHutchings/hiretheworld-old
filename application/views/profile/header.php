@@ -55,7 +55,7 @@
           <a href = "#add-new-featured-skill" class = "add-info">+Make some of your skills featured to show here</a>
         <? else: ?>
           <? foreach($featuredSkills as $skill): ?>
-            <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
+            <a href = "<?= site_url('contractors/browse-by-category/search/null/null/null/'.$skill->name)?>" class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
           <? endforeach ?>
         <? endif ?>
       </div>

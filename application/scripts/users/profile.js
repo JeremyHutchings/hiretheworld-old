@@ -26,10 +26,13 @@ $(function(){
     $('div.page-container').hide();
     var name = $(this).attr('id');
     $(this).parents('div#page-header').nextAll('div.page-container#'+name).show();
-    if(name != 'overview')
-     $('div#sidebar-container').hide(); 
-    else
+    if(name == 'overview')
       $('div#sidebar-container').show(); 
+    else if(name == 'feedback')
+      $('div#sidebar-container.portfolio').hide(); 
+    else
+      $('div#sidebar-container').hide(); 
+      
   }); 
 
   $('a.view-tabs').click(function(ev){
@@ -84,5 +87,25 @@ $(function(){
         $.modal.close();
       }
     );
+  });
+
+  $('select[name="job_id"]').change(function(ev)
+  {
+    var job_id = $(this).val();
+    if (job_id){
+      var url = $('#base_url').val()+'users/inviteContractor/' + job_id;
+      $.get(url, function(data)
+      {
+        if(data == 3){
+          $('a.send-invitation').addClass('disabled');
+          $('a.send-invitation').parent().removeClass('append-bottom');
+          $('div#disabled-tooltip').show();
+        }else {
+          $('a.send-invitation').removeClass('disabled');
+          $('a.send-invitation').parent().addClass('append-bottom');
+          $('div#disabled-tooltip').hide();
+        }
+      });
+    }
   });
 })

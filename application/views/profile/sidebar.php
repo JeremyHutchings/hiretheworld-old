@@ -32,7 +32,7 @@
     <div class="invited-message-box span-7 hidden">
       <a id="invited-x-text" class="invited-x" href="#">X</a>
     </div>
-    <div class = "span-6 hidden" id = "invite-box">
+    <div class = "span-6 hidden append-bottom" id = "invite-box">
       <div class = "span-6 header-xlg ">Invite contractor to work</div>
       <?= form_label('Job Opening', 'job_id', array('class'=>'span-6')) ?>
       <?= form_dropdown('job_id', $filteredJobs, '', 'class="span-6 append-bottom required"') ?>
@@ -47,6 +47,7 @@
           <a href = "#" class = "action send-invitation">Invite</a>
         </div>
       </div>
+      <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
     </div>
   <? else: ?>
   <a href="#" class="action span-6 append-bottom">Post a Job and Invite</a>
@@ -95,7 +96,7 @@
 <? endif ?>
 
 <? if ( $edit or ( count($portfolioObj->all($user)) > 0 ) ): ?>
-  <div class ="span-7" id = "sidebar-container">
+  <div class ="span-7 portfolio" id = "sidebar-container">
     <div class = "span-7 header-lg header">
       <div class = "prepend-half">Portfolio</div>
     </div>

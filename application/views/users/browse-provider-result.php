@@ -7,7 +7,7 @@
   <div class="provider-result-box-top-content container">
     <div class="span-3 last container">
       <div class="span-3 last">
-        <a rel="author" href="<?= site_url('freelancer-profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
+        <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
           <img src="<?= $contractor->avatar() ?>" class="profile_avatar" />
         </a>
         <? $badge = $contractor->htwApproved(); ?>
