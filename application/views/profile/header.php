@@ -18,8 +18,8 @@
       <div class = "span-12 last">
         <img src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
         <?= $user->address()->country()->_html->name ?>
-        <span class = "divider"></span>
-        Local Time: 10:47am
+        <!-- <span class = "divider"></span>
+        Local Time -->
       </div>
       <hr>
       <? if($edit): ?>
@@ -57,7 +57,7 @@
           <a href = "#add-new-featured-skill" class = "add-info">+Make some of your skills featured to show here</a>
         <? else: ?>
           <? foreach($featuredSkills as $skill): ?>
-            <a href = "<?= site_url('contractors/browse-by-category/search/null/null/null/'.$skill->name)?>" class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
+            <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
           <? endforeach ?>
         <? endif ?>
       </div>
