@@ -4,7 +4,7 @@
       <h5 <?= ($view == 'assignments/view')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/view/').$assignment->id ?>">Contract Terms</a>
       </h5>
-      <h5 <?= ($view == 'assignments/payments')? 'class="current"' : '' ?>>
+      <h5 <?= ($view == 'assignments/payments' or $view == 'assignments/payment-form')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/payments/').$assignment->id ?>">Payments</a>
       </h5>
       <h5 <?= ($view == 'assignments/discussion')? 'class="current"' : '' ?>>

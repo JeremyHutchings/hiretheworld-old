@@ -86,7 +86,7 @@ class Assignments extends CI_Controller {
       $data['application'] = $application;
 
       $data['view'] = 'assignments/view';
-      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/assignments/view');
 
@@ -121,15 +121,46 @@ class Assignments extends CI_Controller {
       $data['application'] = $application;
 
       $data['view'] = 'assignments/payments';
-      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
-      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['assets'] = get_assets('freelance/assignments/payments');
 
       $this->load->view('includes/main', $data);
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function makePayment($id)
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($id);
+
+    if( $this->auth_user->owns($this->assignment->job()) )
+    {
+      $this->load->model('payment', 'payment', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['paymentObject'] = $this->payment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
+
+      $data['view'] = 'assignments/payment-form';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/assignments/payment-form');
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before making a payment.');
       redirect('users/login');
     }
   }
@@ -157,7 +188,7 @@ class Assignments extends CI_Controller {
       $data['commentObject'] = $this->comment;
 
       $data['view'] = 'assignments/discussion';
-      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/assignments/discussion');
 
@@ -323,25 +354,6 @@ class Assignments extends CI_Controller {
     }
 
     redirect('freelance/assignments/view/'.$this->assignment->id);
-  }
-
-  public function makePayment($id)
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read($id);
-
-    if( $this->auth_user->owns($this->assignment->job()) )
-    {
-      $this->load->model('payment', 'payment', true);
-      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
-      $data['assignment'] = $this->assignment;
-      $this->load->view('assignments/form-pay', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before making a payment.');
-      redirect('users/login');  // checked message and aware of problems
-    }
   }
 
   public function feedback($id)

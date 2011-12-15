@@ -16,7 +16,7 @@
     <div class="top-box span-5">
       <span>Paid to Date:</span>
       <span class="right"><?= money($assignment->paidToDate()) ?></span>
-      <a href="#" class="action small">Make a Payment</a>
+      <a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="action small">Make a Payment</a>
     </div>
 
     <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">

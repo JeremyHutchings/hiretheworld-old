@@ -34,5 +34,10 @@
 </div>
 
 <div class="section-header">
-  <h4>Workroom:&nbsp;<?= $application->_html->title() ?></h4>
+  <div><h4>Workroom:&nbsp;<?= $application->_html->title() ?></h4></div>
+  <? if( $assignment->isActive() ): ?>
+  <span class="contract-status icon-status-green icon-right">Contract is active</span>
+  <? else: ?>
+  <span class="contract-status icon-status-red icon-right">Contract is completed</span>
+  <? endif ?>
 </div>
