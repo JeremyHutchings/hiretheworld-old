@@ -48,7 +48,7 @@
   // read in list of application paths (directly into array $appdirs)
   require_once('app_paths.php');
 
-  /*
+  /**
    * handle campaign cookies
    *
    * Look for the campaign 'get' code and turn it into a cookie (to be
@@ -80,7 +80,7 @@
 
   }
 
-  /*
+  /**
    * handle root document
    *
    * Return the name of the root file ($mkt_root) or the empty string if
@@ -109,7 +109,7 @@
     return $mkt_root;
   }
 
-  /*
+  /**
    * scan dynamic routes
    *
    * return true if $request_uri is a dynamic route
@@ -125,7 +125,18 @@
     return (count($data) > 0);
   }
 
-  /*
+  /**
+   * scan database routes
+   *
+   * return the result of pre_ci_run_db_routing
+   */
+  function index_mkt_run_db_routing($request_uri)
+  {
+    $dbconfig = (object)pre_ci_load_dbconfig();
+    return pre_ci_run_db_routing($dbconfig, $request_uri);
+  }
+
+  /**
    * send cache control headers
    *
    * Scoped in this file so that the function is available everywhere.
@@ -178,7 +189,7 @@
 
   }
 
-  /*
+  /**
    * send cache invalidation headers
    *
    * Scoped in this file so that the function is available everywhere.
@@ -193,7 +204,7 @@
     header("Pragma: no-cache");
   }
 
-  /*
+  /**
    * handle static files
    *
    * exit on success or fall through
@@ -385,34 +396,55 @@
 
   }
 
+  // $db_routing_subsystem should be set to a non-null value inside this
+  // file
+  $db_routing_subsystem = null;
+
   if ( ($request_uri !== '') &&
        ( ! isset($appdirs[$request_dir]) ) &&
        ( ! index_mkt_dynamic_route_exists($request_uri) )
      )
   {
-    // divert to marketing if it is not an application directory
-    $root_path = dirname(realpath(__FILE__));
+    // do db routing check here for better performance
+    // - $db_routing_subsystem === 0 means that we should be doing db
+    //   routing inside the APP side.
+    $db_routing_subsystem = index_mkt_run_db_routing($request_uri);
+    if ($db_routing_subsystem !== 0)
+    {
+      // divert to marketing if it is not an application directory
+      $root_path = dirname(realpath(__FILE__));
 
-    index_mkt_handle_static($root_path, $request_uri);
+      index_mkt_handle_static($root_path, $request_uri);
 
-    ////////////////////////////////////////////////////////
-    // handle dynamics                                    //
-    // - the require_once BASEPATH... must NOT be in a    //
-    //   function scope                                   //
-    ////////////////////////////////////////////////////////
+      ////////////////////////////////////////////////////////
+      // handle dynamics                                    //
+      // - the require_once BASEPATH... must NOT be in a    //
+      //   function scope                                   //
+      ////////////////////////////////////////////////////////
 
-    // change application path to marketing/aplication
-    $mkt_path_app = $root_path . '/' . $mkt_path_app;
-    define('APPPATH', $mkt_path_app . '/');
+      // change application path to marketing/aplication
+      $mkt_path_app = $root_path . '/' . $mkt_path_app;
+      define('APPPATH', $mkt_path_app . '/');
 
-    // this needs to be defined as well for compatibility
-    define('APPNAME', 'HTW');
+      // this needs to be defined as well for compatibility
+      define('APPNAME', 'HTW');
 
-    // Done after we go to marketing.  Do NOT fall through to the
-    // application because we have already run a code igniter loop.
-    require_once BASEPATH . 'core/CodeIgniter' . EXT;
-    exit();
+      // Done after we go to marketing.  Do NOT fall through to the
+      // application because we have already run a code igniter loop.
+      require_once BASEPATH . 'core/CodeIgniter' . EXT;
+      exit();
+    }
+
   }
+
+  // run db routing now if we haven't done so already
+  if (is_null($db_routing_subsystem))
+  {
+    index_mkt_run_db_routing($request_uri);
+  }
+
+  // no one needs to know about $db_routing_subsystem anymore
+  unset($db_routing_subsystem);
 
   // Fall through to the application because we should NOT divert to
   // marketing.  This is the end of the current file.
