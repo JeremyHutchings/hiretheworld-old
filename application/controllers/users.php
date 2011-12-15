@@ -788,45 +788,6 @@ class Users extends CI_Controller {
     }
   }
 
-  function editPreferences($redirect = 'profile')
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('role', 'role', true);
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->load->model('vt_user', 'vt_user', true);
-      $this->fr_user->read($this->auth_user->id);
-      $this->vt_user->read($this->auth_user->id);
-      $this->auth_user = $this->fr_user;
-
-      $this->load->model('location', 'location', true);
-      $data['locations'] = $this->location->all();
-      $data['locationObject'] = $this->location;
-
-      $data['roles'] = $this->getRoles();
-      $data['user'] = $this->auth_user;
-      $data['fr_user'] = $this->fr_user;
-      $data['vt_user'] = $this->vt_user;
-      $data['view'] = 'users/preferences';
-      $data['assets'] = get_assets('users/contactInformation');
-      $data['page_title'] = 'Complete Your Preferences';
-      $data['page_description'] = '';
-      $data['page'] = 'contact';
-      $data['redirect'] = $redirect;
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in or create an account before entering your preferences.');
-      redirect('users/login');
-    }
-  }
-
-  function cmp($a, $b)
-  {
-    return strlen($b)-strlen($a);
-  }
-
   function processProfileKeyword()
   {
     if( $this->auth_user->loggedIn() )
@@ -896,69 +857,6 @@ class Users extends CI_Controller {
     else
     {
       $this->session->set_usermsg(4, 'Please log in as a contractor before selecting your job categories.');
-      redirect('users/login');
-    }
-  }
-
-  /*
-   * Saves user's job categories
-   *
-   * @todo figure out what to do with categories for search
-   */
-  function processCategories()
-  {
-    if($this->auth_user->loggedIn())
-    {
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->fr_user->read($this->auth_user->id);
-      $this->fr_user->id = $this->auth_user->id; // If they're not interested in freelance jobs, this adds them to the list
-
-      $this->fr_user->populate($this->input);
-      $this->fr_user->addInterest(); // Adds user to the fr_users table if not there
-      $this->auth_user->saveSubcategories($this->input->post('subcategory_id'));
-      $this->auth_user->searchAcceptance();
-      $this->session->set_usermsg(2, 'Success! Your job categories have been saved.');
-      if( $this->input->post('redirect') == 'home' )
-        redirect('home');
-      else
-        redirect('freelancer-profile/'.$this->auth_user->user_name);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in to save your job categories.');
-      redirect('users/login');
-    }
-  }
-
-  /**
-   * Sets a section of the freelancer profile. Used in the form_submits on the provider profile pages
-   *
-   * @param $section : The section to be setting
-   */
-  function setFreelancerProfile()
-  {
-    if($this->auth_user->loggedIn())
-    {
-      $this->load->model('htw_user');
-      $this->htw_user->read($this->auth_user->id);
-      $this->htw_user->populate($this->input);
-
-      if ( // validation is here because form_validation has not been added in
-        (empty($this->htw_user->hourly_rate) || $this->form_validation->valid_positive_money_not_required($this->htw_user->hourly_rate)) and
-        (empty($this->htw_user->availability) || $this->form_validation->is_numeric_not_required($this->htw_user->availability)) and
-        $this->form_validation->max_length($this->htw_user->title, 75) and
-        $this->form_validation->max_length($this->htw_user->description, 200)
-      ){
-        $this->htw_user->save();
-        $this->htw_user->searchAcceptance();
-        $this->session->set_usermsg(2, 'Your profile has been updated.');
-      }
-      else $this->session->set_usermsg(4, 'Sorry, an error has occured. Please try again with correct values.');
-      redirect('freelancer-profile/'.$this->auth_user->user_name);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in to edit your profile.');
       redirect('users/login');
     }
   }
