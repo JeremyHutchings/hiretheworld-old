@@ -367,8 +367,10 @@ class Projects extends CI_Controller {
 
       $this->checkType();
 
-      // do not set start date to null because we still need to keep
-      // track of it
+      // Do not set start date to null because we still need to keep
+      // track of it.  Decrease the length by the time that we're going
+      // to add back on if we immediately undo moderation with approve.
+      $this->project->length -= diff('now', $this->project->start_date)->days + 1;
       $this->project->status = project::$_STATUS['Moderation'];
       $this->project->save();
 
