@@ -23,7 +23,7 @@ function delete_directory($directory)
     return $mime_type;
   }
 
-
+  // @todo: Re-Implement this function in the file model in the future
   function create_thumb($image_config, $objectname, $bucketname, $watermark_config = null)
   {
     $CI = &get_instance();

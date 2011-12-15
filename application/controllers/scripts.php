@@ -215,7 +215,7 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function creatreEntryThumb($entryId)
+  function createEntryThumb($entryId)
   {
     $this->load->model('entry');
     $this->load->library('s3');
@@ -234,8 +234,7 @@ class Scripts extends CI_Controller {
     unlink($link);
   }
 
-  // #creatre consistent!
-  function creatrePortfolioThumb()
+  function createPortfolioThumb()
   {
     set_time_limit( 30000000000000 );
     $this->load->model('portfolio');

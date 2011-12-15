@@ -107,7 +107,7 @@ class Assignment extends BaseProject
   {
     if(empty($this->application()->provider_title))
       return $this->job()->project_get_name();
-    return$this->application()->provider_title;
+    return $this->application()->provider_title;
   }
 
   /**
@@ -523,7 +523,7 @@ class Assignment extends BaseProject
 
   public function budget()
   {
-    return $this->job()->terms();
+    return $this->application()->bid();
   }
 
   public function name()

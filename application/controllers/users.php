@@ -16,8 +16,6 @@ class Users extends CI_Controller {
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
     $this->load->model('htw_user', 'user', true);
-    $this->load->model('rating', 'rating', true);
-    $this->load->model('systemproject', 'systemproject', true);
   }
 
   public function index()
@@ -482,14 +480,13 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
-      $this->load->model('htw_user', 'user', true);
-      $this->user->read($this->auth_user->id);
-      $this->user->populate($this->input);
+      $this->auth_user->about = '';
+      $this->auth_user->populate($this->input);
       
-      $this->user->save();
-      $this->user->searchAcceptance();
+      $this->auth_user->save();
+      $this->auth_user->searchAcceptance();
       $data['section'] = 'about';
-      $data['user'] = $this->user;
+      $data['user'] = $this->auth_user;
       $ret = array(
         'success' => true,
         'view' => $this->load->view('profile/updateSection', $data, true)
@@ -667,11 +664,12 @@ class Users extends CI_Controller {
     if($this->auth_user->loggedIn())
     {
       $this->load->model('employment', 'employment', true);
-
       $this->employment->populate($this->input);
-      //var_dump($this->input->post());
-      $error = false;
-      $ret = array();
+      $ret = array(
+        'success' => false,
+        'action'  => 'error',
+        'message' => 'Your employment history failed to save; please make sure the time period entered is correct.'
+      );
       $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
       if ( !$error and !isNull($this->employment->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
@@ -682,20 +680,12 @@ class Users extends CI_Controller {
       } 
       else
         $this->employment->end_date = '(null)';
+
       // if error is true, then something is wrong and we don't continue processing the data
-      if ($error)
-      {
-        $ret = array(
-          'success' => false,
-          'action'  => 'error',
-          'message' => 'Your employment history failed to save; please make sure the time period entered is correct.'
-        );
-      }
-      else
+      if (!$error)
       {
         $this->employment->user_id = $this->auth_user->id;
         $this->employment->save();
-        //var_dump($this->db->last_query());
         $this->auth_user->searchAcceptance();
         $data['section'] = 'employment';
         $data['employment'] = $this->employment;
@@ -795,7 +785,11 @@ class Users extends CI_Controller {
     {
       $this->load->model('education', 'education', true);
       $this->education->populate($this->input);
-      $error = false;
+      $ret = array(
+          'success' => false,
+          'action'  => 'error',
+          'message' => 'Your education history failed to save; please make sure the time period entered is correct.'
+        );
       $error = time_compare($this->education->start_date, '>', date("Y-m-d")); // start_date can't happen after today
       if ( !isNull($this->education->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date
@@ -806,15 +800,7 @@ class Users extends CI_Controller {
       } // if error is true, then something is wrong and we don't continue processing the data
       else
         $this->education->end_date = '(null)';
-      if ($error)
-      {
-        $ret = array(
-          'success' => false,
-          'action'  => 'error',
-          'message' => 'Your education history failed to save; please make sure the time period entered is correct.'
-        );
-      }
-      else
+      if (!$error)
       {
         $this->education->user_id = $this->auth_user->id;
         $this->education->save();
@@ -1010,7 +996,10 @@ class Users extends CI_Controller {
 
   function changeSectionOrder($origin, $next)
   {
-    $data['data']=$this->auth_user->changeProfileSectionOrder($origin, $next);
+    if($this->auth_user->loggedIn())
+      $data['data']=$this->auth_user->changeProfileSectionOrder($origin, $next);
+    else
+      $data['data'] = false;
     $this->load->view('ajax-response', $data);
   }
 
@@ -1050,11 +1039,12 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, this username does not exist.');
       redirect('home');
+      return;
     }
     if ($this->auth_user->id === $this->user->id)
     {
       if($viewPublic)
-        $data['edit'] = $viewPublic == true ? false : true; 
+        $data['edit'] = ($viewPublic == true) ? false : true; 
       else
         $data['edit'] = true;
     }
@@ -1083,6 +1073,8 @@ class Users extends CI_Controller {
     $this->load->model('portfolio', 'portfolio', true);
     $this->load->model('file');
     $this->load->model('users_links', 'users_links', true);
+    $this->load->model('rating', 'rating', true);
+    $this->load->model('systemproject', 'systemproject', true);
     
     $this->load->helper( 'encoding_helper' );
 
@@ -1138,6 +1130,8 @@ class Users extends CI_Controller {
 
   public function updateFeedback($username,  $entry_filter = null, $order_by = null)
   {
+    $this->load->model('rating', 'rating', true);
+    $this->load->model('systemproject', 'systemproject', true);
     $conditions = array();
     $this->load->helper( 'encoding_helper' );
     switch($entry_filter)
@@ -1170,10 +1164,8 @@ class Users extends CI_Controller {
     $data = $this->getUserFeedback($this->user, null, $conditions, $order_by, $base_url);
     $data['user'] = $this->user;
     $data['filter_type'] = $entry_filter;
-    unset($conditions);
     $this->load->view('profile/update', $data);
   }
-
 
   public function browseCategories()
   {

@@ -124,10 +124,10 @@ class HTW_User extends BaseModel
     );
 
     static $_PRIVACY_LEVELS = array(
-      '1' => 'only_me',
-      '2' => 'people_I_work_with',
-      '3' => 'hiretheworld_members',
-      '4' => 'everyone',
+      'only_me'              => 1,
+      'people_I_work_with'   => 2,
+      'hiretheworld_members' => 3,
+      'everyone'             => 4
     );
 
   /**
@@ -1387,16 +1387,21 @@ class HTW_User extends BaseModel
    */
   public function getSkill($skillId)
   {
-    $query = "
+    $index = '_get_skills_'.$skillId.'_'.$this->id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $query = "
       SELECT skills_and_subcategories.id, skills_and_subcategories.name, users_skills.level, users_skills.featured
       FROM users_skills left outer join skills_and_subcategories on skills_and_subcategories.id=users_skills.skill_id
       WHERE skills_and_subcategories.id = $skillId and users_skills.user_id = ".$this->id;
-    return $this->db->query($query)->row();
+      $this->_custom_vars[$index] = $this->db->query($query)->row();
+    }
+    return $this->_custom_vars[$index];
   }
 
   public function getFeaturedSkills()
   {
-    $index = '_get_featured_skills';
+    $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
@@ -1406,7 +1411,7 @@ class HTW_User extends BaseModel
 
   public function numberOfFeaturedSkills()
   {
-    $index = '_number_of_featured_skills';
+    $index = '_number_of_featured_skills_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
        $this->_custom_vars[$index] = $this->db->select('COUNT(*) cnt')->where(array('featured'=>1, 'user_id'=>$this->id))->get('users_skills')->row()->cnt;
@@ -1416,7 +1421,7 @@ class HTW_User extends BaseModel
 
   public function isFeaturedSkill($skill_id)
   {
-    $index = '_is_featured_skill_'.$skill_id;
+    $index = '_is_featured_skill_'.$skill_id.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
        $this->_custom_vars[$index] = $this->db->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get('users_skills')->row()->featured == 1;
@@ -1476,7 +1481,12 @@ class HTW_User extends BaseModel
 
   public function hasSkill($skill_id)
   {
-    return $this->db->select('COUNT(*) cnt')->from('users_skills')->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get()->row()->cnt > 0;
+    $index = '_has_skill_'.$skill_id.'_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+       $this->_custom_vars[$index] = $this->db->select('COUNT(*) cnt')->from('users_skills')->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get()->row()->cnt > 0;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -1680,11 +1690,6 @@ class HTW_User extends BaseModel
   public function role()
   {
     return $this->getRelatedModel('role', 'role_id');
-  }
-
-  public function profile()
-  {
-    return $this->getRelatedModel('profile', 'id');
   }
 
   /**
@@ -2944,9 +2949,9 @@ class HTW_User extends BaseModel
 
     $privacy = $this->privacyLevel($section, $this->id);
     // if privacy level is undefined, return false
-    if( $privacy == 0 ) return false;
+    if( $privacy <= self::$_PRIVACY_LEVELS['only_me'] ) return false;
     // everyone should be able to see public profile
-    if( $privacy == 4 ) return true;
+    if( $privacy == self::$_PRIVACY_LEVELS['everyone'] ) return true;
 
     if( !$this->auth_user->loggedIn() )
       return false;
@@ -2956,10 +2961,10 @@ class HTW_User extends BaseModel
     // owner should always be able to see their profile
     if( $this->auth_user->id == $this->id ) return true;
 
-    if( $privacy == 3 )
+    if( $privacy == self::$_PRIVACY_LEVELS['hiretheworld_members'] )
       return true;
     // people this user has worked with
-    elseif ( $privacy == 2 )
+    elseif ( $privacy == self::$_PRIVACY_LEVELS['people_I_work_with'] )
       return $this->hasRelationship('provider') || $this->hasRelationship('client');
     return false;
   }
@@ -3020,7 +3025,7 @@ class HTW_User extends BaseModel
 
   public function getProfileSectionOrder()
   {
-    $index = '_get_portfolio_section_order';
+    $index = '_get_profile_section_order_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->_custom_vars[$index] = array();
@@ -3038,7 +3043,6 @@ class HTW_User extends BaseModel
     // we can only move a section one step a time
     if(abs($origin-$next) != 1) return false;
 
-    
     $section_id = $this->db->where(array('user_id'=>$this->id, 'sort_order'=>$next))->get('users_profile_sections')->row()->profile_section_id;
 
     // update current section

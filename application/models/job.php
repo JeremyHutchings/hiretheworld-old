@@ -1001,7 +1001,7 @@ class Job extends BaseProject
    *
    * @return array
    */
-  public function feedback( $user_id, $source_id )
+  public function feedback( $user_id, $assignment_id )
   {
     if( !$this->exists() ) 
       return false;
@@ -1014,7 +1014,7 @@ class Job extends BaseProject
     $CI->load->model('comment', 'comment', true);
     $CI->load->model('assignment', 'assignment', true);
     $assignment = $this->assignment;
-    $assignment->read($source_id);
+    $assignment->read($assignment_id);
 
     $rating->score = rating::average(false, $user_id, null, $assignment->id, $this->id);
 

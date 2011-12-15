@@ -34,5 +34,5 @@
 
   function pivotNumber($maxValue, $number, $value)
   {
-    return $number * $value > $maxValue ? $maxValue : $number * $value;
+    return ($number * $value > $maxValue) ? $maxValue : $number * $value;
   }

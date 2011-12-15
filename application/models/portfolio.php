@@ -61,7 +61,7 @@ class Portfolio extends BaseModel
     }
     else $this->db->where( 'user_id = '.$owner);
 
-    $this->db->order_by('id', 'DESC');
+    $this->db->order_by('ddate DESC, id DESC');
 
     return $this->db->from($this->_table)->get()->result();
   }
@@ -71,19 +71,20 @@ class Portfolio extends BaseModel
    *
    * @param {mixed} $owner : portfolio owner user object or integer id
    *
-   * @return array : stdClass (portfolio)
+   * @return int : stdClass (portfolio)
    */
   public function numberOfPortfolio($owner)
   {
-    if (is_object($owner))
-    {
-      if( $owner->exists() )
-        $this->db->where( 'user_id = '.$owner->id);
-      else return array();
-    }
-    else $this->db->where( 'user_id = '.$owner);
+    $user_id = self::checkId($owner);
+    if(!$user_id) return 0;
 
-    return $this->db->select('COUNT(*) cnt')->get($this->_table)->row()->cnt;
+    $index = '_has_verified_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $this->db->where( 'user_id = '.$user_id);
+      $this->_custom_vars[$index] = $this->db->select('COUNT(*) cnt')->get($this->_table)->row()->cnt;
+    }
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -114,7 +115,7 @@ class Portfolio extends BaseModel
         if (count($res) > 0) 
           $this->$index = $res[0]->id;
         else 
-          $this->$index = false;
+          $this->$index = 0;
       }
     }
    return $this->$index;
