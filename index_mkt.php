@@ -394,10 +394,6 @@
 
   }
 
-  // $db_routing_subsystem should be set to a non-null value inside this
-  // file
-  $db_routing_subsystem = null;
-
   if ( ($request_uri !== '') &&
        ( ! isset($appdirs[$request_dir]) ) &&
        ( ! index_mkt_dynamic_route_exists($request_uri) )
@@ -433,16 +429,9 @@
       exit();
     }
 
+    // don't need to know about $db_routing_subsystem anymore
+    unset($db_routing_subsystem);
   }
-
-  // run db routing now if we haven't done so already
-  if (is_null($db_routing_subsystem))
-  {
-    index_mkt_run_db_routing($request_uri);
-  }
-
-  // no one needs to know about $db_routing_subsystem anymore
-  unset($db_routing_subsystem);
 
   // Fall through to the application because we should NOT divert to
   // marketing.  This is the end of the current file.
