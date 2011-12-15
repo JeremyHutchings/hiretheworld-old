@@ -27,7 +27,7 @@
           <?= form_hidden('input_keyword', $input_keyword) ?>
           <?= form_textarea(array('name' => 'keyword_description', 'id' => 'keyword_description', 'maxlength'=>200, 'class'=>'span-12 hidden','value'=>$keyword_description)) ?>
           </form>
-          <div class = "placeholder span-12" id = "keyword"><?= $keyword_description_html?></div>
+          <div class = "placeholder span-12" id = "keyword"><?= empty($keyword_description_html)?'<i>Tell the world what skills you have...</i>':$keyword_description_html?></div>
         </div>
       <? else: ?>
         <div class = "left" id = "keyword"><?= $keyword_description_html?></div>
@@ -37,10 +37,10 @@
     <? if($edit): ?>
       <div class = "relative span-12" id = "status-container">
         <form id="profileStatus-form" action="<?= site_url('users/processProfileStatus') ?>" method="post">
-          <?= form_textarea(array('name' => 'status', 'id' => 'status', 'maxlength'=>140, 'class'=>'span-12', 'value'=>$user->status)) ?>
+          <?= form_textarea(array('name' => 'status', 'id' => 'status', 'maxlength'=>140, 'class'=>'span-12', 'value'=>empty($user->status)?'Tell the world you current status or feelings...':$user->status)) ?>
         </form>
         <div class = "span-14 hidden" id = "status-box">
-         <?= $user->status ?>
+         <?= empty($user->status)?'Tell the world you current status or feelings...':$user->status ?>
         </div>
       </div>
     <? else: ?>

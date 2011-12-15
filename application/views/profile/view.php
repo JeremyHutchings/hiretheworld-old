@@ -12,7 +12,7 @@
       	<? $this->load->view('profile/portfolio') ?>
       </div>
     </div>
-    <div class="span-sidebar">
+    <div class="span-7" id = "sidebar">
      	<? $this->load->view('profile/sidebar') ?>
     </div>
   </div>

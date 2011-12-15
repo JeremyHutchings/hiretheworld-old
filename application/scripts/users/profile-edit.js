@@ -47,12 +47,13 @@ $(function(){
 
       // do we want portfolio to be submitted as well when click away?
       $('body').bind('click', function(e){
+        if($(e.target).closest('div').hasClass('ui-datepicker')) return;
         if(section.is(':visible') && $(e.target).closest('#body-edit').length == 0 && $(e.target).closest('#body-add').length == 0 ){
           submitForm(name, section);
           return;
         }
       })
-
+      $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
       $('a.delete-'+name).click(function(ev){
         deleteSection(name, section, id);
         ev.preventDefault();
@@ -84,6 +85,11 @@ $(function(){
   var formValidate = function(form)
   {
     form.validate({
+      messages: {
+        image: {
+          required: 'Please select an image to upload'
+        }
+      },
       errorPlacement: function(error, element)
       {
         switch (element.attr('name'))
@@ -154,8 +160,10 @@ $(function(){
         }
         else {
           if( data.action == 'login' ) window.location = base_url+'/users/login';
-          // @todo: do something with other erros
-          else { }
+          else {
+            section.find('div.red.align-right').remove();
+            section.append('<div class = "red align-right">'+data.message+'</div>');
+          }
         }
         $.modal.close();
         $('div#overlay').hide();
@@ -455,6 +463,7 @@ $(function(){
       multiple:multiple,
       matchContains:true,
       minChars: minChars,
+      multipleSeparator: ' ',
       formatItem: function(row) 
       {
         return row.name;
@@ -472,10 +481,10 @@ $(function(){
     $.getJSON($('#base_url').val()+'users/addSkill/'+name, function(data)
     {
       if(data.success){
-        if( length > 0 && length % 2 == 0 )
-          parent.append('<div class="span-15">&nbsp</div>');
         parent.find('a.add-info#add-info').remove();
         parent.append(data.view);
+        mouseoverAction();
+        mouseoutAction();
       }
     });
   }

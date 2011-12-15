@@ -1413,10 +1413,6 @@ class Users extends CI_Controller {
     {
       $this->load->model('portfolio', 'portfolio', true);
       $this->load->model('file');
-      $this->portfolio->populate($this->input);
-      $this->portfolio->user_id = $this->auth_user->id;
-      $this->portfolio->save();
-      if ($this->input->post('featured')) $this->portfolio->makeFeatured();
       $errors = null;
       if( $_FILES['image']['name'] != '' )
       {
@@ -1429,6 +1425,10 @@ class Users extends CI_Controller {
           $errors = $this->upload->display_errors();
         else
         {
+          $this->portfolio->populate($this->input);
+          $this->portfolio->user_id = $this->auth_user->id;
+          $this->portfolio->save();
+          if ($this->input->post('featured')) $this->portfolio->makeFeatured();
           $data = $this->upload->data();
           if ( isset($this->portfolio->file()->id) )
           {
@@ -1456,7 +1456,7 @@ class Users extends CI_Controller {
           $ret = array(
             'success' => false,
             'action'  => 'error',
-            'message' => $errors
+            'message' => strip_tags($errors)
           );
           $this->load->view('ajax-response', array('data'=>json_encode($ret)));
           return;
@@ -1488,7 +1488,7 @@ class Users extends CI_Controller {
     $this->portfolio->read($id);
     $data['portfolio'] = $this->portfolio;
     $data['category'] = $this->category;
-    $data['file'] = $this->portfolio->file();
+    $data['link'] = $this->portfolio->file()->link();
 
     $ret = array(
         'success' => true,
@@ -1620,6 +1620,13 @@ class Users extends CI_Controller {
     $data['roles'] = $this->getRoles();
     $data['countries'] = $this->getCountries();
     $data['skills'] = $this->skill->all();
+
+    if(!$data['owns'])
+    {
+      $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
+      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
+      $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
+    }
 
     $data['view'] = 'profile/view';
 

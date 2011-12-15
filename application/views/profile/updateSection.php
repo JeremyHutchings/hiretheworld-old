@@ -14,6 +14,8 @@
   <div class="span-3 align-right"><?= starRating(round($level)) ?></div>
   <div class="span-7">&nbsp</div>
 </div>
+<div class = "span-15 highlight hidden" id = "body-edit">
+</div>
 
 
 <? elseif($section == 'employment'): ?>

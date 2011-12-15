@@ -25,7 +25,9 @@
     ?>
     <div class = "span-23" id = "portfolio-item-container">
     <? if(empty($portfolio)): ?>
-      <div class = "span-23 align-center header-xlg" id = "portfolio-text">+Upload samples of your past work to show the world what you can do!</div>
+      <div class = "span-23 align-center header-xlg" id = "portfolio-text">
+      <?=$edit? '+Upload samples of your past work to show the world what you can do!':'This user does not have any portfolio images yet'?>
+      </div>
     <? else: ?>
       <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
         <div class = "center align-center" id = "portfolio-box">

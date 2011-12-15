@@ -1,11 +1,56 @@
-<a href="#" class="icon-facebook">Share on Facebook</a>
-<a href="#" class="icon-twitter">Share On Twitter</a>
+<!-- <a href="#" class="icon-facebook">Share on Facebook</a>
+<a href="#" class="icon-twitter">Share On Twitter</a> -->
 <? if($owns and $edit): ?>
   <a href="<?= site_url('users/profile/'.$user->user_name.'/true') ?>" class="action span-6 append-bottom">View Your Public Profile</a>
 <? elseif( $owns and !$edit): ?>
   <a href="<?= site_url('users/profile/'.$user->user_name) ?>" class="action span-6 append-bottom">Edit Your Profile</a>
 <? else: ?>
-  <a href="#" class="action span-6 append-bottom">Invite or Post a Job</a>
+  
+  <?
+  // manually create the dropdown list here because we want to exclude users who have withdrawn
+  $filteredJobs = array();
+  foreach ($openJobs as $k => $v)
+    if ( !isset($openRestrictedJobs[$k]) )
+    {
+      $filteredJobs[$k] = $v;
+    }
+    elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
+    {
+      if ( !isset($openRestrictedJobs[$k]) )
+      {
+        $filteredJobs[$k] = $v;
+      }
+      elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
+      {
+        $filteredJobs[$k] = $v;
+      }
+    }
+  ?>
+  
+  <? if(count($filteredJobs) > 1): ?>
+    <a href="#" class="action span-6 append-bottom invite-button">Invite This Contractor</a>
+    <div class="invited-message-box span-7 hidden">
+      <a id="invited-x-text" class="invited-x" href="#">X</a>
+    </div>
+    <div class = "span-6 hidden" id = "invite-box">
+      <div class = "span-6 header-xlg ">Invite contractor to work</div>
+      <?= form_label('Job Opening', 'job_id', array('class'=>'span-6')) ?>
+      <?= form_dropdown('job_id', $filteredJobs, '', 'class="span-6 append-bottom required"') ?>
+      <?= form_hidden('candidate_id',$user->id) ?>
+      <?= form_label('Message (Optional)', 'invite_msg', array('class'=>'span-6')) ?>
+      <?= form_textarea('invite_msg','','class = "span-6 append" maxlength = "500"') ?>
+      <div class = "span-7 prepend-top align-center">
+        <div class = "span-3">
+          <a href = "#" class = "action cancel-invitation">Cancel</a>
+        </div>
+        <div class = "span-3">
+          <a href = "#" class = "action send-invitation">Invite</a>
+        </div>
+      </div>
+    </div>
+  <? else: ?>
+  <a href="#" class="action span-6 append-bottom">Post a Job and Invite</a>
+  <? endif ?>
 <? endif ?>
 
 <? $completeness = $this->auth_user->profileCompleteness() ?>
@@ -49,7 +94,7 @@
   <? endif ?>
 <? endif ?>
 
-<? if ( ($this->auth_user->id == $user->id) or ( count($portfolioObj->all($user)) > 0 ) ): ?>
+<? if ( $edit or ( count($portfolioObj->all($user)) > 0 ) ): ?>
   <div class ="span-7" id = "sidebar-container">
     <div class = "span-7 header-lg header">
       <div class = "prepend-half">Portfolio</div>
@@ -70,17 +115,19 @@
       </div>
     </div>
     <div class="span-6 align-right last prepend-third">
-      <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>">
+      <a href="#" class = "view-tabs" id = "portfolio">
       <b>View entire Portfolio</b>
       </a>
     </div>
   </div>
+<? endif ?>
+<? $feedback = $user->feedbackFull() ?>
+<? if ( $edit or ( !empty($feedback) ) ): ?>
   <div class ="span-7 prepend-top" id = "sidebar-container">
     <div class = "span-7 header-lg header">
       <div class = "left15">Feedback &#38; History</div>
     </div>
     <div class="span-7 last left15 prepend-top">
-      <? $feedback = $user->feedbackFull() ?>
       <? if(empty($feedback)): ?>
         <div class='span-7 last'>
           This person did not work yet
@@ -101,7 +148,7 @@
       <? endif ?>
     </div>
     <div class="span-6 align-right last prepend-small append-bottom">
-      <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/feedback') ?>">
+      <a href="#"  class = "view-tabs" id = "feedback">
       <b>View All Feedback &#38; History</b>
       </a>
     </div>

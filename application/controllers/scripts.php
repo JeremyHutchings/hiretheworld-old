@@ -179,6 +179,29 @@ class Scripts extends CI_Controller {
     unlink($link);
   }
 
+  // #creatre consistent!
+  function creatrePortfolioThumb()
+  {
+    set_time_limit( 30000000000000 );
+    $this->load->model('portfolio');
+    $this->load->library('s3');
+    $this->load->helper('s3_auth');
+
+    $portfolios = $this->db->get('portfolio_item')->result();
+
+    $bucket = portfolio::$_FILE_BUCKET;
+    foreach($portfolios as $portfolio)
+    {
+      $this->portfolio->read($portfolio->id);
+      $image = $this->s3->getObject($this->portfolio->file()->hashed_name, $bucket);
+      $link = './application/tmp/'.$portfolio->id.'.png';
+      file_put_contents($link, $image);
+      $this->portfolio->createThumb($link);
+      echo $link;
+    }
+    echo 'done';
+  }
+
   function saveJob($jobId)
   {
     $this->load->model('job');

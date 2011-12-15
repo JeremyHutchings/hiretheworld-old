@@ -2,7 +2,9 @@
   <a href = "#" id = "show-portfolio">&#171;Back</a>
 </div>
 <div class = "span-16 align-center" id = "image-container">
-  <img src = "<?= $file->link() ?>" />
+  <a href = "<?= $link?>" target="_blank">
+    <img src = "<?= $link ?>" />
+  </a>
 </div>
 <div class = "span-6">
   <? if(!empty($portfolio->title)): ?>

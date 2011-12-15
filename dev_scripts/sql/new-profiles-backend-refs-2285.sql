@@ -14,7 +14,7 @@ ADD INDEX `sort` (`set_id` ASC, `sort_order` ASC);
 
 ALTER TABLE `users`
 ADD COLUMN `status` VARCHAR(140) NULL COMMENT 'the users status speech bubble at the top of portfolio'  AFTER `reset_password`,
-ADD COLUMN `keyword_description` VARCHAR(200) NULL COMMENT 'the keyword laden text at the top of portfolio'  AFTER `status` ,
+ADD COLUMN `keyword_description` VARCHAR(400) NULL COMMENT 'the keyword laden text at the top of portfolio'  AFTER `status` ,
 CHANGE COLUMN `description` `about` MEDIUMTEXT NULL DEFAULT NULL;
 
 
@@ -33,7 +33,7 @@ CREATE  TABLE `privacy_level` (
 COMMENT = 'List of privacy levels'
 ENGINE=INNODB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
-INSERT INTO `privacy_level` (id, name, description) VALUES
+INSERT INTO `privacy_level` (id, NAME, description) VALUES
 (1, 'Only Me', 'Only you will be able to see this item, no-one else.'),
 (2, 'People I Work With', 'Only people that you work with on HiretheWorld will be able to see this item.'),
 (3, 'HiretheWorld Members', 'Other HiretheWorld members will be able to see this item.'),
