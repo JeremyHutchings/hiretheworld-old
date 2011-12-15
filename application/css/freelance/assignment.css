@@ -174,10 +174,15 @@
   margin-top: 15px;
 }
 
-#workroom .top-box.prepend-1 {
+#workroom .top-box.first {
   border-right: 1px solid #d5d5d5;
   padding-right: 25px;
   margin-right: 25px;
+}
+
+#workroom .top-box.first span {
+  font-size: 18px;
+  font-weight: normal;
 }
 
 #workroom .top-box span {
@@ -188,11 +193,6 @@
 #workroom .top-box .action {
   width: 120px;
   margin-top: 10px;
-}
-
-#workroom .top-box.prepend-1 span {
-  font-size: 18px;
-  font-weight: normal;
 }
 
 #workroom label,

@@ -1,60 +1,58 @@
-<div id="workroom" class="container prepend-top">
-  <div class="span-24">
-    <? $this->load->view('freelance/assignments/header'); ?>
-  </div>
+<? // ESCROW is disabled for now ?>
+<!--<div class="top-box span-5 first prepend-1">
+  <span>In Escrow:</span>
+  <span class="right"><?= money(100) ?></span>
+  <a href="#" class="action small silver">Fund Escrow</a>
+</div>
+<div class="top-box span-5">-->
+<div class="top-box span-5 prepend-1">
+  <span>Paid to Date:</span>
+  <span class="right"><?= money($assignment->paidToDate()) ?></span>
+  <? if( $this->auth_user->owns($job) ): ?>
+    <a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="action small">Make a Payment</a>
+  <? endif ?>
+</div>
 
-  <div class="span-5 last">
-    <? $this->load->view('freelance/assignments/sidebar'); ?>
-  </div>
-
-  <div id= "workroom-content" class="span-19 last">
-    <div class="top-box span-5 prepend-1">
-      <span>In Escrow:</span>
-      <span class="right"><?= money(100) ?></span>
-      <a href="#" class="action small silver">Fund Escrow</a>
-    </div>
-    <div class="top-box span-5">
-      <span>Paid to Date:</span>
-      <span class="right"><?= money($assignment->paidToDate()) ?></span>
-      <a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="action small">Make a Payment</a>
-    </div>
-
-    <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
-      <table>
-        <? $header = '
-          <tr>
-            <th class="t-date">Date</th>
-            <th class="t-description">Description</th>
-            <th class="t-action">Action</th>
-            <th class="t-money">In Escrow</th>
-            <th class="t-money">Paid Out</th>
-          </tr>';
-        ?>
-        <thead><?= $header ?></thead>
-        <tbody>
-        <? 
-          foreach( $assignment->payments() as $payment ): 
-            $payment = $paymentObject->load($payment); 
-            $amount = ($this->auth_user->owns($assignment)) ? $payment->amount : $payment->amount * ( 1 - $assignment->feeRate() );
-        ?>
-          <tr>
-            <td class="t-date"><strong><?= date_format(new DateTime($payment->date), 'M d, Y, h:ia') ?></strong></td>
-            <td class="t-description">
-              <strong><?= $payment->getSubtype() ?> <?= money($amount) ?></strong>
-              <? if( !empty($payment->note) ): ?>
-                <em><?= $payment->note ?></em>
-              <? endif ?>
-            </td>
-            <td class="t-action">
-              <strong class="icon-ok-small">You approved payment</strong>
-            </td>
-            <td class="t-money">&nbsp;</td>
-            <td class="t-money"><?= money($amount) ?></td>
-          </tr>
-        <? endforeach ?>
-        </tbody>
-        <tfoot><?= $header ?></tfoot>
-      </table>
-    </div>
-  </div>
+<div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
+  <table>
+    <? $header = '
+      <tr>
+        <th class="t-date">Date</th>
+        <th class="t-description">Description</th>
+        <th class="t-action">Action</th>
+        <th class="t-money">Paid Out</th>
+      </tr>';
+        //<th class="t-money">In Escrow</th>
+    ?>
+    <thead><?= $header ?></thead>
+    <tbody>
+    <? 
+      foreach( $assignment->payments() as $payment ): 
+        $payment = $paymentObject->load($payment); 
+        $amount = ($this->auth_user->owns($assignment)) ? $payment->amount : $payment->amount * ( 1 - $assignment->feeRate() );
+    ?>
+      <tr>
+        <td class="t-date"><strong><?= date_format(new DateTime($payment->date), 'M d, Y, h:ia') ?></strong></td>
+        <td class="t-description">
+          <strong><?= $payment->getSubtype() ?> <?= money($amount) ?></strong>
+          <? if( !empty($payment->note) ): ?>
+            <em><?= $payment->note ?></em>
+          <? endif ?>
+        </td>
+        <td class="t-action">
+          <strong class="icon-ok-small">
+            <? if( $this->auth_user->owns($job) ): ?>
+            You approved payment
+            <? else: ?>
+            Approved payment
+            <? endif ?>
+          </strong>
+        </td>
+        <!--<td class="t-money">&nbsp;</td>-->
+        <td class="t-money"><?= money($amount) ?></td>
+      </tr>
+    <? endforeach ?>
+    </tbody>
+    <tfoot><?= $header ?></tfoot>
+  </table>
 </div>
