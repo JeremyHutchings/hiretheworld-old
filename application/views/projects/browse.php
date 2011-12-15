@@ -198,8 +198,8 @@
         </div>
         <a href="<?= site_url('projects/saveFilter') ?>" class="action-right right save-filter">Save</a>
       </div>
-      <?= form_close() ?>
     <? endif ?>
+    <?= form_close() ?>
     <div class="span-18 last" id="list">
       <?
         // include the first page in the original render instead of

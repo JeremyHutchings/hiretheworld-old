@@ -11,6 +11,9 @@
   font: bold 24px/30px Arial;
   margin: 0 0 10px 15px;
 }
+#browse .portalBlock {
+  width: 210px;
+}
 #browse .portalContent select {
   width: 100%;
 }
@@ -137,7 +140,21 @@
   background-color: #FFFFCC;
   border-color: #FFE442;
 }
-#user-filters a
+
+div#filters-sidebar.save-open {
+  position: relative;
+  top: -140px;
+}
+#default-filters h4,
+#user-filters h4 {
+  margin-bottom: 8px;
+  color: #555555;
+}
+#user-filters h4 {
+  margin-top: 40px;
+}
+#default-filters span,
+#user-filters span
 {
   margin-bottom: 5px;
 }

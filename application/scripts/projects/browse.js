@@ -1,5 +1,5 @@
 function qtips() {
-  $('#user-filters a[id], #default-filters a[id]').each(function(){
+  $('#user-filters a[id]').each(function(){
     var id = $(this).attr('id');
     $(this).qtip({
       content: $('.qtip-content-' + id).html(),
@@ -240,6 +240,7 @@ $(function(){
     });
     if ( $('#filter').valid() && ($.trim(input.val()) !== '') ) {
       $('div.filter-form').hide();
+      $('div#filters-sidebar').removeClass('save-open');
       $('#filter').attr('action', $(this).attr('href')).submit();
     }
   });
