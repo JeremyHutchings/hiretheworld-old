@@ -205,6 +205,7 @@
     </div>
     <h1>Browse Projects</h1>
     <? if ($this->auth_user->exists()): ?>
+      <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>
       <div class="span-14 filter-form">
         <h4>Save this Custom Filter:</h4>
         <?= form_label('Filter Name:', 'filter_name') ?>
@@ -215,6 +216,7 @@
         </div>
         <a href="<?= site_url('projects/saveFilter') ?>" class="action-right right">Save</a>
       </div>
+      <?= form_close() ?>
     <? endif ?>
     <div class="span-18 last" id="list">
       <?

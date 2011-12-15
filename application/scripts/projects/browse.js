@@ -225,26 +225,20 @@ $(function(){
   $('.save-filter').click(function(ev){
     ev.preventDefault();
     var input = $('input[name="filter_name"]');
-    if ( input.hasClass('hidden') ) {
-      input.removeClass('hidden');
-      input.focus();
-      $(this).html('<br />Click here to save');
-    } else {
-      $('#filter').validate({
-        rules: {
-          filter_name: {
-            remote: $('#base_url').val() + 'validate/filterName'
-          }
-        },
-        messages: {
-          filter_name: {
-            remote: 'You already have a filter with that name.'
-          }
+    $('#new-filter').validate({
+      rules: {
+        filter_name: {
+          remote: $('#base_url').val() + 'validate/filterName'
         }
-      });
-      if ( $('#filter').valid() && ($.trim(input.val()) !== '') ) {
-        $('#filter').attr('action', $(this).attr('href')).submit();
+      },
+      messages: {
+        filter_name: {
+          remote: 'You already have a filter with that name.'
+        }
       }
+    });
+    if ( $('#new-filter').valid() && ($.trim(input.val()) !== '') ) {
+      $('#new-filter').attr('action', $(this).attr('href')).submit();
     }
   });
 
@@ -288,7 +282,7 @@ $(function(){
 
     update(href);
   });
-  
+
   $('h1', '.portalContent').click(function(ev){
     $(this).closest('.options').children().not($(this)).slideToggle('fast');
     $(this).toggleClass('up');
