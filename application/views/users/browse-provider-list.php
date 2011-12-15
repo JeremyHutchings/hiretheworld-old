@@ -6,7 +6,7 @@
         <?= form_hidden('last-page-number',$pagination->last_page_number()) ?>
         <?= form_hidden('search',$filter_parameters['search']) ?>
         <div class="portalHeaderEdit span-6">
-          <h3>&nbsp;Filter</h3>
+          <h3>&nbsp;Filters</h3>
         </div>
         <? $this->load->view('users/browse-provider-filters') ?>
       </form>

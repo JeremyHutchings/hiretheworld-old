@@ -13,6 +13,7 @@
 {
   border-collapse:collapse !important;
 }
+#browse h1,
 #browse-contractor-header h1 a
 {
   text-decoration:none;
@@ -43,7 +44,6 @@
 }
 #filter .portalContent {
   text-align: left;
-  padding: 5px;
 }
 #content .invite-header
 {
