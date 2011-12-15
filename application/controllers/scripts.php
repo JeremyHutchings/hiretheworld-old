@@ -138,7 +138,7 @@ class Scripts extends CI_Controller {
     set_time_limit(30000000000000000);
     $this->load->model('notification', 'notification', true);
     $notifications = $this->db->select('notifications')->from('users')->group_by('notifications')->get()->result();
-    
+
     $temp = array();
     foreach(notification::$_NOTIFICATIONS as $id => $cur)
     {
@@ -181,7 +181,7 @@ class Scripts extends CI_Controller {
         {
           $day = explode('_', $cur);
           $temp .= '26_'.$day[1].'|';
-        }  
+        }
       }
       $this->db->update('users', array('notifications'=>$temp), array('notifications'=>$noti->notifications) );
     }
@@ -194,13 +194,14 @@ class Scripts extends CI_Controller {
     $this->load->model('project','project',true);
     $this->load->helper('array');
     $project_class = get_class($this->project);
-
     $message_type = SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']);
 
     $subscribed_users_query_result = $this->db->select('user_id')->from('subscriptions')->where('message_type', $message_type)->get()->result();
     $subscribed_users = extract_subelements_from_array($subscribed_users_query_result, 'user_id');
-    $users = $this->db->select('id')->from('users')->where_not_in('id', $subscribed_users)->get()->result();
-
+    $this->db->select('id')->from('users');
+    if (!empty($subscribed_users))
+      $this->db->where_not_in('id', $subscribed_users);
+    $users = $this->db->get()->result();
     $i = 0;
     foreach ($users as $user)
     {
