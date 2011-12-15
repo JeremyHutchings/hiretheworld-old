@@ -1,5 +1,12 @@
 <table border="1">
   <div class="newsletter">
+    <div class="header">
+      <tr>
+        <td>
+          <h1>Header goes here</h1>
+        </td>
+      </tr>
+    </div>
     <tr>
       <td>
         <p> Hi *|EMAIL|*, </p>
@@ -68,6 +75,20 @@
             </td>
           </tr>
       <? endforeach ?>
+    </div>
+    <tr>
+      <td>
+        <p> Thanks, <br />
+            The HiretheWorld Team
+        </p>
+      </td>
+    </tr>
+    <div class="footer">
+      <tr>
+        <td>
+          <h1>Footer goes here</h1>
+        </td>
+      </tr>
     </div>
   </div>
 </table>
