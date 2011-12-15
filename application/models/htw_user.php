@@ -1401,17 +1401,32 @@ class HTW_User extends BaseModel
 
   public function getFeaturedSkills()
   {
-    return $this->db->select('skills_and_subcategories.name')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+    $index = '_get_featured_skills';
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+    }
+    return $this->_custom_vars[$index];
   }
 
   public function numberOfFeaturedSkills()
   {
-    return $this->db->select('COUNT(*) cnt')->where(array('featured'=>1, 'user_id'=>$this->id))->get('users_skills')->row()->cnt;
+    $index = '_number_of_featured_skills';
+    if( !isset($this->_custom_vars[$index]) )
+    {
+       $this->_custom_vars[$index] = $this->db->select('COUNT(*) cnt')->where(array('featured'=>1, 'user_id'=>$this->id))->get('users_skills')->row()->cnt;
+    }
+    return $this->_custom_vars[$index];
   }
 
   public function isFeaturedSkill($skill_id)
   {
-    return $this->db->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get('users_skills')->row()->featured == 1;
+    $index = '_is_featured_skill_'.$skill_id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+       $this->_custom_vars[$index] = $this->db->where(array('skill_id'=>$skill_id, 'user_id'=>$this->id))->get('users_skills')->row()->featured == 1;
+    }
+    return $this->_custom_vars[$index];
   }
 
   // @todo: allow different types of users to have different number of featured skills
@@ -2845,13 +2860,19 @@ class HTW_User extends BaseModel
     $user_id = self::checkId($user);
     if(!$user_id) return 0;
 
-    $section = strtolower($section);
-    if( array_key_exists($section, self::$_PROFILE_SECTIONS) )
-      $section_id = self::$_PROFILE_SECTIONS[$section];
-    else
-      return 0; // undefined section
+    $index = '_user_privacy_level_'.$section.'_'.$user_id;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $section = strtolower($section);
+      if( array_key_exists($section, self::$_PROFILE_SECTIONS) )
+        $section_id = self::$_PROFILE_SECTIONS[$section];
+      else
+        return 0; // undefined section
 
-    return $this->db->where(array('user_id'=>$user_id, 'profile_section_id'=>$section_id))->get('users_profile_sections')->row()->privacy_level_id;
+      $this->_custom_vars[$index] = $this->db->where(array('user_id'=>$user_id, 'profile_section_id'=>$section_id))->get('users_profile_sections')->row()->privacy_level_id;
+    }
+    return $this->_custom_vars[$index];
+    
   }
 
   /**
@@ -2882,10 +2903,15 @@ class HTW_User extends BaseModel
 
   public function getProfileSectionOrder()
   {
-    $order = array();
-    if(!$this->exists()) return $order;
-    $order = $this->db->select('sort_order, profile_section_id')->from('users_profile_sections')->where('user_id = ' .$this->id)->order_by('sort_order')->get()->result_array();
-    return $order;
+    $index = '_get_portfolio_section_order';
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->_custom_vars[$index] = array();
+      if($this->exists())
+        $this->_custom_vars[$index] = $this->db->select('sort_order, profile_section_id')->from('users_profile_sections')->where('user_id = ' .$this->id)->order_by('sort_order')->get()->result_array();
+    }
+    return $this->_custom_vars[$index];
+    
   }
 
   public function changeProfileSectionOrder($origin, $next)
