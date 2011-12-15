@@ -4,9 +4,11 @@
   <div class = "span-15 frame grey last append-bottom">
     <div class = "span-2 relative" id = "avatar-container">
       <img src="<?= $this->user->avatar() ?>" alt ="&nbsp"/>
-      <? $badge = $user->htwApproved(); ?>
-      <? if( $badge ): ?>
-        <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
+      <? if(!$edit): ?>
+        <? $badge = $user->htwApproved(); ?>
+        <? if( $badge ): ?>
+          <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
+        <? endif ?>
       <? endif ?>
     </div>
     <div class ="span-12 prepend-small2 last">

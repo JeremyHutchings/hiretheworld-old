@@ -1644,7 +1644,6 @@ class Users extends CI_Controller {
     
 
     $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
-
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
     $data['filter_type'] = 'all';

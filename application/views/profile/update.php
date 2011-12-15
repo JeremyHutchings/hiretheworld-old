@@ -13,7 +13,7 @@
   <hr class="span-14 activity-separator"/>
   <div class="no-activity-message">
   <? 
-    echo $edit?'You have ':$user->_html->user_name . ' has ';
+    echo $user->_html->user_name . ' has ';
     switch($filter_type)
     {
       case 'all':
