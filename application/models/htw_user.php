@@ -3015,7 +3015,7 @@ class HTW_User extends BaseModel
     else
       return false; // undefined section
 
-    if( !array_key_exists($level, self::$_PRIVACY_LEVELS) )
+    if( !in_array($level, self::$_PRIVACY_LEVELS) )
       return false;
 
     $this->db->where(array('user_id' => $this->id, 'profile_section_id' => $section_id));

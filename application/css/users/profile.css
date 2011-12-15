@@ -69,10 +69,10 @@ div .divider {
   width: 0;
   height: 0;
   top: -4px;
-  left: -10px;
+  left: -12px;
   border-top: 12px solid transparent;
   border-bottom: 12px solid transparent;
-  border-left: 10px solid #FECC34;
+  border-left: 12px solid #FECC34;
   position: absolute;
   display: none;
   z-index: 999;
@@ -239,7 +239,7 @@ div .divider {
   background-color: #FFFC9F;
   line-height: 24px;
   position: absolute;
-  left: -162px;
+  left: -164px;
   top: -5px;
   display: none;
   z-index: 999;

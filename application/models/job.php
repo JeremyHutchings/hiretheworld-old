@@ -1012,13 +1012,10 @@ class Job extends BaseProject
       $user_type = 'provider';
     $CI = &get_instance();
     $CI->load->model('comment', 'comment', true);
-    $CI->load->model('assignment', 'assignment', true);
-    $assignment = $this->assignment;
-    $assignment->read($assignment_id);
 
-    $rating->score = rating::average(false, $user_id, null, $assignment->id, $this->id);
+    $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
 
-    $rating->comment = $CI->comment->feedbackComments($assignment->id, $user_type);
+    $rating->comment = $CI->comment->feedbackComments($assignment_id, $user_type);
     if (is_object($rating->comment)) 
       $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
     else $rating->comment = null;
