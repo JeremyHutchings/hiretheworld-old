@@ -399,6 +399,9 @@
        ( ! index_mkt_dynamic_route_exists($request_uri) )
      )
   {
+    // if we get into here, we are not in the normal set of paths for
+    // the application side
+
     // do db routing check here for better performance
     // - $db_routing_subsystem === 0 means that we should be doing db
     //   routing inside the APP side.
