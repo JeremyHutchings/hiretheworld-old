@@ -70,7 +70,7 @@ class Projects extends CI_Controller {
     {
       if ($this->auth_user->exists())
       {
-        if ((!$this->auth_user->isAdministrator()) && ($this->project->owner_id != $this->auth_user->id))
+        if ((!$this->auth_user->isAdministrator()) && (!$this->auth_user->owns($this->project)))
         {
           $this->session->set_usermsg(4, 'This contest is in moderation.');
           redirect('home');
