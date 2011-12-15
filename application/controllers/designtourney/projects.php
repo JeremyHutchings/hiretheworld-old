@@ -53,6 +53,43 @@ class Projects extends CI_Controller {
     }
   }
 
+  /**
+   * check if the current project is in moderation, and redirect to home
+   * if it is, unless they are owner or admin
+   */
+  public function checkModeration()
+  {
+    if (!$this->project->exists())
+    {
+      $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
+      exit;
+    }
+
+    if (($this->project->status == Project::$_STATUS['Moderation']))
+    {
+      if ($this->auth_user->exists())
+      {
+        if ((!$this->auth_user->isAdministrator()) && (!$this->auth_user->owns($this->project)))
+        {
+          $this->session->set_usermsg(4, 'This contest is in moderation.');
+          redirect('home');
+          exit;
+        }
+
+        // falling through the isAdministrator and isOwner checks means
+        // that this function will not exit
+      }
+      else
+      {
+        redirect('home');
+        exit;
+      }
+
+    }
+
+  }
+
   public function checkType()
   {
     if( $this->project->getContestType() != category::$_TYPES['dt_project'] )
@@ -317,6 +354,42 @@ class Projects extends CI_Controller {
   }
 
   /**
+   * Moves a contest into moderation (from open).  Intended for
+   * administrators.
+   *
+   * @param int
+   */
+  function adminModeration($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->read($id);
+
+      $this->checkType();
+
+      // Do not set start date to null because we still need to keep
+      // track of it.  Decrease the length by the time that we're going
+      // to add back on if we immediately undo moderation with approve.
+      $this->project->length -= diff('now', $this->project->start_date)->days + 1;
+      $this->project->status = project::$_STATUS['Moderation'];
+      $this->project->save();
+
+      // succeed the 'open' message on moderation
+      $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
+      SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
+
+      $this->session->set_usermsg(2, 'This contest has been successfully put into moderation.');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+
+    redirect('admin/designContests');
+  }
+
+  /**
    * Deletes a contest. Intended for administrators
    *
    * @param int
@@ -481,6 +554,7 @@ class Projects extends CI_Controller {
     $this->project->read($project_id);
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->checkType();
     $conditions = array('dt_entries.deleted' => 0);
@@ -560,6 +634,7 @@ class Projects extends CI_Controller {
     $this->project->read( $id );
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->checkType();
     if( !$this->auth_user->owns($this->project) && $rating )
@@ -670,6 +745,7 @@ class Projects extends CI_Controller {
     $this->project->read( $id );
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->checkType();
     if( !$this->auth_user->canView($this->project) )
@@ -1478,6 +1554,7 @@ class Projects extends CI_Controller {
     $this->project->read( $project_id );
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->auth_user->watch($this->project);
 
@@ -1498,7 +1575,6 @@ class Projects extends CI_Controller {
     $this->project->read( $project_id );
 
     $this->checkDeleted();
-
 
     if( !($this->auth_user->owns($this->project) or $this->auth_user->id == $designer_id) )
       redirect('users/login');
@@ -1527,6 +1603,7 @@ class Projects extends CI_Controller {
     $this->project->read($project_id);
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
