@@ -21,33 +21,17 @@
   //$tabs[] = $auto_video[1];
   //$tabs[] = $auto_idea[1];
 ?>
-<div>
-  <div class="container">
-    <div id="sub-tabs">
-      <ul>
-      <?
-        $hasCurrent = false;
-        foreach ($tabs as $tab)
-        {
-          $url = site_url('browse/' . $tab->auto);
-          $text = $tab->text;
-          $cur_url = site_url($uri);
+<?
+  foreach ($tabs as $tab)
+  {
+    if( $this->auth_user->hasSubscribed( $user_filter, 50004 ) )
+    $url = site_url('browse/' . $tab->auto);
+    $text = $tab->text;
+    $cur_url = site_url($uri);
 
-          $current = '';
-          if (!$hasCurrent &&
-              (($url == $cur_url) || ($text == 'Custom Filter')))
-          {
-            $hasCurrent = true;
-            $current = ' class="current"';
-          }
-
-          //echo "<li$current><a href=\"$url\">$text</a></li>";
-        }
-      ?>
-      </ul>
-    </div>
-  </div>
-</div>
+    //echo "<li$current><a href=\"$url\">$text</a></li>";
+  }
+?>
 <div id="browse" class="prepend-top">
   <div class="confirm-delete-dialog">
     Do you really want to delete this filter?
@@ -200,21 +184,19 @@
               }
             ?>
           </div>
-        <?= form_close() ?>
       </div>
     </div>
     <h1>Browse Projects</h1>
     <? if ($this->auth_user->exists()): ?>
-      <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>
       <div class="span-14 filter-form">
         <h4>Save this Custom Filter:</h4>
         <?= form_label('Filter Name:', 'filter_name') ?>
         <div class="span-7">
           <?= form_input(array('name'=>'filter_name', 'maxlength' => 60, 'class' => 'span-8')) ?>
-          <?= form_checkbox('email', '') ?>
+          <?= form_checkbox('email', 'checked') ?>
           <?= form_label('Subscribe to Email', 'email') ?>
         </div>
-        <a href="<?= site_url('projects/saveFilter') ?>" class="action-right right">Save</a>
+        <a href="<?= site_url('projects/saveFilter') ?>" class="action-right right save-filter">Save</a>
       </div>
       <?= form_close() ?>
     <? endif ?>

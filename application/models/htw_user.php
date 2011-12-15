@@ -1724,7 +1724,7 @@ class HTW_User extends BaseModel
    */
   public function searchAcceptance()
   {
-    if( $this->isPrivate() ) 
+    if( $this->isPrivate() )
       $accepted = 0;
     else
     {
@@ -1777,7 +1777,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * change the 
+   * change the
    *
    * @return bool
    */
@@ -2459,7 +2459,7 @@ class HTW_User extends BaseModel
     {
       $ci->load->library( 'twitter' );
       if ($ci->twitter->isConnected($this->token('twitter_oauth'), $this->token('twitter_secret')))
-      { 
+      {
         return true;
       }
       $this->removeToken('twitter_oauth');

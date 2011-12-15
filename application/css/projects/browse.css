@@ -9,7 +9,7 @@
 #browse .portalHeader h1 {
   color: black;
   font: bold 24px/30px Arial;
-  margin: 0 0 0 15px;
+  margin: 0 0 10px 15px;
 }
 #browse .portalContent select {
   width: 100%;
@@ -170,7 +170,8 @@
   border: 1px solid #0978be;
   padding: 20px 20px 10px;
   width: 510px;
-  margin: 10px 0 25px;
+  margin: 0 0 25px;
+  display: none;
 }
 .filter-form h4
 {

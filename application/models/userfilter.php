@@ -273,6 +273,7 @@ class UserFilter extends BaseModel
     }
 
     // load default setting
+    $this->id                 = 0;
     $this->name               = "ALL";
     $this->display_order      = 0;
     $this->sort_order         = "time|amount|total|entries|type";

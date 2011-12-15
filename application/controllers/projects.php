@@ -188,6 +188,10 @@ class Projects extends CI_Controller
     $this->UserFilter->name = $this->input->post('filter_name');
     $this->UserFilter->user_id = $this->auth_user->id;
     $this->UserFilter->save();
+    if ($this->input->post('email') == "checked"){
+      $this->load->model('subscription', 'subscription', true);
+      $this->subscription->add($this->auth_user->id, 'UserFilter', 50004, $this->UserFilter->id);
+    }
     redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UserFilter->name);
   }
 

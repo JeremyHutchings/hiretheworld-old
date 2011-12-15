@@ -1,5 +1,5 @@
 function qtips() {
-  $('#user-filters a[id]').each(function(){
+  $('#user-filters a[id], #default-filters a[id]').each(function(){
     var id = $(this).attr('id');
     $(this).qtip({
       content: $('.qtip-content-' + id).html(),
@@ -18,6 +18,10 @@ function qtips() {
       }
     });
   });
+}
+
+function does_filter_exist() {
+  $('div.filter-form').show();
 }
 
 function update(url) {
@@ -47,9 +51,6 @@ function update(url) {
   {
     $('#filter').ajaxSubmit({
       success: function(data){
-        // switch to custom filter tab
-        $('#sub-tabs li').removeClass('current');
-        $('#custom_filter_tab').addClass('current');
 
         $('#list').html(data);
         $('#postdata').val($('#post-data', $('#list')).html());
@@ -225,7 +226,7 @@ $(function(){
   $('.save-filter').click(function(ev){
     ev.preventDefault();
     var input = $('input[name="filter_name"]');
-    $('#new-filter').validate({
+    $('#filter').validate({
       rules: {
         filter_name: {
           remote: $('#base_url').val() + 'validate/filterName'
@@ -237,8 +238,9 @@ $(function(){
         }
       }
     });
-    if ( $('#new-filter').valid() && ($.trim(input.val()) !== '') ) {
-      $('#new-filter').attr('action', $(this).attr('href')).submit();
+    if ( $('#filter').valid() && ($.trim(input.val()) !== '') ) {
+      $('div.filter-form').hide();
+      $('#filter').attr('action', $(this).attr('href')).submit();
     }
   });
 
@@ -306,6 +308,7 @@ $(function(){
     max: 5000,
     values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
     slide: function(event, ui) {
+      does_filter_exist();
       $(this).data('updateUi')();
     },
     change: update
@@ -337,6 +340,7 @@ $(function(){
     min: 1,
     max: 31, // 31 for ui leeway
     slide: function(event, ui) {
+      does_filter_exist();
       $(this).data('updateUi')();
     },
     change: update
@@ -368,6 +372,7 @@ $(function(){
     min: 1,
     max: 31, // 31 for ui leeway
     slide: function(event, ui) {
+      does_filter_exist();
       $(this).data('updateUi')();
     },
     change: update
@@ -379,6 +384,7 @@ $(function(){
     min: 10,
     max: 30,
     slide: function(event, ui) {
+      does_filter_exist();
       $('input[name="workload"]').val(ui.value);
       if ( ui.value === 10) {
         $('#workload-values').html('< ' + ui.value + ' hrs / week');
@@ -398,6 +404,7 @@ $(function(){
     max: 24,
     step: 0.1,
     slide: function(event, ui) {
+      does_filter_exist();
       $('input[name="duration"]').val(ui.value);
       if ( ui.value <= 1 ) {
         $('#duration-values').html('< 1 week');
@@ -416,6 +423,7 @@ $(function(){
 
   // david: "fairly convoluted way of checking and unchecking and showing and hiding subcats"
   $('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]').click(function(ev){
+    does_filter_exist();
     var nest = $(this).attr('id').split('-');
     var root, siblings, parents, grandparents;
     if ( $(this).closest('label').hasClass('nested-1') ) {
@@ -460,7 +468,8 @@ $(function(){
     update();
   });
 
-  $('input[type="checkbox"]').not($('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"]')).click(function(ev){
+  $('input[type="checkbox"]').not($('#contest-categories input[type="checkbox"], #job-categories input[type="checkbox"], input[name="email"]')).click(function(ev){
+    does_filter_exist();
     update();
   });
 

@@ -245,8 +245,45 @@
 </div>
 <? if ($this->auth_user->exists()): ?>
   <?= form_open('edit-filter-form') ?>
+    <div class="span-4 last" id="default-filters">
+      <h4 class="span-4 last"><b>Default Filters</b></h4>
+      <div class="hidden qtip-content-ALL">
+        <div class="user-filter-tooltip">
+          <?
+            $user_filter->defaultFilter("ALL");
+            if( $this->auth_user->hasSubscribed( $user_filter, 50004 ) )
+            {
+              $current_action = site_url('subscriptions/removeAdded/UserFilter/50004/0/');
+              $next_action = site_url('subscriptions/add/UserFilter/50004/');
+              $current_email_text = 'Turn Email Off';
+              $next_email_text = 'Turn Email On';
+              $next_email_src = site_url('application/images/icon/list-item-email-off.png');
+              $current_email_class = 'email-on';
+              $next_email_class = 'email-off';
+              $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
+            }
+            else
+            {
+              $current_action = site_url('subscriptions/add/UserFilter/50004/');
+              $next_action = site_url('subscriptions/removeAdded/UserFilter/50004/0/');
+              $current_email_text = 'Turn Email On';
+              $next_email_text = 'Turn Email Off';
+              $next_email_src = site_url('application/images/icon/list-item-email.png');
+              $current_email_class = 'email-off';
+              $next_email_class = 'email-on';
+              $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email-off.png').'" alt="not subscribed" title="You\'re not receiving email notifications for this filter." class="sub-icon" next_src="'.$next_email_src.'" />';
+            }
+          ?>
+
+          <a class="subscribe-link" href="<?= $current_action ?>" next_url="<?= $next_action ?>" next_text="<?= $next_email_text ?>" filter_id = "ALL" title="Subscribe to this filter">
+            <span class="user-filter-email-icon-placeholder email-text <?= $current_email_class ?>" current_email_class="<?= $current_email_class ?>" next_email_class="<?= $next_email_class ?>" title="Subscribe to this filter"><?= $current_email_text ?></span>
+          </a>
+        </div>
+      </div>
+      <span class="span-4 last"><?= $sub_icon ?><a href="<?= site_url('browse/ALL') ?>" id="ALL" current_action="<?= $current_action ?>" next_action="<?= $next_action ?>">All</a></span>
+    </div>
     <div class="span-4 last" id="user-filters">
-      <h4 class="span-4 last"><b>Saved Custom Filters</b></h4>
+      <h4 class="span-4 last"><b>Custom Filters</b></h4>
       <?
         if (empty($filters))
         {
