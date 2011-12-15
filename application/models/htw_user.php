@@ -66,6 +66,8 @@ class HTW_User extends BaseModel
   var $forum_flag;
   /** @var integer */
   var $reset_password;
+  /** $var bool */
+  var $private;
   /** $var_string */
   var $status;
   /** $var_string */
@@ -595,40 +597,6 @@ class HTW_User extends BaseModel
     return ($this->balance(null, 1, true) >= $payment);
   }
 
-  /** Returns the connection tokens for the user ( facebook or twitter tokens ).
-    * @param string $type
-    * @return $tokens string
-    */
-
-  public function token($type)
-  {
-    $index = '_tokens_'.$this->id.'_'.$type;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $type = self::$_TOKEN_TYPES[$type];
-      $this->_custom_vars[$index] = $this->db->select('*')
-        ->where( 'user_id', $this->id )
-        ->where( 'type', $type )
-        ->get('users_tokens')
-        ->row();
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /** Returns true if the user has a token for facebook or twitter.
-    * @param string $type
-    * @return boolean
-    */
-
-  public function isConnected($type)
-  {
-    if( $type == 'twitter' )
-    {
-      $type = 'twitter_oauth';
-    }
-    return count( $this->token($type) ) > 0;
-  }
-
   /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
@@ -642,7 +610,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Saves the connect token ( facebook, twitter , etc ) for the user
+   * Removes the connect token ( facebook, twitter , etc ) for the user
    */
   public function removeToken($type)
   {
@@ -653,23 +621,35 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns default notifications settings for a new user
+   * Create a default setting in users_settings for a new user
    */
-  public function defaultNotifications($role = null)
+  function defaultSettings()
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( is_null($role) )
-    {
-      if( $this->hasRole('provider') )
-        $role = 'p';
-      else
-        $role = 'c';
-    }
-    if( $role === 'all' )
-      return $CI->notification->defaultFor(null, 'c').$CI->notification->defaultFor(null, 'p');
+    $CI->notification->createDefaultSetting($this->id);
+  }
+
+  /**
+   * returns all the records for this user in users_settings
+   */
+  function getUserSettings()
+  {
+    return $this->db->where('user_id', $this->id)->get('users_settings')->result();
+  }
+
+  /**
+   * @param {string} $column_name: which column to update -> wants_email, wants_sharing
+   * update the user setting of $column_name(wants_email, wants_sharing) column in the datebase
+   */
+  function updateSetting($notifications, $column_name)
+  {
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if( $column_name == 'wants_email' )
+      $CI->notification->updateEmailSetting($this->id, $notifications);
     else
-      return $CI->notification->defaultFor(null, $role);
+      $CI->notification->updateSharingSetting($this->id, $notifications);
   }
 
   /**
@@ -682,10 +662,14 @@ class HTW_User extends BaseModel
    */
   public function subscribe($notifications)
   {
-    $currentSubscription = explode('|', $this->notifications);
-    if( !is_array($notifications) ) $notifications = explode('|', $notifications);
-    foreach( $notifications as $cur ) if( !in_array($cur, $currentSubscription) ) $currentSubscription[] = $cur;
-    $this->notifications = implode( '|', $currentSubscription );
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if( !is_array($notifications) ) $notifications = array($notifications);
+
+    foreach( $notifications as $key=>$value )
+    {
+      $this->db->update('users_settings', array('wants_email'=>'1'), array('user_id'=>$this->id, 'event_id'=>$value));
+    }
   } // subscribe
 
   /**
@@ -698,10 +682,14 @@ class HTW_User extends BaseModel
    */
   public function unsubscribe($notifications)
   {
-    $currentSubscription = explode('|', $this->notifications);
-    if( !is_array($notifications) ) $notifications = explode('|', $notifications);
-    foreach( $notifications as $key => $value ) if( in_array($value, $notifications) ) unset($currentSubscription[$key]);
-    $this->notifications = implode( '|', $currentSubscription );
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    if( !is_array($notifications) ) $notifications = array($notifications);
+
+    foreach( $notifications as $key=>$value )
+    {
+      $this->db->update('users_settings', array('wants_email'=>'0'), array('user_id'=>$this->id, 'event_id'=>$value));
+    }
   } // unsubscribe
 
   /**
@@ -716,6 +704,13 @@ class HTW_User extends BaseModel
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
     return $CI->notification->userWantsEmail($this->id, $preference);
+  }
+
+  public function shares($preference)
+  {
+    $CI = &get_instance();
+    $CI->load->model('notification', 'notification', true);
+    return $CI->notification->userWantsShare($this->id, $preference);
   }
 
   /**
@@ -739,7 +734,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Saves the notifications subscription for the user
+   * Saves the notifications subscription days for the user
    */
   function saveNotifications()
   {
@@ -1815,10 +1810,15 @@ class HTW_User extends BaseModel
    */
   public function searchAcceptance()
   {
+    if( $this->isPrivate() ) 
+      $accepted = 0;
+    else
+    {
     if( $this->minProfileCompleteness() and $this->preferencesCompleteness() )
       $accepted = 1;
     else
       $accepted = 0;
+    }
     $profile = $this->profileCompleteness() * 100; // Also saving profile completeness index for the search/sort
 
     $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
@@ -1853,6 +1853,27 @@ class HTW_User extends BaseModel
     $this->_skills = $this->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;
     return $this->_skills;
+  }
+
+  /**
+   * returns to see if the user wants to show up in the browse list
+   *
+   * @return bool
+   */
+  public function isPrivate()
+  {
+    return $this->private == 1;
+  }
+
+  /**
+   * change the 
+   *
+   * @return bool
+   */
+  public function changePrivacy($private)
+  {
+    $this->private = $private;
+    $this->save();
   }
 
   /**
@@ -2478,6 +2499,79 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
+  /** Returns the connection tokens for the user ( facebook or twitter tokens ).
+    * @param string $type
+    * @return $tokens string
+    */
+
+  function token($type)
+  {
+    $index = '_tokens_'.$this->id.'_'.$type;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $type = self::$_TOKEN_TYPES[$type];
+      $ret = $this->db->select('*')
+        ->where( 'user_id', $this->id )
+        ->where( 'type', $type )
+        ->get('users_tokens')
+        ->result();
+      if( count($ret) > 0 )
+        $this->_custom_vars[$index] = $ret[0]->token;
+      else
+        $this->_custom_vars[$index] = '';
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /** Returns true if the user has a token for facebook or twitter.
+    * @param string $type
+    * @return boolean
+    */
+  function hasToken($type)
+  {
+    if( $type == 'twitter' )
+    {
+      $type = 'twitter_oauth';
+    }
+    $token = $this->token($type);
+    return !empty( $token );
+  }
+
+  /** Returns true if the user is connected to facebook or twitter
+    * @param string $type
+    * @return boolean
+    */
+  function isConnected($type)
+  {
+    $ci = &get_instance();
+    if( $type == 'twitter')
+    {
+      $ci->load->library( 'twitter' );
+      if ($ci->twitter->isConnected($this->token('twitter_oauth'), $this->token('twitter_secret')))
+      { 
+        return true;
+      }
+      $this->removeToken('twitter_oauth');
+      $this->removeToken('twitter_secret');
+      unset($ci->session->userdata['twitter_oauth_tokens']);
+      return false;
+    }
+    else
+    {
+      $ci->load->library( 'facebook' );
+      $token = $this->token('facebook');
+      if( !$ci->facebook->logged_in($token) )
+      {
+        $this->removeToken('facebook');
+        $token = config_item('facebook');
+        $token = 'fb_'.$token['appId'].'_access_token';
+        unset($this->session->userdata[$token]);
+        return false;
+      }
+      return true;
+    }
+  }
+
   /**
    * Returns an array of jobs and contests belonging to a user for use in the feedback section.
    */
@@ -2572,7 +2666,7 @@ class HTW_User extends BaseModel
     if( $subscription === true )
     {
       //adds the newsletter notification (55) if the user wants them
-      $this->subscribe('55');
+      $this->subscribe('24');
       if( empty( $subscribed ) )
       {
         //set up notification and subscribe the user to our $listID list (from mailchimp account)
@@ -2586,7 +2680,7 @@ class HTW_User extends BaseModel
     }
     else
     {
-      $this->unsubscribe('55');
+      $this->unsubscribe('24');
       if( !empty( $subscribed ) )
         $ci->mcapi->listUnsubscribe( $listID, $this->email_address );
     }
@@ -2627,94 +2721,117 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
 
     // Check if the email adress already exists
-    if( $this->checkEmailExists($emailAddr) ) return false;
-
-    // Creating a new user, use input data
-    if( $input !== false ) $this->populate($input);
-    $this->email_address = $emailAddr;
-
-    // Remember registration and last activity dates
-    $this->registration_date = date('Y-m-d');
-    $this->last_active = date('Y-m-d H:i:s');
-
-    // Default notification settings
-    $this->notifications = $this->defaultNotifications('all');
-
-    // Newsletter subscription
-    if( $newsletter === true ) $this->newsletterSubscription(true);
-
-    // Default user's avatar to gravtar.com
-    $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
-
-    // Generate a username if no one was specified in the input
-    $nameGenerated = false;
-    if( !isset($this->user_name) )
+    if( !$this->checkEmailExists($emailAddr) )
     {
-      // Try to use company name
-      if( $this->company_name ) $baseUsername = $this->company_name;
-      // Try last name if there is no company name
-      elseif( $this->last_name ) $baseUsername = $this->last_name;
-      // Try first name if there is no last name
-      elseif( $this->first_name ) $baseUsername = $this->first_name;
-      // Use a word 'user' otherwise
-      else $baseUsername = 'user';
+      // Creating a new user, use input data
+      if( $input !== false ) $this->populate($input);
+      $this->email_address = $emailAddr;
 
-      // Add a number to the user name. Keep trying different numbers until the name becomes unique
-      $i = 1;
-      $username = substr( $baseUsername, 0, 20 );
-      $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
-      $username = (empty($username)) ? 'user' : $username;
-      while( $this->checkUsernameExists($username) )
+      // Remember registration and last activity dates
+      $this->registration_date = date('Y-m-d');
+      $this->last_active = date('Y-m-d H:i:s');
+
+      // Newsletter subscription
+      if( $newsletter === true ) $this->newsletterSubscription(true);
+
+      // Default user's avatar to gravtar.com
+      $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
+
+      // Generate a username if no one was specified in the input
+      $nameGenerated = false;
+      if( !isset($this->user_name) )
       {
-        $username = $baseUsername.$i;
-        $i++;
+        // Try to use company name
+        if( $this->company_name ) $baseUsername = $this->company_name;
+        // Try last name if there is no company name
+        elseif( $this->last_name ) $baseUsername = $this->last_name;
+        // Try first name if there is no last name
+        elseif( $this->first_name ) $baseUsername = $this->first_name;
+        // Use a word 'user' otherwise
+        else $baseUsername = 'user';
+
+        // Add a number to the user name. Keep trying different numbers until the name becomes unique
+        $i = 1;
+        $username = substr( $baseUsername, 0, 20 );
+        $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
+        $username = (empty($username)) ? 'user' : $username;
+        while( $this->checkUsernameExists($username) )
+        {
+          $username = $baseUsername.$i;
+          $i++;
+        }
+
+        $this->user_name = $username;
+        $nameGenerated = true;
       }
 
-      $this->user_name = $username;
-      $nameGenerated = true;
-    }
-
-    // Generate a random password if no password was specified in the input
-    if( !isset($this->password) )
-    {
-      $password = randomString(5);
-      $this->reset_password = 1;
-    }
-    else
-      $password = $this->password;
-
-    $this->password = md5( $password );
-
-    // Save the user
-    if( $this->save() )
-    {
-      $ci->session->set_userdata('auth_user_id', $this->id);
-
-      // The user is a client by default
-      if( $this->input->post('user_type_id', true) == 2)
-        $this->setType(2);
-      else
-        $this->setType(1);
-
-      // Send a confirmation email
-      $ci->load->helper('email');
-      $data['user'] = $this;
-      $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-      if( $nameGenerated )
+      // Generate a random password if no password was specified in the input
+      if( !isset($this->password) )
       {
-        $data['view'] = 'emails/new-user';
-        $data['temp_password'] = $password;
-        $data['user_name'] = $username;
+        $password = randomString(5);
+        $this->reset_password = 1;
       }
       else
-        $data['view'] = 'emails/confirmation';
+        $password = $this->password;
 
-      sendEmail($data);
+      $this->password = md5( $password );
 
-      $ci->load->helper('campaign_tracking_helper');
-      register_user_to_campaign($this);
+      // Save the user
+      if( $this->save() )
+      {
+        $ci->session->set_userdata('auth_user_id', $this->id);
 
-      return $this;
+        // The user is a client by default
+        if( $this->input->post('user_type_id', true) == 2)
+          $this->setType(2);
+        else
+          $this->setType(1);
+
+        // Default notification settings
+        $this->notifications = $this->defaultSettings();
+
+        // Send a confirmation email
+        $ci->load->helper('email');
+        $data['user'] = $this;
+        $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+        if( $nameGenerated )
+        {
+          $data['view'] = 'emails/new-user';
+          $data['temp_password'] = $password;
+          $data['user_name'] = $username;
+        }
+        else
+          $data['view'] = 'emails/confirmation';
+
+        $ci->load->helper('campaign_tracking_helper');
+        register_user_to_campaign($this);
+
+        $this->searchAcceptance();
+
+        sendEmail($data);
+
+        //Log that confirmation email was sent
+        $ci->load->model('systemlog', 'systemlog', true);
+        $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
+
+        // If there is a job or a contest floating in the session, assign it to the new user
+        $this->load->helper('session');
+        assignFloatingProjects();
+
+        //When the user is registered, add a subscription for "job will expire" emails
+        $ci->load->model('subscription', 'subscription', true);
+        $ci->load->model_only('systemlog');
+        $ci->load->model('job', 'job', true);
+        $job_class = get_class($ci->job);
+        $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
+
+        //When the user is registered, add a subscription for "Contest extended" emails
+        $ci->load->model('project', 'project', true);
+        $project_class = get_class($ci->project);
+        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
+
+        return $this;
+      }
     }
 
     $this->clear();

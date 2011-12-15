@@ -10,12 +10,14 @@
     <div id="page-header">
       <? // SUBNAVIGATION ?>
       <ul id="tabs" class="buttons dark-grey">
-        <li class="first <?= ($filter_tab == 'inbox') ? 'current' : '' ?>">
+        <li class="first last <?= ($filter_tab == 'inbox') ? 'current' : '' ?>">
           <a href="<?= site_url('notifications/inbox') ?>" title="Notifications">Notifications</a>
         </li>
-        <li class="last <?= ($filter_tab == 'settings') ? 'current' : '' ?>">
-          <a href="<?= site_url('notifications/settings') ?>" title="Notifications">Settings</a>
+        <!--
+        <li class="last <?= ($filter_tab == 'trash') ? 'current' : '' ?>">
+          <a href="<?= site_url('notifications/trash') ?>" title="Notifications">Trash</a>
         </li>
+        -->
       </ul>
     </div>
     

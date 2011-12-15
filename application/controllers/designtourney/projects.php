@@ -1117,7 +1117,7 @@ class Projects extends CI_Controller {
                 $this->project->status = project::$_STATUS['Moderation'];
                 $this->project->save();
 
-                $contactUrl = site_url('users/contactInformation');
+                $contactUrl = site_url('users/settings');
                 $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
 
                 // succeed the 'open' message on moderation
@@ -1618,14 +1618,7 @@ class Projects extends CI_Controller {
     $this->load->model('projectWinner', 'projectWinner', true);
     if( $this->auth_user->mustCompleteWrapUp($this->project) )
     {
-      if( !$this->auth_user->hasCompleted('contact') )
-      {
-        $this->session->set_usermsg(3, 'Please complete the required contact information before continuing to the wrap up.');
-        $data['redirect'] = 'designtourney/projects/wrapUp'.$id;
-        $this->history->push( 'designtourney/projects/wrapUp/'.$id);
-        redirect('users/contactInformation/');
-      }
-      elseif( !$this->auth_user->hasCompleted('email') )
+      if( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(3, 'Please confirm your email address before continuing to the wrap up.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
