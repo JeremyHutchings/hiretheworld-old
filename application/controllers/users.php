@@ -327,6 +327,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_userdata('auth_user_id', $this->auth_user->id);
 
+      // set auth_user_name for pre_ci
+      $this->session->set_userdata('auth_user_name', $this->auth_user->displayName());
+
       // If there is a job or a contest floating in the session, assign it to the new user
       $this->load->helper('session');
       assignFloatingProjects();
