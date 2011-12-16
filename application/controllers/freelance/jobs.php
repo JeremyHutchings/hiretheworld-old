@@ -465,23 +465,13 @@ class Jobs extends CI_Controller {
       $this->load->library('upload', $config);
       $this->load->model('file');
 
-      if( !empty( $_FILES ) and $_FILES['file_1']['name'] != '' )
+      // Save file if necessary
+      if( !empty( $_FILES ) and !empty($_FILES['file_1']['name']) )
       {
-        if( !$this->upload->do_upload('file_1') )
-        {
-          $data['file_error'] = $this->upload->display_errors(); // this gets the standard display error
-        }
-        else
-        {
-          $this->load->model('file');
-          $this->file->clear();
-          $this->file->type = $this->file->type('fjpf')->id;
-          $this->file->source_id = $this->job->id;
-          $this->file->save( $this->upload->data() );
-          $data['file']['link'] = $this->file->link();
-          $data['file']['id'] = $this->file->id;
-          $data['file']['name'] = $this->file->name;
-        }
+        $this->load->model('file');
+        $ret = $this->file->upload('file_1', $this->job, 'fjpf');
+        if( $ret['success'] ) $data['file'] = $ret['file'];
+        else $data['file_error'] = $ret['message'];
       }
 
       // Set up the cookie that gets stored
