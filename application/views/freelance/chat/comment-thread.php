@@ -14,24 +14,31 @@
             echo '<b>If the Employer decides to initiate contact, messages will show here.</b>';
           ?>
         </div>
-      
-  <? else: ?>   
-    
+
+  <? else: ?>
+
     <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
       <? $author = $comment->author(); ?>
-    
+
       <div class="comment append-bottom">
   		<? $own_message = ($author->id == $this->auth_user->id) ?>
 
       <? if($own_message): ?>
-        <div class="sender owner ">
+        <div class="sender owner <?= $author->isAdministrator() ? 'admin ' : '' ?>">
           You said (<?= format($comment->date) ?>):
         </div>
       <? else: ?>
-        <div class="sender respondent ">
+        <div class="sender respondent <?= $author->isAdministrator() ? 'admin ' : '' ?>
+          <? if($this->auth_user->isAdministrator()): ?>
+            <? if ($job->owner()->id == $author->id) : ?>
+              employer
+            <? elseif ($author->id == $application->provider_id): ?>
+              contractor
+            <? endif ?>
+          <? endif ?>">
           <? if ($job->owner()->id == $author->id or $author->id == $application->provider_id): ?>
-            <?= $author->_html->displayName(false) ?> said 
+            <?= $author->_html->displayName(false) ?> said
           <? elseif($author->isAdministrator()): ?>
             <?= $author->_html->user_name.'(Administrator) said ' ?>
           <? else: ?>
