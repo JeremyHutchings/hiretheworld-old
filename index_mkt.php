@@ -109,6 +109,42 @@
     return $mkt_root;
   }
 
+  /**
+   * export session data into the global variable space
+   *
+   * Create a new member: 'logged_in' as boolean.  Return object
+   * containing session data or null if session does not exist.
+   *
+   * @return object
+   */
+  function index_mkt_session_data()
+  {
+    static $cached_data = null;
+    if (is_object($cached_data))
+    {
+      echo 'cached';
+      return $cached_data;
+    }
+
+    $config = (object)pre_ci_load_config();
+    $dbconfig = (object)pre_ci_load_dbconfig();
+
+    $cookie = pre_ci_load_cookie($config);
+    if (count($cookie) && isset($cookie['session_id']))
+    {
+      $session_id = $cookie['session_id'];
+      $user_data = pre_ci_load_session_userdata($config, $dbconfig, $session_id);
+
+      $user_data['auth_user_name'] = (isset($user_data['auth_user_name'])) ? $user_data['auth_user_name'] : 'not available';
+      $user_data['logged_in'] = (isset($user_data['auth_user_id']));
+
+      $cached_data = (object)$user_data;
+      return $cached_data;
+    }
+
+    return null;
+  }
+
   /*
    * scan dynamic routes
    *
@@ -332,7 +368,7 @@
 
         // include general helper
         include('mkt/helpers/general_helper.php');
-        
+
         // direct include
         include($static_file);
       }
