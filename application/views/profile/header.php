@@ -69,13 +69,13 @@
   <? $viewPublic = $edit ? '' : ($owns?'/true':'') ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first" id = "overview">
-      <a href="<?= site_url('profile/'.$user->_uri->user_name.'/overview'.$viewPublic) ?>" title="Overview">Overview</a>
+      <a href="#" title="Overview">Overview</a>
     </li>
     <li class="" id = "feedback">
-      <a href="<?= site_url('profile/'.$user->_uri->user_name.'/feedback'.$viewPublic) ?>" title="Feedback & History">Feedback &#38; History</a>
+      <a href="#" title="Feedback & History">Feedback &#38; History</a>
     </li>
     <li class="last" id = "portfolio">
-      <a href="<?= site_url('profile/'.$user->_uri->user_name.'/portfolio'.$viewPublic) ?>" title="Portfolio">Portfolio</a>
+      <a href="#" title="Portfolio">Portfolio</a>
     </li>
   </ul>
 </div>
