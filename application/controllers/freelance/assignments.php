@@ -210,22 +210,22 @@ class Assignments extends CI_Controller {
       {
         $this->load->model('reason', 'reason', true);
         $this->load->model('rating', 'rating', true);
-        $this->load->model('htw_user', 'provider', true);
-
-        $data['assets']     = get_assets('freelance/assignments/ending');
-        $data['view']       = 'assignments/end-contract';
-        $data['page_title'] = 'Ending Contract with '.$this->assignment->provider()->displayName(false);
-        $data['page_description'] = '';
+        $application = $this->assignment->application();
 
         $data['assignment'] = $this->assignment;
-        $data['application'] = $this->assignment->application();
-        $data['paid'] = round($data['application']->terms()->bid - $this->assignment->paidToDate(), 2);
+        $data['application'] = $application;
+        $data['paid'] = round($application->terms()->bid - $this->assignment->paidToDate(), 2);
         $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
         $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
 
         $data['reasons'] = $this->reason->assignmentTermination();
         $data['provider_ratings'] = $this->rating->provider();
         $data['site_ratings'] = $this->rating->site();
+
+        $data['assets']     = get_assets('freelance/assignments/ending');
+        $data['view']       = 'assignments/end-contract';
+        $data['page_title'] = 'Ending Contract with '.$this->assignment->provider()->displayName(false);
+        $data['page_description'] = '';
 
         $this->load->view('includes/main', $data);
       }

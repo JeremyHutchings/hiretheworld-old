@@ -1,8 +1,3 @@
-<div id="header-yellow">
-  <div class="container">
-    <h1><?= $page_title ?></h1>
-  </div>
-</div>
 <div id="content" class="container">
   <?= form_hidden('initial-remaining', ($paid>0) ? $paid : 0) ?>
   <form class="span-15 last" id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
@@ -165,7 +160,7 @@
 
     <div class="span-24 align-right last append-bottom prepend-top">
       <a class="btn-submit action" href="#">End Contract</a>
-      <a class="action" href="<?= HTW.'freelance/assignments/view/'.$assignment->id ?>">Cancel</a>
+      <a class="action" href="<?= site_url('freelance/assignments/view/').$assignment->id ?>">Cancel</a>
     </div>
 
   </form>
