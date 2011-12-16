@@ -74,6 +74,11 @@ $(function(){
     $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
       if(data.success == true)
       {
+        if(name == 'skills'){
+          $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
+            $('div#featured-skills-container').html(data);
+          });
+        }
         section.prev('#body').remove();
         section.next('div.span-15').remove();
         section.remove();
