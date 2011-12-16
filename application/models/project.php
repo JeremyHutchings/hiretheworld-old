@@ -1687,8 +1687,8 @@ class Project extends BaseProject
     if( strtolower( $this->projectType( $typeId )->name ) == 'web page' )
     {
       $question_id = $this->db->where('question_name', 'number_of_pages')->where('project_type_id', $this->projectType( $typeId )->id)->get('contest_questions')->row()->id;
-      $this->number_of_pages = $this->getAnswer( $question_id );
-      return $this->projectType( $typeId )->minimum_price + ( $this->number_of_pages - 1 ) * 150;
+      $number_of_pages = $this->getAnswer( $question_id );
+      return $this->projectType( $typeId )->minimum_price + ( $number_of_pages - 1 ) * 150;
     }
     else
       return $this->projectType( $typeId )->minimum_price;
