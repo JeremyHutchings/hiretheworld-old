@@ -277,7 +277,7 @@ $(function(){
   // privacy setting
   $('a#privacy').click(function(ev){
     ev.preventDefault();
-    $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide();
+    $('div.privacy-setting').not($(this).prev()).hide().prev('div.arrow-right').hide();
     $('a#privacy').not(this).removeClass('active');
     var setting = $(this).parent().find('div.privacy-setting');
     setting.prev('div.arrow-right').toggle();
