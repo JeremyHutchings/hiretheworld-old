@@ -36,7 +36,7 @@
       <div class="span-22 last">
         <? // Name and title ?>
         <? $span = ($application->is('completed') or $application->is('finalized')) ? 15 : 18; ?>
-        <div class = "span-<?= $span ?> header-25">
+        <div class = "span-<?= $span ?> header-xxlg">
           <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>
         </div>
 
@@ -56,7 +56,7 @@
           <? elseif( $application->is('hired') ): ?>
             <span class="header-25">Hired</span>
             <div class = "span-8 last right">
-              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id="head">View Contract </a>
+              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id="head">View Workroom </a>
               <span id = "divider"></span>
               <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
             </div>
@@ -101,8 +101,6 @@
           Feedback: 
           <?= ($candidate->feedbackScore('pr')==0)?'Not Available':starRating($candidate->feedbackScore('pr'))?>
         </div>
-        <div id = "divider"></div>
-        <div class = "left">Primary Category: <?= $candidate->_html->title ?></div>
         <div id = "divider"></div>
         <div class = "left">Total Earned: <?= money($candidate->totalEarned(), true) ?></div>
         <div id = "divider"></div>

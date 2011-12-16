@@ -68,6 +68,10 @@
   float: left;
 }
 
+.candidate .header-xxlg {
+  height: 38px;
+}
+
 .candidate #hire-button {
   min-width: 0px;
   width: 90px;
