@@ -193,7 +193,7 @@
         <?= form_label('Filter Name:', 'filter_name') ?>
         <div class="span-7">
           <?= form_input(array('name'=>'filter_name', 'maxlength' => 60, 'class' => 'span-8', 'id' => 'filter_name')) ?>
-          <?= form_checkbox('email', '', array('value' => 'checked', 'id' => 'email')) ?>
+          <?= form_checkbox(array('name' => 'email', 'checked' => '', 'value' => 'checked', 'id' => 'email')) ?>
           <?= form_label('Subscribe to Email', 'email') ?>
         </div>
         <a href="<?= site_url('projects/saveFilter') ?>" class="action-right right save-filter">Save</a>
