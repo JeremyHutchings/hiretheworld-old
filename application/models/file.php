@@ -175,8 +175,8 @@ class File extends BaseModel
     {
       $response = array(
         'success' => false,
-        'error' => 'file-upload',
-        'file' => null,
+        'error'   => 'file-upload',
+        'file'    => null,
         'message' => $ci->upload->display_errors()
       );
     }
@@ -198,10 +198,10 @@ class File extends BaseModel
 
       $response = array(
         'success' => true,
-        'file' => array(
-          'link' => $this->link(),
-          'id' => $this->id,
-          'name' => $this->name
+        'file'    => array(
+          'link'    => $this->link(),
+          'id'      => $this->id,
+          'name'    => $this->name
         )
       );
     }

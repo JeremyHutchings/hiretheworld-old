@@ -414,59 +414,31 @@ class Applications extends CI_Controller {
 
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
-      $this->load->model('file');
+      $success = true;
 
-      $errors = false;
-      if( trim($_FILES['attachment']['name']) !='' )
+      $this->comment->populate( $this->input );
+      $this->comment->user_id = $this->auth_user->id;
+      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->toApplication($this->application);
+
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
-        $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200; // 50 MB
-        $config['encrypt_name'] = true;
-        $config['allowed_types'] = '*';
-        $this->load->library('upload', $config);
-        if( !$this->upload->do_upload('attachment') )
-        {
-          $errors = $this->upload->display_errors();
-        }
-        else
-        {
-          $data = $this->upload->data();
-        }
+        $this->load->model('file');
+        $ret = $this->file->upload('attachment', $this->comment, 'cf');
+        $success = $ret['success'];
       }
 
-      if( !$errors )
+      if( $success )
       {
-        $this->comment->populate( $this->input );
-        $this->comment->user_id = $this->auth_user->id;
-        $this->comment->date = date('Y-m-d H:i:s');
-        $this->comment->toApplication($this->application);
-        if( isset($data) )
-        {
-          $this->file->type = $this->file->type('cf')->id;
-          $this->file->source_id = $this->comment->id;
-          $this->file->save($data, true);
-        }
-
         return array('success' => true);
       }
       else
       {
-        if( $this->upload->file_size > $config['max_size'] )
-        {
-          return array(
-            'success' => false,
-            'action' => 'error',
-            'message' => 'Sorry, the file you are attempting to upload is larger than the permitted size (4 MB)'
-          );
-        }
-        else
-        {
-          return array(
-            'success' => false,
-            'action' => 'error',
-            'message' => 'There was a problem uploading the file. You may try again, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).'
-          );
-        }
+        return array(
+          'success' => false,
+          'action' => 'error',
+          'message' => 'There was a problem uploading the file.'
+        );
       }
     }
     else
