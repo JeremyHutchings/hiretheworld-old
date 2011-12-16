@@ -86,6 +86,9 @@
    * Return the name of the root file ($mkt_root) or the empty string if
    * we are currently logged in.  If we return the empty string, the
    * request should be handled by the application.
+   *
+   * @param   string
+   * @return  string
    */
   function index_mkt_handle_root($mkt_root)
   {
@@ -112,7 +115,10 @@
   /**
    * scan dynamic routes
    *
-   * return true if $request_uri is a dynamic route
+   * Return true if $request_uri is a dynamic route.
+   *
+   * @param   string
+   * @return  bool
    */
   function index_mkt_dynamic_route_exists($request_uri)
   {
@@ -128,7 +134,10 @@
   /**
    * scan database routes
    *
-   * return the result of pre_ci_run_db_routing
+   * Return the result of pre_ci_run_db_routing.
+   *
+   * @param   string
+   * @return  integer|false
    */
   function index_mkt_run_db_routing($request_uri)
   {
@@ -147,6 +156,10 @@
    *
    * If we can can send a 304 header, exit immediately since we won't
    * have to do any more processing.
+   *
+   * @param   string
+   * @param   string (date)
+   * @param   integer
    */
   function index_mkt_cache_headers($data = NULL, $last_modified = NULL, $max_age = NULL)
   {
@@ -207,7 +220,7 @@
   /**
    * handle static files
    *
-   * exit on success or fall through
+   * Exit on success or fall through.
    */
   function index_mkt_handle_static($root_path, $request_uri)
   {
