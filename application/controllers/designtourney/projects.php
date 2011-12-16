@@ -247,31 +247,20 @@ class Projects extends CI_Controller {
           $this->project->savePrizes( array( $min_prize  ) );
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
-        $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200;  // 50 MB
-        $config['encrypt_name'] = true;
-        $config['allowed_types'] = '*';
-        $this->load->library('upload', $config);
-        $this->load->model('file');
 
-        foreach($_FILES as $key => $val)
+
+        // Save file if necessary
+        if( !empty( $_FILES ) )
         {
-          if( !$this->upload->do_upload($key) )
+          $this->load->model('file');
+          foreach($_FILES as $key => $val)
           {
-            $errors = $this->upload->display_errors();
-          }
-          else
-          {
-            // @todo: move this functionality into the 'project' model
-            $this->file->clear();
-            $this->file->type = $this->file->type('dcbf')->id;
-            $this->file->source_id = $this->project->id;
-            $this->file->save( $this->upload->data(), false );
-            $data['file']['link'] = $this->file->link();
-            $data['file']['name'] = $this->file->name;
-            $data['file']['id'] = $this->file->id;
+            $ret = $this->file->upload($key, $this->project, 'dcbf');
+            if( !$ret['success'] ) $errors = $ret['message'];
+            else $data['file'] = $ret['file'];
           }
         }
+      
         $data['project']['subtotal'] = money( $this->project->amount( false ) );
 
         $data['step'] = 2;

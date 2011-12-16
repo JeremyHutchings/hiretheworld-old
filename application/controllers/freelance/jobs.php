@@ -429,6 +429,7 @@ class Jobs extends CI_Controller {
             $free_features[] = $feature['id'];
         }
       }
+
       // If we're past step 1, then
       // add sej, if it's already been selected
       if( $this->input->post('step') > 1 )
@@ -458,14 +459,6 @@ class Jobs extends CI_Controller {
         $this->job->saveFeatures( $paid_features, $free_features );
 
       // Upload the file, if there is one, set the limit to 50MB
-      $config['upload_path'] = './application/tmp/';
-      $config['max_size'] = 51200; // 50 MB
-      $config['encrypt_name'] = true;
-      $config['allowed_types'] = '*';
-      $this->load->library('upload', $config);
-      $this->load->model('file');
-
-      // Save file if necessary
       if( !empty( $_FILES ) and !empty($_FILES['file_1']['name']) )
       {
         $this->load->model('file');
