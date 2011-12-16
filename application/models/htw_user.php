@@ -1443,6 +1443,13 @@ class HTW_User extends BaseModel
    * user authentication: checks if the username and password match the database record
    * and if they do - populates current user objects
    *
+   * Usernames may contain spaces.  These are converted to dashes for
+   * compatibility between old usernames which allow spaces, and new
+   * usernames which do not.
+   *
+   * Convert multiple space runs in usernames to a single dash.
+   * Verified that no current ACTIVE usernames contain double dashes.
+   *
    * @param string $username
    * @param string $password
    *
@@ -1450,6 +1457,8 @@ class HTW_User extends BaseModel
    */
   public function authenticate($username, $password)
   {
+    $username = preg_replace('/\s+/', '-', $username);
+
     $conditions['user_name'] = $username;
     $conditions['password'] = md5($password);
 
@@ -1724,7 +1733,7 @@ class HTW_User extends BaseModel
    */
   public function searchAcceptance()
   {
-    if( $this->isPrivate() ) 
+    if( $this->isPrivate() )
       $accepted = 0;
     else
     {
@@ -1777,7 +1786,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * change the 
+   * change the
    *
    * @return bool
    */
@@ -2459,7 +2468,7 @@ class HTW_User extends BaseModel
     {
       $ci->load->library( 'twitter' );
       if ($ci->twitter->isConnected($this->token('twitter_oauth'), $this->token('twitter_secret')))
-      { 
+      {
         return true;
       }
       $this->removeToken('twitter_oauth');

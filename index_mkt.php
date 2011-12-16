@@ -113,6 +113,42 @@
   }
 
   /**
+   * export session data into the global variable space
+   *
+   * Create a new member: 'logged_in' as boolean.  Return object
+   * containing session data or null if session does not exist.
+   *
+   * @return object
+   */
+  function index_mkt_session_data()
+  {
+    static $cached_data = null;
+    if (is_object($cached_data))
+    {
+      return $cached_data;
+    }
+
+    $config = (object)pre_ci_load_config();
+    $dbconfig = (object)pre_ci_load_dbconfig();
+
+    $cookie = pre_ci_load_cookie($config);
+    if (count($cookie) && isset($cookie['session_id']))
+    {
+      $session_id = $cookie['session_id'];
+      $user_data = pre_ci_load_session_userdata($config, $dbconfig, $session_id);
+
+      $user_data['auth_user_id'] = (empty($user_data['auth_user_id'])) ? null : $user_data['auth_user_id'];
+      $user_data['auth_user_name'] = (empty($user_data['auth_user_name'])) ? 'not available': $user_data['auth_user_name'];
+      $user_data['logged_in'] = (!empty($user_data['auth_user_id']));
+
+      $cached_data = (object)$user_data;
+      return $cached_data;
+    }
+
+    return null;
+  }
+
+  /*
    * scan dynamic routes
    *
    * Return true if $request_uri is a dynamic route.
@@ -271,7 +307,9 @@
     // also limit the length
     if (preg_match('/[^a-zA-Z0-9\.\-_\/]/', $request_file) || (strlen($request_file) > 255))
     {
-      return;
+      header('HTTP/1.0 400 Bad Request', true);
+      include($full_mkt_path_app . '/errors/error_404.php');
+      exit();
     }
 
     // Check if the file exists in static - first without an additional
