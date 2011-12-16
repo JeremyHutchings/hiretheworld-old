@@ -71,10 +71,15 @@ class Comment extends BaseModel
    * @param array $order_by descending order of dates by default
    * @return array: stdObject
    */
-  public function designs($designer, $order_by = array('comments.date'=>'desc'))
+  public function designs($designer, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
     $this->db->join('dt_designs_comments', 'dt_designs_comments.comment_id=comments.id');
-    return $this->get( array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id, 'deleted'=>0), $order_by );
+    $conditions = array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id);
+    if (empty($deleted))
+    {
+      $conditions['deleted'] = 0;
+    }
+    return $this->get( $conditions, $order_by );
   }
 
   /**
@@ -110,10 +115,16 @@ class Comment extends BaseModel
    * @param array $order_by descending order of dates by default
    * @return array: stdObject
    */
-  public function entry($entry, $order_by = array('comments.date'=>'desc'))
+  public function entry($entry, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
+    $conditions = array('dt_winners_comments.entry_id'=>$entry->id);
+    if (empty($deleted))
+    {
+      $conditions['comments.deleted'] = 0;
+    }
+
     $this->db->join('dt_winners_comments', 'dt_winners_comments.comment_id=comments.id');
-    return $this->get( array('dt_winners_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
+    return $this->get( $conditions, $order_by );
   }
 
   /**

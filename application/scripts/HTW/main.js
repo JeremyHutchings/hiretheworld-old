@@ -9,7 +9,10 @@ function checkUserMsgs() {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
       if (unreadMessages !== 0) {
-        $('div#messages').show()
+        // Due to the way that the css inheritance works for these, we can't just use .show(), otherwise we end up with a style="display: block"
+        // on the element which screws things up - so we need to explicitly set this.
+        // $('div#messages').show()
+        $('div#messages').css('display', 'inline-block');
         $('#countUnreadMessages').html(unreadMessages).show();
         // $('#navMessages').removeClass('nothingNew');
       } else {
@@ -91,7 +94,9 @@ function getTopNotifications(ev) {
   }
 }
 
-
+/*
+ * Displays the system/sticky notifications at the top of the page
+ */
 function displaySystemMessage() {
   // hide the grey border on the last-child
   // this is done in JS because stuff doesn't work properly in IE8, as always
@@ -230,7 +235,7 @@ function resendEmailConfirmation() {
             $.fallr('hide');
           }
         });
-      } 
+      }
     });
   }
 }
@@ -245,7 +250,7 @@ $(function() {
   $('a#confirm-email').live('click', function(ev) {
     confirmEmail();
   });
-  
+
   // browser rendering bug requires delay
   var hoverTimeoutObj = null;
   $("ul.dropdown > li").hover(function() {

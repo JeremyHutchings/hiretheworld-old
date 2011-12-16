@@ -264,6 +264,88 @@ function subscribeUsersContestExtension()
     echo $w_index .' out of '.count($withdrawals).' was recorded';
   }
 
+  public function addUserSettings()
+  {
+    set_time_limit(30000000000000000);
+    $this->load->model('notification', 'notification', true);
+    $notifications = $this->db->select('notifications')->from('users')->group_by('notifications')->get()->result();
+
+    $temp = array();
+    foreach(notification::$_NOTIFICATIONS as $id => $cur)
+    {
+      $temp[$cur['parent']][] = $id;
+    }
+
+    foreach($notifications as $noti)
+    {
+      $sets = explode('|', $noti->notifications);
+      foreach(notification::$_SUB_GROUPS as $id => $event)
+      {
+        if( !array_key_exists($id, $temp) )
+          $wants_email = 0;
+        else
+        {
+          $intersects = array_intersect($temp[$id], $sets);
+          $wants_email = (empty($intersects))? 0 : 1;
+        }
+        $this->db->query(
+          "INSERT INTO users_settings (user_id, event_id, wants_email, wants_sharing) SELECT id, $id, $wants_email, 0 from users where notifications = '{$noti->notifications}'"
+        );
+      }
+    }
+    echo 'done';
+  }
+
+  // make sure addUserSettings is run before this
+  public function fixNotifications()
+  {
+    $notifications = $this->db->select('notifications')->from('users')->group_by('notifications')->get()->result();
+
+    foreach($notifications as $noti)
+    {
+      $notis = explode('|', $noti->notifications);
+      $temp = '';
+      foreach($notis as $cur)
+      {
+        $pos = strpos($cur, '_');
+        if($pos !== false)
+        {
+          $day = explode('_', $cur);
+          $temp .= '26_'.$day[1].'|';
+        }
+      }
+      $this->db->update('users', array('notifications'=>$temp), array('notifications'=>$noti->notifications) );
+    }
+  }
+
+  function subscribeUsersContestExtension()
+  {
+    $this->load->model('subscription','subscription',true);
+    $this->load->model_only('systemlog');
+    $this->load->model('project','project',true);
+    $this->load->helper('array');
+    $project_class = get_class($this->project);
+    $message_type = SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']);
+
+    $subscribed_users_query_result = $this->db->select('user_id')->from('subscriptions')->where('message_type', $message_type)->get()->result();
+    $subscribed_users = extract_subelements_from_array($subscribed_users_query_result, 'user_id');
+    $this->db->select('id')->from('users');
+    if (!empty($subscribed_users))
+      $this->db->where_not_in('id', $subscribed_users);
+    $users = $this->db->get()->result();
+    $i = 0;
+    foreach ($users as $user)
+    {
+      if ($i % 400 == 0)
+      {
+        set_time_limit( 30 );
+      }
+      echo $user->id."<br /><br />";
+      $this->subscription->add($user->id, $project_class, $message_type);
+      $i++;
+    }
+  }
+
   function nonzeroledger()
   {
     $this->load->model('htw_user', 'user');
@@ -275,6 +357,32 @@ function subscribeUsersContestExtension()
       if( ledger::userBalance($this->user->id) != 0 )
         echo '<a href="'.site_url('admin/loginAs/'.$this->user->id).'">'.$this->user->user_name.'</a> : '. ledger::userBalance($this->user->id).'<br />'; 
     }
+  }
+
+  function creatreEntryThumb($entryId)
+  {
+    $this->load->model('entry');
+    $this->load->library('s3');
+    $this->load->helper('s3_auth');
+
+    $this->entry->read($entryId);
+
+    $bucket = $this->entry->project()->bucket();
+    $container = $this->config->item('container_bucket');
+
+    $image = $this->s3->getObject($this->entry->name(), $bucket);
+    $link = './application/tmp/'.$this->entry->name();
+    file_put_contents($link, $image);
+
+    $this->entry->createThumb($link);
+    unlink($link);
+  }
+
+  function saveJob($jobId)
+  {
+    $this->load->model('job');
+    $this->job->read($jobId);
+    $this->job->save();
   }
 
   /*function sendMail()

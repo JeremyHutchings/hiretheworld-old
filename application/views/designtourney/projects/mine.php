@@ -101,7 +101,7 @@
               <tr>
                 <td><?= money($project->combinedPrizeAmounts()) ?></td>
                 <td>
-                  <?= $project->winnersSelected() ? $project->numberOfEntries(null, array('dt_entries.deleted' => 0)): $project->numberOfEntries() ?>
+                  <?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?>
                 </td>
                 <td><?= ( !$project->published() ) ? '-' : format($project->start_date,'M j, Y') ?></td>
                 <td class = "last-child">
