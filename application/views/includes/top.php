@@ -74,7 +74,7 @@
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
             <li><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
-            <li><a href="<?= site_url('settings/') ?>">Settings</a></li>
+            <li><a href="<?= site_url('notifications/settings/') ?>">Settings</a></li>
             <li class="last-element"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
           </ul>
         </div>
