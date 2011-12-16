@@ -243,6 +243,46 @@ class Assignments extends CI_Controller {
 
   }
 
+  public function processPayment()
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read( $this->input->post('source_id') );
+
+    if( $this->auth_user->owns( $this->assignment->job() ) )
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+
+      if ($this->form_validation->run())
+      {
+        $this->load->model('payment', 'payment', true);
+        $this->payment->populate($this->input);
+        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->site = payment::$_SITES['freelance'];
+        $this->payment->type = payment::$_TYPES['assignment'];
+        $this->payment->save();
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->creditReceived($this->payment);
+        $this->notification->creditSent($this->payment);
+
+        $this->session->set_usermsg(2, 'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not make a payment for this job.');
+    }
+
+    redirect('freelance/assignments/payments/'.$this->assignment->id);
+  }
+
   public function endAssignment($id)
   {
     $this->load->model('comment', 'comment', true);
@@ -427,46 +467,6 @@ class Assignments extends CI_Controller {
     }
 
     redirect('home/dashboard');
-  }
-
-  public function pay()
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
-
-    if( $this->auth_user->owns( $this->assignment->job() ) )
-    {
-      // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
-
-      if ($this->form_validation->run())
-      {
-        $this->load->model('payment', 'payment', true);
-        $this->payment->populate($this->input);
-        $this->payment->date = date('Y-m-d H:i:s');
-        $this->payment->site = payment::$_SITES['freelance'];
-        $this->payment->type = payment::$_TYPES['assignment'];
-        $this->payment->save();
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->creditReceived($this->payment);
-        $this->notification->creditSent($this->payment);
-
-        $this->session->set_usermsg(2, 'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
-      }
-      else
-      {
-        // shouldn't get to here
-        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
-      }
-
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'You may not make a payment for this job.');
-    }
-
-    redirect('freelance/assignments/view/'.$this->assignment->id);
   }
 
   public function refund()
