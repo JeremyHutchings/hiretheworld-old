@@ -96,3 +96,7 @@
   </div>
   <? $counter++ ?>
 <? endforeach ?>
+
+<div class="span-15 align-right last">
+  <div class="pagination right"><?= $links ?></div>
+</div>

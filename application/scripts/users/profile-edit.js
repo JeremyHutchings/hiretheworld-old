@@ -186,6 +186,7 @@ $(function(){
     overview.find('div.privacy-setting').each(function(){
       $(this).hide();
       $(this).next('a#privacy').removeClass('active');
+      $(this).prev('div.arrow-right').hide();
     });
     overview.find('a.add-info').show();
   }
@@ -269,6 +270,8 @@ $(function(){
   // privacy setting
   $('a#privacy').click(function(ev){
     ev.preventDefault();
+    $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide();
+    $('a#privacy').not(this).removeClass('active');
     var setting = $(this).parent().find('div.privacy-setting');
     setting.prev('div.arrow-right').toggle();
     setting.toggle();
@@ -280,6 +283,7 @@ $(function(){
         $(this).removeClass('active');
       }
     )
+
     // align the current selected item with the arrow
     var current = setting.find('div.black');
     var offset = $(this).position().top - current.position().top;
@@ -503,6 +507,7 @@ $(function(){
 
   $('li.add-portfolio-item a.add').click(function(ev){
     ev.preventDefault();
+    closeOther();
     var section_name = $(this).attr('id');
     var section = $('div#section-container.'+section_name);
     var tab = section.parents('div.page-container');
@@ -525,27 +530,26 @@ $(function(){
     var top = section.offset().top;
     $('html,body').scrollTop(top);
     updateSection(body, section_name);
-    closeOther();
   });
 
   $('li.add-portfolio-item a#add-status').click(function(ev){
-    $('textarea[name="status"]').focus();
     closeOther();
+    $('textarea[name="status"]').focus();
   });
 
   $('li.add-portfolio-item a#add-keyword').click(function(ev){
+    closeOther();
     $('div.placeholder#keyword').click();
     $('textarea[name="keyword_description"]').focus();
-    closeOther();
   });
 
   $('li.add-portfolio-item a#add-portfolio').click(function(ev){
+    closeOther();
     $('div.page-container').hide();
     $('div.page-container#portfolio').show();
     $('ul#tabs li').removeClass('current');
     $('ul#tabs li#portfolio').addClass('current');
     $('div.portfolio#section-container a#add-info').click();
     $('div#sidebar-container').hide(); 
-    closeOther();
-  })
+  });
 })
