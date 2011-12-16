@@ -134,8 +134,9 @@
       $session_id = $cookie['session_id'];
       $user_data = pre_ci_load_session_userdata($config, $dbconfig, $session_id);
 
-      $user_data['auth_user_name'] = (isset($user_data['auth_user_name'])) ? $user_data['auth_user_name'] : 'not available';
-      $user_data['logged_in'] = (isset($user_data['auth_user_id']));
+      $user_data['auth_user_id'] = (empty($user_data['auth_user_id'])) ? null : $user_data['auth_user_id'];
+      $user_data['auth_user_name'] = (empty($user_data['auth_user_name'])) ? 'not available': $user_data['auth_user_name'];
+      $user_data['logged_in'] = (!empty($user_data['auth_user_id']));
 
       $cached_data = (object)$user_data;
       return $cached_data;
