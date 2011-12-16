@@ -90,7 +90,7 @@
       </div>
 
       <hr />
-      <div class = "span-24" id = "header-bottom">
+      <div class = "span-24 prepend-small" id = "header-bottom">
         <div class="span-1 last">
           <? $country = $candidate->address()->country(); ?>
           <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
