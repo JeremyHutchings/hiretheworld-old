@@ -27,6 +27,7 @@
         <h5><span>OR</span> Choose &amp; customize your settings:</h5>
       </div>
 
+        <?= var_dump($project) ?>
       <div class="span-22 budget-level">
         <table>
           <thead>
@@ -251,11 +252,12 @@
         <hr class="space" />
         <h3>Prize Options</h3>
         <p>Secondary Prizes: Adding secondary prizes make contests more attractive to designers and will get you more designs.</p>
+        <?= form_hidden('page_count', $project->number_of_pages) ?>
         <?
           $budgetType = $project->budgetType();
           $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
         ?>
-        <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
+        <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.( $project_type->name == 'Web Page' ? $project->number_of_pages.' page ' : '' ).$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
 
         <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>
