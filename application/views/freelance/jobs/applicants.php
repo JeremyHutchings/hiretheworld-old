@@ -19,8 +19,9 @@
 
     <? // CANDIDATE HEADER ?>
     <div class = "span-24 last candidate-header bg-dark-grey">
+      <div class = "span-24 last" id = "header-top">
       <? // HEADER > AVATAR ?>
-      <div class="span-2 align-center">
+      <div class="span-2 align-center" id = "avatar-container">
         <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
           <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
         </a>
@@ -35,13 +36,13 @@
       <div class="span-22 last">
         <? // Name and title ?>
         <? $span = ($application->is('completed') or $application->is('finalized')) ? 15 : 18; ?>
-        <div class = "span-<?= $span ?> header-lg">
-          <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>, <?= $candidate->_html->title ?>
+        <div class = "span-<?= $span ?> header-25">
+          <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>
         </div>
 
         <? // Current application status ?>
         <? if( $acceptable and !$pending and !$hired ) : ?>
-          <a href="#" title="Offer Contract" class="action-tab" id = "hire-button">Hire</a>
+          <a href="#" title="Offer Contract" class="action medium narrow" id = "hire-button">Hire</a>
          <div class = "span-8 last right">
           <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
         </div>
@@ -67,15 +68,13 @@
 
         <? // Country and accepted invitation indicator - if applicable ?>
         <div class = "span-10">
-          <div class="span-1 last">
-            <? $country = $candidate->address()->country(); ?>
-            <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
-          </div>
-
-          <div class="span-3 header-sm"><?= $country->_html->name ?></div>
-
-          <? if( $application->invited ): ?>
-            <div class = "span-6 last icon-invitation-applied">
+          <div class = "span-10 left-links">
+            <a>View Profile</a>
+            <span id = "divider"></span>
+            <a>View Portfolio</a>
+            <? if( $application->invited ): ?>
+            <span id = "divider"></span>
+            <span class = "icon-invitation-applied">
               <? if( $application->is('hired') ): ?>
                 <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
               <? elseif($application->is('pending')): ?>
@@ -83,10 +82,32 @@
               <? else: ?>
                 <?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
               <? endif ?>
-            </div>
+            </span>
           <? endif ?>
+          </div>
         </div>
-       </div>
+      </div>
+      </div>
+
+      <hr />
+      <div class = "span-24" id = "header-bottom">
+        <div class="span-1 last">
+          <? $country = $candidate->address()->country(); ?>
+          <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
+        </div>
+        <div class="left"><?= $country->_html->name ?></div>
+        <div id = "divider"></div>
+        <div class = "left">
+          Feedback: 
+          <?= ($candidate->feedbackScore('pr')==0)?'Not Available':starRating($candidate->feedbackScore('pr'))?>
+        </div>
+        <div id = "divider"></div>
+        <div class = "left">Primary Category: <?= $candidate->_html->title ?></div>
+        <div id = "divider"></div>
+        <div class = "left">Total Earned: <?= money($candidate->totalEarned(), true) ?></div>
+        <div id = "divider"></div>
+        <div class = "left">Jobs Completed: <?= $candidate->numberOfAssignments('completed') ?></div>
+      </div>
 <!--        <div class = "span-<?= ( $application->is('completed') or $application->is('finalized') ) ? '5' : '8' ?> last align-right" id = "rating-container">
           &nbsp;
             <div class = "bold span-5 last hidden" >Rate this applicant(optional):</div>

@@ -30,6 +30,29 @@
   white-space: nowrap;
 }
 
+.candidate-header .left-links a,
+.candidate-header .left-links a:visited {
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.candidate-header .icon-invitation-applied {
+  display: inline;
+}
+
+.candidate-header hr {
+  margin: 0px 0px 0px;
+}
+
+.candidate-header #header-bottom {
+  padding: 5px 0px;
+}
+
+.candidate-header #avatar-container {
+  min-height: 60px;
+}
+
 .candidate span#divider {
   border-right: 1px solid #5c5c5c;
   margin: 4px 8px -4px 8px;
@@ -37,10 +60,18 @@
   height: 14px;
 }
 
+.candidate div#divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 2px 8px -2px 8px;
+  padding: 0;
+  height: 12px;
+  float: left;
+}
+
 .candidate #hire-button {
   min-width: 0px;
   width: 90px;
-  margin-top: 5px;
+  margin-top: 10px;
   margin-left: 15px;
   display: block;
   float: right;
