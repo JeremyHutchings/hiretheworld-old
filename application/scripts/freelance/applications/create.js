@@ -1,58 +1,12 @@
-function save(draft, silent, onSuccess){
-  var submitURL = $('#base_url').val() + 'freelance/applications/ajaxSave';
-  
-  return function(ev){
-    if( typeof ev !== 'undefined' ) ev.preventDefault();
-
-    $('input[name="draft"]').val(draft);
-    $('input[name="silent"]').val(silent);
-    $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,/g, ''));
-
-    if( (draft == 1) || $('form#application').valid() ) $('form#application').ajaxSubmit({
-      url : submitURL,
-      dataType: 'json',
-      success: function(data) {
-        if( silent && data.success ) checkUser(onSuccess);
-        else document.location.href = $('#base_url').val() + data.redirect;
-      }
-    });
-  }
-}
-
 $(function(){
-  contactForm.email = $('input[name = "email-confirm"]').val();
-  contactForm.contact = $('input[name = "contact-complete"]').val();
+  /* Form validation rules should inherit from the registration widget validator if it exists on the page */
+  var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
+  formValidator.rules.bid = {min: 0};
+  formValidator.rules.upfront_percent = {min: 0, max: 100};
+  formValidator.messages.bid = {min: 'Amount paid must be greater than 0'};
+  formValidator.messages.upfront_percent = {min: 'Please enter a valid percentage', max: 'Please enter a valid percentage'};
 
-  $('form#application').validate(
-  {
-    rules:
-    {
-      bid:
-      {
-        min: 0
-      },
-      upfront_percent:
-      {
-        min: 0,
-        max: 100
-      }
-    },
-    messages:
-    {
-      bid:
-      {
-        min: 'Amount paid must be greater than 0'
-      },
-      upfront_percent:
-      {
-        min: 'Please enter a valid percentage',
-        max: 'Please enter a valid percentage'
-      }
-    }
-  });
-
-  $('a.btn-submit').click(save(1,1,save(0,0)));
-  $('a#save-for-later').click(save(1,0));
+  $('form#application').validate(formValidator);
 
   $('input[name="bid"]').keyup(function(ev)
   {
@@ -96,19 +50,18 @@ $(function(){
   $('input.help').tooltip({position:"center right", offset: [0,10]});
   $('textarea.help').tooltip({position:"center right", offset: [0,10]});
 
-  $('input.char-count , textarea.char-count').keyup(function(ev)
-  {
-    var current_length = $(this).val().length;
-    var max_length = $(this).attr('maxlength');
-    var length_remaining = max_length - current_length;
-    var name = $(this).attr('name');
-    var span = $('.char-count', 'label[for="'+name+'"]');
-    span.text(max_length - current_length);
-    if( length_remaining < 10 && !span.hasClass('error') )
-      $(this).val() = field.val().substring(0,maxlen);
-    else if( length_remaining > 10 )
-      span.removeClass('error');
-  }).keyup();
+  $('input.char-count , textarea.char-count').keyup(countChars).keyup();
+
+  $('a.btn-submit').click(function(ev){
+    ev.preventDefault();
+    $('input[name="draft"]').val(0);
+    $('form#application').submit();
+  });
+  $('a#save-for-later').click(function(ev){
+    ev.preventDefault();
+    $('input[name="draft"]').val(1);
+    $('form#application').submit();
+  });
 });
 
 

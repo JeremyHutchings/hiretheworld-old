@@ -40,7 +40,7 @@ class PaymentMethod extends BaseModel
   var $ip_lat;
   /** @var double */
   var $ip_long;
-  /** @var integer */
+  /** @var float */
   var $confidence;
   /** @var double */
   var $geo_lat;
@@ -70,6 +70,15 @@ class PaymentMethod extends BaseModel
     'unverified'  => 1,
     'inProgress'  => 4,
     'active'      => 2
+  );
+
+  static $_LOG_TYPES = array(
+      'new_payment_method'            => 100, //User has added a new payment method. User id in message text.
+      'payment_method_verified'       => 101, //User's payment method has been verified. User id in message text
+      'payment_method_deleted'        => 102, //User has deleted a payment method. User id in message text
+      'payment_method_changed'        => 103, //User has changed their primary payment method. User id in message text
+      'payment_method_auto'           => 105, //User has had their payment method automatically verified and made primary. User id in message text
+      'payment_failure'               => 221  //A credit transfer failed to be funded. User id and current balance in message text
   );
 
   /** payment_methods constructor */
