@@ -122,7 +122,6 @@
     static $cached_data = null;
     if (is_object($cached_data))
     {
-      echo 'cached';
       return $cached_data;
     }
 
