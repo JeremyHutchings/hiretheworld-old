@@ -274,7 +274,13 @@ $(function(){
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
 
-  // privacy setting
+  /**************PRIVACY SETTING************/
+  // hide the privacy setting menu when click outside
+  $('body').bind('click', function(ev){
+    if($(ev.target).hasClass('icon-profile-lock')) return;
+    $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
+  });
+
   $('a#privacy').click(function(ev){
     ev.preventDefault();
     $('div.privacy-setting').not($(this).prev()).hide().prev('div.arrow-right').hide();
