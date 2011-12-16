@@ -140,6 +140,9 @@
   background-color: #FFFFCC;
   border-color: #FFE442;
 }
+div#filters-sidebar {
+  float: right;
+}
 
 div#filters-sidebar.save-open {
   position: relative;
@@ -181,7 +184,7 @@ div#filters-sidebar.save-open {
   float: left;
 }
 
-.filter-form
+#browse .filter-form
 {
   background-color: #c6e5ff;
   border: 1px solid #0978be;
@@ -190,16 +193,16 @@ div#filters-sidebar.save-open {
   margin: 0 0 25px;
   display: none;
 }
-.filter-form h4
+#browse .filter-form h4
 {
   font-weight: bold;
   margin-bottom: 10px;
 }
-input[name="filter_name"]
+#browse input[name="filter_name"]
 {
   display: block;
 }
-label[for="filter_name"]
+#browse label[for="filter_name"]
 {
   float: left;
   font-size: 14px;
@@ -207,18 +210,18 @@ label[for="filter_name"]
   vertical-align: middle;
   margin-right: 10px;
 }
-input[name="email"]
+#browse input[name="email"]
 {
   margin-top: 10px;
 }
-label[for="email"]
+#browse label[for="email"]
 {
   background: url('/application/images/icon/list-item-email.png') left no-repeat;
   padding-left: 16px;
   font-weight: normal;
   vertical-align: 25%;
 }
-.filter-form .action-right {
+#browse .filter-form .action-right {
   margin-top: 30px;
 }
 
