@@ -69,9 +69,9 @@
         <? // Country and accepted invitation indicator - if applicable ?>
         <div class = "span-10">
           <div class = "span-10 left-links">
-            <a>View Profile</a>
+            <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
             <span id = "divider"></span>
-            <a>View Portfolio</a>
+            <a href = "<?= site_url('profile/'.$candidate->user_name.'/portfolio') ?>">View Portfolio</a>
             <? if( $application->invited ): ?>
             <span id = "divider"></span>
             <span class = "icon-invitation-applied">
