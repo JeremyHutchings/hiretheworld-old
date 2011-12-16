@@ -39,7 +39,7 @@ $(function(){
       if(name == 'skills'){
         addAutocomplete(section.find('input[name="skill"]'), 0, false);
       }
-        //$('textarea').autoResize();
+      $('textarea').autoResize();
       $('a.btn-submit-'+name).click(function(ev){
         ev.preventDefault();
         submitForm(name, section);
@@ -153,6 +153,8 @@ $(function(){
                 section.parents('div#sub-section').show().append(data.view);
               }
             }
+
+            // update the featured skill section
             if( name == 'skills'){
               $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
                 $('div#featured-skills-container').html(data);
@@ -199,7 +201,6 @@ $(function(){
   var onEditHandler = function(){  
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
-  
     $('input[name="present"]').click(function(ev)
     {
       $('select[name="end_month"],select[name="end_year"]').parent().toggle();
@@ -207,6 +208,7 @@ $(function(){
         $('input[name="end_date"]').val('(NULL)');
     });
   }
+
   var convertDates = function(){
     var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
     if( $('input[name="present"]').is(':checked') )
@@ -281,14 +283,9 @@ $(function(){
     setting.prev('div.arrow-right').toggle();
     setting.toggle();
     $(this).toggle(
-      function(){
-        $(this).addClass('active');
-      },
-      function(){
-        $(this).removeClass('active');
-      }
+      function(){ $(this).addClass('active'); },
+      function(){ $(this).removeClass('active'); }
     )
-
     // align the current selected item with the arrow
     var current = setting.find('div.black');
     var offset = $(this).position().top - current.position().top;
@@ -371,8 +368,7 @@ $(function(){
     });
   });
 
-  $('textarea').autoResize({
-  });
+  $('textarea').autoResize();
 
   // have to have it here or the height will get overwrite
   $('textarea#status').height($('div#status-box').height()-6);
@@ -399,7 +395,6 @@ $(function(){
   });
   
   // keyword description
-
   $('textarea#keyword_description').height($('div.placeholder#keyword').height());
   var save_keyword = function(){
     loader();
