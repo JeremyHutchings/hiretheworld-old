@@ -5,7 +5,6 @@
  * This class manages the table of uploaded files (attachments).
  *
  * @package HTW
- * @todo verification of documentation
  */
 class File extends BaseModel
 {
