@@ -1847,7 +1847,7 @@ class HTW_User extends BaseModel
 
     if( !isset($this->_custom_vars['_portfolio']) )
     {
-      $this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio')->result();
+      // $this->_portfolio = $this->db->where('user_id = '.$this->id)->get('portfolio')->result();
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;

@@ -122,6 +122,15 @@ class Projects extends CI_Controller
     $data['user_filter'] = $this->UserFilter;
     $data['contest_categories'] = $this->UserFilter->getContestStates();
     $data['job_categories'] = $this->UserFilter->getFreelanceStates();
+    $data['header_title'] = 'Custom Filter';
+    if ($this->UserFilter->name == "ALL")
+      $data['header_title'] = 'Browse All';
+    elseif ($this->UserFilter->name == "DESIGN")
+      $data['header_title'] = 'Browse Design Contests';
+    elseif ($this->UserFilter->name == "FREELANCE")
+      $data['header_title'] = 'Browse Projects';
+    else
+      $data['header_title'] = 'Custom Filter: '.$this->UserFilter->name;
 
     // clear post data because we don't post to the browse page
     $this->session->set_userdata('current_filter', '');

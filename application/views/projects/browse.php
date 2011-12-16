@@ -186,14 +186,14 @@
           </div>
       </div>
     </div>
-    <h1>Browse Projects</h1>
+    <h1 id="header_title"><?= $header_title ?></h1>
     <? if ($this->auth_user->exists()): ?>
       <div class="span-14 filter-form">
         <h4>Save this Custom Filter:</h4>
         <?= form_label('Filter Name:', 'filter_name') ?>
         <div class="span-7">
-          <?= form_input(array('name'=>'filter_name', 'maxlength' => 60, 'class' => 'span-8')) ?>
-          <?= form_checkbox('email', 'checked') ?>
+          <?= form_input(array('name'=>'filter_name', 'maxlength' => 60, 'class' => 'span-8', 'id' => 'filter_name')) ?>
+          <?= form_checkbox('email', '', array('value' => 'checked', 'id' => 'email')) ?>
           <?= form_label('Subscribe to Email', 'email') ?>
         </div>
         <a href="<?= site_url('projects/saveFilter') ?>" class="action-right right save-filter">Save</a>

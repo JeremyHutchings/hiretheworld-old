@@ -48,6 +48,7 @@ function update(url) {
         does_save_form_show();
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
+        $('h1#header_title').html('Custom Filter');
         $.modal.close();
         browse_save_state_shim();
         qtips();
@@ -63,6 +64,7 @@ function update(url) {
         does_save_form_show();
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
+        $('h1#header_title').html('Custom Filter');
         $.modal.close();
         browse_save_state_shim();
         qtips();
