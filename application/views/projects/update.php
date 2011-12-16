@@ -276,7 +276,7 @@
         //   </div>
         // </div>
             ?>
-        <span class="span-4 last"><a href="<?= site_url('browse/ALL') ?>" id="ALL">All</a></span>
+        <span class="span-4 last"><a href="<?= site_url('browse/OPEN') ?>" id="OPEN">All</a></span>
         <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
         <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
       </div>

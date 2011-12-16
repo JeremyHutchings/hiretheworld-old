@@ -123,7 +123,7 @@ class Projects extends CI_Controller
     $data['contest_categories'] = $this->UserFilter->getContestStates();
     $data['job_categories'] = $this->UserFilter->getFreelanceStates();
     $data['header_title'] = 'Custom Filter';
-    if ($this->UserFilter->name == "ALL")
+    if ($this->UserFilter->name == "ALL" || $this->UserFilter->name == "OPEN")
       $data['header_title'] = 'Browse All';
     elseif ($this->UserFilter->name == "DESIGN")
       $data['header_title'] = 'Browse Design Contests';

@@ -137,6 +137,13 @@ function displayNotificationMessage() {
           content_container = $('<div class="container"></div>');
           header_container.after(content_container);
         }
+        else {
+          var header_container = $('#mkt-in-app');
+          if (header_container.length === 1) {
+            content_container = $('<div class="container"></div>');
+            header_container.after(content_container);
+          }
+        }
         // var dashboard_container = $('#dashboard');
         // content_container = $('#content');
 
