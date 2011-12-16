@@ -315,7 +315,7 @@
                 </div>
                 <div class="span-22 prepend-top last">
                   <? foreach( $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()) as $comment ): $comment = $commentObject->load($comment) ?>
-                      <? $deleted = ($comment->deleted == 1) ? 'deleted' : ''; ?>
+                      <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
                     <div class="comment clear">
                       <div class="comment-avatar">
                         <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>

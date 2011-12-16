@@ -1,6 +1,6 @@
-$(function(){  
-  var base_url = $('#base_url').val();  
-  
+$(function(){
+  var base_url = $('#base_url').val();
+
   $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
@@ -22,7 +22,7 @@ $(function(){
     if( !confirm('Are you sure you want to delete this job?') )
       ev.preventDefault();
   });
-  
+
   $('div#expand-collapse').click(function(ev){
     ev.preventDefault();
     var page = $(this).parents('div#candidate').find('div#collapse');
@@ -36,7 +36,7 @@ $(function(){
       page.show('fast');
       $(this).parents('div#candidate').find('div.interview').scrollTop($(this).parents('div#candidate').find('div.interview-thread').height());
     }
-    
+
   });
 
   $('div#coverletter-content').each(function(index){
@@ -66,10 +66,41 @@ $(function(){
     }
   });
 
+  $('.pending').qtip({
+    content: $('.pending').next('.pending-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'right center',
+      at: 'left center',
+      adjust: {x : -2, y: 0}
+    },
+    show: 'mouseover',
+    hide: {
+      event: 'mouseout',
+      delay: 2000
+    }
+  });
+
+  $('.invite').qtip({
+    content: $('.invite').next('.invite-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+      adjust: {x : 0, y: 2}
+    },
+    show: 'mouseover',
+    hide: 'mouseout'
+  });
+
   $('input[name="provider_title"]').qtip({
     content: 'Ex. Art Director, Junior Writer, Data Entry Assistant',
     style: {
-      classes: 'ui-tooltip-dark ui-tooltip-tipsy' 
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
     },
     position: {
       my: 'left center',
@@ -85,7 +116,7 @@ $(function(){
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
-    var application_id = form.find('input[name = "application_id"]').val(); 
+    var application_id = form.find('input[name = "application_id"]').val();
     var job_id = form.find('input[name = "job_id"]').val();
     var errorBox = form.parent().find('div#error-box');
     loader.show();
@@ -122,7 +153,7 @@ $(function(){
     var msgs = form.parent().find('div.interview');
     var contract = $(this).parents('div#candidate').find('form#hire-page');
     $(contract).submit();
-    
+
   })
 
   $('a#hire-button').click(function(ev)
@@ -153,8 +184,8 @@ $(function(){
     hire.hide()
     // change the left column height, show hire action button
     // change interview
-    
-    
+
+
     rightCol.parents('div#candidate').find('a#hire-button').show();
     rightCol.find('a.btn-send').show();
   });
@@ -183,7 +214,7 @@ $(function(){
     })
 });
 
-// allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message 
+// allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message
 $('.notification-message-x').live('click',function(ev)
 {
   ev.preventDefault();

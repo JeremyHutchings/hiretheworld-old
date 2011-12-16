@@ -35,7 +35,7 @@
     <? endif ?>
     <div class="span-24 comments">
       <? foreach($comments as $comment): ?>
-        <? $deleted = ($comment->deleted == 1) ? 'deleted' : ''; ?>
+        <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
         <? $comment = $commentObject->load($comment) ?>
         <? if ($comment->author()->owns($project, true)): ?>
           <div class="span-24 comment owner">
@@ -78,12 +78,10 @@
               <? endif ?>
               <p class="comment-time"><?= dateTime($comment->date)?> </p>
             </div>
-            <? if( $this->auth_user->owns($comment) ): ?>
-              <? if ($deleted == ''): ?>
-                <div class="span-2 last">
-                <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete" title="delete">Delete</a>
-                </div>
-              <? endif ?>
+            <? if($this->auth_user->owns($comment) && ($deleted == '')): ?>
+              <div class="span-2 last">
+              <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete" title="delete">Delete</a>
+              </div>
             <? endif ?>
             <hr />
             <div class="span-21">
