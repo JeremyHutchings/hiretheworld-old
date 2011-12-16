@@ -40,14 +40,6 @@ class ST_User extends HTW_User
       $this->db->insert('st_users', array('user_id'=>$this->id));
   }
 
-  /**
-   * Returns default notifications settings for a new user interested in sound contests
-   */
-  function defaultNotifications()
-  {
-    return '';
-  }
-
 	public function validateChild()
 	{
     $valid = true;

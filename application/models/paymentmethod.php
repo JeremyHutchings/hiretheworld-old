@@ -40,7 +40,7 @@ class PaymentMethod extends BaseModel
   var $ip_lat;
   /** @var double */
   var $ip_long;
-  /** @var integer */
+  /** @var float */
   var $confidence;
   /** @var double */
   var $geo_lat;

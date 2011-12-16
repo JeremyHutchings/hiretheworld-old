@@ -205,6 +205,10 @@
 	color: #000000;
 }
 
+.comment .box.deleted {
+  background-color: #E8E8E8;
+}
+
 /* Style for comment speech bubble */
 .content .box,
 .box {

@@ -63,6 +63,7 @@
             <li><a href="http://hiretheworld.zendesk.com/entries/470991-for-freelancers" target="_blank">Help with Working</a></li>
             <li><a href="<?= site_url('graphic-design') ?>">How Design Contests Work</a></li>
             <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
+          <li><a href="<?= site_url('forum') ?>">Forum</a></li>
             <li class="last-element"><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
           </ul>
         </div>
@@ -73,7 +74,7 @@
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
             <li><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
-            <li><a href="<?= site_url('notifications/settings/') ?>">Settings</a></li>
+            <li><a href="<?= site_url('settings/') ?>">Settings</a></li>
             <li class="last-element"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
           </ul>
         </div>
