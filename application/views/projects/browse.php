@@ -39,7 +39,7 @@
   <div class="container">
     <div class="portalBlock span-6">
       <div class="portalHeader">
-        <h1>Filters</h1>
+        <h3>Filters</h3>
       </div>
       <div class="portalContent">
         <?= form_open(site_url('projects/update'), array('id'=>'filter')) ?>

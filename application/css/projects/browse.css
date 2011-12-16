@@ -6,7 +6,8 @@
   background: #e5e6e6;
 }
 #browse h1,
-#browse .portalHeader h1 {
+#browse .portalHeader h1,
+#browse .portalHeader h3 {
   color: black;
   font: bold 24px/30px Arial;
   margin: 0 0 10px 15px;
