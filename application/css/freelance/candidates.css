@@ -10,7 +10,7 @@
   margin-bottom: 15px;
 }
 
-.candidate .candidate-header {
+.candidate-header {
   min-height: 65px;
   vertical-align: middle;
   padding-top: 5px;
@@ -18,13 +18,13 @@
   padding-left: 6px;
 }
 
-.candidate .candidate-header .right {
+.candidate-header .right {
   float: right;
   text-align: right;
 }
 
-.candidate .candidate-header .right a,
-.candidate .candidate-header .right a:visited  {
+.candidate-header .right a,
+.candidate-header .right a:visited  {
   font-size: 14px;
   text-decoration: none;
   white-space: nowrap;

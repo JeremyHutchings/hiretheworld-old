@@ -25,7 +25,7 @@
   </div>
 
   <? // User's name and other header text ?>
-  <div class="span-10 last prepend-small" id"user-title">
+  <div class="span-10 last prepend-small">
     <span class = "header-xlg last">
       <?= $user->_html->displayName(false) ?>
     </span>

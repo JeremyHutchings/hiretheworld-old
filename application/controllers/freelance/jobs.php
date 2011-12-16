@@ -172,7 +172,7 @@ class Jobs extends CI_Controller {
         $data['candidates'] = $this->job->candidates($tab);
 
       // View fileneme, assets and titles
-      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['assets'] = get_assets('freelance/jobs/applicants');
       $data['view'] = 'jobs/invitations';
       $data['page'] = $tab;
       $data['page_title'] = $this->job->title;
