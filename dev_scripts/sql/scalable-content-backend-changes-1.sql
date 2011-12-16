@@ -82,6 +82,9 @@ set @accounting = 387;
 set @quickbooks_quicken = 1172;
 set @eforms = 1496;
 
+set @bus_plans = 1173;
+set @bus_writing = 1145;
+
 set @windows = 355;
 
 -- Assign named variables to categories
@@ -93,7 +96,7 @@ set @cat_video_and_multimedia = 6;
 set @cat_sales_and_marketing = 8;
 set @cat_business = 9;
 set @cat_databases = 11;
-set @cat_design = 13;
+set @cat_design = 25;
 set @cat_system_admin = 14;
 
 
@@ -180,6 +183,8 @@ set @iis = LAST_INSERT_ID();
 
 insert into skills (name, category_id) values ('Finance', @cat_business);
 set @finance = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Business Development', @cat_business);
+set @bus_development = LAST_INSERT_ID();
 
 /*//////////////////////////////////////////
 
@@ -198,18 +203,26 @@ update skills set category_id = @cat_software_and_web where id in (@adobe_dreamw
 -- Into Databases
 update skills set category_id = @cat_databases where id in (@ms_sql_server);
 
--- Into Finance & Management
-update skills set category_id = @cat_business where id in (@accounting, @quickbooks_quicken);
+-- Into Business, Accounting & Legal
+update skills set category_id = @cat_business where id in (@accounting, @quickbooks_quicken, @bus_development, @bus_writing, @bus_plans);
 
 -- Into Sales & Marketing
 update skills set category_id = @cat_sales_and_marketing where id in (@social_media, @advertising);
 
 
+-- Delete skills that aren't referenced in either user_skills or fr_jobs_skills
+drop table if exists skills_to_kill;
+create temporary table skills_to_kill
+select id from skills where
+not exists (select skill_id from users_skills where skill_id = skills.id)
+and
+not exists (select skill_id from fr_jobs_skills where skill_id = skills.id)
+;
+delete from skills where id in (select id from skills_to_kill);
 
-
--- Delete some un-used junk, mostly from job #309
 delete from fr_jobs_skills where skill_id in (select id from skills where name like 'Etc.%' or name like 'bazaar)%' or name like 'Familiar with JSON%');
 delete from skills where name like 'Etc.%' or name like 'bazaar)%' or name like 'Familiar with JSON%';
+delete from skills where name like '%•%';
 
 
 /*//////////////////////////////////////////
@@ -218,57 +231,88 @@ delete from skills where name like 'Etc.%' or name like 'bazaar)%' or name like 
 
 //////////////////////////////////////////*/
 -- Consolidate HTML
-update users_skills   set skill_id = @html where skill_id in (146);
--- Special case - there's one job using 146 (XHTML) and it's also using @html (HTML), so just delete rows like this
-delete from fr_jobs_skills where job_id = 164 and skill_id = 146;
--- Do the rest
-update fr_jobs_skills set skill_id = @html where skill_id in (146);
+update ignore users_skills   set skill_id = @html where skill_id in (146);
+update ignore fr_jobs_skills set skill_id = @html where skill_id in (146);
 delete from skills where id in (146);
 
 -- Consolidate javascript
-update users_skills   set skill_id = @javascript where skill_id in (1502);
-update fr_jobs_skills set skill_id = @javascript where skill_id in (1502);
+update ignore users_skills   set skill_id = @javascript where skill_id in (1502);
+update ignore fr_jobs_skills set skill_id = @javascript where skill_id in (1502);
 delete from skills where id in (1502);
 
--- TODO: fr_jobs
 -- Consolidate and split 'HTML/CSS' - 1107
 -- Consolidate and split 'HTML/CSS coding' - 1421
 -- Consolidate and split 'HTML/CSS/Javascript' - 1264
 -- Consolidate and split 'Javascript/AJAX/jQuery' - 1234
 -- Consolidate and split 'JavaScript/jQuery' - 1108
-insert into users_skills (user_id, skill_id, experience, level, last_used)
-select user_id, @html, experience, level, last_used from users_skills where skill_id in (1107, 1421, 1264)
+-- Consilidate and split 'HTML, HTML5, CSS2, CSS3, XHTML, Javascript, jQuery' - '1527'
+
+insert ignore into users_skills (user_id, skill_id, experience, level, last_used)
+select user_id, @html, experience, level, last_used from users_skills where skill_id in (1107, 1421, 1264, 1527)
 union
-select user_id, @css, experience, level, last_used from users_skills where skill_id in (1107, 1421, 1264)
+select user_id, @html5, experience, level, last_used from users_skills where skill_id in (1527)
 union
-select user_id, @javascript, experience, level, last_used from users_skills where skill_id in (1264, 1234, 1108)
+select user_id, @css, experience, level, last_used from users_skills where skill_id in (1107, 1421, 1264, 1527)
+union
+select user_id, @javascript, experience, level, last_used from users_skills where skill_id in (1264, 1234, 1108, 1527)
 union
 select user_id, @ajax, experience, level, last_used from users_skills where skill_id in (1234)
 union
-select user_id, @jquery, experience, level, last_used from users_skills where skill_id in (1234, 1108)
+select user_id, @jquery, experience, level, last_used from users_skills where skill_id in (1234, 1108, 1527)
 ;
-delete from skills where id in (1107, 1421, 1264, 1234, 1108);
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @html from fr_jobs_skills where skill_id in (1107, 1421, 1264, 1527)
+union
+select job_id, @html5 from fr_jobs_skills where skill_id in (1527)
+union
+select job_id, @css from fr_jobs_skills where skill_id in (1107, 1421, 1264, 1527)
+union
+select job_id, @javascript from fr_jobs_skills where skill_id in (1264, 1234, 1108, 1527)
+union
+select job_id, @ajax from fr_jobs_skills where skill_id in (1234)
+union
+select job_id, @jquery from fr_jobs_skills where skill_id in (1234, 1108, 1527)
+;
+delete from users_skills where skill_id in   (1107, 1421, 1264, 1234, 1108, 1527);
+delete from fr_jobs_skills where skill_id in (1107, 1421, 1264, 1234, 1108, 1527);
+delete from skills where id in               (1107, 1421, 1264, 1234, 1108, 1527);
+
 
 -- Consolidate and split 'PHP/MySQL' - 1190
-insert into users_skills (user_id, skill_id, experience, level, last_used)
+insert ignore into users_skills (user_id, skill_id, experience, level, last_used)
 select user_id, @php, experience, level, last_used from users_skills where skill_id = 1190
 union
 select user_id, @mysql, experience, level, last_used from users_skills where skill_id = 1190
 ;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @php from fr_jobs_skills where skill_id = 1190
+union
+select job_id, @mysql from fr_jobs_skills where skill_id = 1190
+;
+delete from users_skills where skill_id in (1190);
+delete from fr_jobs_skills where skill_id in (1190);
 delete from skills where id in (1190);
 
 -- Consolidate and split 'Java/JSP' - 1046
-insert into users_skills (user_id, skill_id, experience, level, last_used)
+insert ignore into users_skills (user_id, skill_id, experience, level, last_used)
 select user_id, @java, experience, level, last_used from users_skills where skill_id = 1046
 union
 select user_id, @jsp, experience, level, last_used from users_skills where skill_id = 1046
 ;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @java from fr_jobs_skills where skill_id = 1046
+union
+select job_id, @jsp from fr_jobs_skills where skill_id = 1046
+;
+delete from users_skills where skill_id in (1046);
+delete from fr_jobs_skills where skill_id in (1046);
 delete from skills where id in (1046);
 
 
+
 -- Consolidate Social Networking
-update users_skills   set skill_id = @social_media where skill_id in (591, 323, 999, 903, 1399);
-update fr_jobs_skills set skill_id = @social_media where skill_id in (591, 323, 999, 903, 1399);
+update ignore users_skills   set skill_id = @social_media where skill_id in (591, 323, 999, 903, 1399);
+update ignore fr_jobs_skills set skill_id = @social_media where skill_id in (591, 323, 999, 903, 1399);
 delete from skills where id in (591, 323, 999, 903, 1399);
 
 
@@ -278,32 +322,32 @@ delete from skills where id in (591, 323, 999, 903, 1399);
 
 //////////////////////////////////////////*/
 -- Consolidate Logo Design
-update users_skills   set skill_id = @logo_design where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
-update fr_jobs_skills set skill_id = @logo_design where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
+update ignore users_skills   set skill_id = @logo_design where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
+update ignore fr_jobs_skills set skill_id = @logo_design where skill_id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
 delete from skills where id in (1160, 1075, 1335, 1261, 1340, 1327, 1463);
 -- Consolidate Branding
-update users_skills   set skill_id = @branding where skill_id in (1303);
-update fr_jobs_skills set skill_id = @branding where skill_id in (1303);
+update ignore users_skills   set skill_id = @branding where skill_id in (1303);
+update ignore fr_jobs_skills set skill_id = @branding where skill_id in (1303);
 delete from skills where id in (1303);
 -- Consolidate Illustration
-update users_skills   set skill_id = @illustration where skill_id in (1226);
-update fr_jobs_skills set skill_id = @illustration where skill_id in (1226);
+update ignore users_skills   set skill_id = @illustration where skill_id in (1226);
+update ignore fr_jobs_skills set skill_id = @illustration where skill_id in (1226);
 delete from skills where id in (1226);
 -- Consolidate Print Design
-update users_skills   set skill_id = @print_design where skill_id in (1249, 1285, 1162);
-update fr_jobs_skills set skill_id = @print_design where skill_id in (1249, 1285, 1162);
+update ignore users_skills   set skill_id = @print_design where skill_id in (1249, 1285, 1162);
+update ignore fr_jobs_skills set skill_id = @print_design where skill_id in (1249, 1285, 1162);
 delete from skills where id in (1249, 1285, 1162);
 -- Consolidate Banner Ad Design
-update users_skills   set skill_id = @banner_ad_design where skill_id in (1037);
-update fr_jobs_skills set skill_id = @banner_ad_design where skill_id in (1037);
+update ignore users_skills   set skill_id = @banner_ad_design where skill_id in (1037);
+update ignore fr_jobs_skills set skill_id = @banner_ad_design where skill_id in (1037);
 delete from skills where id in (1037);
 -- Consolidate Cover Design
-update users_skills   set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
-update fr_jobs_skills set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
+update ignore users_skills   set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
+update ignore fr_jobs_skills set skill_id = @cover_design where skill_id in (1191, 1286, 1330);
 delete from skills where id in (1191, 1286, 1330);
 -- Consolidate 'Packaging Design'
-update users_skills   set skill_id = @packaging_design where skill_id in (1284);
-update fr_jobs_skills set skill_id = @packaging_design where skill_id in (1284);
+update ignore users_skills   set skill_id = @packaging_design where skill_id in (1284);
+update ignore fr_jobs_skills set skill_id = @packaging_design where skill_id in (1284);
 delete from skills where id in (1284);
 
 
@@ -313,46 +357,46 @@ delete from skills where id in (1284);
 
 //////////////////////////////////////////*/
 -- Consolidate Creative Suite
-update users_skills   set skill_id = @adobe_creative_suite where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
-update fr_jobs_skills set skill_id = @adobe_creative_suite where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
+update ignore users_skills   set skill_id = @adobe_creative_suite where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
+update ignore fr_jobs_skills set skill_id = @adobe_creative_suite where skill_id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
 delete from skills where id in (1089, 1129, 1441, 738, 1400, 1322, 1396);
 -- Consolidate Photoshop
-update users_skills   set skill_id = @adobe_photoshop where skill_id in (1140, 998, 1259);
-update fr_jobs_skills set skill_id = @adobe_photoshop where skill_id in (1140, 998, 1259);
+update ignore users_skills   set skill_id = @adobe_photoshop where skill_id in (1140, 998, 1259);
+update ignore fr_jobs_skills set skill_id = @adobe_photoshop where skill_id in (1140, 998, 1259);
 delete from skills where id in (1140, 998, 1259);
 -- Consolidate Illustrator
-update users_skills   set skill_id = @adobe_illustrator where skill_id in (997, 1257);
-update fr_jobs_skills set skill_id = @adobe_illustrator where skill_id in (997, 1257);
+update ignore users_skills   set skill_id = @adobe_illustrator where skill_id in (997, 1257);
+update ignore fr_jobs_skills set skill_id = @adobe_illustrator where skill_id in (997, 1257);
 delete from skills where id in (997, 1257);
 -- Consolidate InDesign
-update users_skills   set skill_id = @adobe_in_design where skill_id in (1099);
-update fr_jobs_skills set skill_id = @adobe_in_design where skill_id in (1099);
+update ignore users_skills   set skill_id = @adobe_in_design where skill_id in (1099);
+update ignore fr_jobs_skills set skill_id = @adobe_in_design where skill_id in (1099);
 delete from skills where id in (1099);
 -- Consolidate Flash
-update users_skills   set skill_id = @adobe_flash where skill_id in (1262, 1282);
-update fr_jobs_skills set skill_id = @adobe_flash where skill_id in (1262, 1282);
+update ignore users_skills   set skill_id = @adobe_flash where skill_id in (1262, 1282);
+update ignore fr_jobs_skills set skill_id = @adobe_flash where skill_id in (1262, 1282);
 delete from skills where id in (1262, 1282);
 -- Consolidate Dreamweaver
-update users_skills   set skill_id = @adobe_dreamweaver where skill_id in (1151, 1308);
-update fr_jobs_skills set skill_id = @adobe_dreamweaver where skill_id in (1151, 1308);
+update ignore users_skills   set skill_id = @adobe_dreamweaver where skill_id in (1151, 1308);
+update ignore fr_jobs_skills set skill_id = @adobe_dreamweaver where skill_id in (1151, 1308);
 delete from skills where id in (1151, 1308);
 -- Consolidate PageMaker
-update users_skills   set skill_id = @adobe_pagemaker where skill_id in (1437);
-update fr_jobs_skills set skill_id = @adobe_pagemaker where skill_id in (1437);
+update ignore users_skills   set skill_id = @adobe_pagemaker where skill_id in (1437);
+update ignore fr_jobs_skills set skill_id = @adobe_pagemaker where skill_id in (1437);
 delete from skills where id in (1437);
 -- Consolidate After Effects
-update users_skills   set skill_id = @adobe_after_effects where skill_id in (1318);
-update fr_jobs_skills set skill_id = @adobe_after_effects where skill_id in (1318);
+update ignore users_skills   set skill_id = @adobe_after_effects where skill_id in (1318);
+update ignore fr_jobs_skills set skill_id = @adobe_after_effects where skill_id in (1318);
 delete from skills where id in (1318);
 
 
 -- Consolidate CorelDraw
-update users_skills   set skill_id = @coreldraw where skill_id in (169, 1012, 1436);
-update fr_jobs_skills set skill_id = @coreldraw where skill_id in (169, 1012, 1436);
+update ignore users_skills   set skill_id = @coreldraw where skill_id in (169, 1012, 1436);
+update ignore fr_jobs_skills set skill_id = @coreldraw where skill_id in (169, 1012, 1436);
 delete from skills where id in (169, 1012, 1436);
 -- Consolidate QuarkXPress
-update users_skills   set skill_id = @quarkxpress where skill_id in (1069, 1235);
-update fr_jobs_skills set skill_id = @quarkxpress where skill_id in (1069, 1235);
+update ignore users_skills   set skill_id = @quarkxpress where skill_id in (1069, 1235);
+update ignore fr_jobs_skills set skill_id = @quarkxpress where skill_id in (1069, 1235);
 delete from skills where id in (1069, 1235);
 
 
@@ -362,24 +406,24 @@ delete from skills where id in (1069, 1235);
 
 //////////////////////////////////////////*/
 -- Consolidate Office
-update users_skills   set skill_id = @ms_office where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
-update fr_jobs_skills set skill_id = @ms_office where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
+update ignore users_skills   set skill_id = @ms_office where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
+update ignore fr_jobs_skills set skill_id = @ms_office where skill_id in (1128, 1129, 1193, 1163, 1031, 1029);
 delete from skills where id in (1128, 1129, 1193, 1163, 1031, 1029);
 -- Consolidate Excel
-update users_skills   set skill_id = @ms_excel where skill_id in (1344, 1175);
-update fr_jobs_skills set skill_id = @ms_excel where skill_id in (1344, 1175);
+update ignore users_skills   set skill_id = @ms_excel where skill_id in (1344, 1175);
+update ignore fr_jobs_skills set skill_id = @ms_excel where skill_id in (1344, 1175);
 delete from skills where id in (1344, 1175);
 -- Consolidate Word
-update users_skills   set skill_id = @ms_word where skill_id in (1345);
-update fr_jobs_skills set skill_id = @ms_word where skill_id in (1345);
+update ignore users_skills   set skill_id = @ms_word where skill_id in (1345);
+update ignore fr_jobs_skills set skill_id = @ms_word where skill_id in (1345);
 delete from skills where id in (1345);
 -- Consolidate Powerpoint
-update users_skills   set skill_id = @ms_powerpoint where skill_id in (1346);
-update fr_jobs_skills set skill_id = @ms_powerpoint where skill_id in (1346);
+update ignore users_skills   set skill_id = @ms_powerpoint where skill_id in (1346);
+update ignore fr_jobs_skills set skill_id = @ms_powerpoint where skill_id in (1346);
 delete from skills where id in (1346);
 -- Consolidate Access
-update users_skills   set skill_id = @ms_access where skill_id in (1347);
-update fr_jobs_skills set skill_id = @ms_access where skill_id in (1347);
+update ignore users_skills   set skill_id = @ms_access where skill_id in (1347);
+update ignore fr_jobs_skills set skill_id = @ms_access where skill_id in (1347);
 delete from skills where id in (1347);
 
 /*//////////////////////////////////////////
@@ -388,12 +432,12 @@ delete from skills where id in (1347);
 
 //////////////////////////////////////////*/
 -- Consolidate Java
-update users_skills   set skill_id = @java where skill_id in (1006);
-update fr_jobs_skills set skill_id = @java where skill_id in (1006);
+update ignore users_skills   set skill_id = @java where skill_id in (1006);
+update ignore fr_jobs_skills set skill_id = @java where skill_id in (1006);
 delete from skills where id in (1006);
 -- Consolidate DotNetNuke
-update users_skills   set skill_id = @dot_net_nuke where skill_id in (1319);
-update fr_jobs_skills set skill_id = @dot_net_nuke where skill_id in (1319);
+update ignore users_skills   set skill_id = @dot_net_nuke where skill_id in (1319);
+update ignore fr_jobs_skills set skill_id = @dot_net_nuke where skill_id in (1319);
 delete from skills where id in (1319);
 
 /*//////////////////////////////////////////
@@ -402,21 +446,17 @@ delete from skills where id in (1319);
 
 //////////////////////////////////////////*/
 -- Consolidate Quicken/QuickBooks
-update users_skills   set skill_id = @quickbooks_quicken where skill_id in (1182);
-update fr_jobs_skills set skill_id = @quickbooks_quicken where skill_id in (1182);
+update ignore users_skills   set skill_id = @quickbooks_quicken where skill_id in (1182);
+update ignore fr_jobs_skills set skill_id = @quickbooks_quicken where skill_id in (1182);
 delete from skills where id in (1182);
 -- Consolidate Accounts Payable, Accounting/Bookkeeping/Financial Analysis, Account Receivable, Accounting and Bookkeeping, Accounting software & accounts Payable, Accounting Experience - into Accounting
--- Special case - some users using 702 (Accounts Payable) are also using 387 (Accounting), so just delete rows like this
-delete from users_skills where user_id in (5059, 5897) and skill_id in (702, 1184);
-update users_skills   set skill_id = 387 where skill_id in (702, 1168, 1184, 1337, 1424, 1148);
--- Special case - there's one job using 702 (Accounts Payable) and also using 387 (Accounting), so just delete rows like this
-delete from fr_jobs_skills where job_id = 85 and skill_id = 702;
-update fr_jobs_skills set skill_id = 387 where skill_id in (702, 1168, 1184, 1337, 1424, 1148);
+update ignore users_skills   set skill_id = 387 where skill_id in (702, 1168, 1184, 1337, 1424, 1148);
+update ignore fr_jobs_skills set skill_id = 387 where skill_id in (702, 1168, 1184, 1337, 1424, 1148);
 delete from skills where id in (702, 1168, 1184, 1337, 1424, 1148);
--- Consolidate 'Accounting/Bookkeeping/Financial Analysis', 'Financial Statement', 'Financial Reporting', 'Financial Management' - into 'Finance'
-update users_skills   set skill_id = @finance where skill_id in (1168, 1177, 1183, 1316);
-update fr_jobs_skills set skill_id = @finance where skill_id in (1168, 1177, 1183, 1316);
-delete from skills where id in (1168, 1177, 1183, 1316);
+-- Consolidate 'Accounting/Bookkeeping/Financial Analysis', 'Financial Statement', 'Financial Reporting', 'Financial Management' - into 'Finance', 'A/P & A/R'
+update ignore users_skills   set skill_id = @finance where skill_id in (1168, 1177, 1183, 1316, 1317);
+update ignore fr_jobs_skills set skill_id = @finance where skill_id in (1168, 1177, 1183, 1316, 1317);
+delete from skills where id in (1168, 1177, 1183, 1316, 1317);
 
 
 /*//////////////////////////////////////////
@@ -425,20 +465,20 @@ delete from skills where id in (1168, 1177, 1183, 1316);
 
 //////////////////////////////////////////*/
 -- Consolidate '3D Modelling'
-update users_skills   set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
-update fr_jobs_skills set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
+update ignore users_skills   set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
+update ignore fr_jobs_skills set skill_id = @3d_modelling where skill_id in (1281, 1090, 1126);
 delete from skills where id in (1281, 1090, 1126);
 -- Consolidate '3Ds Max'
-update users_skills   set skill_id = @3ds_max where skill_id in (1185, 1309, 1074, 1260, 1144);
-update fr_jobs_skills set skill_id = @3ds_max where skill_id in (1185, 1309, 1074, 1260, 1144);
+update ignore users_skills   set skill_id = @3ds_max where skill_id in (1185, 1309, 1074, 1260, 1144);
+update ignore fr_jobs_skills set skill_id = @3ds_max where skill_id in (1185, 1309, 1074, 1260, 1144);
 delete from skills where id in (1185, 1309, 1074, 1260, 1144);
 -- Consolidate 'Maya'
-update users_skills   set skill_id = @maya where skill_id in (1134);
-update fr_jobs_skills set skill_id = @maya where skill_id in (1134);
+update ignore users_skills   set skill_id = @maya where skill_id in (1134);
+update ignore fr_jobs_skills set skill_id = @maya where skill_id in (1134);
 delete from skills where id in (1134);
 -- Consolidate 'Google SketchUp'
-update users_skills   set skill_id = @google_sketchup where skill_id in (1299);
-update fr_jobs_skills set skill_id = @google_sketchup where skill_id in (1299);
+update ignore users_skills   set skill_id = @google_sketchup where skill_id in (1299);
+update ignore fr_jobs_skills set skill_id = @google_sketchup where skill_id in (1299);
 delete from skills where id in (1299);
 
 
@@ -457,6 +497,16 @@ delete from skills where id in (1299);
     Split on: , / and & ( using
 
 //////////////////////////////////////////*/
+
+/*//////////////////////////////////////
+
+
+  TODO:
+    - check to make sure that the above section doesn't delete users_skills rows where is shouldn't - make sure where clauses are specific enough in all cases
+    - fr_jobs?
+    - make sure orphans records are zero
+
+///////////////////////////////////////*/
 
 /*//////////////////////////////////////////
 
@@ -763,11 +813,33 @@ insert into users_skills
 values
 -- 'Logo/ Branding using Adobe Illustrator'
 (733, @logo_design, 5, 4, 2011, NULL),
-(733, @branding, 5, 4, 2011, NULL)
+(733, @branding, 5, 4, 2011, NULL),
 (733, @adobe_illustrator, 5, 4, 2011, NULL)
 ;
 
+delete from users_skills where user_id = 5841;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'Logo Design(brand identity)'
+(5841, @branding, 4, 3, 2011, NULL),
+(5841, @logo_design, 4, 3, 2011, NULL)
+;
 
+delete from users_skills where user_id = 6887;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- ' Adobe Suite, Javascript, MySQL, .Net/Asp'
+(6887, @adobe_creative_suite, 8, 4, 2011, NULL),
+(6887, @javascript, 8, 4, 2011, NULL),
+(6887, @mysql, 8, 4, 2011, NULL),
+(6887, @asp_net, 8, 4, 2011, NULL),
+-- 'JQuery, CSS, Business development'
+(6887, @jquery, 8, 4, 2011, NULL),
+(6887, @css, 8, 4, 2011, NULL),
+(6887, @bus_development, 8, 4, 2011, NULL)
+;
 
 /*//////////////////////////////////////////
 
@@ -775,15 +847,4 @@ values
 
 //////////////////////////////////////////*/
 
-
-
-/*//////////////////////////////////////
-
-
-	TODO:
-		- remove unused skills that are no longer being used because of the above
-		- check to make sure that the above section doesn';'t delete users_skills rows where is shouldn't -	make sure where clauses are specific enough in all cases
-    - fr_jobs?
-
-///////////////////////////////////////*/
 
