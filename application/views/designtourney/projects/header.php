@@ -49,6 +49,7 @@
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
       <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$project->owner()->_uri->user_name) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
+    </span>
     </div>
     <!--
     <a href="#" class="icon-facebook span-3">Share on Facebook</a>
@@ -114,7 +115,7 @@
           <td>
             <?= money( $project->combinedPrizeAmounts(),true) ?>
           </td>
-          <td><?= $project->winnersSelected() ? $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $project->numberOfEntries() ?></td>
+          <td><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
           <? if( $project->ended() ): ?>
           <td><?= dateShort($project->end_date()) ?></td>
           <? else: ?>
@@ -147,7 +148,13 @@
             <? endif ?>
           </td>
           <td></td>
-          <td></td>
+          <td><? if( $project->extended ): ?>
+                <a href="#" id="contest-extension">Contest Extended!</a>
+                <div class="hidden" id="contest-extension-content">
+                <p>The contest holder has purchased a 5 days extension!</p>
+              </div>
+              <? endif ?>
+          </td>
           <td class = "last-child"></td>
         </tr>
       </tbody>

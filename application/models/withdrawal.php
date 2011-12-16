@@ -32,15 +32,20 @@ class Withdrawal extends BaseModel
   var $_table;
   /** @var static array */
   static $_METHODS = array(
-    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-02'), 
-    array('name'=>'Payoneer', 'type'=>2, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-02'), 
+    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-02'),
+    array('name'=>'Payoneer', 'type'=>2, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-02'),
     array('name'=>'Western Union', 'type'=>3, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-10-02'),
-    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null), 
-    array('name'=>'Payoneer', 'type'=>2, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null), 
+    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null),
+    array('name'=>'Payoneer', 'type'=>2, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null),
     array('name'=>'Western Union', 'type'=>3, 'fee'=>5, 'start_date'=>'2011-11-03', 'end_date'=>null)
   );
   /** @var static array */
   static $_STATUS = array('Requested'=>1, 'Processed'=>2);
+
+  static $_LOG_TYPES = array(
+      'withdraw_request'         => 115, //User is requesting withdrawal of money in their account. User id, method name, and amount in message text
+      'withdraw_processed'       => 116, //User's withdrawal request has been processed. User id, method name, and amount in message text. Handled in admin controller
+  );
 
   /** withdrawals constructor */
   function __construct()
@@ -68,7 +73,7 @@ class Withdrawal extends BaseModel
       $start_date = strtotime( $method['start_date'] );
       $end_date = strtotime( $method['end_date'] );
       if( $method['type'] == $type and $start_date <= $date and ( is_null($method['end_date']) or $end_date >= $date ) )
-        return $method['fee']; 
+        return $method['fee'];
     }
     return 0;
   }

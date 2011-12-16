@@ -9,7 +9,7 @@
     <div class="span-2">
       <?= form_label('End Date:','end_date') ?>
     </div>
-    <div class="span-3">
+    <div class="span-3 append-1">
       <?= form_input('end_date',(is_null($end_date))?'':date('Y-m-d',strtotime($end_date)),'class="span-3 date"') ?>
     </div>
     <div class="span-2">

@@ -4,7 +4,7 @@
  *
  * This class manages the table of assignments.
  * An assignment is a contract between an employer and a freelancer
- * regarding the certain job. This model refers to the freelancer model
+ * regarding the certain job. This model refers to the fr_user model
  * ($provider_id) and the job model ($job_id) classes.
  *
  * @package Freelance
@@ -38,6 +38,11 @@ class Assignment extends BaseProject
   /** @var string table name */
   var $_table;
 
+  static $_LOG_TYPES = array (
+    'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
+    'assignment_comment'      => 170,   //A comment has been left on the contract
+    'assignment_ended'        => 180    //An assignment related to this job has ended. Check message text for job id.
+  );
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -667,7 +672,7 @@ class Assignment extends BaseProject
   public function comments($user)
   {
     $ret = '';
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return $ret;
 
     if( $user_id == $this->provider_id )

@@ -11,6 +11,24 @@
       xml:lang="en" lang="en">
   <head>
     <?= $assets['head_code'] ?>
+    <? if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' ): ?>
+      <script type="text/javascript">
+      //<![CDATA[
+        var _kmq = _kmq || [];
+        function _kms(u){
+          setTimeout(function(){
+            var s = document.createElement('script'); var f = document.getElementsByTagName('script')[0]; s.type = 'text/javascript'; s.async = true;
+            s.src = u; f.parentNode.insertBefore(s, f);
+          }, 1);
+        }
+        _kms('//i.kissmetrics.com/i.js');_kms('//doug1izaerwt3.cloudfront.net/25170061b584ceb062312fb5ad65df875c30e62f.1.js');
+        <? if ($this->auth_user->loggedIn()): ?>
+        _kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
+        <? endif ?>
+      //]]>
+      </script>
+    <? endif ?>
+
     <? include('css.php');?>
     <? if( $page_description == '') $page_description = $page_title.'.'; ?>
 
@@ -31,10 +49,17 @@
     <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= $page_description ?>" />
 
+    <!--[if IE 6]>
+      <script type="text/javascript">
+      /* <![CDATA[ */
+      window.top.location = '/get-new-browser';
+      /* ]]> */
+      </script>
+    <![endif]-->
+
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
-
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
 <!-- Header Ends -->
@@ -52,8 +77,7 @@
         $notification_messages = array_merge($notification_messages, $session_messages);
         $this->session->clear_usermsg();
       }
-
-      if (count($notification_messages))
+      if (count($notification_messages) > 0)
       {
         echo "<div id=\"global-message\" class=\"hidden\">";
 

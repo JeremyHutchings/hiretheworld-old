@@ -99,22 +99,14 @@
 
       $resultClasses[] = 'result';
       $resultClasses[] = $isOpen ? 'open' : 'closed';
-
-      // todo: Fix this to not use a magic number - do it properly, and account for pro & featured at the same time.
-      if ($proj->project_type != $this->config->item('sites')->freelance && $proj->obj->budget_type_id == 6) {
-        $featuredOverlay = '<div class="overlay">Pro</div>';
+      if ($proj->project_featured)  {
+        $featuredOverlay = '<div class="overlay">Featured</div>';
         $resultClasses[] = 'featured';
-        $resultClasses[] = 'highlight';
-      } else {
-        if ($proj->project_featured)  {
-          $featuredOverlay = '<div class="overlay">Featured</div>';
-          $resultClasses[] = 'featured';
-        }
+      }
 
-        if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
-        {
-          $resultClasses[] = 'highlight';
-        }
+      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
+      {
+        $resultClasses[] = 'highlight';
       }
     ?>
     <div class="<?= implode(' ', $resultClasses) ?>"><?= $featuredOverlay ?>
@@ -180,7 +172,7 @@
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
             </div>
-            <div class="giant"><?= $proj->obj->winnersSelected() ? $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $proj->obj->numberOfEntries() ?></div>
+            <div class="giant"><?= $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></div>
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">
@@ -321,8 +313,8 @@
 <? else: ?>
   <div class="span-4 last" id="user-filters">
     <div class="logged-out-spacer"></div>
-    <a class="action span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
-    <a class="action span-3" href="<?= site_url("/users/register/?register_action=post-a-job") ?>">Post Your<br>Job Now</a>
+    <a class="action wrap span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
+    <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Job Now</a>
   </div>
 <? endif ?>
 <!-- END CONTENT -->

@@ -1,4 +1,5 @@
 var i;
+var baseURL = $('#base_url').val();
 
 /**
  * functions for the default validator callbacks.  See the style guide for
@@ -216,6 +217,16 @@ jQuery.validator.addMethod("currency", function(value, element) {
 }, "Please enter a valid amount"
 );
 
+jQuery.validator.addMethod("alphanumeric", function(value, element) {
+  return this.optional(element) || /^[0-9A-Za-z]*$/.test(value);
+}, "Please use letters and numbers only"
+);
+
+jQuery.validator.addMethod("alpha", function(value, element) {
+  return this.optional(element) || /^[A-Za-z]*$/.test(value);
+}, "Please use letters only"
+);
+
 // setting defaults for le validator
 jQuery.validator.setDefaults({
   errorClass: 'error-message',
@@ -227,5 +238,5 @@ jQuery.validator.setDefaults({
 
   errorPlacement: function(error, element) { feedbackPlacement(error, element); },
 
-  success: $.noop, // Odd workaround for errorPlacement not firing!
+  success: $.noop // Odd workaround for errorPlacement not firing!
 });
