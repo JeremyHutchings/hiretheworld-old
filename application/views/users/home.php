@@ -459,7 +459,7 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>Jobs I Applied To
+        <h4>Jobs I have applied to
         <span class="status">
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('invited') ?>
           <?= ($hire != 1)? 'Invitations' : 'Invitation' ?>

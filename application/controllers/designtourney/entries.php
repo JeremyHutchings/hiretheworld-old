@@ -398,6 +398,7 @@ class Entries extends CI_Controller {
     $this->project->save();
     $this->load->view('ajax-response', $data);
   }
+
   public function winner()
   {
     $this->load->helper('file');
@@ -434,6 +435,7 @@ class Entries extends CI_Controller {
 
       $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());
+      $this->notification->pickWinner($this->entry);
       $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
