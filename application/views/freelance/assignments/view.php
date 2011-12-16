@@ -7,7 +7,7 @@
     <? $this->load->view('freelance/assignments/sidebar'); ?>
   </div>
 
-  <div id= "workroom-content" class="span-19 last">
+  <div id= "workroom-content" class="span-19 last append-bottom">
     <? $this->load->view('freelance/assignments/'.$page); ?>
   </div>
 </div>

@@ -762,7 +762,7 @@ function get_assets($path)
       }
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css', 'freelance/interview.css'));
       $assets['scripts'] = array('freelance/applications/view.js');
       break;
 

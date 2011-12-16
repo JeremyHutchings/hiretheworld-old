@@ -131,25 +131,22 @@
           </div>
         </div>
 
-        <form class = "span-11 last hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
+        <form class = "hidden" id = "hire-page" action = "<?= site_url('freelance/applications/hireSubmit') ?>" method="post" enctype="multipart/form-data">
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
         <div class = "span-11 last">
           <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
         </div>
         <div class = "span-11 last bold">
-        What is the Position Title you would like to give for this job?
+          What is the Position Title you would like to give for this job?
         </div>
         <div class = "span-11 last">
-        <?= form_input('provider_title',$job->title,'class = "span-7" maxlength = "100"') ?>
+          <?= form_input('provider_title',$job->title,'class = "span-7" maxlength = "100"') ?>
         </div>
-        <div class = "span-11 last">
-
+        <div class = "span-11 prepend-top last bold">
+          Review the following terms and if they are correct, click Offer Contract to notify <?= $candidate->_html->displayName(true) ?> you wish to begin this job.
         </div>
-        <div class = "span-11 last bold">
-        Review the following terms and if they are correct, click Offer Contract to notify <?= $candidate->_html->displayName(true) ?> you wish to begin this job.
-        </div>
-        <div class = "span-11 last">
+        <div class = "span-11 prepend-top last">
           <div class = "span-5" id = "term">
             <?
               $amount = $application->terms()->bid;
@@ -192,7 +189,7 @@
             </div>
           <? endif ?>
         </div>
-        <div class = "span-11">
+        <div class = "span-11 prepend-top">
           <div class = "span-4 last header-sm">
             Estimated End Date:
           </div>
@@ -200,21 +197,20 @@
             <?= $application->delivery() ?>
           </div>
         </div>
+        <div class = "span-11 prepend-top last">
+          Would you like to keep this job open to accept more applicants or close the job posting? (You can always repost it later)
+        </div>
         <div class = "span-11 last">
-        Would you like to keep this job open to accept more applicants or close the job posting? (You can always repost it later)
-        </div>
-        <div class = "span-5 last">
-          <?= form_radio(array('name'=>'accept_applications', 'id'=>'job-open'.$candidate->id, 'value'=>'1')) ?>
-          <?= form_label('I want more applicants', 'job-open'.$candidate->id) ?><br />
-          <?= form_radio( array('id'=>'job-close'.$candidate->id,'name'=>'accept_applications'), '0', true); ?>
-          <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
-        </div>
-        <div class = "span-5 last">
-
-        </div>
-        <div class = "span-6 prepend-top align-right" id = "hire-action">
-          <a class = "cancel-hire-button action small" href = "#">Cancel</a>
-          <a class = "offer-contract-button action small" href = "#">Offer Contract</a>
+          <div class = "span-5 last">
+            <?= form_radio(array('name'=>'accept_applications', 'id'=>'job-open'.$candidate->id, 'value'=>'1')) ?>
+            <?= form_label('I want more applicants', 'job-open'.$candidate->id) ?><br />
+            <?= form_radio( array('id'=>'job-close'.$candidate->id,'name'=>'accept_applications'), '0', true); ?>
+            <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
+          </div>
+          <div class = "span-6 prepend-top align-right" id = "hire-action">
+            <a class = "cancel-hire-button action small" href = "#">Cancel</a>
+            <a class = "offer-contract-button action small" href = "#">Offer Contract</a>
+          </div>
         </div>
         </form>
       </div>
@@ -242,7 +238,8 @@
             <?= form_hidden('application_id', $application->id) ?>
             <div class="span-12 bg-dark-grey message-box">
               <div class = "span-12 red bold" id = "error-box">&nbsp</div>
-              <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body"') ?>
+              <div class = "span-10">
+                <?= form_textarea('body', set_value('body'), 'class="body"') ?>
               </div>
               
               <div class="span-10 last fileinputs">

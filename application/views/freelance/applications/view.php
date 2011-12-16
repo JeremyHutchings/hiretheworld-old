@@ -5,12 +5,13 @@
     <div id="left-col" class = "left-col last">
       <div class = "span-12 last" id = "application-header">
         <div class = "span-12 last">
-        <div class = "title span-5 last">Estimated End Date:</div>
-        <div class = "title span-3 last">Bid:</div>
-        <? if($job->isFixed()): ?>
-        <div class = "title span-3 last">Upfront Payment:</div>
-        <? endif ?>
+          <div class = "header-xsm span-5 last">Estimated End Date:</div>
+          <div class = "header-xsm span-3 last">Bid:</div>
+          <? if($job->isFixed()): ?>
+            <div class = "header-xsm span-3 last">Upfront Payment:</div>
+          <? endif ?>
         </div>
+        
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
         <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
         <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), true).$increment ?></div>
@@ -79,8 +80,6 @@
             </div>
           <? endif ?>
 
-          <div class = "span-2 last float-right"><a class="btn-submit action small last" href="#" >Send</a></div>
-
           <? if( $bidChange ): ?>
             <div class = "span-11">
               <?= form_label('Change your bid? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
@@ -102,10 +101,10 @@
             </div>
           <? endif ?>
 
-          <div class="span-12 last fileinputs">
+          <div class="span-10 last fileinputs">
             <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
             <? if( $message ): ?>
-            <div class="fakefile span-12 last">
+            <div class="fakefile span-10 last">
               <span class = "freelancer-attachment icon-attachment span-3 last">
                 <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> 
               </span>
@@ -116,6 +115,7 @@
             </div>
             <? endif ?>
           </div>
+          <div class = "span-2 last ight"><a class="btn-submit action small" href="#" >Send</a></div>
         </div>
       </form>
 

@@ -92,7 +92,7 @@ $(function(){
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
-    var contract = $(this).parents('div#candidate').find('form#hire-page');
+    var contract = $(this).parents('div.candidate').find('form#hire-page');
     $(contract).submit();
 
   })
@@ -100,10 +100,10 @@ $(function(){
   $('a#hire-button').click(function(ev)
   {
     ev.preventDefault();
-    var leftCol = $(this).parents('div#candidate').find('div#left-col');
-    var rightCol = $(this).parents('div#candidate').find('div#right-col');
-    var coverletter = $(this).parents('div#candidate').find('div#left-col').find('div#coverletter');
-    var hire = $(this).parents('div#candidate').find('div#left-col').find('form#hire-page');
+    var leftCol = $(this).parents('div.candidate').find('div.left-col');
+    var rightCol = $(this).parents('div.candidate').find('div.right-col');
+    var coverletter = $(this).parents('div.candidate').find('div.left-col').find('div.coverletter');
+    var hire = $(this).parents('div.candidate').find('div.left-col').find('form#hire-page');
 
     $(this).hide();
     coverletter.hide();
@@ -115,10 +115,10 @@ $(function(){
   $('a.cancel-hire-button').click(function(ev)
   {
     ev.preventDefault();
-    var leftCol = $(this).parents('div#candidate').find('div#left-col');
-    var rightCol = $(this).parents('div#candidate').find('div#right-col');
-    var coverletter = $(this).parents('div#candidate').find('div#left-col').find('div#coverletter');
-    var hire = $(this).parents('div#candidate').find('div#left-col').find('form#hire-page');
+    var leftCol = $(this).parents('div.candidate').find('div.left-col');
+    var rightCol = $(this).parents('div.candidate').find('div.right-col');
+    var coverletter = $(this).parents('div.candidate').find('div.left-col').find('div.coverletter');
+    var hire = $(this).parents('div.candidate').find('div.left-col').find('form#hire-page');
 
     $(this).parent().hide();
     coverletter.show();
@@ -126,7 +126,7 @@ $(function(){
     // change the left column height, show hire action button
     // change interview    
     
-    rightCol.parents('div#candidate').find('a#hire-button').show();
+    rightCol.parents('div.candidate').find('a#hire-button').show();
     rightCol.find('a.btn-send').show();
   });
 
