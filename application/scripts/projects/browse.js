@@ -20,8 +20,14 @@ function qtips() {
   });
 }
 
+function does_save_form_show() {
+  if ($('div.filter-form').filter(":hidden").length == 0)
+    $('div#filters-sidebar').addClass('save-open');
+}
+
 function does_filter_exist() {
   $('div.filter-form').show();
+  $('div#filters-sidebar').addClass('save-open');
 }
 
 function update(url) {
@@ -39,6 +45,7 @@ function update(url) {
         // javascript doesn't support dots.  to catch all characters, we have to use a character class and its negation. DERP DERP DERP
         data = data.replace(/^[\s\S]*<!-- BEGIN CONTENT -->([\s\S]*)<!-- END CONTENT -->[\s\S]*$/, '$1');
         $('#list').html(data);
+        does_save_form_show();
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
         $.modal.close();
@@ -53,6 +60,7 @@ function update(url) {
       success: function(data){
 
         $('#list').html(data);
+        does_save_form_show();
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
         $.modal.close();
@@ -559,4 +567,6 @@ $(function(){
       }
     });
   });
+
+  does_save_form_show();
 });
