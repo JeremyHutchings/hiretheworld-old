@@ -90,39 +90,6 @@ class Assignments extends CI_Controller {
     }
   }
 
-  public function makePayment($id)
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read($id);
-
-    if( $this->auth_user->owns($this->assignment->job()) )
-    {
-      $this->load->model('payment', 'payment', true);
-
-      $data['assignment'] = $this->assignment;
-      $data['paymentObject'] = $this->payment;
-      $data['job'] = $this->assignment->job();
-      $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $this->assignment->application();
-
-      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
-
-      $data['assets'] = get_assets('freelance/assignments/payment-form');
-      $data['section'] = 'payments';
-      $data['page'] = 'payment-form';
-      $data['view'] = 'assignments/view';
-      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
-      $data['page_description'] = '';
-
-      $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before making a payment.');
-      redirect('users/login');
-    }
-  }
-
   public function discussion($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -195,6 +162,123 @@ class Assignments extends CI_Controller {
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function makePayment($id)
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($id);
+
+    if( $this->auth_user->owns($this->assignment->job()) )
+    {
+      $this->load->model('payment', 'payment', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['paymentObject'] = $this->payment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
+
+      $data['assets'] = get_assets('freelance/assignments/payment-form');
+      $data['section'] = 'payments';
+      $data['page'] = 'payment-form';
+      $data['view'] = 'assignments/view';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s owner before making a payment.');
+      redirect('users/login');
+    }
+  }
+
+  public function fundEscrow($id)
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($id);
+
+    if( $this->auth_user->owns($this->assignment->job()) )
+    {
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+      $data['section'] = 'payments';
+      $data['page'] = 'fund-escrow';
+      $data['view'] = 'assignments/view';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s owner before funding escrow account.');
+      redirect('users/login');
+    }
+  }
+
+  public function requestPayment($id)
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($id);
+
+    if( $this->auth_user->id == $this->assignment->provider_id )
+    {
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/request');
+      $data['section'] = 'payments';
+      $data['page'] = 'request-payment';
+      $data['view'] = 'assignments/view';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a contractor before making a fund request.');
+      redirect('users/login');
+    }
+  }
+
+  public function requestEscrow($id)
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($id);
+
+    if( $this->auth_user->id == $this->assignment->provider_id )
+    {
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/request');
+      $data['section'] = 'payments';
+      $data['page'] = 'request-escrow';
+      $data['view'] = 'assignments/view';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as a contractor before making a fund request.');
       redirect('users/login');
     }
   }

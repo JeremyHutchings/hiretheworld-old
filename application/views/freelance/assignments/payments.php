@@ -1,15 +1,19 @@
-<? // ESCROW is disabled for now ?>
-<!--<div class="top-box span-5 first prepend-1">
+<div class="top-box span-5 first prepend-1">
   <span>In Escrow:</span>
   <span class="right"><?= money(100) ?></span>
-  <a href="#" class="action small silver">Fund Escrow</a>
+  <? if( $this->auth_user->owns($job) ): ?>
+    <a href="<?= site_url('freelance/assignments/fundEscrow').$assignment->id ?>" class="action small silver">Fund Escrow</a>
+  <? else: ?>
+    <a href="<?= site_url('freelance/assignments/requestEscrow').$assignment->id ?>" class="action small silver">Request Deposit</a>
+  <? endif ?>
 </div>
-<div class="top-box span-5">-->
-<div class="top-box span-5 prepend-1">
+<div class="top-box span-5">
   <span>Paid to Date:</span>
   <span class="right"><?= money($assignment->paidToDate()) ?></span>
   <? if( $this->auth_user->owns($job) ): ?>
     <a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="action small">Make a Payment</a>
+  <? else: ?>
+    <a href="<?= site_url('freelance/assignments/requestPayment').$assignment->id ?>" class="action small">Request Payment</a>
   <? endif ?>
 </div>
 
@@ -20,9 +24,9 @@
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
         <th class="t-action">Action</th>
+        <th class="t-money">In Escrow</th>
         <th class="t-money">Paid Out</th>
       </tr>';
-        //<th class="t-money">In Escrow</th>
     ?>
     <thead><?= $header ?></thead>
     <tbody>
@@ -48,7 +52,7 @@
             <? endif ?>
           </strong>
         </td>
-        <!--<td class="t-money">&nbsp;</td>-->
+        <td class="t-money">&nbsp;</td>
         <td class="t-money"><?= money($amount) ?></td>
       </tr>
     <? endforeach ?>
