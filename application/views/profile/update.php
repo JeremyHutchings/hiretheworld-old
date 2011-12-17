@@ -65,37 +65,24 @@
     }
 
     // have to get the entry id for design contests 
-    if($activity->project_type == 2)
+    if($activity->project_type == 2 and $activity->user_type == 'pr')
     {
-      $prize = 0;
-      $entry;
-      foreach($project->winners() as $winner)
-      {
-        $winner = $projectwinnerObj->read($winner->id);
-        if($this->user->id == $winner->entry()->designer_id)
-        {
-          if($prize < $project->prize($winner->prize_rank)->amount)
-          {
-            $prize = $project->prize($winner->prize_rank);
-            $entry = $winner->entry();
-          }
-        }
-      }
-      $bucket = $project->thumbsBucket();
+      $entry = $entryObj->read($activity->object_id);
+      $bucket = $entry->project()->thumbsBucket();
       $container = $this->config->item('container_bucket');
       $link = get_link($container, $bucket.'/'.$entry->name());
+      form_hidden('img_link', $link);
     }
   ?>
   <hr class="span-14 activity-separator"/>
   <div class="activity-instance span-13 append-bottom <?= $project->getTypeIcon() ?>">
     <div itemscope="itemscope" itemtype="http://schema.org/Event" class="instance-info span-6">
-      <?= form_hidden('img_link', $link) ?>
-      <div itemprop="name" class="instance-title <?=($project->project_get_type() == 2)?'tooltip-hover':''?>"><a href="<?=$url?>"><?= $project->project_get_name() ?></a></div>
+      <div itemprop="name" class="instance-title <?=($project->project_get_type() == 2 and $activity->user_type == 'pr')?'tooltip-hover':''?>"><a href="<?=$url?>"><?= $project->project_get_name() ?></a></div>
       <? if($project->project_get_type() == 2): ?>
         <div class="tooltip">
           <div id = "image"></div>
           <div class="text-left font-white word-wrap">
-            The winning entry of Design Contest <?=$project->project_get_name() ?>
+            The winning entry for Design Contest <?=$project->project_get_name() ?>
           </div>
         </div>
       <? endif ?>

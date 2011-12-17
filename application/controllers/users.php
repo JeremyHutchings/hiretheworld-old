@@ -1130,7 +1130,7 @@ class Users extends CI_Controller {
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('rating', 'rating', true);
     $this->load->model('systemproject', 'systemproject', true);
-    $this->load->model('projectwinner', 'projectwinner', true);
+    $this->load->model('entry', 'entry', true);
     
     $this->load->helper( 'encoding_helper' );
 
@@ -1154,7 +1154,7 @@ class Users extends CI_Controller {
     $data['roles'] = $this->getRoles();
     $data['countries'] = $this->getCountries();
     $data['skills'] = $this->skill->all();
-    $data['projectwinnerObj'] = $this->projectwinner;
+    $data['entryObj'] = $this->entry;
 
     if(!$data['owns'])
     {
@@ -1189,6 +1189,7 @@ class Users extends CI_Controller {
   {
     $this->load->model('rating', 'rating', true);
     $this->load->model('systemproject', 'systemproject', true);
+    $this->load->model('entry', 'entry', true);
     $conditions = array();
     $this->load->helper( 'encoding_helper' );
     switch($entry_filter)
@@ -1221,6 +1222,7 @@ class Users extends CI_Controller {
     $data = $this->getUserFeedback($this->user, null, $conditions, $order_by, $base_url);
     $data['user'] = $this->user;
     $data['filter_type'] = $entry_filter;
+    $data['entryObj'] = $this->entry;
     $this->load->view('profile/update', $data);
   }
 
