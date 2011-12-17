@@ -94,7 +94,7 @@
                   </a>
                 </div>
                 <div class="contract-title span-5 last">
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="Manage Contract">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom">
                     <?= $person->_html->displayName(false) ?>
                     <? if( $assignment->application()->provider_title ): ?>
                       <?= ', '.$assignment->application()->_html->provider_title ?>
