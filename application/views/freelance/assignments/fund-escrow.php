@@ -4,7 +4,7 @@
 </div>
 
 <div class="span-17 prepend-1 append-1">
-  <form id="payment-form" action="<?= site_url('freelance/assignments/processPayment') ?>" method="post">
+  <form id="payment-form" action="<?= site_url('freelance/assignments/processEscrow') ?>" method="post">
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
     <?= form_hidden('receiver', '', 'class="forget"') ?>
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>

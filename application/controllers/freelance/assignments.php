@@ -367,6 +367,93 @@ class Assignments extends CI_Controller {
     redirect('freelance/assignments/payments/'.$this->assignment->id);
   }
 
+  public function processEscrow()
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read( $this->input->post('source_id') );
+
+    if( $this->auth_user->owns( $this->assignment->job() ) )
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+
+      if ($this->form_validation->run())
+      {
+/// *************************** ESCROW GOES HERE ***********************
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not fund escrow account for this job.');
+    }
+
+    redirect('freelance/assignments/payments/'.$this->assignment->id);
+  }
+
+  public function processPaymentRequest()
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read( $this->input->post('source_id') );
+
+    if( $this->auth_user->id == $this->assignment->provider_id )
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+
+      if ($this->form_validation->run())
+      {
+/// *************************** PAYMENT REQUEST GOES HERE ***********************
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not request payments for this job.');
+    }
+
+    redirect('freelance/assignments/payments/'.$this->assignment->id);
+  }
+
+  public function processEscrowRequest()
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read( $this->input->post('source_id') );
+
+    if( $this->auth_user->id == $this->assignment->provider_id )
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+
+      if ($this->form_validation->run())
+      {
+/// *************************** ESCROW REQUEST GOES HERE ***********************
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not request funding for this job.');
+    }
+
+    redirect('freelance/assignments/payments/'.$this->assignment->id);
+  }
+
   public function endAssignment($id)
   {
     $this->load->model('comment', 'comment', true);
