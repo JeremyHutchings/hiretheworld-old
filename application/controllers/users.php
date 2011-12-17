@@ -1127,6 +1127,7 @@ class Users extends CI_Controller {
     $this->load->model('users_links', 'users_links', true);
     $this->load->model('rating', 'rating', true);
     $this->load->model('systemproject', 'systemproject', true);
+    $this->load->model('projectwinner', 'projectwinner', true);
     
     $this->load->helper( 'encoding_helper' );
 
@@ -1150,6 +1151,7 @@ class Users extends CI_Controller {
     $data['roles'] = $this->getRoles();
     $data['countries'] = $this->getCountries();
     $data['skills'] = $this->skill->all();
+    $data['projectwinnerObj'] = $this->projectwinner;
 
     if(!$data['owns'])
     {

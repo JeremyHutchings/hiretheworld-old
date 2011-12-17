@@ -35,13 +35,19 @@
   </div>
 <? endif ?>
 
+<?
+  $project_id = 0;
+  $project_type = 0;
+?>
+
 <? foreach( $activities as $activity ): ?>
-  <? $budget = ''; ?>
   <? 
+    if($project_type == 2 and $project_id == $activity->project_id) continue;
+    $budget = ''; 
+    $project_id = $activity->project_id;
+    $project_type = $activity->project_type;
     $project = systemproject::factory($activity->project_type, $activity->project_id);
-    // project->id = $activity->project_id
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
-    //var_dump($this->db->last_query());
     switch($project->project_get_type())
     {
       case 3: // jobs
@@ -57,12 +63,42 @@
         $url = "/idea-contests/project/".url_title($project->project_get_name())."/entries/".$project->id;
       break;
     }
+
+    // have to get the entry id for design contests 
+    if($activity->project_type == 2)
+    {
+      $prize = 0;
+      $entry;
+      foreach($project->winners() as $winner)
+      {
+        $winner = $projectwinnerObj->read($winner->id);
+        if($this->user->id == $winner->entry()->designer_id)
+        {
+          if($prize < $project->prize($winner->prize_rank)->amount)
+          {
+            $prize = $project->prize($winner->prize_rank);
+            $entry = $winner->entry();
+          }
+        }
+      }
+      $bucket = $project->thumbsBucket();
+      $container = $this->config->item('container_bucket');
+      $link = get_link($container, $bucket.'/'.$entry->name());
+    }
   ?>
   <hr class="span-14 activity-separator"/>
-  <div class="activity-instance span-13 append-bottom <?= $project->getTypeIcon() ?>" ctivity-type="">
-    
+  <div class="activity-instance span-13 append-bottom <?= $project->getTypeIcon() ?>">
     <div itemscope="itemscope" itemtype="http://schema.org/Event" class="instance-info span-6">
-      <div itemprop="name" class="instance-title"><a href="<?=$url?>"><?= $project->project_get_name() ?></a></div>
+      <?= form_hidden('img_link', $link) ?>
+      <div itemprop="name" class="instance-title <?=($project->project_get_type() == 2)?'tooltip-hover':''?>"><a href="<?=$url?>"><?= $project->project_get_name() ?></a></div>
+      <? if($project->project_get_type() == 2): ?>
+        <div class="tooltip">
+          <div id = "image"></div>
+          <div class="text-left font-white word-wrap">
+            The winning entry of Design Contest <?=$project->project_get_name() ?>
+          </div>
+        </div>
+      <? endif ?>
       <div class="span-6 append-bottom">
       <?= $project->name()?></div>
       <div class="instance-type span-6 last"><strong>Type: </strong><?= $project->type() ?></div>

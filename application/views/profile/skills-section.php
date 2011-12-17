@@ -28,7 +28,7 @@
     <? endif ?>
   </div>
   <hr class = "section-divider">
-  <div class = "span-15 skills-section" id = "sub-section">
+  <div class = "span-17 skills-section" id = "sub-section">
   <?= form_hidden('section_name', 'skills') ?>
     <? if( $edit ): ?>
       <div class = "span-15 highlight hidden" id = "body-add">
@@ -38,8 +38,8 @@
       <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
       <div class = "skills-container"  id = "body">
         <?= form_hidden('field_id', $skill->id) ?>
-        <div class = "span-4"><?= $skill->_html->name ?></div>
-        <div class="span-3 align-right"><?= starRating(round($skill->level)) ?></div>
+        <div class = "span-4 last"><?= $skill->_html->name ?></div>
+        <div class="left"><?= starRating(round($skill->level)) ?></div>
         
       </div>
       <? if( $edit ): ?>

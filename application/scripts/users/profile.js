@@ -37,6 +37,17 @@ $(function(){
       
   }); 
 
+  $('div.instance-title.tooltip-hover').live('mouseover', function(){
+    var link = $(this).prev('input[name="img_link"]').val().replace(/&amp;/g, '&');
+    $(this).next('div.tooltip').find('div#image').html($('<img />', { src: link }));
+  });
+
+  $('div.instance-title.tooltip-hover').tooltip({
+    position: 'top center',
+    offset: [-20,0],
+    relative: true
+  }).dynamic();
+
   $('a.view-tabs').click(function(ev){
     ev.preventDefault();
     $('ul#tabs li#'+$(this).attr('id')).click();
