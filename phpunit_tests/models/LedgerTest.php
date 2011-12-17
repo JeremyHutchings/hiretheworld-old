@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -2707,6 +2707,130 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(-0.08, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
 
     Ledger::reverseTransactionIds($transaction_ids, true);
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test type 3 transfers only
+   */
+  public function testCompleteTransfer_type3()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+/*
+    // transfer out of a project (enough funds)
+    $transaction_ids = array();
+    $amount = 1.23;
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer out of a project (not enough funds)
+    $transaction_ids = array();
+    $amount = 2.34;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::transfer($amount - 1, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer out of project (not enough funds initially)
+    $transaction_ids = array();
+    $amount = 3.45;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer out of project (not enough funds initially, too much at the end)
+    $transaction_ids = array();
+    $amount = 4.56;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::transfer($amount + 1, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer only default funds out of a project (default + credit = amount)
+    $transaction_ids = array();
+    $amount = 5.67;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+
+    $transaction_ids += Ledger::transfer($amount - 5, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+    $transaction_ids += Ledger::transfer(5, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99);
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer only default funds out of a project
+    $transaction_ids = array();
+    $amount = 6.78;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+    $transaction_ids += Ledger::transfer(0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99);
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // two step queued transfer: type 3 transfers always happen last
+    // - type 3 queued up last
+    $transaction_ids = array();
+    $amount = 6.78;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true);
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // two step queued transfer: type 3 transfers always happen last
+    // - type 3 queued up first
+    $transaction_ids = array();
+    $amount = 7.89;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    // two step queued transfer: type 3 transfers always happen last
+    // - existing funds
+    $transaction_ids = array();
+    $amount = 8.90;
+
+    $transaction_ids += Ledger::transfer(0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 2, 99);
+    $transaction_ids += Ledger::transfer(0.10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 99);
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true);
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+*/
   }
 
   /**
