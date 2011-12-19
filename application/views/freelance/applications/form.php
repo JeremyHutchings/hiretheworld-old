@@ -49,8 +49,10 @@
           <span class="header-lg">(optional)</span>
         </div>
         <div class="span-12 last" >
-          <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?><div class="span-1 header-xlg">%</div>
-          <span class="dollar-sign">or $</span><?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 number"') ?>
+          <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?>
+          <span class="span-1 header-xlg">%</span>
+          <span class="span-1 header-xlg">or</span>
+          <span class="dollar-sign">$</span><?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 number"') ?>
           <br />
           <span class="span-6 last hint">
             You can limit your risk by requiring an upfront payment. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an upfront payment?</a>

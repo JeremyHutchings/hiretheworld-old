@@ -2,7 +2,7 @@
   <? $this->load->view('jobs/header') ?>
 
   <div class = "span-24 application-form" >
-    <div id="left-col" class = "left-col last">
+    <div class = "left-col">
       <div class = "span-12 last" id = "application-header">
         <div class = "span-12 last">
           <div class = "header-xsm span-5 last">Estimated End Date:</div>
@@ -44,7 +44,7 @@
       <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
     </div>
 
-    <div class = "right-col span-12 last">
+    <div class = "right-col">
       <?
         $message = $application->allowMessage($this->auth_user);
         $bidChange = $application->allowBidChange();
@@ -71,8 +71,8 @@
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
         <?= form_hidden('htw-fee-percent', $assignment->feeRate()) ?>
-        <div class="span-12 bg-dark-grey message-box <?= $message_box ?>">
-          <div class = "span-12 red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
+        <div class="bg-dark-grey message-box">
+          <div class = "span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
 
           <? if( $message ): ?>
             <div class = "span-10">
@@ -81,23 +81,23 @@
           <? endif ?>
 
           <? if( $bidChange ): ?>
-            <div class = "span-11">
-              <?= form_label('Change your bid? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
-              <?= form_input('bid', '', 'class="number span-4"') ?>
+            <div class = "span-12 last">
+              <?= form_label('Change your bid? (optional)', 'bid', array('class' => 'span-6 last')) ?>
+              <?= form_input('bid', '', 'class="number span-5"') ?>
             </div>
 
             <? if($job->isFixed()): ?>
-            <div class = "span-11">
-              <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
-              <?= form_input('upfront_percent', '', 'class="digits span-4 flipIt"') ?><div class="signs">%
-              or $</div>
-              <?= form_input('upfront_payment', '', 'class="number span-4"') ?>
+            <div class = "span-12 last">
+              <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last')) ?>
+              <?= form_input('upfront_percent', '', 'class="digits flipIt"') ?>
+              <span class="signs">% or $</span>
+              <?= form_input('upfront_payment', '', 'class="number"') ?>
             </div>
             <? endif ?>
 
-            <div class = "span-11">
-              <?= form_label('Change delivery date? (optional)', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
-              <?= form_dropdown('delivery', $deliveries, '', 'class="span-4"') ?>
+            <div class = "span-12 last">
+              <?= form_label('Change delivery date? (optional)', 'delivery', array('class' => 'span-6 last')) ?>
+              <?= form_dropdown('delivery', $deliveries, '', '') ?>
             </div>
           <? endif ?>
 
@@ -115,7 +115,7 @@
             </div>
             <? endif ?>
           </div>
-          <div class = "span-2 last ight"><a class="btn-submit action small" href="#" >Send</a></div>
+          <div class = "span-2 last right"><a class="btn-submit action small" href="#" >Send</a></div>
         </div>
       </form>
 

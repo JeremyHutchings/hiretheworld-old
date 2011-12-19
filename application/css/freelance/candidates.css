@@ -92,6 +92,14 @@
   overflow-y: auto;
 }
 
+.candidate .interview {
+  height: 220px;
+}
+
+.candidate .interview.tall {
+  height: 365px;
+}
+
 .candidate .coverletter {
   padding: 10px;
 }
@@ -105,6 +113,10 @@
 
 .candidate #sub-total {
   border-top: 1px solid black;
+}
+
+.candidate .message-box {
+  padding: 5px 10px 10px 10px;
 }
 
 .candidate .money {
@@ -123,6 +135,10 @@
   height: 80px;
   padding: 0 22px 0 0;
   margin-bottom: 3px;
+}
+
+.message-box .btn-submit{
+  margin-left:10px;
 }
 
 img.approval_badge {
@@ -146,4 +162,3 @@ img.approval_badge {
   font-size: 9pt;
   padding: 0px 2px 0px 2px;
 }
-

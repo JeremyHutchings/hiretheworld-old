@@ -9,8 +9,8 @@
   <span class="span-6 last header-normal">Start Date:</span>
   <span class="span-5 last header-normal">Budget:</span>
 
-  <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>" class="span-6 last header-xxlg">
-    <?= $assignment->provider()->_html->displayName(false) ?>
+  <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>" class="span-6 last header-xxlg">
+    <?= $assignment->client()->_html->displayName(false) ?>
   </a>
   <span class="span-6 last header-xxlg">
     <?= dateShort($assignment->start_date) ?>
@@ -26,7 +26,7 @@
   <span class="span-5 last header-normal">Initial Escrow Deposit:</span>
 
   <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>" class="span-6 last header-xxlg">
-    <?= $assignment->client()->_html->displayName(false) ?>
+    <?= $assignment->provider()->_html->displayName(false) ?>
   </a>
   <span class="span-6 last header-xxlg">
     <?= $assignment->application()->delivery() ?>
