@@ -1740,15 +1740,14 @@ class Project extends BaseProject
     $CI->load->model('comment', 'comment', true);
     foreach($this->winners() as $winner)
     {
-      $this->projectwinner->read($winner->id);
+      $CI->projectwinner->read($winner->id);
       if ( $user_type == 'client' or $user_id == $this->projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
       {
-        $rating->designer_id = $this->projectwinner->entry()->designer_id;
-        $rating->score = rating::average(false, $user_id, null, null, $source_id);
+        $rating->designer_id = $CI->projectwinner->entry()->designer_id;
+        $rating->score = rating::average(false, $user_id, null, $this->projectwinner->id, $this->id);
         $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, $user_type);
         if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
         else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
-
         /*
            if the current stdClass object $rating..
            1. has a score bigger than 0 and the designer is already in the array, this means that a previous feedback entry has been added for this designer. Since the designer can only have one rating, the previous $rating in the array must have a score of 0, so replace it.
@@ -1762,12 +1761,12 @@ class Project extends BaseProject
           $ratings[] = $rating;
         unset($rating);
       }
-      if ( count($ratings) < 1) // If winners have not been chosen
-      {
-        $rating->score = 0; // Sets a 0-scored rating
-        $ratings[] = $rating; // Set one feedback display for each prize
-        unset($rating);
-      }
+    }
+    if ( count($ratings) < 1) // If winners have not been chosen
+    {
+      $rating->score = 0; // Sets a 0-scored rating
+      $ratings[] = $rating; // Set one feedback display for each prize
+      unset($rating);
     }
     return $ratings;
   }
@@ -2580,7 +2579,7 @@ class Project extends BaseProject
    */
   private function designer_array_search($designer_id, $ratings)
   {
-    if (!empty($designer_id) and !empty($ratings))
+    if (!empty($designer_id) and !empty($ratings->designer_id))
     {
       for ($i=0; $i<count($ratings); $i++)
       {

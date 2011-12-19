@@ -964,17 +964,7 @@ class Users extends CI_Controller {
           }
           $this->file->type = $this->file->type('pf')->id;
           $this->file->source_id = $this->portfolio->id;
-          $config['image_library'] = 'gd2';
-          $config['quality'] = 100;
-          $config['source_image'] = $data['full_path'];
-          $this->load->library('image_lib');
-          $this->image_lib->clear();
-          $this->image_lib->initialize($config);
-          $this->image_lib->convert('png', true);
-          $original = $data['file_path'].$data['raw_name'].'.png';
-          $data['full_path'] = $data['file_path'].$data['raw_name'].'.png';
-          $data['file_name'] = $data['raw_name'].'.png';
-          $this->portfolio->createThumb($original);
+          $this->portfolio->createThumb($data['full_path']);
           if( !$this->file->save($data, true) )
             $errors = 'Error uploading file. Please try again.';
         }

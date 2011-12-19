@@ -19,7 +19,6 @@
       </div>
     <? endif ?>
     <?
-      $bucket = $portfolioObj::$_FILE_BUCKET;
       $thumbBucket = $portfolioObj::$_FILE_THUMB_BUCKET;
       $container = $this->config->item('container_bucket');
     ?>
@@ -55,7 +54,7 @@
   </div>
 </div>
 
-<div class = "span-23 idden" id = "portfolio-detail">
+<div class = "span-23 hidden" id = "portfolio-detail">
 </div>
 
 <div id="overlay" class="overlay" style="background: black; opacity: 0.5; height: 100%; width: 100%; position: fixed; display: none; left: 0px; top: 0px; z-index: 2000; "></div>

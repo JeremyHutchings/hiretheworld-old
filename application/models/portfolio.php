@@ -155,8 +155,12 @@ class Portfolio extends BaseModel
     $CI = &get_instance();
     $CI->load->helper('file');
     $folder_path = pathinfo($original);
+    
+    $config['image_library'] = 'gd2';
+    $config['quality'] = 100;
+    $config['source_image'] = $original;
 
-    $thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
+    $thumb = $folder_path['dirname'].'/'.$this->id.'.png';
 
     // Resizes image to 190px max on height or width while maintaining aspect ratio
     unset($config);
@@ -167,7 +171,7 @@ class Portfolio extends BaseModel
     $config['new_image'] = $thumb;
     $config['width'] = 190;
     $config['height'] = 190;
-    if( create_thumb($config, $this->id.'.'.$folder_path['extension'], self::$_FILE_THUMB_BUCKET) )
+    if( create_thumb($config, $this->id.'.png', self::$_FILE_THUMB_BUCKET) )
     {
       unlink($thumb);
     }

@@ -74,9 +74,9 @@ $route['profile/(:any)'] = 'users/profile/$1';
 $route['freelancer-profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['freelancer-profile/(:any)'] = 'users/profile/$1';
 $route['freelancer-profile'] = 'users/profile';
-$route['emloyer-profile/(:any)/(:any)'] = 'users/profile/$1/$2';
-$route['emloyer-profile/(:any)'] = 'users/profile/$1';
-$route['emloyer-profile'] = 'users/profile';
+$route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2';
+$route['employer-profile/(:any)'] = 'users/profile/$1';
+$route['employer-profile'] = 'users/profile';
 
 $route['contractors/browse-by-category'] = 'users/browseCategories';
 $route['contractors/browse-by-category/search'] = 'users/browse/search';

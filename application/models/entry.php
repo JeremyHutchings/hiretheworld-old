@@ -285,8 +285,7 @@ class Entry extends BaseModel
     $file_data['file_name'] = $this->name();
     $file_data['orig_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
-    $file_data['file_type'] = get_mime_by_extension('./application/tmp/'.$this->name());
-
+    $file_data['file_type'] = get_mime_by_extension($file_data['full_path']);
     $this->portfolio->clear();
     /* TODO: If possible, save the portfolio item only if image file save succeeds.
       Currently, the image file saves after the portfolip item, as it requires its id as its source id */
@@ -297,6 +296,7 @@ class Entry extends BaseModel
     $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/entries/'.$this->project()->id);
     $this->portfolio->ddate = date('Y-m-d');
     $this->portfolio->save();
+    $this->portfolio->createThumb($file_data['full_path']);
     $this->file->type = $this->file->type('pf')->id;
     $this->file->source_id = $this->portfolio->id;
     $this->file->save($file_data, true);

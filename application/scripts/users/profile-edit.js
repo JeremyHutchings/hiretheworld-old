@@ -409,7 +409,10 @@ $(function(){
       dataType: 'json',
       success: function(data) {
         $('textarea#keyword_description').hide().val(data.keyword_description);
-        $('div.placeholder#keyword').show().html(data.keyword_description_html);
+        if(data.keyword_description_html == '')
+          $('div.placeholder#keyword').show().html('<i>Tell the world what skills you have...</i>');
+        else
+          $('div.placeholder#keyword').show().html(data.keyword_description_html);
         $('input[name="input_keyword"]').val(data.input_keyword);
         $.modal.close();
         $('div#keyword-container').height($('div.placeholder#keyword').height()+16);

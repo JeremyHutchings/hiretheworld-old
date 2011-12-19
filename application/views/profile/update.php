@@ -101,7 +101,7 @@
               <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
             </div>
           <? endforeach ?>
-          <div class="span-7 prepend-top append-small"><?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?></div>
+          <div class="span-7 prepend-top append-small append-bottom"><?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?></div>
         <? else: ?>
           <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
             <div itemprop="name" class="span-3 last">Not rated yet</div>

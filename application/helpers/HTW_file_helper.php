@@ -18,7 +18,7 @@ function delete_directory($directory)
 	function get_mime_by_extension($file)
 	{
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    $mime_type = finfo_file($finfo, $file);
+    $mime_type = finfo_file($finfo, realpath($file));
     finfo_close($finfo);
     return $mime_type;
   }
@@ -43,7 +43,7 @@ function delete_directory($directory)
       $CI->image_lib->image_overlay();
       $objectdata = file_get_contents($watermark_config['new_image']);
     }
-    
+
     return $CI->s3->putObject($objectname, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true);
   }
 
