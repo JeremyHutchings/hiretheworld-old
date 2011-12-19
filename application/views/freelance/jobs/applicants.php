@@ -236,16 +236,25 @@
 
       <div class = "right-col span-12 last">
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
-          <? $this->load->view('chat/comment-thread'); ?>
-    <? if( $this->auth_user->id == $application->provider_id and !$job->allowMessage($this->auth_user) ): ?>
-        <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
-    <? elseif( !$job->allowMessage($application->provider_id) and $this->auth_user->isAdministrator() and !($this->auth_user->owns($job) or $this->auth_user->id == $application->provider_id)): ?>
-        <b>The contractor's application status has been changed, and they cannot currently send messages</b>
-    <? elseif( $this->auth_user->owns($job) and $hired) ): ?>
-        <div>
-          <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">contract page</a></b>
-        </div>
-    <? endif ?>
+        <? $comments = $this->comment->application( $application ) ?>
+        <? 
+          if( count($comments) != 0 )
+            $this->load->view('chat/comment-thread');
+          elseif( !$hired )
+            if( $this->auth_user->owns($job) )
+              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+            elseif( $this->auth_user->isAdministrator() )
+              echo '<b>There has been no messages sent</b>';
+        ?>
+
+        <? if( $hired ): ?>
+          <? if( $this->auth_user->owns($job) ): ?>
+            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+          <? elseif( $this->auth_user->isAdministrator() ): ?>
+            <b><a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+          <? endif ?>
+        <? endif ?>
+
         </div>
         <? if( $acceptable and !$hired ): ?>
           <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">

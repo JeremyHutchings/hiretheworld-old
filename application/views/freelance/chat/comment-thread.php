@@ -1,62 +1,48 @@
+<? if(!isset($comments)): ?>
+  <? $comments = $this->comment->application( $application ) ?>
+<? endif ?>
 <div class="interview-thread">
-  <? if(!isset($comments)): ?>
-    <? $comments = $this->comment->application( $application ) ?>
-  <? endif ?>
-  <? if( count($comments) == 0 ): ?>
-      <?
-      if($job->owner()->id == $this->auth_user->id)
-        if( !$application->is(array('hired', 'completed', 'finalized')) )
-          echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
-      elseif( !$job->allowMessage($this->auth_user) )
-        echo '<b>If the Employer decides to initiate contact, messages will show here.</b>';
-      else
-        echo '<b>There has been no messages sent yet.</b>';
-      ?>
+  <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
-  <? else: ?>
+    <? $author = $comment->author(); ?>
 
-    <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
+    <div class="comment append-bottom">
+		<? $own_message = ($author->id == $this->auth_user->id) ?>
 
-      <? $author = $comment->author(); ?>
-
-      <div class="comment append-bottom">
-  		<? $own_message = ($author->id == $this->auth_user->id) ?>
-
-      <? if($own_message): ?>
-        <div class="sender owner <?= $author->isAdministrator() ? 'admin ' : '' ?>">
-          You said (<?= format($comment->date) ?>):
-        </div>
-      <? else: ?>
-        <div class="sender respondent <?= $author->isAdministrator() ? 'admin ' : '' ?>
-          <? if($this->auth_user->isAdministrator()): ?>
-            <? if ($job->owner()->id == $author->id) : ?>
-              employer
-            <? elseif ($author->id == $application->provider_id): ?>
-              contractor
-            <? endif ?>
-          <? endif ?>">
-          <? if ($job->owner()->id == $author->id or $author->id == $application->provider_id): ?>
-            <?= $author->_html->displayName(false) ?> said
-          <? elseif($author->isAdministrator()): ?>
-            <?= $author->_html->user_name.'(Administrator) said ' ?>
-          <? else: ?>
-            <?= $author->_html->user_name.' said ' //If we get here, that means someone who shouldn't see this made a comment, and thus there is a security issue ?>
-          <? endif ?>
-          (<?= format($comment->date) ?>):
-        </div>
-      <? endif ?>
-        <div class="">
-          <?= nl2br($comment->_html->body) ?>
-        </div>
-
-        <? if( $comment->file()->exists() ): ?>
-        <div class="">
-          <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
-        </div>
-        <? endif ?>
+    <? if($own_message): ?>
+      <div class="sender owner <?= $author->isAdministrator() ? 'admin ' : '' ?>">
+        You said (<?= format($comment->date) ?>):
       </div>
-    <? endforeach ?>
-  <? endif ?>
+    <? else: ?>
+      <div class="sender respondent <?= $author->isAdministrator() ? 'admin ' : '' ?>
+        <? if($this->auth_user->isAdministrator()): ?>
+          <? if ($job->owner()->id == $author->id) : ?>
+            employer
+          <? elseif ($author->id == $application->provider_id): ?>
+            contractor
+          <? endif ?>
+        <? endif ?>">
+        <? if ($job->owner()->id == $author->id or $author->id == $application->provider_id): ?>
+          <?= $author->_html->displayName(false) ?> said
+        <? elseif($author->isAdministrator()): ?>
+          <?= $author->_html->user_name.'(Administrator) said ' ?>
+        <? else: ?>
+          <?= $author->_html->user_name.' said ' //If we get here, that means someone who shouldn't see this made a comment, and thus there is a security issue ?>
+        <? endif ?>
+        (<?= format($comment->date) ?>):
+      </div>
+    <? endif ?>
+      <div class="">
+        <?= nl2br($comment->_html->body) ?>
+      </div>
+
+      <? if( $comment->file()->exists() ): ?>
+      <div class="">
+        <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
+      </div>
+      <? endif ?>
+    </div>
+  <? endforeach ?>
 </div>
 <div id="ajax-loader-local" class="noprint hidden">
   <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />

@@ -47,7 +47,7 @@
     <div class = "right-col">
       <?
         $message = $application->allowMessage($this->auth_user);
-        $bidChange = false;//$application->allowBidChange();
+        $bidChange = $application->allowBidChange();
         $interview_height = '';
         $withdrawn = $application->is('withdrawn');
         $rejected = $application->is('rejected');
@@ -63,7 +63,32 @@
         } 
       ?>
       <div class = "span-12 last interview <?= $interview_height ?>">
-        <? $this->load->view('chat/comment-thread'); ?>
+        <? 
+          $comments = $this->comment->application( $application );
+
+          if( count($comments) != 0 )
+            $this->load->view('chat/comment-thread');
+
+          elseif( !$message )
+            if( $this->auth_user->id == $application->provider_id )
+              echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
+            elseif( $this->auth_user->isAdministrator() )
+              echo '<b>The contractor\'s application status has been changed, and they cannot currently send messages</b>';
+                      
+          elseif( !$application->is(array('hired', 'completed', 'finalized')) )
+            if( $this->auth_user->id == $application->provider_id )
+              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+            elseif( $this->auth_user->isAdministrator() )
+              echo '<b>There has been no messages sent</b>';
+        ?>
+          
+        <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
+          <? if( $this->auth_user->id == $application->provider_id ): ?>
+            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+          <? elseif( $this->auth_user->isAdministrator() ): ?>
+            <b><a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+          <? endif ?>
+        <? endif ?>
       </div>
 
       <? if( $message or $bidChange ): ?>

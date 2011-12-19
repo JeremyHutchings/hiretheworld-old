@@ -1,5 +1,11 @@
 <div class = "interview tall">
-  <? $this->load->view('chat/comment-thread'); ?>
+  <? $comments = $this->comment->application( $application ) ?>
+  <? 
+    if( count($comments) != 0 )
+      $this->load->view('chat/comment-thread');
+    else
+      echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+  ?>
 </div>
 
 <? //if( $application->allowMessage($this->auth_user) ): ?>

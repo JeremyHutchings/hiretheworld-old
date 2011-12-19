@@ -252,7 +252,7 @@
                 </div>
                 <div class="span-6 last">
                   <?= $assignment->_html->status() ?><br />
-                  <a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id).'#message-form' ?>">
+                  <a class="action yellow tiny" href="<?= site_url('freelance/assignments/discussion/'.$assignment->id).'#message-form' ?>">
                     send message
                   </a>
                   <a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
