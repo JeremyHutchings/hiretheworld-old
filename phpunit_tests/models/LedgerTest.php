@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -2723,7 +2723,7 @@ class LedgerTest extends CIUnit_TestCase
       'projects' => __CLASS__ . '/projects',
       'ledger' => __CLASS__ . '/ledger',
     ));
-/*
+
     // transfer out of a project (enough funds)
     $transaction_ids = array();
     $amount = 1.23;
@@ -2732,7 +2732,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
 
     $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
-
+/*
     Ledger::reverseTransactionIds($transaction_ids, true);
 
     // transfer out of a project (not enough funds)
