@@ -3,17 +3,15 @@
     <? $comments = $this->comment->application( $application ) ?>
   <? endif ?>
   <? if( count($comments) == 0 ): ?>
-        <div class="span-12 prepend-quarter append-small">
-        <?
-          if($job->owner()->id == $this->auth_user->id)
-            if($application->is('hired'))
-              echo '<b>There has been no messages sent yet. Ask any questions you have by going to the <a href = "'.site_url('freelance/assignments/view/'.$application->assignment()->id.'/').'">contract page</a></b>';
-            else
-              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
-          elseif( !$job->allowMessage($this->auth_user) )
-            echo '<b>If the Employer decides to initiate contact, messages will show here.</b>';
-          ?>
-        </div>
+      <?
+      if($job->owner()->id == $this->auth_user->id)
+        if( !$application->is(array('hired', 'completed', 'finalized')) )
+          echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+      elseif( !$job->allowMessage($this->auth_user) )
+        echo '<b>If the Employer decides to initiate contact, messages will show here.</b>';
+      else
+        echo '<b>There has been no messages sent yet.</b>';
+      ?>
 
   <? else: ?>
 

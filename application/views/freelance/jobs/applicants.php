@@ -53,7 +53,7 @@
             <div class = "span-13 last right">
               Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
             </div>
-          <? elseif( $application->is('hired') ): ?>
+          <? elseif( $hired ): ?>
             <span class="header-25">Hired</span>
             <div class = "span-8 last right">
               <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id="head">View Workroom </a>
@@ -75,7 +75,7 @@
             <? if( $application->invited ): ?>
             <span id = "divider"></span>
             <span class = "icon-invitation-applied">
-              <? if( $application->is('hired') ): ?>
+              <? if( $hired ): ?>
                 <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
               <? elseif($application->is('pending')): ?>
                 <?= 'Job Offer Sent.'?>
@@ -245,7 +245,7 @@
         <div>
           <b>The contractor's application status has been changed, and they cannot currently send messages</b>
         </div>
-    <? elseif( $this->auth_user->owns($job) and $application->is('hired') ): ?>
+    <? elseif( $this->auth_user->owns($job) and $hired ): ?>
         <div>
           <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">contract page</a></b>
         </div>
