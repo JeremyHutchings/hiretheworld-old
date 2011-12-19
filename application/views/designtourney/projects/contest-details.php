@@ -254,8 +254,12 @@
         <?
           $budgetType = $project->budgetType();
           $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
+          $number_of_pages = '';
+          if ($project_type->name == 'Web Page')
+            $number_of_pages = $project->getAnswer( $project->question('number_of_pages')->id );
         ?>
-        <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
+        <?= form_hidden('page_count', $number_of_pages) ?>
+        <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.( $project_type->name == 'Web Page' ? $number_of_pages.' page ' : '' ).$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
 
         <div class="span-11 prizes prepend-1">
           <? if( count( $project->prizes() ) == 0 ): ?>
