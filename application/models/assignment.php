@@ -11,7 +11,11 @@
  * @subpackage Contract
  * @todo verification of documentation
  */
-class Assignment extends BaseModel
+// project model depends on the BaseProject model
+$CI = & get_instance();
+$CI->load->model_only('BaseProject');
+
+class Assignment extends BaseProject
 {
   // db attributes
   /** @var integer assignment id */
@@ -46,6 +50,32 @@ class Assignment extends BaseModel
   {
     parent::__construct();
     $this->_table = 'fr_assignments';
+
+    $this->_project_type = 101; // arbitary number
+    $this->_project_field_status = '';
+    $this->_project_field_deleted = '';
+    $this->_project_field_name = '';
+  }
+
+  /**
+   * checks if a given user object exists and return it's id.
+   * If the user doesn't exist - return 0
+   *
+   * @param {mixed} $user
+   */
+  protected static function checkUser( $user )
+  {
+    if( $user instanceof BaseModel )
+    {
+      if( $user->exists() )
+        return $user->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($user) )
+      return (int)$user;
+    else
+      return 0;
   }
 
   /**
@@ -655,6 +685,72 @@ class Assignment extends BaseModel
     }
     return $ret;
 
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // assignments should never be visible in browse
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    // date is not used
+    return null;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // number of entries is always 1
+    return 1;
   }
 
   public function validateChild()
