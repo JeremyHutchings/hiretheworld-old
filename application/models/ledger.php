@@ -1921,7 +1921,7 @@ class Ledger extends BaseModel
    * 'original' transaction proposal (i.e. not a transition
    * transaction).
    *
-   * There are two types of proposed transfers:
+   * There are three types of proposed transfers:
    *
    * 1) source default --> source project
    * - use user credits
@@ -1934,6 +1934,10 @@ class Ledger extends BaseModel
    * - use user credits
    * - use user cash
    * - fund from payment method
+   *
+   * 3) target project --> target default (user id is the same)
+   * - only use user cash
+   * - do not fund from payment method
    *
    * For both proposed or pending transfers, if funds are already
    * available, immediately complete the transfer instead of making the
@@ -1990,33 +1994,19 @@ class Ledger extends BaseModel
     // divert to type 3 transfers if necessary
     if (($source->user_id == $target->user_id) && is_null($target->project_id))
     {
-      $transaction_ids = self::withdrawProject($source->debit, $source->user_id, $source->project_id, $source->currency);
-      if ($transaction_ids === false)
-      {
-        // not enough funds at this point, so queue up a pending transfer
-        switch ($source->status)
-        {
-          case self::$_STATUS['proposed'] :
-            // if the transaction is proposed, create a pending transaction
-            return self::transitionHelper($transaction_id, self::$_STATUS['pending'], null, null, null, $payment_method_id);
-          case self::$_STATUS['pending'] :
-            // type 3 transactions have no payment method
-
-            // do not return transaction id because we haven't actually
-            // done anything...
-            return array();
-          default :
-            // shouldn't get here...
-            return false;
-        }
-
-      }
-
-      // undo pending transfer to balance it out
-      $last_transaction_ids = self::undoTransactionIds($transaction_id);
-      return self::pushTransactions($transaction_ids, $last_transaction_ids);
+      return self::acceptTransfer_type_3($source, $target);
     }
 
+    return self::acceptTransfer_type_1_2($source, $target, $use_credits, $autofund);
+  }
+
+  /**
+   * acceptTransfer helper for type 1 and 2 transactions
+   *
+   * See method acceptTransfer for details
+   */
+  private static function acceptTransfer_type_1_2($source, $target, $use_credits = true, $autofund = true)
+  {
     // list of transaction ids to return
     $transaction_ids = array();
 
@@ -2059,16 +2049,22 @@ class Ledger extends BaseModel
     if ($transaction_ids !== false)
     {
       // undo pending transfer to balance it out
-      $last_transaction_ids = self::undoTransactionIds($transaction_id);
+      $last_transaction_ids = self::undoTransactionIds($source->transaction_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
       }
 
+      // set completed attribute for processed pending transactions
+      $completed_transaction_ids = $last_transaction_ids;
+      self::pushTransactions($completed_transaction_ids, $source->transaction_id);
+      self::setTransactionAttr($completed_transaction_ids, self::$_ATTR['completed']);
+
+      // return the set of transaction ids that we created
       return $transaction_ids;
     }
 
-    // if there are not enough funds available:
+    // not enough funds at this point, so queue up a pending transfer
     $payment_method_id = self::paymentMethodId($source->user_id, $autofund);
     if
       (
@@ -2083,7 +2079,7 @@ class Ledger extends BaseModel
     {
       case self::$_STATUS['proposed'] :
         // if the transaction is proposed, create a pending transaction
-        return ($autofund) ? self::transitionHelper($transaction_id, self::$_STATUS['pending'], null, null, null, $payment_method_id) : false;
+        return ($autofund) ? self::transitionHelper($source->transaction_id, self::$_STATUS['pending'], null, null, null, $payment_method_id) : false;
       case self::$_STATUS['pending'] :
         // if the transaction is already pending, set the payment method
         // if it doesn't already exist
@@ -2095,6 +2091,57 @@ class Ledger extends BaseModel
 
         // do not return transaction id because we haven't actually done
         // anything...
+        return array();
+      default :
+        // no default
+    }
+
+    // unhandled status (shouldn't get here)
+    return false;
+  }
+
+  /**
+   * acceptTransfer helper for type 3 transactions
+   *
+   * See method acceptTransfer for details
+   *
+   * @param object
+   * @param object
+   * @return mixed
+   */
+  private static function acceptTransfer_type_3($source, $target)
+  {
+    $transaction_ids = self::withdrawProject($source->debit, $source->user_id, $source->project_id, $source->currency);
+    if ($transaction_ids !== false)
+    {
+      // funds withdrawn: undo pending transfer to balance it out
+      $last_transaction_ids = self::undoTransactionIds($source->transaction_id);
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
+      {
+        return false;
+      }
+
+      // set completed attribute for processed pending transactions
+      $completed_transaction_ids = $last_transaction_ids;
+      self::pushTransactions($completed_transaction_ids, $source->transaction_id);
+      self::setTransactionAttr($completed_transaction_ids, self::$_ATTR['completed']);
+
+      // return the set of transaction ids that we created
+      return $transaction_ids;
+    }
+
+    // not enough funds at this point, so queue up a pending transfer
+    switch ($source->status)
+    {
+      case self::$_STATUS['proposed'] :
+        // if the transaction is proposed, create a pending transaction
+        $payment_method_id = null;
+        return self::transitionHelper($source->transaction_id, self::$_STATUS['pending'], null, null, null, $payment_method_id);
+      case self::$_STATUS['pending'] :
+        // type 3 transactions have no payment method
+
+        // do not return transaction id because we haven't actually
+        // done anything...
         return array();
       default :
         // no default
