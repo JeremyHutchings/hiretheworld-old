@@ -176,7 +176,7 @@
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">
-            <a href="<?= $submit_url ?>" class="small action-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
+            <a href="<?= $isOpen ? $submit_url : $proj_url ?>" class="small action-right span-2"><?= $isOpen ? 'Submit Entry' : 'View Contest' ?></a>
           </div>
           <? endif ?>
           <div class="prepend-top span-13 last hidden public-description">
