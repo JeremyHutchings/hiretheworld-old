@@ -1256,7 +1256,6 @@ class Job extends BaseProject
     return $this->numberOfCandidates();
   }
 
-
   /**
    * Returns true if the job will have to start immediately after hiring
    *

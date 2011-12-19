@@ -473,7 +473,9 @@ class HTW_User extends BaseModel
    *
    * @param mixed $params : Can be string or array
    *
-   * @return boolean
+   * Returns payment method object on success or false on failure.
+   *
+   * @return mixed object|boolean
    */
   public function addPaymentMethod($params, $amount = null)
   {
