@@ -52,7 +52,7 @@ $(function(){
     hide: 'blur'
   });
 
-  $('a.btn-send').click(function(ev) {
+  $('a.btn-submit').click(function(ev) {
     ev.preventDefault();
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
@@ -109,7 +109,7 @@ $(function(){
     coverletter.hide();
     hire.show();
     leftCol.find('div#hire-action').show();
-    rightCol.find('a.btn-send').hide();
+    rightCol.find('a.btn-submit').hide();
   });
 
   $('a.cancel-hire-button').click(function(ev)
@@ -127,7 +127,7 @@ $(function(){
     // change interview    
     
     rightCol.parents('div.candidate').find('a#hire-button').show();
-    rightCol.find('a.btn-send').show();
+    rightCol.find('a.btn-submit').show();
   });
 
   $('div.interview').change(function(ev){

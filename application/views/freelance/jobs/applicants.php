@@ -272,7 +272,7 @@
                     <span class = "span-5 last" id = "upload-file-name"></span>
                 </div>
               </div>
-              <div class = "span-2 last float-right" id = "send-butt"><a class="btn-send action small" href="#" >Send</a></div>
+              <div class = "span-2 last float-right"><a class="btn-submit action small" href="#" >Send</a></div>
             </div>
           </form>
         <? endif ?>

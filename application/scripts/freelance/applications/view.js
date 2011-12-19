@@ -71,7 +71,7 @@ $(function(){
   });
 
   var originalHeight = $('div#coverletter-content').height()-20;
-  var allowedHeight = $('div#left-col').parent().height() - $('div#application-header').height() - 60;
+  var allowedHeight = $('div.left-col').parent().height() - $('div#application-header').height() - 60;
   var currentHeight = 0;
   if( $('div#coverletter-content').height() > allowedHeight )
   {
