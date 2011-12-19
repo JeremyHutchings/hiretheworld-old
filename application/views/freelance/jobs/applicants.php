@@ -237,15 +237,11 @@
       <div class = "right-col span-12 last">
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
           <? $this->load->view('chat/comment-thread'); ?>
-    <? if( !$job->allowMessage($this->auth_user) and $this->auth_user->id == $application->provider_id): ?>
-        <div>
-          <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
-        </div>
+    <? if( $this->auth_user->id == $application->provider_id and !$job->allowMessage($this->auth_user) ): ?>
+        <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
     <? elseif( !$job->allowMessage($application->provider_id) and $this->auth_user->isAdministrator() and !($this->auth_user->owns($job) or $this->auth_user->id == $application->provider_id)): ?>
-        <div>
-          <b>The contractor's application status has been changed, and they cannot currently send messages</b>
-        </div>
-    <? elseif( $this->auth_user->owns($job) and $hired ): ?>
+        <b>The contractor's application status has been changed, and they cannot currently send messages</b>
+    <? elseif( $this->auth_user->owns($job) and $hired) ): ?>
         <div>
           <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">contract page</a></b>
         </div>
