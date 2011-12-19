@@ -47,20 +47,20 @@
     <div class = "right-col">
       <?
         $message = $application->allowMessage($this->auth_user);
-        $bidChange = $application->allowBidChange();
+        $bidChange = false;//$application->allowBidChange();
         $interview_height = '';
-        $message_box = '';
         $withdrawn = $application->is('withdrawn');
         $rejected = $application->is('rejected');
-        if( !$message and !$bidChange and !$withdrawn and !$rejected)
+        if( $withdrawn or $rejected ) $interview_height = 'tall';
+        else
         {
-          $interview_height = 'full';
-        }
-        elseif( !($message and $bidChange) )
-        {
-          $interview_height = 'tall';
-          $message_box = 'short';
-        }
+          if( $message ) $interview_height .= ' message';
+          if( $bidChange ) 
+          {
+            if( $job->isFixed() ) $interview_height .= ' bid fixed';
+            else $interview_height .= ' bid';
+          }
+        } 
       ?>
       <div class = "span-12 last interview <?= $interview_height ?>">
         <? $this->load->view('chat/comment-thread'); ?>
@@ -86,7 +86,7 @@
               <?= form_input('bid', '', 'class="number span-5"') ?>
             </div>
 
-            <? if($job->isFixed()): ?>
+            <? if( $job->isFixed() ): ?>
             <div class = "span-12 last">
               <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last')) ?>
               <?= form_input('upfront_percent', '', 'class="digits flipIt"') ?>

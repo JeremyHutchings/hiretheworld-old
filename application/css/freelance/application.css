@@ -29,18 +29,37 @@
   width: 480px;
 }
 
-.application-form .interview {
-  height: 400px; /*+95*/
+.chat-box .interview.full {
+  height: 588px; /*+203*/
 }
 
 .chat-box .interview.tall,
 .application-form .interview.tall {
-  height: 473px; /*+95*/
+  height: 532px;
 }
 
-.chat-box .interview.full,
-.application-form .interview.full {
-  height: 588px; /*+203*/
+.application-form .interview {
+  height: 400px; /*+95*/
+}
+
+.application-form .interview.message {
+  height: 419px;
+}
+
+.application-form .interview.bid {
+  height: 472px;
+}
+
+.application-form .interview.bid.fixed {
+  height: 445px;
+}
+
+.application-form .interview.message.bid {
+  height: 363px;
+}
+
+.application-form .interview.message.bid.fixed {
+  height: 336px;
 }
 
 .application-form .message-box {
