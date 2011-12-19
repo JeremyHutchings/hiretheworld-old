@@ -99,12 +99,12 @@
 
       $resultClasses[] = 'result';
       $resultClasses[] = $isOpen ? 'open' : 'closed';
-      if ($proj->project_featured)  {
+      if ($proj->project_featured and $isOpen)  {
         $featuredOverlay = '<div class="overlay">Featured</div>';
         $resultClasses[] = 'featured';
       }
 
-      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
+      if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'] and $isOpen)
       {
         $resultClasses[] = 'highlight';
       }
