@@ -36,6 +36,6 @@
     <hr class="space" />
     <hr class="space" />
     <h3 class="align-center bold">Yes, you can do both!</h3><br/>
-    <h3 class="align-center">This is just to get you started, but anyone on HiretheWorld <br/>can earn money by working and hire people to get things done.</h3>
+    <h3 class="align-center">This is just to get you started, but anyone on HiretheWorld <br/>can earn money by working and hiring people to get things done.</h3>
   </div>
 </div>
