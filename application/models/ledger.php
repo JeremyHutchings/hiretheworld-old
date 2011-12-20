@@ -119,6 +119,8 @@ class Ledger extends BaseModel
   var $note;
   /** @var integer */
   var $invoice_id;
+  /** @var integer parent transaction id*/
+  var $parent_transaction_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -2054,12 +2056,18 @@ class Ledger extends BaseModel
     // funding success
     if ($transaction_ids !== false)
     {
+      $batched_transaction_ids = $transaction_ids;
+
       // undo pending transfer to balance it out
       $last_transaction_ids = self::undoTransactionIds($source->transaction_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
       }
+
+      // set parent transaction id so that we can refernce it for
+      // reporting later
+      self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id);
 
       // set completed attribute for processed pending transactions
       $completed_transaction_ids = $last_transaction_ids;
@@ -3268,6 +3276,25 @@ class Ledger extends BaseModel
 
     $ci = &get_instance();
     $ci->db->set('attr', "(attr & ~$clear) | $set", false)->where_in('transaction_id', $transaction_ids)->update($self->_table);
+
+    return $transaction_ids;
+  }
+
+  /**
+   * set parent for transaction ids
+   *
+   * Return $transaction_ids
+   *
+   * @param array
+   * @param integer
+   * @return array
+   */
+  protected static function setTransactionParentIds($transaction_ids, $parent_id)
+  {
+    $self = new self;
+
+    $ci = &get_instance();
+    $ci->db->set('parent_transaction_id', $parent_id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
 
     return $transaction_ids;
   }

@@ -30,11 +30,13 @@ CREATE TABLE `ledger` (
   `withdrawal_method_id` int(11) DEFAULT NULL COMMENT 'withdrawal method used to withdraw from a user\'s default account',
   `note` text COMMENT 'transaction comment',
   `invoice_id` bigint(20) DEFAULT NULL COMMENT 'invoice id',
+  `parent_transaction_id` BIGINT(20) DEFAULT NULL COMMENT 'optional id of parent transaction',
   PRIMARY KEY (`id`),
   KEY `transaction_id` (`transaction_id`),
   KEY `user_id` (`user_id`),
   KEY `project_id` (`project_id`),
   KEY `invoice_id` (`invoice_id`),
   CONSTRAINT `ledger_project_id` FOREIGN KEY (`project_id`) REFERENCES `projects` (`project_id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `ledger_invoice_id` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+  CONSTRAINT `ledger_invoice_id` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `ledger_parent_id` FOREIGN KEY (`parent_transaction_id`) REFERENCES `ledger` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='ledger for recording transactions';
