@@ -2265,7 +2265,7 @@ class Ledger extends BaseModel
     // charges are all processed
     $pending = self::pendingTransferRoutes($user_id, $project_id, $currency);
 
-    if (is_null($pending->route))
+    if ((!isset($pending->route)) || is_null($pending->route))
     {
       return false;
     }
@@ -2328,7 +2328,8 @@ class Ledger extends BaseModel
    */
   protected static function pendingTransferRoutes($user_id = false, $project_id = false, $currency = null)
   {
-    $transaction_ids = self::listTransactionIds($user_id, $project_id, false, self::$_STATUS['pending'], $currency = null);
+    $exclude_attr = self::$_ATTR['completed'] | self::$_ATTR['reversed'];
+    $transaction_ids = self::listTransactionIds($user_id, $project_id, false, self::$_STATUS['pending'], $currency, false, false, $exclude_attr);
     if ($transaction_ids === false)
     {
       return false;

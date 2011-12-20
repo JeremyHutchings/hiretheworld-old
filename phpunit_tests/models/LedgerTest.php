@@ -3496,13 +3496,57 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer fee', null, false, true);
-    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer escrow', null, false, true);
+    $transaction_ids += Ledger::pendingTransfer(0.15, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.05, 1, 99, Ledger::$_TYPE['fees'], null, null, null, null, 'fees', null, true, true);
 
     $transaction_ids += Ledger::addCredits(0.50, 1, null);
     $transaction_ids += Ledger::addDiscount(0.70, 1, null);
 
     $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+
+    $this->assertFloatEquals(0.20, Ledger::balance(null, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0.30, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0.70, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['htwdiscount']));
+
+    $this->assertFloatEquals(0, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test real transfers (1)
+   * - example of escrow funding
+   */
+  public function testCompleteTransfer_real_1d()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // fund escrow account
+    // - queue up request and taxes
+
+    $transaction_ids = array();
+
+    $transaction_ids += Ledger::addCredits(0.50, 1, null);
+    $transaction_ids += Ledger::addDiscount(0.70, 1, null);
+
+    // must transfer out of the project before transferring into the project
+    $transaction_ids += Ledger::pendingTransfer(0.15, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.05, 1, 99, Ledger::$_TYPE['fees'], null, null, null, null, 'fees', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer escrow', null, true, true);
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no pending transactions");
 
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
