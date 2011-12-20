@@ -1,7 +1,7 @@
 <div id="browse-contractor-header">
   <div id="content" class="container">
     <div class="white-background span-24 prepend-top last">
-      <div class="span-17 prepend-4 prepend-top append-bottom">
+      <div class="span-17 prepend-6 prepend-top append-bottom">
         <? $this->load->view('users/search-by-keyword') ?>
       </div>
       <div class="span-24">
