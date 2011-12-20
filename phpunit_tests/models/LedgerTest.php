@@ -3415,7 +3415,7 @@ class LedgerTest extends CIUnit_TestCase
     ));
 
     global $ledger;
-
+/*
     // transfer out of a project (enough funds)
     $transaction_ids = array();
     $amount = 1.23;
@@ -3429,16 +3429,17 @@ class LedgerTest extends CIUnit_TestCase
     for ($i = 7; $i <= 10; $i++)
     {
       $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
       $this->assertEquals(5, $ledger->parent_transaction_id, "should match parent transaction id");
     }
-/*
-    Ledger::reverseTransactionIds($transaction_ids, true);
 
+    Ledger::reverseTransactionIds($transaction_ids, true);
+*/
     // transfer out of project (not enough funds initially)
     $transaction_ids = array();
     $amount = 2.34;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, "note", null, true, true);
     $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
 
     $transaction_ids += Ledger::completeTransfer(false, false, true);
@@ -3447,8 +3448,11 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
     $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
-
+/*
     Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer out of project (not enough funds initially; two pending
+    // transfers to process)
 */
   }
 

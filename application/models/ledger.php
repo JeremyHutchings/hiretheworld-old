@@ -2867,9 +2867,20 @@ class Ledger extends BaseModel
    *
    * Return an array of transaction ids.  Return false if there are no
    * transaction ids run.
+   *
+   * @param object
+   * @param array
+   * @param string
+   * @return array
    */
   protected function completeTransferRunPending(&$pending, &$balances, $currency = null)
   {
+    $xroute = &$pending->route;
+    if (is_null($xroute) || empty($xroute))
+    {
+      return false;
+    }
+
     $transaction_ids = array();
 
     $last_transaction_ids = self::completeTransferRunPending_type_1_2($pending, $balances, $currency);
@@ -2902,16 +2913,17 @@ class Ledger extends BaseModel
    *
    * Return an array of transaction ids.  Return false if there are no
    * transaction ids run.
+   *
+   * @param object
+   * @param array
+   * @param string
+   * @return array
    */
-  protected function completeTransferRunPending_type_1_2(&$pending, &$balances, $currency = null)
+  private function completeTransferRunPending_type_1_2(&$pending, &$balances, $currency = null)
   {
     $transaction_ids = array();
 
     $xroute = &$pending->route;
-    if (is_null($xroute) || empty($xroute))
-    {
-      return false;
-    }
 
     $failed = (property_exists($pending, 'failed')) ? $pending->failed : array();
     $balance_properties = array('global_credits', 'global_discount', 'global_default', 'project_credits', 'project_discount', 'project_default');
@@ -3082,19 +3094,15 @@ class Ledger extends BaseModel
    *
    * @param object
    * @param array
+   * @param string
    * @return array
    */
-  protected static function completeTransferRunPending_type_3(&$pending, &$balances, $currency = null)
+  private static function completeTransferRunPending_type_3(&$pending, &$balances, $currency = null)
   {
     $transaction_ids = array();
 
     $xroute = &$pending->route;
     $charges = &$pending->charges;
-
-    if (is_null($xroute))
-    {
-      return;
-    }
 
     foreach ($xroute as $source_user_id => &$source_projects)
     {
