@@ -99,6 +99,7 @@ $(function(){
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
     var errorBox = form.parent().find('div#error-box');
+    var bid_increment = $('input[name="bid-increment"]');
 
     if( $('input[name="bid"]').val() != null )
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,| /g, ''));
@@ -125,7 +126,7 @@ $(function(){
               var tail = $('input[name="bid-increment"]').val();
               $('div#view-bid').html('$'+ bid + tail);
               $('input[name="bid"]').val('');
-              $('input[name="view-bid"]').val(data.bid);
+              $('input[name="view-bid"]').val(data.bid + ' ' + bid_increment);
             }
             if( 'upfront_payment' in data ) {
               $('div#view-upfront-payment').html(data.upfront_payment);

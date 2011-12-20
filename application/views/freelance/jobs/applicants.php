@@ -53,7 +53,7 @@
             <div class = "span-13 last right">
               Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
             </div>
-          <? elseif( $application->is('hired') ): ?>
+          <? elseif( $hired ): ?>
             <span class="header-25">Hired</span>
             <div class = "span-8 last right">
               <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id="head">View Workroom </a>
@@ -75,7 +75,7 @@
             <? if( $application->invited ): ?>
             <span id = "divider"></span>
             <span class = "icon-invitation-applied">
-              <? if( $application->is('hired') ): ?>
+              <? if( $hired ): ?>
                 <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
               <? elseif($application->is('pending')): ?>
                 <?= 'Job Offer Sent.'?>
@@ -236,20 +236,25 @@
 
       <div class = "right-col span-12 last">
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
-          <? $this->load->view('chat/comment-thread'); ?>
-    <? if( !$job->allowMessage($this->auth_user) and $this->auth_user->id == $application->provider_id): ?>
-        <div>
-          <b>Your application status has been changed. If the Employer decides to initiate contact, their message will show here.</b>
-        </div>
-    <? elseif( !$job->allowMessage($application->provider_id) and $this->auth_user->isAdministrator() and !($this->auth_user->owns($job) or $this->auth_user->id == $application->provider_id)): ?>
-        <div>
-          <b>The contractor's application status has been changed, and they cannot currently send messages</b>
-        </div>
-    <? elseif( $this->auth_user->owns($job) and $application->is('hired') ): ?>
-        <div>
-          <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">contract page</a></b>
-        </div>
-    <? endif ?>
+        <? $comments = $this->comment->application( $application ) ?>
+        <? 
+          if( count($comments) != 0 )
+            $this->load->view('chat/comment-thread');
+          elseif( !$hired )
+            if( $this->auth_user->owns($job) )
+              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+            elseif( $this->auth_user->isAdministrator() )
+              echo '<b>There has been no messages sent</b>';
+        ?>
+
+        <? if( $hired ): ?>
+          <? if( $this->auth_user->owns($job) ): ?>
+            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+          <? elseif( $this->auth_user->isAdministrator() ): ?>
+            <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+          <? endif ?>
+        <? endif ?>
+
         </div>
         <? if( $acceptable and !$hired ): ?>
           <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">
