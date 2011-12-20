@@ -39,7 +39,7 @@
       <div class = "skills-container"  id = "body">
         <?= form_hidden('field_id', $skill->id) ?>
         <div class = "span-4 last"><?= $skill->_html->name ?></div>
-        <div class="left"><?= starRating(round($skill->level)) ?></div>
+        <div class="left"><?= skillRating(round($skill->level)) ?></div>
         
       </div>
       <? if( $edit ): ?>

@@ -24,6 +24,12 @@
     $number = round($number,0);
     return '<img src="/application/images/stars/stars-'.$number.'.png" alt="'.$number.' stars" />';
   }
+
+  function skillRating($number)
+  {
+    $number = round($number,0);
+    return '<img src="/application/images/bars/bars-'.$number.'.png" alt="'.$number.' bars" />';
+  }
   
   function to_number(&$money)
   {

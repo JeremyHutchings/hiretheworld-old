@@ -11,7 +11,7 @@
 <div class = "skills-container"  id = "body">
   <?= form_hidden('field_id', $id) ?>
   <div class = "span-4 last"><?= $skill ?></div>
-  <div class="left"><?= starRating(round($level)) ?></div>
+  <div class="left"><?= skillRating(round($level)) ?></div>
 </div>
 <div class = "span-15 highlight hidden" id = "body-edit">
 </div>
