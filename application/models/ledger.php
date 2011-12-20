@@ -120,7 +120,7 @@ class Ledger extends BaseModel
   /** @var integer */
   var $invoice_id;
   /** @var integer parent transaction id*/
-  var $parent_transaction_id;
+  var $parent_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -1004,8 +1004,8 @@ class Ledger extends BaseModel
       // reverse)
       // - parent transaction id points to the transaction that we are
       //   undoing
-      $source->parent_transaction_id = $source->transaction_id;
-      $target->parent_transaction_id = $target->transaction_id;
+      $source->parent_id = $source->transaction_id;
+      $target->parent_id = $target->transaction_id;
 
       $source->id = null;
       $source->modified = $self->modified;
@@ -2420,8 +2420,9 @@ class Ledger extends BaseModel
 
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['balances'] = $obj;
 
-        // transaction ids are tracked too
+        // transaction ids and amounts are tracked too
         $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'] = array();
+        $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_amounts'] = array();
       }
 
       // handle type 3 transfers
@@ -2431,6 +2432,7 @@ class Ledger extends BaseModel
       }
 
       $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_ids'][$source->transaction_id] = $source->payment_method_id;
+      $xroute[$source->user_id][$source->project_id][$target->user_id][$target->project_id]['transaction_amounts'][$source->transaction_id] = $source->debit;
 
       // $charges
       if (!isset($charges[$source->user_id][$source->payment_method_id]))
@@ -3145,6 +3147,7 @@ class Ledger extends BaseModel
                 // all-or-nothing transfer from project account to
                 // default account
                 self::roundToTolerance($amount);
+                self::roundToTolerance($project_balance->default);
                 if ($amount <= $project_balance->default)
                 {
                   $transaction_balance->global_default -= $amount;
@@ -3157,7 +3160,7 @@ class Ledger extends BaseModel
                   $target_user_id = ($target_user_id ==  'NULL') ? null : $target_user_id;
                   $target_project_id = ($target_project_id == 'NULL') ? null : $target_project_id;
 
-                  self::pushTransactions($transaction_ids, self::transferHelper($amount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
+                  self::pushTransactions($transaction_ids, self::transferHelper($amount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency, null, null, $transaction_id));
 
                   $amount = 0;
                 }
@@ -3313,7 +3316,7 @@ class Ledger extends BaseModel
     $self = new self;
 
     $ci = &get_instance();
-    $ci->db->set('parent_transaction_id', $parent_id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
+    $ci->db->set('parent_id', $parent_id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
 
     return $transaction_ids;
   }
@@ -3626,10 +3629,13 @@ class Ledger extends BaseModel
    * @param string currency
    * @param string note
    * @param integer invoice_id
+   * @param integer parent_id
    * @return mixed integer|false
    */
-  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null)
+  protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
+    self::roundToTolerance($amount);
+
     // if $amount is 0 and we don't have a note, there is probably an
     // error somewhere, so we should log this
     if (($amount == 0) && is_null($note))
@@ -3668,6 +3674,7 @@ class Ledger extends BaseModel
     $source->attr = $source_attr;
     $source->note = $note;
     $source->invoice_id = $invoice_id;
+    $source->parent_id = $parent_id;
 
     if (!$source->save())
     {
@@ -3697,6 +3704,7 @@ class Ledger extends BaseModel
     $target->attr = $target_attr;
     $target->note = null;
     $target->invoice_id = $invoice_id;
+    $target->parent_id = $parent_id;
 
     if (!$target->save())
     {
