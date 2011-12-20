@@ -1002,6 +1002,11 @@ class Ledger extends BaseModel
       // write into new rows (must assume that save is always successful
       // for now, or else we need to find a way to reverse a failed
       // reverse)
+      // - parent transaction id points to the transaction that we are
+      //   undoing
+      $source->parent_transaction_id = $source->transaction_id;
+      $target->parent_transaction_id = $target->transaction_id;
+
       $source->id = null;
       $source->modified = $self->modified;
       $source->save();
@@ -2128,12 +2133,18 @@ class Ledger extends BaseModel
     $transaction_ids = self::withdrawProject($source->debit, $source->user_id, $source->project_id, $source->currency);
     if ($transaction_ids !== false)
     {
+      $batched_transaction_ids = $transaction_ids;
+
       // funds withdrawn: undo pending transfer to balance it out
       $last_transaction_ids = self::undoTransactionIds($source->transaction_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
       }
+
+      // set parent transaction id so that we can refernce it for
+      // reporting later
+      self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id);
 
       // set completed attribute for processed pending transactions
       $completed_transaction_ids = $last_transaction_ids;

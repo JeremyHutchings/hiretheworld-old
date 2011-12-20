@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -3401,6 +3401,60 @@ class LedgerTest extends CIUnit_TestCase
   /**
    * test completeTransfer
    *
+   * test type 3 transfers only
+   * - check parents
+   */
+  public function testCompleteTransfer_parent_type3()
+  {
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+
+    // transfer out of a project (enough funds)
+    $transaction_ids = array();
+    $amount = 1.23;
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, 'note', null, true, true);
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
+
+    // check parent
+    for ($i = 7; $i <= 10; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals(5, $ledger->parent_transaction_id, "should match parent transaction id");
+    }
+/*
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer out of project (not enough funds initially)
+    $transaction_ids = array();
+    $amount = 2.34;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals($amount, Ledger::userBalance(1, null));
+    $this->assertFloatEquals(0, Ledger::userBalance(1, 99));
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+*/
+  }
+
+  /**
+   * test completeTransfer
+   *
    * test real transfers (1)
    * - example of escrow funding
    */
@@ -3525,7 +3579,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCompleteTransfer_real_1d()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
