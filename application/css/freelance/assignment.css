@@ -2,6 +2,9 @@
   width: 960px;
   min-height: 700px;
 }
+#workroom h3 {
+  display: block;
+}
 
 #workroom .sidebar {
   margin-top: 1px;

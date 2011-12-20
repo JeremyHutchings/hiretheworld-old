@@ -45,4 +45,38 @@
     &nbsp;
   <? endif ?>
   </span>
+
+  <? if( $assignment->isEnded() ): ?>
+  <div id="feedback-box" class="span-17 prepend-top">
+    <? if( $assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment) ): ?>
+      <hr />
+      <h3>Feedback for Employer</h3>
+      <div class="span-7 last append-bottom prepend-top">
+      <? foreach( $client_ratings as $cur ): ?>
+        <div class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+        <div class="span-3 last"><?= starRating($cur->value) ?></div>
+      <? endforeach ?>
+      </div>
+      <div class="span-10 last append-bottom prepend-top">
+        <div class="header-lg">Comments:</div>
+        <?= nl2br($client_comments) ?>
+      </div>
+    <? endif ?>
+
+    <? if( ( $assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment) ) or $this->auth_user->owns($assignment) ): ?>
+      <hr />
+      <h3>Feedback for Contractor</h3>
+      <div class="span-7 last append-bottom prepend-top">
+      <? foreach ($provider_ratings as $cur): ?>
+        <div class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+        <div class="span-3 last"><?= starRating($cur->value) ?></div>
+      <? endforeach ?>
+      </div>
+      <div class="span-10 last append-bottom prepend-top">
+        <div class="header-lg">Comments:</div>
+        <?= nl2br($provider_comments) ?>
+      </div>
+    <? endif ?>
+  </div>
+  <? endif ?>
 </div>
