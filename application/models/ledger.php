@@ -2981,92 +2981,21 @@ class Ledger extends BaseModel
 
             // global credits may be type 1 or type 2
             $isType1 = ($source_user_id == $target_user_id);
+            $noProjectTransition = (($source_project_id === $target_project_id) || is_null($source_project_id));
 
-            self::roundToTolerance($balance->global_credits);
-            if ($balance->global_credits > 0)
+            $transaction_amounts = $payment_methods['transaction_amounts'];
+            foreach ($transaction_amounts as $transaction_id => $amount)
             {
-              $target_attr = ($isType1) ? self::$_ATTR['htwcredit'] : self::$_ATTR['default'];
-
-              if ($source_project_id === $target_project_id)
-              {
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
-              }
-              else
-              {
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $source_user_id, $source_project_id, self::$_TYPE['default'], null, $currency));
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_credits, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
-              }
-
-              $balances[$target_user_id_str][$target_project_id_str]->credits += $balance->global_credits;
-              $balance->global_credits = 0;
             }
 
-            self::roundToTolerance($balance->global_discount);
-            if ($balance->global_discount > 0)
-            {
-              $target_attr = ($isType1) ? self::$_ATTR['htwdiscount'] : self::$_ATTR['default'];
-
-              if ($source_project_id === $target_project_id)
-              {
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_discount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
-              }
-              else
-              {
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_discount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $source_user_id, $source_project_id, self::$_TYPE['default'], null, $currency));
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_discount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
-              }
-
-              $balances[$target_user_id_str][$target_project_id_str]->discount += $balance->global_discount;
-              $balance->global_discount = 0;
-            }
-
-            // cash transfers work the same for type 1 or type 2
-            self::roundToTolerance($balance->global_default);
-            if ($balance->global_default > 0)
-            {
-              if ($source_project_id === $target_project_id)
-              {
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_default, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
-              }
-              else
-              {
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_default, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
-                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_default, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
-              }
-
-              $balances[$target_user_id_str][$target_project_id_str]->default += $balance->global_default;
-              $balance->global_default = 0;
-            }
+            self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $balances, 'credits', $balance, 'global_credits', 'htwcredit');
+            self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $balances, 'discount', $balance, 'global_discount', 'htwdiscount');
+            self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $balances, 'default', $balance, 'global_default', 'default');
 
             // project credits are always a type 2 transfer
-
-            self::roundToTolerance($balance->project_credits);
-            if ($balance->project_credits > 0)
-            {
-              self::pushTransactions($transaction_ids, self::transferHelper($balance->project_credits, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
-
-              $balances[$target_user_id_str][$target_project_id_str]->credits += $balance->project_credits;
-              $balance->project_credits = 0;
-            }
-
-            self::roundToTolerance($balance->project_discount);
-            if ($balance->project_discount > 0)
-            {
-              self::pushTransactions($transaction_ids, self::transferHelper($balance->project_discount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
-
-              $balances[$target_user_id_str][$target_project_id_str]->discount += $balance->project_discount;
-              $balance->project_discount = 0;
-            }
-
-            self::roundToTolerance($balance->project_default);
-            if ($balance->project_default > 0)
-            {
-              self::pushTransactions($transaction_ids, self::transferHelper($balance->project_default, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
-
-              $balances[$target_user_id_str][$target_project_id_str]->default += $balance->project_default;
-              $balance->project_default = 0;
-            }
-
+            self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $balances, 'credits', $balance, 'project_credits', 'htwcredit');
+            self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $balances, 'discount', $balance, 'project_discount', 'htwdiscount');
+            self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $balances, 'default', $balance, 'project_default', 'default');
           }
 
         }
@@ -3076,6 +3005,83 @@ class Ledger extends BaseModel
     }
 
     return (empty($transaction_ids)) ? false : $transaction_ids;
+  }
+
+  /**
+   * helper for completeTransferRunPending_type_1_2
+   *
+   * @param array transaction_ids
+   * @param integer source_user_id
+   * @param integer source_project_id
+   * @param integer target_user_id
+   * @param integer target_project_id
+   * @param string currency
+   * @param array global balances
+   * @param string global balances type
+   * @param object balance
+   * @param string balance type
+   * @param string attribute
+   * @return void
+   */
+  private static function completeTransferRunPending_type_1_2_global_helper(&$transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, &$global_balances, $global_balances_type, &$balance, $balance_type, $attr)
+  {
+    self::roundToTolerance($balance->$balance_type);
+    if ($balance->$balance_type > 0)
+    {
+      $isType1 = ($source_user_id == $target_user_id);
+      $noProjectTransition = (($source_project_id === $target_project_id) || is_null($source_project_id));
+
+      $target_attr = ($isType1) ? self::$_ATTR[$attr] : self::$_ATTR['default'];
+
+      if ($noProjectTransition)
+      {
+        self::pushTransactions($transaction_ids, self::transferHelper($balance->$balance_type, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR[$attr], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
+      }
+      else
+      {
+        self::pushTransactions($transaction_ids, self::transferHelper($balance->$balance_type, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR[$attr], $source_user_id, $source_project_id, self::$_TYPE['default'], null, $currency));
+        self::pushTransactions($transaction_ids, self::transferHelper($balance->$balance_type, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR[$attr], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
+      }
+
+      $target_user_id_str = (is_null($target_user_id)) ? 'NULL' : $target_user_id;
+      $target_project_id_str = (is_null($target_project_id)) ? 'NULL' : $target_project_id;
+
+      $global_balances[$target_user_id_str][$target_project_id_str]->$global_balances_type += $balance->$balance_type;
+      $balance->$balance_type = 0;
+    }
+
+  }
+
+  /**
+   * helper for completeTransferRunPending_type_1_2
+   *
+   * @param array transaction_ids
+   * @param integer source_user_id
+   * @param integer source_project_id
+   * @param integer target_user_id
+   * @param integer target_project_id
+   * @param string currency
+   * @param array global balances
+   * @param string global balances type
+   * @param object balance
+   * @param string balance type
+   * @param string attribute
+   * @return void
+   */
+  private static function completeTransferRunPending_type_1_2_project_helper(&$transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, &$global_balances, $global_balances_type, &$balance, $balance_type, $attr)
+  {
+    self::roundToTolerance($balance->$balance_type);
+    if ($balance->$balance_type > 0)
+    {
+      self::pushTransactions($transaction_ids, self::transferHelper($balance->$balance_type, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR[$attr], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
+
+      $target_user_id_str = (is_null($target_user_id)) ? 'NULL' : $target_user_id;
+      $target_project_id_str = (is_null($target_project_id)) ? 'NULL' : $target_project_id;
+
+      $global_balances[$target_user_id_str][$target_project_id_str]->$global_balances_type += $balance->$balance_type;
+      $balance->$balance_type = 0;
+    }
+
   }
 
   /**
