@@ -98,9 +98,11 @@ class Assignments extends CI_Controller {
     if( $this->auth_user->owns($this->assignment->job()) )
     {
       $this->load->model('payment', 'payment', true);
+      $this->load->model('paymentMethod', 'paymentMethod', true);
 
       $data['assignment'] = $this->assignment;
       $data['paymentObject'] = $this->payment;
+      $data['paymentMethodObject'] = $this->paymentMethod;
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $this->assignment->application();
