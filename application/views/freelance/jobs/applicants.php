@@ -249,9 +249,9 @@
 
         <? if( $hired ): ?>
           <? if( $this->auth_user->owns($job) ): ?>
-            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
           <? elseif( $this->auth_user->isAdministrator() ): ?>
-            <b><a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+            <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
           <? endif ?>
         <? endif ?>
 
