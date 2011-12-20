@@ -2571,10 +2571,11 @@ class Ledger extends BaseModel
   }
 
   /**
-   * process type 2 global transfers
+   * process type 1 and 2 global transfers
    *
    * Helper method for completeTransferByCurrency.
-   * - type 1 transfers are between projects of the same user
+   * - type 1 transfers are from a user's default account to a project
+   *   account
    * - type 2 transfers are between users
    *
    * $type can be either 1 or 2.  Make sure that we do not process type
