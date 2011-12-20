@@ -2798,6 +2798,12 @@ class Ledger extends BaseModel
     {
       foreach ($payment_methods as $payment_method_id => &$amount)
       {
+        // don't try to run charges if there is nothing to run
+        if ($amount <= 0)
+        {
+          continue;
+        }
+
         $last_transaction_ids = self::fundUser($amount, $user_id, $payment_method_id, $currency);
         if ($last_transaction_ids === false)
         {
