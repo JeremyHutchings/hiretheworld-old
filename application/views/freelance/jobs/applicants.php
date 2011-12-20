@@ -54,14 +54,14 @@
               Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
             </div>
           <? elseif( $hired ): ?>
-            <span class="header-25">Hired</span>
+            <span class="header-25">
+              <?= ($application->is('hired')) ? 'Hired' : 'Work Completed' ?>
+            </span>
             <div class = "span-8 last right">
               <a href = "<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>" id="head">View Workroom </a>
               <span id = "divider"></span>
               <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
             </div>
-          <? elseif( $application->is('completed') or $application->is('finalized') ): ?>
-            <span class="header-25">Work Completed</span>
           <? endif ?>
         </div>
         <? endif ?>
