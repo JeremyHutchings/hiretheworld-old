@@ -36,7 +36,7 @@
       <? endif ?>
     </div>
 
-    <? if($edit): ?>
+    <? if(false and $edit): ?>
       <div class = "relative span-12" id = "status-container">
         <form id="profileStatus-form" action="<?= site_url('users/processProfileStatus') ?>" method="post">
           <?= form_textarea(array('name' => 'status', 'id' => 'status', 'maxlength'=>140, 'class'=>'span-12')) ?>
@@ -45,7 +45,7 @@
         <div class = "span-14 hidden" id = "status-box">
         </div>
       </div>
-    <? elseif(!empty($user->status)): ?>
+    <? elseif(false and !empty($user->status)): ?>
       <div class = "span-14" id = "status-box">
         <?= $user->status ?>
       </div>

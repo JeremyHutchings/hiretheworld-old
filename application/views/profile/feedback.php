@@ -13,8 +13,8 @@
           This person does not have a feedback yet.
         </div>
       <? else: ?>
-        <div class ="span-7 header-lg last append-bottom">Feedback Average
-          <?= '('.$numberOfActivities.')' ?>
+        <div class ="span-7 header-lg last append-bottom">Base on 
+          <?= $numberOfActivities ?> review<?=($numberOfActivities>1)?'s':''?>.
         </div>
         <div class='span-7 last'>
           <? foreach ($feedback as $cur): ?>
