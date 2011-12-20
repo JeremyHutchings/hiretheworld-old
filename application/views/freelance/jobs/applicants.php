@@ -17,70 +17,70 @@
   <? // CANDIDATE ?>
   <div class="candidate">
 
-    <? // CANDIDATE HEADER ?>
+    <? // CANDIDATE HEADER ?>    
     <div class = "span-24 last candidate-header bg-dark-grey">
-      <div class = "span-24 last" id = "header-top">
-      <? // HEADER > AVATAR ?>
-      <div class="span-2 align-center" id = "avatar-container">
-        <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
-          <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
-        </a>
-        <? $badge = $candidate->htwApproved(); ?>
-        <? if( $badge ): ?>
-          <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
-          <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
-        <? endif ?>
-      </div>
-
-      <? // HEADER > SUMMARY (name, title, country, status, actions) ?>
-      <div class="span-22 last">
-        <? // Name and title ?>
-        <? $span = ($application->is('completed') or $application->is('finalized')) ? 15 : 18; ?>
-        <div class = "span-<?= $span ?> header-xxlg">
-          <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>
+      <div class = "span-24 last top">
+        <? // HEADER > AVATAR ?>
+        <div class="span-2 align-center" id = "avatar-container">
+          <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
+            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
+          </a>
+          <? $badge = $candidate->htwApproved(); ?>
+          <? if ($badge): ?>
+            <img src="<?= $badge->url(); ?>" class="badge">
+            <div class="help-content hidden"><?= $badge->_html->description ?></div>
+          <? endif ?>
         </div>
 
-        <? // Current application status ?>
-        <? if( $acceptable and !$pending and !$hired ) : ?>
-          <a href="#" title="Offer Contract" class="action medium narrow" id = "hire-button">Hire</a>
-         <div class = "span-8 last right">
-          <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
-        </div>
-        <? else: ?>
-        <div class = "span-<?= 21-$span ?> right">
-          <? if( $application->is('pending') ): ?>
-            <span class="header-25">Pending</span>
-            <div class = "span-13 last right">
-              Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
-            </div>
-          <? elseif( $hired ): ?>
-            <span class="header-25">
-              <?= ($application->is('hired')) ? 'Hired' : 'Work Completed' ?>
-            </span>
-            <div class = "span-8 last right">
-              <a href = "<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>" id="head">View Workroom </a>
+        <? // HEADER > SUMMARY (name, title, country, status, actions) ?>
+        <div class="span-22 last">
+          <? // Name and title ?>
+          <? $span = ($application->is('completed') or $application->is('finalized')) ? 15 : 18; ?>
+          <div class = "span-<?= $span ?> header-xxlg">
+            <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>
+          </div>
+
+          <? // Current application status ?>
+          <? if( $acceptable and !$pending and !$hired ) : ?>
+            <a href="#" title="Offer Contract" class="action medium narrow" id = "hire-button">Hire</a>
+           <div class = "span-8 last right">
+            <a href="<?= site_url('freelance/applications/reject/'.$application->id) ?>" title="Decline application" id = "decline-link">Decline Application</a>
+          </div>
+          <? else: ?>
+          <div class = "span-<?= 21-$span ?> right">
+            <? if( $application->is('pending') ): ?>
+              <span class="header-25">Pending</span>
+              <div class = "span-13 last right">
+                Your job offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
+              </div>
+            <? elseif( $hired ): ?>
+              <span class="header-25">
+                <?= ($application->is('hired')) ? 'Hired' : 'Work Completed' ?>
+              </span>
+              <div class = "span-8 last right">
+                <a href = "<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>" id="head">View Workroom </a>
+                <span id = "divider"></span>
+                <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
+              </div>
+            <? endif ?>
+          </div>
+          <? endif ?>
+
+          <? // Country and accepted invitation indicator - if applicable ?>
+          <div class = "span-10">
+            <div class = "span-10 left-links">
+              <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
               <span id = "divider"></span>
-              <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
+              <a href = "<?= site_url('profile/'.$candidate->user_name.'/portfolio') ?>">View Portfolio</a>
+              <? if( $application->invited ): ?>
+              <span id = "divider"></span>
+              <span class = "icon-invitation-applied">
+                Invitation Accepted
+              </span>
+            <? endif ?>
             </div>
-          <? endif ?>
-        </div>
-        <? endif ?>
-
-        <? // Country and accepted invitation indicator - if applicable ?>
-        <div class = "span-10">
-          <div class = "span-10 left-links">
-            <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
-            <span id = "divider"></span>
-            <a href = "<?= site_url('profile/'.$candidate->user_name.'/portfolio') ?>">View Portfolio</a>
-            <? if( $application->invited ): ?>
-            <span id = "divider"></span>
-            <span class = "icon-invitation-applied">
-              Invitation Accepted
-            </span>
-          <? endif ?>
           </div>
         </div>
-      </div>
       </div>
 
       <hr />
@@ -221,7 +221,7 @@
             <?= form_label('I have enough applicants', 'job-close'.$candidate->id) ?>
           </div>
           <div class = "span-6 prepend-top align-right" id = "hire-action">
-            <a class = "cancel-hire-button action small" href = "#">Cancel</a>
+            <a class = "cancel-hire-button action silver small" href = "#">Cancel</a>
             <a class = "offer-contract-button action small" href = "#">Offer Contract</a>
           </div>
         </div>

@@ -86,7 +86,6 @@ $(function(){
     });
   });
 
-
   $('a.offer-contract-button').click(function(ev){
     ev.preventDefault();
     var form = $(this).parents('form#message-box');
@@ -146,12 +145,27 @@ $(function(){
   });
 
   $('span#delete-file-icon').live('click',function(ev)
-    {
-      var fileinputs = $(this).parents('div.fileinputs');
-      fileinputs.find('input[name = "attachment"]').val('');
-      fileinputs.find('span#upload-file-name').html('');
-      $(this).hide();
-    })
+  {
+    var fileinputs = $(this).parents('div.fileinputs');
+    fileinputs.find('input[name = "attachment"]').val('');
+    fileinputs.find('span#upload-file-name').html('');
+    $(this).hide();
+  });
+
+  $("img.badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
 });
 
 // allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message
