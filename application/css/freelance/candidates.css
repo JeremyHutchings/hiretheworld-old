@@ -18,6 +18,11 @@
   padding-left: 6px;
 }
 
+.candidate-header .top,
+.candidate-header.top {
+  height: 70px;
+}
+
 .candidate-header .right {
   float: right;
   text-align: right;
@@ -141,24 +146,9 @@
   margin-left:10px;
 }
 
-img.approval_badge {
-  position: absolute;
-  left: 55px;
-  top: 37px;
-}
-
-.approval_badge_tooltip
-{
-  float: left;
-  display: none;
-  z-index: 999;
-  left: 78px;
-  top: 40px;
-  white-space: nowrap;
-  position: absolute;
-  overflow: visible;
-  background: #383230;
-  color: white;
-  font-size: 9pt;
-  padding: 0px 2px 0px 2px;
+img.badge {
+  position: relative;
+  z-index: 10;
+  left: 25px;
+  top: -25px;
 }

@@ -372,6 +372,21 @@ $(function() {
     $(this).siblings('.approval_badge_tooltip').css('display','none');
   });
 
+  $("img.badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
+
 });
 
 $(window).load(function() {
