@@ -29,12 +29,12 @@
       </div>
 
       <div class="span-22 last">
-        <div class = "span-19 header-lg last">
+        <div class = "span-22 header-lg last">
           <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
           <?= $candidate->_html->title ?>
         </div>
 
-        <div class = "span-19 last">
+        <div class = "span-22 last">
           <div class="span-1 last">
             <? $country = $candidate->address()->country() ?>
             <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
@@ -47,14 +47,13 @@
             <? // @todo: invitation is declined ?>
 
             <? else: ?>
-            <div class = "span-6 last icon-invitation-applied">
-              <? if( $application->is('hired') ): ?>
-                <?= $candidate->_html->displayName(false) . ' Is Hired. ' ?>
+            <div class = "span-8 last icon-invitation-applied">
+              <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
+                Hired.
               <? elseif( $application->is('pending') ): ?>
                  Job Offer Sent.
               <? elseif( $application->is('applied') ): ?>
-                <?= $candidate->_html->displayName(false) . ' Has Applied. ' ?>
-                <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id).'#'.$job->title.$application->id ?>" >View Application</a>
+                Applied. <a href = "<?= site_url('freelance/jobs/applicants/'.$job->id).'#'.$job->title.$application->id ?>" >View Application</a>
               <? endif ?>
             </div>
             <? endif ?>
