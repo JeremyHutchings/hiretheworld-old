@@ -2344,6 +2344,9 @@ class Ledger extends BaseModel
       $source = $transaction_pair[0];
       $target = $transaction_pair[1];
 
+      $source->user_id = (is_null($source->user_id)) ? 'NULL' : $source->user_id;
+      $target->user_id = (is_null($target->user_id)) ? 'NULL' : $target->user_id;
+
       $source->project_id = (is_null($source->project_id)) ? 'NULL' : $source->project_id;
       $target->project_id = (is_null($target->project_id)) ? 'NULL' : $target->project_id;
 
@@ -2795,6 +2798,12 @@ class Ledger extends BaseModel
     {
       foreach ($payment_methods as $payment_method_id => &$amount)
       {
+        // don't try to run charges if there is nothing to run
+        if ($amount <= 0)
+        {
+          continue;
+        }
+
         $last_transaction_ids = self::fundUser($amount, $user_id, $payment_method_id, $currency);
         if ($last_transaction_ids === false)
         {
@@ -2936,7 +2945,16 @@ class Ledger extends BaseModel
             if ($balance->global_credits > 0)
             {
               $target_attr = ($isType1) ? self::$_ATTR['htwcredit'] : self::$_ATTR['default'];
-              self::pushTransactions($transaction_ids, self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
+
+              if ($source_project_id === $target_project_id)
+              {
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
+              }
+              else
+              {
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_credits, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $source_user_id, $source_project_id, self::$_TYPE['default'], null, $currency));
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_credits, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
+              }
 
               $balances[$target_user_id_str][$target_project_id_str]->credits += $balance->global_credits;
               $balance->global_credits = 0;
@@ -2946,7 +2964,16 @@ class Ledger extends BaseModel
             if ($balance->global_discount > 0)
             {
               $target_attr = ($isType1) ? self::$_ATTR['htwdiscount'] : self::$_ATTR['default'];
-              self::pushTransactions($transaction_ids, self::transferHelper($balance->global_discount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
+
+              if ($source_project_id === $target_project_id)
+              {
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_discount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
+              }
+              else
+              {
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_discount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $source_user_id, $source_project_id, self::$_TYPE['default'], null, $currency));
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_discount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency));
+              }
 
               $balances[$target_user_id_str][$target_project_id_str]->discount += $balance->global_discount;
               $balance->global_discount = 0;
@@ -2956,7 +2983,15 @@ class Ledger extends BaseModel
             self::roundToTolerance($balance->global_default);
             if ($balance->global_default > 0)
             {
-              self::pushTransactions($transaction_ids, self::transferHelper($balance->global_default, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
+              if ($source_project_id === $target_project_id)
+              {
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_default, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
+              }
+              else
+              {
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_default, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
+                self::pushTransactions($transaction_ids, self::transferHelper($balance->global_default, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency));
+              }
 
               $balances[$target_user_id_str][$target_project_id_str]->default += $balance->global_default;
               $balance->global_default = 0;
