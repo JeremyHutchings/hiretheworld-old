@@ -75,6 +75,12 @@
  * payment method remain pending.  All other transactions will complete
  * normally.
  *
+ * !!! IMPORTANT !!!  Because queued transactions will try to complete
+ * immediately if possible, the order of transactions matters!  Debits
+ * should be requested against a project account before credits are
+ * transferred in.  This will ensure that any credits transferred into a
+ * project account will not get used immediately.
+ *
  * See the end of this file for expected usage scenarios.
  *
  * @package Application
