@@ -44,7 +44,7 @@
 
 <? // WORKROOM HEADER BAR ?>
 <div class="section-header">
-  <div><h4>Workroom:&nbsp;<?= $application->_html->title() ?></h4></div>
+  <h4>Workroom:&nbsp;<?= $application->_html->title() ?></h4>
   <? if( $assignment->isActive() ): ?>
   <span class="contract-status icon-status-green icon-right">Contract is active</span>
   <? else: ?>

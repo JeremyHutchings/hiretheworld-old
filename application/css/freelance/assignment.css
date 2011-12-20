@@ -24,6 +24,8 @@
   font-weight: bold;
   margin: 10px;
   line-height: 15px;
+  display: block;
+  float: left;
 }
 
 /* Sub-caption */
