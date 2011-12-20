@@ -22,7 +22,7 @@
       <div class = "span-24 last" id = "header-top">
       <? // HEADER > AVATAR ?>
       <div class="span-2 align-center" id = "avatar-container">
-        <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
+        <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
           <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
         </a>
         <? $badge = $candidate->htwApproved(); ?>
@@ -56,7 +56,7 @@
           <? elseif( $hired ): ?>
             <span class="header-25">Hired</span>
             <div class = "span-8 last right">
-              <a href = "<?= site_url('freelance/assignments/view/'.$application->assignment()->id.'/') ?>" id="head">View Workroom </a>
+              <a href = "<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>" id="head">View Workroom </a>
               <span id = "divider"></span>
               <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
             </div>
