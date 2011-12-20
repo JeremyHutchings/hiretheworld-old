@@ -151,21 +151,6 @@ $(function(){
     fileinputs.find('span#upload-file-name').html('');
     $(this).hide();
   });
-
-  $("img.badge").each(function(){
-    $(this).qtip({
-      content: $(this).next('.help-content').html(),
-      style: {
-        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
-      },
-      position: {
-        my: 'left center',
-        at: 'right center'
-      },
-      show: 'mouseover',
-      hide: 'mouseout'
-    });
-  });
 });
 
 // allows the freelancer to close the box on the freelance/jobs/view page if the employer included an invite message
