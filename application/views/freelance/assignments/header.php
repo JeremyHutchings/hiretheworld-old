@@ -6,7 +6,9 @@
     <ul class="links">
       <li><a href="<?= site_url('freelance/assignments/discussion').$assignment->id ?>" class="icon-messages">Send a Message</a></li>
       <li><a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="icon-payments">Make Payment</a></li>
+      <? if( $assignment->isActive() ): ?>
       <li><a href="<?= site_url('freelance/assignments/ending').$assignment->id ?>" class="icon-delete">End Contract</a></li>
+      <? endif ?>
     </ul>
   <? else: ?>
     <? $user = $job->owner(); ?>
