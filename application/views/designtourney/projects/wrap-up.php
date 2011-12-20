@@ -7,7 +7,7 @@
           <? foreach( $winners as $winner ): $winner = $projectWinnerObject->load($winner) ?>
             <div class="prize-dashboard">
               <div class="prize-status">
-                <a href="#prize-<?= $winner->prize_rank ?>">Prize <?= $winner->prize_rank ?></a>
+                <?= $winner->requiresRating() ? '<a href="#prize-'. $winner->prize_rank .'">' : '<b>' ?>Prize <?= $winner->prize_rank ?><?= $winner->requiresRating() ? '</a>' : '</b>' ?>
                 <? if( ($project->status == project::$_STATUS['Complete']) || ($winner->confirmed and ( !$winner->requiresRating() or $this->auth_user->rated($winner) ) ) ): ?>
                   <p>Status: <img src="<?= site_url('application/images/status-3.png') ?>" alt="Done" /></p>
                   <p class="status-text">complete</p>
