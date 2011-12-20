@@ -108,7 +108,18 @@ class Assignments extends CI_Controller {
       $data['application'] = $this->assignment->application();
 
       $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
+      $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
+      $data['years'] = array();
+      $data['years'][''] = 'Select One ...';
+      for( $i = 0; $i <= 10; $i++ )
+      {
+        $year = date('y') + $i;
+        $data['years'][$year] = date('Y') + $i;
+      }
 
+      $this->load->model_only('candidate');
+      $this->load->model('country');
+      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['assets'] = get_assets('freelance/assignments/payment-form');
       $data['section'] = 'payments';
       $data['page'] = 'payment-form';

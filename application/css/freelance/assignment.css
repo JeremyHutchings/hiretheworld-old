@@ -197,11 +197,12 @@
   margin-top: 10px;
 }
 
-#workroom label,
-#workroom .label {
+#workroom #new-card label,
+#workroom #new-card .label,
+#workroom #paypal-section label {
   float: left;
   display: block;
-  width: 100px;
+  width: 150px;
   text-align: right;
 }
 
@@ -218,4 +219,15 @@
   float: left;
   height: 80px;
   margin-top: 5px;
+}
+
+#workroom select#countryCode,
+#workroom select[name='paypal-country']{
+  width: 210px;
+}
+
+#workroom #new-card .hint {
+  width: 77px;
+  margin-left: 0px;
+  margin-right: 0px;
 }

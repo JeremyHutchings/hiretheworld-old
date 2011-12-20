@@ -809,7 +809,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/payments.js');
       break;
     case 'freelance/assignments/payment-form':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'path-to-x.css'));
       $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/payment-form.js');
       break;
     case 'freelance/assignments/ending':
