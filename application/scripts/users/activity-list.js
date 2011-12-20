@@ -1,29 +1,11 @@
-
-
-
 $(function()
 {
-
-  var showTooltip = function() {
-    $('div.instance-title.tooltip-hover').live('mouseover', function(){
-      var link = $(this).prev('input[name="img_link"]').val().replace(/&amp;/g, '&');
-      $(this).next('div.tooltip').find('div#image').html($('<img />', { src: link }));
-    });
-
-    $('div.instance-title.tooltip-hover').tooltip({
-      position: 'top center',
-      offset: [-20,0],
-      relative: true
-    }).dynamic();
-  }
-
   var update = function(url) {
     $('#ajax-loader').modal({
       close: false,
       maxHeight: 70,
       maxWidth: 120
     });
-
     $.get(url, function(data){
       $('#list').html(data);
       // javascript doesn't support dots.  to catch all characters, we have to use a character class and its negation. DERP DERP DERP
@@ -38,6 +20,31 @@ $(function()
     });
   }
 
+  var showTooltip = function() {
+    $('div.instance-title.tooltip-hover').each(function(){
+      var link = $(this).next('input[name="img_link"]').val().replace(/&amp;/g, '&');
+      var self = $(this);
+      self.qtip({
+        content: 
+        {
+          // Set the text to an image HTML string with the correct src URL to the loading image you want to use
+          text: '<img class="throbber" src="'+link+'" alt= "loading..."/>',
+          title: {
+             text: 'Winning entry for '+$(this).text(), // Give the tooltip a title using each elements text
+          }
+         },
+        position: {
+          my: 'right center',
+          at: 'left center'
+        },
+        style: {
+          classes: 'ui-tooltip-light',
+          width: 370
+        }
+      });
+    });
+
+  }
   showTooltip();
 
 	$('input[name="current_filter"]').val('all');

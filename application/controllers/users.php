@@ -2062,7 +2062,6 @@ class Users extends CI_Controller {
     $this->load->library('pagination');
     $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
     $config['total_rows'] = ceil( $data['filteredActivities'] / 5 );
-    //$config['uri_segment'] = 4;
     $config['num_links'] = 3;
     $config['per_page'] = 1;
     $config['cur_page'] = $per_page;

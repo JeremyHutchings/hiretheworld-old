@@ -35,17 +35,9 @@
   </div>
 <? endif ?>
 
-<?
-  $project_id = 0;
-  $project_type = 0;
-?>
-
 <? foreach( $activities as $activity ): ?>
   <? 
-    if($project_type == 2 and $project_id == $activity->project_id) continue;
     $budget = ''; 
-    $project_id = $activity->project_id;
-    $project_type = $activity->project_type;
     $project = systemproject::factory($activity->project_type, $activity->project_id);
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
     switch($project->project_get_type())
@@ -65,55 +57,60 @@
     }
 
     // have to get the entry id for design contests 
-    if($activity->project_type == 2 and $activity->user_type == 'pr')
+    if($project->project_get_type() == 2 and $activity->user_type == 'pr')
     {
       $entry = $entryObj->read($activity->object_id);
       $bucket = $entry->project()->thumbsBucket();
       $container = $this->config->item('container_bucket');
       $link = get_link($container, $bucket.'/'.$entry->name());
-      form_hidden('img_link', $link);
     }
   ?>
   <hr class="span-14 activity-separator"/>
   <div class="activity-instance span-13 append-bottom <?= $project->getTypeIcon() ?>">
-    <div itemscope="itemscope" itemtype="http://schema.org/Event" class="instance-info span-6">
-      <div itemprop="name" class="instance-title <?=($project->project_get_type() == 2 and $activity->user_type == 'pr')?'tooltip-hover':''?>"><a href="<?=$url?>"><?= $project->project_get_name() ?></a></div>
-      <? if($project->project_get_type() == 2): ?>
-        <div class="tooltip">
-          <div id = "image"></div>
-          <div class="text-left font-white word-wrap">
-            The winning entry for Design Contest <?=$project->project_get_name() ?>
-          </div>
-        </div>
+    <div itemscope="itemscope" itemtype="http://schema.org/Event" class="instance-info span-13">
+      <div itemprop="name" class="instance-title span-13 <?=($project->project_get_type() == 2 and $activity->user_type == 'pr')?'tooltip-hover':''?>"><a href="<?=$url?>"><?= (($project->project_get_type() == 2 and $activity->user_type == 'pr')?'Winner - ':'').$project->project_get_name() ?></a></div>
+      <? if($project->project_get_type() == 2 and $activity->user_type == 'pr'): ?>
+        <?= form_hidden('img_link', $link) ?>
       <? endif ?>
-      <div class="span-6 append-bottom">
-      <?= $project->name()?></div>
-      <div class="instance-type span-6 last"><strong>Type: </strong><?= $project->type() ?></div>
-      <div itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" class="instance-budget span-7 last"><strong>Budget: </strong><span itemprop="price"><?= $project->budget() ?></span></div>
+      <div class="span-13 append-bottom">
+        <div class = "left">
+          <?= $project->name()?>
+        </div>
+        <div class = "left divider"></div>
+        <div class = "left"><?= dateShort($project->project_get_date())?></div>
+        <div class = "left divider"></div>
+        <div class = "left" itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" itemprop="price"><?= $project->budget() ?></div>
+      </div>
     </div>
-    <div class="instance-details span-6">
+    <div class="instance-details span-13">
     <? if(!empty($ratings)): ?>
       <? foreach ($ratings as $rating): ?>
+      <? 
+          if($activity->user_type == 'pr')
+            echo '<strong>Employer:</strong> '. $project->owner()->user_name;
+          else
+            if($project->project_get_type() == 2)
+              echo '<strong>Winner:</strong> '. $rating->user_name;
+            else
+              echo '<strong>Contractor:</strong> '. $rating->user_name;
+
+        ?>
+    </div>
+    <div class = "span-13" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
         <? if(!empty($rating->score)): ?>
-          <? foreach ($rating->score as $cur): ?>
-            <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
-              <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
-              <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
-            </div>
-          <? endforeach ?>
-          <div class="span-7 prepend-top append-small append-bottom"><?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?></div>
+          <?
+            $star = 0;
+            foreach ($rating->score as $cur)
+              $star += $cur->value;
+            echo starRating($star/5);
+          ?>
+          <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
         <? else: ?>
-          <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
-            <div itemprop="name" class="span-3 last">Not rated yet</div>
-            <div class="span-3 align-right"><?= starRating(0) ?></div>
-          </div>
+            Not rated yet
         <? endif ?>
       <? endforeach ?>
     <? else: ?>
-      <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
-        <div itemprop="name" class="span-3 last">Not rated yet</div>
-        <div class="span-3 align-right"><?= starRating(0) ?></div>
-      </div>
+      Not rated yet
     <? endif ?>
     </div>
   </div>

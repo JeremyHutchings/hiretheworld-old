@@ -105,9 +105,7 @@ class Assignment extends BaseProject
    */
   public function project_get_name()
   {
-    if(empty($this->application()->provider_title))
-      return $this->job()->project_get_name();
-    return $this->application()->provider_title;
+    return $this->job()->project_get_name();
   }
 
   /**
@@ -523,14 +521,12 @@ class Assignment extends BaseProject
 
   public function budget()
   {
-    return $this->application()->bid();
+    return $this->application()->bid('short');
   }
 
   public function name()
   {
-    if($this->isActive())
-      return 'Work in progress';
-    return 'Work Completed';
+    return empty($this->provider_title)?$this->job->name():$this->provider_title;
   }
 
   public function getTypeIcon()
@@ -724,6 +720,11 @@ class Assignment extends BaseProject
 
   }
 
+  public function owner()
+  {
+    return $this->getRelatedModel('job', 'job_id')->owner();
+  }
+
   /**
    * See superclass documentation.
    *
@@ -753,8 +754,10 @@ class Assignment extends BaseProject
    */
   public function project_get_date()
   {
-    // date is not used
-    return null;
+    $date = empty($this->end_date)? $this->start_date : $this->end_date;
+    if(empty($date)) 
+      return $this->job()->project_get_date();
+    return $date;
   }
 
   /**

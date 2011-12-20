@@ -1738,12 +1738,15 @@ class Project extends BaseProject
     $CI = &get_instance();
     $this->load->model('projectwinner', 'projectwinner');
     $CI->load->model('comment', 'comment', true);
+    $CI->load->model('htw_user', 'user', true);
     foreach($this->winners() as $winner)
     {
       $CI->projectwinner->read($winner->id);
       if ( $user_type == 'client' or $user_id == $this->projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
       {
         $rating->designer_id = $CI->projectwinner->entry()->designer_id;
+        $CI->user->read($rating->designer_id);
+        $rating->user_name = $CI->user->user_name;
         $rating->score = rating::average(false, $user_id, null, $this->projectwinner->id, $this->id);
         $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, $user_type);
         if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
@@ -2205,7 +2208,7 @@ class Project extends BaseProject
 
   public function name()
   {
-    return $this->getContestTypeString();
+    return $this->projectType()->name.' '.$this->getContestTypeString();
   }
 
   public function budget()
@@ -2579,7 +2582,7 @@ class Project extends BaseProject
    */
   private function designer_array_search($designer_id, $ratings)
   {
-    if (!empty($designer_id) and !empty($ratings->designer_id))
+    if (!empty($designer_id))
     {
       for ($i=0; $i<count($ratings); $i++)
       {

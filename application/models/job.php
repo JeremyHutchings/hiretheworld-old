@@ -1005,6 +1005,10 @@ class Job extends BaseProject
   {
     if( !$this->exists() ) 
       return false;
+    $CI = &get_instance();
+    $CI->load->model('htw_user', 'user', true);
+    $CI->user->read($user_id);
+    $rating->user_name = $CI->user->user_name;
     $ratings = array();
     if( $this->owner_id == $user_id )
       $user_type = 'client';
@@ -1222,6 +1226,11 @@ class Job extends BaseProject
     }
 
     return 0;
+  }
+
+  public function project_get_name()
+  {
+    return $this->title;
   }
 
   /**
