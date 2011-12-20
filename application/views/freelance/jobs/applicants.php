@@ -75,13 +75,7 @@
             <? if( $application->invited ): ?>
             <span id = "divider"></span>
             <span class = "icon-invitation-applied">
-              <? if( $hired ): ?>
-                <?=$candidate->_html->displayName(false) . ' Is Hired. ' ?>
-              <? elseif($application->is('pending')): ?>
-                <?= 'Job Offer Sent.'?>
-              <? else: ?>
-                <?=$candidate->_html->displayName(false) . ' Has Applied. ' ?>
-              <? endif ?>
+              Invitation Accepted
             </span>
           <? endif ?>
           </div>
