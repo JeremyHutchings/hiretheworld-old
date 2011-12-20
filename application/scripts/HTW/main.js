@@ -138,10 +138,10 @@ function displayNotificationMessage() {
           header_container.after(content_container);
         }
         else {
-          var header_container = $('#mkt-in-app');
+          var header_mkt_container = $('#mkt-in-app');
           if (header_container.length === 1) {
             content_container = $('<div class="container"></div>');
-            header_container.after(content_container);
+            header_mkt_container.after(content_container);
           }
         }
         // var dashboard_container = $('#dashboard');
