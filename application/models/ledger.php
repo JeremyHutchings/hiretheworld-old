@@ -2344,6 +2344,9 @@ class Ledger extends BaseModel
       $source = $transaction_pair[0];
       $target = $transaction_pair[1];
 
+      $source->user_id = (is_null($source->user_id)) ? 'NULL' : $source->user_id;
+      $target->user_id = (is_null($target->user_id)) ? 'NULL' : $target->user_id;
+
       $source->project_id = (is_null($source->project_id)) ? 'NULL' : $source->project_id;
       $target->project_id = (is_null($target->project_id)) ? 'NULL' : $target->project_id;
 
