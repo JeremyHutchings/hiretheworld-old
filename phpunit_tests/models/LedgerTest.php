@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = false;
+    $this->testAll = true;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -3396,6 +3396,172 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::userBalance(3, null));
     $this->assertFloatEquals(0, Ledger::userBalance(3, 98));
     $this->assertFloatEquals(0, Ledger::userBalance(3, 99));
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test type 1 transfers only
+   * - check parents
+   */
+  public function testCompleteTransfer_parent_type1()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+
+    // pending transfer, enough funds
+    $transaction_ids = array();
+    $amount = 1.23;
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+
+    end($transaction_ids);
+    $pending_id = current($transaction_ids) + 2;
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'note', null, true, true);
+
+    $marker1_id = $pending_id + 2;
+
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // pending transfer, existing funds
+    $transaction_ids = array();
+    $amount = 2.34;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note", null, true, true);
+    end($transaction_ids);
+    $pending_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    end($transaction_ids);
+    $marker1_id = current($transaction_ids) + 2;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // pending transfer, autofunded
+    $transaction_ids = array();
+    $amount = 3.45;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 1", null, true, true);
+    end($transaction_ids);
+    $pending_id = current($transaction_ids);
+
+    $marker1_id = $pending_id + 6;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // pending transfer, multiple
+    $transaction_ids = array();
+    $amount = 4.56;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 1", null, true, true);
+    end($transaction_ids);
+    $pending1_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 2", null, true, true);
+    end($transaction_ids);
+    $pending2_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::transfer($amount + 0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    end($transaction_ids);
+    $marker1_id = current($transaction_ids) + 2;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $pending_id =  (($ledger->debit == $amount) || ($ledger->credit == $amount)) ? $pending1_id : $pending2_id;
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // pending transfer, multiple
+    $transaction_ids = array();
+    $amount = 5.67;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 1", null, true, true);
+    end($transaction_ids);
+    $pending1_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 2", null, true, true);
+    end($transaction_ids);
+    $pending2_id = current($transaction_ids);
+
+    $marker1_id = $pending2_id + 2;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      if (($ledger->debit == $amount) || ($ledger->credit == $amount))
+      {
+        $this->assertEquals($pending1_id, $ledger->parent_id, "should match parent transaction id");
+      }
+      else if (($ledger->debit == 0.01) || ($ledger->credit == 0.01))
+      {
+        $this->assertEquals($pending2_id, $ledger->parent_id, "should match parent transaction id");
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
   }
 
   /**
