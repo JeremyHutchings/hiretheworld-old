@@ -248,3 +248,8 @@ img.badge {
 #workroom #payment-form input[type="radio"] {
   margin-left: 0px;
 }
+
+#workroom #payment-form .agree {
+  margin-top: 10px;
+  margin-left: 170px;
+}

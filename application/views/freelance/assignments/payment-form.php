@@ -47,6 +47,12 @@
       <?= form_password('password','', 'class="forget required"') ?>
     </div>
 
+    <div class="span-15 last agree">
+      <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
+      <?= form_label('By checking this I understand that my credit card may be charged', 'agree') ?>
+      <span style="color: red;">*</span>
+    </div>
+
     <div class="span-6 prepend-10 last prepend-top append-bottom">
       <a class="action small silver" href="<?= site_url('freelance/assignments/payments').$assignment->id ?>">Cancel</a>
       <a class="action small" href="#" id="btn-submit">Make Payment</a>
