@@ -38,7 +38,7 @@ class LedgerTest extends CIUnit_TestCase
     parent::__construct('Ledger model');
 
     // flag to run tests that have already been validated
-    $this->testAll = true;
+    $this->testAll = false;
 
     // Load the models that the tests below will need to use
     $this->CI->load->model('Ledger');
@@ -3572,15 +3572,17 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function testCompleteTransfer_parent_type3()
   {
-    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
     global $ledger;
+    $parent = new Ledger;
 
     // transfer out of a project (enough funds)
     $transaction_ids = array();
@@ -3590,7 +3592,7 @@ class LedgerTest extends CIUnit_TestCase
 
     end($transaction_ids);
     $pending_id = current($transaction_ids) + 2;
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, 'note', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['taxes'], 1, null, null, null, 'note on taxes', 1001, true, true);
 
     $marker1_id = $pending_id + 2;
 
@@ -3604,7 +3606,16 @@ class LedgerTest extends CIUnit_TestCase
     {
       $ledger->read($i);
       $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $parent->read($pending_id);
       $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
     }
 
     Ledger::reverseTransactionIds($transaction_ids, true);
@@ -3613,7 +3624,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 2.34;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, "note", null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['wage'], 1, null, null, null, "note", null, true, true);
     end($transaction_ids);
     $pending_id = current($transaction_ids);
 
@@ -3630,7 +3641,16 @@ class LedgerTest extends CIUnit_TestCase
     {
       $ledger->read($i);
       $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $parent->read($pending_id);
       $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
     }
 
     Ledger::reverseTransactionIds($transaction_ids, true);
@@ -3640,11 +3660,11 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 3.45;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, "note 1", null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['taxes'], 1, null, null, null, "note taxes", 1001, true, true);
     end($transaction_ids);
     $pending1_id = current($transaction_ids);
 
-    $transaction_ids += Ledger::pendingTransfer(0.01, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, "note 2", null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, 99, Ledger::$_TYPE['fees'], 1, null, null, null, "note fees", 1002, true, true);
     end($transaction_ids);
     $pending2_id = current($transaction_ids);
 
@@ -3663,7 +3683,16 @@ class LedgerTest extends CIUnit_TestCase
       $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
 
       $pending_id =  (($ledger->debit == $amount) || ($ledger->credit == $amount)) ? $pending1_id : $pending2_id;
+      $parent->read($pending_id);
+
       $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
     }
 
     Ledger::reverseTransactionIds($transaction_ids, true);

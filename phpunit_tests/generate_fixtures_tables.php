@@ -71,6 +71,7 @@
     'fr_users_education',
     'fr_users_employments',
     'heard_about_us_sources',
+    'invoices',
     'it_users',
     'job_budget_types_features',
     'locations',

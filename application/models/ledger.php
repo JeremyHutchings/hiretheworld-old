@@ -2070,7 +2070,7 @@ class Ledger extends BaseModel
         return false;
       }
 
-      // set parent transaction id so that we can refernce it for
+      // set parent transaction id so that we can reference it for
       // reporting later
       self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id);
 
@@ -2142,9 +2142,9 @@ class Ledger extends BaseModel
         return false;
       }
 
-      // set parent transaction id so that we can refernce it for
+      // set parent transaction id so that we can reference it for
       // reporting later
-      self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id);
+      self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id, array($source, $target));
 
       // set completed attribute for processed pending transactions
       $completed_transaction_ids = $last_transaction_ids;
@@ -2347,6 +2347,7 @@ class Ledger extends BaseModel
    * See method ledgerFilter for parameter definitions.
    *
    * Returns an array of obect:
+   * - pairs: raw transaction pairs data
    * - route: source user, source project id, target user, payment method => ...
    * - charges: user, payment method => amount
    * target project id => balance
@@ -2444,6 +2445,7 @@ class Ledger extends BaseModel
     }
 
     return (object)array(
+      'pairs' => $transaction_pairs,
       'route' => $xroute,
       'charges' => $charges
     );
@@ -3115,6 +3117,7 @@ class Ledger extends BaseModel
   {
     $transaction_ids = array();
 
+    $pairs = $pending->pairs;
     $xroute = &$pending->route;
     $charges = &$pending->charges;
 
@@ -3172,7 +3175,9 @@ class Ledger extends BaseModel
                   $target_user_id = ($target_user_id ==  'NULL') ? null : $target_user_id;
                   $target_project_id = ($target_project_id == 'NULL') ? null : $target_project_id;
 
-                  self::pushTransactions($transaction_ids, self::transferHelper($amount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency, null, null, $transaction_id));
+                  $transaction_pair = $pairs[$transaction_id];
+
+                  self::pushTransactions($transaction_ids, self::transferHelper($amount, $source_user_id, $source_project_id, $transaction_pair[0]->type, self::$_ATTR['default'], $target_user_id, $target_project_id, $transaction_pair[1]->type, self::$_ATTR['default'], $currency, $transaction_pair[0]->note, $transaction_pair[0]->invoice_id, $transaction_id));
 
                   $amount = 0;
                 }
@@ -3317,18 +3322,32 @@ class Ledger extends BaseModel
   /**
    * set parent for transaction ids
    *
-   * Return $transaction_ids
+   * Return $transaction_ids.  If $transaction_pair is available, then
+   * update type, note, and invoice id too.
    *
    * @param array
    * @param integer
+   * @param array
    * @return array
    */
-  protected static function setTransactionParentIds($transaction_ids, $parent_id)
+  protected static function setTransactionParentIds($transaction_ids, $parent_id, $transaction_pair = null)
   {
     $self = new self;
 
     $ci = &get_instance();
-    $ci->db->set('parent_id', $parent_id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
+
+    if (is_null($transaction_pair))
+    {
+      $ci->db->set('parent_id', $parent_id)->where_in('transaction_id', $transaction_ids)->update($self->_table);
+    }
+    else
+    {
+      $source = $transaction_pair[0];
+      $target = $transaction_pair[1];
+
+      $ci->db->set('parent_id', $parent_id)->set('type', $source->type)->set('note', $source->note)->set('invoice_id', $source->invoice_id)->where('id = transaction_id')->where_in('transaction_id', $transaction_ids)->update($self->_table);
+      $ci->db->set('parent_id', $parent_id)->set('type', $target->type)->set('note', $target->note)->set('invoice_id', $target->invoice_id)->where('id <> transaction_id')->where_in('transaction_id', $transaction_ids)->update($self->_table);
+    }
 
     return $transaction_ids;
   }
