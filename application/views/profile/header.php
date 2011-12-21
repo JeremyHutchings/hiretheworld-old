@@ -4,13 +4,11 @@
   <div class = "span-15 frame grey last append-bottom">
     <div class = "span-2 relative" id = "avatar-container">
       <img src="<?= $this->user->avatar() ?>" alt ="&nbsp"/>
-      <? if(!$edit): ?>
         <? $badge = $user->htwApproved(); ?>
         <? if( $badge ): ?>
           <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
           <span class = "approval_badge_tooltip">HiretheWorld Approvided Freelancer</span>
         <? endif ?>
-      <? endif ?>
     </div>
     <div class ="span-12 prepend-small2 last">
       <div class = "span-12 last header-xlg">

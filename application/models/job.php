@@ -1006,16 +1006,22 @@ class Job extends BaseProject
     if( !$this->exists() ) 
       return false;
     $CI = &get_instance();
-    $CI->load->model('htw_user', 'user', true);
-    $CI->user->read($user_id);
-    $rating->user_name = $CI->user->user_name;
+    $CI->load->model('htw_user', 'htw_user', true);
+    $CI->load->model('comment', 'comment', true);
+    $CI->load->model('assignment', 'assignment', true);
+    $CI->assignment->read($assignment_id);
     $ratings = array();
     if( $this->owner_id == $user_id )
+    {
       $user_type = 'client';
+      $CI->htw_user->read($CI->assignment->provider_id);
+    }
     else
+    {
       $user_type = 'provider';
-    $CI = &get_instance();
-    $CI->load->model('comment', 'comment', true);
+      $CI->htw_user->read($CI->assignment->client()->id);
+    }
+    $rating->user_name = $CI->htw_user->user_name;
 
     $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
 

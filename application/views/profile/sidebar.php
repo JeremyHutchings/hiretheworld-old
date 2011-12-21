@@ -75,7 +75,7 @@
         <? if ( !$user->profileSectionComplete('education') ): ?>
         <li class="add-portfolio-item"><a href="#" id="education" class = "add">Add <?= 2 - count($user->education()) ?> education histor<? if(2 - count($user->education()) != 1): ?>ies<? else: ?>y<? endif ?></a></li>
         <? endif; ?>
-        <? if ( !$user->profileSectionComplete('status') ): ?>
+        <? if ( false and !$user->profileSectionComplete('status') ): ?>
         <li class="add-portfolio-item"><a href="#" id="add-status">Say something in your status</a></li>
         <? endif; ?>
         <? if ( !$user->profileSectionComplete('about') ): ?>
@@ -128,12 +128,15 @@
     <div class = "span-7 header-lg header">
       <div class = "left15">Feedback &#38; History</div>
     </div>
-    <div class="span-7 last left15 prepend-top">
+    
       <? if(empty($feedback)): ?>
+      <div class="span-7 last left15 prepend-top">
         <div class='span-7 last'>
-          This person did not work yet
+          This user has not received any feedback
         </div>
+      </div>
       <? else: ?>
+      <div class="span-7 last left15 prepend-top">
         <div class='span-7 last'>
           <? $feedback = $user->feedbackFull() ?>
           <? foreach ($feedback as $cur): ?>
@@ -146,13 +149,15 @@
             </div>
           <? endforeach ?>
         </div>
+      </div>
+      <div class="span-6 align-right last prepend-small append-bottom">
+        <a href="#"  class = "view-tabs" id = "feedback">
+        <b>View All Feedback &#38; History</b>
+        </a>
+      </div>
       <? endif ?>
-    </div>
-    <div class="span-6 align-right last prepend-small append-bottom">
-      <a href="#"  class = "view-tabs" id = "feedback">
-      <b>View All Feedback &#38; History</b>
-      </a>
-    </div>
+    
+    
 
     <div class="span-7 last left15">
         <div class="span-3 last bold">Contests Won</div>

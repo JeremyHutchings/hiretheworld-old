@@ -18,7 +18,7 @@ $(function(){
         parent.show();
         parent.next('#portfolio-detail').html('').hide();
       });
-    });
+    }).error(function(){alert('Sorry, the image you are trying to view does not exist.');})
   });
 
   $('ul#tabs li').click(function(ev){

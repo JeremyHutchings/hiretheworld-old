@@ -87,9 +87,9 @@
           if($activity->user_type == 'pr')
             echo '<strong>Employer:</strong> '. $project->owner()->user_name;
           else
-            if($project->project_get_type() == 2)
+            if($project->project_get_type() == 2 and $activity->status == 4)
               echo '<strong>Winner:</strong> '. $rating->user_name;
-            else
+            elseif($project->project_get_type() == 3 or $project->project_get_type() == 101)
               echo '<strong>Contractor:</strong> '. $rating->user_name;
 
         ?>
