@@ -41,7 +41,7 @@
               <? $filter = $filterObj->load($filter) ?>
               <div class="span-11 last">
                 <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work" class="filter-label"><?= $filter->_html->name ?></a>
-                <?= form_checkbox('filters[]', $filter->id,$this->auth_user->hasSubscribed($filter, 50004), 'id="filter_'.$filter->id.'" class="span-1"') ?>
+                <?= form_checkbox('filters[]', $filter->id, $this->auth_user->hasSubscribed($filter, 50004), 'id="filter_'.$filter->id.'" class="span-1"') ?>
               </div>
             <? endforeach ?>            
           </div>
@@ -49,7 +49,7 @@
           <div class="span-11 last append-6 prepend-top">
             <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
           </div>
-          <hr class = "span-11 push-4 prepend-top">
+          <hr class = "span-11 prepend-top">
 
           <? // WEEKDAYS for new projects digest emails ?>
           <div class="span-18 last days" id="<?= '_26'?>">
@@ -57,12 +57,14 @@
             <div class = "span-11">
               <label for="everyday-select" class="days">Everyday</label>
               <?= form_checkbox('', '', false, 'id = "everyday-select"') ?>
-              <? $days = $this->auth_user->preferredNotificationDays(26); ?>
-              <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
-                <label for="26_<?= $dayValue ?>" class="days"><?= $dayKey ?></label>
-                <?= form_checkbox('notification_days[]', $k, in_array($dayValue, $days), 'id="26_'.$dayValue.'" class="span-1"') ?>
-              <? endforeach ?>
             </div>
+            <? $days = $this->auth_user->preferredNotificationDays(26); ?>
+            <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
+              <div class="span-11">
+              <label for="26_<?= $dayValue ?>" class="days"><?= $dayKey ?></label>
+              <?= form_checkbox('notification_days[]', $k, in_array($dayValue, $days), 'id="26_'.$dayValue.'"') ?>
+              </div>
+            <? endforeach ?>
           </div>
         </div>
       <? endif ?>
