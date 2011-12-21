@@ -237,9 +237,9 @@ class File extends BaseModel
     // buffer file in memory to pass into the s3 library
     $contents = file_get_contents($this->temp_path);
     $file_type = get_mime_by_extension($this->temp_path);
-    $res = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
-    echo $res;
-    if( $res )
+    $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
+    
+    if( $ret )
     {
       unlink($this->temp_path);
       $this->in_bucket = 1;

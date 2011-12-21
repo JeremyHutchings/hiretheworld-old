@@ -24,17 +24,30 @@ class Files extends CI_Controller
     redirect($this->file->link());
   }
 
+  /**
+   * marks a database record for the given file as deleted
+   *
+   * @param {integer} $id: id of the file to be soft-deleted
+   */
   public function delete($id)
   {
     $this->file->read($id);
 
     if( !$this->file->exists() )
-      $ret = array('success' => false, 'error' => 'not-found', 'message' => 'Specified file doesn\'t exist');
+      $ret = array(
+        'success' => false, 
+        'error'   => 'not-found', 
+        'message' => 'Specified file doesn\'t exist'
+      );
     else
     {
       // Only the owner and the administrator can delete the file
       if( !$this->auth_user->exists() or $this->auth_user->isAdministrator() or $this->file->ownedBy($this->auth_user->id) )
-        $ret = array('success' => false, 'error' => 'permission-denied', 'message' => 'Permission denied');
+        $ret = array(
+          'success' => false, 
+          'error'   => 'permission-denied', 
+          'message' => 'Permission denied'
+        );
       else
       {
         $this->file->delete();
@@ -45,6 +58,11 @@ class Files extends CI_Controller
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
   }
 
+  /**
+   * tries to send pending files to S3 storage.
+   *
+   * @param {integer} $id: id of the file to be sent (optional)
+   */
   public function sendToS3($fileId = 'all')
   {
     $conditions = array('in_bucket' => 0);
