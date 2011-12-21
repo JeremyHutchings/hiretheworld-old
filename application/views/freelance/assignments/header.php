@@ -6,7 +6,9 @@
     <ul class="links">
       <li><a href="<?= site_url('freelance/assignments/discussion').$assignment->id ?>" class="icon-messages">Send a Message</a></li>
       <li><a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="icon-payments">Make Payment</a></li>
+      <? if( $assignment->isActive() ): ?>
       <li><a href="<?= site_url('freelance/assignments/ending').$assignment->id ?>" class="icon-delete">End Contract</a></li>
+      <? endif ?>
     </ul>
   <? else: ?>
     <? $user = $job->owner(); ?>
@@ -18,9 +20,9 @@
       <img src="<?= $user->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
     </a>
     <? $badge = $user->htwApproved(); ?>
-    <? if( $badge ): ?>
-      <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
-      <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
+    <? if ($badge): ?>
+      <img src="<?= $badge->url(); ?>" class="badge">
+      <div class="help-content hidden"><?= $badge->_html->description ?></div>
     <? endif ?>
   </div>
 
@@ -42,7 +44,7 @@
 
 <? // WORKROOM HEADER BAR ?>
 <div class="section-header">
-  <div><h4>Workroom:&nbsp;<?= $application->_html->title() ?></h4></div>
+  <h4>Workroom:&nbsp;<?= $application->_html->title() ?></h4>
   <? if( $assignment->isActive() ): ?>
   <span class="contract-status icon-status-green icon-right">Contract is active</span>
   <? else: ?>

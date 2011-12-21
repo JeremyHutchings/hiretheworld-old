@@ -32,7 +32,7 @@ $(function()
     var fee_rate = $('input[name="fee-rate"]').val();
     var tax = tax_rate * fee_rate * amount;
     var total_charge = amount * 1 + tax;
-    $('div#tax').html('$' + tax.toFixed(2));
-    $('div#total-charge').html('$' + total_charge.toFixed(2));
+    $('span#tax').html('$' + tax.toFixed(2));
+    $('span#total-charge').html('$' + total_charge.toFixed(2));
   });
 });

@@ -14,17 +14,15 @@
       $candidate = $application->provider();
     ?>
 
-    <div class = "span-24 last bg-dark-grey candidate-header append-bottom">
+    <div class = "span-24 last bg-dark-grey candidate-header top append-bottom">
       <div class="span-2 last align-center" id = "avatar-container">
         <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
           <img width = "60px" src="<?= $candidate->avatar() ?>" />
         </a>
         <? $badge = $candidate->htwApproved(); ?>
         <? if ($badge): ?>
-          <div class="approval_badge_container">
-            <img src="<?= $badge->url(); ?>" class="approval_badge">
-            <div class="approval_badge_tooltip"><?= $badge->_html->description ?></div>
-          </div>
+          <img src="<?= $badge->url(); ?>" class="badge">
+          <div class="help-content hidden"><?= $badge->_html->description ?></div>
         <? endif ?>
       </div>
 

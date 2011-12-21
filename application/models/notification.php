@@ -249,8 +249,10 @@ class Notification extends BaseModel
 
         'email_forced'=> true
       ),
-      
+      // New Jobs and Contests digest subscription.
+	  // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
+        'email_forced'  => true
       //   'label'         => 'new jobs and contests',
       //   'group'         => '8',
       //   'user'          => 'c',
@@ -603,7 +605,7 @@ class Notification extends BaseModel
     {
       if( array_key_exists('email_forced', $val) ) continue;
       $this->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
-    } 
+    }
   }
 
   /**
@@ -1288,8 +1290,8 @@ class Notification extends BaseModel
     $data['user'] = $assignment->provider();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
-    $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
-    $data['subject'] = 'Assigment Started';
+    $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
+    $data['subject'] = 'Contract Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('13', 'freelance', $data);
   }
@@ -1299,8 +1301,8 @@ class Notification extends BaseModel
   {
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
-    $data['body'] = 'Assignment '.$assignment->application()->provider_title.' has started';
-    $data['subject'] = 'Assigment Started';
+    $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
+    $data['subject'] = 'Contract Started';
     $data['user'] = $assignment->client();
     $this->event('61', 'freelance', $data);
   }
@@ -1313,15 +1315,15 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['reason'] = $assignment->reason();
-    $data['body'] = 'Assignment '.$provider_title.' has ended';
-    $data['subject'] = 'Assignment "'.$provider_title.'" Ended';
+    $data['body'] = 'Contract '.$provider_title.' has ended';
+    $data['subject'] = 'Contract "'.$provider_title.'" Ended';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['assignment_ended'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('39', 'freelance', $data);
 
     $data['user'] = $assignment->provider();
     $data['ratings'] = $assignment->feedbackRatings('provider');
     $data['comment'] = $commentText;
-    $data['body'] = 'Assignment '.$provider_title.' has ended. Please provide feedback to receive your final payment.';
+    $data['body'] = 'Contract '.$provider_title.' has ended. Please provide feedback to receive your final payment.';
     $this->event('14', 'freelance', $data);
   }
 

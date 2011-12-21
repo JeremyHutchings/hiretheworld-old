@@ -37,6 +37,16 @@ class Assignments extends CI_Controller {
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $application;
 
+      if( $this->assignment->isEnded() )
+      {
+        $this->load->model('reason');
+        $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
+        $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
+        $data['client_ratings'] = $this->assignment->feedbackRatings('client');
+        $data['provider_comments'] = $this->assignment->feedbackCommentsProvider();
+        $data['client_comments'] = $this->assignment->feedbackCommentsClient();
+      }
+
       $data['assets'] = get_assets('freelance/assignments/view');
       $data['section'] = 'terms';
       $data['page'] = 'terms';

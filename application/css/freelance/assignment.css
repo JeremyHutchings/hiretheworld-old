@@ -2,7 +2,9 @@
   width: 960px;
   min-height: 700px;
 }
-
+#workroom h3 {
+  display: block;
+}
 #workroom .sidebar {
   margin-top: 1px;
   min-height: 400px;
@@ -24,6 +26,8 @@
   font-weight: bold;
   margin: 10px;
   line-height: 15px;
+  display: block;
+  float: left;
 }
 
 /* Sub-caption */
@@ -59,6 +63,10 @@
   height: 80px;
   padding: 0 22px 0 0;
   margin-bottom: 3px;
+}
+
+#status-bar {
+  height: 65px;
 }
 
 #status-bar li {
@@ -195,11 +203,12 @@
   margin-top: 10px;
 }
 
-#workroom label,
-#workroom .label {
+#workroom #new-card label,
+#workroom #new-card .label,
+#workroom #paypal-section label {
   float: left;
   display: block;
-  width: 100px;
+  width: 150px;
   text-align: right;
 }
 
@@ -216,4 +225,31 @@
   float: left;
   height: 80px;
   margin-top: 5px;
+}
+
+img.badge {
+  position: relative;
+  z-index: 10;
+  left: 25px;
+  top: -25px;
+}
+
+#workroom select#countryCode,
+#workroom select[name='paypal-country']{
+  width: 210px;
+}
+
+#workroom #new-card .hint {
+  width: 77px;
+  margin-left: 0px;
+  margin-right: 0px;
+}
+
+#workroom #payment-form input[type="radio"] {
+  margin-left: 0px;
+}
+
+#workroom #payment-form .agree {
+  margin-top: 10px;
+  margin-left: 170px;
 }
