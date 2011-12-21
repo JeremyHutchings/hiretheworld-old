@@ -4,42 +4,52 @@
 <div class="interview-thread">
   <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
-    <? $author = $comment->author(); ?>
-
     <div class="comment append-bottom">
-		<? $own_message = ($author->id == $this->auth_user->id) ?>
+      <? // User's name colour and text ?>
+  		<? 
+        $author = $comment->author();
+        $ownMessage = ( $author->id == $this->auth_user->id );
 
-    <? if($own_message): ?>
-      <div class="sender owner <?= $author->isAdministrator() ? 'admin ' : '' ?>">
-        You said (<?= format($comment->date) ?>):
+        if( $this->auth_user->isAdministrator() )
+        {
+          $authorText = $author->_html->user_name;
+          
+          if( $job->owner()->id == $author->id )
+            $colourClass = 'employer';
+          elseif( $author->id == $application->provider_id )
+            $colourClass = 'contractor';
+          elseif( $author->isAdministrator() )
+            $colourClass = 'admin';
+        }
+        elseif( $ownMessage )
+        {
+          $colourClass = 'owner';
+          $authorText = 'You';
+        }
+        elseif( $author->isAdministrator() )
+        {
+          $colourClass = 'admin';
+          $authorText = $authorText = $author->_html->displayName(false).' (Administrator)';
+        }
+        else
+        {
+          $colourClass = 'respondent';
+          $authorText = $author->_html->displayName(false);
+        }
+      ?>
+
+      <div class="sender owner <?= $colourClass ?>">
+        <?= $authorText ?> said (<?= format($comment->date) ?>):
       </div>
-    <? else: ?>
-      <div class="sender respondent <?= $author->isAdministrator() ? 'admin ' : '' ?>
-        <? if($this->auth_user->isAdministrator()): ?>
-          <? if ($job->owner()->id == $author->id) : ?>
-            employer
-          <? elseif ($author->id == $application->provider_id): ?>
-            contractor
-          <? endif ?>
-        <? endif ?>">
-        <? if ($job->owner()->id == $author->id or $author->id == $application->provider_id): ?>
-          <?= $author->_html->displayName(false) ?> said
-        <? elseif($author->isAdministrator()): ?>
-          <?= $author->_html->user_name.'(Administrator) said ' ?>
-        <? else: ?>
-          <?= $author->_html->user_name.' said ' //If we get here, that means someone who shouldn't see this made a comment, and thus there is a security issue ?>
-        <? endif ?>
-        (<?= format($comment->date) ?>):
-      </div>
-    <? endif ?>
+
       <div class="">
         <?= nl2br($comment->_html->body) ?>
       </div>
 
       <? if( $comment->file()->exists() ): ?>
-      <div class="">
-        <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
-      </div>
+        <div class="">
+          <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
+        </div>
       <? endif ?>
     </div>
   <? endforeach ?>
