@@ -263,6 +263,18 @@ class Scripts extends CI_Controller {
     $this->job->save();
   }
 
+  public function correctSubscription()
+  {
+    $this->load->model('htw_user');
+    $users = $this->db->query('select c.user_id id from contractors c, users u where  not exists (select * from users_system_messages m where c.user_id=m.user_id and m.message_id=5) and u.id=c.user_id and u.last_active>\'2011-08-01\'')->result();
+    foreach ($users as $user)
+    {
+      $this->htw_user->read($user->id);
+      $this->htw_user->recordSystemMessageAction('complete_subscription', 'close');
+      echo $user->id;
+    }   
+  }
+
   /*function sendMail()
   {
     $this->load->helper('email');
