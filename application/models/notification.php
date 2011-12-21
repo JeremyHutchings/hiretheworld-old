@@ -249,8 +249,10 @@ class Notification extends BaseModel
 
         'email_forced'=> true
       ),
-      
+      // New Jobs and Contests digest subscription.
+	  // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
+        'email_forced'  => true
       //   'label'         => 'new jobs and contests',
       //   'group'         => '8',
       //   'user'          => 'c',
@@ -603,7 +605,7 @@ class Notification extends BaseModel
     {
       if( array_key_exists('email_forced', $val) ) continue;
       $this->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
-    } 
+    }
   }
 
   /**

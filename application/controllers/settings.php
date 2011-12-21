@@ -197,7 +197,8 @@ class Settings extends CI_Controller {
         $this->mcapi->listUnsubscribe( $listID, $emailAddr );
       }
     }
-    foreach ($this->auth_user->filters() as $filter){
+    foreach ($this->auth_user->filters() as $filter)
+    {
       $filter = $this->userfilter->load($filter);
       if( in_array($filter->id, $this->input->post('filters')) and !$this->auth_user->hasSubscribed($filter, 50004) )
         $this->subscription->add($this->auth_user->id, 'UserFilter', '50004', $filter->id);
@@ -208,11 +209,16 @@ class Settings extends CI_Controller {
       } 
     }
 
+    $notifications = $this->input->post('notifications');
+
     if( $this->input->post('notification_days') )
+    {
       foreach( $this->input->post('notification_days') as $key => $value)
         $this->htw_user->notifications .= $value.'|';
+      $notifications[] = '26';
+    }
    
-    $this->auth_user->updateSetting($this->input->post('notifications'), 'wants_email');
+    $this->auth_user->updateSetting($notifications, 'wants_email');
 
     $this->htw_user->saveNotifications();
     $this->session->set_usermsg(2, 'Your notifications settings have been saved.');
