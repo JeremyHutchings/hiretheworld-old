@@ -2617,11 +2617,9 @@ class HTW_User extends BaseModel
         if( isset($conditions['status']) )
           $this->db->where('status = '.$conditions['status']);
       }
-      $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null');
+      $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null')->order_by('date', 'desc');
       $this->_custom_vars[$index] = $this->db->get('user_activity')->result();
     }
-    // var_dump($this->db->last_query());
-    // exit;
     return $this->_custom_vars[$index];
   }
 

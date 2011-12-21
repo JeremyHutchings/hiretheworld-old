@@ -527,6 +527,7 @@ class Users extends CI_Controller {
       $data['user'] = $this->auth_user;
       $ret = array(
         'success' => true,
+        'empty' => empty($this->auth_user->about),
         'view' => $this->load->view('profile/updateSection', $data, true)
       );
     }

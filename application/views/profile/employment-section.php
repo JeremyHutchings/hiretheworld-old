@@ -55,7 +55,7 @@
         <div class = "span-15 highlight hidden" id = "body-edit">
         </div>
         <? endif ?>
-        <? $prepend = '<div class="span-15">&nbsp</div>' ?>
+        <? $prepend = '<div class="span-15 breaker">&nbsp</div>' ?>
       <? endforeach ?>
     <? elseif( $edit ): ?>
       <a href = "#" class="add-info" id = "add-info">+Show off your experience. All work you do on Hiretheworld will automatically be listed in Feedback &#38; History</a>

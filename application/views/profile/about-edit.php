@@ -3,6 +3,8 @@
 </form>
 <div class="span-15 align-right last">
   <a href="#" class="action cancel-about small">Cancel</a>
-  <a href="#" class="action delete-about small">Delete</a>
+  <? if(!empty($user->about)): ?>
+  	<a href="#" class="action delete-about small">Delete</a>
+  <? endif ?>
   <a class="btn-submit-about action small" href="#">Save</a>
 </div>

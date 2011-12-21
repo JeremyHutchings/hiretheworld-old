@@ -21,7 +21,7 @@
           <a href="#" class = "icon icon-move-down <?= $sort_order == $numberOfSections?'hidden':'' ?>">Move Down</a>
           <a href="#" class = "icon icon-move-up <?= $sort_order == 1?'hidden':'' ?>">Move Up</a>
           <?= form_hidden('sort_order', $sort_order) ?>
-          <a href="#" class = "icon icon-profile-edit" id = "edit-info">Edit</a>
+          <a href="#" class = "icon icon-profile-add <?=empty($user->about)?'':'hidden'?>" id = "edit-info">Add</a>
         </div>
       <? endif ?>
     </div>
@@ -30,6 +30,7 @@
       <?= form_hidden('section_name', 'about', 'class = "about"') ?>
       <? if ( strlen($user->_html->about) > 0 ): ?>
       <div class = "span-15" id = "body">
+        <a href="#" class = "icon icon-profile-edit right" id = "edit-info">Edit</a>
         <?= nl2br($user->_html->about) ?>
       </div>
       <? elseif ( $edit ): ?>

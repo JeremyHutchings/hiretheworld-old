@@ -75,7 +75,7 @@
           <?= $project->name()?>
         </div>
         <div class = "left divider"></div>
-        <div class = "left"><?= dateShort($project->project_get_date())?></div>
+        <div class = "left"><?= dateShort($activity->date)?></div>
         <div class = "left divider"></div>
         <div class = "left" itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" itemprop="price"><?= $project->budget() ?></div>
       </div>

@@ -78,10 +78,19 @@ $(function(){
           $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
             $('div#featured-skills-container').html(data);
           });
+          if(section.parents('#sub-section').find('#body').length == 1)
+            $('div#skill-labels').hide();
         }
         section.prev('#body').remove();
-        section.next('div.span-15').remove();
-        section.remove();
+        section.next('div.breaker').remove();
+        if(name == 'about')
+        {
+          section.hide();
+          $('a.icon-profile-add#edit-info').show();
+        }
+        else
+          section.remove();
+        
       }
       $.modal.close();
     });
@@ -124,8 +133,13 @@ $(function(){
       dataType: 'json',
       success: function(data) {
         if(data.success == true) {
-          if(name == 'about')
+          if(name == 'about') {
             section.parents('div#sub-section').show().html(data.view);
+            if(data.empty == true)
+              $('a.icon-profile-add#edit-info').show();
+            else
+              $('a.icon-profile-add#edit-info').hide();
+          }
           else{
             if(section.attr('id') == 'body-edit')
             {
@@ -142,6 +156,7 @@ $(function(){
                   var replace = section.parents('div#sub-section').find('div#body input[name="field_id"][value="'+data.id+'"]');
                   replace.parent().html(data.view);
                 }
+                $('div#skill-labels').show();
               }
               else if(name == 'portfolio'){
                 section.parents('div#sub-section').find('div#portfolio-item-container').prepend(data.view);

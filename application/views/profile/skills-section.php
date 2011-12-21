@@ -28,6 +28,12 @@
     <? endif ?>
   </div>
   <hr class = "section-divider">
+  <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "skill-labels">
+    <div class = "span-4">Name</div>
+    <div class = "span-4">Level</div>
+    <div class = "span-4">Name</div>
+    <div class = "span-4">Level</div>
+  </div>
   <div class = "span-17 skills-section" id = "sub-section">
   <?= form_hidden('section_name', 'skills') ?>
     <? if( $edit ): ?>
