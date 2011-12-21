@@ -109,7 +109,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/mine':
-      $assets['style_sheets'] = array_merge($listCSS, array('HTW/checklist.css', 'HTW/contests-vs-freelance.css'));
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/contests-vs-freelance.css'));
       $assets['category'] = 'mine';
       break;
     case 'projects/watched':
@@ -746,7 +746,7 @@ function get_assets($path)
      ************************************************************************/
     /* assets for freelance lists */
     case 'freelance/list':
-      $assets['style_sheets'] = array_merge($listCSS, array('HTW/checklist.css', 'freelance/list.css', 'HTW/contests-vs-freelance.css'));
+      $assets['style_sheets'] = array_merge($listCSS, array('freelance/list.css', 'HTW/contests-vs-freelance.css'));
       $assets['scripts'] = array();
       break;
 
