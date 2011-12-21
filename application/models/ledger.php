@@ -1173,7 +1173,7 @@ class Ledger extends BaseModel
 
     // ok to return false on fail because the requested transfer will
     // still be 'undefined'
-    return ($status) ? array($transaction_id => $transaction_id) : false;
+    return ($status) ? $transaction_ids : false;
   }
 
   /**
@@ -1522,12 +1522,16 @@ class Ledger extends BaseModel
    * Transfer funds from one user to another user within the same
    * project.  Any credits are transferred last.
    *
+   * If $type is not null and not default, also include a type
+   * transition, and the end of the transfer sequence will be of $type.
+   *
    * See method fundProject for a discussion on $autofund.
    *
    * Return transaction ids or false on error.
    *
    * @param integer
    * @param double
+   * @param integer
    * @param integer
    * @param integer
    * @param string
@@ -1537,7 +1541,7 @@ class Ledger extends BaseModel
    * @param mixed integer|object|bool
    * @return mixed array|false
    */
-  public static function transferProject($recipient, $amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
+  public static function transferProject($recipient, $amount, $user_id, $project_id, $type = null, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
   {
     // list of transaction ids to return
     $transaction_ids = array();
@@ -1632,9 +1636,21 @@ class Ledger extends BaseModel
       return false;
     }
 
+    // do a type transition if necessary
+    $type = (is_null($type)) ? self::$_TYPE['default'] : $type;
+    if ($type != self::$_TYPE['default'])
+    {
+      $last_transaction_ids = self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, $type, null, $currency);
+      if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
+      {
+        return false;
+      }
+
+    }
+
     // transfer the requested amount from the user's project account to
     // the recipient's project account
-    $last_transaction_ids = self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $recipient, $project_id, null, null, $currency, $note, $invoice_id);
+    $last_transaction_ids = self::transfer($amount, $user_id, $project_id, $type, self::$_ATTR['default'], $recipient, $project_id, null, null, $currency, $note, $invoice_id);
     if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
     {
       return false;
@@ -2037,17 +2053,36 @@ class Ledger extends BaseModel
     // successful
     if ($use_project_balance)
     {
-      $transaction_ids = self::transferProject($target->user_id, $source->debit, $source->user_id, $source->project_id, $source->currency, null, null, $use_credits, false);
+      $transaction_ids = self::transferProject($target->user_id, $source->debit, $source->user_id, $source->project_id, $source->type, $source->currency, $source->note, $source->invoice_id, $use_credits, false);
 
       // now that funds are in the project, transfer those funds from
       // the target user's project account to the target user's default
       // account
-      if (($transaction_ids !== false) && is_null($target->project_id))
+      if ($transaction_ids !== false)
       {
-        $last_transaction_ids = self::transfer($source->debit, $target->user_id, $source->project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $target->user_id, $target->project_id);
-        if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
+        if (is_null($target->project_id))
         {
-          return false;
+          // Target type changes back to default EXCEPT for the null
+          // user's default account.  Because this account is a sink for
+          // everything, we keep the type to make extracting type
+          // information easier.
+          $target_type = (is_null($target->user_id) && is_null($target->project_id)) ? $source->type : self::$_TYPE['default'];
+
+          $last_transaction_ids = self::transfer($source->debit, $target->user_id, $source->project_id, $source->type, self::$_ATTR['default'], $target->user_id, $target->project_id, $target_type, null, null, $source->note, $source->invoice_id);
+          if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
+          {
+            return false;
+          }
+
+        }
+        elseif ($target->type != self::$_TYPE['default'])
+        {
+          $last_transaction_ids = self::transfer($source->debit, $source->user_id, $source->project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target->user_id, $target->project_id, $target->type, null, null, $source->note, $source->invoice_id);
+          if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
+          {
+            return false;
+          }
+
         }
 
       }
@@ -2055,7 +2090,18 @@ class Ledger extends BaseModel
     }
     else
     {
+      // using $target, but $source and $target are the same user
       $transaction_ids = self::fundProject($target->credit, $target->user_id, $target->project_id, $target->currency, null, null, $use_credits, false);
+      if (($transaction_ids !== false) && ($target->type != self::$_TYPE['default']))
+      {
+        $last_transaction_ids = self::transfer($source->debit, $target->user_id, $target->project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target->user_id, $target->project_id, $target->type, null, null, $source->note, $source->invoice_id);
+        if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
+        {
+          return false;
+        }
+
+      }
+
     }
 
     // funding success
@@ -2072,7 +2118,15 @@ class Ledger extends BaseModel
 
       // set parent transaction id so that we can reference it for
       // reporting later
-      self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id);
+      if (count($batched_transaction_ids) > 1)
+      {
+        self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id);
+      }
+      else
+      {
+        self::setTransactionParentIds($batched_transaction_ids, $source->transaction_id, array($source, $target));
+      }
+
 
       // set completed attribute for processed pending transactions
       $completed_transaction_ids = $last_transaction_ids;
@@ -2928,6 +2982,7 @@ class Ledger extends BaseModel
   {
     $transaction_ids = array();
 
+    $transaction_pairs = $pending->pairs;
     $xroute = &$pending->route;
 
     $failed = (property_exists($pending, 'failed')) ? $pending->failed : array();
@@ -2979,14 +3034,14 @@ class Ledger extends BaseModel
             foreach ($payment_methods['transaction_amounts'] as $transaction_id => $amount)
             {
               // global credits may be type 1 or type 2
-              self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_id, $amount, $balances, 'credits', $balance, 'global_credits', 'htwcredit');
-              self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_id, $amount, $balances, 'discount', $balance, 'global_discount', 'htwdiscount');
-              self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_id, $amount, $balances, 'default', $balance, 'global_default', 'default');
+              self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_pairs, $transaction_id, $amount, $balances, 'credits', $balance, 'global_credits', 'htwcredit');
+              self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_pairs, $transaction_id, $amount, $balances, 'discount', $balance, 'global_discount', 'htwdiscount');
+              self::completeTransferRunPending_type_1_2_global_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_pairs, $transaction_id, $amount, $balances, 'default', $balance, 'global_default', 'default');
 
               // project credits are always a type 2 transfer
-              self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_id, $amount, $balances, 'credits', $balance, 'project_credits', 'htwcredit');
-              self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_id, $amount, $balances, 'discount', $balance, 'project_discount', 'htwdiscount');
-              self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_id, $amount, $balances, 'default', $balance, 'project_default', 'default');
+              self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_pairs, $transaction_id, $amount, $balances, 'credits', $balance, 'project_credits', 'htwcredit');
+              self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_pairs, $transaction_id, $amount, $balances, 'discount', $balance, 'project_discount', 'htwdiscount');
+              self::completeTransferRunPending_type_1_2_project_helper($transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_pairs, $transaction_id, $amount, $balances, 'default', $balance, 'project_default', 'default');
             }
 
           }
@@ -3009,6 +3064,7 @@ class Ledger extends BaseModel
    * @param integer target_user_id
    * @param integer target_project_id
    * @param string currency
+   * @param array transaction_pairs
    * @param integer transaction_id
    * @param float amount
    * @param array global balances
@@ -3018,7 +3074,7 @@ class Ledger extends BaseModel
    * @param string attribute
    * @return void
    */
-  private static function completeTransferRunPending_type_1_2_global_helper(&$transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_id, &$amount, &$global_balances, $global_balances_type, &$balance, $balance_type, $attr)
+  private static function completeTransferRunPending_type_1_2_global_helper(&$transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_pairs, $transaction_id, &$amount, &$global_balances, $global_balances_type, &$balance, $balance_type, $attr)
   {
     self::roundToTolerance($amount);
     self::roundToTolerance($balance->$balance_type);
@@ -3026,6 +3082,10 @@ class Ledger extends BaseModel
     $temp_amount = ($amount < $balance->$balance_type) ? $amount : $balance->$balance_type;
     if ($temp_amount > 0)
     {
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      $source = $transaction_pair[0];
+      $target = $transaction_pair[1];
+
       $isType1 = ($source_user_id == $target_user_id);
       $noProjectTransition = (($source_project_id === $target_project_id) || is_null($source_project_id));
 
@@ -3033,12 +3093,12 @@ class Ledger extends BaseModel
 
       if ($noProjectTransition)
       {
-        self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR[$attr], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency, null, null, $transaction_id));
+        self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, null, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, $target_attr, $currency, $source->note, $source->invoice_id, $transaction_id));
       }
       else
       {
-        self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR[$attr], $source_user_id, $source_project_id, self::$_TYPE['default'], null, $currency, null, null, $transaction_id));
-        self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR[$attr], $target_user_id, $target_project_id, self::$_TYPE['default'], $target_attr, $currency, null, null, $transaction_id));
+        self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, null, self::$_TYPE['default'], self::$_ATTR[$attr], $source_user_id, $source_project_id, $source->type, null, $currency, $source->note, $source->invoice_id, $transaction_id));
+        self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, $source_project_id, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, $target_attr, $currency, $source->note, $source->invoice_id, $transaction_id));
       }
 
       $target_user_id_str = (is_null($target_user_id)) ? 'NULL' : $target_user_id;
@@ -3061,6 +3121,7 @@ class Ledger extends BaseModel
    * @param integer target_user_id
    * @param integer target_project_id
    * @param string currency
+   * @param array transaction_pairs
    * @param integer transaction_id
    * @param float amount
    * @param array global balances
@@ -3070,7 +3131,7 @@ class Ledger extends BaseModel
    * @param string attribute
    * @return void
    */
-  private static function completeTransferRunPending_type_1_2_project_helper(&$transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_id, &$amount, &$global_balances, $global_balances_type, &$balance, $balance_type, $attr)
+  private static function completeTransferRunPending_type_1_2_project_helper(&$transaction_ids, $source_user_id, $source_project_id, $target_user_id, $target_project_id, $currency, $transaction_pairs, $transaction_id, &$amount, &$global_balances, $global_balances_type, &$balance, $balance_type, $attr)
   {
     self::roundToTolerance($amount);
     self::roundToTolerance($balance->$balance_type);
@@ -3078,7 +3139,11 @@ class Ledger extends BaseModel
     $temp_amount = ($amount < $balance->$balance_type) ? $amount : $balance->$balance_type;
     if ($temp_amount > 0)
     {
-      self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, $source_project_id, self::$_TYPE['default'], self::$_ATTR[$attr], $target_user_id, $target_project_id, self::$_TYPE['default'], self::$_ATTR['default'], $currency, null, null, $transaction_id));
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      $source = $transaction_pair[0];
+      $target = $transaction_pair[1];
+
+      self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, $source_project_id, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, self::$_ATTR['default'], $currency, $source->note, $source->invoice_id, $transaction_id));
 
       $target_user_id_str = (is_null($target_user_id)) ? 'NULL' : $target_user_id;
       $target_project_id_str = (is_null($target_project_id)) ? 'NULL' : $target_project_id;
@@ -3641,6 +3706,9 @@ class Ledger extends BaseModel
    * same project id, type, and attr as the source if they are not
    * specified.
    *
+   * If this the specified transaction will not result in any change,
+   * return an empty array.  A null transaction DOES produce changes.
+   *
    * If $amount < 0, transferHelper is called with a positive amount and
    * he source and target fields are switched.
    *
@@ -3661,7 +3729,7 @@ class Ledger extends BaseModel
    * @param string note
    * @param integer invoice_id
    * @param integer parent_id
-   * @return mixed integer|false
+   * @return mixed integer|array|false
    */
   protected static function transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
@@ -3675,15 +3743,24 @@ class Ledger extends BaseModel
     }
 
     // handle empty parameters
-    $source_user_id = empty($source_user_id) ? null : $source_user_id;
-    $source_project_id = empty($source_project_id) ? null : $source_project_id;
-    $source_type = empty($source_type) ? self::$_TYPE['default'] : $source_type;
-    $source_attr = empty($source_attr) ? self::$_ATTR['default'] : $source_attr;
+    $source_user_id = empty($source_user_id) ? null : (int)$source_user_id;
+    $source_project_id = empty($source_project_id) ? null : (int)$source_project_id;
+    $source_type = empty($source_type) ? self::$_TYPE['default'] : (int)$source_type;
+    $source_attr = empty($source_attr) ? self::$_ATTR['default'] : (int)$source_attr;
 
-    $target_user_id = empty($target_user_id) ? null : $target_user_id;
+    $target_user_id = empty($target_user_id) ? null : (int)$target_user_id;
     $target_project_id = (empty($target_project_id) && (!is_null($target_project_id))) ? $source_project_id : $target_project_id;
-    $target_type = is_null($target_type) ? $source_type : $target_type;
-    $target_attr = is_null($target_attr) ? $source_attr : $target_attr;
+    $target_type = is_null($target_type) ? $source_type : (int)$target_type;
+    $target_attr = is_null($target_attr) ? $source_attr : (int)$target_attr;
+
+    $target_project_id = (is_numeric($target_project_id)) ? (int)$target_project_id : null;
+
+    // return false if this transaction doesn't do anything and it is
+    // not a note
+    if (($amount != 0) && is_null($note) && ($source_user_id === $target_user_id) && ($source_project_id === $target_project_id) && ($source_type === $target_type) && ($source_attr === $target_attr))
+    {
+      return array();
+    }
 
     // handle for negative amounts
     if ($amount < 0)
