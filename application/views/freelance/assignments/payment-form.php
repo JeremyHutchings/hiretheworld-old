@@ -10,47 +10,30 @@
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
-    <div class="span-23 append-bottom">
-      <div class="prepend-4 span-1">
-        <?= form_radio(array('name'=>'payment_type','id'=>'pay-with-cc','value'=>'', 'checked'=>true)) ?>
-      </div>
-      <div class="span-3">
-        <?= form_label('<img src="/application/images/visa.png" alt="Visa"/><img src="/application/images/master.png" alt="Mastercard" />', 'pay-width-cc')  ?>
-      </div>
-      <div class="prepend-1 span-1">
-        <?= form_radio(array('name'=>'payment_type','id'=>'pay-with-paypal','value'=>'','checked'=>false)) ?>
-      </div>
-      <div class="span-4">
-        <?= form_label('<img src="/application/images/amex.png" alt="American Express"/><img src="/application/images/paypal.png" alt="Paypal"/>', 'pay-with-paypal')  ?>
-      </div>
+    <div class="span-15 last append-bottom">
+      <?= form_label('Payment Type:','subtype', array('class'=>'span-4 last align-right')) ?>
+      <span style="color: red; float: left; margin-right: 20px;"> *</span>
+      <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last required"') ?> 
     </div>
 
-    <div id="cc-section" class="span-23 append-bottom">
-
+    <div id="cc-section" class="span-15 append-bottom">
+      <?= form_label('Payment Method:', '', array('class'=>'span-4 last align-right')) ?>
+      <span style="color: red; float: left; margin-right: 5px;"> *</span>
       <? $count = 1; ?>
-
       <? foreach( $this->auth_user->paymentMethods() as $paymentMethod ): $paymentMethod = $paymentMethodObject->load( $paymentMethod ) ?>
-        <div class="span-23 last">
-          <div class="prepend-4 span-1">
-            <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id'.$count,'value'=>$paymentMethod->id,'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']),'class'=>'required')) ?>
-          </div>
-          <div class="span-17 last">
-            <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
-          </div>
+        <div class="span-10">
+          <?= form_radio(array('name'=>'payment_method_id', 'id'=>'payment_method_id'.$count, 'value'=>$paymentMethod->id, 'checked'=>$paymentMethod->is(paymentMethod::$_STATUSES['active']), 'class'=>'required')) ?>
+          <?= form_label('Pay using '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier, 'payment_method_id'.$count) ?>
         </div>
         <? $count++ ?>
       <? endforeach ?>
+      
+      <div class="prepend-4 span-10">
+        <?= form_radio(array('name'=>'payment_method_id', 'id'=>'payment_method_id_new', 'value'=>'', 'checked' => count( $this->auth_user->paymentMethods() ) == 0, 'class'=>'required')) ?>
+        <?= form_label('Add a new Card', 'payment_method_id_new') ?>
+      </div>      
 
-      <div class="span-23 prepend-top">
-        <div class="prepend-4 span-1">
-          <?= form_radio(array('name'=>'payment_method_id','id'=>'payment_method_id_new','value'=>'','checked'=>count( $this->auth_user->paymentMethods() ) == 0,'class'=>'required')) ?>
-        </div>
-        <div class="span-17 last">
-          <?= form_label('Add a new Visa or Master Card', 'payment_method_id_new') ?>
-        </div>
-      </div>
-
-      <div class="span-23" id="new-card">
+      <div class="span-15 last prepend-top hide" id="new-card">
         <div class="span-12 append-bottom">
           <?= form_label('Full Name', 'cardOwner') ?>
           <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'required nosave account-info cc-info') ) ?>
@@ -104,45 +87,34 @@
       </div>
     </div>
 
-    <div id="paypal-section" class="hide span-23">
-      <div class="span-15 append-bottom">
-        <?= form_label('Country:','paypal-country', array('class'=>'span-4 align-right')) ?>
-        <?= form_dropdown('paypal-country',$countries, '', 'class="nosave required"') ?>
-      </div>
-      <div class="span-12 append-bottom province">
-      </div>
-    </div>
-
-    <div class="span-15 last">
-      <?= form_label('Payment Type:','subtype', array('class'=>'span-4 align-right')) ?>
-      <?= form_dropdown('subtype',$subtypes,'','class="span-5 last required"') ?> 
+    <div class="span-15 prepend-top last">
+      <?= form_label('Amount:', '', array('class'=>'span-4 last align-right')) ?>
+      <span style="color: red; float: left; margin-right: 10px;"> *</span>
+      <span class="dollar-sign">$</span>
+      <?= form_input('amount','','class="required number" autocomplete=off') ?>
     </div>
 
     <div class="span-15 prepend-top last">
-      <?= form_label('Amount:', '', array('class'=>'span-4 align-right')) ?>
-      <?= form_input('amount','','class="required number" autocomplete=off') ?>
-      <span class="dollar-sign">$</span>
-    </div>
-
-    <div class="span-15 prepend-top last align-right">
-      <span class="span-4">+ Tax</span>
-      <span class="span-3-5" id="tax"><?= money(0) ?></span>
+      <span class="span-4 last align-right">+ Tax</span>
+      <span class="span-3-5 prepend-half bold" id="tax"><?= money(0) ?></span>
     </div>
     
     <hr class="span-7 prepend-1" />
     
-    <div class="span-15 append-bottom last align-right">
-      <span class="span-4 bold">Total:</span>
-      <span class="span-3-5 bold" id="total-charge"><?= money(0) ?></span>
+    <div class="span-15 append-bottom last">
+      <span class="span-4 last bold align-right">Total:</span>
+      <span class="span-3-5 prepend-half bold" id="total-charge"><?= money(0) ?></span>
     </div>
 
-    <div class="span-15 last">
+    <div class="span-17 last">
       <?= form_label('Notes:', '', array('class'=>'span-4 align-right')) ?>
+      <span style="color: red; float: left; margin-right: 15px;">&nbsp;</span>
       <?= form_textarea('note', '') ?>
     </div>
 
     <div class="span-15 prepend-top last">
-      <?= form_label('Your Password:', '', array('class'=>'span-4 align-right required')) ?>
+      <?= form_label('Your Password:', '', array('class'=>'span-4 last align-right required')) ?>
+      <span style="color: red; float: left; margin-right: 20px;"> *</span>
       <?= form_password('password','', 'class="forget required"') ?>
     </div>
 

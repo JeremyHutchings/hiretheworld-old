@@ -5,7 +5,6 @@
 #workroom h3 {
   display: block;
 }
-
 #workroom .sidebar {
   margin-top: 1px;
   min-height: 400px;
@@ -244,4 +243,8 @@ img.badge {
   width: 77px;
   margin-left: 0px;
   margin-right: 0px;
+}
+
+#workroom #payment-form input[type="radio"] {
+  margin-left: 0px;
 }

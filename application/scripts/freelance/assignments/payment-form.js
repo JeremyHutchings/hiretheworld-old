@@ -1,17 +1,3 @@
-function setRequired() {
-  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-}
-
-function unsetRequired() {
-  $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
-    $('span', $(this).prev('label')).remove();
-    // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  });
-}
-
 $(function()
 {
   $('form#payment-form').validate({
@@ -73,23 +59,6 @@ $(function()
     }
   });
 
-  setRequired();
-
-  $('input#pay-with-paypal').click(function(ev){
-    $('div#paypal-section').show();
-    $('div#cc-section').hide();
-  });
-
-  $('input#pay-with-cc').click(function(ev){
-    $('div#cc-section').show();
-    $('div#paypal-section').hide();
-  });
-
-  $('a#btn-submit').live('click',function(ev){
-    ev.preventDefault();
-    $('form#payment-form').submit();
-  });
-
   $('input[name="amount"]').keyup(function(ev)
   {
     var amount = $(this).val().replace(/,/g, '');
@@ -99,6 +68,16 @@ $(function()
     var total_charge = amount * 1 + tax;
     $('span#tax').html('$' + tax.toFixed(2));
     $('span#total-charge').html('$' + total_charge.toFixed(2));
+  });
+
+  $('a#btn-submit').live('click',function(ev){
+    ev.preventDefault();
+    $('form#payment-form').submit();
+  });
+
+  $('input[name="payment_method_id"]').live('change', function(ev){
+    if( $('#payment_method_id_new').attr('checked') ) $('#new-card').show();
+    else $('#new-card').hide();
   });
 
   $('select[name="countryCode"], select[name="paypal-country"]').change(function(ev) {

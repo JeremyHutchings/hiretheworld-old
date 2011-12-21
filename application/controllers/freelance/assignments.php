@@ -278,6 +278,30 @@ class Assignments extends CI_Controller {
 
       if ($this->form_validation->run())
       {
+        $this->load->model('paymentMethod', 'paymentMethod', true);
+
+        // Try to read payment method specified in the post array.
+        $methodId = $this->input->post('payment_method_id');
+        if( !empty($methodId) ) $this->paymentMethod->read( $methodId );
+        else 
+        {
+          // If there is no payment method ID provided - try to create a new payment method
+          if( !$this->paymentMethod = $this->auth_user->addPaymentMethod( $this->input->post(), $amount ) )
+          {
+            $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
+            redirect('freelance/assignments/makePayment/').$this->assignment->id, true);
+            exit;
+          }
+          else
+          {
+            $paymentMethodAdded = true;
+            $paymentReceived = true;
+            // send out a notification about the new payment method that was added
+            $this->load->model('notification', 'notification', true);
+            $this->notification->newPaymentMethod($this->paymentMethod, 'hiretheworld');
+          }
+        }
+
         $this->load->model('payment', 'payment', true);
         $this->payment->populate($this->input);
         $this->payment->date = date('Y-m-d H:i:s');
