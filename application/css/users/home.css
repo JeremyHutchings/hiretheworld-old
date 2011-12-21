@@ -15,10 +15,6 @@
   bottom: 0;
   right: 0;
 }
-#dashboard .portalFoot {
-  padding: 10px 25px 10px 15px;
-  height: inherit;
-}
 #dashboard .divider {
   padding: 0 10px;
   color: black;
@@ -30,6 +26,20 @@
 }
 #dashboard ul {
   list-style-type: none;
+}
+#dashboard h3 {
+  font-weight: normal;
+}
+#dashboard .frame.choose-role {
+  float: left;
+  display: block;
+  width: 250px;
+}
+#dashboard .frame.choose-role .action {
+  width: 150px;
+  font-size: 140%;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 
 .contract {
