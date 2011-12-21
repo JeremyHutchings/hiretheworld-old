@@ -336,11 +336,15 @@ div .divider {
 
 #profile div.activity-instance {
   padding: 10px 10px 10px 75px !important;
-  min-height: 100px;
 }
 
 #profile div.activity-instance div.tooltip {
   min-height: 420px;
+}
+
+#profile span.approval_badge_tooltip {
+  position: absolute;
+  top: 40px;
 }
 
 div.icon-design-contest

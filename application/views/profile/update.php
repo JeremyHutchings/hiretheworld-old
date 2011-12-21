@@ -72,7 +72,7 @@
       <? if($project->project_get_type() == 2 and $activity->user_type == 'pr'): ?>
         <?= form_hidden('img_link', $link) ?>
       <? endif ?>
-      <div class="span-13 append-bottom">
+      <div class="span-13">
         <div class = "left">
           <?= $project->name()?>
         </div>
@@ -98,12 +98,15 @@
     </div>
     <div class = "span-13" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
         <? if(!empty($rating->score)): ?>
-          <?
-            $star = 0;
-            foreach ($rating->score as $cur)
-              $star += $cur->value;
-            echo starRating($star/5);
-          ?>
+          <div class = "span-7 hidden" id = "star-ratings">
+          <? $star = 0 ?>
+          <? foreach ($rating->score as $cur): ?>
+            <? $star += $cur->value ?>
+            <div class = "span-3"><?=$cur->name?></div>
+            <div class = "span-3"><?=starRating($cur->value)?></div>
+          <? endforeach ?>
+          </div>
+          <span id = "detail-star-rating"><?= starRating($star/5)?></span>
           <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
         <? else: ?>
             Not rated yet

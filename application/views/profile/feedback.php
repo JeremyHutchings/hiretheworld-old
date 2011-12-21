@@ -10,10 +10,12 @@
         <div class ="span-7 header-lg append-bottom">Feedback Average
         </div>
         <div class='span-7 last'>
-          This person does not have a feedback yet.
+          This user has not received any feedback.
         </div>
       <? else: ?>
-        <div class ="span-7 header-lg last append-bottom">Base on 
+        <div class ="span-7 last append-bottom">
+          <div class = "header-lg span-7">Feedback Average</div>
+          Based on 
           <?= $numberOfActivities ?> review<?=($numberOfActivities>1)?'s':''?>.
         </div>
         <div class='span-7 last'>

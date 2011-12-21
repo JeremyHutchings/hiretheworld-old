@@ -630,6 +630,13 @@ class HTW_User extends BaseModel
     $CI->notification->createDefaultSetting($this->id);
   }
 
+  function defaultProfileOrder()
+  {
+    for($i=1;$i<=5;$i++){
+      $this->db->insert('users_profile_sections', array('user_id'=>$this->id, 'profile_section_id'=>$i, 'privacy_level_id'=>4, 'sort_order'=>$i));var_dump($this->db->last_query());
+    } 
+  }
+
   /**
    * returns all the records for this user in users_settings
    */
@@ -2804,6 +2811,9 @@ class HTW_User extends BaseModel
         // Default notification settings
         $this->notifications = $this->defaultSettings();
 
+        // Default Profile Order
+        $this->defaultProfileOrder();
+        
         // Send a confirmation email
         $ci->load->helper('email');
         $data['user'] = $this;

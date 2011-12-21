@@ -59,6 +59,22 @@ $(function()
     update(href);
   });
 
+  $('span#detail-star-rating').each(function(){
+    var self = $(this);
+    self.qtip({
+      content: self.prev('div#star-ratings'),
+      position: {
+          my: 'bottom center',
+          at: 'top center'
+        },
+      style: {
+        classes: 'ui-tooltip-light',
+          width: 240
+      }
+    });
+  })
+  
+
 	$('select[name="entry_filter"]').live('change', function(ev)
 	{
 		var filter = $(this).val();

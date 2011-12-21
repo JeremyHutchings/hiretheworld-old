@@ -8,6 +8,7 @@
         <? $badge = $user->htwApproved(); ?>
         <? if( $badge ): ?>
           <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
+          <span class = "approval_badge_tooltip">HiretheWorld Approvided Freelancer</span>
         <? endif ?>
       <? endif ?>
     </div>
