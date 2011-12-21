@@ -212,4 +212,9 @@
     <? endif ?>
   <? endif ?>
   <div id="statsContainer" class = "hidden"></div>
+  <? if ($this->session->userdata('canVote'.$project->id) and ($this->project->owner()->id != $this->auth_user->id) and $page == 'entries'): ?>
+    <div class="important span-24 prepend-top">
+      <p>Thanks for helping me choose a winner! Browse the entries below and tell me which ones you like by clicking on the green "thumbs up" icon. You can then leave your name so I know who likes what. Thanks again!</p>
+    </div>
+  <? endif ?>
 </div>

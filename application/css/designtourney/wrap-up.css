@@ -23,11 +23,15 @@
 	padding: 0;
 }
 
-#wrap-up-page .prize-status a {
+#wrap-up-page .prize-status a,
+#wrap-up-page .prize-status b {
 	text-decoration: underline;
 	font: 15px Arial, Helvetica, sans-serif;
 	color: #494949;
 	font-weight: bold;
+}
+#wrap-up-page .prize-status b {
+	text-decoration: none;
 }
 
 #wrap-up-page .status-text {

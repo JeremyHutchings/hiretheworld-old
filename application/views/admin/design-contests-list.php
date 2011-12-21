@@ -59,6 +59,8 @@
               <a href="<?= site_url('designtourney/projects/publish/'.$project->id.'/manual') ?>">[Start]</a><br/>
             <? elseif ($project->status('Moderation')): ?>
               <a href="<?= site_url('designtourney/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
+            <? elseif ($project->status('Open')): ?>
+              <a href="<?= site_url('designtourney/projects/adminModeration/'.$project->id) ?>" title="move contest to moderation">[Moderation]</a>
             <? elseif ($project->status('Wrap Up')): ?>
               <a href="<?= site_url('designtourney/projects/adminComplete/'.$project->id) ?>" title="set the contest status to Complete">[Complete]</a>
             <? elseif ($project->status('Complete')): ?>
