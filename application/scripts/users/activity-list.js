@@ -41,10 +41,27 @@ $(function()
         style: {
           classes: 'ui-tooltip-light',
           width: 370
+        },
+        show: {
+          solo: true
         }
       });
     });
 
+    $('span#detail-star-rating').each(function(){
+      var self = $(this);
+      self.qtip({
+        content: self.prev('div#star-ratings'),
+        position: {
+            my: 'bottom center',
+            at: 'top center'
+          },
+        style: {
+          classes: 'ui-tooltip-light',
+            width: 240
+        }
+      });
+    })
   }
   showTooltip();
 
@@ -59,22 +76,6 @@ $(function()
     $('input[name = "thispage"]').val(href.replace(/^[\s\S]*=(\d+)$/, '$1'));
     update(href);
   });
-
-  $('span#detail-star-rating').each(function(){
-    var self = $(this);
-    self.qtip({
-      content: self.prev('div#star-ratings'),
-      position: {
-          my: 'bottom center',
-          at: 'top center'
-        },
-      style: {
-        classes: 'ui-tooltip-light',
-          width: 240
-      }
-    });
-  })
-  
 
 	$('select[name="entry_filter"]').live('change', function(ev)
 	{

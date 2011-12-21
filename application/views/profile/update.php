@@ -104,7 +104,7 @@
             <div class = "span-3"><?=starRating($cur->value)?></div>
           <? endforeach ?>
           </div>
-          <span id = "detail-star-rating"><?= starRating($star/5)?></span>
+          <span id = "detail-star-rating"><?= starRating($star/5)?><a>(?)</a></span>
           <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
         <? else: ?>
             Not rated yet
