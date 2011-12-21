@@ -3401,6 +3401,361 @@ class LedgerTest extends CIUnit_TestCase
   /**
    * test completeTransfer
    *
+   * test type 1 transfers only
+   * - check parents
+   */
+  public function testCompleteTransfer_parent_type1()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+    $parent = new Ledger;
+
+    // pending transfer, enough funds
+    $transaction_ids = array();
+    $amount = 1.23;
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+
+    end($transaction_ids);
+    $pending_id = current($transaction_ids) + 2;
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['taxes'], 1, 99, null, null, 'note taxes', 1001, true, true);
+
+    $marker1_id = $pending_id + 2;
+
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $parent->read($pending_id);
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+
+      $type = ($i > ($marker2_id - 4)) ? $parent->type : Ledger::$_TYPE['default'];
+      $this->assertEquals($type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // pending transfer, existing funds
+    $transaction_ids = array();
+    $amount = 2.34;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['fees'], 1, 99, null, null, "note fees", 1002, true, true);
+    end($transaction_ids);
+    $pending_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    end($transaction_ids);
+    $marker1_id = current($transaction_ids) + 2;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $parent->read($pending_id);
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // pending transfer, autofunded
+    $transaction_ids = array();
+    $amount = 3.45;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['wage'], 1, 99, null, null, "note wage", 1001, true, true);
+    end($transaction_ids);
+    $pending_id = current($transaction_ids);
+
+    $marker1_id = $pending_id + 6;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $parent->read($pending_id);
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // pending transfer, multiple
+    $transaction_ids = array();
+    $amount = 4.56;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['prize'], 1, 99, null, null, "note prize", null, true, true);
+    end($transaction_ids);
+    $pending1_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, null, Ledger::$_TYPE['options'], 1, 99, null, null, "note options", null, true, true);
+    end($transaction_ids);
+    $pending2_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::transfer($amount + 0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    end($transaction_ids);
+    $marker1_id = current($transaction_ids) + 2;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $pending_id =  (($ledger->debit == $amount) || ($ledger->credit == $amount)) ? $pending1_id : $pending2_id;
+      $parent->read($pending_id);
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // pending transfer, multiple
+    $transaction_ids = array();
+    $amount = 5.67;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 1", null, true, true);
+    end($transaction_ids);
+    $pending1_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 2", null, true, true);
+    end($transaction_ids);
+    $pending2_id = current($transaction_ids);
+
+    $marker1_id = $pending2_id + 2;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      if (($ledger->debit == $amount) || ($ledger->credit == $amount))
+      {
+        $pending_id = $pending1_id;
+        $parent->read($pending_id);
+        $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+        $this->assertEquals($parent->type, $ledger->type);
+
+        if ((!empty($parent->note)) && (!empty($ledger->note)))
+        {
+          $this->assertEquals($parent->note, $ledger->note);
+        }
+
+      }
+      else if (($ledger->debit == 0.01) || ($ledger->credit == 0.01))
+      {
+        $pending_id = $pending2_id;
+        $parent->read($pending_id);
+        $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+        $this->assertEquals($parent->type, $ledger->type);
+
+        if ((!empty($parent->note)) && (!empty($ledger->note)))
+        {
+          $this->assertEquals($parent->note, $ledger->note);
+        }
+
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test type 3 transfers only
+   * - check parents
+   */
+  public function testCompleteTransfer_parent_type3()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+    $parent = new Ledger;
+
+    // transfer out of a project (enough funds)
+    $transaction_ids = array();
+    $amount = 1.23;
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+
+    end($transaction_ids);
+    $pending_id = current($transaction_ids) + 2;
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['taxes'], 1, null, null, null, 'note on taxes', 1001, true, true);
+
+    $marker1_id = $pending_id + 2;
+
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $parent->read($pending_id);
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer out of project (not enough funds initially)
+    $transaction_ids = array();
+    $amount = 2.34;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['wage'], 1, null, null, null, "note", null, true, true);
+    end($transaction_ids);
+    $pending_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+    end($transaction_ids);
+    $marker1_id = current($transaction_ids) + 2;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $parent->read($pending_id);
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+
+    // transfer out of project (not enough funds initially; two pending
+    // transfers to process)
+    $transaction_ids = array();
+    $amount = 3.45;
+
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['taxes'], 1, null, null, null, "note taxes", 1001, true, true);
+    end($transaction_ids);
+    $pending1_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, 99, Ledger::$_TYPE['fees'], 1, null, null, null, "note fees", 1002, true, true);
+    end($transaction_ids);
+    $pending2_id = current($transaction_ids);
+
+    $transaction_ids += Ledger::transfer($amount + 0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
+    end($transaction_ids);
+    $marker1_id = current($transaction_ids) + 2;
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+    end($transaction_ids);
+    $marker2_id = current($transaction_ids) + 2;
+
+    // check parent
+    for ($i = $marker1_id; $i < $marker2_id; $i++)
+    {
+      $ledger->read($i);
+      $this->assertEquals($i, $ledger->id, "make sure we read the right ledger row");
+
+      $pending_id =  (($ledger->debit == $amount) || ($ledger->credit == $amount)) ? $pending1_id : $pending2_id;
+      $parent->read($pending_id);
+
+      $this->assertEquals($pending_id, $ledger->parent_id, "should match parent transaction id");
+      $this->assertEquals($parent->type, $ledger->type);
+
+      if ((!empty($parent->note)) && (!empty($ledger->note)))
+      {
+        $this->assertEquals($parent->note, $ledger->note);
+      }
+
+    }
+
+    Ledger::reverseTransactionIds($transaction_ids, true);
+  }
+
+  /**
+   * test completeTransfer
+   *
    * test real transfers (1)
    * - example of escrow funding
    */
@@ -3427,7 +3782,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
 
-    $this->assertFloatEquals(0.20, Ledger::balance(null, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0.20, Ledger::balance(null, null, Ledger::$_TYPE['taxes'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(1.00, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
 
     $this->assertFloatEquals(-1.20, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
@@ -3466,7 +3821,7 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
 
-    $this->assertFloatEquals(0.20, Ledger::balance(null, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0.20, Ledger::balance(null, null, Ledger::$_TYPE['taxes'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0.30, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0.30, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['htwcredit']));
     $this->assertFloatEquals(0.40, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['htwdiscount']));
@@ -3496,8 +3851,9 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer fee', null, false, true);
-    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer escrow', null, false, true);
+    $transaction_ids += Ledger::pendingTransfer(0.15, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.05, 1, 99, Ledger::$_TYPE['fees'], null, null, null, null, 'fees', null, true, true);
 
     $transaction_ids += Ledger::addCredits(0.50, 1, null);
     $transaction_ids += Ledger::addDiscount(0.70, 1, null);
@@ -3507,7 +3863,52 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
 
-    $this->assertFloatEquals(0.20, Ledger::balance(null, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0.15, Ledger::balance(null, null, Ledger::$_TYPE['taxes'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0.05, Ledger::balance(null, null, Ledger::$_TYPE['fees'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0.30, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['htwcredit']));
+    $this->assertFloatEquals(0.70, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['htwdiscount']));
+
+    $this->assertFloatEquals(0, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test real transfers (1)
+   * - example of escrow funding
+   */
+  public function testCompleteTransfer_real_1d()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // fund escrow account
+    // - queue up request and taxes
+
+    $transaction_ids = array();
+
+    $transaction_ids += Ledger::addCredits(0.50, 1, null);
+    $transaction_ids += Ledger::addDiscount(0.70, 1, null);
+
+    // must transfer out of the project before transferring into the project
+    $transaction_ids += Ledger::pendingTransfer(0.15, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.05, 1, 99, Ledger::$_TYPE['fees'], null, null, null, null, 'fees', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer escrow', null, true, true);
+
+    $this->assertFalse(Ledger::completeTransfer(false, false, true), "no pending transactions");
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending'], null, Ledger::$_ATTR['default']));
+
+    $this->assertFloatEquals(0.15, Ledger::balance(null, null, Ledger::$_TYPE['taxes'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
+    $this->assertFloatEquals(0.05, Ledger::balance(null, null, Ledger::$_TYPE['fees'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['default']));
     $this->assertFloatEquals(0.30, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['htwcredit']));
     $this->assertFloatEquals(0.70, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['htwdiscount']));
