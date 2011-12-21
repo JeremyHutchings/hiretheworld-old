@@ -623,6 +623,9 @@ $(function()
     var prize_amount = $(this).next('input[name="prize_amount"]').val();
     var budget_type = $(this).siblings('label').html();
     var project_type = $('input[name="project_type"]').val();
+    var page_count = ''; //For web page contests only
+    if (project_type == "Web Page")
+      var page_count = $('input[name="page_count"]').val() + ' page '
 
     if( $(this).attr('id') == 'budget' ) {
       $('label[for="ptd"]:first').html('Email notification to our top designers ($19)');
@@ -634,7 +637,7 @@ $(function()
     }
 
     $('#prize_1').val(prize_amount);
-    $('#prize-note').html('Ownership: For your ' + budget_type + ' ' + project_type + ' Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than $' + prize_amount + '.');
+    $('#prize-note').html('Ownership: For your ' + budget_type + ' ' + page_count + project_type + ' Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than $' + prize_amount + '.');
     setup();
   });
 
