@@ -526,7 +526,7 @@ class Assignment extends BaseProject
 
   public function name()
   {
-    return empty($this->provider_title)?$this->job->name():$this->provider_title;
+    return empty($this->provider_title)?$this->job()->name():$this->provider_title;
   }
 
   public function getTypeIcon()

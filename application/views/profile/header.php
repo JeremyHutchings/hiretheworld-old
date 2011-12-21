@@ -32,6 +32,9 @@
           </form>
           <div class = "placeholder span-12" id = "keyword"><?= empty($keyword_description_html)?'<i>Tell the world what skills you have...</i>':$keyword_description_html?></div>
         </div>
+        <div class = "span-12 align-right prepend-small2 hidden" id = "update-btn-container">
+          <a href = "#" class = "action small narrow">Update</a>
+        </div>
       <? else: ?>
         <div class = "left" id = "keyword"><?= $keyword_description_html?></div>
       <? endif ?>

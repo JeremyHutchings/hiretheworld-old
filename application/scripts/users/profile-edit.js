@@ -439,10 +439,12 @@ $(function(){
 
   $('textarea#keyword_description').focusin(function(){
     addAutocomplete($(this), 1, true);
+    $('div#update-btn-container').show();
   });
 
   $('textarea#keyword_description').focusout(function(){
     save_keyword();
+    $('div#update-btn-container').hide();
   });
 
   $('div.placeholder#keyword').click(function(){
