@@ -146,6 +146,10 @@ div .divider {
   color: black;
 }
 
+#profile #page-header #keyword strong {
+  color: black;
+}
+
 #profile #page-header #keyword {
   padding: 2px 5px;
   width: 468px;

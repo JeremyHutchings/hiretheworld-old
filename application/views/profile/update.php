@@ -43,11 +43,9 @@
     switch($project->project_get_type())
     {
       case 3: // jobs
-        $url = "/freelance/jobs/view/".$project->id;
-        break;
       case 101: // assignments
-        $url = "/freelance/assignments/view/".$project->id;
-      break;
+        $url = "/freelance/jobs/view/".$activity->project_id;
+        break;
       case 2: // design contests 
         $url = "/designtourney/project/".url_title($project->project_get_name())."/entries/".$project->id;
       break;

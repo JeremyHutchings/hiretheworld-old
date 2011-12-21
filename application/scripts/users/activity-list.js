@@ -35,7 +35,8 @@ $(function()
          },
         position: {
           my: 'right center',
-          at: 'left center'
+          at: 'left center',
+          viewport: $(window),
         },
         style: {
           classes: 'ui-tooltip-light',
