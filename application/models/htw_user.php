@@ -189,7 +189,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['name'];
       if( !empty($keyword) )
-        $conditions['name_search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%')");
+        $conditions['name_search'] = array('sql' => "(concat(ifnull(first_name, ' '), ' ', ifnull(last_name, ' '), ' ', user_name) like '%$keyword%')");
       unset($conditions['name']);
     }
 
