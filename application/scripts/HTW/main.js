@@ -139,7 +139,7 @@ function displayNotificationMessage() {
         }
         else {
           var header_mkt_container = $('#mkt-in-app');
-          if (header_container.length === 1) {
+          if (header_mkt_container.length === 1) {
             content_container = $('<div class="container"></div>');
             header_mkt_container.after(content_container);
           }
