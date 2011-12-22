@@ -57,12 +57,6 @@
   background: -ms-linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* IE10+ */
   background: linear-gradient(top, #06304b 0%,#0b5583 3%,#0c68a0 5%,#0b6fa7 21%,#0293ce 79%,#009cd6 100%); /* W3C */
 }
-/* Makes visited action buttons look the same as unvisited ones */
-.action:visited,
-a.action:visited {
-  color: #fff;
-  text-decoration: none;
-}
 
 .align-right .action, .action-right {
   margin-right: 0;
