@@ -34,7 +34,9 @@
   </div>
   <div class="span-15 align-right">
     <a href="#" class="action cancel-education small">Cancel</a>
-    <a href="#" class="action delete-education small">Delete</a>
+    <? if(!empty($education->id)): ?>
+      <a href="#" class="action delete-education small">Delete</a>
+    <? endif ?>
     <a class="btn-submit-education action small" href="#">Save</a>
   </div>
 </form>

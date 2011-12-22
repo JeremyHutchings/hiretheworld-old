@@ -29,7 +29,9 @@
   </div>
   <div class="span-15 align-right">
     <a href="#" class="action cancel-employment small">Cancel</a>
+    <? if(!empty($employment->id)): ?>
     <a href="#" class="action delete-employment small">Delete</a>
+    <? endif ?>
     <a class="btn-submit-employment action small" href="#">Save</a>
   </div>
 </form>
