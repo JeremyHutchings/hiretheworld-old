@@ -58,14 +58,14 @@
       <div class="span-8 align-right append-bottom">
         <?= form_label('+ Tax') ?>
       </div>
-      <div class="span-16 last append-bottom" id="tax"></div>
+      <div class="span-16 last append-bottom" id="tax">$0</div>
 
       <div class="span-10 prepend-4 append-10 append-bottom"><hr /></div>
 
       <div class="span-8 align-right">
         <?= form_label('Total:') ?>
       </div>
-      <div class="span-16 last" id="total-charge"></div>
+      <div class="span-16 last" id="total-charge">$0</div>
           
       <div class="span-8 header-lg align-right prepend-top">
         <?= form_label('Password:') ?>
@@ -138,7 +138,7 @@
     </div>
 
     <div class="span-24 align-right last append-bottom prepend-top">
-      <a class="action silver" href="<?= site_url('freelance/assignments/view/').$assignment->id ?>">Cancel</a>
+      <a class="action silver" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">Cancel</a>
       <a class="btn-submit action" href="#">End Contract</a>
     </div>
 

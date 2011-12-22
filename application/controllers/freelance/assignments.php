@@ -426,7 +426,7 @@ class Assignments extends CI_Controller {
     }
   }
 
-  public function feedbackSubmit($id)
+  public function processFeedback($id)
   {
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('candidate', 'candidate', true);

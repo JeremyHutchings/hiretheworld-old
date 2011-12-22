@@ -1,6 +1,8 @@
 <div id="overview-header" class="span-17 prepend-top prepend-1 append-1">
   <span class="header-xlg span-11">Contract Terms</span>
-  <a href="<?= site_url('freelance/jobs/view/').$job->id ?>">View original job posting and application</a>
+  <a ref="<?= site_url('freelance/jobs/view/'.$job->id) ?>">
+    View original job posting and application
+  </a>
   <hr />
 </div>
 

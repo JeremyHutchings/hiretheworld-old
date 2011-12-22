@@ -253,3 +253,7 @@ img.badge {
   margin-top: 10px;
   margin-left: 170px;
 }
+
+.notification-message-container {
+  margin-top: 0px;
+}
