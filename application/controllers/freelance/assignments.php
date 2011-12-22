@@ -432,9 +432,9 @@ class Assignments extends CI_Controller {
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
     $this->assignment->read($id);
-    $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
+    $this->candidate = $this->assignment->application();
 
-    if( $this->candidate->is('hired') || $this->candidate->is('completed') )
+    if( $this->candidate->is('completed') )
     {
       if(!$this->auth_user->rated($this->assignment))
       {
@@ -482,11 +482,6 @@ class Assignments extends CI_Controller {
         $this->session->set_usermsg(4, 'You have already provided your feedback for this assignment.');
         redirect('freelance/assignments/view/'.$this->assignment->id);
       }
-
-    }
-    else
-    {
-      $data['data'] = false;
     }
 
     redirect('home/dashboard');

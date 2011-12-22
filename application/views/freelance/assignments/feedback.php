@@ -21,7 +21,7 @@
             </div>
             <div class="span-5 last append-bottom">
               <? for( $i=1; $i<=5; $i++ ): ?>
-                <?= form_radio('client_ratings['.$rating->id.']',$i,set_radio('client_ratings['.$rating->id.']',$i), 'class="rating required"') ?>
+                <?= form_radio('client_rating['.$rating->id.']', $i, set_radio('client_rating['.$rating->id.']', $i), 'class="rating required"') ?>
               <? endfor ?>
             </div>
           </div>
