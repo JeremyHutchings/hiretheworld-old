@@ -1,3 +1,10 @@
+/*//////////////////////////////////////////
+
+    Tidy up skills
+
+//////////////////////////////////////////*/
+
+-- Add some extra info to skills & categories
 ALTER TABLE `skills`
 ADD COLUMN `long_name` TEXT NULL  AFTER `name`,
 ADD COLUMN `description` TEXT NULL  AFTER `long_name`
@@ -9,11 +16,6 @@ ADD COLUMN `long_name` TEXT NULL  AFTER `name`,
 ADD COLUMN `description` TEXT NULL  AFTER `long_name`
 ;
 
-/*//////////////////////////////////////////
-
-    Tidy up skills
-
-//////////////////////////////////////////*/
 
 -- Assign named variables to some skills we'll be using a lot.
 

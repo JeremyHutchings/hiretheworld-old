@@ -1,6 +1,13 @@
 select count(*) from skills;
 select * from skills;
 
+/*****************************************************
+
+  Get an overview of Categories:
+    What categories we've got and how many skills
+    and peole 'belong' to each category.
+
+*****************************************************/
 select categories.*,
 (select count(*) from skills where skills.category_id = categories.id) as skills_in_category,
 (select count(*) from users_skills where users_skills.skill_id in 
@@ -8,7 +15,8 @@ select categories.*,
 ) as users_skills_in_category
 from
 categories
-where type = 1
+-- where
+-- type = 1
 group by id, name, type, fr_ready
 order by type, fr_ready desc, skills_in_category desc
 ;
@@ -32,6 +40,12 @@ select * from skills
 where id = 29
 ;
 
+/*****************************************************
+
+  See all orphanded records.
+
+*****************************************************/
+
 -- Orphan skills, with no matching records in user_skills or fr_jobs_skills (before: 195, after: 37)
 select * from skills where 
 id not in (select skill_id from users_skills)
@@ -51,7 +65,37 @@ select * from users_skills where
 user_id not in (select id from users)
 ;
 
+/*****************************************************
 
+  Use this to find skills that need attention.
+  It tells you how many people and jobs reference the
+  skill, therefore how important it is to fix.
+
+  Try searching for people who've entered multiple skills
+  as one skill. These tend to look like this:
+
+    'Infosphere Datastage, Unix, PL/SQL, HTML'
+    'Logo/ Branding using Adobe Illustrator'
+    'Logo Design and Branding'
+    'Logo Design(brand identity)'
+    'Logo/ Branding using Adobe Illustrator'
+
+  So try putting these into the where clause:
+  , / and & ( using etc
+
+*****************************************************/
+
+/*****************************************************
+
+  Bonus: If you run this without the where clause, 
+  it'll give you a really nice overview of skills:
+  which ones are/aren't in categories, how many people
+  and jobs use each skill, etc...
+
+  NB: Running it without a where clause takes a while,
+  but it's worth it ;)
+
+*****************************************************/
 select
 skills.id as skill_id,
 skills.name as skill_name,
@@ -61,11 +105,21 @@ skills.category_id,
 (select count(*) from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id) as total_jobs,
 (select job_id from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id limit 1) as first_or_only_job_id
 from skills
-where name like '%trans%'
+-- where name like '%etc%'
 -- or name like '%blog%'
 order by total_users desc
 ;
 
+
+/*****************************************************
+
+  This returns all of a users users_skills records,
+  along with the skill name. If you find a user with a
+  bogus skill above, they probably have more like it.
+
+  Use this to see their other skills.
+
+*****************************************************/
 select
 users_skills.*,
 skills.name as skill_name
