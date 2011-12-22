@@ -128,6 +128,7 @@ $route['designtourney/project/process/upload'] = "designtourney/projects/process
 $route['designtourney/project/(:any)/entries/(:num)'] = "designtourney/projects/viewEntries/$2";
 $route['designtourney/project/(:any)/entries/(:num)/(:any)'] = "designtourney/projects/viewEntries/$2/$3";
 $route['designtourney/project/(:any)/brief/(:num)'] = "designtourney/projects/viewBrief/$2";
+$route['designtourney/project/(:any)/(:num)'] = "designtourney/projects/view/$2";
 $route['designtourney/project/(:any)/preview/(:num)'] = "designtourney/projects/preview/$2";
 
 $route['designtourney/nightly/notify/designers'] = "designtourney/nightly/notifyDesigners";

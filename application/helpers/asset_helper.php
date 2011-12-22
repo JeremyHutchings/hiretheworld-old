@@ -55,9 +55,9 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/comments.css', 'designtourney/header.css'));
       $assets['scripts'] = array('HTW/form-helper.js', 'HTW/validate.js', 'jquery/tooltip.js', 'jquery/prompt.js', 'designtourney/entries/form.js', 'jquery/modal.js', 'designtourney/projects/view.js');
       $ci = &get_instance();
-      if( !$ci->auth_user->hasCompleted('contact') ) 
+      if( !$ci->auth_user->hasCompleted('contact') )
       {
-        $assets['style_sheets'][] = 'HTW/registration-widget.css'; 
+        $assets['style_sheets'][] = 'HTW/registration-widget.css';
         $assets['scripts'][] = 'HTW/registration-helper.js';
       }
       $assets['category'] = 'projects';
@@ -93,6 +93,11 @@ function get_assets($path)
     case 'projects/viewBrief':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/slider.css', 'designtourney/comments.css', 'designtourney/mkt.css', 'designtourney/header.css');
       $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/modal.js', 'jquery/tooltip.js', 'designtourney/projects/view.js', 'jquery/timeago.js', 'jquery/jquery.ui.slider.js');
+      $assets['category'] = 'projects';
+      break;
+    case 'projects/view':
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/pagination.css', 'HTW/rating.css', 'designtourney/entries.css', 'HTW/slider.css', 'designtourney/rate.css', 'designtourney/comments.css', 'designtourney/mkt.css', 'designtourney/header.css');
+      $assets['scripts'] = array('jquery/tooltip.js', 'jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'jquery/jquery.ui.draggable.js', 'designtourney/projects/view.js','designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'jquery/jquery.ui.slider.js');
       $assets['category'] = 'projects';
       break;
     case 'projects/preview':
@@ -757,7 +762,7 @@ function get_assets($path)
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {
-        $assets['style_sheets'][] = 'HTW/registration-widget.css'; 
+        $assets['style_sheets'][] = 'HTW/registration-widget.css';
         $assets['scripts'][] = 'HTW/registration-helper.js';
       }
       break;
