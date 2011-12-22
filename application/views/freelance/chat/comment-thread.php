@@ -29,7 +29,7 @@
         elseif( $author->isAdministrator() )
         {
           $colourClass = 'admin';
-          $authorText = $authorText = $author->_html->displayName(false).' (Administrator)';
+          $authorText = $author->_html->displayName(false).' (Administrator)';
         }
         else
         {
