@@ -23,6 +23,7 @@ $(function(){
 
   $('ul#tabs li').click(function(ev){
     ev.preventDefault();
+    $('#body-edit, #body-add').html('').hide();
     $(this).parent().find('li').removeClass('current');
     $(this).addClass('current');
     $('div.page-container').hide();
