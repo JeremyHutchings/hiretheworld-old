@@ -426,6 +426,7 @@ $(function(){
       dataType: 'json',
       success: function(data) {
         $('textarea#keyword_description').hide().val(data.keyword_description);
+        $('div#update-btn-container').hide();
         if(data.keyword_description_html == '')
           $('div.placeholder#keyword').show().html('<i>Tell the world what skills you have...</i>');
         else
@@ -444,9 +445,9 @@ $(function(){
     $('div#update-btn-container').show();
   });
 
-  $('textarea#keyword_description').focusout(function(){
-    save_keyword();
-    $('div#update-btn-container').hide();
+  $('textarea#keyword_description').focusout(function(e){
+    if($(this).is(':visible') && !$('.ac_results').is(':visible'))
+      save_keyword();
   });
 
   $('div.placeholder#keyword').click(function(){
@@ -508,6 +509,7 @@ $(function(){
       matchContains:true,
       minChars: minChars,
       multipleSeparator: ', ',
+      selectFirst: false,
       formatItem: function(row) 
       {
         return row.name;
