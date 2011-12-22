@@ -1925,18 +1925,6 @@ class Ledger extends BaseModel
       return false;
     }
 
-    if (empty($transaction_ids))
-    {
-      if (empty($autofund))
-      {
-        $transaction_ids = array();
-      }
-      else
-      {
-      }
-
-    }
-
     // include the original transaction id
     return self::pushTransactions($transaction_id, $transaction_ids);
   }
