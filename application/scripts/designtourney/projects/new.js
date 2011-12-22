@@ -243,7 +243,7 @@ function setup()
     if( $('input[name="email_address"]').length ) {
       $('input[name="email_address"]').rules('add', {
         email: true,
-        remote: $('#base_url').val()+'validate/unique/email_address',
+        remote: $('#base_url').val()+'validate/unique/email_address'
       });
     }
   }
@@ -795,20 +795,20 @@ $(function()
   // initialize qtip
   $('span.tip[title]').qtip({
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level'
     },
     position: {
       my: 'bottom left',
       at: 'right top',
       adjust: {
         x: 12,
-        y: 18,
-      },
+        y: 18
+      }
     },
     hide: {
       fixed: true,
-      delay: 100,
-    },
+      delay: 100
+    }
   });
 
   $('#countryCode').change(function(ev) {
@@ -819,39 +819,39 @@ $(function()
   $('.satisfaction-guarantee-ribbon').qtip({
     content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },
     position: {
       my: 'bottom left',
       at: 'top right',
       adjust: {
         x: -14,
-        y: -1,
-      },
+        y: -1
+      }
     },
     hide: {
       fixed: true,
-      delay: 100,
-    },
+      delay: 100
+    }
   });
 
   $('.satisfaction-guaranteed-banner img').qtip({
     content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },
     position: {
       my: 'bottom left',
       at: 'top right',
       adjust: {
         x: 0,
-        y: -1,
-      },
+        y: -1
+      }
     },
     hide: {
       fixed: true,
-      delay: 100,
-    },
+      delay: 100
+    }
   });
 
 });
