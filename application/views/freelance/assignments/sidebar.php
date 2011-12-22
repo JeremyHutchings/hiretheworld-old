@@ -11,11 +11,9 @@
         <a href="<?= site_url('freelance/assignments/discussion/').$assignment->id ?>">Messages</a>
       </h5>
       <? // FILES section is coming soon ?>
-      <!--
       <h5 <?= ($section == 'files')? 'class="current"' : '' ?>>
         <a href="<?= site_url('freelance/assignments/files/').$assignment->id ?>">Files</a>
       </h5>
-      -->
     </div>
   </div>
 </div>

@@ -1,11 +1,19 @@
-.owner {
+.interview .owner,
+.interview .contractor {
   color: #3cb878;
   font-size: 13px;
   font-weight: bold;
 }
 
-.respondent {
+.interview .respondent,
+.interview .employer {
   color: #f06eaa;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.interview .admin {
+  color: #00aeef;
   font-size: 13px;
   font-weight: bold;
 }

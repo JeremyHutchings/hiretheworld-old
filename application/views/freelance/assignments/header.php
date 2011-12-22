@@ -1,18 +1,31 @@
+<? if( $this->auth_user->id == $assignment->provider_id and $application->is('completed') ): ?>
+  <div class="notification-message-container notification-class-general">
+    <div class="notification-message-content">
+      <strong>Your contract is completed!</strong>
+      The final payment of $9.00 will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">feedback</a>.
+    </div>
+  </div>
+<? endif ?>
+
 <? // STATUS-BAR ?>
 <div id="status-bar"  class="frame toolbar grey span-24 last append-bottom">
   <? // Toolbar ?>
+  <ul class="links">
+    <li><a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id) ?>" class="icon-messages">Send a Message</a></li>
+  
   <? if( $this->auth_user->owns($job) ): ?>
     <? $user = $candidate; ?>
-    <ul class="links">
-      <li><a href="<?= site_url('freelance/assignments/discussion').$assignment->id ?>" class="icon-messages">Send a Message</a></li>
-      <li><a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="icon-payments">Make Payment</a></li>
+      <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
       <? if( $assignment->isActive() ): ?>
-      <li><a href="<?= site_url('freelance/assignments/ending').$assignment->id ?>" class="icon-delete">End Contract</a></li>
+      <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-delete">End Contract</a></li>
       <? endif ?>
-    </ul>
   <? else: ?>
     <? $user = $job->owner(); ?>
+    <? if( $application->is('completed') ): ?>
+      <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
+    <? endif ?>
   <? endif ?>
+  </ul>
   
   <? // Avatar and badges ?>
   <div id="avatar-container" class="span-2 last container align-center">
@@ -27,7 +40,7 @@
   </div>
 
   <? // User's name and other header text ?>
-  <div class="span-10 last prepend-small">
+  <div class="span-18 last prepend-small">
     <span class = "header-xlg last">
       <?= $user->_html->displayName(false) ?>
     </span>
