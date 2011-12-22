@@ -50,7 +50,6 @@ function registerUser( new_location ) {
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
     registration_form.append(company);
     $('body').append($(registration_form).hide());
-
     registration_form.ajaxSubmit({
       dataType: 'json',
       success: function(data) {
@@ -62,6 +61,9 @@ function registerUser( new_location ) {
         else {
           validator.showErrors({'email_address' : data.message});
         }
+      },
+      error: function(err) {
+        $.modal.close();
       }
     });
   }
