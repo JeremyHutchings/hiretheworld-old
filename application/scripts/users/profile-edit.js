@@ -1,260 +1,318 @@
-$(function(){
+var currentForm = {
+  name: '',
+  section: ''
+}
+
+function loader() {
+  $('#ajax-loader').modal({
+    close: false,
+    maxHeight: 70,
+    maxWidth: 120
+  });
+}
+
+function showPortfolioDetail() {
+  $('a.portfolio-detail').click(function(ev){
+    ev.preventDefault();
+    var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
+    var parent = $(this).parents('#section-container');
+    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
+    {
+      parent.hide();
+      parent.next('#portfolio-detail').html(data.view).show();
+      $('a#show-portfolio').click(function(ev){
+        ev.preventDefault();
+        parent.show();
+        parent.next('#portfolio-detail').html('').hide();
+      });
+    });
+  });
+}
+
+function updateSection(section, name, id) {
+  id = id || '';
+
+  currentForm.name = name;
+  currentForm.section = section;
+
+  section.parents('div#section-container').find('a.add-info').hide();
+  
+  $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
+  {
+    section.show().html(data);
+    onEditHandler();
+
+    if(name == 'skills'){
+      addAutocomplete(section.find('input[name="skill"]'), 0, false);
+    }
+
+    //$('textarea').autoResize();
+    $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
+
+    $('a.btn-submit-'+name).click(function(ev){
+      ev.preventDefault();
+      submitForm();
+    });
+
+    $('a.delete-'+name).click(function(ev){
+      deleteSection(name, section, id);
+      ev.preventDefault();
+    });
+
+    $('a.cancel-'+name).click(function(ev){
+      ev.preventDefault();
+      section.html('').hide();
+      section.prev('#body').show();
+      section.parents('div#section-container').find('a.add-info').show();
+      section.parents('div#section-container').find('a.icon').removeClass('active');
+    });
+  });
+}
+
+function deleteSection(name, section, id) {
+  loader();
+  $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
+    if(data.success == true)
+    {
+      if(name == 'skills'){
+        $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
+          $('div#featured-skills-container').html(data);
+        });
+        if(section.parents('#sub-section').find('#body').length == 1)
+          $('div#skill-labels').hide();
+      }
+      section.prev('#body').remove();
+      section.next('div.breaker').remove();
+      if(name == 'about')
+      {
+        section.hide();
+        $('a.icon-profile-add#edit-info').show();
+      }
+      else
+        section.remove();
+      
+    }
+    $.modal.close();
+  });
+}
+
+function submitForm() {
+  var name = currentForm.name;
+  var section = currentForm.section;
+
+  convertDates();
+  section.parents('div#section-container').find('a.icon').removeClass('active');
+  var form = $('form#'+name+'-form');
+  
+  form.validate({
+    messages: {
+      image: {
+        required: 'Please select an image to upload'
+      }
+    },
+    errorPlacement: function(error, element)
+    {
+      switch (element.attr('name'))
+      {
+        case 'start_month' :
+          feedbackPlacement(error, $('select[name="start_year"]'));
+          break;
+        case 'end_month' :
+          feedbackPlacement(error, $('select[name="end_year"]'));
+          break;
+        default :
+          feedbackPlacement(error, element);
+      } 
+    }
+  });
+  
+  if(!form.valid()) return;
+  loader();
+
+  $('div#overlay').show();
+  form.ajaxSubmit({
+    dataType: 'json',
+    success: function(data) {
+      if(data.success == true) {
+        if(name == 'about') {
+          section.parents('div#sub-section').show().html(data.view);
+          if(data.empty == true)
+            $('a.icon-profile-add#edit-info').show();
+          else
+            $('a.icon-profile-add#edit-info').hide();
+        }
+        else{
+          if(section.attr('id') == 'body-edit')
+          {
+            if(name == 'portfolio')
+              section.prev('#portfolio-box').replaceWith(data.view);
+            else
+              section.prev('#body').show().replaceWith(data.view); 
+          }
+          else if(section.attr('id') == 'body-add') {
+            if(name == 'skills'){
+              if( data.new_skill )
+                section.parents('div#sub-section').show().append(data.view);
+              else {
+                var replace = section.parents('div#sub-section').find('div#body input[name="field_id"][value="'+data.id+'"]');
+                replace.parent().html(data.view);
+              }
+              $('div#skill-labels').show();
+            }
+            else if(name == 'portfolio'){
+              section.parents('div#sub-section').find('div#portfolio-item-container').prepend(data.view);
+              $('div#portfolio-text').remove();
+            }
+            else{
+              if( section.parents('div#sub-section').find('#body').length > 0 )
+                section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
+              section.parents('div#sub-section').show().append(data.view);
+            }
+          }
+
+          // update the featured skill section
+          if( name == 'skills'){
+            $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
+              $('div#featured-skills-container').html(data);
+            })
+          }
+        }
+        section.hide();
+        section.parents('div#section-container').find('a.add-info#add-info').remove();
+        mouseoverAction();
+        mouseoutAction();
+        showPortfolioDetail();
+        portfolioAction();
+      }
+      else {
+        if( data.action == 'login' ) window.location = base_url+'/users/login';
+        else {
+          section.find('div.red.align-right').remove();
+          section.append('<div class = "red align-right">'+data.message+'</div>');
+        }
+      }
+      $.modal.close();
+      $('div#overlay').hide();
+    },
+    // error: function(err){alert(err.StatusCode);$.modal.close();}
+    error:function (xhr, textStatus, thrownError){
+      console.log(arguments);
+      $.modal.close();
+      $('div#overlay').hide();
+    } 
+  });
+}
+
+function closeOther(){
   var overview = $(this).find('div#overview');
+  overview.find('div#body-edit, div#body-add').html('').hide();
+  overview.find('div#body').show();
+  overview.find('div.privacy-setting').each(function(){
+    $(this).hide();
+    $(this).next('a#privacy').removeClass('active');
+    $(this).prev('div.arrow-right').hide();
+  });
+  overview.find('a.add-info').show();
+}
+
+function onEditHandler(){  
+  if( $('input[name="present"]').is(':checked') )
+    $('select[name="end_month"],select[name="end_year"]').parent().hide();
+}
+
+function convertDates(){
+  var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
+  if( $('input[name="present"]').is(':checked') )
+    var end_date = '(NULL)';
+  else
+    var end_date = $('select[name="end_year"]').val()+'-'+$('select[name="end_month"]').val()+'-01';
+  $('input[name="start_date"]').val(start_date);
+  $('input[name="end_date"]').val(end_date);
+};
+
+function mouseoverAction() {
+  $('div#sub-section').find('#body').mouseover(function(){
+    $(this).addClass('highlight');
+    $(this).css('cursor', 'pointer');
+    $(this).find('.icon').addClass('active');
+  }).click(function(){
+    closeOther();
+    updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
+    $(this).hide();
+  });
+}
+
+function mouseoutAction() {
+  $('div#sub-section').find('#body').mouseout(function(){
+    $(this).removeClass('highlight');
+    $(this).css('cursor', 'auto');
+    $(this).find('.icon').removeClass('active');
+  });
+}
+
+function portfolioAction () {
+  $('a.delete-portfolio').click(function(ev){
+    ev.preventDefault();
+    var id = $(this).parent().find('input[name="field_id"]').val();
+    var parent = $(this).parent();
+    loader();
+    $.getJSON($('#base_url').val()+'users/delete_portfolioItem/'+id, function(data)
+    {
+      if(data.success)
+        parent.remove();
+      $.modal.close();
+    });
+  });
+
+  $('a.edit-portfolio').click(function(ev){
+    ev.preventDefault();
+    var id = $(this).parent().find('input[name="field_id"]').val();
+    var parent = $(this).parent();
+    var section = parent.next('div#body-edit');
+    updateSection(section, 'portfolio', id);
+  });
+}
+
+function addAutocomplete(section, minChars, multiple){
+  var skills = $('input[name="all_skills"]').val();
+  skills = eval('(' + skills + ')');
+  section.autocomplete(skills,
+  {
+    multiple:multiple,
+    matchContains:true,
+    minChars: minChars,
+    multipleSeparator: ', ',
+    selectFirst: false,
+    formatItem: function(row) 
+    {
+      return row.name;
+    },
+    formatResult: function(row)
+    {
+      return row.name; 
+    }
+  });
+}
+
+function addSkill(name){
+  var parent = $('div.skills-section');
+  var length = parent.find('#body').length;
+  $.getJSON($('#base_url').val()+'users/addSkill/'+name, function(data)
+  {
+    if(data.success){
+      parent.find('a.add-info#add-info').remove();
+      parent.append(data.view);
+      mouseoverAction();
+      mouseoutAction();
+    }
+  });
+}
+
+$(function(){
   $('li.add-portfolio-item').slice(4).hide();
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
 
-  var loader = function(){
-    $('#ajax-loader').modal({
-      close: false,
-      maxHeight: 70,
-      maxWidth: 120
-    });
-  }
-
-  var showPortfolioDetail = function() {
-    $('a.portfolio-detail').click(function(ev){
-      ev.preventDefault();
-      var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
-      var parent = $(this).parents('#section-container');
-      $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
-      {
-        parent.hide();
-        parent.next('#portfolio-detail').html(data.view).show();
-        $('a#show-portfolio').click(function(ev){
-          ev.preventDefault();
-          parent.show();
-          parent.next('#portfolio-detail').html('').hide();
-        });
-      });
-    });
-  }
-
-  function updateSection(section, name, id) {
-    id = typeof(id) == 'undefined' ? '' : id;
-    section.parents('div#section-container').find('a.add-info').hide();
-    $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
-    {
-      section.show().html(data);
-      onEditHandler();
-      if(name == 'skills'){
-        addAutocomplete(section.find('input[name="skill"]'), 0, false);
-      }
-      $('textarea').autoResize();
-      $('a.btn-submit-'+name).click(function(ev){
-        ev.preventDefault();
-        submitForm(name, section);
-      });
-
-      // do we want portfolio to be submitted as well when click away?
-      $('body').bind('click', function(e){
-        if($(e.target).closest('div').hasClass('ui-datepicker') || $(e.target).parents('div.ui-datepicker').length > 0) return;
-        if(section.is(':visible') && $(e.target).closest('#body-edit').length == 0 && $(e.target).closest('#body-add').length == 0 ){
-          submitForm(name, section);
-          return;
-        }
-      });
-
-      $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
-      $('a.delete-'+name).click(function(ev){
-        deleteSection(name, section, id);
-        ev.preventDefault();
-      });
-
-      $('a.cancel-'+name).click(function(ev){
-        ev.preventDefault();
-        section.hide().html('');
-        section.prev('#body').show();
-        section.parents('div#section-container').find('a.add-info').show();
-        section.parents('div#section-container').find('a.icon').removeClass('active');
-      }); 
-    });     
-  }
-
-  var deleteSection = function(name, section, id) {
-    loader();
-    $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
-      if(data.success == true)
-      {
-        if(name == 'skills'){
-          $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
-            $('div#featured-skills-container').html(data);
-          });
-          if(section.parents('#sub-section').find('#body').length == 1)
-            $('div#skill-labels').hide();
-        }
-        section.prev('#body').remove();
-        section.next('div.breaker').remove();
-        if(name == 'about')
-        {
-          section.hide();
-          $('a.icon-profile-add#edit-info').show();
-        }
-        else
-          section.remove();
-        
-      }
-      $.modal.close();
-    });
-  }
-
-  var formValidate = function(form)
-  {
-    form.validate({
-      messages: {
-        image: {
-          required: 'Please select an image to upload'
-        }
-      },
-      errorPlacement: function(error, element)
-      {
-        switch (element.attr('name'))
-        {
-          case 'start_month' :
-            feedbackPlacement(error, $('select[name="start_year"]'));
-            break;
-          case 'end_month' :
-            feedbackPlacement(error, $('select[name="end_year"]'));
-            break;
-          default :
-            feedbackPlacement(error, element);
-        } 
-      }
-    });
-  }
-
-  var submitForm = function(name, section) {
-    convertDates();
-    section.parents('div#section-container').find('a.icon').removeClass('active');
-    var form = $('form#'+name+'-form');
-    formValidate(form);
-    if(!form.valid()) return;
-    loader();
-    $('div#overlay').show();
-    form.ajaxSubmit({
-      dataType: 'json',
-      success: function(data) {
-        if(data.success == true) {
-          if(name == 'about') {
-            section.parents('div#sub-section').show().html(data.view);
-            if(data.empty == true)
-              $('a.icon-profile-add#edit-info').show();
-            else
-              $('a.icon-profile-add#edit-info').hide();
-          }
-          else{
-            if(section.attr('id') == 'body-edit')
-            {
-              if(name == 'portfolio')
-                section.prev('#portfolio-box').replaceWith(data.view);
-              else
-                section.prev('#body').show().replaceWith(data.view); 
-            }
-            else if(section.attr('id') == 'body-add') {
-              if(name == 'skills'){
-                if( data.new_skill )
-                  section.parents('div#sub-section').show().append(data.view);
-                else {
-                  var replace = section.parents('div#sub-section').find('div#body input[name="field_id"][value="'+data.id+'"]');
-                  replace.parent().html(data.view);
-                }
-                $('div#skill-labels').show();
-              }
-              else if(name == 'portfolio'){
-                section.parents('div#sub-section').find('div#portfolio-item-container').prepend(data.view);
-                $('div#portfolio-text').remove();
-              }
-              else{
-                if( section.parents('div#sub-section').find('#body').length > 0 )
-                  section.parents('div#sub-section').show().append('<div class="span-15">&nbsp</div>');
-                section.parents('div#sub-section').show().append(data.view);
-              }
-            }
-
-            // update the featured skill section
-            if( name == 'skills'){
-              $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
-                $('div#featured-skills-container').html(data);
-              })
-            }
-          }
-          section.hide();
-          section.parents('div#section-container').find('a.add-info#add-info').remove();
-          mouseoverAction();
-          mouseoutAction();
-          showPortfolioDetail();
-          portfolioAction();
-        }
-        else {
-          if( data.action == 'login' ) window.location = base_url+'/users/login';
-          else {
-            section.find('div.red.align-right').remove();
-            section.append('<div class = "red align-right">'+data.message+'</div>');
-          }
-        }
-        $.modal.close();
-        $('div#overlay').hide();
-      },
-      // error: function(err){alert(err.StatusCode);$.modal.close();}
-      error:function (xhr, textStatus, thrownError){
-        console.log(arguments);
-        $.modal.close();
-        $('div#overlay').hide();
-      } 
-    });
-  }
-
-  var closeOther = function(){
-    overview.find('div#body-edit, div#body-add').html('').hide();
-    overview.find('div#body').show();
-    overview.find('div.privacy-setting').each(function(){
-      $(this).hide();
-      $(this).next('a#privacy').removeClass('active');
-      $(this).prev('div.arrow-right').hide();
-    });
-    overview.find('a.add-info').show();
-  }
-
-  var onEditHandler = function(){  
-    if( $('input[name="present"]').is(':checked') )
-      $('select[name="end_month"],select[name="end_year"]').parent().hide();
-    $('input[name="present"]').click(function(ev)
-    {
-      $('select[name="end_month"],select[name="end_year"]').parent().toggle();
-      if( $(this).is(':checked') )
-        $('input[name="end_date"]').val('(NULL)');
-    });
-  }
-
-  var convertDates = function(){
-    var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
-    if( $('input[name="present"]').is(':checked') )
-      var end_date = '(NULL)';
-    else
-      var end_date = $('select[name="end_year"]').val()+'-'+$('select[name="end_month"]').val()+'-01';
-    $('input[name="start_date"]').val(start_date);
-    $('input[name="end_date"]').val(end_date);
-  };
-
-  var mouseoverAction = function() {
-    $('div#sub-section').find('#body').mouseover(function(){
-      $(this).addClass('highlight');
-      $(this).css('cursor', 'pointer');
-      $(this).find('.icon').addClass('active');
-    }).click(function(){
-      closeOther();
-      updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
-      $(this).hide();
-    });
-  }
-
-  var mouseoutAction = function() {
-    $('div#sub-section').find('#body').mouseout(function(){
-      $(this).removeClass('highlight');
-      $(this).css('cursor', 'auto');
-      $(this).find('.icon').removeClass('active');
-    });
-  }
   mouseoverAction();
   mouseoutAction();
   
@@ -295,7 +353,17 @@ $(function(){
   // hide the privacy setting menu when click outside
   $('body').bind('click', function(ev){
     if($(ev.target).hasClass('icon-profile-lock')) return;
+    if($(ev.target).closest('div').hasClass('ui-datepicker') || $(ev.target).parents('div.ui-datepicker').length > 0) return;
+
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
+  
+    // do we want portfolio to be submitted as well when click away?
+    if(currentForm. section.is(':visible') 
+    && $(ev.target).closest('#body-edit').length == 0 
+    && $(ev.target).closest('#body-add').length == 0 ){
+      submitForm();
+      return;
+    }
   });
 
   $('a#privacy').click(function(ev){
@@ -399,7 +467,8 @@ $(function(){
     $('div#status-placeholder').hide();
   });
 
-  var update_status = function() {
+  $('textarea#status').focusout(function(){
+    if($(this).val() == '') $('div#status-placeholder').show();
     loader();
     $('form#profileStatus-form').ajaxSubmit({
       success: function(data) {
@@ -410,35 +479,10 @@ $(function(){
       },
       error: function(){$.modal.close();}
     });
-  }
-
-  $('textarea#status').focusout(function(){
-    if($(this).val() == '') $('div#status-placeholder').show();
-    update_status();
   });
   
   // keyword description
   $('textarea#keyword_description').height($('div.placeholder#keyword').height());
-  var save_keyword = function(){
-    loader();
-    $('input[name="input_keyword"]').val(input_keyword);
-    $('form#keywordDescription-form').ajaxSubmit({
-      dataType: 'json',
-      success: function(data) {
-        $('textarea#keyword_description').hide().val(data.keyword_description);
-        $('div#update-btn-container').hide();
-        if(data.keyword_description_html == '')
-          $('div.placeholder#keyword').show().html('<i>Tell the world what skills you have...</i>');
-        else
-          $('div.placeholder#keyword').show().html(data.keyword_description_html);
-        $('input[name="input_keyword"]').val(data.input_keyword);
-        $.modal.close();
-        $('div#keyword-container').height($('div.placeholder#keyword').height()+16);
-        $('textarea#keyword_description').height($('div.placeholder#keyword').height());
-      },
-      error: function(){$.modal.close();}
-    });
-  }
 
   $('textarea#keyword_description').focusin(function(){
     addAutocomplete($(this), 1, true);
@@ -447,7 +491,26 @@ $(function(){
 
   $('textarea#keyword_description').focusout(function(e){
     if($(this).is(':visible') && !$('.ac_results').is(':visible'))
-      save_keyword();
+    {
+      loader();
+      $('input[name="input_keyword"]').val(input_keyword);
+      $('form#keywordDescription-form').ajaxSubmit({
+        dataType: 'json',
+        success: function(data) {
+          $('textarea#keyword_description').hide().val(data.keyword_description);
+          $('div#update-btn-container').hide();
+          if(data.keyword_description_html == '')
+            $('div.placeholder#keyword').show().html('<i>Tell the world what skills you have...</i>');
+          else
+            $('div.placeholder#keyword').show().html(data.keyword_description_html);
+          $('input[name="input_keyword"]').val(data.input_keyword);
+          $.modal.close();
+          $('div#keyword-container').height($('div.placeholder#keyword').height()+16);
+          $('textarea#keyword_description').height($('div.placeholder#keyword').height());
+        },
+        error: function(){$.modal.close();}
+      });
+    }
   });
 
   $('div.placeholder#keyword').click(function(){
@@ -468,29 +531,6 @@ $(function(){
     $(this).hide();
     $('textarea#status').show().focus();
   });
-
-  function portfolioAction () {
-    $('a.delete-portfolio').click(function(ev){
-      ev.preventDefault();
-      var id = $(this).parent().find('input[name="field_id"]').val();
-      var parent = $(this).parent();
-      loader();
-      $.getJSON($('#base_url').val()+'users/delete_portfolioItem/'+id, function(data)
-      {
-        if(data.success)
-          parent.remove();
-        $.modal.close();
-      });
-    });
-
-    $('a.edit-portfolio').click(function(ev){
-      ev.preventDefault();
-      var id = $(this).parent().find('input[name="field_id"]').val();
-      var parent = $(this).parent();
-      var section = parent.next('div#body-edit');
-      updateSection(section, 'portfolio', id);
-    });
-  }
   
   portfolioAction();
   // get the selected value
@@ -499,41 +539,6 @@ $(function(){
     input_keyword += formatted + '|';
     addSkill(formatted);
   });
-
-  var addAutocomplete = function(section, minChars, multiple){
-    var skills = $('input[name="all_skills"]').val();
-    skills = eval('(' + skills + ')');
-    section.autocomplete(skills,
-    {
-      multiple:multiple,
-      matchContains:true,
-      minChars: minChars,
-      multipleSeparator: ', ',
-      selectFirst: false,
-      formatItem: function(row) 
-      {
-        return row.name;
-      },
-      formatResult: function(row)
-      {
-        return row.name; 
-      }
-    });
-  }
-
-  var addSkill = function(name){
-    var parent = $('div.skills-section');
-    var length = parent.find('#body').length;
-    $.getJSON($('#base_url').val()+'users/addSkill/'+name, function(data)
-    {
-      if(data.success){
-        parent.find('a.add-info#add-info').remove();
-        parent.append(data.view);
-        mouseoverAction();
-        mouseoutAction();
-      }
-    });
-  }
 
   $('li.add-portfolio-item a.add').click(function(ev){
     ev.preventDefault();
@@ -550,7 +555,7 @@ $(function(){
     $('ul#tabs li#'+tab.attr('id')).addClass('current');
 
     if(tab.attr('id') != 'overview')
-     $('div#sidebar-container').hide(); 
+      $('div#sidebar-container').hide(); 
     else
       $('div#sidebar-container').show(); 
 
@@ -581,5 +586,12 @@ $(function(){
     $('ul#tabs li#portfolio').addClass('current');
     $('div.portfolio#section-container a#add-info').click();
     $('div#sidebar-container').hide(); 
+  });
+    
+  $('input[name="present"]').live('click', function(ev)
+  {
+    $('select[name="end_month"],select[name="end_year"]').parent().toggle();
+    if( $(this).is(':checked') )
+      $('input[name="end_date"]').val('(NULL)');
   });
 })

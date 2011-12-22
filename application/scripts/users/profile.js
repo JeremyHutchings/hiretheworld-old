@@ -1,5 +1,6 @@
 $(function(){
   $('ul#tabs li#overview').addClass('current');
+  
   $('a.portfolio-detail').click(function(ev){
     ev.preventDefault();
     $('div#body-add').hide();
