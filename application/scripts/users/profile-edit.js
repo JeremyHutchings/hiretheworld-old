@@ -29,7 +29,8 @@ $(function(){
       });
     });
   }
-  var updateSection = function(section, name, id) {
+
+  function updateSection(section, name, id) {
     id = typeof(id) == 'undefined' ? '' : id;
     section.parents('div#section-container').find('a.add-info').hide();
     $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
@@ -52,7 +53,8 @@ $(function(){
           submitForm(name, section);
           return;
         }
-      })
+      });
+
       $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
       $('a.delete-'+name).click(function(ev){
         deleteSection(name, section, id);
@@ -144,7 +146,7 @@ $(function(){
             if(section.attr('id') == 'body-edit')
             {
               if(name == 'portfolio')
-                section.prev('#portfolio-box').html(data.view);
+                section.prev('#portfolio-box').replaceWith(data.view);
               else
                 section.prev('#body').show().replaceWith(data.view); 
             }
@@ -466,7 +468,7 @@ $(function(){
     $('textarea#status').show().focus();
   });
 
-  var portfolioAction = function() {
+  function portfolioAction () {
     $('a.delete-portfolio').click(function(ev){
       ev.preventDefault();
       var id = $(this).parent().find('input[name="field_id"]').val();

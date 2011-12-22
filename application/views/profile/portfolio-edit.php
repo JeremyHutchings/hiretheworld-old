@@ -47,10 +47,13 @@
               <a href="<?= $portfolio->file()->link() ?>" title="image"><?= $portfolio->file()->name ?></a>
             </div>
           </div>
-      <? endif ?>
-      <?= form_upload(array('name'=>'image', 'class'=>'required')) ?><br />
+          <?= form_upload(array('name'=>'image')) ?><br />
+      <span class="hint">File size should be less than 50 MB.</span>
+      <? else: ?>
+        <?= form_upload(array('name'=>'image', 'class'=>'required')) ?><br />
       <span class="hint">File size should be less than 50 MB.</span>
       </div>
+      <? endif ?>
     </div>
     <div class="span-22 append-bottom">
       <div class="span-4 align-right prepend-top1">

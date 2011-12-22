@@ -141,7 +141,7 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-      // Log that the user is created
+     // Log that the user is created
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
 
       if( $this->tweet->logged_in() )
@@ -252,6 +252,7 @@ class Users extends CI_Controller {
     $this->session->set_userdata('auth_user_id', $this->auth_user->id);
 
     $this->auth_user->searchAcceptance();
+
 
     $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
     redirect();
@@ -941,46 +942,53 @@ class Users extends CI_Controller {
     {
       $this->load->model('portfolio', 'portfolio', true);
       $this->load->model('file');
+      $this->load->library('upload');
       $errors = null;
+      $newFile = false;
       if( $_FILES['image']['name'] != '' )
       {
         $config['upload_path'] = './application/tmp/';
         $config['max_size'] = 51200; // 50 MB
         $config['encrypt_name'] = true;
         $config['allowed_types'] = 'gif|jpg|png';
-        $this->load->library('upload', $config);
+        $this->upload->initialize($config);
         if( !$this->upload->do_upload('image') )
           $errors = $this->upload->display_errors();
-        else
-        {
-          $this->portfolio->populate($this->input);
-          $this->portfolio->user_id = $this->auth_user->id;
-          $this->portfolio->save();
-          if ($this->input->post('featured')) $this->portfolio->makeFeatured();
-          $data = $this->upload->data();
-          if ( isset($this->portfolio->file()->id) )
-          {
-            $id = $this->portfolio->file()->id;
-            $this->file->read($id);
-          }
-          $this->file->type = $this->file->type('pf')->id;
-          $this->file->source_id = $this->portfolio->id;
-          $this->portfolio->createThumb($data['full_path']);
-          if( !$this->file->save($data, true) )
-            $errors = 'Error uploading file. Please try again.';
-        }
-        if($errors)
-        {
-          $ret = array(
-            'success' => false,
-            'action'  => 'error',
-            'message' => strip_tags($errors)
-          );
-          $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-          return;
-        }
+        $newFile = true;
       }
+      if ($this->input->post('featured')) 
+        $this->portfolio->makeFeatured();
+      if ( isset($this->portfolio->file()->id) )
+      {
+        $id = $this->portfolio->file()->id;
+        $this->file->read($id);
+      }
+      $this->portfolio->populate($this->input);
+      $this->portfolio->user_id = $this->auth_user->id;
+      $this->portfolio->save();
       $this->auth_user->searchAcceptance();
+      $this->file->type = $this->file->type('pf')->id;
+      if($newFile)
+      {
+        $this->file->source_id = $this->portfolio->id;
+        $data = $this->upload->data();
+        $this->portfolio->createThumb($data['full_path']);
+        if( !$this->file->save($data, true) )
+          $errors = 'Error uploading file. Please try again.';
+      } 
+      
+      if($errors)
+      {
+        $ret = array(
+          'success' => false,
+          'action'  => 'error',
+          'message' => strip_tags($errors)
+        );
+        $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+        return;
+      }
+
+      
       $data['section'] = 'portfolio';
       $data['portfolio'] = $this->portfolio;
       $ret = array(
@@ -1235,7 +1243,7 @@ class Users extends CI_Controller {
     $data['view'] = 'users/browse-view';
     $data['view_tab'] = 'users/browse-provider-category';
     $data['page'] = 'provider-category';
-    $data['page_title'] = 'Browse Contractors';
+    $data['page_title'] = 'Browse People';
     $data['page_subtitle'] = ' ';
     $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
 
@@ -1408,7 +1416,7 @@ class Users extends CI_Controller {
     $data['page_number'] = $page_number;
 
     $data['assets'] = get_assets('users/browse');
-    $data['page_title'] = 'Browse Contractors';
+    $data['page_title'] = 'Browse People';
     $data['page_subtitle'] = ' ';
     $data['page_description'] = 'World&#8217;s best contractors for your creative needs! Post a job for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';

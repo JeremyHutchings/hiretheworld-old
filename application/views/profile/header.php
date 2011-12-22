@@ -10,7 +10,7 @@
           <span class = "approval_badge_tooltip">HiretheWorld Approvided Freelancer</span>
         <? endif ?>
     </div>
-    <div class ="span-12 prepend-small2 last">
+    <div class ="span-12 prepend-quarter last">
       <div class = "span-12 last header-xlg">
         <?= $user->displayName(true) ?>
       </div>

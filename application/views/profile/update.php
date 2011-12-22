@@ -13,7 +13,7 @@
   <hr class="span-14 activity-separator"/>
   <div class="no-activity-message">
   <? 
-    echo $user->_html->user_name . ' has ';
+    echo ($user->id == $this->auth_user->id)?'You have ':$user->_html->user_name. ' has ';
     switch($filter_type)
     {
       case 'all':
@@ -30,7 +30,8 @@
         echo 'not done any jobs.'; break;
       case 'cj':
         echo 'no closed job assignments.'; break;
-  }
+    }
+    echo '<br />To earn employer feedback, use the "Earn Money" menu to apply to jobs and enter contests.';
   ?>
   </div>
 <? endif ?>
