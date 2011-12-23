@@ -27,7 +27,7 @@
           <? if( $reason->id != 4 ): // 4 stands for rejected by freelancer ?>
           <div class="span-13 last">
             <div class="span-1">
-              <?= form_radio(array('name'=>'reason_id','id'=>$reason->id, 'value'=>$reason->id,'checked'=>false,'class'=>'required')) ?>
+              <?= form_radio(array('name'=>'reason_id', 'id'=>$reason->id, 'value'=>$reason->id,'checked'=>false, 'class'=>'required')) ?>
             </div>
             <div class="span-12 last">
               <label for="<?=$reason->id ?>" style="font-weight:normal"><?= _htmltransform($reason->name) ?></label>
@@ -51,7 +51,7 @@
       <div class="span-16 last prepend-top append-bottom">
         <span class="dollar-sign">$</span>
         <? if($assignment->job()->isHourly()) $paid = 0; ?>
-        <?= form_input('amount_number', ($paid>0) ? str_replace('$','',money($paid)) : 0)?>
+        <?= form_input('amount_number', ($paid>0) ? str_replace('$','',money($paid)) : 0, 'class="forget"')?>
         <?= form_hidden('amount', ($paid>0) ? $paid : 0) ?>
       </div>
 
@@ -72,7 +72,7 @@
       </div>
       <? if( !$this->auth_user->isHacked() ): ?>
       <div class="span-16 last prepend-top">
-        <?= form_password('password','','class="forget required"') ?>
+        <?= form_password('password', '', 'class="forget required"') ?>
       </div>
       <? endif ?>
     </div>
