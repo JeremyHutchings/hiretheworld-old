@@ -283,6 +283,8 @@ class Settings extends CI_Controller {
       return;
     }
 
+    // validation is handled by the javascript, and if any of the above validation failed, it is the user trying to break things, we don't need to handle those cases
+
     // temporarily store the posted email into the auth_user object so
     // that sendEmail can use it
     // this email will not be saved
@@ -315,9 +317,6 @@ class Settings extends CI_Controller {
       $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
     }
 
-    $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
-
-    redirect('settings/');
   }
 
   private function changeAvatar()
