@@ -207,8 +207,6 @@ class Jobs extends CI_Controller {
         redirect('freelance/jobs/'.$this->job->id, true);
         return;
       }
-      if ( is_numeric($this->job->subcategory()->category()->id))
-        $category_id = $this->job->subcategory()->category()->id;
     }
 
     // Retrieve cookie information, if you can find it
@@ -277,6 +275,9 @@ class Jobs extends CI_Controller {
     $this->load->model('file');
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
+
+    if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
+      $category_id = $this->job->subcategory()->category_id;
 
     $data['balance_credits'] = $balance_credit;
     $data['total'] = $total;
