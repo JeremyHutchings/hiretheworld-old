@@ -28,7 +28,7 @@
 }
 
 #profile ul.buttons li {
-  min-width: 150px;  
+  min-width: 207px;  
 }
 
 #profile .ui-tooltip, .qtip{
@@ -215,6 +215,10 @@ div .divider {
 #profile #sidebar-container ul {
   margin: 0px;
   padding: 0px;
+}
+
+#profile ul#tabs {
+  margin-right: 0px;
 }
 
 #profile .icon.hidden {
