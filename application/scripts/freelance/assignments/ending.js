@@ -7,58 +7,57 @@ $(function(){
     }
   });
 
-  var validator;
-  validator = $('form#form').validate({
-      rules:
+  var validator = $('form#form').validate({
+    rules:
+    {
+      'password':
       {
-        'password':
-        {
-          remote: $('#base_url').val()+'validate/password/'
-        },
-        'amount':
-        {
-          required: true,
-          number: true,
-          min: 0,
-          max: 1000000
-        }
+        remote: $('#base_url').val()+'validate/password/'
+      },
+      'amount':
+      {
+        required: true,
+        number: true,
+        min: 0,
+        max: 1000000
+      }
 
-      },
-      messages:
+    },
+    messages:
+    {
+      'password':
       {
-        'password':
-        {
-          remote: 'Invalid password'
-        },
-        'amount':
-        {
-          min: 'Amount paid must be at least $0',
-          max: 'Amount paid must not exceed $1,000,000'
-        }
+        remote: 'Invalid password'
       },
-      errorPlacement: function(error, element) {
-        // custom error placement for star rating fields
-        if (element.hasClass('star-rating-applied'))
-        {
-          var lastStarRating = $('.star-rating', element.siblings('.star-rating-control')).last();
-          feedbackPlacement(error, lastStarRating);
-        }
-        else if (element.attr('name') == 'amount')
-        {
-          feedbackPlacement(error, $('input[name=amount_number]'));
-        }
-        else
-        {
-          feedbackPlacement(error, element);
-        }
-      },
-      invalidHandler: function(form) {
-        setTimeout(function() {
-          var top = $('input.error:first').offset.top;
-          $(document).scrollTop(top - 20);
-          }, 0);
-        }
-      });
+      'amount':
+      {
+        min: 'Amount paid must be at least $0',
+        max: 'Amount paid must not exceed $1,000,000'
+      }
+    },
+    errorPlacement: function(error, element) {
+      // custom error placement for star rating fields
+      if (element.hasClass('star-rating-applied'))
+      {
+        var lastStarRating = $('.star-rating', element.siblings('.star-rating-control')).last();
+        feedbackPlacement(error, lastStarRating);
+      }
+      else if (element.attr('name') == 'amount')
+      {
+        feedbackPlacement(error, $('input[name=amount_number]'));
+      }
+      else
+      {
+        feedbackPlacement(error, element);
+      }
+    },
+    invalidHandler: function(form) {
+      setTimeout(function() {
+        var top = $('input.error:first').offset.top;
+        $(document).scrollTop(top - 20);
+      }, 0);
+    }
+  });
 
   $('a.btn-submit').live('click',function(ev)
   {
@@ -68,7 +67,7 @@ $(function(){
 
   $('input[name="reason_id"]').change(function(ev)
   {
-	var t = $('input[name="amount_number"]');
+    var t = $('input[name="amount_number"]');
     if ($(this).val() != 1) //Assignment not completed or cancelled
     {
       t.val(0.00).keyup();
@@ -79,8 +78,9 @@ $(function(){
     }
   });
 
-  $('input[name="amount_number"]').keyup(function(ev)
-  {
+  $('input.rating').rating({required:true});
+
+  $('input[name="amount_number"]').keyup(function(ev) {
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
     var amount = $(this).val().replace(/[,$]/g, '');
@@ -89,8 +89,5 @@ $(function(){
     var total_charge = amount * 1 + tax;
     $('div#tax').html('$' + tax.toFixed(2));
     $('div#total-charge').html('$' + total_charge.toFixed(2));
-  });
-
-  $('input.rating').rating({required:true});
-  $('input[name="amount_number"]').keyup()
+  }).keyup();
 });

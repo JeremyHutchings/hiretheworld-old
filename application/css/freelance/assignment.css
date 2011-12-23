@@ -1,17 +1,17 @@
-#workroom {
+.workroom {
   width: 968px;
   min-height: 700px;
 }
-#workroom h3 {
+.workroom h3 {
   display: block;
 }
-#workroom .sidebar {
+.workroom .sidebar {
   margin-top: 1px;
   min-height: 400px;
 }
 
 /* Container, for the black header */
-#workroom .section-header {
+.workroom .section-header {
   background: #363535 url('/application/images/sidebar/sidebar-bg.png') repeat-x 50% 0;
   padding: 0px;
   border: 1px solid #2E2727;
@@ -20,7 +20,7 @@
 }
 
 /* Header */
-#workroom .section-header h4 {
+.workroom .section-header h4 {
   color: #FFFFFF;
   font-size: 16px;
   font-weight: bold;
@@ -28,10 +28,11 @@
   line-height: 15px;
   display: block;
   float: left;
+  width: 750px;
 }
 
 /* Sub-caption */
-#workroom .section-header span {
+.workroom .section-header span {
   color: #FFFFFF;
   font-size: 12px;
   float: right;
@@ -39,11 +40,11 @@
   margin-right: 10px;
 }
 
-#workroom .section-header div {
+.workroom .section-header div {
   float: left;
 }
 
-#workroom #workroom-content {
+.workroom #workroom-content {
   min-height: 453px;
   width: 768px;
   border: 1px solid #dedede;
@@ -52,12 +53,12 @@
   box-shadow: 3px 3px 3px #ccc;
 }
 
-#workroom .message-box {
+.workroom .message-box {
   padding: 10px;
   height: 150px;
 }
 
-#workroom .message-box textarea {
+.workroom .message-box textarea {
   width: 720px;
   float: left;
   height: 80px;
@@ -73,15 +74,15 @@
   margin: 2px;
 }
 
-#workroom .interview.tall {
+.workroom .interview.tall {
   height: 453px; /*+95*/
 }
 
-#workroom .interview.full {
+.workroom .interview.full {
   height: 588px; /*+203*/
 }
 
-#workroom .divider {
+.workroom .divider {
   border-right: 1px solid #5c5c5c;
   margin: 4px 8px -4px 8px;
   padding: 0;
@@ -90,7 +91,7 @@
   content: ' ';
 }
 
-#workroom #overview-header a {
+.workroom #overview-header a {
   text-decoration: none;
   height: 15px;
   display: inline-block;
@@ -98,16 +99,16 @@
   padding-top: 10px;
 }
 
-#workroom #files-header span {
+.workroom #files-header span {
   height: 35px;
 }
 
-#workroom hr {
+.workroom hr {
   margin-top: 8px;
 }
 
-#workroom a.header-xxlg,
-#workroom a.header-xxlg:visited {
+.workroom a.header-xxlg,
+.workroom a.header-xxlg:visited {
   text-decoration: none;
   color: #0978BE;
   font-size: 22px;
@@ -115,113 +116,122 @@
   cursor: pointer;
 }
 
-#workroom a.header-xxlg:hover {
+.workroom a.header-xxlg:hover {
   text-decoration: underline;
 }
 
-#workroom table {
+.workroom table {
   width: 700px;
 }
 
-#workroom tbody {
+.workroom tbody {
   display: block;
   height: 320px;
   width: 700px;
   overflow: auto;
 }
 
-#workroom thead tr,
-#workroom tfoot tr {
+.workroom thead tr,
+.workroom tfoot tr {
   display: block;
 }
 
-#workroom thead th,
-#workroom tfoot th {
+.workroom thead th,
+.workroom tfoot th {
   background-color: #CEF;
   font-size: 12px;
   font-weight: normal;
   font-style: normal;
 }
 
-#workroom tbody td {
+.workroom tbody td {
   background-color: #FFF;
   vertical-align: top;
 }
 
-#workroom tbody td strong {
+.workroom tbody td strong {
   font-size: 11px;
   font-weight: bold;
   font-style: normal;
   display: block;
 }
 
-#workroom tbody td em {
+.workroom tbody td em {
   font-size: 11px;
   font-weight: normal;
   font-style: italic;
 }
 
-#workroom .t-date {
+.workroom .t-date {
+  font-size: 11px;
   width: 120px;
 }
 
-#workroom .t-description {
+.workroom .t-description {
   width: 215px;
 }
 
-#workroom .t-action {
+.workroom .t-action {
   width: 150px;
 }
 
-#workroom .t-money {
+.workroom .t-money {
   width: 80px;
 }
 
-#workroom .top-box {
+.workroom .t-user {
+  width: 200px;
+}
+
+.workroom .t-file {
+  width: 300px;
+}
+
+.workroom .top-box {
   width: 200px;
   margin-top: 15px;
 }
 
-#workroom .top-box.first {
+.workroom .top-box.first {
   border-right: 1px solid #d5d5d5;
   padding-right: 25px;
   margin-right: 25px;
 }
 
-#workroom .top-box.first span {
+.workroom .top-box.first span {
   font-size: 18px;
   font-weight: normal;
 }
 
-#workroom .top-box span {
+.workroom .top-box span {
   font-size: 18px;
   font-weight: bold;
 }
 
-#workroom .top-box .action {
+.workroom .top-box .action {
   width: 120px;
   margin-top: 10px;
 }
 
-#workroom #new-card label,
-#workroom #new-card .label,
-#workroom #paypal-section label {
+.workroom #new-card label,
+.workroom #new-card .label,
+.workroom #paypal-section label {
   float: left;
   display: block;
   width: 150px;
   text-align: right;
 }
 
-#workroom label {
+.workroom label {
   margin-top: 5px; 
   margin-right: 10px;
 }
 
-#workroom .label {
+.workroom .label {
   margin-right: 16px;
 }
 
-#workroom textarea {
+.workroom textarea {
   float: left;
   height: 80px;
   margin-top: 5px;
@@ -234,22 +244,22 @@ img.badge {
   top: -25px;
 }
 
-#workroom select#countryCode,
-#workroom select[name='paypal-country']{
+.workroom select#countryCode,
+.workroom select[name='paypal-country']{
   width: 210px;
 }
 
-#workroom #new-card .hint {
+.workroom #new-card .hint {
   width: 77px;
   margin-left: 0px;
   margin-right: 0px;
 }
 
-#workroom #payment-form input[type="radio"] {
+.workroom #payment-form input[type="radio"] {
   margin-left: 0px;
 }
 
-#workroom #payment-form .agree {
+.workroom #payment-form .agree {
   margin-top: 10px;
   margin-left: 170px;
 }

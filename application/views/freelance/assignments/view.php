@@ -1,4 +1,4 @@
-<div id="workroom" class="container prepend-top">
+<div id="content" class="container prepend-top workroom">
   <div class="span-24">
     <? $this->load->view('freelance/assignments/header'); ?>
   </div>

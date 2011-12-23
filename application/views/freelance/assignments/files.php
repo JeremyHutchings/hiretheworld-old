@@ -6,16 +6,31 @@
 
 <div id="files" class="span-17 prepend-1 append-1">
   <? $files = $this->comment->application( $application ) ?>
-  <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
-	  <? if( $comment->file()->exists() ): ?>
-	    <div class="comment append-bottom">
-	      <div class="header-sm bold">
-	        <?= $comment->author()->_html->displayName(false) ?>&nbsp;(<?= format($comment->date) ?>)
-	      </div>
-        <div>
-          <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank"><?= $comment->file()->name ?></a>
-        </div>
-	    </div>
-    <? endif ?>
-  <? endforeach ?>
+  <table>
+    <? $header = '
+      <tr>
+        <th class="t-user">Uploaded by</th>
+        <th class="t-date">Date</th>
+        <th class="t-file">File</th>
+      </tr>';
+    ?>
+    <thead><?= $header ?></thead>
+    <tbody>
+    <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
+      <? if( $comment->file()->exists() ): ?>
+      <tr>
+        <td class="t-user">
+          <?= $comment->author()->_html->displayName(false) ?>
+        </td>
+        <td class="t-date">
+          <?= date_format(new DateTime($comment->date), 'M d, Y, h:ia') ?>
+        </td>
+        <td class="t-file">
+          <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "<?= $comment->file()->iconClass() ?>" target = "_blank"><?= $comment->file()->name ?></a>
+        </td>
+      </tr>
+      <? endif ?>
+    <? endforeach ?>
+    </tbody>
+  </table>
 </div>

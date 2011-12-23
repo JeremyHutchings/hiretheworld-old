@@ -247,4 +247,39 @@ class File extends BaseModel
   {
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
+
+  /**
+   * returns a CSS icon class associated with this file's type
+   */
+  public function iconClass()
+  {
+    $extension = strtolower(substr(strrchr($this->name, '.'), 1));
+
+    switch( strtolower(trim($extension)) )
+    {
+      case 'xls':
+      case 'xlsx':
+        return 'icon-file-excel';
+      case 'doc':
+      case 'docx':
+        return 'icon-file-word';
+      case 'ai':
+        return 'icon-file-illustrator';
+      case 'psd':
+        return 'icon-file-photoshop';
+      case 'pdf':
+        return 'icon-file-pdf';
+      case 'txt':
+      case 'rtf':
+        return 'icon-file-text';
+      case 'zip':
+        return 'icon-file-zip';
+      case 'rar':
+        return 'icon-file-rar';
+      case 'mp3':
+        return 'icon-file-mp3';
+      default:
+        return 'icon-file-generic';
+    }
+  }
 }

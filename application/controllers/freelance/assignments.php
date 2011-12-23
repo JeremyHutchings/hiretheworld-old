@@ -347,27 +347,36 @@ class Assignments extends CI_Controller {
       // sanitize payment amount
       $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
 
-      if ($this->form_validation->run())
+      if( $this->form_validation->run() )
       {
-        $this->load->model('payment', 'payment', true);
-        $this->payment->populate($this->input);
-        $this->payment->date = date('Y-m-d H:i:s');
-        $this->payment->site = payment::$_SITES['freelance'];
-        $this->payment->type = payment::$_TYPES['assignment'];
-        $this->payment->save();
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney($this->input->post('amount')) )
+        {
+          $this->load->model('payment', 'payment', true);
+          $this->payment->populate($this->input);
+          $this->payment->date = date('Y-m-d H:i:s');
+          $this->payment->site = payment::$_SITES['freelance'];
+          $this->payment->type = payment::$_TYPES['assignment'];
+          $this->payment->save();
 
-        $this->load->model('notification', 'notification', true);
-        $this->notification->creditReceived($this->payment);
-        $this->notification->creditSent($this->payment);
+          $this->load->model('notification', 'notification', true);
+          $this->notification->creditReceived($this->payment);
+          $this->notification->creditSent($this->payment);
 
-        $this->session->set_usermsg(2, 'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
+          $this->session->set_usermsg(2, 'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
+        }
+        else
+        {
+          $a = '<a href="' . site_url('/financials/payments/'). '">';
+          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+          redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+        }
       }
       else
       {
         // shouldn't get to here
         $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
       }
-
     }
     else
     {

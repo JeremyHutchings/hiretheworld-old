@@ -691,12 +691,13 @@ class Applications extends CI_Controller {
         }
 
         $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
-        redirect('freelance/assignments');
+        redirect('freelance/assignments/view/'.$this->application->assignment()->id);
       }
       else
+      {
         $this->session->set_usermsg(9, 'Invalid application status');
-
-      redirect();
+        redirect();
+      }
     }
     else
     {

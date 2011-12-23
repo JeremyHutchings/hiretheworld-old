@@ -9,7 +9,15 @@
 </div>
 <div class="top-box span-5">
   <span>Paid to Date:</span>
-  <span class="right"><?= money($assignment->paidToDate()) ?></span>
+  
+  <span class="right">
+  <? if( $this->auth_user->owns($job) ): ?>
+    <?= money($assignment->paidToDate()) ?>
+  <? elseif( $this->auth_user->id == $assignment->provider_id ): ?>
+    <?= money($assignment->receivedToDate()) ?>
+  <? endif ?>
+
+  </span>
   <? if( $this->auth_user->owns($job) ): ?>
     <a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="action small">Make a Payment</a>
   <? else: ?>
