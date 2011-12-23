@@ -3,12 +3,16 @@
   <? // top part ?>
   <div class = "span-15 frame grey last append-bottom">
     <div class = "span-2 relative" id = "avatar-container">
-      <img src="<?= $this->user->avatar() ?>" alt ="&nbsp"/>
-        <? $badge = $user->htwApproved(); ?>
-        <? if( $badge ): ?>
-          <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
-          <span class = "approval_badge_tooltip">HiretheWorld Approvided Freelancer</span>
-        <? endif ?>
+      <? if($edit): ?>
+        <a href = "<?= site_url('settings')?>"><img src="<?= $this->user->avatar() ?>" alt ="&nbsp"/></a>
+      <? elseif ?>
+        <img src="<?= $this->user->avatar() ?>" alt ="&nbsp"/>
+      <? endif ?>
+      <? $badge = $user->htwApproved(); ?>
+      <? if( $badge ): ?>
+        <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
+        <span class = "approval_badge_tooltip">HiretheWorld Approvided Freelancer</span>
+      <? endif ?>
     </div>
     <div class ="span-12 prepend-quarter last">
       <div class = "span-12 last header-xlg">

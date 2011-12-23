@@ -130,7 +130,7 @@
     </div>
     
       <? if(empty($feedback)): ?>
-      <div class="span-7 last left15 prepend-top">
+      <div class="span-7 last left15 prepend-top append-bottom">
         <div class='span-7 last'>
           This user has not received any feedback
         </div>

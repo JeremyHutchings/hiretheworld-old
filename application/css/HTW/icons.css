@@ -215,11 +215,13 @@
   padding-left: 16px;
   display: inline-block;
   font-weight: normal;
+  min-height: 16px;
 }
 
 .icon-profile-edit {
   background: url("/application/images/icon/profile-icons-grey-edit.png") no-repeat left;
   padding-left: 16px;
+  min-height: 16px;
   display: inline-block;
 }
 
@@ -227,23 +229,27 @@
   background: url("/application/images/icon/profile-icons-grey-add.png") no-repeat left;
   padding-left: 18px;
   display: inline-block;
+  min-height: 16px;
 }
 
 .icon-profile-add.active {
   background: url("/application/images/icon/profile-icons-blue-add.png") no-repeat left;
   padding-left: 18px;
+  min-height: 16px;
   display: inline-block;
 }
 
 .icon-profile-lock {
   background: url("/application/images/icon/profile-icons-grey-lock.png") no-repeat left;
   padding-left: 16px;
+  min-height: 16px;
   display: inline-block;
 }
 
 .icon-profile-lock.active {
   background: url("/application/images/icon/profile-icons-blue-lock.png") no-repeat left;
   padding-left: 16px;
+  min-height: 16px;
   display: inline-block;
 }
 

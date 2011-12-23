@@ -30,7 +30,9 @@
       <?= form_hidden('section_name', 'about', 'class = "about"') ?>
       <? if ( strlen($user->_html->about) > 0 ): ?>
       <div class = "span-15" id = "body">
-        <a href="#" class = "icon icon-profile-edit right" id = "edit-info">Edit</a>
+        <? if($edit): ?>
+          <a href="#" class = "icon icon-profile-edit right" id = "edit-info">Edit</a>
+        <? endif ?>
         <?= nl2br($user->_html->about) ?>
       </div>
       <? elseif ( $edit ): ?>
