@@ -177,7 +177,7 @@ function submitForm() {
             })
           }
         }
-        section.hide();
+        section.hide().html('');
         section.parents('div#section-container').find('a.add-info#add-info').remove();
         mouseoverAction();
         mouseoutAction();

@@ -958,13 +958,14 @@ class Users extends CI_Controller {
       }
       if ($this->input->post('featured')) 
         $this->portfolio->makeFeatured();
+      $this->portfolio->populate($this->input);
+      $this->portfolio->user_id = $this->auth_user->id;
       if ( isset($this->portfolio->file()->id) )
       {
         $id = $this->portfolio->file()->id;
         $this->file->read($id);
       }
-      $this->portfolio->populate($this->input);
-      $this->portfolio->user_id = $this->auth_user->id;
+
       $this->portfolio->save();
       $this->auth_user->searchAcceptance();
       $this->file->type = $this->file->type('pf')->id;
@@ -993,7 +994,8 @@ class Users extends CI_Controller {
       $data['portfolio'] = $this->portfolio;
       $ret = array(
         'success' => true,
-        'view' => $this->load->view('profile/updateSection', $data, true)
+        'view' => $this->load->view('profile/updateSection', $data, true),
+        'newfile' => $newFile
       );
     }
     else
@@ -1015,7 +1017,6 @@ class Users extends CI_Controller {
     $data['portfolio'] = $this->portfolio;
     $data['category'] = $this->category;
     $data['link'] = $this->portfolio->file()->link();
-
     $ret = array(
         'success' => true,
         'view' => $this->load->view('profile/portfolio-item', $data, true)

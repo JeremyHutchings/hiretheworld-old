@@ -70,6 +70,8 @@
     <a href = "#" class = "action small edit-portfolio">Edit</a>
     <a href = "#" class = "action small delete-portfolio">Delete</a>
   </div>
+  <div class = "span-23 highlight hidden" id = "body-edit">
+  </div>
 
 <? elseif($section == 'featuredSkills'): ?>
   <? foreach($featuredSkills as $skill): ?>

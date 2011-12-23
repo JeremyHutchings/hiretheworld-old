@@ -44,7 +44,7 @@
       <? if( $portfolio->file()->exists() ): ?>
           <div class="span-10 last" id="file-container">
             <div class="span-9">
-              <a href="<?= $portfolio->file()->link() ?>" title="image"><?= $portfolio->file()->name ?></a>
+              <a href="<?= $portfolio->file()->link() ?>" title=""><?= $portfolio->file()->name ?></a>
             </div>
           </div>
           <?= form_upload(array('name'=>'image')) ?><br />
