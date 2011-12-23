@@ -20,10 +20,10 @@
       <? if( $comment->file()->exists() ): ?>
       <tr>
         <td class="t-user">
-          <strong><?= $comment->author()->_html->displayName(false) ?></strong>
+          <?= $comment->author()->_html->displayName(false) ?>
         </td>
         <td class="t-date">
-          <strong><?= date_format(new DateTime($comment->date), 'M d, Y, h:ia') ?></strong>
+          <?= date_format(new DateTime($comment->date), 'M d, Y, h:ia') ?>
         </td>
         <td class="t-file">
           <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "<?= $comment->file()->iconClass() ?>" target = "_blank"><?= $comment->file()->name ?></a>
