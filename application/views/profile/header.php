@@ -5,7 +5,7 @@
     <div class = "span-2 relative" id = "avatar-container">
       <? if($edit): ?>
         <a href = "<?= site_url('settings')?>"><img src="<?= $this->user->avatar() ?>" alt ="&nbsp"/></a>
-      <? elseif ?>
+      <? else: ?>
         <img src="<?= $this->user->avatar() ?>" alt ="&nbsp"/>
       <? endif ?>
       <? $badge = $user->htwApproved(); ?>
