@@ -2743,13 +2743,14 @@ class HTW_User extends BaseModel
         $ci->load->model('subscription', 'subscription', true);
         $ci->load->model_only('systemlog');
         $ci->load->model('job', 'job', true);
+        $ci->load->model_only('project');
         $job_class = get_class($ci->job);
         $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 
         //When the user is registered, add a subscription for "Contest extended" emails
         $ci->load->model('project', 'project', true);
         $project_class = get_class($ci->project);
-        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
+        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
 
         return $this;
       }
