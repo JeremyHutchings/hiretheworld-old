@@ -9,8 +9,8 @@
 #mkt_banner:after {
   content: " ";
   position: absolute;
-  bottom: 0px;
-  left: -18px;
+  bottom: -2px;
+  left: -17px;
   width: 165px;
   height: 52px;
   background: url('../../images/closed-contests_07.png') no-repeat 100%;

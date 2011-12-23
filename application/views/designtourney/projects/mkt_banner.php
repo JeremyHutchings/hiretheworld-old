@@ -18,12 +18,12 @@
       <? if ( !is_null($project->owner_url )): ?>
         <a href="<?= $project->owner_url ?>">
       <? endif ?>
-      <img src="<?= get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$winning_entry->name()) ?>" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" />
+      <img src="<?= get_link($this->config->item('container_bucket'), $project->thumbsBucket().'/'.$winning_entry->name()) ?>" id="winning-entry" alt="New <?= $name ?> by <?= $winning_entry->designer()->_html->user_name ?> for <?= $project->owner()->_html->user_name ?>" width="300" height="300" />
       <? if ( !is_null($project->owner_url )): ?>
         </a>
       <? endif ?>
       <p class="align-center">
-        Winning <?= $name ?> design by <a href="<?= site_url('freelancer-profile/'.$winning_entry->designer()->_uri->user_name) ?>" class="action small narrow"><?= $winning_entry->designer()->_html->user_name ?></a>
+        Winning <?= $name ?> design by <a href="<?= site_url('profile/'.$winning_entry->designer()->_uri->user_name) ?>" class="action small narrow"><?= $winning_entry->designer()->_html->user_name ?></a>
       </p>
     </div>
     <div class="span-14 prepend-half last blurb">

@@ -83,7 +83,7 @@
             </div>
           </a>
         </div>
-        <a href="<?= site_url('logo-design') ?>" class="curve-arrow span-16 center">see more sample design contests</a>
+        <a href="<?= site_url('logo-design') ?>" class="curve-arrow span-16 align-center">see more sample design contests</a>
       </div>
     </div>
   <? endif ?>
@@ -117,11 +117,11 @@
       </tbody>
     </table>
     <div id="other-designs">
-      <a href="#">Banner Ad Design</a>,
-      <a href="#">Twitter Page Design</a>,
-      <a href="#">Clothing Design</a>,
-      <a href="#">Button &amp; Icon Design</a>,
-      <a href="#">and more!</a>
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Banner Ad Design</a>,
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Twitter Page Design</a>,
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Clothing Design</a>,
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Button &amp; Icon Design</a>,
+      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>and more!</a>
     </div>
   </div>
   <? // LOGO CONTESTS ?>
@@ -217,6 +217,6 @@
   <? endif ?>
 
   <div class="align-center clear">
-    <a class="action large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now!</a>
+    <a class="action append-bottom medium" href="<?= site_url('designtourney/projects/new') ?>">Start a <?= $button_label ?> Design Contest!</a>
   </div>
 <? endif ?>
