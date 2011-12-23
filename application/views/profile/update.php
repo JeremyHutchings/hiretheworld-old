@@ -31,7 +31,7 @@
       case 'cj':
         echo 'no closed job assignments.'; break;
     }
-    echo '<br />To earn employer feedback, use the "Earn Money" menu to apply to jobs and enter contests.';
+    echo '<br /><br />To earn employer feedback, use the "Earn Money" menu to apply to jobs and enter contests.';
   ?>
   </div>
 <? endif ?>
