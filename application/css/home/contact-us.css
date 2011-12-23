@@ -70,28 +70,28 @@ label[for="email_address"] {
   margin-bottom: 5px;
 }
 
-#contact-us header {
+#contact-us #contact-us-header {
   width: 820px;
   margin-left: 60px;
   margin-bottom: 10px;
   overflow: hidden;
 }
 
-#contact-us header h1 {
+#contact-us #contact-us-header h1 {
   margin: 0;
   margin-left: 210px;
   font-weight: bold;
   float: left;
 }
 
-#contact-us header  h2 {
+#contact-us #contact-us-header  h2 {
   color: #777777;
   margin-top: 0;
   font-size: 1.8em;
   font-weight: normal;
 }
 
-#contact-us header #telephone {
+#contact-us #contact-us-header #telephone {
   float: right;
   padding-top: 8px;
 }
