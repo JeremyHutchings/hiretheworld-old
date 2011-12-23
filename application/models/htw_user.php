@@ -2750,7 +2750,7 @@ class HTW_User extends BaseModel
         //When the user is registered, add a subscription for "Contest extended" emails
         $ci->load->model('project', 'project', true);
         $project_class = get_class($ci->project);
-        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
+        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
 
         return $this;
       }
