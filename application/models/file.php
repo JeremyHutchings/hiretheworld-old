@@ -194,6 +194,7 @@ class File extends BaseModel
       $this->hashed_name = $file_data['file_name'];
       $this->temp_path = $file_data['full_path'];
       $this->save();
+      $this->saveToS3();
 
       $response = array(
         'success' => true,
