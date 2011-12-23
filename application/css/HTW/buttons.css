@@ -59,7 +59,9 @@
 }
 /* Makes visited action buttons look the same as unvisited ones */
 .action:visited,
-a.action:visited {
+a.action:visited,
+.action-right:visited,
+a.action-right:visited {
   color: #fff;
   text-decoration: none;
 }

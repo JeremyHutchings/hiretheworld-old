@@ -163,24 +163,13 @@
   <? endif ?>
 
   <? // SUBNAVIGATION ?>
-  <ul id="tabs" class="buttons dark-grey">
-    <li class="first <?= ($page== 'brief')? 'current' : '' ?>">
-      <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/brief/'.$project->id) ?>">Read Brief</a>
-    </li>
-    <? if( $this->project->published() ): ?>
-      <? if( $this->auth_user->owns($project) and !$project->ended() ) $show_rate_entries = true; else $show_rate_entries = false; ?>
+  <? if( $this->project->published() ): ?>
+    <? if( $this->auth_user->owns($project) and !$project->ended() ) $show_rate_entries = true; else $show_rate_entries = false; ?>
 
-      <li class="<?= (!$show_rate_entries) ? 'last' : '' ?> <?= ($page== 'entries') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">View Entries</a>
-      </li>
-
-      <? if( $show_rate_entries ): ?>
-      <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
-        <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
-      </li>
-      <? endif ?>
+    <? if( $show_rate_entries ): ?>
+      <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
     <? endif ?>
-  </ul>
+  <? endif ?>
 
   <? // CALL-TO-ACTION BUTTONS ?>
   <? if( $this->project->published() ): ?>
@@ -206,9 +195,6 @@
       <? elseif( !$project->ended() ): ?>
         <a class="action-tab <?= ($page == 'add') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit an Entry</a>
       <? endif ?>
-    <? endif ?>
-    <? if( !$this->auth_user->loggedIn()): ?>
-      <a href="<?= site_url('designtourney/projects/new') ?>" class="action-tab">Start Your Contest Now!</a>
     <? endif ?>
   <? endif ?>
   <div id="statsContainer" class = "hidden"></div>
