@@ -24,8 +24,22 @@
       <div class="pagination right"><?= $links ?></div>
     </div>
   <? else: ?>
-    <div>
-      <span>Sorry, returned 0 results</span>
+    <?
+      $subscribe_link = '';
+      if( !$this->auth_user->hasSubscribed( $user_filter, 50004 ) )
+      {
+        $sub_icon = '<img src="'.site_url('application/images/icon/list-item-email.png').'" alt="subscribed" title="You are receiving email notifications for this filter." class="sub-icon" />';
+
+        $subscribe_link = '<a href="'. site_url('subscriptions/add/UserFilter/50004/'.$user_filter->id) .'" class="subscribe-button">'. $sub_icon .' Email me when something shows up</a>';
+      }
+    ?>
+    <div id="no-results">
+      <span>Sorry - we currently don't have any jobs or contests that match this filter.</span>
+      <div id="sub-link">
+        <?= form_open('sub-push-form') ?>
+          <?= $subscribe_link ?>
+        <?= form_close() ?>
+      </div>
     </div>
   <? endif ?>
   <? foreach ( $projects as $proj ): ?>

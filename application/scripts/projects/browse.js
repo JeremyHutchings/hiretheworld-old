@@ -49,6 +49,9 @@ function update(url) {
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
         $('h1#header_title').html('Custom Filter');
+        does_filter_exist();
+        $('.subscribe-button').hide();
+        $('#no-results').html("<span>Sorry, we currently don't have any jobs or contests that match this filter. If you give it a name and save it for later, we can email you when something shows up</span>");
         $.modal.close();
         browse_save_state_shim();
         qtips();
@@ -65,6 +68,9 @@ function update(url) {
         $('#postdata').val($('#post-data', $('#list')).html());
         $('#thispage').val($('#this-page', $('#list')).html());
         $('h1#header_title').html('Custom Filter');
+        does_filter_exist();
+        $('.subscribe-button').hide();
+        $('#no-results').html("<span>Sorry, we currently don't have any jobs or contests that match this filter. If you give it a name and save it for later, we can email you when something shows up</span>");
         $.modal.close();
         browse_save_state_shim();
         qtips();
@@ -566,6 +572,19 @@ $(function(){
         email_placeholder.addClass(new_email_class);
         email_placeholder.attr('current_email_class', new_email_class);
         email_placeholder.attr('next_email_class', current_email_class);
+      }
+    });
+  });
+
+  $('.subscribe-button').live('click', function(ev) {
+    ev.preventDefault();
+
+    var subscribe_link = $(this);
+
+    $.getJSON( url, function( data ) {
+      if( data.response === true ) {
+        console.log('subscribe');
+        subscribe_link.hide();
       }
     });
   });
