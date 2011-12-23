@@ -1,8 +1,20 @@
 <div class="container" id="contact-us">
   <div class="container" id="content">
-    <header>
+    <div id="contact-us-header">
       <h1>How can we help you?</h1>
-    </header>
+      <div id="telephone" class="span-4 last">
+        <div class="span-4">
+            <div class="span-1">
+                <img src="<?=HTW?>application/images/contact-bar-phone.png" alt="Phone Us: "/>
+            </div>
+            <div class="span-3 last center">
+              <b>1-888-771-9675
+              9am - 5pm PST</b>
+            </div>
+        </div>
+      </div>
+    </div>
+    
     <div class="contact-box">
       <form action=<?= site_url('home/contactUsSubmit') ?> method="post" id="ticket_submission">
         <fieldset>
@@ -32,6 +44,7 @@
             </li>
           </ul>
         </fieldset>
+
         <? if (!$this->auth_user->loggedIn()): ?>
           <div class="recaptcha">
             <?= $captcha ?>
@@ -39,6 +52,7 @@
         <? endif ?>
         <div class="span-17 prepend-half last">
           <a class="btn-submit action-right medium right" href="#">Ask Us!</a>
+        
         </div>
       </form>
     </div>
