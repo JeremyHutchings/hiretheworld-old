@@ -268,3 +268,106 @@
 	background-position: right;
 	text-align: right;
 }
+
+/*----------------------------------------
+ *
+ * Small file-type icons
+ *
+ ----------------------------------------*/
+.icon-file-generic {
+	background: url("/application/images/file-formats/file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-dreamweaver {
+	background: url("/application/images/file-formats/dreamweaver-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-excel {
+	background: url("/application/images/file-formats/excel-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-illustrator {
+	background: url("/application/images/file-formats/illustrator-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-indesign {
+	background: url("/application/images/file-formats/indesign-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-mp3 {
+	background: url("/application/images/file-formats/mp3-music-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-word {
+	background: url("/application/images/file-formats/ms-word.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-pdf {
+	background: url("/application/images/file-formats/pdf.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-photoshop {
+	background: url("/application/images/file-formats/photoshop-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-quicktime {
+	background: url("/application/images/file-formats/quicktime-movie-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-text {
+	background: url("/application/images/file-formats/text-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-windows-media {
+	background: url("/application/images/file-formats/window-media-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-zip {
+	background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
+.icon-file-rar {
+	background: url("/application/images/file-formats/zip-file.gif") no-repeat left;
+	display: inline-block;
+	padding-right: 0px;
+	padding-left: 20px;
+}

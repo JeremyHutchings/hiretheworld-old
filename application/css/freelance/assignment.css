@@ -178,6 +178,14 @@
   width: 80px;
 }
 
+.workroom .t-user {
+  width: 200px;
+}
+
+.workroom .t-file {
+  width: 300px;
+}
+
 .workroom .top-box {
   width: 200px;
   margin-top: 15px;

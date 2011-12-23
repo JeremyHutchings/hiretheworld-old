@@ -57,7 +57,7 @@ Email='.$this->auth_user->email_address;
     $this->load->library('s3');
     $this->load->helper('file');
     $contents = file_get_contents(HTW.'forum/uploads/'.$file);
-    $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_extension(HTW.'forum/'.$file), null, true);
+    $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_info(HTW.'forum/'.$file), null, true);
     $link = $this->get_link($bucket, $file);
     echo $link;
   }*/
