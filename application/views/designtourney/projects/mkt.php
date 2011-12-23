@@ -4,13 +4,34 @@
     switch ($projectTypeName)
     {
       case 'Book Cover' :
+        $mkt_designs = $this->project->mktProjects($projectTypeName);
+        $button_label = $project->projectType()->_html->name;
+        $example_contest_link = site_url('designtourney/project/Unique-Book-Cover-Design-Wanted-for-The-Legacy-Lawyers-TheLegacyLawyers.com/entries/1200/');
+        $example_contest_winner = "/mkt/images/how-it-works/contests/samples/1200.png";
+        $example_contest_runner_0 = "/mkt/images/how-it-works/contests/samples/1200-2.png";
+        $example_contest_runner_1 = "/mkt/images/how-it-works/contests/samples/1200-3.png";
+        $example_contest_runner_2 = "/mkt/images/how-it-works/contests/samples/1200-4.png";
+        break;
       case 'Button & Icon' :
       case 'Logo' :
+        $mkt_designs = $this->project->mktProjects($projectTypeName);
+        $button_label = $project->projectType()->_html->name;
+        $example_contest_link = site_url('designtourney/project/The-Big-Game-Show-logo/entries/205');
+        $example_contest_winner = "/mkt/images/how-it-works/contests/samples/205.png";
+        $example_contest_runner_0 = "/mkt/images/how-it-works/contests/samples/205-2.png";
+        $example_contest_runner_1 = "/mkt/images/how-it-works/contests/samples/205-3.png";
+        $example_contest_runner_2 = "/mkt/images/how-it-works/contests/samples/205-4.png";
+        break;
       case 'Package Graphics' :
       case 'Print' :
       case 'Stationery' :
         $mkt_designs = $this->project->mktProjects($projectTypeName);
         $button_label = $project->projectType()->_html->name;
+        $example_contest_link = site_url('designtourney/project/Unique-Stationery-Design-Wanted-for-Shayda-Faris/entries/1191/');
+        $example_contest_winner = "/mkt/images/how-it-works/contests/samples/1191.png";
+        $example_contest_runner_0 = "/mkt/images/how-it-works/contests/samples/1191-2.png";
+        $example_contest_runner_1 = "/mkt/images/how-it-works/contests/samples/1191-3.png";
+        $example_contest_runner_2 = "/mkt/images/how-it-works/contests/samples/1191-4.png";
         break;
       case 'Custom' :
         $mkt_designs = $this->project->mktProjects($projectTypeName);
@@ -19,6 +40,11 @@
       case 'Web Page' :
         $mkt_designs = $this->project->mktProjects('website');
         $button_label = $project->projectType()->_html->name;
+        $example_contest_link = site_url('designtourney/project/SwarmJam.com-website-facelift/entries/325/');
+        $example_contest_winner = "/mkt/images/how-it-works/contests/samples/325.png";
+        $example_contest_runner_0 = "/mkt/images/how-it-works/contests/samples/325-2.png";
+        $example_contest_runner_1 = "/mkt/images/how-it-works/contests/samples/325-3.png";
+        $example_contest_runner_2 = "/mkt/images/how-it-works/contests/samples/325-4.png";
         break;
       default :
         $mkt_designs = array();
@@ -26,37 +52,83 @@
     }
   ?>
   <? if (count($mkt_designs)): ?>
-    <div class="button-container align-center clear">
-      <a class="action medium" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now</a>
-    </div>
-  <? endif ?>
-  <hr />
-  <? if (count($mkt_designs)): ?>
-    <? if( $page == 'entries' ): ?>
-      <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs from Our Awesome <?= $project->projectType()->_html->name ?> Designers</h3>
-    <? elseif( $page == 'brief' ): ?>
-      <h3>Other Superb <?= $project->projectType()->_html->name ?> Designs Purchased Through Our <?= $project->projectType()->_html->name ?> Contest Process</h3>
-    <? endif ?>
-    <div class="span-24 prepend-top append-bottom examples">
-      <? $count = 1 ?>
-      <? foreach( $mkt_designs as $mkt_design ): $mkt_design = $projectObject->load($mkt_design) ?>
-        <? if( $count < 5 ):  // show only 4 out of the max. 5 marketing-ready designs, in case 1/5 is the same contest as the page's contest  ?>
-          <? if( $mkt_design->id != $project->id ): ?>
-            <div class="example-design <?= ($count != count($mkt_designs)) ? ('span-12 '.(($count%2) ? 'last' : '')) : '' ?>">
-              <a href="<?= site_url('designtourney/project/'.url_title( $mkt_design->_uri->name ).'/entries/'.$mkt_design->id) ?>">
-                <img src="<?= get_link($this->config->item('container_bucket'), $mkt_design->bucket().'/'.$mkt_design->winners(1)->entry()->name()) ?>" alt="<?= $mkt_design->owner()->_html->user_name ?>'s new logo" width="350px" />
-              </a>
+    <div id="other-logos" class="span-24 append-bottom">
+      <h2 class="append-bottom">
+        Example Design Contests
+      </h2>
+      <div id="primary" class="span-8 last">
+        <div class="example-design">
+          <a href= <?= $example_contest_link ?> >
+            <div class="winner">
+              <img src= <?= $example_contest_winner ?> />
             </div>
-          <? endif ?>
-        <? endif ?>
-        <? $count++ ?>
-      <? endforeach ?>
+          </a>
+        </div>
+      </div>
+      <div id="secondary" class="span-16 last">
+        <div class="example-design span-16 last">
+          <a href= <?= $example_contest_link ?> >
+            <div class="runner-up">
+              <img class="first" src= <?= $example_contest_runner_0 ?> />
+            </div>
+          </a>
+          <a href= <?= $example_contest_link ?> >
+            <div class="runner-up">
+              <img src= <?= $example_contest_runner_1 ?> />
+            </div>
+          </a>
+          <a href= <?= $example_contest_link ?> >
+            <div class="runner-up">
+              <img src= <?= $example_contest_runner_2 ?> />
+            </div>
+          </a>
+        </div>
+        <a href="<?= site_url('logo-design') ?>" class="curve-arrow span-16 center">see more sample design contests</a>
+      </div>
     </div>
   <? endif ?>
-
+  <div class="span-24 prepend-top did-you-know">
+    <h2>Did you know?</h2>
+    <h3>Our clients use design contests for all of their graphic design needs, including:</h3>
+    <table class="span-24">
+      </tbody>
+        <tr>
+          <td id="logo-design">
+            <a href="<?= site_url('logo-design') ?>"><b>Logo Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-logo.png') ?>" /></a>
+          </td>
+          <td id="web-design">
+            <a href="<?= site_url('website-design') ?>"><b>Website Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-web.png') ?>" /></a>
+          </td>
+          <td id="stationery-design">
+            <a href="<?= site_url('stationery-design') ?>"><b>Stationery Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-stationery.png') ?>" /></a>
+          </td>
+        </tr>
+        <tr class="bottom">
+          <td id="book-cover-design">
+            <a href="<?= site_url('book-cover-design') ?>"><b>Book Cover Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-book.png') ?>" /></a>
+          </td>
+          <td id="print-design">
+            <a href="<?= site_url('print-design') ?>"><b>Print Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-print.png') ?>" /></a>
+          </td>
+          <td id="packaging-design">
+            <a href="<?= site_url('packaging-design') ?>"><b>Packaging Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-packaging.png') ?>" /></a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="other-designs">
+      <a href="#">Banner Ad Design</a>,
+      <a href="#">Twitter Page Design</a>,
+      <a href="#">Clothing Design</a>,
+      <a href="#">Button &amp; Icon Design</a>,
+      <a href="#">and more!</a>
+    </div>
+  </div>
   <? // LOGO CONTESTS ?>
   <? if( $project->projectType()->name == 'Logo' ): ?>
-    <div class="prepend-top append-bottom"><h3>Featured Logo Design Contests</h3></div>
+    <div id="featured" class="prepend-top append-bottom clear">
+      <h2>Featured Logo Design Contests</h2>
+    </div>
     <div class="design-contests">
       <table class="span-24">
         <thead>
@@ -144,44 +216,7 @@
     </div>
   <? endif ?>
 
-  <div class="align-center">
+  <div class="align-center clear">
     <a class="action large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $button_label ?> Now!</a>
   </div>
-    <div class="span-24 prepend-top append-bottom did-you-know">
-      <h2>Did you know?</h2>
-      <h3>Our clients use design contests for all of their graphic design needs, including:</h3>
-      <table class="span-24">
-        </tbody>
-          <tr>
-            <td id="logo-design">
-              <a href="<?= site_url('logo-design') ?>"><b>Logo Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-logo.png') ?>" /></a>
-            </td>
-            <td id="web-design">
-              <a href="<?= site_url('website-design') ?>"><b>Website Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-web.png') ?>" /></a>
-            </td>
-            <td id="stationery-design">
-              <a href="<?= site_url('stationery-design') ?>"><b>Stationery Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-stationery.png') ?>" /></a>
-            </td>
-          </tr>
-          <tr class="bottom">
-            <td id="book-cover-design">
-              <a href="<?= site_url('book-cover-design') ?>"><b>Book Cover Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-book.png') ?>" /></a>
-            </td>
-            <td id="print-design">
-              <a href="<?= site_url('print-design') ?>"><b>Print Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-print.png') ?>" /></a>
-            </td>
-            <td id="packaging-design">
-              <a href="<?= site_url('packaging-design') ?>"><b>Packaging Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-packaging.png') ?>" /></a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div id="other-designs">
-        <a href="#">Banner Ad Design</a>,
-        <a href="#">Twitter Page Design</a>,
-        <a href="#">Clothing Design</a>,
-        <a href="#">Button &amp; Icon Design</a>,
-        <a href="#">and more!</a>
-      </div>
-    </div>
 <? endif ?>

@@ -5,7 +5,7 @@
   </div>
   <!-- START A CONTEST BUTTON -->
   <div id="contest-button" class="span-10">
-    <a href="#" class="action">Start a (Category) Design Contest</a>
+    <a href="#" class="action">Start a <?= $project->projectType()->_html->name ?> Design Contest</a>
   </div>
   <div class="span-24 frame light-grey clear expander-content">
     <!-- LEFT SECTION -->
