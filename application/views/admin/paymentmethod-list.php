@@ -26,28 +26,25 @@
         <td>
           <?
             echo $cur->confidence;
-            if ($cur->is('inProgress'))
+
+            echo "<br />";
+            if (is_null($cur->ip_lat) || is_null($cur->ip_long))
             {
-              echo "<br />";
-              if (is_null($cur->ip_lat) || is_null($cur->ip_long))
-              {
-                echo "no ip location";
-              }
-              else
-              {
-                echo "<a href=\"http://maps.google.com/maps?q={$cur->ip_lat},{$cur->ip_long}\">ip location</a>";
-              }
+              echo "no ip location";
+            }
+            else
+            {
+              echo "<a href=\"http://maps.google.com/maps?q={$cur->ip_lat},{$cur->ip_long}\">ip location</a>";
+            }
 
-              echo "<br />";
-              if (is_null($cur->geo_lat) || is_null($cur->geo_long))
-              {
-                echo "no billing location";
-              }
-              else
-              {
-                echo "<a href=\"http://maps.google.com/maps?q={$cur->geo_lat},{$cur->geo_long}\">billing location</a>";
-              }
-
+            echo "<br />";
+            if (is_null($cur->geo_lat) || is_null($cur->geo_long))
+            {
+              echo "no billing location";
+            }
+            else
+            {
+              echo "<a href=\"http://maps.google.com/maps?q={$cur->geo_lat},{$cur->geo_long}\">billing location</a>";
             }
           ?>
         </td>

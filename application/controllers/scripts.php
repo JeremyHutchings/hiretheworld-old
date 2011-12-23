@@ -133,6 +133,60 @@ class Scripts extends CI_Controller {
     }
   }
 
+  public function addUserSettings()
+  {
+    set_time_limit(30000000000000000);
+    $this->load->model('notification', 'notification', true);
+    $notifications = $this->db->select('notifications')->from('users')->group_by('notifications')->get()->result();
+
+    $temp = array();
+    foreach(notification::$_NOTIFICATIONS as $id => $cur)
+    {
+      $temp[$cur['parent']][] = $id;
+    }
+
+    foreach($notifications as $noti)
+    {
+      $sets = explode('|', $noti->notifications);
+      foreach(notification::$_SUB_GROUPS as $id => $event)
+      {
+        if( !array_key_exists($id, $temp) )
+          $wants_email = 0;
+        else
+        {
+          $intersects = array_intersect($temp[$id], $sets);
+          $wants_email = (empty($intersects))? 0 : 1;
+        }
+        $this->db->query(
+          "INSERT INTO users_settings (user_id, event_id, wants_email, wants_sharing) SELECT id, $id, $wants_email, 0 from users where notifications = '{$noti->notifications}'"
+        );
+      }
+    }
+    echo 'done';
+  }
+
+  // make sure addUserSettings is run before this
+  public function fixNotifications()
+  {
+    $notifications = $this->db->select('notifications')->from('users')->group_by('notifications')->get()->result();
+
+    foreach($notifications as $noti)
+    {
+      $notis = explode('|', $noti->notifications);
+      $temp = '';
+      foreach($notis as $cur)
+      {
+        $pos = strpos($cur, '_');
+        if($pos !== false)
+        {
+          $day = explode('_', $cur);
+          $temp .= '26_'.$day[1].'|';
+        }
+      }
+      $this->db->update('users', array('notifications'=>$temp), array('notifications'=>$noti->notifications) );
+    }
+  }
+
   function subscribeUsersContestExtension()
   {
     $this->load->model('subscription','subscription',true);
@@ -140,13 +194,14 @@ class Scripts extends CI_Controller {
     $this->load->model('project','project',true);
     $this->load->helper('array');
     $project_class = get_class($this->project);
-
     $message_type = SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']);
 
     $subscribed_users_query_result = $this->db->select('user_id')->from('subscriptions')->where('message_type', $message_type)->get()->result();
     $subscribed_users = extract_subelements_from_array($subscribed_users_query_result, 'user_id');
-    $users = $this->db->select('id')->from('users')->where_not_in('id', $subscribed_users)->get()->result();
-
+    $this->db->select('id')->from('users');
+    if (!empty($subscribed_users))
+      $this->db->where_not_in('id', $subscribed_users);
+    $users = $this->db->get()->result();
     $i = 0;
     foreach ($users as $user)
     {
@@ -177,6 +232,25 @@ class Scripts extends CI_Controller {
 
     $this->entry->createThumb($link);
     unlink($link);
+  }
+
+  function saveJob($jobId)
+  {
+    $this->load->model('job');
+    $this->job->read($jobId);
+    $this->job->save();
+  }
+
+  public function correctSubscription()
+  {
+    $this->load->model('htw_user');
+    $users = $this->db->query('select c.user_id id from contractors c, users u where  not exists (select * from users_system_messages m where c.user_id=m.user_id and m.message_id=5) and u.id=c.user_id and u.last_active>\'2011-08-01\'')->result();
+    foreach ($users as $user)
+    {
+      $this->htw_user->read($user->id);
+      $this->htw_user->recordSystemMessageAction('complete_subscription', 'close');
+      echo $user->id;
+    }   
   }
 
   /*function sendMail()

@@ -1,0 +1,58 @@
+/*----------------------------------------
+ *
+ * Navigation Bar, main components
+ *
+ ----------------------------------------*/
+
+/* Container */
+.navbar {
+  background: #38302f url('/application/images/nav-bg.png') top repeat-x;
+  display: block;
+  padding-left: 12px;
+  padding-right: 20px;
+}
+
+/* Image properties and properties for the logo */
+.navbar img {
+  vertical-align: middle;
+}
+
+.navbar img.logo {
+  padding: 0 12px 5px 0;
+}
+
+.navbar div.logo {
+  padding: 0 20px 0 0;
+  display: inline-block;
+  float: none;
+}
+
+.navbar .logo a {
+  padding: 8px 25px 10px 0;
+}
+
+/* The left-hand menus */
+.navbar .nav {
+  display: inline;
+  position: relative;
+  top: 8px;
+  float: left;
+  overflow: visible;
+  white-space: nowrap;
+  z-index: 95;
+}
+
+.navbar .right {
+  position: relative;
+  top: 2px;
+  z-index: 95;
+}
+
+/* Divider in the left-hand menus*/
+.navbar .divider {
+  background: #5c5c5c;
+  display: inline-block;
+  width: 1px;
+  margin: 0px 20px 0px 20px;
+  padding: 5px 0px 5px 0px;
+}

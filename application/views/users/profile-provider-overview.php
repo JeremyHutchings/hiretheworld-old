@@ -49,10 +49,10 @@
             <li class="add-portfolio-item"><a href="#" id="add-english_proficiency">Add your English proficiency</a></li>
             <? endif; ?>
             <? if ( !$user->profileSectionComplete('portfolio') ): ?>
-            <li class="add-portfolio-item"><a href="<?= HTW.'freelancer-profile/'.$this->auth_user->_html->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
+            <li class="add-portfolio-item"><a href="<?= site_url('freelancer-profile').$this->auth_user->_html->user_name.'/portfolio#add-portfolio-item' ?>">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
             <? endif; ?>
             <? if ( !$user->hasCompleted('contact') ): ?>
-            <li class="add-portfolio-item"><a href="<?= site_url('users/contactInformation') ?>" id="add-contact-infomation">Add your Contact Information</a></li>
+            <li class="add-portfolio-item"><a href="<?= site_url('settings') ?>" id="add-contact-infomation">Add your Contact Information</a></li>
             <? endif; ?>
           </ul>
         </div>
@@ -263,7 +263,7 @@
       <? if( $edit ): ?>
       <div class="profileEdit span-3 last">
         <a href="#" class="action" id="edit-categories">
-          <img src="<?= HTW.'application/images/icon/CTA-edit-icon.png' ?>" />&nbsp;edit
+          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;edit
         </a>
       </div>
       <? endif; ?>
@@ -284,7 +284,7 @@
   <? if( $edit ): ?>
     <div id="skillsEditView" class="portalHeader span-17">
       <h3>Skills</h3>
-      <a href="#" class="action" id="add-skill"><img src="<?= HTW.'application/images/icon/CTA-add-icon.png' ?>" />&nbsp;add</a>
+      <a href="#" class="action" id="add-skill"><img src="<?= site_url('application/images/icon/CTA-add-icon.png') ?>" />&nbsp;add</a>
     </div>
     <div id="skillsEditHeader" class="portalHeaderEdit span-17 hide">
       <h3>Add a New Skill</h3>

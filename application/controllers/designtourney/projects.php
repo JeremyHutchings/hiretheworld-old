@@ -53,6 +53,43 @@ class Projects extends CI_Controller {
     }
   }
 
+  /**
+   * check if the current project is in moderation, and redirect to home
+   * if it is, unless they are owner or admin
+   */
+  public function checkModeration()
+  {
+    if (!$this->project->exists())
+    {
+      $this->session->set_usermsg(4, 'This contest does not exist.');
+      redirect('home');
+      exit;
+    }
+
+    if (($this->project->status == Project::$_STATUS['Moderation']))
+    {
+      if ($this->auth_user->exists())
+      {
+        if ((!$this->auth_user->isAdministrator()) && (!$this->auth_user->owns($this->project)))
+        {
+          $this->session->set_usermsg(4, 'This contest is in moderation.');
+          redirect('home');
+          exit;
+        }
+
+        // falling through the isAdministrator and isOwner checks means
+        // that this function will not exit
+      }
+      else
+      {
+        redirect('home');
+        exit;
+      }
+
+    }
+
+  }
+
   public function checkType()
   {
     if( $this->project->getContestType() != category::$_TYPES['dt_project'] )
@@ -317,6 +354,42 @@ class Projects extends CI_Controller {
   }
 
   /**
+   * Moves a contest into moderation (from open).  Intended for
+   * administrators.
+   *
+   * @param int
+   */
+  function adminModeration($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->project->read($id);
+
+      $this->checkType();
+
+      // Do not set start date to null because we still need to keep
+      // track of it.  Decrease the length by the time that we're going
+      // to add back on if we immediately undo moderation with approve.
+      $this->project->length -= diff('now', $this->project->start_date)->days + 1;
+      $this->project->status = project::$_STATUS['Moderation'];
+      $this->project->save();
+
+      // succeed the 'open' message on moderation
+      $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
+      SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
+
+      $this->session->set_usermsg(2, 'This contest has been successfully put into moderation.');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+
+    redirect('admin/designContests');
+  }
+
+  /**
    * Deletes a contest. Intended for administrators
    *
    * @param int
@@ -481,41 +554,47 @@ class Projects extends CI_Controller {
     $this->project->read($project_id);
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->checkType();
-    $conditions = null;
+    $conditions = array('dt_entries.deleted' => 0);
 
     if( $page_number == 'null' )
     {
       unset($page_number);
-      $conditions = array('dt_entries.deleted'=>0);
     }
 
     $data['page'] = 'entries';
     if( !is_null($designer_id) )
     {
-      $conditions = array('dt_entries.designer_id'=>$designer_id);
+      $conditions['dt_entries.designer_id'] = $designer_id;
       $data['page'] = 'designer_entries';
     }
 
-    // ended contests should not show deleted
-    if ($this->project->ended())
+    // administrators need to see deleted entries
+    $data['isAdmin'] = false;
+    if ($this->auth_user->isAdministrator())
     {
-      $conditions = is_null($conditions) ? array() : $conditions;
-      $conditions['dt_entries.deleted'] = 0;
+      unset($conditions['dt_entries.deleted']);
+      $data['isAdmin'] = true;
     }
 
     if ( $this->input->get('rating')=='yes' )
+    {
       $data['rating'] = 'yes';
+    }
     else
     {
-      if( $this->auth_user->canViewRatings($this->project) or $this->session->userdata('canVote'.$this->project->id) )
+      if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
         $data['canViewRatings'] = true;
       }
       else
+      {
         $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
+      }
+
       $data['rating'] = 'no';
     }
 
@@ -555,6 +634,7 @@ class Projects extends CI_Controller {
     $this->project->read( $id );
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->checkType();
     if( !$this->auth_user->owns($this->project) && $rating )
@@ -583,8 +663,8 @@ class Projects extends CI_Controller {
         if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
           redirect($this->project->owner_url, 302);
 
-        // ended contests should not show deleted
-        $conditions = ($this->project->ended() and !$this->auth_user->isAdministrator()) ? array('dt_entries.deleted' => 0) : null;
+        // administrators should show deleted
+        $conditions = ($this->auth_user->isAdministrator()) ? null : array('dt_entries.deleted' => 0);
 
         $this->load->model('paymentmethod', 'paymentMethod', true);
         $this->load->library('pagination');
@@ -620,7 +700,7 @@ class Projects extends CI_Controller {
         $data['budgetType'] = $this->project->budgetType();
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
-        $data['comments'] = $this->project->comments();
+        $data['comments'] = $this->project->comments($this->auth_user->isAdministrator());
         $data['budgetType'] = $this->project->budgetType();
         $data['project'] = $this->project;
         $data['page_number'] = $page_number;
@@ -665,6 +745,7 @@ class Projects extends CI_Controller {
     $this->project->read( $id );
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->checkType();
     if( !$this->auth_user->canView($this->project) )
@@ -926,7 +1007,7 @@ class Projects extends CI_Controller {
     $data['total_rated'] = $data['rated_5']+$data['rated_4']+$data['rated_3']+$data['rated_2']+$data['rated_1'];
     $data['project_comments'] = $this->project->commentsCount();
     $data['average_comments'] = $this->project->averageComments();
-    $data['project_entries'] = $this->project->numberOfEntries();
+    $data['project_entries'] = $this->project->numberOfEntries(null, array('dt_entries.deleted' => 0));
     $data['average_entries'] = $this->project->averageEntryCount();
     $data['project_designers'] = $this->project->designersCount();
     $data['average_designers'] = $this->project->averageDesignerCount();
@@ -1099,8 +1180,8 @@ class Projects extends CI_Controller {
               $this->payment->note = 'Payment to start Design Contest "'.$this->project->name.'"';
               $this->notification->published($this->project);
 
-			  //More specific contest start message. Not meaningful yet, but if we want
-			  //A designtourney specific creation message, the type is here already.
+        //More specific contest start message. Not meaningful yet, but if we want
+        //A designtourney specific creation message, the type is here already.
               //$this->project->logClassMessage(project::$_LOG_TYPES['new_project']); //2000
 
               // additional processing if we're not confident in the
@@ -1112,7 +1193,7 @@ class Projects extends CI_Controller {
                 $this->project->status = project::$_STATUS['Moderation'];
                 $this->project->save();
 
-                $contactUrl = site_url('users/contactInformation');
+                $contactUrl = site_url('users/settings');
                 $this->session->set_usermsg(3, "Thanks for hosting your contest with us at HiretheWorld! Your contest, \"{$this->project->_html->name}\", is currently being held for payment verification. We may contact you at the <a href=\"$contactUrl\">phone number you supplied with your contact information</a> to confirm your payment.  Please make sure that the phone number is correct.");
 
                 // succeed the 'open' message on moderation
@@ -1120,9 +1201,9 @@ class Projects extends CI_Controller {
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
 
 
-			    //More specific contest start message. Not meaningful yet, but if we want
-			    //A designtourney specific creation message, the type is here already.
-			    //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
+          //More specific contest start message. Not meaningful yet, but if we want
+          //A designtourney specific creation message, the type is here already.
+          //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
@@ -1473,6 +1554,7 @@ class Projects extends CI_Controller {
     $this->project->read( $project_id );
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->auth_user->watch($this->project);
 
@@ -1493,7 +1575,6 @@ class Projects extends CI_Controller {
     $this->project->read( $project_id );
 
     $this->checkDeleted();
-
 
     if( !($this->auth_user->owns($this->project) or $this->auth_user->id == $designer_id) )
       redirect('users/login');
@@ -1522,6 +1603,7 @@ class Projects extends CI_Controller {
     $this->project->read($project_id);
 
     $this->checkDeleted();
+    $this->checkModeration();
 
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
@@ -1613,14 +1695,7 @@ class Projects extends CI_Controller {
     $this->load->model('projectWinner', 'projectWinner', true);
     if( $this->auth_user->mustCompleteWrapUp($this->project) )
     {
-      if( !$this->auth_user->hasCompleted('contact') )
-      {
-        $this->session->set_usermsg(3, 'Please complete the required contact information before continuing to the wrap up.');
-        $data['redirect'] = 'designtourney/projects/wrapUp'.$id;
-        $this->history->push( 'designtourney/projects/wrapUp/'.$id);
-        redirect('users/contactInformation/');
-      }
-      elseif( !$this->auth_user->hasCompleted('email') )
+      if( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(3, 'Please confirm your email address before continuing to the wrap up.');
         redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);

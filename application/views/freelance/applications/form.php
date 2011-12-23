@@ -17,14 +17,10 @@
     <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
 
     <?= form_hidden('draft', 0) ?>
-    <? if( $this->application->is('ready') and !$this->auth_user->hasCompleted('email') ): ?>
-    <?= form_hidden('show-email-popup', 1) ?>
-    <? endif ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
-    <?= form_hidden('email-confirm', (int)$this->auth_user->hasCompleted('email')) ?>
     <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
 
     <div class="span-24 last prepend-top append-bottom">
@@ -76,7 +72,7 @@
         <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
       </div>
       <div class="span-11 last">
-        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
+        <?= form_textarea('cover_letter', set_value('cover_letter', $application->cover_letter), 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
       </div>
 
       <div class="tooltip">
@@ -101,9 +97,7 @@
         </span>
       </div>
     </div>
-
-    <? if( !$this->auth_user->hasCompleted('contact') ) : ?>
-      <?= form_hidden('save_user_info', '1') ?>
+    <? if( !$this->auth_user->hasCompleted('contact') ): ?>
       <div id="account-info" class="span-24 last prepend-top frame grey align-center">
         <div class="prepend-1 span-18">
           <h3>We need a little extra information since this is your first job application.</h3>
@@ -111,81 +105,12 @@
             <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
           <? endif ?>
         </div>
-
-        <div class="span-14 prepend-top">
-          <?= form_label('First Name:', 'first_name') ?>
-          <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'required account-info nosave'), $this->auth_user->first_name ) ?>
-          <span style = "color: red;"> *</span>
+        <? $this->load->view('users/registration-widget'); ?>
+        <div class="hint prepend-2 span-16 append-bottom">
+          This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.
         </div>
-
-        <div class="span-14 prepend-top">
-          <?= form_label('Last Name:', 'last_name') ?>
-          <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'required account-info nosave'), $this->auth_user->last_name ) ?>
-          <span style = "color: red;"> *</span>
-        </div>
-
-        <? if( !$this->auth_user->loggedIn() ): ?>
-          <div class="span-14 prepend-top">
-            <?= form_label('Email:', 'email') ?>
-            <?= form_input( array('name'=>'email', 'class'=>'required account-info cc-info email nosave', 'id'=>'email') ) ?>
-            <span style = "color: red;"> *</span>
-          </div>
-
-          <div class="span-14 prepend-top">
-            <?= form_label('Username:', 'user_name') ?>
-            <?= form_input('user_name', '', 'class="required account-info nosave" id="user_name" maxlength="20"') ?>
-            <span style = "color: red;"> *</span>
-          </div>
-
-          <div class="span-14 prepend-top">
-            <?= form_label('Password:', 'password') ?>
-            <?= form_password('password', '', 'class="required account-info nosave" id="password"') ?>
-            <span style = "color: red;"> *</span>
-          </div>
-
-          <div class="span-14 prepend-top">
-            <?= form_label('Retype Password:', 'confirm_password') ?>
-            <?= form_password('confirm_password', '', 'class="required nosave" id="confirm_password"') ?>
-            <span style = "color: red;"> *</span>
-          </div>
-        <? endif ?>
-
-        <div class="span-14 prepend-top">
-          <? $countryCode = $this->auth_user->address()->country()->code; ?>
-          <?= form_label('Country:', 'countryCode') ?>
-          <?= form_dropdown( 'countryCode', $countries, $countryCode, 'class="required nosave account-info cc-info" id="countryCode"') ?>
-          <span style = "color: red;"> *</span>
-        </div>
-        <div class="span-14 prepend-top">
-          <?= form_label('State / Province:', 'state') ?>
-          <div id="state-div">
-          <? if( $countryCode == 'CA' or $countryCode == 'US' ): ?>
-            <?= form_dropdown('state', $provinces, $this->auth_user->address()->state, 'class="required account-info cc-info"') ?>
-            <span style = "color: red;"> *</span>
-          <? else: ?>
-            <?= form_input('state', $this->auth_user->address()->state, 'class="account-info cc-info"') ?>
-          <? endif ?>
-          </div>
-        </div>
-
-        <div class="span-14 prepend-top">
-          <?= form_label('Phone Number:', 'country_code') ?></th>
-          <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave required" id="country_code"') ?>
-          <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits nosave required" id="area_code"') ?>
-          <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits nosave required" id="number"') ?>
-          <?= form_hidden('phone', $this->auth_user->address()->phone_number) ?>
-          <span style = "color: red;"> *</span>
-        </div>
-        <div class="prepend-5 span-15 append-bottom">
-          <div class="country-code hint">(Country Code)</div>
-          <div class="area-code hint">(Area Code)</div>
-          <div class="local-number hint">(Dialing Number)</div>
-        </div>
-        <div class="hint prepend-2 span-15 append-bottom">
-          We will only contact you when needed to make sure your application is successful. Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.        </div>
       </div>
     <? endif ?>
-
     <? if( $application->is('draft') ): ?>
     <div class="prepend-4 span-13 align-left prepend-top append-bottom">
       <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>

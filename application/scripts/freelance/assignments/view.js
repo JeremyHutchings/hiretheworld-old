@@ -9,27 +9,17 @@ $(function()
   $('div.sender').click(function(ev)
   {
     ev.preventDefault();
-    if( $(this).hasClass('excerpt') || $(this).hasClass('filler') )
-      $(this).prevAll('div.sender').click();
-    else
-    {
+    $(this).nextAll('div.excerpt').toggle();
+    $(this).nextAll('div.filler').toggle();
+    $(this).nextAll('div.full-comment').toggle();
+  });
 
-      var excerpt = $(this).nextAll('div.excerpt');
-      var filler = $(this).nextAll('div.filler');
-      var full_message = $(this).nextAll('div.full-comment');
-      if( excerpt.is(':visible') )
-      {
-        excerpt.hide();
-        filler.show();
-        full_message.show();
-      }
-      else
-      {
-        full_message.hide();
-        filler.hide();
-        excerpt.show();
-      }
-    }
+  $('div.excerpt').click(function(ev)
+  {
+    ev.preventDefault();
+    $(this).toggle();
+    $(this).nextAll('div.filler').toggle();
+    $(this).nextAll('div.full-comment').toggle();
   });
 
   $('a.interview:not(".preface")').live('click',function(ev)
@@ -45,7 +35,7 @@ $(function()
     ev.preventDefault();
     $('form#message-form').submit();
   });
-  
+
   $('a.btn-submit').live('click',function(ev)
   {
     ev.preventDefault();
@@ -81,20 +71,20 @@ $(function()
         }
       );
     $('form#form').submit();
-  });  
+  });
 
-  var url = $('a#pay-link').attr('href'); 
+  var url = $('a#pay-link').attr('href');
   var buttons = '';
   var form = '';
 
   $.get(url, function(data)
   {
-    form = data; 
+    form = data;
     $('div#actions').show();
   })
   $('a#pay-link').live('click',function(ev)
   {
-    ev.preventDefault(); 
+    ev.preventDefault();
     buttons = $('div#actions').html();
     $('div#actions').hide();
     $('div#pay-outerbox').html(form).fadeIn();

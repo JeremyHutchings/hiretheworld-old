@@ -366,12 +366,18 @@ class Jobs extends CI_Controller {
     $data['response'] = true;
 
     // Read from the cookie, if there is one
-    $cookie = $this->input->cookie('htw_freelance_job');
-    if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
-      $this->job->read( $cookie_job->id );
-
+    if( $this->input->post('id') ) 
+      $this->job->read($this->input->post('id'));
+    else
+    {
+      $cookie = $this->input->cookie('htw_freelance_job');
+      if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+        $this->job->read( $cookie_job->id );
+    }
+      
     $this->job->populate( $this->input );
-    if($this->auth_user->loggedIn() and !$this->job->owner()->exists())
+
+    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
       $this->job->owner_id = $this->auth_user->id;
 
     // Let's setup the features and budget types for this job
@@ -690,7 +696,7 @@ class Jobs extends CI_Controller {
         $this->job->save();
         if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) or !$paymentConfident)
           $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
-        $this->session->set_usermsg(2, 'Congratulations on posting a new job!');
+        $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
       }
       else
       {

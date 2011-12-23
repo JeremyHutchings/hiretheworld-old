@@ -1,53 +1,62 @@
-<div id="header-yellow">
-	<div class="container">
-      <div id="need-help-banner">
-        <div id="need-help-text">Need Help? </div>
-        <div id="need-help-phone">1-888-771-9675</div>
-        <div id="need-help-phone-hours">9am-4:30 PST Mon-Fri</div>
-      </div>
-	
-		<h1> Contact Us</h1>
-  </div>
-</div>
 <div class="container" id="contact-us">
-
-  <!-- FAQ -->
-
-    <header>
-      <h3>How can we help you?</h3>
-    </header>
-    <div id='dropbox_content'>
-      <form action="<?= HTW.'home/contactUsSubmit' ?>" method="post" id='ticket_submission' class='view'>
+  <div class="container" id="content">
+    <div id="contact-us-header">
+      <h1>How can we help you?</h1>
+      <div id="telephone" class="span-4 last">
+        <div class="span-4">
+            <div class="span-1">
+                <img src="<?=HTW?>application/images/contact-bar-phone.png" alt="Phone Us: "/>
+            </div>
+            <div class="span-3 last center">
+              <b>1-888-771-9675
+              9am - 5pm PST</b>
+            </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="contact-box">
+      <form action=<?= site_url('home/contactUsSubmit') ?> method="post" id="ticket_submission">
         <fieldset>
-          <div id="subject-div" class="last">
-            <div class="span-3"><label for="subject">Question<abbr title="Required">*</abbr></label></div>
-            <input id="subject" name="subject" placeholder="Briefly describe your question" required="required" type="text" />
-          </div>
-          <div id="description-div" class="last">
-            <div class="span-3"><label for="description" id="description-label">Details<abbr title="Required">*</abbr></label></div>
-            <textarea id="description" name="description" placeholder="Fill in the details here. Please try to be as specific as possible." required="required" style="resize: none" rows="6"></textarea>
-          </div>
-          <div id="name-div">
-            <label for="name">Name<abbr title="Required">*</abbr></label>
-            <input id="name" name="name" required="required" type="text" />
-          </div>
-          <div id="email-div">
-            <label for="email">Your email address<abbr title="Required">*</abbr></label>
-            <input data-type="email" id="email" name="email" required="required" type="email" />
-          </div>
-          <div id="submit-div">
-            <input id="set_tags" name="set_tags" type="hidden" value="dropbox" />
-            <input id="via_id" name="via_id" type="hidden" value="17" />
-            <input id="client" name="client" type="hidden" value="" />
-            <input id="submitted_from" name="submitted_from" type="hidden" value="" />
-          </div>
-          <footer id="submit-footer">
-            <input class="button" id="dropbox_submit" name="commit" type="submit" value="Submit">
-          </footer>
+          <ul>
+            <li class="fieldrow">
+              <?= form_label('Question:', 'question', '<span style="color: red;"> *</span>') ?>
+              <?= form_input(array('name'=>'question', 'value'=>set_value('question'), 'class'=>'jesusbig required', 'id'=>'question', 'placeholder'=>"Briefly describe your question")) ?>
+            </li>
+            <li class="fieldrow">
+              <?= form_label('Details:', 'question_details', '<span style="color: red;"> *</span>') ?>
+              <?= form_textarea(array('name'=>'question_details', 'value'=>set_value('question_details'), 'class'=>'jesusbig required', 'id'=>'question_details', 'placeholder'=>"Fill in the details here. Please try to be as specific as possible")) ?>
+            </li>
+            <li class="fieldrow">
+            <? $this->auth_user->loggedIn()? $full_name = $this->auth_user->first_name." ".$this->auth_user->last_name : $full_name = '' ?>
+              <?= form_label('Full Name:', 'full_name', '<span style="color: red;"> *</span>') ?>
+              <?= form_input(array('name'=>'full_name', 'value'=>set_value('full_name', $full_name), 'class'=>'jesusbig required', 'id'=>'full_name', 'placeholder'=>"Enter your full name")) ?>
+            </li>
+            <li class="fieldrow">
+              <? $this->auth_user->loggedIn()? $username = $this->auth_user->user_name : $username = '' ?>
+              <?= form_label('Username:', 'user_name') ?>
+              <?= form_input(array('name'=>'user_name', 'value'=>set_value('user_name', $username), 'class'=>'jesusbig', 'id'=>'user_name', 'placeholder'=>"Enter your HiretheWorld username (optional)")) ?>
+            </li>
+            <li class="fieldrow">
+              <? $this->auth_user->loggedIn()? $email_address = $this->auth_user->email_address : $email_address = ''?>
+              <?= form_label('Email:', 'email_address', '<span style="color: red;"> *</span>') ?>
+              <?= form_input(array('name'=>'email_address', 'value'=>set_value('email_address', $email_address), 'class'=>' email jesusbig required', 'id'=>'email_address', 'placeholder'=>"Enter your email")) ?>
+            </li>
+          </ul>
         </fieldset>
+
+        <? if (!$this->auth_user->loggedIn()): ?>
+          <div class="recaptcha">
+            <?= $captcha ?>
+          </div>
+        <? endif ?>
+        <div class="span-17 prepend-half last">
+          <a class="btn-submit action-right medium right" href="#">Ask Us!</a>
+        
+        </div>
       </form>
     </div>
-    <footer class='powered_by'>
+    <footer class='span-21 powered_by'>
       <a href="http://www.zendesk.com?source=dropbox" target="_new">Help Desk Software</a>
       by Zendesk
     </footer>
