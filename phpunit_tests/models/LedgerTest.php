@@ -790,23 +790,41 @@ class LedgerTest extends CIUnit_TestCase
       ),
       4 => array(
         'status' => 1,
+        'type' => 1024,
+        'user_id' => 1,
+        'project_id' => 99,
+        'debit' => 0,
+        'credit' => 123.45,
+        'attr' => 1,
+      ),
+      5 => array(
+        'status' => 1,
+        'type' => 1024,
+        'user_id' => 1,
+        'project_id' => 99,
+        'debit' => 123.45,
+        'credit' => 0,
+        'attr' => 1,
+      ),
+      6 => array(
+        'status' => 1,
         'type' => 0,
         'user_id' => 1,
         'project_id' => 99,
         'debit' => 0,
         'credit' => 123.45,
-        'attr' => 2,
+        'attr' => 1,
       ),
-      5 => array(
+      7 => array(
         'status' => 1,
         'type' => 0,
         'user_id' => 1,
         'project_id' => 99,
         'debit' => 123.45,
         'credit' => 0,
-        'attr' => 2,
+        'attr' => 1,
       ),
-      6 => array(
+      8 => array(
         'status' => 1,
         'type' => 0,
         'user_id' => 2,
@@ -2837,7 +2855,7 @@ class LedgerTest extends CIUnit_TestCase
     // two step queued transfer: type 3 transfers always happen last
     // - type 3 queued up last
     $transaction_ids = array();
-    $amount = 6.78;
+    $amount = 7.89;
 
     $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
     $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true);
@@ -2863,7 +2881,7 @@ class LedgerTest extends CIUnit_TestCase
     // two step queued transfer: type 3 transfers always happen last
     // - type 3 queued up first
     $transaction_ids = array();
-    $amount = 7.89;
+    $amount = 8.90;
 
     $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true);
     $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
@@ -2889,7 +2907,7 @@ class LedgerTest extends CIUnit_TestCase
     // two step queued transfer: type 3 transfers always happen last
     // - existing funds
     $transaction_ids = array();
-    $amount = 8.90;
+    $amount = 9.11;
 
     $transaction_ids += Ledger::transfer(0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 2, 99);
     $transaction_ids += Ledger::transfer(0.10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 2, 99);
@@ -2956,6 +2974,76 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals($amount, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
 
     $this->assertFloatEquals(-0.04, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+
+    Ledger::reverseTransactionIds($transaction_ids);
+  }
+
+  /**
+   * test force_pending parameter on pendingTransfer
+   */
+  public function testPendingTransferForcePending()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // type 2 transfer; use credits, discount, default
+    // - autofund; force pending
+    $transaction_ids = array();
+    $amount = 1.23;
+
+    $transaction_ids += Ledger::transfer(1.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
+    $transaction_ids += Ledger::transfer(0.20, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null);
+    $transaction_ids += Ledger::transfer(0.03, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true, true);
+
+    $this->assertEquals(4, count($transaction_ids), "transaction should be pending");
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals($amount, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    $this->assertFloatEquals(0, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
+
+    Ledger::reverseTransactionIds($transaction_ids);
+
+    // type 1, 2, and 3 transfers
+    // - autofund; force pending
+    $transaction_ids = array();
+    $amount = 2.34;
+
+    $transaction_ids += Ledger::transfer(2.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
+    $transaction_ids += Ledger::transfer(0.30, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, 99);
+    $transaction_ids += Ledger::transfer(0.04, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
+
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.03, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true, true);
+
+    //$this->assertEquals(6, count($transaction_ids), "transaction should be pending");
+
+    $transaction_ids += Ledger::completeTransfer(false, false, true);
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(0, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
+
+    $this->assertFloatEquals(1.04, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(0.03, Ledger::balance(2, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(1.10, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+    $this->assertFloatEquals(0.17, Ledger::balance(2, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['completed']));
+
+    $this->assertFloatEquals(0, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
 
     Ledger::reverseTransactionIds($transaction_ids);
   }
