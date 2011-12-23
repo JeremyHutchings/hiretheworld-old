@@ -122,6 +122,10 @@ ul.links li a {
   margin-bottom: 15px;
 }
 
+.did-you-know table {
+  margin-top: 1em;
+}
+
 .did-you-know table,
 .did-you-know tbody tr.bottom td {
   margin-bottom: 0;
@@ -158,7 +162,6 @@ ul.links li a {
 
 .did-you-know h3 {
   margin-top: 0;
-  margin-bottom: 1em;
 }
 
 .did-you-know #other-designs {
