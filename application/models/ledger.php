@@ -358,9 +358,9 @@ class Ledger extends BaseModel
    *
    * @return mixed object|false
    */
-  public static function summary($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function summary($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     $summary = self::groupBySummaryHelper($db, null, null, true);
 
     return (count($summary)) ? $summary[0] : false;
@@ -372,9 +372,9 @@ class Ledger extends BaseModel
    * See method summary() for parameter definitions.  Returns the
    * balance part of summary().
    */
-  public static function balance($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function balance($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
+    $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     return ($summary === false) ? false : $summary->balance;
   }
 
@@ -387,9 +387,9 @@ class Ledger extends BaseModel
    * See method summary() for parameter definitions.  Returns the
    * balance part of summary().
    */
-  public static function userBalance($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function userBalance($user_id, $project_id = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    return self::balance($user_id, $project_id, self::$_TYPE['default'], null, $currency, $attr, $invoice_id, $exclude_attr);
+    return self::balance($user_id, $project_id, self::$_TYPE['default'], null, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
   }
 
   /**
@@ -406,9 +406,9 @@ class Ledger extends BaseModel
    *
    * See groupBySummaryHelper for return value.
    */
-  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zero_balances = false, $include_nulls = false)
+  public static function projectSummaries($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null, $zero_balances = false, $include_nulls = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     return self::groupBySummaryHelper($db, 'project_id', $include_nulls, $zero_balances);
   }
 
@@ -424,7 +424,7 @@ class Ledger extends BaseModel
    */
   public static function pendingProjectSummaries($user_id, $project_id = false, $currency = null)
   {
-    return self::projectSummaries($user_id, $project_id, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default'], false, null, false, true);
+    return self::projectSummaries($user_id, $project_id, false, self::$_STATUS['pending'], $currency, self::$_ATTR['default'], false, false, null, false, true);
   }
 
   /**
@@ -484,9 +484,9 @@ class Ledger extends BaseModel
    *
    * See groupBySummaryHelper for return value.
    */
-  public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zero_balances = false)
+  public static function paymentMethodSummaries($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null, $zero_balances = false)
   {
-    $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency, $attr, $invoice_id, $exclude_attr);
+    $db = self::ledgerFilter($user_id, $project_id, false, self::$_STATUS['pending'], $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     return self::groupBySummaryHelper($db, 'payment_method_id, project_id', true, $zero_balances);
   }
 
@@ -504,9 +504,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zero_balances = false, $defaultLast = true, $includeBalances = true)
+  public static function paymentMethodSummariesByBalance($user_id = false, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null, $zero_balances = false, $defaultLast = true, $includeBalances = true)
   {
-    $data = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zero_balances);
+    $data = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $parent_id, $exclude_attr, $zero_balances);
 
     if (isset($data['NULL']))
     {
@@ -619,22 +619,22 @@ class Ledger extends BaseModel
    * @param bool
    * @return array
    */
-  public static function projectBalances($user_id, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null, $zero_balances = false, $use_credits = true)
+  public static function projectBalances($user_id, $project_id = false, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null, $zero_balances = false, $use_credits = true)
   {
     // pending charges
     $pending_balances = self::pendingProjectSummaries($user_id, $project_id, $currency);
 
     // available credits by project
-    $credit_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit'], $invoice_id, $exclude_attr, $zero_balances, true) : array();
+    $credit_balances = ($use_credits) ? self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwcredit'], $invoice_id, $parent_id, $exclude_attr, $zero_balances, true) : array();
 
     // available discount by project
-    $discount_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwdiscount'], $invoice_id, $exclude_attr, $zero_balances, true);
+    $discount_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['htwdiscount'], $invoice_id, $parent_id, $exclude_attr, $zero_balances, true);
 
     // available default by project
-    $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default'], $invoice_id, $exclude_attr, $zero_balances, true);
+    $default_balances = self::projectSummaries($user_id, $project_id, self::$_TYPE['default'], self::$_STATUS['completed'], $currency, self::$_ATTR['default'], $invoice_id, $parent_id, $exclude_attr, $zero_balances, true);
 
     // payment method summaries
-    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $exclude_attr, $zero_balances);
+    $payment_method_summaries = self::paymentMethodSummaries($user_id, $project_id, $currency, $attr, $invoice_id, $parent_id, $exclude_attr, $zero_balances);
 
     // Loop through pending_balances and populate the return data
     // structure.  If a credit or default balance, or a payment method
@@ -694,9 +694,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function types($user_id = false, $project_id = false, $status = null, $currency = false, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function types($user_id = false, $project_id = false, $status = null, $currency = false, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr, $invoice_id, $exclude_attr);
+    $db = self::ledgerFilter($user_id, $project_id, false, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     $results = $db->distinct()->select('type')->get()->result();
 
     if (count($results))
@@ -734,9 +734,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function currencies($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function currencies($user_id = false, $project_id = false, $type = false, $status = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id, $exclude_attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, false, $attr, $invoice_id, $parent_id, $exclude_attr);
     $results = $db->distinct()->select('currency')->get()->result();
 
     if (count($results))
@@ -761,9 +761,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public function attributes($user_id = false, $project_id = false, $type = false, $status = null, $currency = false, $invoice_id = false, $exclude_attr = null)
+  public function attributes($user_id = false, $project_id = false, $type = false, $status = null, $currency = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $invoice_id, $exclude_attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $invoice_id, $parent_id, $exclude_attr);
     $results = $db->distinct()->select('attr')->get()->result();
 
     if (count($results))
@@ -816,9 +816,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function listTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     $results = $db->get()->result();
 
     return (count($results)) ? $results : false;
@@ -833,9 +833,9 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function listTransactionIds($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
-    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
+    $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     $results = $db->distinct()->select('transaction_id')->get()->result();
 
     if (count($results))
@@ -1087,11 +1087,11 @@ class Ledger extends BaseModel
    *
    * @return mixed integer|false
    */
-  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  public static function reverseTransactions($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
     // listTransactionIds excludes the reversed attribute by default so
     // the $exclude_attr parameter is not passed in
-    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $exclude_attr);
+    $transaction_ids = self::listTransactionIds($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     return self::reverseTransactionIds($transaction_ids);
   }
 
@@ -1125,14 +1125,14 @@ class Ledger extends BaseModel
    *
    * @return mixed array|false
    */
-  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null)
+  public static function transfer($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id = null, $target_type = null, $target_attr = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
     $transaction_ids = array();
 
     if (is_null($source_user_id))
     {
       // case: transfer from HTW
-      $transaction_id = self::transferHelperPrimitive($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note, $invoice_id);
+      $transaction_id = self::transferHelperPrimitive($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $transaction_id) === false)
       {
         return false;
@@ -1142,7 +1142,7 @@ class Ledger extends BaseModel
     else
     {
       // case: default
-      $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note, $invoice_id);
+      $transaction_id = self::transferHelper($amount, $source_user_id, $source_project_id, $source_type, $source_attr, $target_user_id, $target_project_id, $target_type, $target_attr, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $transaction_id) === false)
       {
         return false;
@@ -1179,9 +1179,9 @@ class Ledger extends BaseModel
    * @param integer
    * @return mixed array|false
    */
-  public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
+  public static function addCredits($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
-    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwcredit'], $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $currency, $note, $invoice_id);
+    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwcredit'], $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $currency, $note, $invoice_id, $parent_id);
   }
 
   /**
@@ -1202,9 +1202,9 @@ class Ledger extends BaseModel
    * @param integer
    * @return mixed array|false
    */
-  public static function useCredits($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
+  public static function useCredits($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
-    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
+    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, self::$_ATTR['default'], $currency, $note, $invoice_id, $parent_id);
   }
 
   /**
@@ -1225,9 +1225,9 @@ class Ledger extends BaseModel
    * @param integer
    * @return mixed array|false
    */
-  public static function useDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
+  public static function useDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
-    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $project_id, null, self::$_ATTR['default'], $currency, $note, $invoice_id);
+    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $project_id, null, self::$_ATTR['default'], $currency, $note, $invoice_id, $parent_id);
   }
 
   /**
@@ -1254,9 +1254,9 @@ class Ledger extends BaseModel
    * @param integer
    * @return mixed array|false
    */
-  public static function addDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null)
+  public static function addDiscount($amount, $user_id, $project_id = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
-    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id);
+    return self::transfer($amount, null, null, self::$_TYPE['htwcredit'], self::$_ATTR['htwdiscount'], $user_id, $project_id, self::$_TYPE['default'], null, $currency, $note, $invoice_id, $parent_id);
   }
 
   /**
@@ -1292,7 +1292,7 @@ class Ledger extends BaseModel
    * @param integer
    * @return mixed array|false
    */
-  public static function fundUser($amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null)
+  public static function fundUser($amount, $user_id, $payment_method = true, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
     $payment_method_id = self::chargePaymentMethod($amount, $user_id, $payment_method);
     if ($payment_method_id === false)
@@ -1309,7 +1309,7 @@ class Ledger extends BaseModel
     // - this is recorded as a credit from htw to the user's xdebit
     //   type, and from the user's xdebit type to the user's default
     //   type
-    $transaction_id = self::transferHelperPrimitive($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'] | self::$_ATTR['external'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelperPrimitive($amount, null, null, self::$_TYPE['xdebit'], self::$_ATTR['default'] | self::$_ATTR['external'], $user_id, null, self::$_TYPE['xdebit'], null, $currency, $note, $invoice_id, $parent_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -1327,7 +1327,7 @@ class Ledger extends BaseModel
     $self->payment_method_id = $payment_method_id;
     $self->save();
 
-    $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id);
+    $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['xdebit'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['default'], null, $currency, null, $invoice_id, $parent_id);
     if ($transaction_id === false)
     {
       // @TODO: need to do special handling here if the transfer fails
@@ -1392,7 +1392,7 @@ class Ledger extends BaseModel
    * @param mixed integer|object|bool
    * @return mixed array|false
    */
-  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
+  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true)
   {
     if (is_null($user_id))
     {
@@ -1420,14 +1420,14 @@ class Ledger extends BaseModel
 
       // charge payment method so that there is enough in the default
       // account to fund the project account
-      $last_transaction_ids = self::fundUser($segment_amount, $user_id, $autofund, $currency, $note, $invoice_id);
+      $last_transaction_ids = self::fundUser($segment_amount, $user_id, $autofund, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
       }
 
       // transfer user default into project default
-      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
@@ -1444,7 +1444,7 @@ class Ledger extends BaseModel
       $remaining_amount -= $segment_amount;
 
       // transfer user credits into project credits
-      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, null, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
@@ -1461,7 +1461,7 @@ class Ledger extends BaseModel
       $remaining_amount -= $segment_amount;
 
       // transfer user discount into project discount
-      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $project_id, null, null, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
@@ -1481,7 +1481,7 @@ class Ledger extends BaseModel
 
       // transfer the requested amount from the user's default account
       // to the project account
-      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id);
+      $last_transaction_ids = self::transfer($segment_amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, $project_id, null, null, $currency, $note, $invoice_id, $parent_id);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
@@ -1525,7 +1525,7 @@ class Ledger extends BaseModel
    * @param mixed integer|object|bool
    * @return mixed array|false
    */
-  public static function transferProject($recipient, $amount, $user_id, $project_id, $type = null, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true)
+  public static function transferProject($recipient, $amount, $user_id, $project_id, $type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true)
   {
     // list of transaction ids to return
     $transaction_ids = array();
@@ -1548,7 +1548,7 @@ class Ledger extends BaseModel
 
       // charge payment method so that there is enough in the default
       // account to transfer to the recipient's project account
-      $last_transaction_ids = self::fundProject($segment_amount, $user_id, $project_id, $currency, $note, $invoice_id, $use_credits, $autofund);
+      $last_transaction_ids = self::fundProject($segment_amount, $user_id, $project_id, $currency, $note, $invoice_id, $parent_id, $use_credits, $autofund);
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
@@ -1634,7 +1634,7 @@ class Ledger extends BaseModel
 
     // transfer the requested amount from the user's project account to
     // the recipient's project account
-    $last_transaction_ids = self::transfer($amount, $user_id, $project_id, $type, self::$_ATTR['default'], $recipient, $project_id, null, null, $currency, $note, $invoice_id);
+    $last_transaction_ids = self::transfer($amount, $user_id, $project_id, $type, self::$_ATTR['default'], $recipient, $project_id, null, null, $currency, $note, $invoice_id, $parent_id);
     if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
     {
       return false;
@@ -1664,7 +1664,7 @@ class Ledger extends BaseModel
    * @param integer
    * @return mixed array|false
    */
-  public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null)
+  public static function withdrawProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
     self::roundToTolerance($amount);
     if (($amount <= 0) || empty($project_id))
@@ -1672,7 +1672,7 @@ class Ledger extends BaseModel
       return false;
     }
 
-    $default_balance = self::userBalance($user_id, $project_id, $currency, self::$_ATTR['default'], false, self::$_ATTR['htwcredit'] | self::$_ATTR['htwdiscount']);
+    $default_balance = self::userBalance($user_id, $project_id, $currency, self::$_ATTR['default'], false, false, self::$_ATTR['htwcredit'] | self::$_ATTR['htwdiscount']);
 
     if ($amount === true)
     {
@@ -1702,7 +1702,7 @@ class Ledger extends BaseModel
     }
 
     // transfer from project account to user account
-    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, null, null, null, $currency, $note, $invoice_id);
+    return self::transfer($amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, null, null, null, $currency, $note, $invoice_id, $parent_id);
   }
 
   /**
@@ -1728,7 +1728,7 @@ class Ledger extends BaseModel
    * @param integer
    * @return mixed array|false
    */
-  public static function withdrawUser($amount, $withdrawal_method, $currency = null, $note = null, $invoice_id = null)
+  public static function withdrawUser($amount, $withdrawal_method, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
     self::roundToTolerance($amount);
     if (($amount <= 0) || empty($withdrawal_method))
@@ -1751,7 +1751,7 @@ class Ledger extends BaseModel
     }
 
     $user_id = $withdrawal_method->user_id;
-    $default_balance = self::userBalance($user_id, null, $currency, self::$_ATTR['default'], false, self::$_ATTR['htwcredit'] | self::$_ATTR['htwdiscount']);
+    $default_balance = self::userBalance($user_id, null, $currency, self::$_ATTR['default'], false, false, self::$_ATTR['htwcredit'] | self::$_ATTR['htwdiscount']);
 
     if ($amount === true)
     {
@@ -1785,7 +1785,7 @@ class Ledger extends BaseModel
     $transaction_ids = array();
 
     // transfer from user default to user external
-    $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['default'], self::$_ATTR['default'], $user_id, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id, $parent_id);
     if ($transaction_id === false)
     {
       return false;
@@ -1797,7 +1797,7 @@ class Ledger extends BaseModel
     $self->save();
 
     // transfer from user external to htw external
-    $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['xcredit'], self::$_ATTR['default'], null, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelperPrimitive($amount, $user_id, null, self::$_TYPE['xcredit'], self::$_ATTR['default'], null, null, self::$_TYPE['xcredit'], null, $currency, $note, $invoice_id, $parent_id);
     if ($transaction_id === false)
     {
       return false;
@@ -1831,14 +1831,17 @@ class Ledger extends BaseModel
    * - transfer funds into a project account
    * - transfer project account funds into the freelancer's main account
    *
+   * If the parent id is supplied, the proposed transfer is tagged with
+   * that id.  This may be used to group proposed transactions together.
+   *
    * See method transferHelper for documentation on parameters and
    * return value.
    *
    * @return mixed array|false
    */
-  public static function proposeTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null)
+  public static function proposeTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null)
   {
-    $transaction_id = self::transferHelperPrimitive($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelperPrimitive($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note, $invoice_id, $parent_id);
     if ($transaction_id === false)
     {
       return false;
@@ -1870,9 +1873,9 @@ class Ledger extends BaseModel
    * See method transferHelper for documentation on parameters and
    * return value.
    */
-  public static function pendingTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null, $use_credits = true, $autofund = true, $force_pending = false)
+  public static function pendingTransfer($amount, $source_user_id, $source_project_id, $source_type, $target_user_id, $target_project_id = null, $target_type = null, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true, $force_pending = false)
   {
-    $transaction_id = self::transferHelperPrimitive($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note, $invoice_id);
+    $transaction_id = self::transferHelperPrimitive($amount, $source_user_id, $source_project_id, $source_type, self::$_ATTR['default'], $target_user_id, $target_project_id, $target_type, null, $currency, $note, $invoice_id, $parent_id);
     if ($transaction_id === false)
     {
       return false;
@@ -2034,7 +2037,7 @@ class Ledger extends BaseModel
     // successful
     if ($use_project_balance)
     {
-      $transaction_ids = self::transferProject($target->user_id, $source->debit, $source->user_id, $source->project_id, $source->type, $source->currency, $source->note, $source->invoice_id, $use_credits, false);
+      $transaction_ids = self::transferProject($target->user_id, $source->debit, $source->user_id, $source->project_id, $source->type, $source->currency, $source->note, $source->invoice_id, $source->parent_id, $use_credits, false);
 
       // now that funds are in the project, transfer those funds from
       // the target user's project account to the target user's default
@@ -2049,7 +2052,7 @@ class Ledger extends BaseModel
           // information easier.
           $target_type = (is_null($target->user_id) && is_null($target->project_id)) ? $source->type : self::$_TYPE['default'];
 
-          $last_transaction_ids = self::transfer($source->debit, $target->user_id, $source->project_id, $source->type, self::$_ATTR['default'], $target->user_id, $target->project_id, $target_type, null, null, $source->note, $source->invoice_id);
+          $last_transaction_ids = self::transfer($source->debit, $target->user_id, $source->project_id, $source->type, self::$_ATTR['default'], $target->user_id, $target->project_id, $target_type, null, null, $source->note, $source->invoice_id, $source->parent_id);
           if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
           {
             return false;
@@ -2058,7 +2061,7 @@ class Ledger extends BaseModel
         }
         elseif ($target->type != self::$_TYPE['default'])
         {
-          $last_transaction_ids = self::transfer($source->debit, $source->user_id, $source->project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target->user_id, $target->project_id, $target->type, null, null, $source->note, $source->invoice_id);
+          $last_transaction_ids = self::transfer($source->debit, $source->user_id, $source->project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target->user_id, $target->project_id, $target->type, null, null, $source->note, $source->invoice_id, $source->parent_id);
           if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
           {
             return false;
@@ -2072,10 +2075,10 @@ class Ledger extends BaseModel
     else
     {
       // using $target, but $source and $target are the same user
-      $transaction_ids = self::fundProject($target->credit, $target->user_id, $target->project_id, $target->currency, null, null, $use_credits, false);
+      $transaction_ids = self::fundProject($target->credit, $target->user_id, $target->project_id, $target->currency, null, null, null, $use_credits, false);
       if (($transaction_ids !== false) && ($target->type != self::$_TYPE['default']))
       {
-        $last_transaction_ids = self::transfer($source->debit, $target->user_id, $target->project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target->user_id, $target->project_id, $target->type, null, null, $source->note, $source->invoice_id);
+        $last_transaction_ids = self::transfer($source->debit, $target->user_id, $target->project_id, self::$_TYPE['default'], self::$_ATTR['default'], $target->user_id, $target->project_id, $target->type, null, null, $source->note, $source->invoice_id, $source->parent_id);
         if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
         {
           return false;
@@ -2420,7 +2423,7 @@ class Ledger extends BaseModel
   protected static function pendingTransferRoutes($user_id = false, $project_id = false, $currency = null)
   {
     $exclude_attr = self::$_ATTR['completed'] | self::$_ATTR['reversed'];
-    $transaction_ids = self::listTransactionIds($user_id, $project_id, false, self::$_STATUS['pending'], $currency, false, false, $exclude_attr);
+    $transaction_ids = self::listTransactionIds($user_id, $project_id, false, self::$_STATUS['pending'], $currency, false, false, false, $exclude_attr);
     if ($transaction_ids === false)
     {
       return false;
@@ -3100,7 +3103,7 @@ class Ledger extends BaseModel
       $isType1 = ($source_user_id == $target_user_id);
       $target_attr = ($isType1) ? self::$_ATTR[$attr] : self::$_ATTR['default'];
 
-      self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, null, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, $target_attr, $currency, $source->note, $source->invoice_id, $transaction_id));
+      self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, null, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, $target_attr, $currency, $source->note, $source->invoice_id, $source->id, $transaction_id));
 
       $target_user_id_str = (is_null($target_user_id)) ? 'NULL' : $target_user_id;
       $target_project_id_str = (is_null($target_project_id)) ? 'NULL' : $target_project_id;
@@ -3147,7 +3150,7 @@ class Ledger extends BaseModel
       $source = $transaction_pair[0];
       $target = $transaction_pair[1];
 
-      self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, $source_project_id, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, self::$_ATTR['default'], $currency, $source->note, $source->invoice_id, $transaction_id));
+      self::pushTransactions($transaction_ids, self::transferHelper($temp_amount, $source_user_id, $source_project_id, $source->type, self::$_ATTR[$attr], $target_user_id, $target_project_id, $target->type, self::$_ATTR['default'], $currency, $source->note, $source->invoice_id, $source->id, $transaction_id));
 
       $target_user_id_str = (is_null($target_user_id)) ? 'NULL' : $target_user_id;
       $target_project_id_str = (is_null($target_project_id)) ? 'NULL' : $target_project_id;
@@ -3249,7 +3252,7 @@ class Ledger extends BaseModel
 
                   $transaction_pair = $pairs[$transaction_id];
 
-                  self::pushTransactions($transaction_ids, self::transferHelper($amount, $source_user_id, $source_project_id, $transaction_pair[0]->type, self::$_ATTR['default'], $target_user_id, $target_project_id, $transaction_pair[1]->type, self::$_ATTR['default'], $currency, $transaction_pair[0]->note, $transaction_pair[0]->invoice_id, $transaction_id));
+                  self::pushTransactions($transaction_ids, self::transferHelper($amount, $source_user_id, $source_project_id, $transaction_pair[0]->type, self::$_ATTR['default'], $target_user_id, $target_project_id, $transaction_pair[1]->type, self::$_ATTR['default'], $currency, $transaction_pair[0]->note, $transaction_pair[0]->invoice_id, $transaction_pair[0]->id, $transaction_id));
 
                   $amount = 0;
                 }
@@ -3467,7 +3470,7 @@ class Ledger extends BaseModel
    * @param mixed integer|array|false|null
    * @return object
    */
-  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $exclude_attr = null)
+  protected static function ledgerFilter($user_id = false, $project_id = false, $type = false, $status = null, $currency = null, $attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
   {
     $ci = &get_instance();
 
@@ -3534,6 +3537,11 @@ class Ledger extends BaseModel
     if ($invoice_id !== false)
     {
       $ci->db->where('invoice_id', $invoice_id);
+    }
+
+    if ($parent_id !== false)
+    {
+      $ci->db->where('parent_id', $parent_id);
     }
 
     // if $exclude_attr is an array, sum up all the attribute flags and
@@ -3830,6 +3838,9 @@ class Ledger extends BaseModel
    * If $amount < 0, transferHelperPrimitive is called with a positive
    * amount and the source and target fields are switched.
    *
+   * If $parent_id is true, populate the parent id field with the
+   * transaction id.
+   *
    * Does NOT check to see if funds are available.
    *
    * Return transaction ids or false on error.
@@ -3900,7 +3911,6 @@ class Ledger extends BaseModel
     $source->attr = $source_attr;
     $source->note = $note;
     $source->invoice_id = $invoice_id;
-    $source->parent_id = $parent_id;
 
     if (!$source->save())
     {
@@ -3909,6 +3919,7 @@ class Ledger extends BaseModel
 
     // patch transaction_id into $source
     $source->transaction_id = $source->id;
+    $source->parent_id = ($parent_id === true) ? $source->id : $parent_id;
 
     if (!$source->save())
     {
@@ -3930,7 +3941,7 @@ class Ledger extends BaseModel
     $target->attr = $target_attr;
     $target->note = null;
     $target->invoice_id = $invoice_id;
-    $target->parent_id = $parent_id;
+    $target->parent_id = $source->parent_id;
 
     if (!$target->save())
     {
