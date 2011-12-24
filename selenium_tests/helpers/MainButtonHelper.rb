@@ -7,7 +7,7 @@ module MainButtonHelper
   end
 
   def click_register
-    click $driver[:id => 'register']
+    click $driver[:id => 'signup']
     wait_for_page_load
   end
 

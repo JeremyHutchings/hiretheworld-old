@@ -2703,6 +2703,7 @@ class HTW_User extends BaseModel
       if( $this->save() )
       {
         $ci->session->set_userdata('auth_user_id', $this->id);
+        $ci->auth_user = $this;
 
         // The user is a client by default
         if( $this->input->post('user_type_id', true) == 2)
@@ -2751,7 +2752,7 @@ class HTW_User extends BaseModel
         //When the user is registered, add a subscription for "Contest extended" emails
         $ci->load->model('project', 'project', true);
         $project_class = get_class($ci->project);
-        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
+        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
 
         return $this;
       }
