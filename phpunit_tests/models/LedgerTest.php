@@ -1736,6 +1736,59 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test propose transfer with parent ids
+   */
+  public function testProposeTransferParentIds()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+
+     // transfer an amount from system to user 1, project 99
+    $amount = 1.23;
+
+    $tx_id = Ledger::proposeTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'note default', 1001, true);
+    $tx_id = current($tx_id);
+
+    $parent_id = $tx_id;
+
+    $tx_id = Ledger::proposeTransfer(0.23, 1, 99, Ledger::$_TYPE['taxes'], null, null, Ledger::$_TYPE['default'], null, 'note taxes', 1001, $parent_id);
+    $tx_id = current($tx_id);
+
+    // check parent id only
+    for ($i = $parent_id; $i <= $tx_id + 1; $i++)
+    {
+      $ledger->read($i);
+
+      $this->assertEquals($i, $ledger->id, "read properly");
+      $this->assertEquals($parent_id, $ledger->parent_id, "parent id should match");
+    }
+
+    // search for matching transaction ids
+    $transaction_rows = Ledger::listTransactions(false, false, false, false, false, false, false, $parent_id);
+    $this->assertEquals(4, count($transaction_rows));
+
+    $elements = array();
+    foreach ($transaction_rows as $row)
+    {
+      $elements[$row->id] = $row->id;
+    }
+
+    asort($elements);
+    for ($i = $parent_id; $i <= $tx_id + 1; $i++)
+    {
+      $this->assertTrue(isset($elements[$i]), "row $i should exist");
+    }
+
+  }
+
+  /**
    * test rejectTransfer
    */
   public function testRejectTransfer()
