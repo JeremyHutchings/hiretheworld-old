@@ -192,19 +192,19 @@ class LedgerTest extends CIUnit_TestCase
 
     // test userBalance
     $tests = array(
-      array(1,     null,  null, false, false, null, 0),
-      array(1,     99,    null, false, false, null, 3),
-      array(false, false, null, false, false, null, 0),
-      array(false, null,  null, false, false, null, 0),
-      array(5    , 98,    null, false, false, 2   , 20),
-      array(5    , 98,    null, false, false, 4   , 12),
-      array(5    , 98,    null, false, false, 6   , 4),
+      array(1,     null,  null, false, false, false, null, 0),
+      array(1,     99,    null, false, false, false, null, 3),
+      array(false, false, null, false, false, false, null, 0),
+      array(false, null,  null, false, false, false, null, 0),
+      array(5    , 98,    null, false, false, false, 2   , 20),
+      array(5    , 98,    null, false, false, false, 4   , 12),
+      array(5    , 98,    null, false, false, false, 6   , 4),
     );
 
     foreach ($tests as $idx => $test)
     {
-      $balance = Ledger::userBalance($test[0], $test[1], $test[2], $test[3], $test[4], $test[5]);
-      $this->assertFloatEquals($test[6], $balance, "$idx: should be preset user balance");
+      $balance = Ledger::userBalance($test[0], $test[1], $test[2], $test[3], $test[4], $test[5], $test[6]);
+      $this->assertFloatEquals($test[7], $balance, "$idx: should be preset user balance");
     }
 
   }
@@ -233,7 +233,7 @@ class LedgerTest extends CIUnit_TestCase
 
     foreach ($tests as $user_id => $expected)
     {
-      $results = Ledger::projectSummaries($user_id, false, false, null, null, false, false, null, true);
+      $results = Ledger::projectSummaries($user_id, false, false, null, null, false, false, false, null, true);
 
       $this->assertEquals(count($expected), count($results), "$user_id: matching expected array");
       foreach ($expected as $expect_transaction_id => $expect)
@@ -1736,6 +1736,59 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test propose transfer with parent ids
+   */
+  public function testProposeTransferParentIds()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    global $ledger;
+
+     // transfer an amount from system to user 1, project 99
+    $amount = 1.23;
+
+    $tx_id = Ledger::proposeTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'note default', 1001, true);
+    $tx_id = current($tx_id);
+
+    $parent_id = $tx_id;
+
+    $tx_id = Ledger::proposeTransfer(0.23, 1, 99, Ledger::$_TYPE['taxes'], null, null, Ledger::$_TYPE['default'], null, 'note taxes', 1001, $parent_id);
+    $tx_id = current($tx_id);
+
+    // check parent id only
+    for ($i = $parent_id; $i <= $tx_id + 1; $i++)
+    {
+      $ledger->read($i);
+
+      $this->assertEquals($i, $ledger->id, "read properly");
+      $this->assertEquals($parent_id, $ledger->parent_id, "parent id should match");
+    }
+
+    // search for matching transaction ids
+    $transaction_rows = Ledger::listTransactions(false, false, false, false, false, false, false, $parent_id);
+    $this->assertEquals(4, count($transaction_rows));
+
+    $elements = array();
+    foreach ($transaction_rows as $row)
+    {
+      $elements[$row->id] = $row->id;
+    }
+
+    asort($elements);
+    for ($i = $parent_id; $i <= $tx_id + 1; $i++)
+    {
+      $this->assertTrue(isset($elements[$i]), "row $i should exist");
+    }
+
+  }
+
+  /**
    * test rejectTransfer
    */
   public function testRejectTransfer()
@@ -2316,7 +2369,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 12.34;
 
-    $status = Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, false, false);
+    $status = Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, null, false, false);
 
     $this->assertFalse($status, "transaction should fail");
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
@@ -2329,7 +2382,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 23.45;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, false, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, null, false, true);
 
     $this->assertEquals(1, count($transaction_ids), "transaction should be pending");
     $this->assertFloatEquals($amount * -1, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
@@ -2347,7 +2400,7 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 34.56;
 
     $transaction_ids += Ledger::transfer(30, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99);
-    $status = Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, false);
+    $status = Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, false);
 
     $this->assertFalse($status, "transaction should fail");
     $this->assertFloatEquals(0, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
@@ -2361,7 +2414,7 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 45.67;
 
     $transaction_ids += Ledger::transfer(40, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99);
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, true);
 
     $this->assertEquals(2, count($transaction_ids), "transaction should be pending");
     $this->assertFloatEquals($amount * -1, Ledger::balance(1, 99, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
@@ -2379,7 +2432,7 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 56.78;
 
     $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, true, false);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, null, true, false);
 
     $this->assertEquals(4, count($transaction_ids), "transaction should be completed");
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
@@ -2397,7 +2450,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids += Ledger::transfer(60, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
     $transaction_ids += Ledger::transfer(7, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null);
     $transaction_ids += Ledger::transfer(0.89, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, true);
 
     $this->assertEquals(11, count($transaction_ids), "transaction should be completed");
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['default'], Ledger::$_STATUS['pending']));
@@ -2747,7 +2800,7 @@ class LedgerTest extends CIUnit_TestCase
     $amount = 1.23;
 
     $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, null, true, true);
 
     $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
 
@@ -2762,7 +2815,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 2.34;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, null, true, true);
     $transaction_ids += Ledger::transfer($amount - 1, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
 
     $this->assertFalse(Ledger::completeTransfer(false, false, true), "no transactions pending");
@@ -2778,7 +2831,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 3.45;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, null, true, true);
     $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
 
     $transaction_ids += Ledger::completeTransfer(false, false, true);
@@ -2794,7 +2847,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 4.56;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, null, true, true);
     $transaction_ids += Ledger::transfer($amount + 1, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
 
     $transaction_ids += Ledger::completeTransfer(false, false, true);
@@ -2810,7 +2863,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 5.67;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, null, true, true);
 
     $transaction_ids += Ledger::transfer(5, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99);
     $transaction_ids += Ledger::transfer($amount - 5, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
@@ -2833,7 +2886,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 6.78;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 1, null, null, null, null, null, null, true, true);
 
     $transaction_ids += Ledger::transfer(0.01, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, 99);
     $transaction_ids += Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, 99);
@@ -2857,8 +2910,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 7.89;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
-    $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, null, true, true);
 
     $transaction_ids += Ledger::completeTransfer(false, false, true);
 
@@ -2883,8 +2936,8 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 8.90;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true);
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, true);
 
     $transaction_ids += Ledger::completeTransfer(false, false, true);
 
@@ -2999,7 +3052,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids += Ledger::transfer(1.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
     $transaction_ids += Ledger::transfer(0.20, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null);
     $transaction_ids += Ledger::transfer(0.03, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, true, true);
 
     $this->assertEquals(4, count($transaction_ids), "transaction should be pending");
 
@@ -3025,9 +3078,9 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids += Ledger::transfer(0.30, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, 99);
     $transaction_ids += Ledger::transfer(0.04, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], 1, null);
 
-    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, true, true, true);
-    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, true, true);
-    $transaction_ids += Ledger::pendingTransfer(0.03, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, null, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.03, 2, 99, Ledger::$_TYPE['default'], 2, null, null, null, null, null, null, true, true, true);
 
     //$this->assertEquals(6, count($transaction_ids), "transaction should be pending");
 
@@ -3069,9 +3122,9 @@ class LedgerTest extends CIUnit_TestCase
     // - check that the payments for user 3 don't go through
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(1, 3, 99, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, true, true);
-    $transaction_ids += Ledger::pendingTransfer(20, 2, 99, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, true, true);
-    $transaction_ids += Ledger::pendingTransfer(300, 1, 99, Ledger::$_TYPE['default'], 3, 99, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1, 3, 99, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(20, 2, 99, Ledger::$_TYPE['default'], 1, 99, null, null, null, null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(300, 1, 99, Ledger::$_TYPE['default'], 3, 99, null, null, null, null, null, true, true);
 
     // force a failure on payment method 5
     $this->CI->db->where('id', 5)->delete('payment_methods');
@@ -3120,8 +3173,8 @@ class LedgerTest extends CIUnit_TestCase
     // - add credits and discounts to see if they are used properly
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 1);
-    $transaction_ids += Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 2);
+    $transaction_ids += Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, 1);
+    $transaction_ids += Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, 2);
 
     $transaction_ids += Ledger::transfer(1.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
     $transaction_ids += Ledger::transfer(0.10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null);
@@ -3186,8 +3239,8 @@ class LedgerTest extends CIUnit_TestCase
     // - add credits and discounts to see if they are used properly
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 1);
-    $transaction_ids += Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 2);
+    $transaction_ids += Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, 1);
+    $transaction_ids += Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, 2);
 
     $transaction_ids += Ledger::transfer(1.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
     $transaction_ids += Ledger::transfer(0.10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null);
@@ -3252,8 +3305,8 @@ class LedgerTest extends CIUnit_TestCase
     // - add credits and discounts to see if they are used properly
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 1);
-    $transaction_ids += Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 2);
+    $transaction_ids += Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, 1);
+    $transaction_ids += Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, 2);
 
     $transaction_ids += Ledger::transfer(1.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
     $transaction_ids += Ledger::transfer(0.10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null);
@@ -3316,8 +3369,8 @@ class LedgerTest extends CIUnit_TestCase
     // - add credits and discounts to see if they are used properly
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 1);
-    $transaction_ids += Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, true, 2);
+    $transaction_ids += Ledger::pendingTransfer(40, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, 1);
+    $transaction_ids += Ledger::pendingTransfer(60, 1, 99, Ledger::$_TYPE['default'], 2, 99, null, null, null, null, null, true, 2);
 
     $transaction_ids += Ledger::transfer(1.00, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], 1, null);
     $transaction_ids += Ledger::transfer(0.10, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], 1, null);
@@ -3513,7 +3566,7 @@ class LedgerTest extends CIUnit_TestCase
 
     end($transaction_ids);
     $pending_id = current($transaction_ids) + 2;
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['taxes'], 1, 99, null, null, 'note taxes', 1001, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['taxes'], 1, 99, null, null, 'note taxes', 1001, null, true, true);
 
     $marker1_id = $pending_id + 2;
 
@@ -3547,7 +3600,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 2.34;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['fees'], 1, 99, null, null, "note fees", 1002, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['fees'], 1, 99, null, null, "note fees", 1002, null, true, true);
     end($transaction_ids);
     $pending_id = current($transaction_ids);
 
@@ -3582,7 +3635,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 3.45;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['wage'], 1, 99, null, null, "note wage", 1001, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['wage'], 1, 99, null, null, "note wage", 1001, null, true, true);
     end($transaction_ids);
     $pending_id = current($transaction_ids);
 
@@ -3615,11 +3668,11 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 4.56;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['prize'], 1, 99, null, null, "note prize", null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['prize'], 1, 99, null, null, "note prize", null, null, true, true);
     end($transaction_ids);
     $pending1_id = current($transaction_ids);
 
-    $transaction_ids += Ledger::pendingTransfer(0.01, 1, null, Ledger::$_TYPE['options'], 1, 99, null, null, "note options", null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, null, Ledger::$_TYPE['options'], 1, 99, null, null, "note options", null, null, true, true);
     end($transaction_ids);
     $pending2_id = current($transaction_ids);
 
@@ -3655,11 +3708,11 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 5.67;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 1", null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 1", null, null, true, true);
     end($transaction_ids);
     $pending1_id = current($transaction_ids);
 
-    $transaction_ids += Ledger::pendingTransfer(0.01, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 2", null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, "note 2", null, null, true, true);
     end($transaction_ids);
     $pending2_id = current($transaction_ids);
 
@@ -3735,7 +3788,7 @@ class LedgerTest extends CIUnit_TestCase
 
     end($transaction_ids);
     $pending_id = current($transaction_ids) + 2;
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['taxes'], 1, null, null, null, 'note on taxes', 1001, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['taxes'], 1, null, null, null, 'note on taxes', 1001, null, true, true);
 
     $marker1_id = $pending_id + 2;
 
@@ -3767,7 +3820,7 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 2.34;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['wage'], 1, null, null, null, "note", null, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['wage'], 1, null, null, null, "note", null, null, true, true);
     end($transaction_ids);
     $pending_id = current($transaction_ids);
 
@@ -3803,11 +3856,11 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids = array();
     $amount = 3.45;
 
-    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['taxes'], 1, null, null, null, "note taxes", 1001, true, true);
+    $transaction_ids += Ledger::pendingTransfer($amount, 1, 99, Ledger::$_TYPE['taxes'], 1, null, null, null, "note taxes", 1001, null, true, true);
     end($transaction_ids);
     $pending1_id = current($transaction_ids);
 
-    $transaction_ids += Ledger::pendingTransfer(0.01, 1, 99, Ledger::$_TYPE['fees'], 1, null, null, null, "note fees", 1002, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.01, 1, 99, Ledger::$_TYPE['fees'], 1, null, null, null, "note fees", 1002, null, true, true);
     end($transaction_ids);
     $pending2_id = current($transaction_ids);
 
@@ -3862,8 +3915,8 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer fee', null, false, true);
-    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer fee', null, null, false, true);
+    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, null, true, true);
 
     $transaction_ids += Ledger::completeTransfer(false, false, true);
 
@@ -3898,8 +3951,8 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer fee', null, false, true);
-    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer fee', null, null, false, true);
+    $transaction_ids += Ledger::pendingTransfer(0.20, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, null, true, true);
 
     $transaction_ids += Ledger::addCredits(0.50, 1, null);
     $transaction_ids += Ledger::addDiscount(0.40, 1, null);
@@ -3939,9 +3992,9 @@ class LedgerTest extends CIUnit_TestCase
 
     $transaction_ids = array();
 
-    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer escrow', null, false, true);
-    $transaction_ids += Ledger::pendingTransfer(0.15, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
-    $transaction_ids += Ledger::pendingTransfer(0.05, 1, 99, Ledger::$_TYPE['fees'], null, null, null, null, 'fees', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer escrow', null, null, false, true);
+    $transaction_ids += Ledger::pendingTransfer(0.15, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.05, 1, 99, Ledger::$_TYPE['fees'], null, null, null, null, 'fees', null, null, true, true);
 
     $transaction_ids += Ledger::addCredits(0.50, 1, null);
     $transaction_ids += Ledger::addDiscount(0.70, 1, null);
@@ -3986,9 +4039,9 @@ class LedgerTest extends CIUnit_TestCase
     $transaction_ids += Ledger::addDiscount(0.70, 1, null);
 
     // must transfer out of the project before transferring into the project
-    $transaction_ids += Ledger::pendingTransfer(0.15, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, true, true);
-    $transaction_ids += Ledger::pendingTransfer(0.05, 1, 99, Ledger::$_TYPE['fees'], null, null, null, null, 'fees', null, true, true);
-    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer escrow', null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.15, 1, 99, Ledger::$_TYPE['taxes'], null, null, null, null, 'taxes', null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(0.05, 1, 99, Ledger::$_TYPE['fees'], null, null, null, null, 'fees', null, null, true, true);
+    $transaction_ids += Ledger::pendingTransfer(1.00, 1, null, Ledger::$_TYPE['default'], 1, 99, null, null, 'freelancer escrow', null, null, true, true);
 
     $this->assertFalse(Ledger::completeTransfer(false, false, true), "no pending transactions");
 
