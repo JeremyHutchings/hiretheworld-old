@@ -107,4 +107,19 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
+  /**
+   * process ledger pending transactions
+   */
+  function processLedgerPendingTransactions($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model_only('Ledger');
+    Ledger::completeTransfer();
+
+    echo 'done';
+  }
+
 }

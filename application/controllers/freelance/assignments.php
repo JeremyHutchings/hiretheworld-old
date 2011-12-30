@@ -17,6 +17,7 @@ class Assignments extends CI_Controller {
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
+    $this->load->model_only('Ledger');
   }
 
   public function view($id)
@@ -386,6 +387,9 @@ class Assignments extends CI_Controller {
     redirect('freelance/assignments/payments/'.$this->assignment->id);
   }
 
+  /**
+   * taxes are paid ONLY when escrow is funded
+   */
   public function processEscrow()
   {
     $this->load->model('assignment', 'assignment', true);
@@ -399,6 +403,72 @@ class Assignments extends CI_Controller {
       if ($this->form_validation->run())
       {
 /// *************************** ESCROW GOES HERE ***********************
+
+        // get ids
+        $employer_id = $this->assignment->job()->owner_id;
+        $freelancer_id = $this->assignment->provider_id;
+        $project_id = $this->assignment->project_get_project_id();
+
+        // get post values
+        $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+
+        // split escrow amount into:
+        // - amount for htw
+        // - amount that goes into escrow
+        $htw_percentage = 0.10;
+
+        $htw_amount = $htw_percentage * $amount;
+        $escrow_amount = $amount - $htw_amount;
+
+        // calculate taxes
+        $tax = 0;
+        if ($this->auth_user->paysTax())
+        {
+          $tax_rate = $this->assignment->taxRate(time());
+          $tax = $htw_amount * $tax_rate;
+        }
+
+        // fund escrow
+        $default_balance = Ledger::balance($employer_id);
+        $total_amount = $htw_amount + $escrow_amount + $tax;
+
+        if ($default_balance >= $total_amount)
+        {
+          // pull amounts into the project account and immediately
+          // transfer to sub-accounts
+
+          // htw amount and taxes are paid first
+          Ledger::transferProject(null, $htw_amount, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', null, null, true, false);
+          Ledger::transfer($htw_amount, null, $project_id, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, 'htw fee');
+          Ledger::transfer($htw_amount, null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'htw fee withdrawal');
+
+          if ($tax > 0)
+          {
+            Ledger::transferProject(null, $tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', null, null, true, false);
+            Ledger::transfer($tax, null, $project_id, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 'tax');
+            Ledger::transfer($tax, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'tax withdrawal');
+          }
+
+          // escrow amount paid last so that credits and discounts are
+          // used first
+          Ledger::fundProject($escrow_amount, $employer_id, $project_id, null, $note, null, null, true, false);
+        }
+        else
+        {
+          // queue transfers (order doesn't matter)
+          Ledger::pendingTransfer($htw_amount, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', null, null, true, true, true);
+          Ledger::pendingTransfer($htw_amount, null, $project_id, Ledger::$_TYPE['fees'], null, null, Ledger::$_TYPE['default'], null, 'htw fee withdrawal', null, null, true, true, true);
+
+          if ($tax > 0)
+          {
+            Ledger::pendingTransfer($tax, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', null, null, true, true, true);
+            Ledger::pendingTransfer($tax, null, $project_id, Ledger::$_TYPE['taxes'], null, null, Ledger::$_TYPE['default'], null, 'tax withdrawal', null, null, true, true, true);
+          }
+
+          Ledger::pendingTransfer($escrow_amount, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, null, null, true, true, true);
+        }
+
       }
       else
       {
@@ -529,7 +599,7 @@ class Assignments extends CI_Controller {
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
         else
           $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
-      
+
         $this->assignment->application()->end();
       }
       else
