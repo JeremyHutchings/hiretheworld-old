@@ -416,7 +416,7 @@ class Assignments extends CI_Controller {
         // split escrow amount into:
         // - amount for htw
         // - amount that goes into escrow
-        $htw_percentage = 0.10;
+        $htw_percentage = $this->assignment->feeRate();
 
         $htw_amount = $htw_percentage * $amount;
         $escrow_amount = $amount - $htw_amount;
