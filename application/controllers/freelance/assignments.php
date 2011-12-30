@@ -439,7 +439,7 @@ class Assignments extends CI_Controller {
 
   /**
    * payments come from the escrow account first, and then from a
-   * fundEscrow operation if there are not enough funds
+   * addEscrowFunds operation if there are not enough funds
    */
   public function processPayment()
   {
