@@ -74,7 +74,7 @@
 .navbar .menu:hover .list a,
 .navbar .menu.hover .list a,
 .navbar .icon#financials .list a,
-.navbar .icon#financials:hover .list a
+.navbar .icon#financials:hover .list a,
 .navbar .icon#financials.hover .list a {
   background: #494848;
   color: #FFFFFF;
@@ -82,6 +82,8 @@
   display: block;
   width: auto;
   border-radius: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
   padding: 10px 13px 10px 11px;
   border: 1px solid #3a3130;
   border-bottom: 1px solid #282727;
@@ -91,7 +93,7 @@
 
 /* Overrides for icon list link elements, since the colours and background are different from menu list */
 .navbar .icon .list a,
-.navbar .icon:hover .list a
+.navbar .icon:hover .list a,
 .navbar .icon.hover .list a {
   border: 1px solid #c5c5c5;
   border-top: 0;
@@ -118,7 +120,7 @@
 .navbar .menu .list .first-element a,
 .navbar .menu .list .first-element a:hover{
   border-top-right-radius: 5px;
-  -moz-border-top-right-radius: 5px;
+  -moz-border-radius: 0 5px 0 0;
   -webkit-border-top-right-radius: 5px;
 }
 
@@ -127,14 +129,13 @@
 .navbar .icon .list .first-element a,
 .navbar .icon#financials .list .first-element a,
 .navbar .right .menu .list .first-element a:hover,
-.navbar .icon .list .first-element a:hover
+.navbar .icon .list .first-element a:hover,
 .navbar .icon#financials .first-element a:hover {
   border-top-right-radius: 0;
-  -moz-border-top-right-radius: 0;
   -webkit-border-top-right-radius: 0;
   border-top-left-radius: 5px;
-  -moz-border-top-left-radius: 5px;
   -webkit-border-top-left-radius: 5px;
+  -moz-border-radius: 5px 0 0 0;
 }
 
 /* Set bottom corner radii for last element in a list */
@@ -145,11 +146,20 @@
 .navbar .icon .list .last-element a:hover,
 .navbar .icon#financials .list .last-element a:hover  {
   border-bottom-left-radius: 5px;
-  -moz-border-bottom-left-radius: 5px;
   -webkit-border-bottom-left-radius: 5px;
   border-bottom-right-radius: 5px;
-  -moz-border-bottom-right-radius: 5px;
   -webkit-border-bottom-right-radius: 5px;
+  -moz-border-radius: 0 0 5px 5px;
+}
+
+/* FF3 can't handle border radius specification by corner, so this is a specific override for single-element lists */
+.navbar .menu .list .first-element.last-element a,
+.navbar .icon .list .first-element.last-element a,
+.navbar .icon#financials .list .first-element.last-element a,
+.navbar .menu .list .first-element.last-element a:hover,
+.navbar .icon .list .first-element.last-element a:hover,
+.navbar .icon#financials .list .first-element.last-element a:hover{
+  -moz-border-radius: 0 5px 5px 5px;
 }
 
 /*----------------------------------------

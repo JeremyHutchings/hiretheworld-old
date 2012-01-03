@@ -37,10 +37,18 @@ class Home extends CI_Controller {
     $this->history->push('home');
     if ( $this->auth_user->loggedIn() )
     {
-      if ( $this->auth_user->isAdministrator() )
+      if( $this->auth_user->isAdministrator() )
       {
         redirect('/admin');
         exit;
+      }
+
+      if( $this->auth_user->hasRole('provider')
+       and !$this->auth_user->hasRole('client') 
+       and $this->auth_user->mustSee('complete_subscription') )
+      {
+        $this->showFreelanceSubscription();
+        return;
       }
 
       $this->session->unset_userdata('action', null);
@@ -98,7 +106,21 @@ class Home extends CI_Controller {
     }
   }
 
-  function freelance()
+  protected function showFreelanceSubscription()
+  {
+    $this->load->model('Category', 'Category', true);
+    $data['job_categories'] = $this->Category->all(1, true);
+    $data['frequency'] = array('Once a Day', 'Once a Week', 'Once a month');
+    $data['view'] = 'users/home-freelance';
+    $data['assets'] = get_assets('users/home-freelance');
+    $data['page_title'] ='My Home';
+    $data['page_description'] = '';
+    $data['sidebar'] = '';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  public function freelance()
   {
     $this->history->clear();
     $this->history->push('home');
@@ -110,18 +132,7 @@ class Home extends CI_Controller {
         exit;
       }
       if( $this->auth_user->mustSee('complete_subscription') )
-      {
-        $this->load->model('Category', 'Category', true);
-        $data['job_categories'] = $this->Category->all(1, true);
-        $data['frequency'] = array('Once a Day', 'Once a Week', 'Once a month');
-        $data['view'] = 'users/home-freelance';
-        $data['assets'] = get_assets('users/home-freelance');
-        $data['page_title'] ='My Home';
-        $data['page_description'] = '';
-        $data['sidebar'] = '';
-
-        $this->load->view('includes/main', $data);
-      }
+        $this->showFreelanceSubscription();
       else
         $this->dashboard();
     }

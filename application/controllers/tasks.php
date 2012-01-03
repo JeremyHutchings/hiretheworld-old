@@ -82,7 +82,7 @@ class Tasks extends CI_Controller {
     foreach ($user_ids as $user_id)
     {
       $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004); //This is the object_type and message_type for new jobs/contests subscriptions
-      if (count($logEntries))
+      if( count($logEntries) )
       {
         // load each user individually
         $this->HTW_User->read($user_id);
