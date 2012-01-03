@@ -1150,6 +1150,14 @@ class Ledger extends BaseModel
 
     }
 
+    // if the transfer doesn't do anything, we don't need to set the
+    // status of the transaction rows to complete because there will not
+    // be any transaction rows
+    if (count($transaction_ids) == 0)
+    {
+      return array();
+    }
+
     // patch status to completed
     $self = new self;
     $ci = &get_instance();
