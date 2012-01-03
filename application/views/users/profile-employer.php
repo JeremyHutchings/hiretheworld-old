@@ -28,7 +28,7 @@
           <? endif ?>
         </div>
         <? if( $edit ): ?>
-          <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">[change avatar]</a>
+          <a href="<?= site_url('settings') ?>" id="edit-avatar">[change avatar]</a>
         <? endif ?>
       </div>
       <div class="span-21 last">

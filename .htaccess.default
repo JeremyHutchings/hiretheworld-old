@@ -18,13 +18,16 @@ RewriteCond %{HTTPS} !=on
 RewriteRule .* https://%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
 
 # force trailing slashes, except on real files
+# - exclude admin because it does funny things with the query string
+RewriteCond %{REQUEST_URI} !=/server-status
 RewriteCond %{REQUEST_URI} ![^/]/$
+RewriteCond %{REQUEST_URI} !^/admin/
 RewriteCond %{REQUEST_METHOD} !=POST
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ /$1/ [R=301,L]
 
-# Place an index.php in between the domain and the rest
+#Place an index.php in between the domain and the rest
 RewriteCond %{REQUEST_URI} !=/server-status
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

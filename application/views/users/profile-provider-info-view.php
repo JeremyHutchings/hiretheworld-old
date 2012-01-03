@@ -9,7 +9,7 @@
   <div class="span-3">
     <div class="span-3 approval-profile-box" id="profile-edit">
       <? if( $edit ): ?>
-        <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
+        <a href="<?= site_url('settings') ?>" id="edit-avatar">
       <? endif ?>
       <img class="avatar" itemprop="image" src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
       <? $badge = $user->htwApproved(); ?>
@@ -22,7 +22,7 @@
       <? endif ?>
     </div>
     <? if( $edit ): ?>
-      <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">[change avatar]</a>
+      <a href="<?= site_url('settings') ?>" id="edit-avatar">[change avatar]</a>
     <? endif ?>
   </div>
   <div class="span-21 last">

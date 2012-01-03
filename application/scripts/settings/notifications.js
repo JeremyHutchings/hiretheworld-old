@@ -11,7 +11,7 @@ $(function()
 
   $('#preferences-form #everyday-select').each(function() {
     $(this).tristate({
-      children: $(this).parent().next().next().find('input[type="checkbox"]'),
+      children: $('input[name="notification_days[]"]'),
       classes: { checkbox: 'customcheck', checked: 'customcheckfull', partial: 'customchecknone', unchecked: 'customchecknone' }
     });
   });
