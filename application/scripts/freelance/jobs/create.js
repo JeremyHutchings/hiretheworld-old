@@ -584,6 +584,6 @@ $(function() {
 
   setRequired();
 
-  $('textarea').autoResize();
+  $('textarea').autoResize(150);
 
 });

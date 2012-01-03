@@ -49,7 +49,7 @@
             <? endif ?>
           </div>
           <div class="span-15 last" id = "position"><?= $employment->_html->company ?></div>
-          <div class="span-14 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
+          <div class="span-15 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
         </div>
         <? if( $edit ): ?>
         <div class = "span-15 highlight hidden" id = "body-edit">

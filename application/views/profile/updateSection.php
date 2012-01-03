@@ -31,7 +31,7 @@
     <a href = "#" class = "icon icon-profile-edit">Edit</a>
   </div>
   <div class="span-15 last" id = "position"><?= $employment->_html->company ?></div>
-  <div class="span-14 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
+  <div class="span-15 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
 </div>
 <div class = "span-15 highlight hidden" id = "body-edit">
 </div>
@@ -46,7 +46,7 @@
       <a href = "#" class = "icon icon-profile-edit">Edit</a>
   </div>
   <div class="span-15 last" id = "position"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></div>
-  <div class="span-14 last prepend-top1"><?= nl2br($education->_html->description) ?></div>
+  <div class="span-15 last prepend-top1"><?= nl2br($education->_html->description) ?></div>
 </div>
 <div class = "span-15 highlight hidden" id = "body-edit">
 </div>
