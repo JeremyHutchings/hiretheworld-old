@@ -12,14 +12,6 @@
   <div class="white-background span-24 prepend-top last">
     <? // TOP SECTION ?>
     <div id="profileTop" class="span-24 append-bottom">
-      <? if( $edit ): ?>
-      <div class="infoEdit append-bottom align-right">
-        <a href="<?= site_url('settings') ?>" class="action" id="edit-categories">
-          <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" />&nbsp;edit your personal information
-        </a>
-      </div>
-      <? endif; ?>
-
       <div class="span-3">
         <div class="span-3 approval-profile-box" id="profile-edit">
           <? if( $edit ): ?>
@@ -36,7 +28,7 @@
           <? endif ?>
         </div>
         <? if( $edit ): ?>
-          <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">[change avatar]</a>
+          <a href="<?= site_url('settings') ?>" id="edit-avatar">[change avatar]</a>
         <? endif ?>
       </div>
       <div class="span-21 last">

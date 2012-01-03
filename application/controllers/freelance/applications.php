@@ -21,12 +21,17 @@ class Applications extends CI_Controller {
     $this->load->model('UserFilter', 'UserFilter', true);
   }
 
+  /**
+   * generates a list of current user's job applications
+   *
+   * @param {string} $tab : optional filter by the application status
+   */
   public function mine($tab = 'open')
   {
     if( $this->auth_user->loggedIn() )
     {
       $this->history->push('freelance/applications/mine/'.$tab.'/');
-      
+
       $data['jobObject'] = $this->job;
       $data['jobs'] = $this->auth_user->jobsApplied($tab);
 
@@ -49,6 +54,9 @@ class Applications extends CI_Controller {
     }
   }
 
+  /**
+   * default controller function
+   */
   public function index()
   {
     $this->mine('open');
@@ -58,26 +66,27 @@ class Applications extends CI_Controller {
   {
     $this->job->read($job_id);
     $this->application = $this->job->candidate($this->auth_user);
-    
+
     // Redirect invited contractors to the job view page
     if( $this->application->is('invited') ) return redirect('freelance/jobs/'.$job_id);
 
     if( $this->application->exists() )
     {
       // Redirect draft applications to the application form
-      if( $this->application->is('draft') ) return redirect('freelance/applications/create/'.$job_id);
+      if( $this->application->is('draft') )
+        return redirect('freelance/applications/create/'.$job_id);
 
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
       $this->load->model('contract_terms');
       $this->load->model('file');
-      
+
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
       $data['assignment'] = $this->assignment;
       $data['fileObj'] = $this->file;
-    
+
       $data['comments'] = $this->comment->application( $this->application );
       $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
 
@@ -109,11 +118,11 @@ class Applications extends CI_Controller {
       $this->application->read($application_id);
       $this->load->model('comment', 'comment', true);
       $this->load->model('file');
-      
+
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
-    
+
       $this->load->view('freelance/jobs/interview-thread', $data);
     }
     return;
@@ -121,60 +130,74 @@ class Applications extends CI_Controller {
 
   function create($jobID)
   {
-    if( $this->auth_user->loggedIn() )
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
+    // check if user has already applied or been rejected
+    $this->job->read($jobID);
+
+    if( $this->auth_user->owns($this->job) )
     {
-      // check if user has already applied or been rejected
-      $this->job->read($jobID);
-
-      if( $this->auth_user->owns($this->job) )
-      {
-        $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
-        redirect('freelance/jobs/view/'.$jobID);
-      }
-      elseif( !$this->job->acceptsApplications() )
-      {
-        $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
-        redirect('freelance/jobs/view/'.$jobID);
-      }
-      else
-      {
-        $this->application = $this->job->candidate( $this->auth_user->id );
-
-        // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
-        if( !$this->application->status or $this->application->is('withdrawn') 
-          or $this->application->is('draft') or $this->application->is('invited') ) 
-        {
-          $this->load->model('contract_terms');
-
-          $data['job'] = $this->job;
-          $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
-          $data['application'] = $this->application;
-
-          $data['assets'] = get_assets('freelance/applications/form');
-          $data['page_title'] ='Apply for '.$this->job->title;
-          $data['page_description'] = '';
-          $data['view'] = 'applications/form';
-          $data['page'] = 'form';
-          $this->load->view('includes/main', $data);
-        }
-        else
-        {
-          $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
-          redirect('freelance/jobs/view/'.$jobID);
-        }
-      }
+      $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
+      redirect('freelance/jobs/view/'.$jobID);
+    }
+    elseif( !$this->job->acceptsApplications() )
+    {
+      $this->session->set_usermsg(4, 'This job doesn\'t accept applications.');
+      redirect('freelance/jobs/view/'.$jobID);
     }
     else
     {
-      $this->history->push('freelance/applications/create/'.$jobID);
-      $this->session->set_usermsg(9, 'Please log in or register a HiretheWorld account to apply to a job.');
-      redirect('users/login');
-    }
+      if( !$this->auth_user->loggedIn() )
+        $this->session->set_userdata('prelogin_request_uri', $_SERVER['REQUEST_URI']);
 
+      $this->application = $this->job->candidate( $this->auth_user->id );
+
+      // I can apply if I'm invited or I haven't apply before. If withdrawn, can still re-apply
+      if( !$this->application->status
+        or $this->application->is('withdrawn')
+        or $this->application->is('draft')
+        or $this->application->is('invited') )
+      {
+        $this->load->model('contract_terms');
+
+        $this->load->model('country', 'country', true);
+        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+        $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
+        $data['job'] = $this->job;
+        $data['application'] = $this->application;
+
+        if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
+        {
+          $this->load->model('province', 'province', true);
+          $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
+          $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
+        }
+
+        $data['assets'] = get_assets('freelance/applications/form');
+        $data['page_title'] ='Apply for '.$this->job->title;
+        $data['page_description'] = '';
+        $data['view'] = 'applications/form';
+        $data['page'] = 'form';
+
+        // If we're on production use the secure connection
+        if( ENVIRONMENT == 'production' )
+          $data['captcha'] = $this->recaptcha->get_html('en', true);
+        else
+          $data['captcha'] = $this->recaptcha->get_html('en', false);
+
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(3, 'You\'ve already applied to this job!');
+        redirect('freelance/jobs/view/'.$jobID);
+      }
+    }
   }
 
   /**
-   * ajaxSave 
+   * save 
    * 
    * Saves a job application.
    *
@@ -182,38 +205,66 @@ class Applications extends CI_Controller {
    * @access public
    * @return void
    */
-  public function ajaxSave()
+  public function save()
   {
     $this->job->read($this->input->post('job_id'));
     if( $this->auth_user->id == $this->job->owner_id )
     {
       $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
-      $ret = array(
-        'success' => false, 
-        'redirect' => 'freelance/jobs/view/'.$this->input->post('job_id')
-      );
+      redirect('freelance/jobs/view/'.$this->input->post('job_id'));
     }
     else
     {
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->fr_user->read($this->auth_user->id);
-      $this->fr_user->addInterest(); // Automatically add freelance to your list of interests when you apply to a job
-      $this->auth_user->addType('Provider'); // Automatically activate your freelancer account when you apply to a job
-
-      // We are saving job as a draft in two cases: if the user wants this application to be a draft or if he didn't confirm his email
-      if( $this->input->post('draft') or !$this->auth_user->hasCompleted('email') ) 
-        $saveDraft = 1;
-      else 
-        $saveDraft = 0;
-      
+      if (!$this->auth_user->loggedIn())
+      {
+        $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+        $this->input->post();
+      }
       $this->form_validation->set_rules('bid', 'Your Bid', 'required|abs|round[2]|clamp_range[0, 1000000]');
       $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
       if($this->input->post('upfront_payment') != '')
         $this->form_validation->set_rules('upfront_payment', 'Your Upfront Payment', 'required|abs|round[2]|clamp_range[0, 1000000]');
       if ($this->form_validation->run())
       {
-        $invited = $this->job->candidate($this->auth_user->id)->is('invited');
+        // Saving user's contact info if necessary
+        if( $this->input->post('save_user_info') )
+        {
+          $this->load->model('country');
 
+          if( !$this->auth_user->loggedIn() )
+            $ret = $this->auth_user->createNew($this->input->post('email'), $this->input);
+
+          if( $ret === false )
+          {
+            $this->session->set_usermsg(4, 'This user name or email address is already in use!');
+            redirect('freelance/applications/create/'.$this->job->id);
+            return;
+          }
+
+          $this->auth_user->first_name = $this->input->post('first_name');
+          $this->auth_user->last_name = $this->input->post('last_name');
+          $this->auth_user->save();
+
+          if( $this->input->post('countryCode') )
+          {
+            $this->country->readByCode( $this->input->post('countryCode') );
+            $this->auth_user->address()->state = $this->input->post('state');
+          }
+
+          $this->auth_user->address()->user_id = $this->auth_user->id;
+          $this->auth_user->address()->phone_number = $this->input->post('phone');
+          $this->auth_user->address()->country_id = $this->country->id;
+          $this->auth_user->address()->date = date('Y-m-d H:i:s');
+          $this->auth_user->address()->save();
+        }
+
+        // Saving the application
+        $this->load->model('fr_user', 'fr_user', true);
+        $this->fr_user->read($this->auth_user->id);
+        $this->fr_user->addInterest(); // Automatically add freelance to your list of interests when you apply to a job
+        $this->auth_user->addType('Provider'); // Automatically activate your freelancer account when you apply to a job
+
+        $saveDraft = $this->input->post('draft');
         //TODO: Make the file upload section correspond to P2P logic
         $this->load->model('file');
         $errors = false;
@@ -229,7 +280,7 @@ class Applications extends CI_Controller {
         }
 
         if( !$errors )
-        { 
+        {
           $terms = array('upfront_payment' => 0);
           if( $this->input->post('upfront_payment') != '') $terms['upfront_payment'] = $this->input->post('upfront_payment');
           if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
@@ -239,59 +290,36 @@ class Applications extends CI_Controller {
 
           // Save application
           $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, $saveDraft );
-          
+
           // Save file if necessary
           if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
 
-          // Send out a proper notification
-          $this->load->model('notification', 'notification', true);
-          if( !$saveDraft )
+          if( $this->application->is('draft') )
+            $this->session->set_usermsg(2, 'Your application draft has been saved.');
+          else
           {
-            if( $invited )
-              $this->notification->invitationAccepted($this->application);
-            else
-              $this->notification->newCandidate($this->application);
-          }
-
-          // Prepare result array
-          $ret = array('success' => true);
-          if( !$this->input->post('silent') )
-          {
-            if( $saveDraft )
-            {
-              $this->session->set_usermsg(2, 'Your application draft has been saved.');
-              $ret['redirect'] = 'freelance/applications/create/'.$this->job->id;
-            }
-            else
-            {
-              $this->session->set_usermsg(2, 'Success! You have submitted your application.');
-              $ret['redirect'] = 'freelance/applications/view/'.$this->job->id;
-            }
+            $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+            redirect('freelance/applications/view/'.$this->job->id);
+            return;
           }
         }
         else
-        {
-          $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors))); //@todo
-          $ret = array(
-            'success' => false, 
-            'redirect' => 'freelance/applications/create/'.$this->job->id
-          );
-        }
+          $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors)));
+      }
+      elseif ($this->form_validation->run('check_captcha') == FALSE)
+      {
+        $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
+        redirect('freelance/applications/create/'.$this->job->id);
+        exit;
       }
       else
       {
         // shouldn't get to here
         $this->session->set_usermsg(4, 'You have supplied an invalid bid.');
-        $ret = array(
-          'success' => false, 
-          'redirect' => 'freelance/applications/create/'.$this->job->id
-        );
       }
     }
-
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
-    return;
-  } // ajaxSave
+    redirect('freelance/applications/create/'.$this->job->id);
+  } // save
 
   public function withdraw($job_id)
   {
@@ -306,7 +334,7 @@ class Applications extends CI_Controller {
       }
       else
         $this->session->set_usermsg(9, 'You can\'t withdraw this application.');
-      
+
       redirect();
     }
     else
@@ -324,10 +352,10 @@ class Applications extends CI_Controller {
     {
       if( !$this->application->is('hired') ){
         $this->application->reject();
-        
+
         $this->load->model('notification', 'notification', true);
         $this->notification->rejectApplication($this->application, $this->auth_user);
-        
+
         $this->session->set_usermsg(2, 'You have successfully rejected the contractor\'s application.');
         redirect('freelance/jobs/view/'.$this->job->id);
       }
@@ -393,18 +421,18 @@ class Applications extends CI_Controller {
         }
         else
         {
-          $data = $this->upload->data();          
+          $data = $this->upload->data();
         }
       }
-      
+
       if( !$errors )
       {
         $this->comment->populate( $this->input );
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->date = date('Y-m-d H:i:s');
         $this->comment->toApplication($this->application);
-        if( isset($data) ) 
-        {    
+        if( isset($data) )
+        {
           $this->file->type = $this->file->type('cf')->id;
           $this->file->source_id = $this->comment->id;
           $this->file->save($data, true);
@@ -417,15 +445,15 @@ class Applications extends CI_Controller {
         if( $this->upload->file_size > $config['max_size'] )
         {
           return array(
-            'success' => false, 
+            'success' => false,
             'action' => 'error',
             'message' => 'Sorry, the file you are attempting to upload is larger than the permitted size (4 MB)'
           );
         }
-        else 
+        else
         {
           return array(
-            'success' => false, 
+            'success' => false,
             'action' => 'error',
             'message' => 'There was a problem uploading the file. You may try again, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).'
           );
@@ -436,21 +464,21 @@ class Applications extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as the employer of this job or a contractor who applied for this job to continue.');
       return array(
-        'success' => false, 
+        'success' => false,
         'action' => 'login'
       );
     }
   }
 
   /**
-   * Handles AJAX form submission when employers send messages to contractors
+   * Handles AJAX form submission when employer sends a message to a contractor
    */
   public function interview()
   {
-    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' ) 
+    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' )
     {
       $ret = $this->saveComment();
-        
+
       if( $ret['success'] === true )
       {
         // Update last activity date of the application object and change application status to 'interviewing' if necessary
@@ -459,7 +487,7 @@ class Applications extends CI_Controller {
         $this->notification->interview($this->comment, $this->application);
       }
     }
-    else 
+    else
       $ret = array('success' => true);
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
@@ -468,10 +496,10 @@ class Applications extends CI_Controller {
 
   public function contractCommentSubmit($id)
   {
-    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' ) 
+    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' )
     {
       $ret = $this->saveComment();
-        
+
       if( $ret['success'] === true )
       {
         $this->load->model('notification', 'notification', true);
@@ -487,7 +515,7 @@ class Applications extends CI_Controller {
    */
   public function interviewReply()
   {
-    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' ) 
+    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' )
       $ret = $this->saveComment();
     else
     {
@@ -501,7 +529,7 @@ class Applications extends CI_Controller {
       $ret = array('success' => true);
     }
 
-    if( $ret['success'] and ($this->input->post('bid') != null or $this->input->post('upfront_payment') != null or $this->input->post('delivery') != '') ) 
+    if( $ret['success'] and ($this->input->post('bid') != null or $this->input->post('upfront_payment') != null or $this->input->post('delivery') != '') )
     {
       if( $this->auth_user->hasApplied($this->job) )
       {
@@ -510,7 +538,7 @@ class Applications extends CI_Controller {
           // sanitize bid amount
           $this->form_validation->set_rules('bid', 'Bid', 'abs|clamp_range[0, 1000000]|round[2]');
           $this->form_validation->set_rules('upfront_payment', 'Upfront Payment', 'abs|clamp_range[0, 1000000]|round[2]|parseNumber');
-    
+
           if ($this->form_validation->run())
           {
             $terms = array();
@@ -524,9 +552,9 @@ class Applications extends CI_Controller {
                $terms['delivery'] = $this->input->post('delivery');
 
             $this->application->changeTerms($terms, $this->comment);
-            
+
             $ret = array(
-              'success' => true, 
+              'success' => true,
               'bid' => $this->application->bid(), true,
               'upfront_payment' => $this->application->upfrontPayment(),
               'delivery' => $this->application->delivery(),
@@ -535,14 +563,14 @@ class Applications extends CI_Controller {
           }
           else
             $ret = array(
-              'success' => false, 
+              'success' => false,
               'action' => 'error',
               'message' => 'You have supplied invalid bid amounts.'
             );
         }
         elseif( $this->input->post('bid') != null )
           $ret = array(
-            'success' => false, 
+            'success' => false,
             'action' => 'error',
             'message' => 'Sorry, you may not change your bid after a job offer has been made to you.'
           );
@@ -551,18 +579,18 @@ class Applications extends CI_Controller {
       {
         $this->session->set_usermsg(9, 'Please log in as a contractor who applied for this job to continue.');
         $ret = array(
-          'success' => false, 
+          'success' => false,
           'action' => 'login'
         );
-      }      
+      }
     }
-    
+
     if( $ret['success'] === true )
     {
-      $this->load->model('notification', 'notification', true);    
-      if( isset($ret['bid']) ) 
+      $this->load->model('notification', 'notification', true);
+      if( isset($ret['bid']) )
         $this->notification->jobBidChange($this->job, $this->application, $this->comment);
-      elseif( $this->comment->exists() ) 
+      elseif( $this->comment->exists() )
         $this->notification->interview($this->comment, $this->application);
     }
 
@@ -600,7 +628,7 @@ class Applications extends CI_Controller {
         $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
         redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
       }
-      
+
     }
     redirect('freelance/jobs/applicants/'.$job_id);
   }
@@ -614,7 +642,7 @@ class Applications extends CI_Controller {
       if( $this->application->is('pending') )
       {
         $this->application->declineJobOffer();
-    
+
         $this->load->model('notification', 'notification', true);
         $this->notification->declineJobOffer($this->application, $this->auth_user);
 
@@ -622,7 +650,7 @@ class Applications extends CI_Controller {
       }
       else
         $this->session->set_usermsg(9, 'Invalid application status');
-      
+
       redirect();
     }
     else
@@ -656,17 +684,17 @@ class Applications extends CI_Controller {
           $this->payment->site = payment::$_SITES['freelance'];
           $this->payment->note = 'Upfront payment to '.$this->application->provider()->displayName().' for '.$this->application->provider_title;
           $this->payment->save();
-  
+
           $this->notification->creditReceived($this->payment);
           $this->notification->creditSent($this->payment);
         }
-        
+
         $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
         redirect('freelance/assignments');
       }
       else
         $this->session->set_usermsg(9, 'Invalid application status');
-      
+
       redirect();
     }
     else

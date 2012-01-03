@@ -34,16 +34,6 @@ class VT_User extends HTW_User
   }
 
   /**
-   * Returns default notifications settings for a new user interested in idea contests
-   */
-  function defaultNotifications()
-  {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->defaultFor('v');
-  }
-
-  /**
    * makes the user interested in video contests
    */
   public function addInterest()
@@ -51,8 +41,6 @@ class VT_User extends HTW_User
     if( !$this->db->where('vt_users.user_id = '.$this->id)->get('vt_users')->num_rows() )
     {
       $this->db->insert('vt_users', array('user_id'=>$this->id));
-      $this->notifications = $this->notifications.$this->defaultNotifications();
-      $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
     }
   }
 

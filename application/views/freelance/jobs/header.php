@@ -46,7 +46,14 @@
        &nbsp; in &nbsp;
        <?= $breadcrumbStr ?>
     </div>
-    <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is <?= $job->status() ?></span>
+    <span class="<?= $job->getStatusIcon() ?> icon-right status right">
+    <? if( $job->is('pending') ): ?>
+      <a href="#" class="pending">Job Posting is <?= $job->status() ?></a>
+      <div class = "prepend-small span-6 hidden pending-content"> Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.</div>
+    <? else: ?>
+      Job Posting is <?= $job->status();?>
+    <?endif?>
+    </span>
   </div>
 
   <? if ($job->deleted): ?>
@@ -105,7 +112,7 @@
         <a class="notification-message-x" href="#">X</a>
         <div class="notification-message-content span-22">
           <? $invMsg = $job->candidate($this->auth_user)->inviteMsg() ?>
-          <strong>You are invited to apply for this job
+          <strong>You have been invited to apply for this job
           <? if( !empty($invMsg) ): ?>
            with the following message:</strong><br /><?= $invMsg ?>
           <? else: ?>
@@ -117,12 +124,12 @@
   <? endif ?>
 
   <? // SUBNAVIGATION ?>
-<? if( $this->auth_user->owns($job) or $this->auth_user->hasApplied($job) ): ?>
+<? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
     <li class="first <?= ($page == 'description') ? 'current' : '' ?>">
       <a href = "<?= site_url('freelance/jobs/'.$job->id) ?>">Job Posting</a>
     </li>
-    <? if ($this->auth_user->hasApplied($job)): ?>
+    <? if( $this->auth_user->hasApplied($job) ): ?>
       <li class="last <?= ($page == 'application')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/applications/view/'.$job->id) ?>">My Application</a>
       </li>
@@ -133,7 +140,7 @@
       <li class="<?= ($page == 'invited')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id. '/invited') ?>">Invitations<? $cnt = $job->numberOfInvitations(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
-      <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
+      <li class="<?= ($page == 'rejected')? 'current' :'' ?> last">
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id.'/rejected') ?>">Declined<? $cnt = $job->numberOfCandidates('rejected'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
     <? endif ?>
@@ -143,9 +150,9 @@
    <?
     $job_approved = !$job->is('pending');
    ?>
-    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
+    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
     <? if( !$job_approved ): ?>
-    <div class = "prepend-small span-6 red">You can only invite contractors once the job has been approved.</div>
+    <div class = "prepend-small span-6 hidden invite-content">You job posting is currently being reviewed to ensure it meets our quality standards. Once your job is approved you will be able to invite contractors.</div>
     <? endif ?>
   <? endif ?>
 
@@ -155,6 +162,10 @@
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>
-  <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
+  <? if( $this->auth_user->childModel('fr_user')->isInvitedTo($job) ): ?>
+    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Decline Invitation</a>
+  <? else: ?>
+    <a href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>" class="action link withdraw small span-5">Withdraw Application</a>
+  <? endif ?>
 <? endif ?>
 </div>

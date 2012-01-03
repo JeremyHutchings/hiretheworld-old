@@ -75,7 +75,7 @@ class Settings extends CI_Controller {
     }
 
     $data['filter_tab'] = 'settings';
-    $data['assets'] = get_assets('users/settings');
+    $data['assets'] = get_assets('settings/settings');
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Settings';
     $data['page_description'] = '';
@@ -100,15 +100,15 @@ class Settings extends CI_Controller {
   public function password()
   {
     $this->checkLogged('Please log in to change your password');
+    $data['assets'] = get_assets('settings/password');
     $data['filter_tab'] = 'password';
-    $data['assets'] = get_assets('users/settings');
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Password';
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
   }
 
-  public function email()
+  public function notifications()
   {
     $this->checkLogged('Please log in to change your email settings');
     $this->load->model('notification', 'notification', true);
@@ -117,19 +117,30 @@ class Settings extends CI_Controller {
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $group => $name)
       $data['notifications'][$group] = array('name' => $name, 'content' => array());
+
     foreach (notification::$_SUB_GROUPS as $group => $cur)
     {
       if (!key_exists('display', $cur)) continue;
       $data['notifications'][$cur['group']]['content'][$group] = $cur;
     }
-    $data['filter_tab'] = 'email';
-    $data['assets'] = get_assets('users/settings');
+    
+    $data['filter_tab'] = 'notifications';
+    $data['assets'] = get_assets('settings/notifications');
     $data['view'] = 'settings/view';
-    $data['page_title'] = 'Email Settings';
+    $data['page_title'] = 'Email Notifications';
     $data['page_description'] = '';
     $data['filters'] = $this->auth_user->filters();
     $data['filterObj'] = $this->userfilter;
     $this->load->view('includes/main', $data);
+  }
+
+  public function newEmail()
+  {
+    $this->checkLogged('Please log in to change your email');
+    $data['assets'] = get_assets('users/settings-email');
+    $data['page_title'] = 'Change Email';
+    $data['page_description'] = '';
+    $this->load->view('settings/email-change', $data);
   }
 
   public function saveSetting()
@@ -139,13 +150,12 @@ class Settings extends CI_Controller {
     // information everytime
     $email = $this->input->post('email_addr');
     $this->changePersonal();
+
     if( trim($_FILES['image']['name']) != '' )
       $this->changeAvatar();
-    if( !empty($email) )
-      $this->changeEmail();
+
     if($this->input->post('sharings'))
-      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');
-    
+      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');    
 
     redirect('settings');
   }
@@ -187,7 +197,8 @@ class Settings extends CI_Controller {
         $this->mcapi->listUnsubscribe( $listID, $emailAddr );
       }
     }
-    foreach ($this->auth_user->filters() as $filter){
+    foreach ($this->auth_user->filters() as $filter)
+    {
       $filter = $this->userfilter->load($filter);
       if( in_array($filter->id, $this->input->post('filters')) and !$this->auth_user->hasSubscribed($filter, 50004) )
         $this->subscription->add($this->auth_user->id, 'UserFilter', '50004', $filter->id);
@@ -198,16 +209,22 @@ class Settings extends CI_Controller {
       } 
     }
 
+    $notifications = $this->input->post('notifications');
+
     if( $this->input->post('notification_days') )
+    {
       foreach( $this->input->post('notification_days') as $key => $value)
         $this->htw_user->notifications .= $value.'|';
+      $notifications[] = '26';
+    }
    
-    $this->auth_user->updateSetting($this->input->post('notifications'), 'wants_email');
+    $this->auth_user->updateSetting($notifications, 'wants_email');
 
     $this->htw_user->saveNotifications();
     $this->session->set_usermsg(2, 'Your notifications settings have been saved.');
-    redirect('settings/email');
+    redirect('settings/notifications');
   }
+
   private function changePersonal()
   {
     if ( $this->input->post('id') ) // no input[name=id] should come through and mess around
@@ -232,59 +249,74 @@ class Settings extends CI_Controller {
     $this->session->set_usermsg(2, 'Your personal settings has been saved.');
   }
 
-  private function changeEmail()
+  public function changeEmail()
   {
     $this->load->library('form_validation');
 
     // Don't let an email change request go through unless we're sure
     // that the person making the change is actually the currently
     // logged on user.
-    $authenticated = $this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('passw'));
-    // New email addresses are only valid if they do not already exist.
-    $new_email = $this->input->post('email_addr');
-    $valid_email = ( $this->form_validation->email($new_email) && !$this->auth_user->checkEmailExists($new_email) );
-
-    if ( $authenticated and $valid_email )
+    if( !$this->auth_user->authenticate($this->auth_user->user_name, $this->input->post('passw')) )
     {
-      $old_email_addr = $this->auth_user->email_address;
-
-      // temporarily store the posted email into the auth_user object so
-      // that sendEmail can use it
-      // this email will not be saved
-      $this->auth_user->email_address = $new_email;
-
-      // create encyrpted object for confirmNewEmail
-      $encrypted_items = pre_ci_encode_encrypt_object(
-        array('old_email_address'=>$old_email_addr,
-              'email_address'=>$new_email,
-              'id'=>$this->auth_user->id));
-      $email['url'] = site_url('users/confirmNewEmail/'.$encrypted_items);
-      $email['user'] = $this->auth_user;
-
-      // parameter used to differentiate between the registration email and the change email request
-      $email['changing'] = true;
-      $email['subject'] = 'HiretheWorld Confirmation Email';
-      $email['view'] = 'emails/confirmation';
-      $this->load->helper('email');
-      sendEmail($email);
-
-      // Update the user's email on mailchimp
-      if ( $this->auth_user->prefers('24') )
-      {
-        //MailChimp
-        $this->load->library('MCAPI');
-        //Test List ID
-        $listID = htw_user::$_MAILING_LIST_ID['htw'];
-        $emailAddr = $this->input->post('email_addr');
-        $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
-        $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
-      }
-      $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
-    }
-    elseif( !$authenticated )
       $this->session->set_usermsg(4, 'Invalid password');
-    else
+      return;
+    }
+
+    // Preserve current email address
+    $old_email_addr = $this->auth_user->email_address;
+
+    // If the user is trying to change his current email address to the same one - nothing to do here
+    $new_email = trim($this->input->post('email_addr'));
+    if( $new_email == $old_email_addr ) return;
+
+    // Check if the new email address valid
+    if( !$this->form_validation->email($new_email) ) 
+    {
       $this->session->set_usermsg(4, 'Invalid email address.');
+      return;
+    }
+
+    // Check if the new email address is currently in use
+    if( $this->auth_user->checkEmailExists($new_email) )
+    {
+      $this->session->set_usermsg(4, 'The email address you provided is currently in use. Please, try another one.');
+      return;
+    }
+
+    // validation is handled by the javascript, and if any of the above validation failed, it is the user trying to break things, we don't need to handle those cases
+
+    // temporarily store the posted email into the auth_user object so
+    // that sendEmail can use it
+    // this email will not be saved
+    $this->auth_user->email_address = $new_email;
+
+    // create encyrpted object for confirmNewEmail
+    $encrypted_items = pre_ci_encode_encrypt_object(
+      array('old_email_address'=>$old_email_addr,
+            'email_address'=>$new_email,
+            'id'=>$this->auth_user->id));
+    $email['url'] = site_url('users/confirmNewEmail/'.$encrypted_items);
+    $email['user'] = $this->auth_user;
+
+    // parameter used to differentiate between the registration email and the change email request
+    $email['changing'] = true;
+    $email['subject'] = 'HiretheWorld Confirmation Email';
+    $email['view'] = 'emails/confirmation';
+    $this->load->helper('email');
+    sendEmail($email);
+
+    // Update the user's email on mailchimp
+    if ( $this->auth_user->prefers('24') )
+    {
+      //MailChimp
+      $this->load->library('MCAPI');
+      //Test List ID
+      $listID = htw_user::$_MAILING_LIST_ID['htw'];
+      $emailAddr = $this->input->post('email_addr');
+      $mergevars = array('FNAME'=> $this->input->post('first_name'), 'LNAME'=> $this->input->post('last_name') );
+      $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
+    }
+
   }
 
   private function changeAvatar()
@@ -338,5 +370,4 @@ class Settings extends CI_Controller {
     return $temp;
   }
 }
-
 ?>

@@ -170,6 +170,27 @@ class FR_User extends HTW_User
   }
 
   /**
+   * checks if this user is (was) hired for a given job
+   *
+   * @return boolean
+   */
+  public function isHired($job)
+  {
+    if( !$this->exists() ) return false;
+
+    if( is_object($job) ) $job_id = $job->id;
+    else $job_id = $job;
+
+    if( !$job_id ) return false;
+
+    $CI = &get_instance();
+    $CI->load->model('assignment', 'assignment', true);
+    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
+
+    return ( $cnt > 0 );
+  }
+
+  /**
    * returns a provider's assignment object based on the job id:
    * the assignment is closed-(but provider has not given final feedback yet)
    *
@@ -295,7 +316,7 @@ class FR_User extends HTW_User
     {
       $ci = &get_instance();
       $ci->load->model('candidate', 'application', true);
-      $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status !=' => 5, 'status !=' => 1) );
+      $cnt = $ci->application->count( array('job_id' => $jobId, 'provider_id' => $this->id, 'status != ' => 5) );
       $this->_custom_vars[$index] = ($cnt > 0);
     }
     return $this->_custom_vars[$index];
@@ -395,21 +416,6 @@ class FR_User extends HTW_User
     }
 
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Changes the user's 'incomplete' applications to 'applied' (used after
-   * user has completed his contact/info profile sections)
-   *
-   * @access public
-   * @return void
-   */
-  public function releaseIncompleteApplications()
-  {
-    $ci = & get_instance();
-    $ci->load->model('candidate');
-    $this->db->where('provider_id', $this->id)->where('status', candidate::$_STATUS['draft'])
-      ->update('fr_candidates', array( 'status' => candidate::$_STATUS['applied']));
   }
 
   /**

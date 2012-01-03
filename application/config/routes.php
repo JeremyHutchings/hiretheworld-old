@@ -65,8 +65,9 @@ $route['affiliate'] = "users/affiliate";
 $route['balance'] = "users/balance";
 $route['cashout'] = "users/cashout";
 
-$route['users/contact-information'] = 'users/contactInformation';
-$route['users/contact-information/(:any)'] = 'users/contactInformation/$1';
+$route['users/contact-information'] = 'settings';
+$route['users/contactInformation'] = 'settings';
+$route['users/contact-information/(:any)'] = 'settings';
 $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';

@@ -116,31 +116,59 @@
 
     /**
      * geonames.org
+     *
+     * if $pMode is
+     * - 0: query with m.admin1=a.code
+     * - 1: query without m.admin1=a.code
+     * - 2: return false
+     *
+     * $pMode is checked in a switch inside the main foreach.
+     *
      * @return bool
      */
-    protected function geonames()
+    protected function geonames($pMode = 0)
     {
       $params = array();
-      $params['city0'] = $this->input->city;
-      $params['city1'] = $this->input->city;
-      $params['city2'] = $this->input->city;
 
       // mysql query optimizer doesn't really optimize that well: need
       // to use a union of selects for mysql to use indexes on $field
       $query = '';
       foreach (array('g.alternateName', 'm.name', 'm.asciiname') as $key => $field)
       {
+        $params["city$key"] = $this->input->city;
+
         $query .= ($query == '') ? '' : ' UNION ';
-        $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND $field = :city$key";
+
+        // we should also use "m.admin1=a.code" as a join condition, but
+        // length(m.country) is not always equal length(a.cc)
+        switch ($pMode)
+        {
+          case 0 :
+            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND $field = :city$key";
+            break;
+          case 1 :
+            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc WHERE m.fclass='P' AND $field = :city$key";
+            break;
+          default :
+            return false;
+        }
+
+        if (!is_null($this->input->cc))
+        {
+          $params["country$key"] = $this->input->cc;
+          $query .= " AND m.country = :country$key";
+        }
+
       }
 
-      if (!is_null($this->input->cc))
+      // switch to the next mode if the current query fails
+      $status = $this->genericQuery($query, $params);
+      if ($status === false)
       {
-        $params['country'] = $this->input->cc;
-        $query .= " AND m.country = :country";
+        $status = $this->geonames($pMode + 1);
       }
 
-      return $this->genericQuery($query, $params);
+      return $status;
     } // function
 
     /**

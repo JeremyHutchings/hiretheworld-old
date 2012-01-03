@@ -1,10 +1,6 @@
-div#setting #optional {
+#optional {
   font-weight: normal;
   font-style: italic;
-}
-
-div#setting .prepend-top1{
-  padding-top: 5px;
 }
 
 .country-code {
@@ -13,6 +9,7 @@ div#setting .prepend-top1{
 .area-code {
   width: 55px;
 }
+
 .local-number{
   width: 130px;
 }
@@ -21,25 +18,85 @@ div#setting .prepend-top1{
   width: 88px;
 }
 
-#setting #connect label {
-  font-weight: normal;
+#preferences-form .prepend-top-half {
+  margin-top: 5px;
 }
 
-#setting .header-lg {
-  color: black;
+#preferences-form span.customcheck {
+  margin-left: 7px;
 }
 
-#setting label.normal {
-	font-weight: normal;
+#preferences-form .clickable:hover {
+  text-decoration: none;
 }
 
-#setting #sub_group input[type="checkbox"]{
-	margin-left: 3px;
+#setting-form label,
+#password-form label { 
+  width: 194px;
+  float: left;
+  text-align: right;
+  margin-right: 10px; 
+  padding-top: 5px; 
+  padding-bottom: 5px;
 }
 
+#preferences-form label.days { 
+  width: 248px;
+}
 
-#setting #check-icon {
-  background: url("/application/images/check.png") no-repeat;
-  padding-left: 20px;
-  margin-left: 5px;
+#preferences-form a.filter-label { 
+  display: block;
+  float: left;
+  width: 258px;
+}
+
+#preferences-form label { 
+  display: block;
+  width: 259px;
+  float: left;
+  margin-left: 10px; 
+  padding-top: 5px; 
+  padding-bottom: 5px;
+}
+
+#setting-form input[type="checkbox"] {
+  margin-top: 7px;
+}
+
+#setting-form input[type="text"],
+#password-form input[type="password"] {
+  width: 250px;
+}
+
+#setting-form select {
+  width: 278px;
+}
+
+#setting-form input[type="text"].country-code {
+  width: 43px;
+}
+
+#setting-form input[type="text"].area-code {
+  width: 43px;
+}
+
+#setting-form input[type="text"].local-number {
+  width: 102px;
+}
+
+#setting-form #email-address {
+  display: block;
+  float:left;
+  padding-top: 5px;
+}
+
+#setting-form #private-profile {
+  margin-top: 5px;
+  display: inline-block;
+  vertical-align: top;
+  cursor: default;
+}
+
+#preferences-form .days strong {  
+  padding-bottom: 5px;
 }

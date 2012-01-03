@@ -91,7 +91,7 @@
       <div class="span-12 append-bottom">
         <strong>Can I use the same design contest process for more than just logo design?</strong><br />
         <span class="blue-exclamation">Yes!</span>
-        We've had many happy customers use our process to create great business websites as well as business cards and stationery.  Check out other types of design contests below.
+        We've had many happy customers use our process to create great business websites as well as business cards and stationery.
       </div>
       <div class="span-12 last append-bottom">
         <strong>How many design entries will I get to choose from?</strong><br />
@@ -100,7 +100,7 @@
       <div class="span-12">
         <strong>If I just want to work with one designer, is that ok?</strong><br />
         <span class="blue-exclamation">Yes!</span>
-        If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either hiring them directly via their profile or by posting a job and inviting them to apply.
+        If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('contractors/browse-by-category') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('freelance/jobs/create') ?> >posting a project</a> and inviting them to apply.
       </div>
       <div class="span-12 last">
         <strong>I really like a specific concept, but need to get a few tweaks done... is that ok?</strong><br />

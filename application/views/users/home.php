@@ -129,7 +129,7 @@
               <? endif ?>
               <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>
-            <td><a class="bluetext number" href = "<?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id) ?>"><?= $contest->winnersSelected() ? $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)): $contest->numberOfEntries() ?></a></td>
+            <td><a class="bluetext number" href = "<?= site_url(contest_uri( $contest ) . 'project/' . url_title($contest->name) . '/entries/' . $contest->id) ?>"><?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a></td>
             <td><a class="bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>
 
             <? if ( $contest->status('Open') ): ?>
@@ -436,7 +436,7 @@
               </td>
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
-              <? if( $candidate->is('finalized') ): ?>
+              <? if( $candidate->is('completed') ): ?>
                 <a class="action yellow tiny" href="<?= site_url('freelance/assignments/feedback/'.$candidate->assignment()->id) ?>">provide feedback!</a>
               <? endif ?>
               </td>
@@ -459,7 +459,7 @@
     <div class="widget">
       <div class="widget-header">
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
-        <h4>Jobs I Applied To
+        <h4>Jobs I have applied to
         <span class="status">
           ( <?= $hire = $this->fr_user->numberOfJobsApplied('invited') ?>
           <?= ($hire != 1)? 'Invitations' : 'Invitation' ?>
@@ -510,9 +510,9 @@
               <td><a class="bluetext number" href = " <?= $link ?> "><?= $job->numberOfCandidates() ?></span></td>
               <td><span><?= $candidate->lastActivity(); ?></span>
               <? if( $candidate->is('pending') ): ?>
-                <a class="action yellow tiny" href="<?= site_url('freelance/applications/hireConfirm/'.$job->id)?>">accept offer!</a>
+                <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/view/'.$job->id)?>">view offer</a>
               <? elseif( $candidate->is('invited') ): ?>
-                <a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
+                <br/><a class="action yellow tiny" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">accept</a>
                 <a class="action yellow tiny" href="<?= site_url('freelance/applications/withdraw/'.$job->id) ?>">decline</a>
               <? endif ?>
               </td>
@@ -531,16 +531,11 @@
     </div>
     <? endif ?>
   </div>
-    <div class="span-4 last">
-      <div class="widget help">
-        <h4>Welcome to Your New Dashboard and Navigation System</h4>
-        <p>As first suggested by our community, we've been working hard to integrate creative contests and individual jobs into one seamless user interface.</p>
-        <p>We want to thank all of the community members who helped give us feedback on the new system prior to launch through our forum!</p>
-        <p>To help ease your transition over to the new system, we've provided two video tutorials for you, showing how it works.</p>
-        <p>There's one for <a href="http://youtu.be/AS4KfLT7y-8" target="__blank">employers</a>, and one for <a href="http://youtu.be/-5NRNar3K_s" target="__blank">contractors</a>.</p>
-        <p>We look forward to hearing all of your thoughts and feedback in the <a href="/forum">forums</a>. We'll see you there!</p>
-        <img src="/application/images/dashboard/help-widget-logo.png" alt="HireTheWorld" />
-      </div>
-    </div>
-
+  <div class="span-4 last">
+    <? if($this->auth_user->isProvider()): ?>
+      <? $this->load->view('announcements/prices-dropped'); ?>
+    <? else: ?>
+      <? $this->load->view('announcements/dashboard-welcome'); ?>
+    <? endif ?>
+  </div>
 </div>

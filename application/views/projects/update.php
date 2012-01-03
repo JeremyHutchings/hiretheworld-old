@@ -14,7 +14,11 @@
     <div class="expand-buttons last">
       <a href="#" class="action small expand-all">Expand All</a>
       <a href="#" class="action small last collapse-all">Collapse All</a>
-      <span class="results"><?= $resultCount ?> Results</span>
+      <? if ($resultCount == 1): ?>
+        <span class="results"><?= $resultCount ?> Result</span>
+      <? else: ?>
+        <span class="results"><?= $resultCount ?> Results</span>
+      <? endif ?>
     </div>
     <div class="span-7 align-right last">
       <div class="pagination right"><?= $links ?></div>
@@ -95,11 +99,11 @@
 
       $resultClasses[] = 'result';
       $resultClasses[] = $isOpen ? 'open' : 'closed';
-      if ($proj->project_featured)
-      {
-        $resultClasses[] = 'featured';
+      if ($proj->project_featured)  {
         $featuredOverlay = '<div class="overlay">Featured</div>';
+        $resultClasses[] = 'featured';
       }
+
       if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'])
       {
         $resultClasses[] = 'highlight';
@@ -168,7 +172,7 @@
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
             </div>
-            <div class="giant"><?= $proj->obj->winnersSelected() ? $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) : $proj->obj->numberOfEntries() ?></div>
+            <div class="giant"><?= $proj->obj->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></div>
           </div>
           <? if( !$this->auth_user->owns($proj->obj) ): ?>
           <div class="span-2 last">
@@ -309,8 +313,8 @@
 <? else: ?>
   <div class="span-4 last" id="user-filters">
     <div class="logged-out-spacer"></div>
-    <a class="action span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
-    <a class="action span-3" href="<?= site_url("/users/register/?register_action=post-a-job") ?>">Post Your<br>Job Now</a>
+    <a class="action wrap span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
+    <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Job Now</a>
   </div>
 <? endif ?>
 <!-- END CONTENT -->

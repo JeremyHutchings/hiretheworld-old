@@ -29,7 +29,7 @@
 		
 		function logged_in( $user = null )
 		{
-			return $this->_oauth->loggedIn();
+			return $this->_oauth->loggedIn($user);
 		}
 		
 		function set_callback($url)
@@ -382,7 +382,7 @@
 			return ( $response === NULL ) ? FALSE : $response->_result;
 		}
 		
-		public function loggedIn()
+		public function loggedIn($user)
 		{
 			$access_key = $this->_getAccessKey();
 			$access_secret = $this->_getAccessSecret();
@@ -391,16 +391,15 @@
 			{
 				$loggedIn = TRUE;
 			}
-			else
+			elseif( $user )
 			{
 				$tokens['oauth_token'] = $user->token('twitter_oauth');
-        		$tokens['oauth_token_secret'] = $user->token('twitter_secret');
+    		$tokens['oauth_token_secret'] = $user->token('twitter_secret');
 				if ( $tokens['oauth_token'] !== NULL && $tokens['oauth_token_secret'] !== NULL ) 
 				{
-        			$this->setAccessTokens( $tokens ); 
-        			$loggedIn = TRUE;
-        		}
-
+    			$this->setAccessTokens( $tokens ); 
+    			$loggedIn = TRUE;
+    		}
 			}
 			//$this->_obj->unit->run($loggedIn, TRUE, 'Logged In');
 

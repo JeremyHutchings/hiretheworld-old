@@ -99,6 +99,18 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
+  static $_LOG_TYPES = array(
+      'new_user'                      => 10,  //New user account has been created
+      'user_confirmed'                => 11,  //User account confirmed
+      'new_private_message'           => 20,  //User has received a new private message
+      'password_changed'              => 50,  //Password Changed
+      'password_reset'                => 51,  //Password Reset
+      'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
+      'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
+      'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
+      'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+    );
+
   /**
    * constructor
    *
@@ -172,13 +184,33 @@ class HTW_User extends BaseModel
     if( $withStats )
       $this->db->select('user_activity.*')->join('user_activity', 'user_activity.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
 
-    //if ( isset($conditions['search']) )
-    //{
-    //  $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
-    //  $keyword = $conditions['search'];
-    //  $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
-    //  unset($conditions['search']);
-    //}
+    // Search by name: username, first or last name
+    if ( isset($conditions['name']) )
+    {
+      $keyword = $conditions['name'];
+      if( !empty($keyword) )
+        $conditions['name_search'] = array('sql' => "(concat(ifnull(first_name, ' '), ' ', ifnull(last_name, ' '), ' ', user_name) like '%$keyword%')");
+      unset($conditions['name']);
+    }
+
+    // Search by skills
+    if ( isset($conditions['skill']) )
+    {
+      $keyword = $conditions['skill'];
+      if( !empty($keyword) )
+        $conditions['skill_search'] = array('sql' => "(exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+      unset($conditions['skill']);
+    }
+
+
+    // Search by anything
+    if ( isset($conditions['search']) )
+    {
+      $keyword = $conditions['skill'];
+      if( !empty($keyword) )
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and concat(ss.name, ' ', us.description) like '%$keyword%'))");
+      unset($conditions['search']);
+    }
 
     return $conditions;
   }
@@ -282,40 +314,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * returns a product-specific model for the current user
-   *
-   * @return {object}
-   */
-  public function childModel($className)
-  {
-    $ci = &get_instance();
-    $ret = $ci->load->model_temp($className, true);
-    if( $this->exists() ) $ret->read($this->getPK());
-    return $ret;
-  }
-
-  /**
-   * checks if this user is (was) hired as a freelancer for the given job
-   *
-   * @return boolean
-   */
-  public function isHired($job)
-  {
-    if( !$this->exists() ) return false;
-
-    if( is_object($job) ) $job_id = $job->id;
-    else $job_id = $job;
-
-    if( !$job_id ) return false;
-
-    $CI = &get_instance();
-    $CI->load->model('assignment', 'assignment', true);
-    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
-
-    return ( $cnt > 0 );
-  }
-
-  /**
    * checks if this user is involved in the given contract as a freelancer or an employer
    *
    * @return boolean
@@ -400,7 +398,7 @@ class HTW_User extends BaseModel
       return array();
     $CI = &get_instance();
     $CI->load->model('paymentmethod', 'paymentMethod', true);
-    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'deleted'=>0) );
+    return $CI->paymentMethod->get( array('user_id' => $this->id, 'status' => $status, 'external' => 0, 'deleted'=>0) );
   }
 
   /**
@@ -444,7 +442,7 @@ class HTW_User extends BaseModel
    */
   public function paypalPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -461,7 +459,7 @@ class HTW_User extends BaseModel
    */
   public function unknownPaymentMethod()
   {
-    
+
       $index = '_payPal_paymentMethod_'.$this->id;
       $CI = &get_instance();
       $CI->load->model('paymentmethod', $index, true);
@@ -554,7 +552,7 @@ class HTW_User extends BaseModel
    */
   public function balance($end_date = null, $funded = null, $include_promo_credits = true)
   {
-    
+
       $index = '_balance_'.$end_date.'_'.$this->id.'_'.$funded.'_'.$include_promo_credits;
       if( !isset($this->_custom_vars[$index]) )
       {
@@ -583,7 +581,7 @@ class HTW_User extends BaseModel
   /**
    * Saves the connect token ( facebook, twitter , etc ) for the user
    */
-  function saveToken($token, $type)
+  public function saveToken($token, $type)
   {
     if ( $this->exists() )
     {
@@ -595,14 +593,13 @@ class HTW_User extends BaseModel
   /**
    * Removes the connect token ( facebook, twitter , etc ) for the user
    */
-  function removeToken($type)
+  public function removeToken($type)
   {
     if( $this->exists() )
     {
       $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
     }
   }
-
 
   /**
    * Create a default setting in users_settings for a new user
@@ -630,7 +627,7 @@ class HTW_User extends BaseModel
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if($column_name == 'wants_email')
+    if( $column_name == 'wants_email' )
       $CI->notification->updateEmailSetting($this->id, $notifications);
     else
       $CI->notification->updateSharingSetting($this->id, $notifications);
@@ -1144,10 +1141,8 @@ class HTW_User extends BaseModel
   {
     if ($userType == 'client' or $userType == 'cl')
       return $this->rating_client;
-    //return rating::clientAverage($this->id);
     elseif ($userType == 'provider' or $userType == 'pr')
       return $this->rating_provider;
-    //return rating::providerAverage($this->id);
     else
       return 0;
   }
@@ -1432,9 +1427,28 @@ class HTW_User extends BaseModel
     return false;
   }
 
+  public function setType($type)
+  {
+    if ($this->user_type_id == 3) {
+      return;
+    }
+    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
+    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
+    $this->user_type_id = $type;
+    $this->save();
+    $this->addType($type);
+  }
+
   /**
    * user authentication: checks if the username and password match the database record
    * and if they do - populates current user objects
+   *
+   * Usernames may contain spaces.  These are converted to dashes for
+   * compatibility between old usernames which allow spaces, and new
+   * usernames which do not.
+   *
+   * Convert multiple space runs in usernames to a single dash.
+   * Verified that no current ACTIVE usernames contain double dashes.
    *
    * @param string $username
    * @param string $password
@@ -1443,6 +1457,8 @@ class HTW_User extends BaseModel
    */
   public function authenticate($username, $password)
   {
+    $username = preg_replace('/\s+/', '-', $username);
+
     $conditions['user_name'] = $username;
     $conditions['password'] = md5($password);
 
@@ -1465,6 +1481,7 @@ class HTW_User extends BaseModel
           $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
     }
+
     return false;
   }
 
@@ -1716,7 +1733,7 @@ class HTW_User extends BaseModel
    */
   public function searchAcceptance()
   {
-    if( $this->isPrivate() ) 
+    if( $this->isPrivate() )
       $accepted = 0;
     else
     {
@@ -1765,11 +1782,11 @@ class HTW_User extends BaseModel
    */
   public function isPrivate()
   {
-    return $this->private === 1;
+    return $this->private == 1;
   }
 
   /**
-   * change the 
+   * change the
    *
    * @return bool
    */
@@ -1985,8 +2002,8 @@ class HTW_User extends BaseModel
   public function mustSee($message)
   {
     if( !$this->exists() or $this->isAdministrator() ) return false;
-    
-    if( !is_numeric($message) ) 
+
+    if( !is_numeric($message) )
     {
       $ci = &get_instance();
       $ci->load->model('SystemMessage');
@@ -2027,30 +2044,6 @@ class HTW_User extends BaseModel
       );
       $this->db->insert('users_system_messages', $record);
     }
-  }
-
-  /**
-   * Return 'true' if the user sent $message (sender_id matches the user).
-   *
-   * @param message object $message
-   *
-   * @return boolean
-   */
-  public function sent($message)
-  {
-    return $message->sender_id == $this->id;
-  }
-
-  /**
-   * Return 'true' if the user received message, if the object is a message (receiver_id matches the user)
-   *
-   * @param object message $message
-   *
-   * @return boolean
-   */
-  public function received($message)
-  {
-    return $message->receiver_id == $this->id;
   }
 
   /**
@@ -2172,7 +2165,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns 'true' if the user exists in the database. @todo any CodeIgniter properties?
+   * Returns 'true' if the user id is set
    *
    * @return boolean
    */
@@ -2225,17 +2218,18 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns 'true' if this user owns $object. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
+   * Returns 'true' if this user owns $object or is an admin. Object may be of classes 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'.
    * If $object is 'Comment', return 'true' if the user is a moderator.
    * If $object is any of the other listed classes, return 'true' if user is an administrator.
    * If $object is 'Payment', its type has to be 'assignment' or 'design contest fee' or it will return 'false'.
-   * Otherwise, return 'false'.
+   * Otherwise, return 'false'. If $strict is set to true then only returns true if user actually is the owner, not an admin.
    *
    * @param mixed object $object : 'Job', 'PaymentMethod', 'Project', 'Entry', 'Comment', 'Payment' or 'Candidate'
+   * @param bool $strict : if set to true then function only returns true if user is actually the owner, not an admin
    *
    * @return boolean
    */
-  public function owns($object)
+  public function owns($object, $strict = false)
   {
     if( !$this->loggedIn() )
       return false;
@@ -2243,32 +2237,32 @@ class HTW_User extends BaseModel
     switch ( get_class($object) )
     {
     case 'Job':
-      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Assignment':
-      return ( $this->id == $object->job()->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->job()->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'PaymentMethod':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Project':
-      return ( $this->id == $object->owner_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->owner_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Entry':
-      return ( $this->id == $object->designer_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->designer_id ) or ( !$strict && $this->isAdministrator() );
       break;
     case 'Comment':
-      return ( $this->id == $object->user_id ) or ( $this->isModerator() );
+      return ( $this->id == $object->user_id ) or ( !$strict && $this->isModerator() );
       break;
     case 'Payment':
       $ci = &get_instance();
       $ci->load->model('payment', 'payment', true);
       if( $object->is(payment::$_TYPES['assignment']) or $object->is(payment::$_TYPES['freelance final payment']) )
-        return ( $object->source()->job()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return ( $object->source()->job()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       elseif( $object->is(payment::$_TYPES['design contest fee']) or $object->is('idea contest fee') )
-        return ( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return ( $object->source()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       elseif( $object->is('freelance posting fee') )
-        return( $object->source()->owner()->id == $this->id ) or ( $this->isAdministrator() );
+        return( $object->source()->owner()->id == $this->id ) or ( !$strict && $this->isAdministrator() );
       else
         return false;
       break;
@@ -2276,10 +2270,10 @@ class HTW_User extends BaseModel
       return ( $object->provider_id == $this->id );
       break;
     case 'VT_Contest':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
       break;
     case 'Address':
-      return ( $this->id == $object->user_id ) or ( $this->isAdministrator() );
+      return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
       break;
     default:
       return false;
@@ -2373,47 +2367,12 @@ class HTW_User extends BaseModel
     return $this->$index;
   }
 
-  public function setType($type)
-  {
-    if ($this->user_type_id == 3) {
-      return;
-    }
-    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
-    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
-    $this->user_type_id = $type;
-    $this->save();
-    $this->addType($type);
-  }
-
   public function addType($type)
   {
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
     elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
     if( !$this->hasRole($type) )
       $this->db->insert('users_types', array('user_id'=>$this->id, 'type'=>$type));
-  }
-
-  /**
-   * Saves the last project created by this user.
-   * Is being used with employer's bypass to redirect the user back to the last
-   * created contest's brief after the email confirmation
-   *
-   * @param {integer} $projectId : contest ID. Set $projectId to '' to clear the redirection
-   */
-  function saveLastProject($projectId = '', $projectSite = '')
-  {
-    $this->db->update('users', array('last_project'=>$projectId, 'last_project_site' => $projectSite), array('id'=>$this->id));
-  }
-
-  /**
-   * Returns a sorted list of users; includes a first_char column to allow easy segmentation by letter
-   *
-   * @access public
-   * @return array
-   */
-  public function getUsersList()
-  {
-    return $this->db->query('select id, coalesce(nullif(user_name, \'\'), \'null\') as user_name, coalesce(nullif(first_name, \'\'), \'null\') as first_name, coalesce(nullif(last_name, \'\'), \'null\') as last_name, coalesce(nullif(left(lcase(user_name), 1), \'\'), \'null\') as first_char from users order by first_char, user_name;')->result_array();
   }
 
   /**
@@ -2509,7 +2468,7 @@ class HTW_User extends BaseModel
     {
       $ci->load->library( 'twitter' );
       if ($ci->twitter->isConnected($this->token('twitter_oauth'), $this->token('twitter_secret')))
-      { 
+      {
         return true;
       }
       $this->removeToken('twitter_oauth');
@@ -2557,7 +2516,7 @@ class HTW_User extends BaseModel
       FROM fr_jobs
       LEFT JOIN fr_assignments ON fr_jobs.id = fr_assignments.job_id
       WHERE (STATUS = 2 OR STATUS = 4) AND fr_jobs.deleted = 0 AND (fr_assignments.reason_id IS NULL OR fr_assignments.reason_id <> 4) ) AS activities
-      WHERE user_id = $this->id 
+      WHERE user_id = $this->id
       GROUP BY project_id
 
       UNION
@@ -2579,24 +2538,6 @@ class HTW_User extends BaseModel
       )->result();
     }
     return $this->_custom_vars[$index];
-  }
-
-  public function updateJobs()
-  {
-    $name = '_update_jobs_'.now();
-    $notification_name = $name.'_notification';
-    $ci = &get_instance();
-    $ci->load->model('candidate', $name, true);
-    $ci->load->model('notification', $notification_name);
-
-    $candidates = $this->db->get_where('fr_candidates', array('provider_id'=>$this->id, 'status'=>candidate::$_STATUS['draft']))->result();
-    foreach ( $candidates as $c )
-    {
-      $ci->$name->load($c);
-      $ci->$name->status = candidate::$_STATUS['applied'];
-      $ci->$name->save();
-      $ci->$notification_name->newCandidate($ci->$name);
-    }
   }
 
   /**
@@ -2701,94 +2642,118 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
 
     // Check if the email adress already exists
-    if( $this->checkEmailExists($emailAddr) ) return false;
-
-    // Creating a new user, use input data
-    if( $input !== false ) $this->populate($input);
-    $this->email_address = $emailAddr;
-
-    // Remember registration and last activity dates
-    $this->registration_date = date('Y-m-d');
-    $this->last_active = date('Y-m-d H:i:s');
-
-    // Default notification settings
-    $this->notifications = $this->defaultNotifications('all');
-
-    // Newsletter subscription
-    if( $newsletter === true ) $this->newsletterSubscription(true);
-
-    // Default user's avatar to gravtar.com
-    $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
-
-    // Generate a username if no one was specified in the input
-    $nameGenerated = false;
-    if( !isset($this->user_name) )
+    if( !$this->checkEmailExists($emailAddr) )
     {
-      // Try to use company name
-      if( $this->company_name ) $baseUsername = $this->company_name;
-      // Try last name if there is no company name
-      elseif( $this->last_name ) $baseUsername = $this->last_name;
-      // Try first name if there is no last name
-      elseif( $this->first_name ) $baseUsername = $this->first_name;
-      // Use a word 'user' otherwise
-      else $baseUsername = 'user';
+      // Creating a new user, use input data
+      if( $input !== false ) $this->populate($input);
+      $this->email_address = $emailAddr;
 
-      // Add a number to the user name. Keep trying different numbers until the name becomes unique
-      $i = 1;
-      $username = substr( $baseUsername, 0, 20 );
-      $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
-      $username = (empty($username)) ? 'user' : $username;
-      while( $this->checkUsernameExists($username) )
+      // Remember registration and last activity dates
+      $this->registration_date = date('Y-m-d');
+      $this->last_active = date('Y-m-d H:i:s');
+
+      // Newsletter subscription
+      if( $newsletter === true ) $this->newsletterSubscription(true);
+
+      // Default user's avatar to gravtar.com
+      $this->avatar_type = self::$_AVATAR_TYPES['Gravatar.com'];
+
+      // Generate a username if no one was specified in the input
+      $nameGenerated = false;
+      if( !isset($this->user_name) )
       {
-        $username = $baseUsername.$i;
-        $i++;
+        // Try to use company name
+        if( $this->company_name ) $baseUsername = $this->company_name;
+        // Try last name if there is no company name
+        elseif( $this->last_name ) $baseUsername = $this->last_name;
+        // Try first name if there is no last name
+        elseif( $this->first_name ) $baseUsername = $this->first_name;
+        // Use a word 'user' otherwise
+        else $baseUsername = 'user';
+
+        // Add a number to the user name. Keep trying different numbers until the name becomes unique
+        $i = 1;
+        $username = substr( $baseUsername, 0, 20 );
+        $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
+        $username = (empty($username)) ? 'user' : $username;
+        while( $this->checkUsernameExists($username) )
+        {
+          $username = $baseUsername.$i;
+          $i++;
+        }
+
+        $this->user_name = $username;
+        $nameGenerated = true;
       }
 
-      $this->user_name = $username;
-      $nameGenerated = true;
-    }
-
-    // Generate a random password if no password was specified in the input
-    if( !isset($this->password) )
-    {
-      $password = randomString(5);
-      $this->reset_password = 1;
-    }
-    else
-      $password = $this->password;
-
-    $this->password = md5( $password );
-
-    // Save the user
-    if( $this->save() )
-    {
-      $ci->session->set_userdata('auth_user_id', $this->id);
-
-      // The user is a client by default
-      if( $this->input->post('user_type_id', true) == 2)
-        $this->setType(2);
-      else
-        $this->setType(1);
-
-      // Send a confirmation email
-      $ci->load->helper('email');
-      $data['user'] = $this;
-      $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-      if( $nameGenerated )
+      // Generate a random password if no password was specified in the input
+      if( !isset($this->password) )
       {
-        $data['view'] = 'emails/new-user';
-        $data['temp_password'] = $password;
-        $data['user_name'] = $username;
+        $password = randomString(5);
+        $this->reset_password = 1;
       }
       else
-        $data['view'] = 'emails/confirmation';
+        $password = $this->password;
 
-      sendEmail($data);
+      $this->password = md5( $password );
 
-      $ci->load->helper('campaign_tracking_helper');
-      register_user_to_campaign($this);
+      // Save the user
+      if( $this->save() )
+      {
+        $ci->session->set_userdata('auth_user_id', $this->id);
+        $ci->auth_user = $this;
 
-      return $this;
+        // The user is a client by default
+        if( $this->input->post('user_type_id', true) == 2)
+          $this->setType(2);
+        else
+          $this->setType(1);
+
+        // Default notification settings
+        $this->notifications = $this->defaultSettings();
+
+        // Send a confirmation email
+        $ci->load->helper('email');
+        $data['user'] = $this;
+        $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+        if( $nameGenerated )
+        {
+          $data['view'] = 'emails/new-user';
+          $data['temp_password'] = $password;
+          $data['user_name'] = $username;
+        }
+        else
+          $data['view'] = 'emails/confirmation';
+
+        $ci->load->helper('campaign_tracking_helper');
+        register_user_to_campaign($this);
+
+        $this->searchAcceptance();
+
+        sendEmail($data);
+
+        //Log that confirmation email was sent
+        $ci->load->model('systemlog', 'systemlog', true);
+        $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
+
+        // If there is a job or a contest floating in the session, assign it to the new user
+        $this->load->helper('session');
+        assignFloatingProjects();
+
+        //When the user is registered, add a subscription for "job will expire" emails
+        $ci->load->model('subscription', 'subscription', true);
+        $ci->load->model_only('systemlog');
+        $ci->load->model('job', 'job', true);
+        $job_class = get_class($ci->job);
+        $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
+
+        //When the user is registered, add a subscription for "Contest extended" emails
+        $ci->load->model('project', 'project', true);
+        $project_class = get_class($ci->project);
+        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
+
+        return $this;
+      }
     }
 
     $this->clear();

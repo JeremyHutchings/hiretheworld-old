@@ -58,7 +58,7 @@ table.records-list tbody .status {
 }
 
 
-table.records-list tbody tr td.action {
+table.records-list tbody tr td.action-td {
   background-color: transparent;
   padding: 0;
   padding-left: 0.5em;
