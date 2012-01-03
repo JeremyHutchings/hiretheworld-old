@@ -17,6 +17,7 @@ class Assignments extends CI_Controller {
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
+    $this->load->model_only('Ledger');
   }
 
   public function view($id)
@@ -337,6 +338,109 @@ class Assignments extends CI_Controller {
 
   }
 
+  /**
+   * add funds into escrow
+   *
+   * If $transfer_to_freelancer is true, transfer $amount to the
+   * freelancer, else leave the funds in the project account under
+   * the employer's ownership.
+   *
+   * Return true if enough funds are available.
+   *
+   * @param object
+   * @param float
+   * @param string
+   * @param bool
+   * @return bool
+   */
+  protected function addEscrowFunds($assignment, $amount, $note, $transfer_to_freelancer)
+  {
+    // get ids
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    // split escrow amount into:
+    // - amount for htw
+    // - amount that goes into escrow
+    $htw_percentage = $assignment->feeRate();
+
+    $htw_amount = $htw_percentage * $amount;
+    $escrow_amount = $amount;
+
+    // calculate taxes
+    $tax = 0;
+    if ($this->auth_user->paysTax())
+    {
+      $tax_rate = $assignment->taxRate(time());
+      $tax = $htw_amount * $tax_rate;
+    }
+
+    // fund escrow
+    $default_balance = Ledger::balance($employer_id);
+    $total_amount = $htw_amount + $escrow_amount + $tax;
+
+    if ($default_balance >= $total_amount)
+    {
+      // pull amounts into the project account and immediately
+      // transfer to sub-accounts
+
+      // htw amount and taxes are paid first
+      Ledger::transferProject(null, $htw_amount, $employer_id, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', null, null, true, false);
+      Ledger::transfer($htw_amount, null, $project_id, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, 'htw fee');
+      Ledger::transfer($htw_amount, null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'htw fee withdrawal');
+
+      if ($tax > 0)
+      {
+        Ledger::transferProject(null, $tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', null, null, true, false);
+        Ledger::transfer($tax, null, $project_id, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 'tax');
+        Ledger::transfer($tax, null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'tax withdrawal');
+      }
+
+      // escrow amount paid last so that credits and discounts are
+      // used first
+      Ledger::fundProject($escrow_amount, $employer_id, $project_id, null, $note, null, null, true, false);
+      if ($transfer_to_freelancer)
+      {
+        Ledger::transferProject($freelancer_id, $escrow_amount, $employer_id, $project_id, null, null, $note, null, null, true, false);
+      }
+
+      return true;
+    }
+    else
+    {
+      // queue transfers (order doesn't matter)
+
+      // fees and taxes
+      Ledger::pendingTransfer($htw_amount, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['fees'], null, $note . ' (htw fee)', null, null, true, true, true);
+      Ledger::pendingTransfer($htw_amount, null, $project_id, Ledger::$_TYPE['fees'], null, null, Ledger::$_TYPE['default'], null, 'htw fee withdrawal', null, null, true, true, true);
+
+      if ($tax > 0)
+      {
+        Ledger::pendingTransfer($tax, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', null, null, true, true, true);
+        Ledger::pendingTransfer($tax, null, $project_id, Ledger::$_TYPE['taxes'], null, null, Ledger::$_TYPE['default'], null, 'tax withdrawal', null, null, true, true, true);
+      }
+
+      // freelancer amount
+      if ($transfer_to_freelancer)
+      {
+        Ledger::pendingTransfer($escrow_amount, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note . ' (funding)', null, null, true, true, true);
+        Ledger::pendingTransfer($escrow_amount, $freelancer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, null, Ledger::$_TYPE['default'], null, $note, null, null, true, true, true);
+      }
+      else
+      {
+        Ledger::pendingTransfer($escrow_amount, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, null, null, true, true, true);
+      }
+
+      return false;
+    }
+
+  }
+
+  /**
+   * payments come from the escrow account first, and then from a
+   * addEscrowFunds operation if there are not enough funds
+   */
   public function processPayment()
   {
     $this->load->model('assignment', 'assignment', true);
@@ -349,21 +453,50 @@ class Assignments extends CI_Controller {
 
       if( $this->form_validation->run() )
       {
+/// *************************** ESCROW GOES HERE ***********************
+
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney($this->input->post('amount')) )
+        if ($this->auth_user->hasVerifiedPaymentMethod())
         {
-          $this->load->model('payment', 'payment', true);
-          $this->payment->populate($this->input);
-          $this->payment->date = date('Y-m-d H:i:s');
-          $this->payment->site = payment::$_SITES['freelance'];
-          $this->payment->type = payment::$_TYPES['assignment'];
-          $this->payment->save();
+          // get post values
+          $amount = $this->input->post('amount');
+          $note = $this->input->post('note');
 
-          $this->load->model('notification', 'notification', true);
-          $this->notification->creditReceived($this->payment);
-          $this->notification->creditSent($this->payment);
+          // See if there are enough funds in escrow.  If there are not
+          // enough funds, we need to fund the project account.
+          $employer_id = $this->assignment->job()->owner_id;
+          $freelancer_id = $this->assignment->provider_id;
+          $project_id = $this->assignment->project_get_project_id();
 
-          $this->session->set_usermsg(2, 'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
+          $balance = Ledger::balance($employer_id, $project_id);
+          if ($balance >= $amount)
+          {
+            // enough funds in escrow: do a direct transfer
+            Ledger::transferProject($freelancer_id, $amount, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, null, null, true, false);
+          }
+          else
+          {
+            // not enough funds in escrow: transfer into escrow first
+            $amount_diff = $amount - $balance;
+            if ($this->addEscrowFunds($this->assignment, $amount_diff, $note . ' (funding)', true))
+            {
+              // project account is fully funded: do a direct transfer
+              Ledger::withdrawProject($amount, $freelancer_id, $project_id, null, $note);
+            }
+            else
+            {
+              // project account has a pending amount: queue up the rest
+              // and transfer the balance.
+              if ($balance > 0)
+              {
+                Ledger::transferProject($freelancer_id, $balance, $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, null, null, true, false);
+              }
+
+            }
+
+          }
+
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($escrow_amount));
         }
         else
         {
@@ -371,6 +504,7 @@ class Assignments extends CI_Controller {
           $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
           redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
         }
+
       }
       else
       {
@@ -386,6 +520,9 @@ class Assignments extends CI_Controller {
     redirect('freelance/assignments/payments/'.$this->assignment->id);
   }
 
+  /**
+   * taxes are paid ONLY when escrow is funded
+   */
   public function processEscrow()
   {
     $this->load->model('assignment', 'assignment', true);
@@ -399,6 +536,25 @@ class Assignments extends CI_Controller {
       if ($this->form_validation->run())
       {
 /// *************************** ESCROW GOES HERE ***********************
+
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if ($this->auth_user->hasVerifiedPaymentMethod())
+        {
+          // get post values
+          $amount = $this->input->post('amount');
+          $note = $this->input->post('note');
+
+          $this->addEscrowFunds($this->assignment, $amount, $note, false);
+
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($escrow_amount));
+        }
+        else
+        {
+          $a = '<a href="' . site_url('/financials/payments/'). '">';
+          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+          redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+        }
+
       }
       else
       {
@@ -529,7 +685,7 @@ class Assignments extends CI_Controller {
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
         else
           $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
-      
+
         $this->assignment->application()->end();
       }
       else
