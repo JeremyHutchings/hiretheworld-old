@@ -233,7 +233,6 @@ class Settings extends CI_Controller {
       redirect();
     }
     $this->load->model('address', 'address', true);
-    $this->input->set_post('date', date('Y-m-d H:i:s'));
     $this->address->populate($this->input);
     if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
     {

@@ -248,7 +248,10 @@
             <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
           <? endif ?>
         <? endif ?>
-
+        
+          <div id="ajax-loader-local" class="noprint hidden">
+            <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+          </div>
         </div>
         <? if( $acceptable and !$hired ): ?>
           <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">
