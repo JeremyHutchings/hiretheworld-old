@@ -1,91 +1,233 @@
-/**
- * TextAreaExpander plugin for jQuery
- * v1.0
- * Expands or contracts a textarea height depending on the
- * quatity of content entered by the user in the box.
- *
- * By Craig Buckler, Optimalworks.net
- *
- * As featured on SitePoint.com:
- * http://www.sitepoint.com/blogs/2009/07/29/build-auto-expanding-textarea-1/
- *
- * Please use as you wish at your own risk.
- */
+/*
+ * jQuery.fn.autoResize 1.11
+ * --
+ * https://github.com/jamespadolsey/jQuery.fn.autoResize
+ * --
+ * This program is free software. It comes without any warranty, to
+ * the extent permitted by applicable law. You can redistribute it
+ * and/or modify it under the terms of the Do What The Fuck You Want
+ * To Public License, Version 2, as published by Sam Hocevar. See
+ * http://sam.zoy.org/wtfpl/COPYING for more details. */ 
 
-/**
- * Usage:
- *
- * From JavaScript, use:
- *     $(<node>).TextAreaExpander(<minHeight>, <maxHeight>);
- *     where:
- *       <node> is the DOM node selector, e.g. "textarea"
- *       <minHeight> is the minimum textarea height in pixels (optional)
- *       <maxHeight> is the maximum textarea height in pixels (optional)
- *
- * Alternatively, in you HTML:
- *     Assign a class of "expand" to any <textarea> tag.
- *     e.g. <textarea name="textarea1" rows="3" cols="40" class="expand"></textarea>
- *
- *     Or assign a class of "expandMIN-MAX" to set the <textarea> minimum and maximum height.
- *     e.g. <textarea name="textarea1" rows="3" cols="40" class="expand50-200"></textarea>
- *     The textarea will use an appropriate height between 50 and 200 pixels.
- */
+(function($){
 
-(function($) {
+	var defaults = autoResize.defaults = {
+		onResize: function(){},
+		animate: {
+			duration: 200,
+			complete: function(){}
+		},
+		extraSpace: 50,
+		minHeight: 'original',
+		maxHeight: 500,
+		minWidth: 'original',
+		maxWidth: 500
+	};
 
-	// jQuery plugin definition
-	$.fn.autoResize = function(minHeight, maxHeight) {
+	autoResize.cloneCSSProperties = [
+		'lineHeight', 'textDecoration', 'letterSpacing',
+		'fontSize', 'fontFamily', 'fontStyle', 'fontWeight',
+		'textTransform', 'textAlign', 'direction', 'wordSpacing', 'fontSizeAdjust',
+		'padding', 'width'
+	];
 
-		var hCheck = !($.browser.msie || $.browser.opera);
+	autoResize.cloneCSSValues = {
+		position: 'absolute',
+		top: -9999,
+		left: -9999,
+		opacity: 0,
+		overflow: 'hidden'
+	};
 
-		// resize a textarea
-		function ResizeTextarea(e) {
+	autoResize.resizableFilterSelector = 'textarea:not(.___autoresizeclone),input:not(input[type]),input[type=text],input[type=password]';
 
-			// event or initialize element?
-			e = e.target || e;
+	autoResize.AutoResizer = AutoResizer;
 
-			// find content length and box width
-			var vlen = e.value.length, ewidth = e.offsetWidth;
-			if (vlen != e.valLength || ewidth != e.boxWidth) {
+	$.fn.autoResize = autoResize;
 
-				if (hCheck && (vlen < e.valLength || ewidth != e.boxWidth)) e.style.height = "0px";
-				var h = Math.max(e.expandMin, Math.min(e.scrollHeight, e.expandMax));
-
-				//e.style.overflow = (e.scrollHeight > h ? "auto" : "hidden");
-				e.style.height = h + "px";
-
-				e.valLength = vlen;
-				e.boxWidth = ewidth;
-			}
-
-			return true;
-		};
-
-		// initialize
-		this.each(function() {
-
-			// is a textarea?
-			if (this.nodeName.toLowerCase() != "textarea") return;
-
-			this.style.overflow = "hidden";
-
-			// set height restrictions
-			var p = this.className.match(/expand(\d+)\-*(\d+)*/i);
-			this.expandMin = minHeight || (p ? parseInt('0'+p[1], 10) : 0);
-			this.expandMax = maxHeight || (p ? parseInt('0'+p[2], 10) : 99999);
-
-			// initial resize
-			ResizeTextarea(this);
-
-			// zero vertical padding and add events
-			if (!this.Initialized) {
-				this.Initialized = true;
-				$(this).css("padding-top", 0).css("padding-bottom", 0);
-				$(this).bind("keyup", ResizeTextarea).bind("focus", ResizeTextarea);
-			}
+	function autoResize(config) {
+		this.filter(autoResize.resizableFilterSelector).each(function(){
+			new AutoResizer( $(this), config );
 		});
 
 		return this;
-	};
+	}
 
+	function AutoResizer(el, config) {
+		
+		config = this.config = $.extend(autoResize.defaults, config);
+		this.el = el;
+
+		this.nodeName = el[0].nodeName.toLowerCase();
+
+		this.originalHeight = el.height();
+		this.previousScrollTop = null;
+
+		this.value = el.val();
+
+		if (config.maxWidth === 'original') config.maxWidth = el.width();
+		if (config.minWidth === 'original') config.minWidth = el.width();
+		if (config.maxHeight === 'original') config.maxHeight = el.height();
+		if (config.minHeight === 'original') config.minHeight = el.height();
+
+		if (this.nodeName === 'textarea') {
+			el.css({
+				resize: 'none',
+				overflowY: 'hidden'
+			});
+		}
+
+		el.data('AutoResizer', this);
+
+		this.createClone();
+		this.injectClone();
+		this.bind();
+
+	}
+
+	AutoResizer.prototype = {
+
+		bind: function() {
+
+			var check = $.proxy(function(){
+				this.check();
+				return true;
+			}, this);
+
+			this.unbind();
+
+			this.el
+				.bind('keyup.autoResize', check)
+				//.bind('keydown.autoResize', check)
+				.bind('change.autoResize', check);
+			
+			this.check(null, true);
+
+		},
+
+		unbind: function() {
+			this.el.unbind('.autoResize');
+		},
+
+		createClone: function() {
+
+			var el = this.el,
+				clone = this.nodeName === 'textarea' ? el.clone() : $('<span/>');
+
+			this.clone = clone;
+
+			$.each(autoResize.cloneCSSProperties, function(i, p){
+				clone[0].style[p] = el.css(p);
+			});
+
+			clone
+				.removeAttr('name')
+				.removeAttr('id')
+				.attr('tabIndex', -1)
+				.addClass('___autoresizeclone')
+				.css(autoResize.cloneCSSValues);
+
+			if (this.nodeName === 'textarea') {
+				clone.height('auto');
+			} else {
+				clone.width('auto').css({
+					whiteSpace: 'nowrap'
+				});
+			}
+
+		},
+
+		check: function(e, immediate) {
+
+			var config = this.config,
+				clone = this.clone,
+				el = this.el,
+				value = el.val();
+
+			if (this.nodeName === 'input') {
+
+				clone.text(value);
+
+				// Calculate new width + whether to change
+				var cloneWidth = clone.width(),
+					newWidth = (cloneWidth + config.extraSpace) >= config.minWidth ?
+						cloneWidth + config.extraSpace : config.minWidth,
+					currentWidth = el.width();
+
+				newWidth = Math.min(newWidth, config.maxWidth);
+
+				if (
+					(newWidth < currentWidth && newWidth >= config.minWidth) ||
+					(newWidth >= config.minWidth && newWidth <= config.maxWidth)
+				) {
+
+					config.onResize.call(el);
+
+					el.scrollLeft(0);
+
+					config.animate && !immediate ?
+						el.stop(1,1).animate({
+							width: newWidth
+						}, config.animate)
+					: el.width(newWidth);
+
+				}
+
+				return;
+
+			}
+
+			// TEXTAREA
+			
+			clone.height(0).val(value).scrollTop(10000);
+			
+			var scrollTop = clone[0].scrollTop + config.extraSpace;
+				
+			// Don't do anything if scrollTop hasen't changed:
+			if (this.previousScrollTop === scrollTop) {
+				return;
+			}
+
+			this.previousScrollTop = scrollTop;
+			
+			if (scrollTop >= config.maxHeight) {
+				el.css('overflowY', '');
+				scrollTop = config.maxHeight;
+			} else {
+				el.css('overflowY', 'hidden');
+			}
+
+			if (scrollTop < config.minHeight) {
+				scrollTop = config.minHeight;
+			}
+
+			config.onResize.call(el);
+			
+			// Either animate or directly apply height:
+			config.animate && !immediate ?
+				el.stop(1,1).animate({
+					height: scrollTop
+				}, config.animate)
+				: el.height(scrollTop);
+			
+		},
+
+		destroy: function() {
+			console.log('asd');
+			this.unbind();
+			this.el.removeData('AutoResizer');
+			this.clone.remove();
+			delete this.el;
+			delete this.clone;
+		},
+
+		injectClone: function() {
+			(
+				autoResize.cloneContainer ||
+				(autoResize.cloneContainer = $('<arclones/>').appendTo('body'))
+			).append(this.clone);
+		}
+
+	};
+	
 })(jQuery);

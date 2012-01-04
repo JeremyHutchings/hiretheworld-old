@@ -360,7 +360,7 @@ $(function()
 
   // optionally, LE AUTOMAGICALLY AUTORESIZING TEXTAREA for everyone except IE
   if( !$.browser.msie )
-    $('textarea').autoResize(150);
+    $('textarea').autoResize();
 
   $('input, textarea, select').live('focus', function(ev) {
     active_element = $(this);

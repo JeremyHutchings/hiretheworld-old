@@ -46,7 +46,8 @@ function updateSection(section, name, id) {
       addAutocomplete(section.find('input[name="skill"]'), 0, false);
     }
 
-    $('textarea').autoResize(100);
+    $('.___autoresizeclone').remove();
+    $('textarea').autoResize();
     $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
 
     $('a.btn-submit-'+name).click(function(ev){
@@ -459,7 +460,7 @@ $(function(){
     });
   });
 
-  $('textarea').autoResize(150);
+  $('textarea').autoResize();
 
   // have to have it here or the height will get overwrite
   $('textarea#status').height($('div#status-box').height()-6);
