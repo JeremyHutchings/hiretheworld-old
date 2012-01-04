@@ -13,7 +13,7 @@
     <div class="span-15 last">
       <?= form_label('Payment Type:','subtype', array('class'=>'span-4 last align-right')) ?>
       <span style="color: red; float: left; margin-right: 20px;"> *</span>
-      <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last required"') ?> 
+      <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last required"') ?>
     </div>
 
     <div class="span-15 prepend-top last">
@@ -24,12 +24,22 @@
     </div>
 
     <div class="span-15 prepend-top last">
-      <span class="span-4 last align-right">+ Tax</span>
-      <span class="span-3-5 prepend-half bold" id="tax"><?= money(0) ?></span>
+      <span class="span-4 last align-right">Freelancer Amount</span>
+      <span class="span-3-5 prepend-half bold" id="escrow-amount"><?= money(0) ?></span>
     </div>
-    
+
+    <div class="span-15 prepend-top last">
+      <span class="span-4 last align-right">+ HiretheWorld Fee</span>
+      <span class="span-3-5 prepend-half bold" id="fee-amount"><?= money(0) ?></span>
+    </div>
+
+    <div class="span-15 prepend-top last">
+      <span class="span-4 last align-right">+ Tax</span>
+      <span class="span-3-5 prepend-half bold" id="tax-amount"><?= money(0) ?></span>
+    </div>
+
     <hr class="span-7 prepend-1" />
-    
+
     <div class="span-15 append-bottom last">
       <span class="span-4 last bold align-right">Total:</span>
       <span class="span-3-5 prepend-half bold" id="total-charge"><?= money(0) ?></span>
@@ -57,5 +67,6 @@
       <a class="action small silver" href="<?= site_url('freelance/assignments/payments').$assignment->id ?>">Cancel</a>
       <a class="action small" href="#" id="btn-submit">Make Payment</a>
     </div>
+
   </form>
 </div>
