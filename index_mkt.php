@@ -148,25 +148,6 @@
     return null;
   }
 
-  /*
-   * scan dynamic routes
-   *
-   * Return true if $request_uri is a dynamic route.
-   *
-   * @param   string
-   * @return  bool
-   */
-  function index_mkt_dynamic_route_exists($request_uri)
-  {
-    $dbconfig = (object)pre_ci_load_dbconfig();
-
-    $request_uri = ltrim($request_uri, '/');
-
-    $data = pre_ci_get_dynamic_route($dbconfig, $request_uri);
-
-    return (count($data) > 0);
-  }
-
   /**
    * scan database routes
    *
@@ -446,8 +427,7 @@
   }
 
   if ( ($request_uri !== '') &&
-       ( ! isset($appdirs[$request_dir]) ) &&
-       ( ! index_mkt_dynamic_route_exists($request_uri) )
+       ( ! isset($appdirs[$request_dir]) )
      )
   {
     // if we get into here, we are not in the normal set of paths for
