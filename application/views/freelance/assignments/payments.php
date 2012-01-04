@@ -1,6 +1,6 @@
 <div class="top-box span-5 first prepend-1">
   <span>In Escrow:</span>
-  <span class="right"><?= money(100) ?></span>
+  <span class="right"><?= money($ledger->summary->balance) ?></span>
   <? if( $this->auth_user->owns($job) ): ?>
     <a href="<?= site_url('freelance/assignments/fundEscrow').$assignment->id ?>" class="action small silver">Fund Escrow</a>
   <? else: ?>
@@ -9,20 +9,16 @@
 </div>
 <div class="top-box span-5">
   <span>Paid to Date:</span>
-  
-  <span class="right">
-  <? if( $this->auth_user->owns($job) ): ?>
-    <?= money($assignment->paidToDate()) ?>
-  <? elseif( $this->auth_user->id == $assignment->provider_id ): ?>
-    <?= money($assignment->receivedToDate()) ?>
-  <? endif ?>
-
-  </span>
+  <span class="right"><?= money($ledger->paid->credit) ?></span>
   <? if( $this->auth_user->owns($job) ): ?>
     <a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="action small">Make a Payment</a>
   <? else: ?>
     <a href="<?= site_url('freelance/assignments/requestPayment').$assignment->id ?>" class="action small">Request Payment</a>
   <? endif ?>
+</div>
+<div class="top-box span-2 prepend-1">
+  <span>Pending:</span>
+  <span class="right"><?= money($ledger->pending->balance) ?></span>
 </div>
 
 <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
@@ -38,9 +34,9 @@
     ?>
     <thead><?= $header ?></thead>
     <tbody>
-    <? 
-      foreach( $assignment->payments() as $payment ): 
-        $payment = $paymentObject->load($payment); 
+    <?
+      foreach( $assignment->payments() as $payment ):
+        $payment = $paymentObject->load($payment);
         $amount = ($this->auth_user->owns($assignment)) ? $payment->amount : $payment->amount * ( 1 - $assignment->feeRate() );
     ?>
       <tr>
