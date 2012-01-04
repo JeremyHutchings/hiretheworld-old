@@ -27,6 +27,12 @@
    */
   function pre_ci_load_config()
   {
+    static $cached_config = null;
+    if (is_array($cached_config))
+    {
+      return $cached_config;
+    }
+
     global $ci_config_path;
 
     global $root_path;
@@ -34,7 +40,8 @@
 
     require $root_path . '/' . $ci_config_path;
 
-    return $config;
+    $cached_config = $config;
+    return $cached_config;
   }
 
   /**
@@ -48,6 +55,12 @@
    */
   function pre_ci_load_dbconfig()
   {
+    static $cached_config = null;
+    if (is_array($cached_config))
+    {
+      return $cached_config;
+    }
+
     global $ci_dbconfig_path;
     global $active_group;
 
@@ -56,7 +69,8 @@
 
     require $root_path . '/' . $ci_dbconfig_path;
 
-    return $db[$active_group];
+    $cached_config = $db[$active_group];
+    return $cached_config;
   }
 
   /**
@@ -66,7 +80,8 @@
    * Function description
    *
    * @access  public
-   * @param type
+   * @param   string
+   * @param   string
    * @return  type
    */
   function pre_ci_remove_cipher_noise($data, $key)
@@ -99,8 +114,8 @@
    * Decrypt using Mcrypt
    *
    * @access  public
-   * @param string
-   * @param string
+   * @param   string
+   * @param   string
    * @return  string
    */
   function pre_ci_mcrypt_decode($data, $key)
@@ -127,8 +142,8 @@
    * Reverses the above process
    *
    * @access  public
-   * @param string
-   * @param string
+   * @param   string
+   * @param   string
    * @return  string
    */
   function pre_ci_decode($string, $key)
@@ -156,7 +171,7 @@
    * temporary slash markers back to actual slashes
    *
    * @access  private
-   * @param array
+   * @param   array
    * @return  string
    */
   function pre_ci_unserialize($data)
@@ -188,7 +203,7 @@
    * Return empty array if cookie is not available.
    *
    * @access  public (pre-ci)
-   * @param object (std object of config data)
+   * @param   object (std object of config data)
    * @return  array
    */
   function pre_ci_load_cookie($config)
@@ -234,9 +249,9 @@
    * Return empty array if user_data is not available.
    *
    * @access  public (pre-ci)
-   * @param object (std object of config data)
-   * @param object (std object of config data)
-   * @param string
+   * @param   object (std object of config data)
+   * @param   object (std object of config data)
+   * @param   string
    * @return  array
    */
   function pre_ci_load_session_userdata($config, $dbconfig, $session_id)
@@ -280,8 +295,8 @@
    * Return an array (controller, method) if found, or empty array
    *
    * @access  public (pre-ci)
-   * @param string
-   * @param string
+   * @param   object (std object of config data)
+   * @param   string
    * @return  array
    */
   function pre_ci_get_dynamic_route($dbconfig, $request_uri)
@@ -324,6 +339,232 @@
   }
 
   /**
+   * use database to map $request_uri to a new route
+   *
+   * This function may exit if a rule with a http status is run.
+   *
+   * Return false if a database rule is not run.  Else return the
+   * subsystem code that the rule belongs to.
+   *
+   * Database rules are sorted according to the descending length of the
+   * uri field.  If a rule can be run, and the rule is a rewrite, it is
+   * put into the global variable $EXTRA_ROUTES.
+   *
+   * Route keys follow the code igniter route format EXCEPT that (:any)
+   * means [^\/]+ instead of .+.  (:num) still means \d+.  A new symbol
+   * (:all) means .+.  The target field has $x regex expansion.  A valid
+   * pcre may be used for the key and is recognized by being enclosed in
+   * slashes.
+   *
+   * @access  public (pre-ci)
+   * @param   object (std object of config data)
+   * @param   string
+   * @return  mixed integer|false
+   */
+  function pre_ci_run_db_routing($dbconfig, $request_uri)
+  {
+    // split uri into segments
+    $temp = preg_split('/\//', $request_uri, 0, PREG_SPLIT_NO_EMPTY);
+    if (empty($temp))
+    {
+      return false;
+    }
+
+    $link = mysql_connect($dbconfig->hostname, $dbconfig->username, $dbconfig->password);
+    if (!$link)
+    {
+      // error handler to log to error log because I'm not sure why this is failing...
+      global $active_group;
+      error_log("could not log into database server with db config ($active_group): " . json_encode($dbconfig) . json_encode($_SERVER));
+      exit;
+    }
+
+    $subsystem = false;
+    if (mysql_select_db($dbconfig->database, $link))
+    {
+      // protect whatever is in $temp with mysql_real_escape_string
+      $segments = array();
+      $uri_buf = '';
+      foreach ($temp as $segment)
+      {
+        $uri_buf .= ($uri_buf == '') ? '' : '/';
+        $uri_buf .= mysql_real_escape_string($segment, $link);
+
+        $segments[] = "'$uri_buf'";
+      }
+
+      $uri_list = join(', ', $segments);
+      $sql = "SELECT * FROM routes WHERE uri IN ($uri_list) ORDER BY uri_length DESC, priority DESC, id ASC";
+
+      $result = mysql_query($sql);
+      if ($result)
+      {
+        while ($row = mysql_fetch_assoc($result, MYSQL_ASSOC))
+        {
+          $status = pre_ci_run_db_routing_helper($link, $row, $request_uri);
+          if ($status !== false)
+          {
+            $subsystem = $status;
+            break;
+          }
+
+        }
+
+        mysql_free_result($result);
+      }
+
+    }
+
+    mysql_close($link);
+
+    return $subsystem;
+  }
+
+  /**
+   * db routing helper
+   *
+   * Handle a route row and act according to mode.  If the row doesn't
+   * match, return false.  Else return the subsystem code and populate
+   * $EXTRA_ROUTES.
+   *
+   * Handle modes: 301, 302, 403, 404
+   *
+   * @access  private
+   * @param   resource
+   * @param   array
+   * @return  mixed integer|false
+   */
+  function pre_ci_run_db_routing_helper($link, $row, $request_uri)
+  {
+    $row = (object)$row;
+    $request_uri = preg_replace('/^\/?(.+?)\/?$/', '$1', $request_uri);
+
+    $key = (is_null($row->key)) ? $row->uri : $row->key;
+    $target = pre_ci_run_db_routing_helper_regex($key, $row->target, $request_uri);
+    if ($target === false)
+    {
+      return false;
+    }
+
+    if (is_null($row->mode) && (!empty($target)))
+    {
+      pre_ci_run_db_routing_helper_update_stats($link, $row->id);
+
+      // internal rerouting mode
+      global $EXTRA_ROUTES;
+      $EXTRA_ROUTES = array($request_uri => $target);
+
+      return (int)$row->subsystem;
+    }
+    else
+    {
+      // http status code mode
+      switch ($row->mode)
+      {
+        case 301 :
+        case 302 :
+        {
+          pre_ci_run_db_routing_helper_update_stats($link, $row->id);
+          header("Location: /$target", true, $row->mode);
+          exit;
+        }; break;
+        case 403 :
+        {
+          pre_ci_run_db_routing_helper_update_stats($link, $row->id);
+          header('HTTP/1.1 403 Forbidden');
+          exit;
+        }; break;
+        case 404 :
+        {
+          pre_ci_run_db_routing_helper_update_stats($link, $row->id);
+
+          // target the non-existent error_404 controller so that code
+          // igniter can handle the error
+          global $EXTRA_ROUTES;
+          $EXTRA_ROUTES = array($request_uri => 'error_404');
+
+          // handle error in the main app subsystem (0)
+          return 0;
+        }; break;
+
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * db routing helper
+   *
+   * Do a regular expression match on using $key as the pattern, and
+   * $request_uri as the subject.  Expand to $target if successful and
+   * return the result.  Return false if not matched.
+   *
+   * If $key is null, return $target.
+   *
+   * @access  private
+   * @param   string
+   * @param   string
+   * @param   string
+   * @return  mixed string|false
+   */
+  function pre_ci_run_db_routing_helper_regex($key, $target, $request_uri)
+  {
+    if (empty($key) || empty($target))
+    {
+      return $target;
+    }
+
+    // create regex pattern
+    // - escape $key if not already in regex mode
+    // - expand (:any) and (:num)
+    // - include ^ and $ anchors (even) if in regex mode
+    if (preg_match('/^\/(.+)\/$/', $key, $matches))
+    {
+      $key = $matches[1];
+
+      $key = str_replace('/', '\/', $key);
+      $key = str_replace('(:all)', '(.+)', $key);
+      $key = str_replace('(:any)', '([^\/]+)', $key);
+      $key = str_replace('(:num)', '(\d+)', $key);
+    }
+    else
+    {
+      $key = preg_quote($key);
+
+      $key = str_replace('/', '\/', $key);
+      $key = str_replace('\(\:all\)', '(.+)', $key);
+      $key = str_replace('\(\:any\)', '([^\/]+)', $key);
+      $key = str_replace('\(\:num\)', '(\d+)', $key);
+    }
+
+    $key = '/^' . $key . '$/';
+
+    return (preg_match($key, $request_uri)) ? preg_replace($key, $target, $request_uri) : false;
+  }
+
+  /**
+   * db routing helper
+   *
+   * Keep stats in the access_* fields of the routes table.
+   *
+   * Return result of update query.
+   *
+   * @access  private
+   * @param   resource
+   * @param   integer
+   * @return  bool
+   */
+  function pre_ci_run_db_routing_helper_update_stats($link, $id)
+  {
+    $id = (int)$id;
+    $sql = "UPDATE routes SET access_count = access_count + 1, access_time = now() WHERE id = $id";
+
+    return mysql_query($sql, $link);
+  }
+
+  /**
    * Look up encryption settings based on requested $strength
    *
    * $strength can be:
@@ -347,8 +588,8 @@
    * - init_vect: iv data (available if $generate_iv is true)
    *
    * @access  public
-   * @param string
-   * @param bool
+   * @param   string
+   * @param   bool
    * @return  object
    */
   function pre_ci_crypt_params($strength = null, $generate_iv = false)
@@ -406,9 +647,9 @@
    * Return false on error.
    *
    * @access  public
-   * @param string
-   * @param string
-   * @param string
+   * @param   string
+   * @param   string
+   * @param   string
    * @return  string
    */
   function pre_ci_encrypt_data($data, $key, $strength = NULL)
@@ -433,9 +674,9 @@
    * Return false on error.
    *
    * @access  public
-   * @param string
-   * @param string
-   * @param string
+   * @param   string
+   * @param   string
+   * @param   string
    * @return  string
    */
   function pre_ci_decrypt_data($data, $key, $strength = NULL)
@@ -474,8 +715,8 @@
    * Return false on error.
    *
    * @access  public
-   * @param string
-   * @param string
+   * @param   string
+   * @param   string
    * @return  string
    */
   function pre_ci_encode_encrypt_object($data, $strength = null)
@@ -534,7 +775,7 @@
    * Return false on error.
    *
    * @access  public
-   * @param string
+   * @param   string
    * @return  object
    */
   function pre_ci_decode_decrypt_object($data)
@@ -585,7 +826,7 @@
    * and removes trailing padding.
    *
    * @access  public
-   * @param string
+   * @param   string
    * @return  string
    */
   function pre_ci_base64url_encode($str)
@@ -601,7 +842,7 @@
    * standard base64 encoding.
    *
    * @access  public
-   * @param string
+   * @param   string
    * @return  string
    */
   function pre_ci_base64url_decode($str)
