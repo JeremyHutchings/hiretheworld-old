@@ -39,13 +39,13 @@
   float: left;
   overflow: visible;
   white-space: nowrap;
-  z-index: 999;
+  z-index: 95;
 }
 
 .navbar .right {
   position: relative;
   top: 2px;
-  z-index: 999;
+  z-index: 95;
 }
 
 /* Divider in the left-hand menus*/

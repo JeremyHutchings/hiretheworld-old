@@ -146,6 +146,13 @@ $route['viral-contests/brief/(:any)/(:num)'] = "viral-contests/contests/brief/$2
 $route['users/notify/all'] = "users/notifyAll";
 $route['users/notify/all/(:num)'] = "users/notifyAll/$1";
 
+// insert extra routes
+global $EXTRA_ROUTES;
+if (isset($EXTRA_ROUTES))
+{
+  $route += $EXTRA_ROUTES;
+  unset($EXTRA_ROUTES);
+}
 
 /* End of file routes.php */
 /* Location: ./application/config/routes.php */
