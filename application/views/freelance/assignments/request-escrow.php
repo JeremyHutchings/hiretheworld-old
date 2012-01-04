@@ -46,7 +46,7 @@
     </div>
 
     <div class="span-6 prepend-10 last prepend-top">
-      <a class="action small silver" href="<?= site_url('freelance/assignments/payments').$assignment->id ?>">Cancel</a>
+      <a class="action small silver" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
       <a class="action small" href="#" id="btn-submit">Send Request</a>
     </div>
 
