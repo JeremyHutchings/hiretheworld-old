@@ -47,7 +47,6 @@
     'dt_styles',
     'dt_users',
     'dt_winners_comments',
-    'dynamic_routes',
     'email_queue',
     'employers',
     'expenses',
