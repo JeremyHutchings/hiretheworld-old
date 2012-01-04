@@ -75,7 +75,7 @@
               <? if( $application->invited ): ?>
               <span id = "divider"></span>
               <span class = "icon-invitation-applied">
-                Invitation Accepted
+                Invited Applicant
               </span>
             <? endif ?>
             </div>
