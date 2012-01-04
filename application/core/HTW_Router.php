@@ -92,20 +92,6 @@ class HTW_Router extends CI_Router {
       return $segments;
     }
 
-    require_once BASEPATH.'database/DB.php';
-    $db = &DB();
-    $dynamic_route = $db->where( array('uri'=>$segments[0]) )->get('dynamic_routes');
-
-    if( $dynamic_route->num_rows() == 1 )
-    {
-      $parameters = $segments;
-      $dynamic_route = $dynamic_route->row();
-      $segments[0] = $dynamic_route->controller;
-      $segments[1] = $dynamic_route->method;
-      $segments = array_merge($segments,$parameters);
-      return $segments;
-    }
-
     // If we've gotten this far it means that the URI does not correlate to a valid
     // controller class.  We will now see if there is an override
     if ( ! empty($this->routes['404_override']))
