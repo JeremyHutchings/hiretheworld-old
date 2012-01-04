@@ -287,58 +287,6 @@
   }
 
   /**
-   * Get dynamic route
-   *
-   * Get dynamic route from the database.  {$request_uri, $app_name} is
-   * a unique index.
-   *
-   * Return an array (controller, method) if found, or empty array
-   *
-   * @access  public (pre-ci)
-   * @param   object (std object of config data)
-   * @param   string
-   * @return  array
-   */
-  function pre_ci_get_dynamic_route($dbconfig, $request_uri)
-  {
-    $data = array();
-
-    $link = mysql_connect($dbconfig->hostname, $dbconfig->username, $dbconfig->password);
-    if ($link)
-    {
-      if (mysql_select_db($dbconfig->database, $link))
-      {
-        $request_uri = preg_replace('/^\/?(.+?)\/?$/', '$1', $request_uri);
-        $request_uri = mysql_real_escape_string($request_uri);
-        $sql = "SELECT controller, method FROM dynamic_routes WHERE uri = '$request_uri' LIMIT 1";
-
-        $result = mysql_query($sql);
-        if ($result)
-        {
-          $row = mysql_fetch_array($result, MYSQL_ASSOC);
-          if ($row)
-          {
-            $data = array($row['controller'], $row['method']);
-          }
-
-          mysql_free_result($result);
-        }
-
-      }
-
-      mysql_close($link);
-    }
-    else
-    {
-      // error handler to log to error log because I'm not sure why this is failing...
-      global $active_group;
-      error_log("could not log into database server with db config ($active_group): " . json_encode($dbconfig) . json_encode($_SERVER));
-    }
-
-    return $data;
-  }
-
-  /**
    * use database to map $request_uri to a new route
    *
    * This function may exit if a rule with a http status is run.
