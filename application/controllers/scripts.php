@@ -468,7 +468,7 @@ class Scripts extends CI_Controller {
         $t_index--;
       }
     }
-    echo $w_index .' out of '.count($withdrawals).' was recorded';
+    echo $w_index .' out of '.$t_index.' was recorded';
   }
 
   /*function sendMail()
