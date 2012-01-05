@@ -178,9 +178,10 @@ class Ledger extends BaseModel
     'htwcredit'   => 2,     // htw credit
     'htwdiscount' => 4,     // htw discount
 
-    'external'    => 8192,  // set if this is an external transation that should not normally be reversed
+    'external'    => 4096,  // set if this is an external transation that should not normally be reversed
+    'cancelled'   => 8192,  // set if a proposed transaction was cancelled
     'completed'   => 16384, // set if a pending transaction has been completed
-    'reversed'    => 32768  // set if a transaction has been reversed
+    'reversed'    => 32768, // set if a transaction has been reversed
   );
 
   // tolerance when comparing floating point numbers
@@ -2311,6 +2312,22 @@ class Ledger extends BaseModel
     // patch status to cancelled
     $ci = &get_instance();
     $status = $ci->db->set('status', self::$_STATUS['cancelled'])->where('transaction_id', $last_transaction_id)->update($source->_table);
+    if (!$status)
+    {
+      self::reverseTransactionIds($transaction_ids);
+      return false;
+    }
+
+    // patch parent ids to original transaction id
+    $status = $ci->db->set('parent_id', $transaction_id)->where_in('transaction_id', $transaction_ids)->update($source->_table);
+    if (!$status)
+    {
+      self::reverseTransactionIds($transaction_ids);
+      return false;
+    }
+
+    // patch proposed attribute to cancelled
+    $status = $ci->db->set('attr', 'attr | ' . Ledger::$_ATTR['cancelled'], false)->where('status', Ledger::$_STATUS['proposed'])->where_in('transaction_id', $transaction_ids + array($transaction_id => $transaction_id))->update($source->_table);
     if (!$status)
     {
       self::reverseTransactionIds($transaction_ids);
