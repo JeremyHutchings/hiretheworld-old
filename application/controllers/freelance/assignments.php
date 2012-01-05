@@ -85,13 +85,21 @@ class Assignments extends CI_Controller {
       $freelancer_id = $this->assignment->application()->provider_id;
 
       $summary = Ledger::summary($owner_id, $project_id);
-      $paid = Ledger::summary($freelancer_id, $project_id);
+      $employer_paid = Ledger::summary($owner_id, $project_id, Ledger::$_TYPE['default']);
+      $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
       $pending = Ledger::summary($owner_id, $project_id, false, Ledger::$_STATUS['pending']);
+      $proposed = Ledger::summary($owner_id, $project_id, false, Ledger::$_STATUS['proposed']);
+
+      $summary = $this->totalAmountParts($this->assignment, $summary->balance);
+      $pending = $this->totalAmountParts($this->assignment, $pending->balance);
+      $proposed = $this->totalAmountParts($this->assignment, $proposed->balance);
 
       $ledger = new stdClass;
       $ledger->summary = $summary;
-      $ledger->paid = $paid;
+      $ledger->employer_paid = $employer_paid;
+      $ledger->freelancer_paid = $freelancer_paid;
       $ledger->pending = $pending;
+      $ledger->proposed = $proposed;
 
       $data['ledger'] = $ledger;
 
@@ -566,6 +574,7 @@ class Assignments extends CI_Controller {
           {
             // enough funds in escrow: do a direct transfer
             $this->transferEscrowFunds($this->assignment, $amount, $note);
+            Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
           }
           else
           {
@@ -575,7 +584,7 @@ class Assignments extends CI_Controller {
             if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', true))
             {
               // project account is fully funded: do a direct transfer
-              Ledger::withdrawProject($amount, $freelancer_id, $project_id, null, $note);
+              Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
             }
             else
             {

@@ -1,24 +1,39 @@
-<div class="top-box span-5 first prepend-1">
-  <span>In Escrow:</span>
-  <span class="right"><?= money($ledger->summary->balance) ?></span>
+<div class="span-5 first prepend-1">
+  <div>In Escrow:</div>
+  <span class="span-3">Total</span>
+  <span class="span-2 last"><?= money($ledger->summary->total) ?></span>
+  <span class="span-3">Available</span>
+  <span class="span-2 last"><?= money($ledger->summary->escrow) ?></span>
   <? if( $this->auth_user->owns($job) ): ?>
     <a href="<?= site_url('freelance/assignments/fundEscrow').$assignment->id ?>" class="action small silver">Fund Escrow</a>
   <? else: ?>
     <a href="<?= site_url('freelance/assignments/requestEscrow').$assignment->id ?>" class="action small silver">Request Deposit</a>
   <? endif ?>
 </div>
-<div class="top-box span-5">
-  <span>Paid to Date:</span>
-  <span class="right"><?= money($ledger->paid->credit) ?></span>
+<div class="span-5">
+  <div>Paid to Date:</div>
+  <span class="span-3">Total</span>
+  <span class="span-2 last"><?= money($ledger->employer_paid->debit) ?></span>
+  <span class="span-3">Freelancer</span>
+  <span class="span-2 last"><?= money($ledger->freelancer_paid->credit) ?></span>
   <? if( $this->auth_user->owns($job) ): ?>
     <a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="action small">Make a Payment</a>
   <? else: ?>
     <a href="<?= site_url('freelance/assignments/requestPayment').$assignment->id ?>" class="action small">Request Payment</a>
   <? endif ?>
 </div>
-<div class="top-box span-2 prepend-1">
-  <span>Pending:</span>
-  <span class="right"><?= money($ledger->pending->balance) ?></span>
+<div class="span-5 prepend-1">
+  <div>Requested:</div>
+  <span class="span-3">Total</span>
+  <span class="span-2 last"><?= money($ledger->proposed->total) ?></span>
+  <span class="span-3">Available</span>
+  <span class="span-2 last"><?= money($ledger->proposed->escrow) ?></span>
+
+  <div>Pending:</div>
+  <span class="span-3">Total</span>
+  <span class="span-2 last"><?= money($ledger->pending->total) ?></span>
+  <span class="span-3">Available</span>
+  <span class="span-2 last"><?= money($ledger->pending->escrow) ?></span>
 </div>
 
 <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
