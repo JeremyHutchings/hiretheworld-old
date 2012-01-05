@@ -2422,7 +2422,7 @@ class Ledger extends BaseModel
    *
    * See method ledgerFilter for parameter definitions.
    *
-   * Returns an array of obect:
+   * Returns an array of object:
    * - pairs: raw transaction pairs data
    * - route: source user, source project id, target user, payment method => ...
    * - charges: user, payment method => amount
