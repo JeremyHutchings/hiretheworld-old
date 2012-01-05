@@ -222,7 +222,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
 
-    if( $this->auth_user->owns($this->assignment->job()) )
+    if ($this->auth_user->owns($this->assignment->job()))
     {
       $this->load->model('payment', 'payment', true);
 
@@ -255,7 +255,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
 
-    if( $this->auth_user->owns($this->assignment->job()) )
+    if ($this->auth_user->owns($this->assignment->job()))
     {
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
@@ -341,7 +341,7 @@ class Assignments extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->assignment->read($id);
 
-      if( $this->auth_user->owns($this->assignment->job()) )
+      if ($this->auth_user->owns($this->assignment->job()))
       {
         $this->load->model('reason', 'reason', true);
         $this->load->model('rating', 'rating', true);
@@ -560,9 +560,9 @@ class Assignments extends CI_Controller {
   public function processPayment()
   {
     $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
+    $this->assignment->read($this->input->post('source_id'));
 
-    if( $this->auth_user->owns( $this->assignment->job() ) )
+    if ($this->auth_user->owns( $this->assignment->job()))
     {
       // sanitize payment amount
       $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
@@ -620,9 +620,9 @@ class Assignments extends CI_Controller {
         }
         else
         {
-          $a = '<a href="' . site_url('/financials/payments/'). '">';
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
           $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
-          redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+          redirect("freelance/applications/view/$job_id/$provider_id");
         }
 
       }
@@ -647,9 +647,9 @@ class Assignments extends CI_Controller {
   public function processEscrow()
   {
     $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
+    $this->assignment->read($this->input->post('source_id'));
 
-    if( $this->auth_user->owns( $this->assignment->job() ) )
+    if ($this->auth_user->owns( $this->assignment->job()))
     {
       // sanitize payment amount
       $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
@@ -672,9 +672,9 @@ class Assignments extends CI_Controller {
         }
         else
         {
-          $a = '<a href="' . site_url('/financials/payments/'). '">';
+          $a = '<a href="' . site_url('/financials/payments/') . '">';
           $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
-          redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+          redirect("freelance/applications/view/$job_id/$provider_id");
         }
 
       }
@@ -696,7 +696,7 @@ class Assignments extends CI_Controller {
   public function processPaymentRequest()
   {
     $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
+    $this->assignment->read($this->input->post('source_id'));
 
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
@@ -737,7 +737,7 @@ class Assignments extends CI_Controller {
   public function processEscrowRequest()
   {
     $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
+    $this->assignment->read($this->input->post('source_id'));
 
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
@@ -778,14 +778,14 @@ class Assignments extends CI_Controller {
   /**
    * cancel escrow request with $transaction_id
    */
-  public function cancelEscrowRequest($source_id, $id)
+  public function cancelEscrowRequest($source_id, $transaction_id)
   {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($source_id);
 
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
-      Ledger::rejectTransfer($id);
+      Ledger::rejectTransfer($transaction_id);
 
       $this->session->set_usermsg(2, 'You have successfully cancelled this request.');
     }
@@ -800,15 +800,85 @@ class Assignments extends CI_Controller {
   /**
    * handle approval of escrow request with $transaction_id
    */
-  public function approveEscrowRequest($source_id, $id)
+  public function approveEscrowRequest($source_id, $transaction_id)
   {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($source_id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ($this->auth_user->owns($this->assignment->job()) && is_array($transaction_pairs))
+    {
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      $amount = $transaction_pair[0]->debit;
+      $amounts = $this->totalAmountParts($this->assignment, $amount);
+
+      $data['amounts'] = $amounts;
+      $data['note'] = $transaction_pair[0]->note;
+      $data['transaction_id'] = $transaction_id;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/fund-escrow');
+      $data['section'] = 'payments';
+      $data['page'] = 'approve-escrow';
+      $data['view'] = 'assignments/view';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s owner before funding escrow account.');
+      redirect('users/login');
+    }
+
   }
 
   /**
    * process escrow request approval with $transaction_id
    */
-  public function processEscrowApproval($source_id, $id)
+  public function processEscrowApproval($source_id, $transaction_id)
   {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($source_id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ($this->auth_user->owns( $this->assignment->job()) && is_array($transaction_pairs))
+    {
+/// *************************** ESCROW GOES HERE ***********************
+
+      // Allow the client to pay only if he has a verified payment method or has enough money on his account
+      if ($this->auth_user->hasVerifiedPaymentMethod())
+      {
+        $transaction_pair = $transaction_pairs[$transaction_id];
+
+        // get values
+        $amount = $transaction_pair[0]->debit;
+        $note = $transaction_pair[0]->note;
+
+        $this->addEscrowFunds($this->assignment, $amount, $note, false);
+        $amounts = $this->rawAmountParts($this->assignment, $amount);
+
+        $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+      }
+      else
+      {
+        $a = '<a href="' . site_url('/financials/payments/') . '">';
+        $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
+        redirect("freelance/applications/view/$job_id/$provider_id");
+      }
+
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not fund escrow account for this job.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
   }
 
   public function endAssignment($id)
@@ -817,7 +887,7 @@ class Assignments extends CI_Controller {
     $this->load->model('reason', 'reason', true);
     $this->assignment->read($id);
 
-    if( $this->auth_user->owns($this->assignment->job()) )
+    if ($this->auth_user->owns($this->assignment->job()))
     {
       // sanitize payment amount
       $this->form_validation->set_rules('amount', 'Final Payment', 'required|abs|round[2]');
@@ -995,7 +1065,7 @@ class Assignments extends CI_Controller {
   public function refund()
   {
     $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
+    $this->assignment->read($this->input->post('source_id'));
 
     if( $this->auth_user->isAssignedTo($this->assignment) )
     {

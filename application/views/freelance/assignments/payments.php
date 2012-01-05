@@ -88,7 +88,7 @@
                 $action_class = 'class="action yellow tiny"';
                 if ($this->auth_user->owns($job))
                 {
-                  $action_href = 'href="#"';
+                  $action_href = 'href="' . site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
                   $action = "<div>$action</div><a $action_class $action_href>Approve</a>";
                 }
                 else
