@@ -80,18 +80,30 @@ class Assignments extends CI_Controller {
 
       $this->load->model('payment', 'payment', true);
 
-      $owner_id = $this->assignment->client()->id;
+      $employer_id = $this->assignment->client()->id;
       $project_id = $this->assignment->project_get_project_id();
       $freelancer_id = $this->assignment->application()->provider_id;
 
-      $summary = Ledger::summary($owner_id, $project_id);
-      $employer_paid = Ledger::summary($owner_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+      $summary = Ledger::summary($employer_id, $project_id);
+      $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
       $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
-      $pending = Ledger::summary($owner_id, $project_id, false, Ledger::$_STATUS['pending']);
-      $proposed = Ledger::summary($owner_id, $project_id, false, Ledger::$_STATUS['proposed']);
+      $pending = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending']);
+      $proposed = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['proposed']);
       $summary = $this->totalAmountParts($this->assignment, $summary->balance);
       $pending = $this->totalAmountParts($this->assignment, $pending->balance);
       $proposed = $this->totalAmountParts($this->assignment, $proposed->balance);
+
+      // employer and freelancer transaction ids may intersect
+      $employer_transaction_ids = Ledger::listTransactionIds($employer_id, $project_id, false, false);
+      $freelancer_transaction_ids = Ledger::listTransactionIds($freelancer_id, $project_id, false, false);
+
+      $employer_transaction_ids = (is_array($employer_transaction_ids)) ? $employer_transaction_ids : array();
+      $freelancer_transaction_ids = (is_array($freelancer_transaction_ids)) ? $freelancer_transaction_ids : array();
+      $transaction_ids = $employer_transaction_ids + $freelancer_transaction_ids;
+
+      $transaction_pairs = Ledger::listTransactionPairs($transaction_ids);
+      $transaction_pairs = (is_array($transaction_pairs)) ? $transaction_pairs : array();
+      krsort($transaction_pairs);
 
       $ledger = new stdClass;
       $ledger->summary = $summary;
@@ -100,6 +112,11 @@ class Assignments extends CI_Controller {
       $ledger->pending = $pending;
       $ledger->proposed = $proposed;
 
+      $data['employer_id'] = $employer_id;
+      $data['freelancer_id'] = $freelancer_id;
+      $data['project_id'] = $project_id;
+
+      $data['transaction_pairs'] = $transaction_pairs;
       $data['ledger'] = $ledger;
 
       $data['assignment'] = $this->assignment;
@@ -620,7 +637,7 @@ class Assignments extends CI_Controller {
       $this->session->set_usermsg(4, 'You may not make a payment for this job.');
     }
 
-    redirect('freelance/assignments/payments/'.$this->assignment->id);
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
   }
 
   /**
@@ -673,7 +690,7 @@ class Assignments extends CI_Controller {
       $this->session->set_usermsg(4, 'You may not fund escrow account for this job.');
     }
 
-    redirect('freelance/assignments/payments/'.$this->assignment->id);
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
   }
 
   public function processPaymentRequest()
@@ -714,7 +731,7 @@ class Assignments extends CI_Controller {
       $this->session->set_usermsg(4, 'You may not request payments for this job.');
     }
 
-    redirect('freelance/assignments/payments/'.$this->assignment->id);
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
   }
 
   public function processEscrowRequest()
@@ -755,7 +772,43 @@ class Assignments extends CI_Controller {
       $this->session->set_usermsg(4, 'You may not request funding for this job.');
     }
 
-    redirect('freelance/assignments/payments/'.$this->assignment->id);
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * cancel escrow request with $transaction_id
+   */
+  public function cancelEscrowRequest($source_id, $id)
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($source_id);
+
+    if( $this->auth_user->id == $this->assignment->provider_id )
+    {
+      Ledger::rejectTransfer($id);
+
+      $this->session->set_usermsg(2, 'You have successfully cancelled this request.');
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not cancel this request.');
+    }
+
+    redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * handle approval of escrow request with $transaction_id
+   */
+  public function approveEscrowRequest($source_id, $id)
+  {
+  }
+
+  /**
+   * process escrow request approval with $transaction_id
+   */
+  public function processEscrowApproval($source_id, $id)
+  {
   }
 
   public function endAssignment($id)
