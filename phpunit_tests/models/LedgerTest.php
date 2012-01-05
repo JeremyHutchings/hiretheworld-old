@@ -553,11 +553,11 @@ class LedgerTest extends CIUnit_TestCase
 
     $results = Ledger::listTransactionIds(1, null);
     $this->assertEquals(1, count($results));
-    $this->assertEquals(1, $results[0], "transaction id exists for user 1");
+    $this->assertEquals(1, $results[1], "transaction id exists for user 1");
 
     $results = Ledger::listTransactionIds(2, null, false, 2);
     $this->assertEquals(1, count($results));
-    $this->assertEquals(3, $results[0], "(in progress) transaction id exists for user 1");
+    $this->assertEquals(3, $results[3], "(in progress) transaction id exists for user 1");
   }
 
   /**

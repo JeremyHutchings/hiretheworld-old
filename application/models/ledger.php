@@ -830,6 +830,7 @@ class Ledger extends BaseModel
    * See method ledgerFilter for parameter definitions.
    *
    * Like listTransactions, but only returns distinct transaction ids.
+   * Array format is ($key => $key).
    *
    * @return mixed array|false
    */
@@ -843,7 +844,14 @@ class Ledger extends BaseModel
       $ci = &get_instance();
       $ci->load->helper('array');
 
-      return extract_subelements_from_array($results, 'transaction_id');
+      $temp_ids = extract_subelements_from_array($results, 'transaction_id');
+      $transaction_ids = array();
+      foreach ($temp_ids as $value)
+      {
+        $transaction_ids[$value] = $value;
+      }
+
+      return $transaction_ids;
     }
 
     return false;
@@ -2422,7 +2430,7 @@ class Ledger extends BaseModel
    *
    * See method ledgerFilter for parameter definitions.
    *
-   * Returns an array of obect:
+   * Returns an array of object:
    * - pairs: raw transaction pairs data
    * - route: source user, source project id, target user, payment method => ...
    * - charges: user, payment method => amount
