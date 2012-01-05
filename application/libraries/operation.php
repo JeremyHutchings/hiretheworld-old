@@ -82,7 +82,6 @@ class Operation
     {
       $transaction_ids += ledger::addDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Discount for promo code '.$contest->promoCode()->code, $invoice->id);
       $transaction_ids += ledger::useDiscount($adjustment, $contest->owner_id, $global_project_id, null, 'Convert Discount to cash');
-      $transaction_ids += ledger::transfer( $adjustment, $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, null, null, null, 'Transfer the discount to HTW for '.$contest->name);
     }
 
     // Transfer the tax from the project account to HTW
@@ -394,8 +393,14 @@ class Operation
     $transaction_ids += ledger::transfer( $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['commission'], null, null, 'Commission for '.$assignment->application()->provider_title, $invoice->id );
 
     // Make a pending transfer from the project account to the receiver's account
-    if( !ledger::pendingTransfer($amount - $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], null, 'Credit transfer for assignment "'.$assignment->application()->provider_title.'"', $invoice->id, null, true, $payment_info) )
+    if
+    ( 
+      !ledger::pendingTransfer($amount - $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], null, 'Pending Credit transfer for assignment "'.$assignment->application()->provider_title.'"', $invoice->id, null, true, $payment_info)
+      or
+      !ledger::pendingTransfer($amount - $commission, $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, null, ledger::$_TYPE['default'], null, 'Pending release of funds for assignment "'.$assignment->application()->provider_title.'"', null, null, true) 
+    )
     {
+
       ledger::reverseTransactionIds( $transaction_ids );
       return false;
     }

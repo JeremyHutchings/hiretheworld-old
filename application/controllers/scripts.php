@@ -295,6 +295,7 @@ class Scripts extends CI_Controller {
     $p_index = 0; 
     $w_index = 0;
     $wp_index = 0;
+    $wt_index = 0;
     foreach( $contests as $contest )
     {
       $this->project->load( $contest );
@@ -317,6 +318,7 @@ class Scripts extends CI_Controller {
         echo 'Project id '.$this->project->id.' Was not Recorded. <br />';
       foreach( $this->project->winners() as $winner )
       {
+        $wt_index++;
         $this->winner->load($winner); 
         if( $this->operation->payDCWinner( $this->winner ) )
           $w_index++;
@@ -331,7 +333,9 @@ class Scripts extends CI_Controller {
         }
       }
     }
-    echo $p_index .' out of '.count($contests).' projects were recorded';
+    echo $p_index .' out of '.count($contests).' projects were recorded<br />';
+    echo $w_index.' out of '.$wt_index.' winners were queued<br />';
+    echo $wp_index.' out of '.$wt_index.' winners were released';
   }
 
   /*
@@ -403,7 +407,10 @@ class Scripts extends CI_Controller {
           echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
       }
     }
-    echo $a_index. ' out of '.$p_index.' were recorded';
+    if( ledger::completeTransfer() )
+      echo $a_index. ' out of '.$p_index.' were recorded';
+    else
+      echo 'Couldnt complete transfers';
   }
 
   function fixWithdrawals()
@@ -445,8 +452,9 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('withdrawal');
     $this->load->library('operation');
-//    $withdrawals = $this->withdrawal->all();
-    $withdrawals = $this->withdrawal->db->where('user_id', 2008)->get('withdrawals')->result();
+    $this->load->model_only('ledger');
+    $withdrawals = $this->withdrawal->get( array('id'=>180) );
+    //$withdrawals = $this->withdrawal->all();
     $t_index = count( $withdrawals );
     $w_index = 0;
     foreach( $withdrawals as $withdrawal )
@@ -458,7 +466,7 @@ class Scripts extends CI_Controller {
           $w_index++;
         else
         {
-          echo 'Withdrawal id '.$this->withdrawal->id.' was not recorded.<strong> User Id: '. $this->withdrawal->user_id. '</strong><br />';
+          echo 'Withdrawal id '.$this->withdrawal->id.' was not recorded.<strong> <a href="'.site_url('admin/loginAs/'.$this->withdrawal->user_id).'">User Id</a>: '. $this->withdrawal->user_id. '</strong> and <strong> Balance: '.ledger::balance($this->withdrawal->user_id).'</strong> and tried to withdraw <strong>'.$this->withdrawal->amount.'</strong><br />';
         }
       }
       else
@@ -469,6 +477,21 @@ class Scripts extends CI_Controller {
       }
     }
     echo $w_index .' out of '.$t_index.' was recorded';
+  }
+
+  /* 
+  * Add credit to accounts to balance things like refunded contests
+  *
+  *
+  */
+  function fixCredits()
+  {
+    $this->load->model('ledger');
+    $credits = array( 
+      array('amount'=>180, 'user_id'=>2008, 'note'=>'Prize for refunded contest Holistic Hount')
+    );
+    foreach( $credits as $credit )
+      ledger::transfer( $credit['amount'], null, null, ledger::$_TYPE['default'], null, $credit['user_id'], null, ledger::$_TYPE['default'], null, null, $credit['note'] );
   }
 
   /*function sendMail()
