@@ -100,7 +100,7 @@ $(function(){
         if(data.success == true) {
           var ts = new Date().getTime();
           $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
-            msgs.html(data).change();
+            msgs.find('div.interview-thread').html(data).change();
             form.find('.body').val('');
           });
           form.find('input[name="attachment"]').val('');

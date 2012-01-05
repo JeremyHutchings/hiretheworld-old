@@ -798,7 +798,7 @@ function get_assets($path)
       /* assets for assignments controller */
     case 'freelance/assignments/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/view.js');
+      $assets['scripts'] = array();
       break;
     case 'freelance/assignments/discussion':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/interview.css'));
@@ -806,7 +806,7 @@ function get_assets($path)
       break;
     case 'freelance/assignments/payments':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/payments.js');
+      $assets['scripts'] = array();
       break;
     case 'freelance/assignments/payment-form':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'path-to-x.css'));
