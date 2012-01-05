@@ -2262,6 +2262,49 @@ class Ledger extends BaseModel
   }
 
   /**
+   * mark proposed transfer as completed
+   *
+   * Mark proposed transfer as completed and add balancing transactions.
+   * Return balancing transaction id.
+   *
+   * @param integer
+   * @param string
+   * @return mixed array|false
+   */
+  public static function markTransferCompleted($transaction_id, $note = null)
+  {
+    // read the transaction id and create records to balance that
+    // transaction
+    $source = new self;
+    if (!$source->readTransaction($transaction_id))
+    {
+      return false;
+    }
+
+    $target = new self;
+    if (!$target->readTransaction($transaction_id, false))
+    {
+      return false;
+    }
+
+    $last_transaction_id = self::transferHelperPrimitive($target->credit, $target->user_id, $target->project_id, $target->type, $target->attr, $source->user_id, $source->project_id, $source->type, $source->attr, $source->currency, $note, null, $source->transaction_id);
+    if ($last_transaction_id === false)
+    {
+      return false;
+    }
+
+    // patch status to proposed, attribute to completed
+    $ci = &get_instance();
+    $status = $ci->db->set('status', self::$_STATUS['proposed'])->set('attr', 'attr | ' . Ledger::$_ATTR['completed'], false)->where_in('transaction_id', array($transaction_id, $last_transaction_id))->update($source->_table);
+    if (!$status)
+    {
+      return false;
+    }
+
+    return array($last_transaction_id => $last_transaction_id);
+  }
+
+  /**
    * reject a proposed transfer
    *
    * Reject a proposed transfer by balancing out the proposed transfer
