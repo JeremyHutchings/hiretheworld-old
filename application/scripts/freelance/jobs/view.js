@@ -39,6 +39,37 @@ $(function(){
     }    
   });
 
+  $('.pending').qtip({
+    content: $('.pending').next('.pending-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'right center',
+      at: 'left center',
+      adjust: {x : -2, y: 0}
+    },
+    show: 'mouseover',
+    hide: {
+      event: 'mouseout',
+      delay: 2000
+    }
+  });
+
+  $('.invite').qtip({
+    content: $('.invite').next('.invite-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+      adjust: {x : 0, y: 2}
+    },
+    show: 'mouseover',
+    hide: 'mouseout'
+  });
+
   $('input[name="provider_title"]').qtip({
     content: 'Ex. Art Director, Junior Writer, Data Entry Assistant',
     style: {
