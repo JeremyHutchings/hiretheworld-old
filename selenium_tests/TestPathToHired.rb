@@ -364,8 +364,8 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true $driver[:link_text => 'Yes'].displayed?
 
     browse_home
-    assert_true $driver[:xpath => "//div[@id='dashboard']//div[@id='notificationsDropdown']/div/table/tbody/tr/td[1]/a"].displayed?
-    click $driver[:xpath => "//div[@id='dashboard']//div[@id='notificationsDropdown']/div/table/tbody/tr/td[1]/a"]
+    assert_true $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"].displayed?
+    click $driver[:xpath => "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a"]
     first_page_asserts
   end
 
