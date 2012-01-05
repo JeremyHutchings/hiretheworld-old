@@ -85,11 +85,10 @@ class Assignments extends CI_Controller {
       $freelancer_id = $this->assignment->application()->provider_id;
 
       $summary = Ledger::summary($owner_id, $project_id);
-      $employer_paid = Ledger::summary($owner_id, $project_id, Ledger::$_TYPE['default']);
+      $employer_paid = Ledger::summary($owner_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
       $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
       $pending = Ledger::summary($owner_id, $project_id, false, Ledger::$_STATUS['pending']);
       $proposed = Ledger::summary($owner_id, $project_id, false, Ledger::$_STATUS['proposed']);
-
       $summary = $this->totalAmountParts($this->assignment, $summary->balance);
       $pending = $this->totalAmountParts($this->assignment, $pending->balance);
       $proposed = $this->totalAmountParts($this->assignment, $proposed->balance);
