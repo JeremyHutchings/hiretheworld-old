@@ -94,6 +94,9 @@ class Assignments extends CI_Controller {
       $pending = $this->totalAmountParts($this->assignment, $pending->credit);
       $proposed = $this->totalAmountParts($this->assignment, $proposed->credit);
 
+      $employer_balance = Ledger::balance($employer_id, null);
+      $freelancer_balance = Ledger::balance($freelancer_id, null);
+
       // employer and freelancer transaction ids may intersect
       $employer_transaction_ids = Ledger::listTransactionIds($employer_id, $project_id, false, false);
       $freelancer_transaction_ids = Ledger::listTransactionIds($freelancer_id, $project_id, false, false);
@@ -116,6 +119,9 @@ class Assignments extends CI_Controller {
       $data['employer_id'] = $employer_id;
       $data['freelancer_id'] = $freelancer_id;
       $data['project_id'] = $project_id;
+
+      $data['employer_balance'] = $employer_balance;
+      $data['freelancer_balance'] = $freelancer_balance;
 
       $data['transaction_pairs'] = $transaction_pairs;
       $data['ledger'] = $ledger;
@@ -395,22 +401,23 @@ class Assignments extends CI_Controller {
     // - amount for htw
     // - amount that goes into escrow
     // - tax
+    $raw_amount = Ledger::roundExternal($raw_amount);
     $htw_percentage = $assignment->feeRate();
     $tax_rate = $assignment->taxRate();
 
-    $htw_amount = $htw_percentage * $raw_amount;
-    $escrow_amount = $raw_amount - $htw_amount;
-    $tax = $htw_amount * $tax_rate;
-    $total_amount = $htw_amount + $escrow_amount + $tax;
+    $htw_amount = Ledger::roundExternal($htw_percentage * $raw_amount);
+    $escrow_amount = Ledger::roundExternal($raw_amount - $htw_amount);
+    $tax = Ledger::roundExternal($htw_amount * $tax_rate);
+    $total_amount = Ledger::roundExternal($htw_amount + $escrow_amount + $tax);
 
     // build return object
     return
       (object)array(
-        'htw' => round($htw_amount, 2),
-        'escrow' => round($escrow_amount, 2),
-        'tax' => round($tax, 2),
-        'total' => round($total_amount, 2),
-        'raw' => round($raw_amount, 2),
+        'htw' => $htw_amount,
+        'escrow' => $escrow_amount,
+        'tax' => $tax,
+        'total' => $total_amount,
+        'raw' => $raw_amount,
       );
   }
 
@@ -430,21 +437,7 @@ class Assignments extends CI_Controller {
     $tax_rate = $assignment->taxRate();
 
     $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-
-    $htw_amount = $htw_percentage * $raw_amount;
-    $escrow_amount = $raw_amount - $htw_amount;
-    $tax = $htw_amount * $tax_rate;
-    $total_amount = $htw_amount + $escrow_amount + $tax;
-
-    // build return object
-    return
-      (object)array(
-        'htw' => round($htw_amount, 2),
-        'escrow' => round($escrow_amount, 2),
-        'tax' => round($tax, 2),
-        'total' => round($total_amount, 2),
-        'raw' => round($raw_amount, 2),
-      );
+    return $this->rawAmountParts($assignment, $raw_amount);
   }
 
   /**
@@ -597,22 +590,35 @@ class Assignments extends CI_Controller {
           else
           {
             // not enough funds in escrow: transfer into escrow first
+            // - ignore differences of $0.01 or less
             $amount_diff = $amounts->total - $balance;
-            $amounts_diff = $this->totalAmountParts($this->assignment, $amount_diff);
-            if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', true))
+            if (Ledger::le($amount_diff, 0.01))
             {
-              // project account is fully funded: do a direct transfer
+              // try direct transfer with raw amount - $0.01
+              $amounts = $this->rawAmountParts($this->assignment, $amount - 0.01);
+              $this->transferEscrowFunds($this->assignment, $amounts->raw, $note);
               Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
             }
             else
             {
-              // project account has a pending amount: queue up the rest
-              // and transfer the balance.
-              if (Ledger::gt($balance, 0))
+              $amounts_diff = $this->totalAmountParts($this->assignment, $amount_diff);
+
+              if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', true))
               {
-                $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
-                $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note);
-                Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note);
+                // project account is fully funded: do a direct transfer
+                Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
+              }
+              else
+              {
+                // project account has a pending amount: queue up the rest
+                // and transfer the balance.
+                if (Ledger::gt($balance, 0))
+                {
+                  $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
+                  $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note);
+                  Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note);
+                }
+
               }
 
             }

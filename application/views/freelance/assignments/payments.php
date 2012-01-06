@@ -23,6 +23,12 @@
   <? endif ?>
 </div>
 <div class="span-5 prepend-1">
+  <div>Balances:</div>
+  <span class="span-3">Employer</span>
+  <span class="span-2 last"><?= money($employer_balance) ?></span>
+  <span class="span-3">Freelancer</span>
+  <span class="span-2 last"><?= money($freelancer_balance) ?></span>
+
   <div>Requested:</div>
   <span class="span-3">Total</span>
   <span class="span-2 last"><?= money($ledger->proposed->total) ?></span>
