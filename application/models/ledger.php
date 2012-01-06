@@ -3634,7 +3634,7 @@ class Ledger extends BaseModel
     elseif (is_array($exclude_attr))
     {
       $flags = 0;
-      foreach ($attr as $flag)
+      foreach ($exclude_attr as $flag)
       {
         $flags += is_numeric($flag) ? $flag : self::$_ATTR[$flag];
       }
