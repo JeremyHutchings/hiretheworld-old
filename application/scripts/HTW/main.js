@@ -365,13 +365,6 @@ $(function() {
     $(this).find('img.normal').removeClass('hide');
   });
 
-  $('.approval_badge').hover(function() {
-    $(this).siblings('.approval_badge_tooltip').css('display','inline');
-  },
-  function() {
-    $(this).siblings('.approval_badge_tooltip').css('display','none');
-  });
-
   $("img.badge").each(function(){
     $(this).qtip({
       content: $(this).next('.help-content').html(),

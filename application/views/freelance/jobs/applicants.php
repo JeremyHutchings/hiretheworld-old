@@ -26,8 +26,8 @@
             <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
-          <? if ($badge): ?>
-            <img src="<?= $badge->url(); ?>" class="badge">
+          <? if( $badge ): ?>
+            <img src="<?= $badge->small_url(); ?>" class="badge">
             <div class="help-content hidden"><?= $badge->_html->description ?></div>
           <? endif ?>
         </div>
