@@ -83,6 +83,9 @@
  *
  * See the end of this file for expected usage scenarios.
  *
+ * Note: use floating point utilities at the end of this class for
+ * comparisons to ensure consistent results.
+ *
  * @package Application
  * @subpackage Models
  */
@@ -568,18 +571,18 @@ class Ledger extends BaseModel
     $ordered = array();
     foreach ($arr as $key => $value)
     {
-      $ordered[$key] = $data[$key];
+      $ordered[$key] = self::roundExternal($data[$key]);
 
       if ($includeBalances)
       {
-        $ordered[$key]['balance'] = $value;
+        $ordered[$key]['balance'] = self::roundExternal($value);
       }
 
     }
 
     if ($includeBalances)
     {
-      $ordered['balance'] = $total;
+      $ordered['balance'] = self::roundExternal($total);
     }
 
     return $ordered;
@@ -3725,9 +3728,9 @@ class Ledger extends BaseModel
       $obj = new stdClass();
 
       $obj->count = (int)$result->count;
-      $obj->debit = (empty($result->debit)) ? 0 : (double)$result->debit;
-      $obj->credit = (empty($result->credit)) ? 0 : (double)$result->credit;
-      $obj->balance = $obj->credit - $obj->debit;
+      $obj->debit = (empty($result->debit)) ? 0 : self::roundExternal($result->debit);
+      $obj->credit = (empty($result->credit)) ? 0 : self::roundExternal($result->credit);
+      $obj->balance = self::roundExternal($obj->credit - $obj->debit);
 
       $balance = $obj->balance;
       $obj = ($balance_only) ? $balance : $obj;
@@ -4531,6 +4534,125 @@ class Ledger extends BaseModel
     }
 
     self::$_PAYMENT_METHOD_FAIL_LIST = $fail_list;
+  }
+
+  /**
+   * external rounding function
+   *
+   * Rounding function rounds to external precision
+   *
+   * @param float
+   * @return float
+   */
+  public static function roundExternal($value)
+  {
+    if (is_numeric($value))
+    {
+      $value = round($value, 2);
+    }
+
+    return $value;
+  }
+
+  /**
+   * compare to external precision
+   *
+   * return
+   *   -1 if x < y
+   *    0 if x == y
+   *    1 if x > y
+   *
+   * @param float
+   * @param float
+   * @return int
+   */
+  public static function compareExternal($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    if ($x == $y)
+    {
+      return 0;
+    }
+    elseif ($x < $y)
+    {
+      return -1;
+    }
+    else
+    {
+      return 1;
+    }
+
+  }
+
+  /**
+   * equals, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function eq($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x == $y);
+  }
+
+  /**
+   * less than, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function lt($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x < $y);
+  }
+
+  /**
+   * greater than, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function gt($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x > $y);
+  }
+
+  /**
+   * less than or equals, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function le($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x <= $y);
+  }
+
+  /**
+   * greater than or equals, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function ge($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x >= $y);
   }
 
 }

@@ -14,7 +14,7 @@
         
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
         <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
-        <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), true).$increment ?></div>
+        <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
         <? if($job->isFixed()): ?>
         <div class = "header span-3 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         <? endif ?>
@@ -131,7 +131,7 @@
             <? if( $message ): ?>
             <div class="fakefile span-10 last">
               <span class = "freelancer-attachment icon-attachment span-3 last">
-                <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span> 
+                <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
               </span>
               <span class = "span-1 last hidden" id = "delete-file-icon">
                 <img src = "/application/images/icon/list-item-delete.png">
