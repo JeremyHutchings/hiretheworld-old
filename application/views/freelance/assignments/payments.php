@@ -46,7 +46,7 @@
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
         <th class="t-action">Action</th>
-        <th class="t-money">Escrow</th>
+        <th class="t-money">Escrow In</th>
         <th class="t-money">Paid Out</th>
       </tr>';
     ?>
@@ -129,7 +129,11 @@
                 continue 2;
               }
 
-              if (is_null($pair[0]->project_id))
+              if (($pair[0]->user_id != $pair[1]->user_id) && (!is_null($pair[1]->user_id)))
+              {
+                continue 2;
+              }
+              elseif (is_null($pair[0]->project_id))
               {
                 $action = "Pending Deposit";
               }
@@ -138,15 +142,50 @@
                 $action = "Pending Payment";
               }
 
+              if (is_numeric($pair[1]->user_id) && is_null($pair[1]->project_id))
+              {
+                $action .= ' to Freelancer';
+              }
+
               $action .= ' of ' . money($pair[0]->debit);
 
               break;
             case Ledger::$_STATUS['completed'] :
               if (($pair[1]->user_id == $employer_id) && ($pair[1]->project_id == $project_id) && ($pair[1]->credit > 0))
               {
+                if ($pair[0]->type != $pair[1]->type)
+                {
+                  // ignore type conversions
+                  continue 2;
+                }
+
                 $action = 'Deposit into Escrow';
                 $escrow_amount = $pair[1]->credit;
               }
+              elseif (is_null($pair[1]->user_id) && ($pair[1]->project_id == $project_id) && ($pair[1]->credit > 0))
+              {
+                switch ($pair[1]->type)
+                {
+                  case Ledger::$_TYPE['fees'] :
+                    $action = 'HiretheWorld fee';
+                    break;
+                  case Ledger::$_TYPE['taxes'] :
+                    $action = 'Taxes';
+                    break;
+                }
+
+                $paid_amount = $pair[1]->credit;
+              }
+              elseif (($pair[1]->user_id == $freelancer_id) && ($pair[0]->project_id == $project_id) && is_null($pair[1]->project_id) && ($pair[1]->credit > 0))
+              {
+                $action = 'Payment to Freelancer';
+                $paid_amount = $pair[1]->credit;
+              }
+              elseif (($pair[0]->user_id == $employer_id) && ($pair[1]->user_id == $freelancer_id))
+              {
+                continue 2;
+              }
+
               break;
             default :
               // continue to next foreach on unhandled status
