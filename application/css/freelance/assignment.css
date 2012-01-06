@@ -1,7 +1,8 @@
-.workroom {
+.container.workroom {
   width: 968px;
   min-height: 700px;
 }
+
 .workroom h3 {
   display: block;
 }
