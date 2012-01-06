@@ -87,12 +87,12 @@ class Assignments extends CI_Controller {
       $summary = Ledger::summary($employer_id, $project_id);
       $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
       $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
-      $pending = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending']);
-      $proposed = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['proposed']);
+      $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+      $proposed = Ledger::summary(array($employer_id, $freelancer_id), $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
 
       $summary = $this->totalAmountParts($this->assignment, $summary->balance);
-      $pending = $this->totalAmountParts($this->assignment, $pending->balance);
-      $proposed = $this->totalAmountParts($this->assignment, -1 * $proposed->balance);
+      $pending = $this->totalAmountParts($this->assignment, $pending->credit);
+      $proposed = $this->totalAmountParts($this->assignment, $proposed->credit);
 
       // employer and freelancer transaction ids may intersect
       $employer_transaction_ids = Ledger::listTransactionIds($employer_id, $project_id, false, false);
