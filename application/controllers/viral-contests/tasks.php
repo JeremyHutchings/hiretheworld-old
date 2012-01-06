@@ -246,7 +246,9 @@ class Tasks extends CI_Controller {
       $this->entry->save();
       foreach( $this->entry->shareUrls() as $url )
       {
-        $fql = $this->facebook->call_fql( array( 'query'=>urlencode('SELECT share_count, like_count FROM link_stat WHERE url="'.$url->url.'"') ) );
+        exit($url->url);
+        $fql = $this->facebook->fql( 'SELECT share_count, like_count FROM link_stat WHERE url="'.$url->url.'"' );
+        var_dump($fql);exit;
         $fql_result = $this->simplexml->xml_parse($fql->_data);
         $fb_shares = $fql_result['link_stat']['share_count'];
         $fb_likes = $fql_result['link_stat']['share_count'];
