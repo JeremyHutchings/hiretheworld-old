@@ -57,6 +57,7 @@
         {
           $parent_pair = (is_null($pair[0]->parent_id)) ? null : $transaction_pairs[$pair[0]->parent_id];
 
+          $action = "unknown";
           $escrow_amount = 0;
           $paid_amount = 0;
 
@@ -141,6 +142,11 @@
 
               break;
             case Ledger::$_STATUS['completed'] :
+              if (($pair[1]->user_id == $employer_id) && ($pair[1]->project_id == $project_id) && ($pair[1]->credit > 0))
+              {
+                $action = 'Deposit into Escrow';
+                $escrow_amount = $pair[1]->credit;
+              }
               break;
             default :
               // continue to next foreach on unhandled status
