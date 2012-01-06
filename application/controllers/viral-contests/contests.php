@@ -685,7 +685,7 @@ class Contests extends CI_Controller
       if ( !$this->auth_user->hasCompleted('contact') )
       {
         $this->session->set_usermsg(9, 'Please fill out your personal information before submitting your pitch.');
-        redirect('users/contact-information/home');
+        redirect('settings');
       }
       elseif ( !$this->auth_user->hasCompleted('email') )
       {
@@ -749,7 +749,7 @@ class Contests extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Please fill out your personal information before submitting your pitch.');
         $this->history->push();
-        redirect('users/contact-information/home');
+        redirect('settings');
       }
       elseif ( !$this->auth_user->hasCompleted('email') )
       {
@@ -848,7 +848,7 @@ class Contests extends CI_Controller
 		else
 		{
 			$this->session->set_usermsg(9, 'Please fill out your contact information before approving pitches.');
-			redirect('users/contact-information/home');
+			redirect('settings');
 		}
 	}
 	
@@ -898,7 +898,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please fill out your contact information before approving your videos.');
-      redirect('users/contact-information/home');
+      redirect('settings');
     }
   }
   function myPitches($id)
@@ -999,7 +999,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please fill out your contact information before viewing the contest analytics.');
-      redirect('users/contact-information/home');
+      redirect('settings');
     }
   }
 

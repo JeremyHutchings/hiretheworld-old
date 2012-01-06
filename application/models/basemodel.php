@@ -88,6 +88,31 @@ class BaseModel extends CI_Model
       return $ci->$name;
     }
   }
+  
+  /**
+   * checks if a given object exists and returns it's id.
+   * If the parameter is not an instance of baseModel or any of it's descendants 
+   * it is concedered as a PK of some object and the function simply returns parameter's value.
+   * Otherwise function returns 0
+   *
+   * @param {mixed} $object: a PK of the object to be checked or the object itself
+   *
+   * @return {number}
+   */
+  protected static function checkId( $object )
+  {
+    if( $object instanceof BaseModel )
+    {
+      if( $object->exists() )
+        return $object->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($object) )
+      return (int)$object;
+    else
+      return 0;
+  }
 
   /**
    * returns an active record's PK value (id)
@@ -97,6 +122,21 @@ class BaseModel extends CI_Model
   public function getPK()
   {
     return $this->{$this->_pk};
+  }
+
+  /**
+   * returns a child (usually product-specific) model for the current object
+   *
+   * @return {object}
+   */
+  public function childModel($className)
+  {
+    $ci = &get_instance();
+    $ret = $ci->load->model_temp($className, true);
+    
+    if( $this->exists() ) $ret->read($this->getPK());
+    
+    return $ret;
   }
 
   /**
@@ -469,7 +509,7 @@ class BaseModel extends CI_Model
    */
   public function exists()
   {
-    return is_numeric($this->{$this->_pk});
+    return (is_numeric($this->{$this->_pk}) and !empty($this->{$this->_pk}));
   }
 
   /**

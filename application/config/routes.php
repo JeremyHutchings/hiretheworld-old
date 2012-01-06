@@ -65,8 +65,9 @@ $route['affiliate'] = "users/affiliate";
 $route['balance'] = "users/balance";
 $route['cashout'] = "users/cashout";
 
-$route['users/contact-information'] = 'users/contactInformation';
-$route['users/contact-information/(:any)'] = 'users/contactInformation/$1';
+$route['users/contact-information'] = 'settings';
+$route['users/contactInformation'] = 'settings';
+$route['users/contact-information/(:any)'] = 'settings';
 $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
@@ -145,6 +146,13 @@ $route['viral-contests/brief/(:any)/(:num)'] = "viral-contests/contests/brief/$2
 $route['users/notify/all'] = "users/notifyAll";
 $route['users/notify/all/(:num)'] = "users/notifyAll/$1";
 
+// insert extra routes
+global $EXTRA_ROUTES;
+if (isset($EXTRA_ROUTES))
+{
+  $route += $EXTRA_ROUTES;
+  unset($EXTRA_ROUTES);
+}
 
 /* End of file routes.php */
 /* Location: ./application/config/routes.php */

@@ -33,6 +33,8 @@ class Job extends BaseProject
   var $duration;
   /** @var integer */
   var $workload;
+  /** @var string */
+  var $unit_name;
   /** @var integer */
   var $budget;
   /** @var datetime */
@@ -103,10 +105,13 @@ class Job extends BaseProject
 
   // All log types for this model
   /** @var static array **/
-  static $_LOG_TYPES = array(
-    'expiry_date_changed' => 10,     //Type for when the expiry date has changed
-    'pending_expiry_message' => 11,  //Type for when the expiry date message is needing to be sent out
-    'job_has_expired' => 12          //Type for when job has expired
+    static $_LOG_TYPES = array(
+    'expiry_date_changed'     => 10,    //Type for when the expiry date has changed
+    'pending_expiry_message'  => 11,    //Type for when the expiry date message is needing to be sent out
+    'job_has_expired'         => 12,    //Type for when job has expired
+    'admin_delete'            => 25,    //Admin deleted this job
+    'job_criteria_changed'    => 101,   //The job has been edited
+    'new_invitee'             => 110,   //Someone has been invited to the job. Invitee id in message text
   );
 
   /** fr_job constructor */
@@ -118,29 +123,6 @@ class Job extends BaseProject
 
     $this->_project_field_deleted = 'deleted';
     $this->_project_field_name = 'title';
-  }
-
-  /**
-   * checks if a given user object exists and return it's id.
-   * If the user doesn't exist - return 0
-   *
-   * @param {mixed} $user
-   *
-   * @return {integer}
-   */
-  protected static function checkUser( $user )
-  {
-    if( $user instanceof BaseModel )
-    {
-      if( $user->exists() )
-        return $user->getPK();
-      else
-        return 0;
-    }
-    elseif( !empty($user) )
-      return (int)$user;
-    else
-      return 0;
   }
 
   /**
@@ -354,7 +336,7 @@ class Job extends BaseProject
       return 'Draft';
     elseif( $this->is('closed') )
       return 'Closed';
-    elseif( $this->isPrivate() )
+    elseif( $this->private == 1 )
       return 'Invite Only';
     else
       return 'Public';
@@ -399,15 +381,21 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns 'true' if the job is private.
+   * checks if the given user can view this job
    *
-   * @return boolean
+   * @param {mixed} $user: a user object/id to check permissions for. Optional, current authorized user by default
+   *
+   * @return {boolean}
    */
-  public function isPrivate()
+  public function isVisible($user = null)
   {
-    return ( $this->job->is('draft') or $this->job->is('pending') or ($this->private == 1) );
-  }
+    if( is_null($user) ) $user_id = $this->auth_user->id;
+    elseif( is_object($user) ) $user_id = $user->id;
+    else $user_id = $user;
 
+    return ( ($user_id == $this->owner_id) or $this->candidate($user_id)->exists()
+          or (!$this->is('draft') and !$this->is('pending') and !$this->private and !$this->deleted) );
+  }
   /**
    * Returns 'true' if the job is paid at an hourly rate.
    *
@@ -425,7 +413,7 @@ class Job extends BaseProject
    */
   public function isFixed()
   {
-    return ($this->type == self:: $_FIXED_BUDGET_TYPE)||(!$this->type);
+    return ($this->type == self:: $_FIXED_BUDGET_TYPE);
   }
 
   /**
@@ -436,6 +424,16 @@ class Job extends BaseProject
   public function isPerUnit()
   {
     return ($this->type == self:: $_PER_UNIT_TYPE);
+  }
+
+  /**
+   * Returns 'true' if the job type isn't set
+   *
+   * @return boolean
+   */
+  public function isNoType()
+  {
+    return (!$this->type);
   }
 
   /**
@@ -552,7 +550,7 @@ class Job extends BaseProject
       return 'Pending';
 
     elseif( $this->status == self::$_STATUS['open'] )
-      if( $this->isPrivate() ) return 'Invite Only';
+      if( $this->private ) return 'Invite Only';
       else return 'Open';
 
     elseif( $this->status == self::$_STATUS['closed'] )
@@ -659,7 +657,7 @@ class Job extends BaseProject
     if( !$this->acceptsApplications() ) return false;
 
     // We should allow non-existing users to apply: they should be redirected to the login/registration page
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return true;
 
     $candidate = $this->candidate($user_id);
@@ -681,7 +679,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted ) return false;
 
     // The user should exist
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return false;
 
     return ($this->owner_id == $user_id
@@ -703,7 +701,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted ) return false;
 
     // The user should exist
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return false;
 
     return ($this->owner_id == $user_id
@@ -723,7 +721,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->status == self::$_STATUS['draft'] ) return false;
 
     // The user should exist
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( !$user_id ) return false;
 
     // Employers can message on their jobs
@@ -749,11 +747,11 @@ class Job extends BaseProject
     }
     elseif( $this->isHourly() )
     {
-      return 'Hourly - '.money($this->budget);
+      return money($this->budget).' / hr';
     }
     elseif( $this->isPerUnit() )
     {
-      return 'Per unit - '.money( $this->budget );
+      return money( $this->budget ).' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
     }
   }
 
@@ -907,7 +905,7 @@ class Job extends BaseProject
     $CI->load->model('candidate', $index, true);
 
     // The user should exist
-    $user_id = self::checkUser($user);
+    $user_id = self::checkId($user);
     if( $user_id ) $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
 
     return $CI->$index;
@@ -992,14 +990,18 @@ class Job extends BaseProject
    */
   public function save()
   {
-    if( $this->type == self::$_HOURLY_TYPE )
+    if( $this->type != self::$_FIXED_BUDGET_TYPE )
     {
-      $this->estimated_end_date = null;
+      $this->estimated_end_date = '(null)';
     }
-    elseif( $this->type == self::$_FIXED_BUDGET_TYPE )
+    if( $this->type != self::$_HOURLY_TYPE )
     {
-      $this->duration = null;
-      $this->workload = null;
+      $this->duration = '(null)';
+      $this->workload = '(null)';
+    }
+    if( $this->type != self::$_PER_UNIT_TYPE )
+    {
+      $this->unit_name = '(null)';
     }
 
     if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
@@ -1026,10 +1028,12 @@ class Job extends BaseProject
       $CI = & get_instance();
       $CI->load->model('skill', 'skill', true);
       $skills = explode(', ', $skills);
+      $addedSkills = array();
+
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
-        if( $skill != '')
+        if( $skill != '' && !in_array($skill,$addedSkills))
         {
           $CI->skill->clear();
           $CI->skill->readByName( $skill );
@@ -1039,8 +1043,13 @@ class Job extends BaseProject
             $CI->skill->save();
           }
           $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+
+          $addedSkills[] = $skill;
         }
       }
+
+      //Free memory
+      unset($addedSkills);
     }
   }
 

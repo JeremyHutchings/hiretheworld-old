@@ -217,30 +217,12 @@ class Ajax extends CI_Controller {
 
   }
 
-  public function confirmEmail()
+  public function form()
   {
     $this->load->helper('form');
-    $this->load->view('users/confirm-email');
-  }
-
-  public function completeContact()
-  {
-    $this->load->model('country', 'country', 'true');
-    $countries = $this->country->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One';
-
-    foreach($countries as $country)
-      $temp[$country->id] = $country->name;
-
-    $data['countries'] = $temp;
-    $this->load->helper('form');
-    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
-    {
-      $this->load->model('province', 'province', true);
-      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
-      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
-    }
-    $this->load->view('users/complete-contact', $data);
+    $formName = $this->input->get('form_name');
+    if( empty($formName) ) $formName = $this->input->post('form_name');
+    $this->load->view($formName);
   }
 
   // Remove the file from the files table

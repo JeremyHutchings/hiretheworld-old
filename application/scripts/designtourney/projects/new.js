@@ -27,7 +27,7 @@ function unsetRequired() {
   $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
     $('span', $(this).prev('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
-  }); 
+  });
 }
 
 function fillCountryCode(oSel)
@@ -50,7 +50,6 @@ function registerUser( new_location ) {
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
     registration_form.append(company);
     $('body').append($(registration_form).hide());
-
     registration_form.ajaxSubmit({
       dataType: 'json',
       success: function(data) {
@@ -62,6 +61,9 @@ function registerUser( new_location ) {
         else {
           validator.showErrors({'email_address' : data.message});
         }
+      },
+      error: function(err) {
+        $.modal.close();
       }
     });
   }
@@ -89,7 +91,7 @@ function saveBrief( onsuccess ) {
     success: function(data) {
       updateViews( data );
       if( onsuccess != null ) {
-        eval( onsuccess ); 
+        eval( onsuccess );
       }
     }
   });
@@ -115,7 +117,7 @@ function updateViews( data ) {
     $('.contest-summary').text( data.project.public_description );
   }
   else {
-    $('input[name="organization_name"]').valid(); 
+    $('input[name="organization_name"]').valid();
     // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
     setTimeout(function()
     {
@@ -243,7 +245,7 @@ function setup()
     if( $('input[name="email_address"]').length ) {
       $('input[name="email_address"]').rules('add', {
         email: true,
-        remote: $('#base_url').val()+'validate/unique/email_address',
+        remote: $('#base_url').val()+'validate/unique/email_address'
       });
     }
   }
@@ -495,11 +497,11 @@ $(function()
       if( type == 'credit-card' ) {
         state = $('input[name="state"]', '#new-card');
         if( state.length > 0 )
-          $('input[name="state"]', '#paypal-section').val( state.val() ); 
+          $('input[name="state"]', '#paypal-section').val( state.val() );
       } else {
         state = $('input[name="state"]', '#paypal-section');
         if( state.length > 0 )
-          $('input[name="state"]', '#new-card').val( state.val() ); 
+          $('input[name="state"]', '#new-card').val( state.val() );
       }
       registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>')
       payment_form = $('<form id="payment-form" method="post" action="'+pay_url+'"></form>');
@@ -621,6 +623,11 @@ $(function()
 
   $('input[name="budget_type_id"]').live('change', function(ev){
     var prize_amount = $(this).next('input[name="prize_amount"]').val();
+    var budget_type = $(this).siblings('label').html();
+    var project_type = $('input[name="project_type"]').val();
+    var page_count = ''; //For web page contests only
+    if (project_type == "Web Page")
+      var page_count = $('input[name="page_count"]').val() + ' page '
 
     if( $(this).attr('id') == 'budget' ) {
       $('label[for="ptd"]:first').html('Email notification to our top designers ($19)');
@@ -632,7 +639,7 @@ $(function()
     }
 
     $('#prize_1').val(prize_amount);
-    $('#prize-note').html('Note: You retain ownership of all designs that are awarded a prize of $' + prize_amount + ' or more. Thus, if you award a secondary prizes of over $' + prize_amount + ', you would retain ownership of two designs.')
+    $('#prize-note').html('Ownership: For your ' + budget_type + ' ' + page_count + project_type + ' Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than $' + prize_amount + '.');
     setup();
   });
 
@@ -645,7 +652,7 @@ $(function()
     }
   });
 
-  
+
   // Event handler for getting province / state details
   // if the country is canada or US
   $('select[name="countryCode"], select[name="paypal-country"]').change(function(ev) {
@@ -672,7 +679,7 @@ $(function()
         var label = '<label for="state">State / Province</label>';
         var input = $('<input type="text" name="state" class="account-info" />');
         // If the country is not CA or US, then we need to add a provinceCode
-        // With the value of -- for beanstream 
+        // With the value of -- for beanstream
         var provinceCode = $('<input type="hidden" name="provinceCode" value="--" class="cc-info" />');
         $('.province').append(label);
         $('.province').append(input);
@@ -680,7 +687,7 @@ $(function()
       }
       $('.province').show();
     });
-  }); 
+  });
 
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
@@ -790,20 +797,20 @@ $(function()
   // initialize qtip
   $('span.tip[title]').qtip({
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level'
     },
     position: {
       my: 'bottom left',
       at: 'right top',
       adjust: {
         x: 12,
-        y: 18,
-      },
+        y: 18
+      }
     },
     hide: {
       fixed: true,
-      delay: 100,
-    },
+      delay: 100
+    }
   });
 
   $('#countryCode').change(function(ev) {
@@ -814,39 +821,39 @@ $(function()
   $('.satisfaction-guarantee-ribbon').qtip({
     content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },
     position: {
       my: 'bottom left',
       at: 'top right',
       adjust: {
         x: -14,
-        y: -1,
-      },
+        y: -1
+      }
     },
     hide: {
       fixed: true,
-      delay: 100,
-    },
+      delay: 100
+    }
   });
 
   $('.satisfaction-guaranteed-banner img').qtip({
     content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },
     position: {
       my: 'bottom left',
       at: 'top right',
       adjust: {
         x: 0,
-        y: -1,
-      },
+        y: -1
+      }
     },
     hide: {
       fixed: true,
-      delay: 100,
-    },
+      delay: 100
+    }
   });
 
 });

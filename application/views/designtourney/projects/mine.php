@@ -101,7 +101,7 @@
               <tr>
                 <td><?= money($project->combinedPrizeAmounts()) ?></td>
                 <td>
-                  <?= $project->winnersSelected() ? $project->numberOfEntries(null, array('dt_entries.deleted' => 0)): $project->numberOfEntries() ?>
+                  <?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?>
                 </td>
                 <td><?= ( !$project->published() ) ? '-' : format($project->start_date,'M j, Y') ?></td>
                 <td class = "last-child">
@@ -110,8 +110,8 @@
               </tr>
 
               <tr>
-                <td class = "action last-child" colspan = '3'> </td>
-                <td class = "action last-child">
+                <td class = "action-td last-child" colspan = '3'> </td>
+                <td class = "action-td last-child">
                 <?
                   $ret = '';
                   if($user_type == 'client')
@@ -147,7 +147,7 @@
                     }
                   }
                 ?>
-                <? if (!empty($ret)) : ?>
+                <? if( !empty($ret) ): ?>
                   <a class="action yellow tiny" href="<?= $link ?>"><?= $ret ?></a>
                 <? endif ?>
                 </td>
