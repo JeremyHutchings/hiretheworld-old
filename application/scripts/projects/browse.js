@@ -288,7 +288,7 @@ $(function(){
 
     update(href);
   });
-  
+
   $('h1', '.portalContent').click(function(ev){
     $(this).closest('.options').children().not($(this)).slideToggle('fast');
     $(this).toggleClass('up');
