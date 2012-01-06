@@ -91,7 +91,7 @@ class Assignments extends CI_Controller {
       $proposed = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['proposed']);
 
       $summary = $this->totalAmountParts($this->assignment, $summary->balance);
-      $pending = $this->totalAmountParts($this->assignment, -1 * $pending->balance);
+      $pending = $this->totalAmountParts($this->assignment, $pending->balance);
       $proposed = $this->totalAmountParts($this->assignment, -1 * $proposed->balance);
 
       // employer and freelancer transaction ids may intersect
@@ -473,10 +473,10 @@ class Assignments extends CI_Controller {
 
     // get amounts breakdown
     $amounts = $this->rawAmountParts($assignment, $amount);
-    $default_balance = Ledger::balance($employer_id);
+    $default_balance = Ledger::balance($employer_id, null);
 
     // fund escrow
-    if ($default_balance >= $amounts->total)
+    if (Ledger::ge($default_balance, $amounts->total))
     {
       // pull amounts into the project account and immediately
       // transfer to sub-accounts if $transfer_to_freelancer
@@ -542,7 +542,7 @@ class Assignments extends CI_Controller {
     Ledger::transfer($amounts->htw, null, $project_id, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, 'htw fee for project ' . $project_id);
     Ledger::transfer($amounts->htw, null, null, Ledger::$_TYPE['fees'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], null, 'htw fee withdrawal for project ' . $project_id);
 
-    if ($amounts->tax > 0)
+    if (Ledger::gt($amounts->tax, 0))
     {
       Ledger::transferProject(null, $amounts->tax, $employer_id, $project_id, Ledger::$_TYPE['taxes'], null, $note . ' (tax)', null, null, true, false);
       Ledger::transfer($amounts->tax, null, $project_id, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, null, Ledger::$_TYPE['taxes'], Ledger::$_ATTR['default'], null, 'tax for project ' . $project_id);
@@ -588,7 +588,7 @@ class Assignments extends CI_Controller {
           $balance = Ledger::balance($employer_id, $project_id);
           $amounts = $this->rawAmountParts($this->assignment, $amount);
 
-          if ($balance >= $amounts->total)
+          if (Ledger::ge($balance, $amounts->total))
           {
             // enough funds in escrow: do a direct transfer
             $this->transferEscrowFunds($this->assignment, $amounts->raw, $note);
@@ -608,7 +608,7 @@ class Assignments extends CI_Controller {
             {
               // project account has a pending amount: queue up the rest
               // and transfer the balance.
-              if ($balance > 0)
+              if (Ledger::gt($balance, 0))
               {
                 $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
                 $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note);
@@ -920,7 +920,7 @@ class Assignments extends CI_Controller {
 
         $balance = Ledger::balance($employer_id, $project_id);
         $amounts = $this->totalAmountParts($this->assignment, $amount);
-        if ($balance >= $amounts->total)
+        if (Ledger::ge($balance, $amounts->total))
         {
           // enough funds in escrow: do a direct transfer
           $this->transferEscrowFunds($this->assignment, $amounts->raw, $note);
@@ -940,7 +940,7 @@ class Assignments extends CI_Controller {
           {
             // project account has a pending amount: queue up the rest
             // and transfer the balance.
-            if ($balance > 0)
+            if (Ledger::gt($balance, 0))
             {
               $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
               $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note);

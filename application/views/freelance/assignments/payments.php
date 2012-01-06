@@ -151,7 +151,11 @@
 
               break;
             case Ledger::$_STATUS['completed'] :
-              if (($pair[1]->user_id == $employer_id) && ($pair[1]->project_id == $project_id) && ($pair[1]->credit > 0))
+              if ($pair[1]->credit <= 0)
+              {
+                continue 2;
+              }
+              elseif (($pair[1]->user_id == $employer_id) && ($pair[1]->project_id == $project_id))
               {
                 if ($pair[0]->type != $pair[1]->type)
                 {
@@ -162,7 +166,7 @@
                 $action = 'Deposit into Escrow';
                 $escrow_amount = $pair[1]->credit;
               }
-              elseif (is_null($pair[1]->user_id) && ($pair[1]->project_id == $project_id) && ($pair[1]->credit > 0))
+              elseif (is_null($pair[1]->user_id) && ($pair[1]->project_id == $project_id))
               {
                 switch ($pair[1]->type)
                 {
@@ -176,7 +180,7 @@
 
                 $paid_amount = $pair[1]->credit;
               }
-              elseif (($pair[1]->user_id == $freelancer_id) && ($pair[0]->project_id == $project_id) && is_null($pair[1]->project_id) && ($pair[1]->credit > 0))
+              elseif (($pair[1]->user_id == $freelancer_id) && ($pair[0]->project_id == $project_id) && is_null($pair[1]->project_id))
               {
                 $action = 'Payment to Freelancer';
                 $paid_amount = $pair[1]->credit;
