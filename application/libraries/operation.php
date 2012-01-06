@@ -388,14 +388,22 @@ class Operation
     $invoice->note = 'Credit transfer for assignment "'.$assignment->application()->provider_title.'"';
     $invoice->save();
 
+    // Make a stdObject with payment amount and payment date
+    $payment->date = $date;
+    $payment->amount = $amount;
+
     // First off, let's take the HTW commission and put it in HTW
     $commission = $amount * $assignment->feeRate( $date );
-    $transaction_ids += ledger::transfer( $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['commission'], null, null, 'Commission for '.$assignment->application()->provider_title, $invoice->id );
+    $transaction_ids += ledger::pendingTransfer( $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, ledger::$_TYPE['commission'], null, 'Commission for '.$assignment->application()->provider_title, $invoice->id, null, true, $payment_info );
+
+    // Transfer the tax, if there is any, to HTW
+    if( $assignment->tax( $payment ) > 0 )
+      $transaction_ids += ledger::pendingTransfer( $assignment->tax( $payment ), $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, ledger::$_TYPE['taxes'], null, 'Tax for '.$assignment->application()->provider_title, $invoice->id, null, true, $payment_info );
 
     // Make a pending transfer from the project account to the receiver's account
     if
     ( 
-      !ledger::pendingTransfer($amount - $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], null, 'Pending Credit transfer for assignment "'.$assignment->application()->provider_title.'"', $invoice->id, null, true, $payment_info)
+      !ledger::pendingTransfer( $amount - $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], null, 'Pending Credit transfer for assignment "'.$assignment->application()->provider_title.'"', $invoice->id, null, true, $payment_info )
       or
       !ledger::pendingTransfer($amount - $commission, $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, null, ledger::$_TYPE['default'], null, 'Pending release of funds for assignment "'.$assignment->application()->provider_title.'"', null, null, true) 
     )

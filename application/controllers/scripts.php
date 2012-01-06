@@ -329,8 +329,10 @@ class Scripts extends CI_Controller {
           if( $this->operation->payDCWinner( $this->winner, false ) )
             $wp_index++;
           else
-            echo 'Winner id '.$this->winner->id. 'was not recorded in the released status<br />';
+            echo 'Winner id '.$this->winner->id. ' was not recorded in the released status<br />';
         }
+        else
+          echo 'Winner id '.$this->winner->id. ' was not released, because it wasnt found in the payments table.<br />';
       }
     }
     echo $p_index .' out of '.count($contests).' projects were recorded<br />';
@@ -380,6 +382,7 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('assignment');
     $this->load->library('operation');
+    //$assignments = $this->assignment->get( array('id'=>42) );
     $assignments = $this->assignment->all();
     $a_index = 0;
     $p_index = 0;
@@ -407,10 +410,10 @@ class Scripts extends CI_Controller {
           echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
       }
     }
-    if( ledger::completeTransfer() )
-      echo $a_index. ' out of '.$p_index.' were recorded';
-    else
-      echo 'Couldnt complete transfers';
+    //if( ledger::completeTransfer() )
+      //echo $a_index. ' out of '.$p_index.' were recorded';
+    //else
+      //echo 'Couldnt complete transfers';
   }
 
   function fixWithdrawals()
@@ -453,8 +456,8 @@ class Scripts extends CI_Controller {
     $this->load->model('withdrawal');
     $this->load->library('operation');
     $this->load->model_only('ledger');
-    $withdrawals = $this->withdrawal->get( array('id'=>180) );
-    //$withdrawals = $this->withdrawal->all();
+    //$withdrawals = $this->withdrawal->get( array('id'=>180) );
+    $withdrawals = $this->withdrawal->all();
     $t_index = count( $withdrawals );
     $w_index = 0;
     foreach( $withdrawals as $withdrawal )
@@ -494,6 +497,20 @@ class Scripts extends CI_Controller {
       ledger::transfer( $credit['amount'], null, null, ledger::$_TYPE['default'], null, $credit['user_id'], null, ledger::$_TYPE['default'], null, null, $credit['note'] );
   }
 
+  function balance($user_id)
+  {
+    $this->load->model_only('ledger');
+    echo ledger::balance($user_id);
+  }
+
+  function completeTransfer()
+  {
+    $this->load->model_only('ledger');
+    if( ledger::completeTransfer() )
+      echo 'done';
+    else
+      echo 'error'; 
+  }
   /*function sendMail()
   {
     $this->load->helper('email');
