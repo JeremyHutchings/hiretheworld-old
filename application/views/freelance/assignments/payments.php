@@ -83,7 +83,7 @@
 
               $action .= ' of ' . money($pair[0]->debit);
 
-              if (($pair[0]->attr & Ledger::$_ATTR['cancelled']) == 0)
+              if (($pair[0]->attr & (Ledger::$_ATTR['completed'] | Ledger::$_ATTR['cancelled'])) == 0)
               {
                 $action_class = 'class="action yellow tiny"';
                 if ($this->auth_user->owns($job))
@@ -101,7 +101,8 @@
 
               break;
             case Ledger::$_STATUS['cancelled'] :
-              // cancelling transaction if it doesn't match parent transaction details
+              // cancelling transaction if it doesn't match parent
+              // transaction details
               if (($pair[0]->user_id != $parent_pair[0]->user_id) || ($pair[0]->project_id != $parent_pair[0]->project_id))
               {
                 continue 2;
@@ -118,6 +119,28 @@
 
               $action = "Cancelled $action of " . money($pair[0]->debit);
 
+              break;
+            case Ledger::$_STATUS['pending'] :
+              // don't show completed pending transactions because we
+              // should show the completed transaction instead
+              if ($pair[0]->attr & Ledger::$_ATTR['completed'])
+              {
+                continue 2;
+              }
+
+              if (is_null($pair[0]->project_id))
+              {
+                $action = "Pending Deposit";
+              }
+              else
+              {
+                $action = "Pending Payment";
+              }
+
+              $action .= ' of ' . money($pair[0]->debit);
+
+              break;
+            case Ledger::$_STATUS['completed'] :
               break;
             default :
               // continue to next foreach on unhandled status

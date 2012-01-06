@@ -855,13 +855,14 @@ class Assignments extends CI_Controller {
       if ($this->auth_user->hasVerifiedPaymentMethod())
       {
         $transaction_pair = $transaction_pairs[$transaction_id];
+        Ledger::markTransferCompleted($transaction_id);
 
         // get values
         $amount = $transaction_pair[0]->debit;
         $note = $transaction_pair[0]->note;
 
-        $this->addEscrowFunds($this->assignment, $amount, $note, false);
-        $amounts = $this->rawAmountParts($this->assignment, $amount);
+        $amounts = $this->totalAmountParts($this->assignment, $amount);
+        $this->addEscrowFunds($this->assignment, $amounts->raw, $note, false);
 
         $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
       }
