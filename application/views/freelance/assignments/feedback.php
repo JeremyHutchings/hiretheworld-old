@@ -10,7 +10,7 @@
 
   <form id="form" action="<?= site_url('freelance/assignments/processFeedback/'.$assignment->id) ?>" method="post">
     <div class="block span-24 last">
-      <div class="header header-xlg">Feedback for Client</div>
+      <div class="header header-xlg">Feedback for <?= $assignment->client()->_html->displayName() ?></div>
 
       <div class="content">
         <div class="span-10 last">
