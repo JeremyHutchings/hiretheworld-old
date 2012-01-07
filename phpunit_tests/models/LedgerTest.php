@@ -4098,4 +4098,26 @@ class LedgerTest extends CIUnit_TestCase
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
   }
 
+  /**
+   * test completeTransfer
+   *
+   * test real transfers (01)
+   */
+  public function testCompleteTransfer_real_01()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger_real_01',
+    ));
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null));
+    $this->assertFloatEquals(90.90, Ledger::balance(2, null));
+    $this->assertFloatEquals(11.31, Ledger::balance(null, null)); // 10 + 1.20 + 0.10 + 0.01(2)
+  }
+
 }
