@@ -559,7 +559,7 @@ class Assignments extends CI_Controller {
     if ($this->auth_user->owns( $this->assignment->job()))
     {
       // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,1000000]');
 
       if( $this->form_validation->run() )
       {
@@ -661,7 +661,7 @@ class Assignments extends CI_Controller {
     if ($this->auth_user->owns( $this->assignment->job()))
     {
       // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,1000000]');
 
       if ($this->form_validation->run())
       {
@@ -710,7 +710,7 @@ class Assignments extends CI_Controller {
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
       // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,1000000]');
 
       if ($this->form_validation->run())
       {
@@ -751,7 +751,7 @@ class Assignments extends CI_Controller {
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
       // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,1000000]');
 
       if ($this->form_validation->run())
       {
@@ -983,7 +983,7 @@ class Assignments extends CI_Controller {
     if ($this->auth_user->owns($this->assignment->job()))
     {
       // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Final Payment', 'required|abs|round[2]');
+      $this->form_validation->set_rules('amount', 'Final Payment', 'required|abs|round[2]|clamp_range[1,1000000]');
 
       if ($this->form_validation->run())
       {

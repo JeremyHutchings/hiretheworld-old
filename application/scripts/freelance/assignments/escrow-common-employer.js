@@ -7,14 +7,14 @@ $(function()
       'amount':{
         required: true,
         number: true,
-        min: 0.01,
+        min: 10,
         max: 1000000
       }
     },
     messages: {
       'password': {remote: 'Invalid password'},
       'amount':{
-        min: 'Amount paid must be greater than $0',
+        min: 'Amount paid must be at least $10',
         max: 'Amount paid must not exceed $1,000,000'
       }
     }
