@@ -455,9 +455,28 @@ class Ledger extends BaseModel
       {
         $obj = new stdClass;
 
-        $obj->default = (isset($temp_attrs[self::$_ATTR['default']])) ? $temp_attrs[self::$_ATTR['default']] : 0;
-        $obj->credits = (isset($temp_attrs[self::$_ATTR['htwcredit']])) ? $temp_attrs[self::$_ATTR['htwcredit']] : 0;
-        $obj->discount = (isset($temp_attrs[self::$_ATTR['htwdiscount']])) ? $temp_attrs[self::$_ATTR['htwdiscount']] : 0;
+        $obj->default = 0;
+        $obj->credits = 0;
+        $obj->discount = 0;
+
+        // need to go through each attribute value separately because an
+        // attribute may be in more than one enumerated attribute value
+        foreach ($temp_attrs as $temp_attr => $temp_attr_value)
+        {
+          if ($temp_attr & self::$_ATTR['default'])
+          {
+            $obj->default += $temp_attr_value;
+          }
+          elseif ($temp_attr & self::$_ATTR['htwcredit'])
+          {
+            $obj->credits += $temp_attr_value;
+          }
+          elseif ($temp_attr & self::$_ATTR['htwdiscount'])
+          {
+            $obj->discount += $temp_attr_value;
+          }
+
+        }
 
         if (!$use_credits)
         {
