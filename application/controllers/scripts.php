@@ -463,8 +463,12 @@ class Scripts extends CI_Controller {
     foreach( $withdrawals as $withdrawal )
     {
       $this->withdrawal->load( $withdrawal );
-      if( $this->db->where('source_id', $this->withdrawal->id)->where('type',4)->get('payments')->num_rows > 0 )
+      $payment_rec = $this->db->where('source_id', $this->withdrawal->id)->where('type',4)->get('payments');
+      if( $payment_rec->num_rows > 0 )
       {
+        $payment_rec = $payment_rec->row();
+        if( $payment_rec->amount != $this->withdrawal->amount + $this->withdrawal->fee( $this->withdrawal->method()->type, $this->withdrawal->date ) )
+          echo 'Withdrawal id '.$this->withdrawal->id.' says '.( $this->withdrawal->amount + $this->withdrawal->fee( $this->withdrawal->method()->type, $this->withdrawal->date ) ) .' But payment id '. $payment_rec->id.' says '.$payment_rec->amount.'<br />';
         if( $this->operation->requestWithdrawal( $this->withdrawal ) )
           $w_index++;
         else
