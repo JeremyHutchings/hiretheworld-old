@@ -553,11 +553,11 @@ class LedgerTest extends CIUnit_TestCase
 
     $results = Ledger::listTransactionIds(1, null);
     $this->assertEquals(1, count($results));
-    $this->assertEquals(1, $results[0], "transaction id exists for user 1");
+    $this->assertEquals(1, $results[1], "transaction id exists for user 1");
 
     $results = Ledger::listTransactionIds(2, null, false, 2);
     $this->assertEquals(1, count($results));
-    $this->assertEquals(3, $results[0], "(in progress) transaction id exists for user 1");
+    $this->assertEquals(3, $results[3], "(in progress) transaction id exists for user 1");
   }
 
   /**
@@ -1786,6 +1786,46 @@ class LedgerTest extends CIUnit_TestCase
       $this->assertTrue(isset($elements[$i]), "row $i should exist");
     }
 
+  }
+
+  /**
+   * test markTransferCompleted
+   */
+  public function testMarkTransferCompleted()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // mark a transaction id that doesn't exist
+    $transaction_ids = Ledger::markTransferCompleted(3);
+    $this->assertFalse($transaction_ids, "marking a non-existent transaction");
+
+    // propose a transfer and mark the transfer by transaction id
+    $amount = 123.45;
+    $tx_id = Ledger::proposeTransfer($amount, null, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_id = current($tx_id);
+
+    $this->assertFloatEquals(0, Ledger::userBalance(1), "should be 0 balance");
+    $this->assertFloatEquals($amount * -1, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertFloatEquals($amount, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+
+    // mark the last transaction id
+    $transaction_ids = Ledger::markTransferCompleted($tx_id);
+    $this->assertFloatEquals(0, Ledger::userBalance(1), "should be 0 balance");
+
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, false), "overall balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, false, false), "overall balance should match");
+
+    $this->assertFloatEquals(0, Ledger::balance(false, null, false, false), "overall balance should match (even across users)");
+    $this->assertFloatEquals(0, Ledger::balance(false, 99, false, false), "overall balance should match (even across users)");
   }
 
   /**
@@ -4056,6 +4096,28 @@ class LedgerTest extends CIUnit_TestCase
 
     $this->assertFloatEquals(0, Ledger::balance(null, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['external']), "check withdrawal");
     $this->assertFloatEquals(0, Ledger::balance(1, null, Ledger::$_TYPE['xdebit'], Ledger::$_STATUS['completed'], null, Ledger::$_ATTR['external']), "check withdrawal");
+  }
+
+  /**
+   * test completeTransfer
+   *
+   * test real transfers (01)
+   */
+  public function testCompleteTransfer_real_01()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger_real_01',
+    ));
+
+    Ledger::completeTransfer();
+
+    $this->assertFloatEquals(0, Ledger::balance(1, null));
+    $this->assertFloatEquals(90.90, Ledger::balance(2, null));
+    $this->assertFloatEquals(11.31, Ledger::balance(null, null)); // 10 + 1.20 + 0.10 + 0.01(2)
   }
 
 }

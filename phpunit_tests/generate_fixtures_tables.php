@@ -73,6 +73,7 @@
     'invoices',
     'it_users',
     'job_budget_types_features',
+    'ledger',
     'locations',
     'messages',
     'notifications',

@@ -83,6 +83,9 @@
  *
  * See the end of this file for expected usage scenarios.
  *
+ * Note: use floating point utilities at the end of this class for
+ * comparisons to ensure consistent results.
+ *
  * @package Application
  * @subpackage Models
  */
@@ -178,9 +181,10 @@ class Ledger extends BaseModel
     'htwcredit'   => 2,     // htw credit
     'htwdiscount' => 4,     // htw discount
 
-    'external'    => 8192,  // set if this is an external transation that should not normally be reversed
+    'external'    => 4096,  // set if this is an external transation that should not normally be reversed
+    'cancelled'   => 8192,  // set if a proposed transaction was cancelled
     'completed'   => 16384, // set if a pending transaction has been completed
-    'reversed'    => 32768  // set if a transaction has been reversed
+    'reversed'    => 32768, // set if a transaction has been reversed
   );
 
   // tolerance when comparing floating point numbers
@@ -451,9 +455,28 @@ class Ledger extends BaseModel
       {
         $obj = new stdClass;
 
-        $obj->default = (isset($temp_attrs[self::$_ATTR['default']])) ? $temp_attrs[self::$_ATTR['default']] : 0;
-        $obj->credits = (isset($temp_attrs[self::$_ATTR['htwcredit']])) ? $temp_attrs[self::$_ATTR['htwcredit']] : 0;
-        $obj->discount = (isset($temp_attrs[self::$_ATTR['htwdiscount']])) ? $temp_attrs[self::$_ATTR['htwdiscount']] : 0;
+        $obj->default = 0;
+        $obj->credits = 0;
+        $obj->discount = 0;
+
+        // need to go through each attribute value separately because an
+        // attribute may be in more than one enumerated attribute value
+        foreach ($temp_attrs as $temp_attr => $temp_attr_value)
+        {
+          if ($temp_attr & self::$_ATTR['default'])
+          {
+            $obj->default += $temp_attr_value;
+          }
+          elseif ($temp_attr & self::$_ATTR['htwcredit'])
+          {
+            $obj->credits += $temp_attr_value;
+          }
+          elseif ($temp_attr & self::$_ATTR['htwdiscount'])
+          {
+            $obj->discount += $temp_attr_value;
+          }
+
+        }
 
         if (!$use_credits)
         {
@@ -567,18 +590,18 @@ class Ledger extends BaseModel
     $ordered = array();
     foreach ($arr as $key => $value)
     {
-      $ordered[$key] = $data[$key];
+      $ordered[$key] = self::roundExternal($data[$key]);
 
       if ($includeBalances)
       {
-        $ordered[$key]['balance'] = $value;
+        $ordered[$key]['balance'] = self::roundExternal($value);
       }
 
     }
 
     if ($includeBalances)
     {
-      $ordered['balance'] = $total;
+      $ordered['balance'] = self::roundExternal($total);
     }
 
     return $ordered;
@@ -830,6 +853,7 @@ class Ledger extends BaseModel
    * See method ledgerFilter for parameter definitions.
    *
    * Like listTransactions, but only returns distinct transaction ids.
+   * Array format is ($key => $key).
    *
    * @return mixed array|false
    */
@@ -843,7 +867,14 @@ class Ledger extends BaseModel
       $ci = &get_instance();
       $ci->load->helper('array');
 
-      return extract_subelements_from_array($results, 'transaction_id');
+      $temp_ids = extract_subelements_from_array($results, 'transaction_id');
+      $transaction_ids = array();
+      foreach ($temp_ids as $value)
+      {
+        $transaction_ids[$value] = $value;
+      }
+
+      return $transaction_ids;
     }
 
     return false;
@@ -2253,6 +2284,49 @@ class Ledger extends BaseModel
   }
 
   /**
+   * mark proposed transfer as completed
+   *
+   * Mark proposed transfer as completed and add balancing transactions.
+   * Return balancing transaction id.
+   *
+   * @param integer
+   * @param string
+   * @return mixed array|false
+   */
+  public static function markTransferCompleted($transaction_id, $note = null)
+  {
+    // read the transaction id and create records to balance that
+    // transaction
+    $source = new self;
+    if (!$source->readTransaction($transaction_id))
+    {
+      return false;
+    }
+
+    $target = new self;
+    if (!$target->readTransaction($transaction_id, false))
+    {
+      return false;
+    }
+
+    $last_transaction_id = self::transferHelperPrimitive($target->credit, $target->user_id, $target->project_id, $target->type, $target->attr, $source->user_id, $source->project_id, $source->type, $source->attr, $source->currency, $note, null, $source->transaction_id);
+    if ($last_transaction_id === false)
+    {
+      return false;
+    }
+
+    // patch status to proposed, attribute to completed
+    $ci = &get_instance();
+    $status = $ci->db->set('status', self::$_STATUS['proposed'])->set('attr', 'attr | ' . Ledger::$_ATTR['completed'], false)->where_in('transaction_id', array($transaction_id, $last_transaction_id))->update($source->_table);
+    if (!$status)
+    {
+      return false;
+    }
+
+    return array($last_transaction_id => $last_transaction_id);
+  }
+
+  /**
    * reject a proposed transfer
    *
    * Reject a proposed transfer by balancing out the proposed transfer
@@ -2303,6 +2377,22 @@ class Ledger extends BaseModel
     // patch status to cancelled
     $ci = &get_instance();
     $status = $ci->db->set('status', self::$_STATUS['cancelled'])->where('transaction_id', $last_transaction_id)->update($source->_table);
+    if (!$status)
+    {
+      self::reverseTransactionIds($transaction_ids);
+      return false;
+    }
+
+    // patch parent ids to original transaction id
+    $status = $ci->db->set('parent_id', $transaction_id)->where_in('transaction_id', $transaction_ids)->update($source->_table);
+    if (!$status)
+    {
+      self::reverseTransactionIds($transaction_ids);
+      return false;
+    }
+
+    // patch proposed attribute to cancelled
+    $status = $ci->db->set('attr', 'attr | ' . Ledger::$_ATTR['cancelled'], false)->where('status', Ledger::$_STATUS['proposed'])->where_in('transaction_id', $transaction_ids + array($transaction_id => $transaction_id))->update($source->_table);
     if (!$status)
     {
       self::reverseTransactionIds($transaction_ids);
@@ -2422,7 +2512,7 @@ class Ledger extends BaseModel
    *
    * See method ledgerFilter for parameter definitions.
    *
-   * Returns an array of obect:
+   * Returns an array of object:
    * - pairs: raw transaction pairs data
    * - route: source user, source project id, target user, payment method => ...
    * - charges: user, payment method => amount
@@ -3563,7 +3653,7 @@ class Ledger extends BaseModel
     elseif (is_array($exclude_attr))
     {
       $flags = 0;
-      foreach ($attr as $flag)
+      foreach ($exclude_attr as $flag)
       {
         $flags += is_numeric($flag) ? $flag : self::$_ATTR[$flag];
       }
@@ -3657,9 +3747,9 @@ class Ledger extends BaseModel
       $obj = new stdClass();
 
       $obj->count = (int)$result->count;
-      $obj->debit = (empty($result->debit)) ? 0 : (double)$result->debit;
-      $obj->credit = (empty($result->credit)) ? 0 : (double)$result->credit;
-      $obj->balance = $obj->credit - $obj->debit;
+      $obj->debit = (empty($result->debit)) ? 0 : self::roundExternal($result->debit);
+      $obj->credit = (empty($result->credit)) ? 0 : self::roundExternal($result->credit);
+      $obj->balance = self::roundExternal($obj->credit - $obj->debit);
 
       $balance = $obj->balance;
       $obj = ($balance_only) ? $balance : $obj;
@@ -4463,6 +4553,125 @@ class Ledger extends BaseModel
     }
 
     self::$_PAYMENT_METHOD_FAIL_LIST = $fail_list;
+  }
+
+  /**
+   * external rounding function
+   *
+   * Rounding function rounds to external precision
+   *
+   * @param float
+   * @return float
+   */
+  public static function roundExternal($value)
+  {
+    if (is_numeric($value))
+    {
+      $value = round($value, 2);
+    }
+
+    return $value;
+  }
+
+  /**
+   * compare to external precision
+   *
+   * return
+   *   -1 if x < y
+   *    0 if x == y
+   *    1 if x > y
+   *
+   * @param float
+   * @param float
+   * @return int
+   */
+  public static function compareExternal($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    if ($x == $y)
+    {
+      return 0;
+    }
+    elseif ($x < $y)
+    {
+      return -1;
+    }
+    else
+    {
+      return 1;
+    }
+
+  }
+
+  /**
+   * equals, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function eq($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x == $y);
+  }
+
+  /**
+   * less than, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function lt($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x < $y);
+  }
+
+  /**
+   * greater than, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function gt($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x > $y);
+  }
+
+  /**
+   * less than or equals, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function le($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x <= $y);
+  }
+
+  /**
+   * greater than or equals, to external precision
+   *
+   * @param float
+   * @param float
+   * @return bool
+   */
+  public static function ge($x, $y)
+  {
+    $x = self::roundExternal($x);
+    $y = self::roundExternal($y);
+    return ($x >= $y);
   }
 
 }
