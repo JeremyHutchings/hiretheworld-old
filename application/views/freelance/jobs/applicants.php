@@ -91,9 +91,9 @@
         </div>
         <div class="left"><?= $country->_html->name ?></div>
         <div id = "divider"></div>
-        <div class = "left">
+        <div class = "feedback-inline left">
           Feedback: 
-          <?= ($candidate->feedbackScore('pr')==0)?'Not Available':starRating($candidate->feedbackScore('pr'))?>
+          <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
         </div>
         <div id = "divider"></div>
         <div class = "left">Total Earned: <?= money($candidate->totalEarned(), true) ?></div>

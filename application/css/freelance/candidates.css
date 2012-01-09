@@ -18,6 +18,11 @@
   padding-left: 6px;
 }
 
+.candidate-header .feedback-inline img {
+  margin-top: -6px;
+  vertical-align: middle;
+}
+
 .candidate-header .top,
 .candidate-header.top {
   height: 70px;
