@@ -20,8 +20,11 @@ $(function()
     }
   });
 
+  var inProgress = false;
   $('a#btn-submit').live('click',function(ev){
     ev.preventDefault();
+    if( inProgress ) return;
+    inProgress = true;
     $('form#payment-form').submit();
   });
 

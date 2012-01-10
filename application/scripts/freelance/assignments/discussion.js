@@ -25,8 +25,12 @@ $(function(){
     $(this).hide();
   });
 
+  var inProgress = false;
   $('a.btn-submit').click(function(ev){
     ev.preventDefault();
+
+    if( inProgress ) return;
+    inProgress = true;
 
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
@@ -40,6 +44,7 @@ $(function(){
       dataType: 'json',
       success: function(data) {
         loader.hide();
+        inProgress = false;
         if(data.success == true) {
           var ts = new Date().getTime();
           $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
@@ -58,7 +63,7 @@ $(function(){
         }
         form.find('.ok').removeClass('ok');
       },
-      error: function(){loader.hide();form.find('.ok').removeClass('ok');}
+      error: function(){loader.hide();form.find('.ok').removeClass('ok');inProgress = false;}
     });
   });
 });
