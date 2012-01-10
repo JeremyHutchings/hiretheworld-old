@@ -46,12 +46,14 @@
 
     <div class = "right-col">
       <?
-        $message = $application->allowMessage($this->auth_user);
+        $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
+        $message = ($application->allowMessage($this->auth_user) && !$hired);
         $bidChange = $application->allowBidChange();
         $interview_height = '';
         $withdrawn = $application->is('withdrawn');
         $rejected = $application->is('rejected');
-        if( $withdrawn or $rejected ) $interview_height = 'tall';
+        if( $hired ) $interview_height = 'full';
+        elseif( $withdrawn or $rejected ) $interview_height = 'tall';
         else
         {
           if( $message ) $interview_height .= ' message';
