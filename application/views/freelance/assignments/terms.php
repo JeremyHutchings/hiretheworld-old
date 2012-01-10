@@ -6,47 +6,54 @@
   <hr />
 </div>
 
-<div id="contract-terms" class="span-18 prepend-1 append-1">
-  <span class="span-6 last header-normal">Employer:</span>
-  <span class="span-6 last header-normal">Start Date:</span>
-  <span class="span-5 last header-normal">Budget:</span>
-
-  <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>" class="span-6 last header-xxlg">
+<div id="contract-terms" class="span-18 prepend-1">
+  <span class="span-17 last header-xlg">
+    Contract between 
+    <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>">
     <?= $assignment->client()->_html->displayName(false) ?>
-  </a>
-  <span class="span-6 last header-xxlg">
-    <?= dateShort($assignment->start_date) ?>
-  </span>
-  <span class="span-6 last header-xxlg">
-    <?= $assignment->application()->bid('short') ?>
+    </a> 
+    (<strong>employer</<strong>) and 
+    <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>">
+      <?= $assignment->provider()->_html->displayName(false) ?>
+    </a>
+    (<strong>contractor</<strong>)
   </span>
 </div>
 
-<div id="contract-terms" class="span-18 prepend-top prepend-1 append-1">
-  <span class="span-6 last header-normal">Contractor:</span>
-  <span class="span-6 last header-normal">Estimated End Date:</span>
-<!--   <span class="span-5 last header-normal">Initial Escrow Deposit:</span> -->
-  <span class="span-5 last header-normal">
-  <? if( $job->isFixed() ): ?>
-    Upfront Payment:
-  <? else: ?>
-    &nbsp;
-  <? endif ?>
+<div id="contract-terms" class="span-18 prepend-top prepend-1">
+  <span class="span-2 last header-normal">Start Date:</span>
+  <span class="span-5 prepend-half last header-xlg">
+    <?= dateShort($assignment->start_date) ?>
   </span>
-  
-  <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>" class="span-6 last header-xxlg">
-    <?= $assignment->provider()->_html->displayName(false) ?>
-  </a>
-  <span class="span-6 last header-xxlg">
+
+  <span class="span-3-5 last header-normal">Estimated Delivery:</span>
+  <span class="span-5 last header-xlg">
     <?= $assignment->application()->delivery() ?>
   </span>
-  <span class="span-6 last header-xxlg">
+</div>
+
+<div id="contract-terms" class="span-18 prepend-top prepend-1">
+  <span class="span-2 last header-normal">Budget:</span>
+  <span class="span-5 prepend-half last header-xlg">
+    <?= $assignment->application()->bid('short') ?>
+  </span>
+
   <? if( $job->isFixed() ): ?>
-    <?= $assignment->application()->upfrontPayment() ?>
+    <span class="span-3-5 last header-normal">
+      Upfront Payment:
+    </span>
+    <span class="span-5 last header-xlg">
+      <?= $assignment->application()->upfrontPayment() ?>
+    </span>
   <? else: ?>
     &nbsp;
   <? endif ?>
-  </span>
+</div>
+
+<div id="contract-terms" class="span-18 prepend-top prepend-1">
+
+<!--   <span class="span-5 last header-normal">Initial Escrow Deposit:</span> -->
+  
 
   <? if( $assignment->isEnded() ): ?>
   <div id="feedback-box" class="span-17 prepend-top">

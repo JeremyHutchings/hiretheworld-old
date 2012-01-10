@@ -67,6 +67,10 @@
   margin-bottom: 3px;
 }
 
+#contract-terms .header-normal {
+  line-height: 27px;
+}
+
 #status-bar {
   height: 65px;
 }
@@ -139,7 +143,7 @@
 
 .workroom thead th {
   background-color: #CEF;
-  border-bottom: 1px solid #888;
+  border-bottom: 1px solid #aaa;
   font-size: 12px;
   font-weight: normal;
   font-style: normal;
