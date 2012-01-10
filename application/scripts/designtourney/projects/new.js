@@ -317,7 +317,49 @@ function setup()
     if( $('input[name="budget_type_id"]:checked').length === 0 ) {
       $('#standard').attr('checked','checked').change();
     }
+
+    //Add the warnings too all prize text boxes
+    setupPrizes();
   }
+}
+
+/* Setup Prize warnings on any additional prizes on the page */
+function setupPrizes()
+{
+  
+  var prize_count = $('input[type="text"]','.prizes').length + 1;  
+    
+  //Loop through all the prize boxes except the first one.
+  for(var i=1; i<prize_count;i++)
+  {
+    //If the input box exists
+    if($('#prize_' + i).length)
+    {
+      addMinPrizeWarning('#prize_' + i);
+    }
+  }
+}
+
+function addMinPrizeWarning(elemName)
+{
+  var prize_amount = parseFloat($('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val());
+  $(elemName).keyup(function(ev)
+  {
+    var my_val = parseFloat($(this).val());
+
+    if(my_val < prize_amount && my_val > 0 && my_val != '' )
+    {
+      if(typeof $(this).data('qtip') == 'undefined')
+      {
+        var amount = '$' + prize_amount.toFixed(2);
+        feedbackPlacement($('<span for="prize_' + i + '" ><p>Reminder: Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p></span>'),$(this), 'ui-tooltip-cream');
+      }
+    }
+    else
+    {
+      $(this).qtip('destroy');
+    }
+  });
 }
 
 function changeBudgetType(type)
@@ -588,6 +630,9 @@ $(function()
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
     $('label[for^=prize_]:last', '.prizes').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
+     
+    addMinPrizeWarning('#prize_' + prize_count);
+
   });
 
   $('a[class^="continue-"]').click(function() {

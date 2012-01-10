@@ -922,7 +922,7 @@ class Projects extends CI_Controller {
         {
           foreach( $data['prizes'] as $prize )
           {
-            $newPrize += $prize;
+            $newPrize += $prize; //Prevent negative numbers
             $addOns['prizes'][] = $prize;
           }
           $newPrize -= $this->project->combinedPrizeAmounts();
