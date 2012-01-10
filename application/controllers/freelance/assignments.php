@@ -198,13 +198,15 @@ class Assignments extends CI_Controller {
       }
 
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
 
       $data['assignment'] = $this->assignment;
+      $data['application'] = $application;
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
+      $data['fileObject'] = $this->file;
 
       $data['assets'] = get_assets('freelance/assignments/view');
       $data['section'] = 'files';
