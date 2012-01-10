@@ -137,9 +137,9 @@
   display: block;
 }
 
-.workroom thead th,
-.workroom tfoot th {
+.workroom thead th {
   background-color: #CEF;
+  border-bottom: 1px solid #888;
   font-size: 12px;
   font-weight: normal;
   font-style: normal;

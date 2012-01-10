@@ -23,16 +23,15 @@
 
 <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
   <table>
-    <? $header = '
+    <thead>
       <tr>
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
         <th class="t-action">Action</th>
+        <!-- <th class="t-money">In Escrow</th> -->
         <th class="t-money">Paid Out</th>
-      </tr>';
-        //<th class="t-money">In Escrow</th>
-    ?>
-    <thead><?= $header ?></thead>
+      </tr>
+    </thead>
     <tbody>
     <? 
       foreach( $assignment->payments() as $payment ): 
@@ -61,6 +60,5 @@
       </tr>
     <? endforeach ?>
     </tbody>
-    <tfoot><?= $header ?></tfoot>
   </table>
 </div>
