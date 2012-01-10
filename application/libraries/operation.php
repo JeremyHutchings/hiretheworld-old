@@ -280,6 +280,7 @@ class Operation
     // Transfer the admin fee from the project account to HTW
     if( $job->adminFee() > 0 )
     {
+      $budgetType->read( $job->budget_type_id );
       // There is going to be an invoice for this operation, so lets
       // create that invoice
       $invoice->modified = date('Y-m-d H:i:s');

@@ -291,7 +291,7 @@ class Scripts extends CI_Controller {
     $this->load->model('project');
     $this->load->model('projectwinner', 'winner');
     $this->load->library('operation');
-    $contests = $this->project->db->where('start_date IS NOT NULL', null)->get('dt_projects')->result();
+    $contests = $this->project->db->where('start_date IS NOT NULL', null)->where('refunded',0)->get('dt_projects')->result();
     $p_index = 0; 
     $w_index = 0;
     $wp_index = 0;
@@ -348,8 +348,10 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('job');
     $this->load->library('operation');
-    $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->get('fr_jobs')->result();
+    $jobs = $this->job->db->where('publish_date IS NOT NULL', null)->where('budget_type_id > ',7)->get('fr_jobs')->result();
+    
     $j_index = 0;
+    $j_total = 0;
     foreach( $jobs as $job )
     {
       $this->job->load( $job );
@@ -371,7 +373,7 @@ class Scripts extends CI_Controller {
       else
         echo 'job id '.$this->job->id.' was not recorded<br />';
     }
-    echo $j_index .' out of '.count($jobs).' jobs were recoreded';
+    echo $j_index .' out of '.count($jobs).' jobs were recoreded.';
   }
 
   /*
@@ -410,10 +412,10 @@ class Scripts extends CI_Controller {
           echo 'Assignmetn id '.$this->assignment->id.' for payment '.$payment->amount.' was not recorded<br />';
       }
     }
-    //if( ledger::completeTransfer() )
-      //echo $a_index. ' out of '.$p_index.' were recorded';
-    //else
-      //echo 'Couldnt complete transfers';
+    if( ledger::completeTransfer() )
+      echo $a_index. ' out of '.$p_index.' were recorded';
+    else
+      echo 'Couldnt complete transfers';
   }
 
   function fixWithdrawals()
@@ -495,10 +497,33 @@ class Scripts extends CI_Controller {
   {
     $this->load->model('ledger');
     $credits = array( 
-      array('amount'=>180, 'user_id'=>2008, 'note'=>'Prize for refunded contest Holistic Hount')
+      array('amount'=>180, 'user_id'=>2008, 'note'=>'Prize for refunded contest Holistic Hount'),
+      array('amount'=>20, 'user_id'=>2078, 'note'=>'Prize for refunded contest SqueezeEase Therapy'),
+      array('amount'=>1.05,'user_id'=>2743, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>2.12,'user_id'=>2594, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>1.48,'user_id'=>2471, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>1.98,'user_id'=>2369, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>2.63,'user_id'=>1703, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>1.82,'user_id'=>70, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>2,'user_id'=>2, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>2,'user_id'=>2, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>248.72,'user_id'=>5874, 'note'=>'Extra payment submitted with the web design contest. Will be used towards freelance work'),
+      array('amount'=>1,'user_id'=>6433, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6541, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6658, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6871, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6909, 'note'=>'Credit card payment to verify payment method'),
+      array('amount'=>10,'user_id'=>6936, 'note'=>'Credit card payment to verify payment method'),
     );
+    $index = 0;
     foreach( $credits as $credit )
-      ledger::transfer( $credit['amount'], null, null, ledger::$_TYPE['default'], null, $credit['user_id'], null, ledger::$_TYPE['default'], null, null, $credit['note'] );
+    {
+      if( ledger::transfer( $credit['amount'], null, null, ledger::$_TYPE['default'], null, $credit['user_id'], null, ledger::$_TYPE['default'], null, null, $credit['note'] ) )
+        $index++;
+      else
+        echo 'failed to record '.$credit['amount'].' for '.$credit['user_id'].'<br />';
+    }
+    echo 'Fixed '.$index.' crdits';
   }
 
   function balance($user_id)

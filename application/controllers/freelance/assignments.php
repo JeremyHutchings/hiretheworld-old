@@ -355,31 +355,5 @@ class Assignments extends CI_Controller {
 
     redirect('freelance/assignments/view/'.$this->assignment->id);
   }
-
-  public function refund()
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
-
-    if( $this->auth_user->isAssignedTo($this->assignment) )
-    {
-      $this->load->model('payment', 'payment', true);
-      $this->payment->populate($this->input);
-      $this->payment->amount = $this->payment->amount;
-      $this->payment->date = date('Y-m-d H:i:s');
-      $this->payment->site = payment::$_SITES['freelance'];
-      $this->payment->type = payment::$_TYPES['refund'];
-      $this->payment->save();
-
-      $this->load->model('notification', 'notification', true);
-      $this->notification->creditReceived($this->payment);
-      $this->notification->creditSent($this->payment);
-
-      $data['data'] = true;
-    }
-    else
-      $data['data'] = false;
-    $this->load->view('ajax-response', $data);
-  }
 }
 ?>

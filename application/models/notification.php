@@ -1048,16 +1048,6 @@ class Notification extends BaseModel
     $this->event('5', 'hiretheworld', $data);
   }
 
-  public function verificationSent($paymentMethod)
-  {
-    $data['user'] = $paymentMethod->owner();
-    $data['paymentMethod'] = $paymentMethod;
-    $data['source_id'] = $paymentMethod->id;
-    $data['body'] = 'A verification request has been sent for '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier;
-    $data['subject'] = 'How to Verify Your Payment Method';
-    $this->event('22', 'hiretheworld', $data);
-  }
-
   public function paymentMethodVerified($paymentMethod, $auto=false)
   {
     $data['user'] = $paymentMethod->owner();
