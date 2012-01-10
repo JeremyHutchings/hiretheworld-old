@@ -2,7 +2,7 @@
   <div class="notification-message-container notification-class-general">
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
-      The final payment of $9.00 will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">feedback</a>.
+      The final payment of <?= money($assignment->withheldPayment()) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">feedback</a>.
     </div>
   </div>
 <? endif ?>
