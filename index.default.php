@@ -176,10 +176,14 @@ if (defined('ENVIRONMENT'))
   // $assign_to_config['name_of_config_item'] = 'value of config item';
 
   if( ENVIRONMENT == 'production' )
-    define('HTW','https://www.hiretheworld.com/');
+  {
+    define('HTW', 'https://www.hiretheworld.com/');
+  }
   else
-    define('HTW','http://'.$_SERVER['HTTP_HOST'].'/');
-
+  {
+    $protocol = (isset($_SERVER['HTTPS']) && (strtolower($_SERVER['HTTPS']) == 'on')) ? 'https' : 'http';
+    define('HTW', $protocol . '://' . $_SERVER['HTTP_HOST'] . '/');
+  }
 
 
 // --------------------------------------------------------------------
