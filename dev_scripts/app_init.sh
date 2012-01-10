@@ -4,7 +4,7 @@ WD="$(cd "${0%/*}" 2>/dev/null; echo "$PWD"/"${0##*/}")"
 cd `dirname $WD`'/..'
 WD=`pwd`
 
-cp .htaccess.default.php .htaccess.php
+cp .htaccess.default .htaccess
 cp index.default.php index.php
 cp application/config/config.default.php application/config/config.php
 cp application/config/database.default.php application/config/database.php
