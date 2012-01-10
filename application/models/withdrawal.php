@@ -32,9 +32,9 @@ class Withdrawal extends BaseModel
   var $_table;
   /** @var static array */
   static $_METHODS = array(
-    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2010-01-01', 'end_date'=>'2011-11-02'),
-    array('name'=>'Payoneer', 'type'=>2, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-11-02'),
-    array('name'=>'Western Union', 'type'=>3, 'fee'=>10, 'start_date'=>'2010-01-01', 'end_date'=>'2011-11-02'),
+    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2010-12-15', 'end_date'=>'2011-11-02'),
+    array('name'=>'Payoneer', 'type'=>2, 'fee'=>10, 'start_date'=>'2010-12-15', 'end_date'=>'2011-11-02'),
+    array('name'=>'Western Union', 'type'=>3, 'fee'=>10, 'start_date'=>'2010-12-15', 'end_date'=>'2011-11-02'),
     array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null),
     array('name'=>'Payoneer', 'type'=>2, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null),
     array('name'=>'Western Union', 'type'=>3, 'fee'=>5, 'start_date'=>'2011-11-03', 'end_date'=>null)
