@@ -240,6 +240,43 @@ function resendEmailConfirmation() {
   }
 }
 
+/**
+ * moneyFormat
+ * @return money formatted string based on amount provided
+ *
+ * Reference: Daok from http://stackoverflow.com/questions/149055/how-can-i-format-numbers-as-money-in-javascript
+ */
+
+/** TEST 
+alert(moneyFormat(100));
+alert(moneyFormat(1000));
+alert(moneyFormat(10000));
+alert(moneyFormat(100000,'£'));
+alert(moneyFormat(1000000));
+alert(moneyFormat(10000000));
+alert(moneyFormat(100000000,'£'));
+alert(moneyFormat(-1000000000.952));
+***/
+
+function moneyFormat(amount, currency)
+{
+  //default to $
+  var currency = (typeof currency == 'undefined') ? '$' : currency;
+  var sign = (amount < 0) ? '-' : '';
+  var abs = Math.abs(amount).toFixed(2);
+  var amntString = parseInt(abs) + '';
+  var j = ((j = amntString.length) > 3) ? j % 3 : 0; 
+
+  //construct the string
+  var money = sign 
+              + currency 
+              + (j ? amntString.substr(0, j) + ',' : '') 
+              + amntString.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + ',')
+              + '.'
+              + Math.abs(abs - amntString).toFixed(2).slice(2);
+  return money;
+}
+
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
  */

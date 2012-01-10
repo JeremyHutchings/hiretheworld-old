@@ -351,7 +351,7 @@ function addMinPrizeWarning(elemName)
     {
       if(typeof $(this).data('qtip') == 'undefined')
       {
-        var amount = '$' + prize_amount.toFixed(2);
+        var amount = moneyFormat(prize_amount);
         feedbackPlacement($('<span for="prize_' + i + '" ><p>Reminder: Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p></span>'),$(this), 'ui-tooltip-cream');
       }
     }

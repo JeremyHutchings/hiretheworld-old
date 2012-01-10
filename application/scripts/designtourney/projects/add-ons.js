@@ -68,7 +68,6 @@ $(function()
 /* Setup Prize warnings on any additional prizes on the page */
 function setupPrizes()
 {
-  
   var prize_count = parseInt( $('div.prize').length + 1 ); 
  
   //Loop through all the prize boxes except the first one.
@@ -93,7 +92,7 @@ function addMinPrizeWarning(elemName)
     {
       if(typeof $(this).data('qtip') == 'undefined')
       {
-        var amount = '$' + prize_amount.toFixed(2);
+        var amount = moneyFormat(prize_amount);
         feedbackPlacement($('<span for="prize_' + i + '" ><p>Reminder: Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p></span>'),$(this), 'more-prize');
       }
     }
