@@ -33,7 +33,8 @@ class Notification extends BaseModel
     '3' => 'Jobs I am managing',
     '4' => 'Contests I am competing in',
     '5' => 'Contests I am managing',
-    '7' => 'Newsletters'
+    '7' => 'Newsletters',
+    '8' => 'Viral Contests'
   );
     //'6' => 'Forum',
     //'v' => 'Video Contests',
@@ -278,6 +279,10 @@ class Notification extends BaseModel
         'user'          => 'c',
         'default'       => true,
         'shareable'     => 'I picked a winner for my contest'
+      ),
+      // This one is for all VC notifications. We're forcing all VC related notifications for now
+      '31' => array(
+        'email_forced'  => true
       )
     );
   /** @var static array Notification events description */
@@ -464,60 +469,36 @@ class Notification extends BaseModel
       'email' => 'emails/job-offer-rejected',
     ),
     '42' => array(
-      'label' => 'Pitch Submitted',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-pitch-new',
-      'user'  => 'c',
-      'default' => true
     ),
     '43' => array(
-      'label' => 'Video Submitted',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-new',
-      'user'  => 'c',
-      'default' => true
     ),
     '44' => array(
-      'label' => 'Pitch Approval / Rejection',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-pitch-replied',
-      'user'  => 'p',
-      'default' => true
     ),
     '45' => array(
-      'label' => 'Video Approval',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-approved',
-      'user'  => 'p',
-      'default' => true
     ),
     '46' => array(
-      'label' => 'Video Rejected',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-declined',
-      'user'  => 'p',
-      'default' => true
     ),
     '47' => array(
-      'label' => 'Weekly View Bonus',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
     ),
     '48' => array(
-      'label' => 'Weekly Social Bonus',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
     ),
     '49' => array(
-      'label' => 'Weekly Feedback Bonus',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
     ),
     '50' => array(
       'parent'  => '5',
