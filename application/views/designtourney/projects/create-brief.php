@@ -3,13 +3,13 @@
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
-      <h1>You are creating a: <?=_htmltransform( $project_type->name ) ?> Design Contest</h1>
+      <h1>You are creating <? echo $project_type->name == 'Web Page' ? "an: Uncoded" : "a:"; ?> <?=_htmltransform( $project_type->name ) ?> Design Contest</h1>
       <p>Not what what you want? <a href="<?= site_url('designtourney/projects/new/?step=1', true) ?>" id="go-back">Go back and choose a different design contest.</a></p>
       <span class="ribbon-img-right"></span>
     </div>
     <div class="boxContent">
       <div class="prepend-top span-22 best-logo append-bottom">
-        <h3> Describe the best <?=_htmltransform( strtolower( $project_type->name ) )?> design for your brand. </h3>
+        <h3> Describe the best <? echo $project_type->name == 'Web Page' ? "uncoded " : ""; ?><?=_htmltransform( strtolower( $project_type->name ) )?> design for your brand. </h3>
         <p> To get a great <?= strtolower( $project_type->name ) ?> for your business or brand, we need to know exactly what you want.  For the best <?= strtolower( $project_type->name ) ?> make sure to be as specific as you can.  Clarity helps attract the world's best designers. </p>
       </div>
       <?= form_hidden('project_type_id', $project_type->id ); ?>
@@ -36,7 +36,7 @@
       <? if ( strtolower( $project_type->name ) == 'logo' ): ?>
       <div class="logo-style span-24 append-bottom">
         <span class="span-24 append-bottom"><h3>What style of logo would you like?</h3></span>
-        <div class="span-11">            
+        <div class="span-11">
           <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->hasStylePrefs() ); ?>
           <?= form_label('I have no preference','no-pref'); ?>
         </div>
@@ -69,9 +69,9 @@
       <div class="span-10 append-13 values append-bottom">
         <h3> What values should your <?= strtolower( $project_type->name ) ?> communicate </h3>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
-          <? 
-            $slider_val = $project->getAnswer($slider->id); 
-            if ($slider_val == '') $slider_val = 50; 
+          <?
+            $slider_val = $project->getAnswer($slider->id);
+            if ($slider_val == '') $slider_val = 50;
           ?>
 
             <div class="span-22 last prepend-top prepend-2">
@@ -86,21 +86,21 @@
       </div>
       <? if ( strtolower( $project_type->name ) == 'web page' ): ?>
         <div class="append-bottom span-13 append-10" id="num-pages">
-          <? 
+          <?
             $num_pages = $project->question( 'number_of_pages' );
             $options = (object) json_decode( $num_pages->options );
           ?>
-          <strong><?= $num_pages->question_text ?></strong> 
+          <strong><?= $num_pages->question_text ?></strong>
           <? foreach( $options as $option ): ?>
-            <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required flipIt', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?> 
+            <? $radio = form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required flipIt', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?>
             <?= form_label( $radio.$option->text, 'option_'.$option->value) ?>
-          <? endforeach ?> 
+          <? endforeach ?>
         </div>
         <div class="append-bottom span-13 append-10">
-          <? 
+          <?
             $pages_designed = $project->question( 'which_pages' );
           ?>
-          <?= form_label( $pages_designed->question_text, $pages_designed->id ) ?> 
+          <?= form_label( $pages_designed->question_text, $pages_designed->id ) ?>
           <?= form_textarea( array('name'=>'question_'.$pages_designed->id,'id'=>$pages_designed->id, 'class'=>'contest_question jesusbig', 'value'=>$project->getAnswer( $pages_designed->id), 'max_length'=>$pages_designed->max_length) ); ?>
         </div>
       <? endif ?>
