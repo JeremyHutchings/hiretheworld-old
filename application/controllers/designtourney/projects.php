@@ -2214,7 +2214,7 @@ class Projects extends CI_Controller {
       $this->load->library('tweet');
 
       $this->config->item('tweet_access_token');
-      $this->tweet->set_tokens(array('oauth_token' => $this->config->item('tweet_access_token'), 'oauth_token_secret' => $this->config->item('tweet_token_secret')));
+      $this->tweet->set_tokens(array('oauth_token' => $this->config->item('tweet_dc_access_token'), 'oauth_token_secret' => $this->config->item('tweet_dc_token_secret')));
 
       if( $type == 'publish' )
       {
