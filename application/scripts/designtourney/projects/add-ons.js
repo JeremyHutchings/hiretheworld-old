@@ -71,7 +71,7 @@ function setupPrizes()
   var prize_count = parseInt( $('div.prize').length + 1 ); 
  
   //Loop through all the prize boxes except the first one.
-  for(var i=1; i<prize_count;i++)
+  for(var i=2; i<prize_count;i++)
   {
     //If the input box exists
     if($('#prize_' + i).length)
@@ -83,11 +83,11 @@ function setupPrizes()
 
 function addMinPrizeWarning(elemName)
 {
-  var prize_amount = parseFloat($('input[name="min_prize_amount"]').val());
   $(elemName).keyup(function(ev)
   {
     var my_val = parseFloat($(this).val());
-
+    var prize_amount = parseFloat($('input[name="min_prize_amount"]').val());
+  
     if(my_val < prize_amount && my_val > 0 && my_val != '' )
     {
       if(typeof $(this).data('qtip') == 'undefined')

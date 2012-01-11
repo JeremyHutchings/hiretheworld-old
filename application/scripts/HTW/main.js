@@ -247,17 +247,6 @@ function resendEmailConfirmation() {
  * Reference: Daok from http://stackoverflow.com/questions/149055/how-can-i-format-numbers-as-money-in-javascript
  */
 
-/** TEST 
-alert(moneyFormat(100));
-alert(moneyFormat(1000));
-alert(moneyFormat(10000));
-alert(moneyFormat(100000,'£'));
-alert(moneyFormat(1000000));
-alert(moneyFormat(10000000));
-alert(moneyFormat(100000000,'£'));
-alert(moneyFormat(-1000000000.952));
-***/
-
 function moneyFormat(amount, currency)
 {
   //default to $

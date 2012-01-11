@@ -81,13 +81,6 @@
             <div class="span-11 last">
               <a href="#" id="add-prizes">( + ) Add prize</a>
             </div>
-            <!--
-            <div class="span-11 prepend-top last">
-              <? $budgetType = $project->budgetType() ?>
-              <b>Note:</b> You will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than
-              <?= money($budgetType['prize_multiplier'] * $project->minimumPrize(), true) ?>.
-            </div>
-            -->
           </div>
           <div class="span-24 prepend-top append-bottom align-right">
             <?= form_hidden('feature_selected','') ?>
