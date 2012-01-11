@@ -192,7 +192,7 @@ class Jobs extends CI_Controller {
    *
    * opens a new job posting form
    */
-  function create( $id = null)
+  function create( $id = null, $category_id = null)
   {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
@@ -276,6 +276,9 @@ class Jobs extends CI_Controller {
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
 
+    if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
+      $category_id = $this->job->subcategory()->category_id;
+
     $data['balance_credits'] = $balance_credit;
     $data['total'] = $total;
     $data['fileObj'] = $this->file;
@@ -284,6 +287,7 @@ class Jobs extends CI_Controller {
     $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
     $data['categories'] = $this->categories();
+    $data['category_id'] = $category_id;
     $data['durations'] = $this->durations();
     $data['workloads'] = $this->workloads();
     $data['skills'] = $this->skills();
@@ -366,7 +370,7 @@ class Jobs extends CI_Controller {
     $data['response'] = true;
 
     // Read from the cookie, if there is one
-    if( $this->input->post('id') ) 
+    if( $this->input->post('id') )
       $this->job->read($this->input->post('id'));
     else
     {
@@ -374,7 +378,7 @@ class Jobs extends CI_Controller {
       if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
         $this->job->read( $cookie_job->id );
     }
-      
+
     $this->job->populate( $this->input );
 
     if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
