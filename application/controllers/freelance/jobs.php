@@ -836,6 +836,23 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->isAdministrator())
     {
       $this->job->read($id);
+
+      if(!$this->job->private){
+        $this->load->library('bitly');
+        $this->load->helper('twitter_helper');
+
+        if($this->job->isFixed())
+        {
+          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i','',$this->job->subcategory()->name);
+        }
+        else
+        {
+          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i','',$this->job->subcategory()->name);
+        }
+
+        tweet('projects', $message);
+      }
+
       $this->job->approve();
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
 
