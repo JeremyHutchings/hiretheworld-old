@@ -24,8 +24,11 @@ $(function()
   $('a#btn-submit').live('click',function(ev){
     ev.preventDefault();
     if( inProgress ) return;
-    inProgress = true;
-    $('form#payment-form').submit();
+    if( $('form#payment-form').valid() )
+    {
+      inProgress = true;
+      $('form#payment-form').submit();
+    }
   });
 
   $('input[name="amount"]').keyup(function(ev)
