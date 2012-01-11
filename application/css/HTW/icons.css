@@ -262,6 +262,12 @@
 	padding-left: 20px;
 }
 
+.icon-warning-small {
+	background: url("/application/images/icon/warning-small.png") no-repeat left;
+	padding-right: 0px;
+	padding-left: 20px;
+}
+
 .icon-right {
 	padding-right: 16px;
 	padding-left: 0px;

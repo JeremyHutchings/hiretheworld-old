@@ -46,14 +46,25 @@
             <em><?= $payment->note ?></em>
           <? endif ?>
         </td>
+        <? 
+          if( $payment->type == payment::$_TYPES['freelance final payment'] )
+          {
+            $iconClass = 'icon-warning-small';
+            $text = 'Withheld payment';
+          }
+          elseif( $this->auth_user->owns($job) ) 
+          {
+            $iconClass = 'icon-ok-small';
+            $text = 'You approved payment';
+          }
+          else
+          {
+            $iconClass = 'icon-ok-small';
+            $text = 'Approved payment';
+          }
+        ?>
         <td class="t-action">
-          <strong class="icon-ok-small">
-            <? if( $this->auth_user->owns($job) ): ?>
-            You approved payment
-            <? else: ?>
-            Approved payment
-            <? endif ?>
-          </strong>
+          <strong class="<?= $iconClass ?>"><?= $text ?></strong>
         </td>
         <!--<td class="t-money">&nbsp;</td>-->
         <td class="t-money"><?= money($amount) ?></td>
