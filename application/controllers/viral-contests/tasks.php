@@ -80,7 +80,7 @@ class Tasks extends CI_Controller {
     $url_query = '';*/
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
+    $this->user->email_address = 'arash@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Youtube Stats Cron Complete';
@@ -217,7 +217,7 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->email_address = 'crons@hiretheworld.com';
+    $this->user->email_address = 'arash@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Weekly Bonus Cron Complete';
@@ -260,7 +260,7 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->email_address = 'crons@hiretheworld.com';
+    $this->user->email_address = 'arash@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Social Stats Cron Complete';
@@ -294,7 +294,7 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->email_address = 'crons@hiretheworld.com';
+    $this->user->email_address = 'arash@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Feedback Stats Cron Complete';
@@ -345,7 +345,7 @@ class Tasks extends CI_Controller {
     print_r($points);
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
-    $this->user->email_address = 'crons@hiretheworld.com';
+    $this->user->email_address = 'arash@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Daily Ranks Cron Complete';

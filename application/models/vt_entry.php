@@ -474,7 +474,7 @@ class VT_Entry extends BaseModel
         if ( $type->action == 'toYoutube' )
           $url = 'http://www.youtube.com/watch?v='.$this->identifier;
         else
-          $url = site_url('viral-contests/contests/entries/'.$this->contest_id.'?share='.$type->source.'&video='.$this->identifier, true);
+          $url = site_url('viral-contests/contests/entries/'.$this->contest_id.'/?share='.$type->source.'&video='.$this->identifier, true);
         $short_url = shorten( $url );
         $this->db->insert('vt_entries_urls', array('entry_id'=>$this->id, 'url'=>$url, 'short_url'=>$short_url, 'type'=>$type->id));
       }
