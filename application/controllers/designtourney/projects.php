@@ -2220,65 +2220,6 @@ class Projects extends CI_Controller {
         return '';
   }
 
-  /**
-   * send project out to twitter
-   *
-   * @param object (contest object)
-   */
-   /*
-  private function tweet($project, $type)
-  {
-    if (ENVIRONMENT == 'production')
-    {
-      $this->load->library('bitly');
-      $this->load->library('tweet');
-
-      $this->config->item('tweet_access_token');
-      $this->tweet->set_tokens(array('oauth_token' => $this->config->item('tweet_dc_access_token'), 'oauth_token_secret' => $this->config->item('tweet_dc_token_secret')));
-
-      if( $type == 'publish' )
-      {
-        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
-      }
-      elseif( $type == 'extend' )
-      {
-        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
-      }
-      elseif( $type == 'prizes' )
-      {
-        $message = $project->name . ' Upgraded! Now ' . money($project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
-      }
-
-      $this->tweet->call('post', 'statuses/update', array('status' => $message));
-      $this->tweet->logout();
-    }
-    elseif (ENVIRONMENT != 'production')
-    {
-      $this->load->library('bitly');
-      $this->load->library('tweet');
-
-      $this->config->item('tweet_access_token');
-      $this->tweet->set_tokens(array('oauth_token' => $this->config->item('tweet_dev_access_token'), 'oauth_token_secret' => $this->config->item('tweet_dev_token_secret')));
-
-      if( $type == 'publish' )
-      {
-        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
-      }
-      elseif( $type == 'extend' )
-      {
-        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
-      }
-      elseif( $type == 'prizes' )
-      {
-        $message = $project->name . ' Upgraded! Now ' . money($project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
-      }
-
-      $this->tweet->call('post', 'statuses/update', array('status' => $message));
-      $this->tweet->logout();
-
-    }
-
-  }*/
 
 }
 ?>
