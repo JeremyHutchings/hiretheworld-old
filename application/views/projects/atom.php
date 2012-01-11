@@ -12,7 +12,7 @@
   <rights><?= $copyright ?></rights>
   <updated><?= date('Y-m-d\TH:i:sP') ?></updated>
   <id><?= $feed_url ?></id>
-  
+
   <? foreach ( $projects as $proj ): ?>
     <?
       $proj = $system_project->load($proj);

@@ -267,9 +267,7 @@ class Projects extends CI_Controller
         $type = 'rss2';
         break;
     }
-    
-    $data['feed_url'] = site_url("projects/feed/$type/$username/$filter");
-    
+
     if(is_null($username) && is_null($filter))
     {
       $username = 'OPEN';
@@ -292,6 +290,8 @@ class Projects extends CI_Controller
     $feed_name .= (empty($filter)) ? '' : "/$filter";
 
     $data['feed_name'] = $feed_name;
+    // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
+    $data['feed_url'] = current_url();
     $data['site_url'] = site_url("projects/browse/$username/$filter");
     $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
