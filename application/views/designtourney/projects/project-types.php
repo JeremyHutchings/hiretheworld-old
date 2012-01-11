@@ -11,7 +11,7 @@
       <a href="<?= site_url('designtourney/projects/new/?pti=33&step=2', true) ?>" class="web-design">
         <div class="design-item right span-11 append-bottom last" id="33">
           <h2>Web Page Design</h2>
-          <p>I need an uncoded website or web page.</p>
+          <p>I need an uncoded website or web page design.</p>
         </div>
       </a>
 
