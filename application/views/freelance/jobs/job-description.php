@@ -20,7 +20,7 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Category:', 'category_id') ?>
-          <?= form_dropdown('category_id', $categories, $job->subcategory()->category()->id, 'id="category_id" class="required description_field"') ?>
+          <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
           <? if( $job->published() ): ?>
             <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
           <? endif ?>
