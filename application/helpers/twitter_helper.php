@@ -9,19 +9,19 @@
     {
         if($account=='design')
         {
-         /* $CI->config->item('tweet_access_token');
+          $CI->config->item('tweet_access_token');
           $CI->tweet->set_tokens(array('oauth_token' => $CI->config->item('tweet_dc_access_token'), 'oauth_token_secret' => $CI->config->item('tweet_dc_token_secret')));
 
           $CI->tweet->call('post', 'statuses/update', array('status' => $message));
-          $CI->tweet->logout();*/
+          $CI->tweet->logout();
         }
         elseif($account=='projects')
         {
-         /* $CI->config->item('tweet_access_token');
+          $CI->config->item('tweet_access_token');
           $CI->tweet->set_tokens(array('oauth_token' => $CI->config->item('tweet_fr_access_token'), 'oauth_token_secret' => $CI->config->item('tweet_fr_token_secret')));
 
           $CI->tweet->call('post', 'statuses/update', array('status' => $message));
-          $CI->tweet->logout();*/
+          $CI->tweet->logout();
         }
     }
     elseif (ENVIRONMENT != 'production')

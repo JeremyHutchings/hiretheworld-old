@@ -342,10 +342,13 @@ class Projects extends CI_Controller {
         $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
         sendEmail($data);
 
-        // also tweet contest because we didn't do it before
-        $message = money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
+        if(!$this->project->has('nda'))
+        {
+          // also tweet contest because we didn't do it before
+          $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
 
-        tweet('design', $message);
+          tweet('design', $message);
+        }
       }
 
     }
@@ -1306,7 +1309,7 @@ class Projects extends CI_Controller {
           $this->load->helper('twitter_helper');
           if ($purpose == 'publish')
           {
-            $message = money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
+            $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
 
             tweet('design', $message);
           }
@@ -1314,12 +1317,12 @@ class Projects extends CI_Controller {
           {
             if ($prizes)
             {
-              $message = $this->project->name . ' Upgraded! Now ' . money($this->project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
+              $message = '#contests ' . $this->project->name . ' Upgraded! Now ' . money($this->project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
               tweet('design', $message);
             }
             elseif ($extended)
             {
-              $message = $this->project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($this->project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
+              $message = '#contests ' . $this->project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($this->project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
               tweet('design', $message);
             }
           }
