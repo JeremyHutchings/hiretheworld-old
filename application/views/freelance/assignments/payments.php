@@ -5,17 +5,27 @@
   <a href="#" class="action small silver">Fund Escrow</a>
 </div>
 <div class="top-box span-5">-->
-<div class="top-box span-5 prepend-1">
-  <span>Paid to Date:</span>
-  
-  <span class="right">
-  <? if( $this->auth_user->owns($job) ): ?>
-    <?= money($assignment->paidToDate()) ?>
-  <? elseif( $this->auth_user->id == $assignment->provider_id ): ?>
-    <?= money($assignment->receivedToDate()) ?>
+<div class="top-box prepend-1">
+  <div class="header-lg">Paid to Date:</div>
+
+  <div>
+    <span class="header-normal">Total Charged:</span>
+    <span class="right header-lg"><?= money($assignment->paidToDate()) ?></span>
+  </div>
+
+  <? // CONTRACTOR ?>
+  <? if( $this->auth_user->id == $assignment->provider_id ): ?>
+    <div>
+      <span class="header-normal">HiretheWorld fee:</span>
+      <span class="right header-normal">(<?= money($assignment->paidToDate() - $assignment->receivedToDate()) ?>)</span>
+    </div>
+    <div>
+      <span class="header-normal">Paid to you:</span>
+      <span class="right header-lg"><?= money($assignment->receivedToDate()) ?></span>
+    </div>
   <? endif ?>
 
-  </span>
+  <? // EMPLOYER ?>
   <? if( $this->auth_user->owns($job) ): ?>
     <a href="<?= site_url('freelance/assignments/makePayment').$assignment->id ?>" class="action small">Make a Payment</a>
   <? endif ?>
@@ -27,47 +37,63 @@
       <tr>
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
-        <th class="t-action">Action</th>
         <!-- <th class="t-money">In Escrow</th> -->
-        <th class="t-money">Paid Out</th>
+
+        <? // EMPLOYER ?>
+        <? if( $this->auth_user->owns($job) ): ?>
+          <th class="t-money">Paid Out</th>
+          <th class="t-money">HTW Fee</th>
+          <th class="t-money">Paid to Contractor</th>
+        <? endif ?>
+
+        <? // CONTRACTOR ?>
+        <? if( $this->auth_user->id == $assignment->provider_id ): ?>
+          <th class="t-money">Paid to You</th>
+          <th class="t-money">HTW Fee</th>
+          <th class="t-money">Total Charged</th>
+        <? endif ?>
       </tr>
     </thead>
     <tbody>
     <? 
       foreach( $assignment->payments() as $payment ): 
         $payment = $paymentObject->load($payment); 
-        $amount = ($this->auth_user->owns($assignment)) ? $payment->amount : $payment->amount * ( 1 - $assignment->feeRate() );
+        if( $payment->type == payment::$_TYPES['freelance final payment'] )
+        {
+          $iconClass = 'icon-warning-small';
+          $text = 'Withheld';
+        }
+        else
+        {
+          $iconClass = 'icon-ok-small';
+          $text = 'Approved';
+        }
     ?>
       <tr>
-        <td class="t-date"><strong><?= date_format(new DateTime($payment->date), 'M d, Y, h:ia') ?></strong></td>
+        <td class="t-date">
+          <strong><?= date_format(new DateTime($payment->date), 'M d, Y, h:ia') ?></strong>
+        </td>
         <td class="t-description">
-          <strong><?= $payment->getSubtype() ?> <?= money($amount) ?></strong>
+          <strong class="<?= $iconClass ?>"><?= $text.' '.$payment->getSubtype() ?></strong>
           <? if( !empty($payment->note) ): ?>
             <em><?= $payment->note ?></em>
           <? endif ?>
         </td>
-        <? 
-          if( $payment->type == payment::$_TYPES['freelance final payment'] )
-          {
-            $iconClass = 'icon-warning-small';
-            $text = 'Withheld payment';
-          }
-          elseif( $this->auth_user->owns($job) ) 
-          {
-            $iconClass = 'icon-ok-small';
-            $text = 'You approved payment';
-          }
-          else
-          {
-            $iconClass = 'icon-ok-small';
-            $text = 'Approved payment';
-          }
-        ?>
-        <td class="t-action">
-          <strong class="<?= $iconClass ?>"><?= $text ?></strong>
-        </td>
         <!--<td class="t-money">&nbsp;</td>-->
-        <td class="t-money"><?= money($amount) ?></td>
+
+        <? // EMPLOYER ?>
+        <? if( $this->auth_user->owns($job) ): ?>
+          <td class="t-money"><strong><?= money($payment->amount) ?></strong></td>
+          <td class="t-money"><?= money($assignment->fee($payment)) ?></td>
+          <td class="t-money"><?= money($payment->amount - $assignment->fee($payment)) ?></td>
+        <? endif ?>
+
+        <? // CONTRACTOR ?>
+        <? if( $this->auth_user->id == $assignment->provider_id ): ?>
+          <td class="t-money"><strong><?= money($payment->amount - $assignment->fee($payment)) ?></strong></td>
+          <td class="t-money"><?= money($assignment->fee($payment)) ?></td>
+          <td class="t-money"><?= money($payment->amount) ?></td>
+        <? endif ?>
       </tr>
     <? endforeach ?>
     </tbody>

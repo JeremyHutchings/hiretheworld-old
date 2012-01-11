@@ -51,6 +51,7 @@ class Assignments extends CI_Controller {
       $data['section'] = 'terms';
       $data['page'] = 'terms';
       $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Contract Terms';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -88,6 +89,7 @@ class Assignments extends CI_Controller {
       $data['section'] = 'payments';
       $data['page'] = 'payments';
       $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Payments';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -172,6 +174,7 @@ class Assignments extends CI_Controller {
       $data['section'] = 'discussion';
       $data['page'] = 'discussion';
       $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Messages';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -212,6 +215,7 @@ class Assignments extends CI_Controller {
       $data['section'] = 'files';
       $data['page'] = 'files';
       $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Files';
       $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
       $data['page_description'] = '';
 

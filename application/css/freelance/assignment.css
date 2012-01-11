@@ -13,6 +13,21 @@
   min-height: 400px;
 }
 
+#status-bar {
+  height: 65px;
+}
+
+#status-bar li {
+  margin: 2px;
+}
+
+img.badge {
+  position: relative;
+  z-index: 10;
+  left: 25px;
+  top: -25px;
+}
+
 /* Black header */
 .workroom .section-header {
   background: #363535 url('/application/images/sidebar/sidebar-bg.png') repeat-x 50% 0;
@@ -43,16 +58,20 @@
   margin-right: 10px;
 }
 
+.workroom #tab-header a {
+  text-decoration: none;
+  height: 15px;
+  display: inline-block;
+  text-align: right;
+  padding-top: 6px;
+}
+
+.workroom hr {
+  margin-top: 8px;
+}
+
 .workroom .section-header div {
   float: left;
-}
-
-#status-bar {
-  height: 65px;
-}
-
-#status-bar li {
-  margin: 2px;
 }
 
 .workroom #workroom-content {
@@ -64,25 +83,34 @@
   box-shadow: 3px 3px 3px #ccc;
 }
 
+/*----------------------------------------
+ *
+ * Messages layout
+ *
+ ----------------------------------------*/
 .workroom .message-box {
-  padding: 10px;
+  padding: 10px 10px 10px 40px;
   height: 150px;
 }
 
 .workroom .message-box textarea {
-  width: 720px;
+  width: 680px;
   float: left;
   height: 80px;
   padding: 0 22px 0 0;
   margin-bottom: 3px;
 }
 
+.workroom .interview {
+  padding: 20px 40px 0px 40px;
+}
+
 .workroom .interview.tall {
-  height: 453px; /*+95*/
+  height: 453px;
 }
 
 .workroom .interview.full {
-  height: 588px; /*+203*/
+  height: 588px;
 }
 
 .workroom .divider {
@@ -94,36 +122,17 @@
   content: ' ';
 }
 
-.workroom #overview-header a {
-  text-decoration: none;
-  height: 15px;
-  display: inline-block;
-  text-align: right;
-  padding-top: 6px;
-}
-
-.workroom #files-header span {
-  height: 35px;
-}
-
-.workroom hr {
-  margin-top: 8px;
+.workroom .top-box,
+.workroom .top-box div {
+  display: block;
+  float: left;
+  width: 250px;
 }
 
 .workroom .top-box.first {
   border-right: 1px solid #d5d5d5;
   padding-right: 25px;
   margin-right: 25px;
-}
-
-.workroom .top-box.first span {
-  font-size: 18px;
-  font-weight: normal;
-}
-
-.workroom .top-box span {
-  font-size: 18px;
-  font-weight: bold;
 }
 
 .workroom .top-box .action {
@@ -155,13 +164,6 @@
   margin-top: 5px;
 }
 
-img.badge {
-  position: relative;
-  z-index: 10;
-  left: 25px;
-  top: -25px;
-}
-
 .workroom select#countryCode,
 .workroom select[name='paypal-country']{
   width: 210px;
@@ -188,6 +190,12 @@ img.badge {
 
 /*----------------------------------------
  *
+ * Payments history layout
+ *
+ ----------------------------------------*/
+
+/*----------------------------------------
+ *
  * Contract terms layout
  *
  ----------------------------------------*/
@@ -197,7 +205,7 @@ img.badge {
 }
 
 #contract-terms .header-normal {
-  line-height: 20px;
+  line-height: 21px;
 }
 
 #contract-terms .header-lg a,
@@ -244,6 +252,7 @@ img.badge {
 .workroom tbody td {
   background-color: #FFF;
   vertical-align: top;
+  overflow: hidden;
 }
 
 .workroom tbody td strong {
@@ -267,15 +276,11 @@ img.badge {
 }
 
 .workroom .t-description {
-  width: 215px;
-}
-
-.workroom .t-action {
-  width: 150px;
+  width: 250px;
 }
 
 .workroom .t-money {
-  width: 80px;
+  min-width: 70px;
 }
 
 .workroom .t-user {
@@ -284,9 +289,4 @@ img.badge {
 
 .workroom .t-file {
   width: 300px;
-}
-
-.workroom .top-box {
-  width: 200px;
-  margin-top: 15px;
 }

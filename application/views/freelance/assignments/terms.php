@@ -1,11 +1,3 @@
-<div id="overview-header" class="span-17 prepend-top prepend-1 append-1">
-  <span class="header-xlg span-11">Contract Terms</span>
-  <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">
-    View original job posting and application
-  </a>
-  <hr />
-</div>
-
 <div id="contract-terms" class="span-18 prepend-1 append-bottom">
   <span class="span-17 last header-lg">
     Contract between 
@@ -15,7 +7,7 @@
 
   <div class="span-17 prepend-top">
     <span class="span-2 last header-normal">Start Date:</span>
-    <span class="span-5 prepend-half last header-lg">
+    <span class="span-5 prepend-quarter last header-lg">
       <?= dateShort($assignment->start_date) ?>
     </span>
 
@@ -27,7 +19,7 @@
   
   <div class="span-17 prepend-top">
     <span class="span-2 last header-normal">Budget:</span>
-    <span class="span-5 prepend-half last header-lg">
+    <span class="span-5 prepend-quarter last header-lg">
       <?= $assignment->application()->bid('short') ?>
     </span>
 
@@ -46,7 +38,7 @@
 </div>
 
 <? if( $assignment->isEnded() ): ?>
-<div id="feedback-box" class="span-17 prepend-top prepend-1">
+<div id="feedback-box" class="span-17 prepend-top append-bottom prepend-1">
   <? if( $assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment) ): ?>
     <div class="header-xlg span-11">Feedback for Employer</div>
     <hr />
