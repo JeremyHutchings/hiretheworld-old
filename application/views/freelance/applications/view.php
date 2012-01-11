@@ -46,12 +46,14 @@
 
     <div class = "right-col">
       <?
-        $message = $application->allowMessage($this->auth_user);
+        $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
+        $message = ($application->allowMessage($this->auth_user) && !$hired);
         $bidChange = $application->allowBidChange();
         $interview_height = '';
         $withdrawn = $application->is('withdrawn');
         $rejected = $application->is('rejected');
-        if( $withdrawn or $rejected ) $interview_height = 'tall';
+        if( $hired ) $interview_height = 'full';
+        elseif( $withdrawn or $rejected ) $interview_height = 'tall';
         else
         {
           if( $message ) $interview_height .= ' message';
@@ -63,6 +65,7 @@
         } 
       ?>
       <div class = "span-12 last interview <?= $interview_height ?>">
+        <div class="interview-thread">
         <? 
           $comments = $this->comment->application( $application );
 
@@ -89,6 +92,11 @@
             <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
           <? endif ?>
         <? endif ?>
+        </div>
+        
+        <div id="ajax-loader-local" class="noprint hidden">
+          <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+        </div>
       </div>
 
       <? if( $message or $bidChange ): ?>

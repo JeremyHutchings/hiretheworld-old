@@ -48,7 +48,7 @@
     <div class="span-17 last">
       <?= form_label('Notes:', '', array('class'=>'span-4 align-right')) ?>
       <span style="color: red; float: left; margin-right: 15px;">&nbsp;</span>
-      <?= form_textarea('note', '') ?>
+      <?= form_textarea('note', '', 'maxlength=250') ?>
     </div>
 
     <div class="span-15 prepend-top last">

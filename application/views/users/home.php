@@ -229,15 +229,16 @@
               <?
                 $assignment = $assignmentObject->load($assignment);
                 $person = $assignment->provider();
-                $badge = $person->htwApproved();
               ?>
               <div class="contract">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
                     <img src="<?= $person->avatar() ?>" class="avatar" alt="" />
+
+                    <? $badge = $person->htwApproved(); ?>
                     <? if( $badge ): ?>
-                      <img src="<?= $badge->small_url(); ?>"  class = "approval_badge"alt="" />
-                      <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                      <img src="<?= $badge->small_url(); ?>" class="badge">
+                      <div class="help-content hidden"><?= $badge->_html->description ?></div>
                     <? endif ?>
                   </a>
                 </div>

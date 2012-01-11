@@ -39,6 +39,37 @@ $(function(){
     }    
   });
 
+  $('.pending').qtip({
+    content: $('.pending').next('.pending-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'right center',
+      at: 'left center',
+      adjust: {x : -2, y: 0}
+    },
+    show: 'mouseover',
+    hide: {
+      event: 'mouseout',
+      delay: 2000
+    }
+  });
+
+  $('.invite').qtip({
+    content: $('.invite').next('.invite-content').html(),
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+      adjust: {x : 0, y: 2}
+    },
+    show: 'mouseover',
+    hide: 'mouseout'
+  });
+
   $('input[name="provider_title"]').qtip({
     content: 'Ex. Art Director, Junior Writer, Data Entry Assistant',
     style: {
@@ -52,8 +83,13 @@ $(function(){
     hide: 'blur'
   });
 
+  var inProgress = false;
   $('a.btn-submit').click(function(ev) {
     ev.preventDefault();
+
+    if( inProgress ) return;
+    inProgress = true;
+
     var form = $(this).parents('form#message-box');
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
@@ -66,10 +102,11 @@ $(function(){
       dataType: 'json',
       success: function(data) {
         loader.hide();
+        inProgress = false;
         if(data.success == true) {
           var ts = new Date().getTime();
           $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
-            msgs.html(data).change();
+            msgs.find('div.interview-thread').html(data).change();
             form.find('.body').val('');
           });
           form.find('input[name="attachment"]').val('');
@@ -82,7 +119,7 @@ $(function(){
           else errorBox.html(data.message);
         }
       },
-      error: function(){loader.hide();}
+      error: function(){loader.hide();inProgress = false;}
     });
   });
 

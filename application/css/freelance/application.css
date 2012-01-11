@@ -42,6 +42,10 @@
   height: 400px; /*+95*/
 }
 
+.application-form .interview.full {
+  height: 576px;
+}
+
 .application-form .interview.message {
   height: 419px;
 }

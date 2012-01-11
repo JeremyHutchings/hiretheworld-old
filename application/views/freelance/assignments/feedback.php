@@ -1,6 +1,6 @@
 <div id="content" class="container end-contract">
   <div id="page-title" class="span-24 prepend-top">
-    <h1>Give Feedback to <?= $assignment->provider()->_html->displayName() ?></h1>
+    <h1>Give Feedback to <?= $assignment->client()->_html->displayName() ?></h1>
   </div>
 
   <p class="span-24 prepend-top">
@@ -10,7 +10,7 @@
 
   <form id="form" action="<?= site_url('freelance/assignments/processFeedback/'.$assignment->id) ?>" method="post">
     <div class="block span-24 last">
-      <div class="header header-xlg">Feedback for Contractor</div>
+      <div class="header header-xlg">Feedback for <?= $assignment->client()->_html->displayName() ?></div>
 
       <div class="content">
         <div class="span-10 last">

@@ -128,7 +128,7 @@ class Applications extends CI_Controller {
     return;
   }
 
-  function create($jobID)
+  public function create($jobID)
   {
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');

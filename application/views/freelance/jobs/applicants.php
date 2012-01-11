@@ -26,8 +26,8 @@
             <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
-          <? if ($badge): ?>
-            <img src="<?= $badge->url(); ?>" class="badge">
+          <? if( $badge ): ?>
+            <img src="<?= $badge->small_url(); ?>" class="badge">
             <div class="help-content hidden"><?= $badge->_html->description ?></div>
           <? endif ?>
         </div>
@@ -75,7 +75,7 @@
               <? if( $application->invited ): ?>
               <span id = "divider"></span>
               <span class = "icon-invitation-applied">
-                Invitation Accepted
+                Invited Applicant
               </span>
             <? endif ?>
             </div>
@@ -91,9 +91,9 @@
         </div>
         <div class="left"><?= $country->_html->name ?></div>
         <div id = "divider"></div>
-        <div class = "left">
+        <div class = "feedback-inline left">
           Feedback: 
-          <?= ($candidate->feedbackScore('pr')==0)?'Not Available':starRating($candidate->feedbackScore('pr'))?>
+          <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
         </div>
         <div id = "divider"></div>
         <div class = "left">Total Earned: <?= money($candidate->totalEarned(), true) ?></div>
@@ -231,6 +231,7 @@
       <div class = "right-col span-12 last">
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
+          <div class="interview-thread">
         <? 
           if( count($comments) != 0 )
             $this->load->view('chat/comment-thread');
@@ -248,7 +249,11 @@
             <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
           <? endif ?>
         <? endif ?>
+          </div>
 
+          <div id="ajax-loader-local" class="noprint hidden">
+            <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+          </div>
         </div>
         <? if( $acceptable and !$hired ): ?>
           <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">

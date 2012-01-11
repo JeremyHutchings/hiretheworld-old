@@ -2,7 +2,7 @@
   <div class="notification-message-container notification-class-general">
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
-      The final payment of $9.00 will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">feedback</a>.
+      The final payment of <?= money($assignment->withheldPayment()) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">feedback</a>.
     </div>
   </div>
 <? endif ?>
@@ -46,11 +46,22 @@
     </span>
 
     <? $country = $user->address()->country(); ?>
-    <div class = "span-18">
+
+    <div class = "span-18 row">
       <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
       <span class="header-sm"><?= $user->address()->country()->_html->name ?></span>
+
       <span class="divider">&nbsp;</span>
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
+
+    <? if( $this->auth_user->owns($job) ): ?>
+      <span class="divider">&nbsp;</span>
+      <a href = "<?= site_url('profile/'.$user->_uri->user_name.'/portfolio') ?>">View Portfolio</a>
+      <? if($application->invited ): ?>
+        <span class="divider">&nbsp;</span>
+        <span class = "icon-invitation-applied">Invited contractor</span>
+      <? endif ?>
+    <? endif ?>
     </div>
   </div>
 </div>

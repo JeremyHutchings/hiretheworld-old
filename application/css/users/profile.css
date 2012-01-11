@@ -546,3 +546,16 @@ a.button.yellow
   color: black;
   border: #fdc000 1px solid;
 }
+
+.badge
+{
+  position: relative;
+  z-index: 10;
+  left: 65px;
+  top: -21px;
+}
+
+#profile-edit.approval-profile-box
+{
+  max-height: 95px;
+}

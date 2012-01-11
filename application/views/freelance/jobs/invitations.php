@@ -30,6 +30,10 @@
         <div class = "span-22 header-lg last">
           <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
           <?= $candidate->_html->title ?>
+
+        <? if( $application->is('rejected') ): ?>
+          <a href="<?= site_url('freelance/applications/restore/'.$application->id) ?>" class="action right">Restore</a>
+        <? endif ?>
         </div>
 
         <div class = "span-22 last">
@@ -56,11 +60,8 @@
             </div>
             <? endif ?>
           <? endif ?>
-          </div>
 
-      <? if( $application->is('rejected') ): ?>
-        <a href="<?= site_url('freelance/applications/restore/'.$application->id) ?>" class="action align-right">Restore</a>
-      <? endif ?>
+        </div>
       </div>
     </div>
   <? endforeach ?>

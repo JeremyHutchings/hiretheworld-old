@@ -8,6 +8,7 @@ $(function(){
   });
 
   var validator = $('form#form').validate({
+    ignore: "",
     rules:
     {
       'password':
@@ -77,8 +78,6 @@ $(function(){
       t.val($('input[name=initial-remaining]').val()).keyup();
     }
   });
-
-  $('input.rating').rating({required:true});
 
   $('input[name="amount_number"]').keyup(function(ev) {
     var tax_rate = $('input[name="tax-rate"]').val();

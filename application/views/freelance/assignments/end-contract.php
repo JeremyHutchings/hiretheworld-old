@@ -93,7 +93,7 @@
             </div>
             <div class="span-5 last append-bottom">
               <? for( $i=1; $i<=5; $i++ ): ?>
-                <?= form_radio('provider_rating['.$rating->id.']',$i,set_radio('provider_rating['.$rating->id.']',$i),'class="rating required"') ?>
+                <?= form_radio('provider_rating['.$rating->id.']', $i, set_radio('provider_rating['.$rating->id.']', $i), 'class="rating required"') ?>
               <? endfor ?>
             </div>
           </div>
@@ -121,7 +121,7 @@
             </div>
             <div class="span-5 last append-bottom">
               <? for( $i=1; $i<=5; $i++ ): ?>
-                <?= form_radio('site_rating['.$rating->id.']',$i,false,'class="rating required"') ?>
+                <?= form_radio('site_rating['.$rating->id.']', $i, false,'class="rating required"') ?>
               <? endfor ?>
             </div>
           </div>

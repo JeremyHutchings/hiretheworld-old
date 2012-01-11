@@ -18,7 +18,6 @@ class Assignments extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model_only('Ledger');
-    $this->load->model_only('Ledger');
   }
 
   public function view($id)
@@ -53,6 +52,7 @@ class Assignments extends CI_Controller {
       $data['section'] = 'terms';
       $data['page'] = 'terms';
       $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Contract Terms';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -84,11 +84,13 @@ class Assignments extends CI_Controller {
       $project_id = $this->assignment->project_get_project_id();
       $freelancer_id = $this->assignment->application()->provider_id;
 
-      $summary = Ledger::summary($employer_id, $project_id);
-      $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
-      $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
-      $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-      $proposed = Ledger::summary(array($employer_id, $freelancer_id), $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+      $data['assets'] = get_assets('freelance/assignments/payments');
+      $data['section'] = 'payments';
+      $data['page'] = 'payments';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Payments';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
 
       $summary = $this->totalAmountParts($this->assignment, $summary->balance);
       $pending = $this->totalAmountParts($this->assignment, $pending->credit);
@@ -174,6 +176,7 @@ class Assignments extends CI_Controller {
       $data['section'] = 'discussion';
       $data['page'] = 'discussion';
       $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Messages';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -200,18 +203,21 @@ class Assignments extends CI_Controller {
       }
 
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
 
       $data['assignment'] = $this->assignment;
+      $data['application'] = $application;
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
-      $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
+      $data['fileObject'] = $this->file;
 
       $data['assets'] = get_assets('freelance/assignments/view');
       $data['section'] = 'files';
       $data['page'] = 'files';
       $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Files';
       $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
       $data['page_description'] = '';
 
