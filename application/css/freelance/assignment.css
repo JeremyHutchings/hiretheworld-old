@@ -1,17 +1,19 @@
+/*----------------------------------------
+ *
+ * Freelance Workroom pages
+ *
+ ----------------------------------------*/
 .container.workroom {
   width: 968px;
   min-height: 700px;
 }
 
-.workroom h3 {
-  display: block;
-}
 .workroom .sidebar {
   margin-top: 1px;
   min-height: 400px;
 }
 
-/* Container, for the black header */
+/* Black header */
 .workroom .section-header {
   background: #363535 url('/application/images/sidebar/sidebar-bg.png') repeat-x 50% 0;
   padding: 0px;
@@ -45,6 +47,14 @@
   float: left;
 }
 
+#status-bar {
+  height: 65px;
+}
+
+#status-bar li {
+  margin: 2px;
+}
+
 .workroom #workroom-content {
   min-height: 453px;
   width: 768px;
@@ -65,18 +75,6 @@
   height: 80px;
   padding: 0 22px 0 0;
   margin-bottom: 3px;
-}
-
-#contract-terms .header-normal {
-  line-height: 30px;
-}
-
-#status-bar {
-  height: 65px;
-}
-
-#status-bar li {
-  margin: 2px;
 }
 
 .workroom .interview.tall {
@@ -101,7 +99,7 @@
   height: 15px;
   display: inline-block;
   text-align: right;
-  padding-top: 10px;
+  padding-top: 6px;
 }
 
 .workroom #files-header span {
@@ -110,93 +108,6 @@
 
 .workroom hr {
   margin-top: 8px;
-}
-
-.workroom a.header-xxlg,
-.workroom a.header-xxlg:visited {
-  text-decoration: none;
-  color: #0978BE;
-  font-size: 22px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.workroom a.header-xxlg:hover {
-  text-decoration: underline;
-}
-
-.workroom table {
-  width: 700px;
-}
-
-.workroom tbody {
-  display: block;
-  height: 320px;
-  width: 700px;
-  overflow: auto;
-}
-
-.workroom thead tr,
-.workroom tfoot tr {
-  display: block;
-}
-
-.workroom thead th {
-  background-color: #CEF;
-  border-bottom: 1px solid #aaa;
-  font-size: 12px;
-  font-weight: normal;
-  font-style: normal;
-}
-
-.workroom tbody td {
-  background-color: #FFF;
-  vertical-align: top;
-}
-
-.workroom tbody td strong {
-  font-size: 11px;
-  font-weight: bold;
-  font-style: normal;
-  display: block;
-}
-
-.workroom tbody td em {
-  font-size: 11px;
-  font-weight: normal;
-  font-style: italic;
-}
-
-.workroom .t-date {
-  width: 120px;
-}
-.workroom .t-date.date {
-  font-size: 11px;
-}
-
-.workroom .t-description {
-  width: 215px;
-}
-
-.workroom .t-action {
-  width: 150px;
-}
-
-.workroom .t-money {
-  width: 80px;
-}
-
-.workroom .t-user {
-  width: 200px;
-}
-
-.workroom .t-file {
-  width: 300px;
-}
-
-.workroom .top-box {
-  width: 200px;
-  margin-top: 15px;
 }
 
 .workroom .top-box.first {
@@ -273,4 +184,109 @@ img.badge {
 
 .notification-message-container {
   margin-top: 0px;
+}
+
+/*----------------------------------------
+ *
+ * Contract terms layout
+ *
+ ----------------------------------------*/
+#feedback-box .header-lg,
+#feedback-box .header-xlg {
+  margin-bottom: 6px;
+}
+
+#contract-terms .header-normal {
+  line-height: 20px;
+}
+
+#contract-terms .header-lg a,
+#contract-terms .header-lg a:visited {
+  text-decoration: none;
+  color: #0978BE;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#contract-terms .header-lg a:hover {
+  text-decoration: underline;
+}
+
+/*----------------------------------------
+ *
+ * Tables
+ *
+ ----------------------------------------*/
+.workroom table {
+  width: 700px;
+}
+
+.workroom tbody {
+  display: block;
+  height: 320px;
+  width: 700px;
+  overflow: auto;
+}
+
+.workroom thead tr,
+.workroom tfoot tr {
+  display: block;
+}
+
+.workroom thead th {
+  background-color: #CEF;
+  border-bottom: 1px solid #aaa;
+  font-size: 12px;
+  font-weight: normal;
+  font-style: normal;
+}
+
+.workroom tbody td {
+  background-color: #FFF;
+  vertical-align: top;
+}
+
+.workroom tbody td strong {
+  font-size: 11px;
+  font-weight: bold;
+  font-style: normal;
+  display: block;
+}
+
+.workroom tbody td em {
+  font-size: 11px;
+  font-weight: normal;
+  font-style: italic;
+}
+
+.workroom .t-date {
+  width: 120px;
+}
+.workroom .t-date.date {
+  font-size: 11px;
+}
+
+.workroom .t-description {
+  width: 215px;
+}
+
+.workroom .t-action {
+  width: 150px;
+}
+
+.workroom .t-money {
+  width: 80px;
+}
+
+.workroom .t-user {
+  width: 200px;
+}
+
+.workroom .t-file {
+  width: 300px;
+}
+
+.workroom .top-box {
+  width: 200px;
+  margin-top: 15px;
 }
