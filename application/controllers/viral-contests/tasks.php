@@ -217,7 +217,6 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
@@ -246,12 +245,10 @@ class Tasks extends CI_Controller {
       $this->entry->save();
       foreach( $this->entry->shareUrls() as $url )
       {
-        exit($url->url);
         $fql = $this->facebook->fql( 'SELECT share_count, like_count FROM link_stat WHERE url="'.$url->url.'"' );
-        var_dump($fql);exit;
-        $fql_result = $this->simplexml->xml_parse($fql->_data);
-        $fb_shares = $fql_result['link_stat']['share_count'];
-        $fb_likes = $fql_result['link_stat']['share_count'];
+        $data = $fql->data[0];
+        $fb_shares = $data->share_count;
+        $fb_likes = $data->like_count;
         $facebook_shares = $fb_shares + $fb_likes;
         $tweets = $this->tweet->count(array('url'=>$url->url))->count;
         $linkedin_shares = $this->linkedin->shares($url->url);
@@ -263,7 +260,6 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
@@ -298,7 +294,6 @@ class Tasks extends CI_Controller {
       $processed_objects++;
     }
     $data['processed_objects'] = $processed_objects;
-    $this->user->clear();
     $this->user->email_address = 'crons@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
