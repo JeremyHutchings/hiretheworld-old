@@ -248,7 +248,6 @@ class Projects extends CI_Controller {
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
 
-
         // Save file if necessary
         if( !empty( $_FILES ) )
         {
