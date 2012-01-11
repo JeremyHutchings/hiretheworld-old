@@ -7,6 +7,7 @@
   // - nobackup: don't create local backup
   // - nosanitize: don't run sanitizing queries so that the local database is an exact copy of remote
   // - dumpnew: immediately dump a copy of the new database
+  // - alt: use an alternate database suffix by defining DEV_DB_SUFFIX
 
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
@@ -65,9 +66,17 @@
   );
   foreach ($argv as $index => $value)
   {
-    if ($index && array_key_exists($value, $params))
+    if (!$index)
+    {
+      // don't need to handle 0
+    }
+    if (array_key_exists($value, $params))
     {
       $params[$value] = true;
+    }
+    elseif (preg_match('/^alt=(.+)$/', $value, $matches))
+    {
+      define('DEV_DB_SUFFIX', $matches[1]);
     }
 
   }
