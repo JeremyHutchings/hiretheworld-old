@@ -7,28 +7,28 @@
           <p>I need a logo for my company, website, or brand.</p>
         </div>
       </a>
-      
+
       <a href="<?= site_url('designtourney/projects/new/?pti=33&step=2', true) ?>" class="web-design">
         <div class="design-item right span-11 append-bottom last" id="33">
           <h2>Web Page Design</h2>
-          <p>I need a website or web page.</p>
+          <p>I need an uncoded website or web page design.</p>
         </div>
       </a>
-          
+
       <a href="<?= site_url('designtourney/projects/new/?pti=13&step=2', true) ?>" class="other-design">
         <div class="design-item left span-11 last append-bottom" id="13">
           <h2>Stationery Design</h2>
           <p>I need business cards or a letterhead.</p>
         </div>
       </a>
-      
+
       <a href="<?= site_url('designtourney/projects/new/?pti=17&step=2', true) ?>" class="other-design">
         <div class="design-item right span-11 append-bottom last" id="17">
           <h2>Print Design</h2>
           <p>I need a brochure, newsletter design or other print material.</p>
         </div>
       </a>
-       
+
       <a href="<?= site_url('designtourney/projects/new/?pti=18&step=2', true) ?>" class="other-design">
         <div class="design-item left span-11 append-bottom" id="18">
           <h2>Packaging Design</h2>
@@ -63,7 +63,7 @@
           <p>I need graphics for the elements of my app or <br> website.</p>
         </div>
       </a>
-        
+
       <a href="<?= site_url('designtourney/projects/new/?pti=15&step=2', true) ?>" class="other-design">
         <div class="design-item right span-11 append-bottom last" id="15">
           <h2>Book Cover Design</h2>

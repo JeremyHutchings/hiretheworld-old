@@ -2749,6 +2749,7 @@ class HTW_User extends BaseModel
         $ci->load->model('subscription', 'subscription', true);
         $ci->load->model_only('systemlog');
         $ci->load->model('job', 'job', true);
+        $ci->load->model_only('project');
         $job_class = get_class($ci->job);
         $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 
