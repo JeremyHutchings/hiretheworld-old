@@ -834,6 +834,13 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator())
     {
+      $this->load->library('bitly');
+      $this->load->helper('twitter_helper');
+
+      $message = money($this->job->budget, true) . ' up for grabs! ' . $this->job->name .' '. $this->bitly->shorten(site_url('jobs/view/' . $this->job->id)) .' '. '#subcategory';
+
+      tweet('projects', $message);
+
       $this->job->read($id);
       $this->job->approve();
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");

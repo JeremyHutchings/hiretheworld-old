@@ -343,7 +343,7 @@ class Projects extends CI_Controller {
         sendEmail($data);
 
         // also tweet contest because we didn't do it before
-        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->$project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->$project->name) . '/brief/' . $this->$project->id)) .' '. $this->$project->projectType()->hash_tag;
+        $message = money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($this->project->name) . '/brief/' . $this->project->id)) .' '. $this->project->projectType()->hash_tag;
 
         tweet('design', $message);
       }

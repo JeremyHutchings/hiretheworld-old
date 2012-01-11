@@ -29,12 +29,13 @@
       $CI->config->item('tweet_access_token');
        $CI->tweet->set_tokens(array('oauth_token' => $CI->config->item('tweet_dev_access_token'), 'oauth_token_secret' => $CI->config->item('tweet_dev_token_secret')));
 
-       $CI->tweet->call('post', 'statuses/update', array('status' => $message));
+       if($account=='design')
+          $message= 'DESIGN: ' . $message;
+       elseif($account=='projects')
+          $message= 'PROJECTS: ' . $message;
+
+        $CI->tweet->call('post', 'statuses/update', array('status' => $message));
         $CI->tweet->logout();
-
     }
-
-
   }
-
 ?>
