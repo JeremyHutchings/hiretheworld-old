@@ -36,21 +36,20 @@
     <thead>
       <tr>
         <th class="t-date">Date</th>
-        <th class="t-description">Description</th>
         <!-- <th class="t-money">In Escrow</th> -->
 
         <? // EMPLOYER ?>
         <? if( $this->auth_user->owns($job) ): ?>
+          <th class="t-description-long">Description</th>
           <th class="t-money">Paid Out</th>
-          <th class="t-money">HTW Fee</th>
-          <th class="t-money">Paid to Contractor</th>
         <? endif ?>
 
         <? // CONTRACTOR ?>
         <? if( $this->auth_user->id == $assignment->provider_id ): ?>
-          <th class="t-money">Paid to You</th>
-          <th class="t-money">HTW Fee</th>
+          <th class="t-description">Description</th>
           <th class="t-money">Total Charged</th>
+          <th class="t-money">HTW Fee</th>
+          <th class="t-money">Paid to You</th>
         <? endif ?>
       </tr>
     </thead>
@@ -73,8 +72,10 @@
         <td class="t-date">
           <strong><?= date_format(new DateTime($payment->date), 'M d, Y, h:ia') ?></strong>
         </td>
-        <td class="t-description">
-          <strong class="<?= $iconClass ?>"><?= $text.' '.$payment->getSubtype() ?></strong>
+        <td class="t-description<?= ( $this->auth_user->owns($job) ) ? '-long' : '' ?>">
+          <strong class="<?= $iconClass ?>">
+            <?= $text.' '.$payment->getSubtype() ?>
+          </strong>
           <? if( !empty($payment->note) ): ?>
             <em><?= $payment->note ?></em>
           <? endif ?>
@@ -84,15 +85,13 @@
         <? // EMPLOYER ?>
         <? if( $this->auth_user->owns($job) ): ?>
           <td class="t-money"><strong><?= money($payment->amount) ?></strong></td>
-          <td class="t-money"><?= money($assignment->fee($payment)) ?></td>
-          <td class="t-money"><?= money($payment->amount - $assignment->fee($payment)) ?></td>
         <? endif ?>
 
         <? // CONTRACTOR ?>
         <? if( $this->auth_user->id == $assignment->provider_id ): ?>
-          <td class="t-money"><strong><?= money($payment->amount - $assignment->fee($payment)) ?></strong></td>
-          <td class="t-money"><?= money($assignment->fee($payment)) ?></td>
           <td class="t-money"><?= money($payment->amount) ?></td>
+          <td class="t-money"><?= money($assignment->fee($payment)) ?></td>
+          <td class="t-money"><strong><?= money($payment->amount - $assignment->fee($payment)) ?></strong></td>
         <? endif ?>
       </tr>
     <? endforeach ?>

@@ -290,6 +290,10 @@ img.badge {
   width: 250px;
 }
 
+.workroom .t-description-long {
+  width: 400px;
+}
+
 .workroom .t-money {
   min-width: 70px;
 }

@@ -22,7 +22,7 @@
   <? else: ?>
     <? $user = $job->owner(); ?>
     <? if( $application->is('completed') ): ?>
-      <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
+      <li><a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
     <? endif ?>
   <? endif ?>
   </ul>

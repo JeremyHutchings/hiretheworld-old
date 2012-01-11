@@ -135,6 +135,7 @@ class Assignments extends CI_Controller {
       $data['assets'] = get_assets('freelance/assignments/payment-form');
       $data['section'] = 'payments';
       $data['page'] = 'payment-form';
+      $data['tab_header'] = 'Make a Payment';
       $data['view'] = 'assignments/view';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
