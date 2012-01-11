@@ -13,12 +13,36 @@
   min-height: 400px;
 }
 
+.workroom .divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 4px 8px -4px 8px;
+  padding: 0;
+  height: 14px;
+  width: 10px;
+  content: ' ';
+}
+
 #status-bar {
   height: 65px;
 }
 
 #status-bar li {
   margin: 2px;
+}
+
+#status-bar .row {
+  line-height: 20px;
+}
+
+#status-bar a,
+#status-bar a:visited {
+  text-decoration: none;
+  color: #06C;
+  cursor: pointer;
+}
+
+.workroom a:hover {
+  text-decoration: underline !important;
 }
 
 img.badge {
@@ -113,15 +137,11 @@ img.badge {
   height: 588px;
 }
 
-.workroom .divider {
-  border-right: 1px solid #5c5c5c;
-  margin: 4px 8px -4px 8px;
-  padding: 0;
-  height: 14px;
-  width: 10px;
-  content: ' ';
-}
-
+/*----------------------------------------
+ *
+ * Payments history layout
+ *
+ ----------------------------------------*/
 .workroom .top-box,
 .workroom .top-box div {
   display: block;
@@ -188,11 +208,6 @@ img.badge {
   margin-top: 0px;
 }
 
-/*----------------------------------------
- *
- * Payments history layout
- *
- ----------------------------------------*/
 
 /*----------------------------------------
  *
@@ -214,10 +229,6 @@ img.badge {
   color: #0978BE;
   font-weight: bold;
   cursor: pointer;
-}
-
-#contract-terms .header-lg a:hover {
-  text-decoration: underline;
 }
 
 /*----------------------------------------
