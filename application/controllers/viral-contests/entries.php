@@ -29,11 +29,12 @@ class Entries extends CI_Controller
       $source = 'total';
     else
       $source = vt_entry::sourceType($this->input->get('source'));
+    $type = $this->input->get('type');
     while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
     {
       $formatted_date = date('M j, Y', strtotime($time));
       $values['points'] = $this->entry->points($this->input->get('type'), $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source);
-      $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), null, $source);
+      $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), $type, $source);
       $values['max_rank'] = $this->entry->contest()->numberOfVideos('approved');
       $stats[$formatted_date] = $values;
       $time = date("Y-m-d", strtotime($time.'+1 day'));

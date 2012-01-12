@@ -298,16 +298,17 @@ class VT_Entry extends BaseModel
     if (is_string($type))
       $type = self::pointType($type);
     if (!is_null($source))
-      $type = self::sourceType($source);
-    $source = $type->id;
-    $index = '_viral_rank_'.$this->id.'_'.$date.'_'.$type->id.'_'.$source;
+      $source = self::sourceType($source);
+    else
+      $source = self::sourceType('other');
+    $index = '_viral_rank_'.$this->id.'_'.$date.'_'.$type->id.'_'.$source->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_null($date) )
         $this->db->where( '`date` IN ( SELECT MAX(`date`) FROM vt_entries_ranks WHERE entry_id = '.$this->id.')');
       else
         $this->db->where( array('date'=>$date) );
-      $this->$index = $this->db->where (array('entry_id'=>$this->id, 'type'=>$type->id) )->get('vt_entries_ranks')->row();
+      $this->$index = $this->db->where (array('entry_id'=>$this->id, 'type'=>$type->id, 'source'=>$source->id) )->get('vt_entries_ranks')->row();
       if ( !$this->$index )
         $this->$index = 0;
       else

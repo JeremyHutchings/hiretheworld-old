@@ -336,9 +336,12 @@ class Tasks extends CI_Controller {
         arsort($val);
         foreach($val as $id=>$entry)
         {
-          $this->entry->id = $id;
-          $this->entry->saveRank(vt_entry::pointType($point_type), vt_entry::sourceType($source_name), $rank, $today);
-          $rank++;
+          if( $entry > 0 )
+          {
+            $this->entry->id = $id;
+            $this->entry->saveRank(vt_entry::pointType($point_type), vt_entry::sourceType($source_name), $rank, $today);
+            $rank++;
+          }
         }
       }
     }
