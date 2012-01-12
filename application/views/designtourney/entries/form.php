@@ -16,11 +16,19 @@
           <?= form_upload('upload','','class="required"') ?><br />
           <span class="hint">File size should be less than 50MB and a 1:1 pixel ratio. Files must be .gif, .jpg, or .png format.</span>
         </div>
+        <div id="upload-help" class="zenhelp">
+          <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+          <div class="hidden zenhelp-content">Ensure your entry is square (1:1 pixel ratio) or your entry will not display properly.</div>
+        </div>
       </div>
       <div class="span-22 last append-bottom">
         <div class="span-9">
           <?= form_label('Description<br />( <span class="char-count">500</span> characters remaining )', 'description') ?><br />
           <?= form_textarea('description',set_value('description'),'class="char-count help" maxlength="500"') ?>
+        </div>
+        <div id="description-help" class="zenhelp">
+          <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+          <div class="hidden zenhelp-content">Add a note for the contest holder under your design</div>
         </div>
       </div>
 
@@ -37,6 +45,10 @@
           <div class="span-21 last">
             <?= form_label('My Entry is 100% original','originality') ?>
           </div>
+          <div id="originality-help" class="zenhelp">
+            <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+            <div class="hidden zenhelp-content">HiretheWorld is committed to maintaining the integrity of the creative process. Any designs found to violate copyright will be removed and their owners may face suspension.</div>
+          </div>
         </div>
         <div class="span-22 last">
           <div class="span-1">
@@ -44,6 +56,10 @@
           </div>
           <div class="span-21 last">
             <?= form_label('My Entry does not use stock photos','no_stock_photos') ?>
+          </div>
+          <div id="stock-help" class="zenhelp">
+            <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+            <div class="hidden zenhelp-content">Stock photos cannot be used in logo design contests under any circumstance. Any designs found to violate this will be removed and their owners may face suspension.</div>
           </div>
         </div>
 
@@ -96,6 +112,10 @@
         <div class="span-21 last">
           <?= form_label('I have read the design brief', 'design_brief') ?>
         </div>
+        <div id="brief-help" class="zenhelp">
+            <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+            <div class="hidden zenhelp-content">Reading the design brief is the best way to get a sense of what the contest holder is looking for and is mandatory if you hope to compete for the top prize.</div>
+        </div>
       </div>
       <div class="span-22 last">
         <div class="span-1">
@@ -103,6 +123,10 @@
         </div>
         <div class="span-21 last">
           <label for="user_agreement">I agree with the terms of the HiretheWorld.com <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">User agreement</a></label>
+        </div>
+        <div id="brief-help" class="zenhelp">
+            <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+            <div class="hidden zenhelp-content">Please read the User Agreement to ensure you understand the rules and regulations of the contest.</div>
         </div>
       </div>
 

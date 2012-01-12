@@ -135,6 +135,15 @@
           <?= form_hidden('application_id', $application->id) ?>
           <div class = "span-11 last">
             <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
+            <div id="position-help" class="zenhelp">
+              <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+              <div class="hidden zenhelp-content">
+                <ul>
+                  <li>A descriptive position title will help you keep track of multiple jobs. </li>
+                  <li>If you select “I want more applicants” your job will remain public.</li>
+                </ul>
+              </div>
+            </div>
           </div>
           <div class = "span-11 last bold prepend-top2">
           What is the Position Title you would like to give for this job?
@@ -230,7 +239,7 @@
                 <div class = "span-12 red bold" id = "error-box">&nbsp</div>
                 <div class = "span-10"><?= form_textarea('body', set_value('body'), 'class="body textarea2"') ?>
                 </div>
-                
+
                 <div class="span-10 last fileinputs">
                   <input name = "attachment" type="file" class="file" />
                   <div class="fakefile span-10 last">

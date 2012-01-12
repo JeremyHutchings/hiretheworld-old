@@ -85,6 +85,10 @@
             <div class = "span-11">
               <?= form_label('Change your bid? (optional)', 'bid', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('bid', '', 'class="number span-4"') ?>
+              <div id="bid-help" class="zenhelp">
+                <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+                <div class="hidden zenhelp-content">Enter a new bid and press the “Send” button to change your bid for this job.</div>
+              </div>
             </div>
 
             <? if($job->isFixed()): ?>
@@ -99,6 +103,10 @@
             <div class = "span-11">
               <?= form_label('Change delivery date? (optional)', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_dropdown('delivery', $deliveries, '', 'class="span-4"') ?>
+              <div id="bid-help" class="zenhelp">
+                <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+                <div class="hidden zenhelp-content">Enter a new delivery date and press the “Send” button to change your delivery date for this job.</div>
+              </div>
             </div>
           <? endif ?>
 

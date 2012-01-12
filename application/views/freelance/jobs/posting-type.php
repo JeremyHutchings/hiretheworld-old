@@ -10,7 +10,12 @@
         <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
           <li id="basic" class="span-7">
             <div class="posting-type">Basic</div>
-            <div class="posting-level-top">Free</div>
+            <div class="posting-level-top">Free
+              <div id="free-help" class="zenhelp">
+                <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+                <div class="hidden zenhelp-content">A free posting allows you to post a job, but you’ll still need to verify your payment method before hiring a contractor.</div>
+              </div>
+            </div>
             <div class="posting-level-bottom"></div>
 
             <div class="features">
@@ -31,6 +36,10 @@
             <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
               $10 deposit
               <p class="fine-print">$10 is credited towards your job</p>
+              <div id="verified-help" class="zenhelp">
+                <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+                <div class="hidden zenhelp-content">A verified posting uses a $10 deposit towards your job to verify your payment method immediately. This allows you to hire faster but it also shows applicants you are committed to this job.</div>
+              </div>
             <? else: ?>
               Free
             <? endif ?>
@@ -60,10 +69,18 @@
           <div class="posting-type">Highlighted</div>
           <div class="posting-level-top">
             <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
-              $30 
+              $30
               <p class="fine-print">$10 is credited towards your job</p>
+              <div id="highlighted-help" class="zenhelp">
+                <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+                <div class="hidden zenhelp-content">A highlighted posting gets your job featured at the top of all job searches so contractors can’t miss it. <br/><br/>$10 of your payment acts as a deposit towards your job to verify your payment method immediately allowing you to hire faster and show applicants you are committed to your job.</div>
+              </div>
             <? else: ?>
-              $20 
+              $20
+              <div id="highlighted-help" class="zenhelp">
+                <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+                <div class="hidden zenhelp-content">A highlighted posting gets your job featured at the top of all job searches so contractors can’t miss it.</div>
+              </div>
             <? endif ?>
           </div>
           <div class="posting-level-bottom"></div>

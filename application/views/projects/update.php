@@ -318,6 +318,10 @@
   </div>
 <? endif ?>
 <!-- END CONTENT -->
+<div id="filter-help" class="zenhelp">
+  <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+  <div class="hidden zenhelp-content">Setting a custom filter allows you to…</div>
+</div>
 <? if (!isset($embedded)): ?>
 </body>
 </html>

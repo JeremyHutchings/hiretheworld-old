@@ -25,6 +25,10 @@
           <? else: ?>
             <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
             title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
+            <div id="filter-help" class="zenhelp">
+              <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
+              <div class="hidden zenhelp-content">Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder’s expectations.</div>
+            </div>
           <? endif ?>
         </div>
         <div class="prepend-small span-3 align-right prepend-top append-bottom last">
