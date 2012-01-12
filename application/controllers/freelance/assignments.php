@@ -829,9 +829,22 @@ class Assignments extends CI_Controller {
 
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
-      Ledger::rejectTransfer($transaction_id);
+      $ledger = $this->load->model_temp('ledger');
+      $ledger->readTransaction($transaction_id);
+      if (!$ledger->exists())
+      {
+        $this->session->set_usermsg(4, 'Transaction does not exist.');
+      }
+      elseif ($ledger->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+      }
+      else
+      {
+        Ledger::rejectTransfer($transaction_id);
+        $this->session->set_usermsg(2, 'You have successfully cancelled this request.');
+      }
 
-      $this->session->set_usermsg(2, 'You have successfully cancelled this request.');
     }
     else
     {
@@ -853,6 +866,14 @@ class Assignments extends CI_Controller {
     if ($this->auth_user->owns($this->assignment->job()) && is_array($transaction_pairs))
     {
       $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
       $amount = $transaction_pair[0]->debit;
       $amounts = $this->totalAmountParts($this->assignment, $amount);
 
@@ -902,6 +923,14 @@ class Assignments extends CI_Controller {
       if ($this->auth_user->hasVerifiedPaymentMethod())
       {
         $transaction_pair = $transaction_pairs[$transaction_id];
+        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+        {
+          $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+          redirect('freelance/assignments/payments/' . $this->assignment->id);
+          return;
+        }
+
         Ledger::markTransferCompleted($transaction_id);
 
         // get values
@@ -946,6 +975,14 @@ class Assignments extends CI_Controller {
       if ($this->auth_user->hasVerifiedPaymentMethod())
       {
         $transaction_pair = $transaction_pairs[$transaction_id];
+        if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+        {
+          $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+          redirect('freelance/assignments/payments/' . $this->assignment->id);
+          return;
+        }
+
         Ledger::markTransferCompleted($transaction_id);
 
         // get values
