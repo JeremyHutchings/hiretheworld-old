@@ -634,7 +634,7 @@ class HTW_User extends BaseModel
   {
     for($i=1;$i<=5;$i++){
       $this->db->insert('users_profile_sections', array('user_id'=>$this->id, 'profile_section_id'=>$i, 'privacy_level_id'=>4, 'sort_order'=>$i));var_dump($this->db->last_query());
-    } 
+    }
   }
 
   /**
@@ -1411,7 +1411,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -1484,7 +1484,7 @@ class HTW_User extends BaseModel
 
     return $ret;
   }
-  
+
 
   public function hasSkill($skill_id)
   {
@@ -1870,7 +1870,7 @@ class HTW_User extends BaseModel
 
     if($order_by)
       $this->db->order_by('users_skills.level DESC');
-    
+
     $this->_skills = $this->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;
     return $this->_skills;
@@ -2605,10 +2605,25 @@ class HTW_User extends BaseModel
       if( $limit_count )
         $this->db->limit($limit_count, is_null($limit_offset)?'':$limit_offset);
 
-      if($order_by)
-        $this->db->order_by('date', $order_by);
-      else
+      if($order_by == "dateASC")
+        $this->db->order_by('date', 'asc');
+      else if($order_by == "dateDESC")
         $this->db->order_by('date', 'desc');
+      if($order_by == "dateASC")
+        $this->db->order_by('date', 'asc');
+      else if($order_by == "dateDESC")
+        $this->db->order_by('date', 'desc');
+      if($order_by == "dateASC")
+        $this->db->order_by('date', 'asc');
+      else if($order_by == "dateDESC")
+        $this->db->order_by('date', 'desc');
+      else
+      {
+        if($order_by)
+          $this->db->order_by('date', $order_by);
+        else
+          $this->db->order_by('date', 'desc');
+      }
 
       if( !empty($conditions) )
       {
@@ -2812,7 +2827,7 @@ class HTW_User extends BaseModel
 
         // Default Profile Order
         $this->defaultProfileOrder();
-        
+
         // Send a confirmation email
         $ci->load->helper('email');
         $data['user'] = $this;
@@ -2973,7 +2988,7 @@ class HTW_User extends BaseModel
 
     if( !$this->auth_user->loggedIn() )
       return false;
-    
+
     // auth_user logged in
 
     // owner should always be able to see their profile
@@ -3012,14 +3027,14 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $this->db->where(array('user_id'=>$user_id, 'profile_section_id'=>$section_id))->get('users_profile_sections')->row()->privacy_level_id;
     }
     return $this->_custom_vars[$index];
-    
+
   }
 
   /**
   * change the user's privacy level on $section of profile page
   *
   * @param string $section, $level, the level to change to
-  * 
+  *
   * @return: false if the user doesn't exitst, true if update successfully
   */
   public function changePrivacyLevel($section, $level)
@@ -3051,7 +3066,7 @@ class HTW_User extends BaseModel
         $this->_custom_vars[$index] = $this->db->select('sort_order, profile_section_id')->from('users_profile_sections')->where('user_id = ' .$this->id)->order_by('sort_order')->get()->result_array();
     }
     return $this->_custom_vars[$index];
-    
+
   }
 
   public function changeProfileSectionOrder($origin, $next)
@@ -3065,7 +3080,7 @@ class HTW_User extends BaseModel
 
     // update current section
     $this->db->update('users_profile_sections', array('sort_order'=>$next), array('user_id'=>$this->id, 'sort_order'=>$origin));
-    
+
     // update the section swapped with
     $this->db->update('users_profile_sections', array('sort_order'=>$origin), array('user_id'=>$this->id, 'sort_order'=>$next, 'profile_section_id'=>$section_id));
 

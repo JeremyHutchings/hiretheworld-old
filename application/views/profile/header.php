@@ -47,7 +47,7 @@
         <form id="profileStatus-form" action="<?= site_url('users/processProfileStatus') ?>" method="post">
           <?= form_textarea(array('name' => 'status', 'id' => 'status', 'maxlength'=>140, 'class'=>'span-12')) ?>
         </form>
-        <div class = "span-14 <?= empty($user->status)?'':'hidden' ?>" id = "status-placeholder">Tell the world what you are working on...</div> 
+        <div class = "span-14 <?= empty($user->status)?'':'hidden' ?>" id = "status-placeholder">Tell the world what you are working on...</div>
         <div class = "span-14 hidden" id = "status-box">
         </div>
       </div>
@@ -59,18 +59,23 @@
     <? if($edit or !empty($featuredSkills)): ?>
       <div class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</div>
       <div class = "span-15" id ="featured-skills-container">
+      <input type="hidden" name="section_name" value="featured_skills" />
         <? if(empty($featuredSkills)): ?>
           <a href = "#add-new-featured-skill" class = "add-info">+Highlight your top skills by featuring them in Skills section</a>
         <? else: ?>
           <? foreach($featuredSkills as $skill): ?>
-            <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
+            <div class="featured-skill" id = "body">
+              <?= form_hidden('skill_id', $skill->id) ?>
+              <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
+            </div>
+            <div class = "span-15 highlight hidden" id = "body-edit"></div>
           <? endforeach ?>
         <? endif ?>
       </div>
     <? endif ?>
   </div>
-  
-  
+
+
   <? // Tabs ?>
   <? $viewPublic = $edit ? '' : ($owns?'/true':'') ?>
   <ul id="tabs" class="buttons dark-grey">

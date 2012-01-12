@@ -32,6 +32,10 @@ function showPortfolioDetail() {
 function updateSection(section, name, id) {
   id = id || '';
 
+  if(name == 'featured_skills') {
+    name = 'skills';
+  }
+
   currentForm.name = name;
   currentForm.section = section;
 
@@ -148,7 +152,9 @@ function submitForm() {
             if(name == 'portfolio')
               section.prev('#portfolio-box').replaceWith(data.view);
             else
-              section.prev('#body').show().replaceWith(data.view); 
+	    {
+              section.prev('#body').show().replaceWith(data.view);
+            }
           }
           else if(section.attr('id') == 'body-add') {
             if(name == 'skills'){
@@ -175,6 +181,7 @@ function submitForm() {
           if( name == 'skills'){
             $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
               $('div#featured-skills-container').html(data);
+	        mouseoverAction();
             })
           }
         }
@@ -232,6 +239,13 @@ function convertDates(){
 };
 
 function mouseoverAction() {
+  $('.featured-skill').click(function(){
+    var skill = $(this).find('input[name="skill_id"]').val();
+      window.location.href = "#add-new-featured-skill";
+    var test = $('input[name="field_id"][value="'+skill+'"]').parent().mouseover().click();
+  });
+
+
   $('div#sub-section').find('#body').mouseover(function(){
     $(this).addClass('highlight');
     $(this).css('cursor', 'pointer');
@@ -359,7 +373,7 @@ $(function(){
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
   
     // do we want portfolio to be submitted as well when click away?
-    if(currentForm. section.is(':visible') 
+    if(currentForm.section.is(':visible') 
     && $(ev.target).closest('#body-edit').length == 0 
     && $(ev.target).closest('#body-add').length == 0 ){
       submitForm();
