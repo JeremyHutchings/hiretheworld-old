@@ -91,7 +91,7 @@
               else
               {
                 $description_action = "Payment Request";
-                $action_approve = 'Approve Payment';
+                $action_approve = 'Release Payment';
                 $action_cancel = 'Cancel Payment Request';
                 $action_final = 'Payment request';
               }
