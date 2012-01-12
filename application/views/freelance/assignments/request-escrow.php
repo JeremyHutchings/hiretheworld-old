@@ -1,3 +1,4 @@
+<? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url('freelance/assignments/processEscrowRequest') ?>" method="post">
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
@@ -40,9 +41,9 @@
       <?= form_textarea('note', '') ?>
     </div>
 
-    <div class="span-6 prepend-10 last prepend-top">
-      <a class="action small silver" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
-      <a class="action small" href="#" id="btn-submit">Send Request</a>
+    <div class="span-15 prepend-top append-bottom">
+      <a class="action small last right" href="#" id="btn-submit">Send Request</a>
+      <a class="action small silver right" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
     </div>
 
   </form>

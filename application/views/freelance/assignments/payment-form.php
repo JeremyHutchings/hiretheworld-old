@@ -1,3 +1,4 @@
+<? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url('freelance/assignments/processPayment') ?>" method="post">
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
@@ -5,7 +6,7 @@
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
-    <div class="span-15 last">
+    <div class="span-15 prepend-top last">
       <?= form_label('Payment Type:','subtype', array('class'=>'span-4 last align-right')) ?>
       <span style="color: red; float: left; margin-right: 20px;"> *</span>
       <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last required"') ?>
@@ -58,9 +59,9 @@
       <span style="color: red;">*</span>
     </div>
 
-    <div class="span-6 prepend-10 last prepend-top append-bottom">
-      <a class="action small silver" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
-      <a class="action small" href="#" id="btn-submit">Make Payment</a>
+    <div class="span-15 prepend-top append-bottom">
+      <a class="action small last right" href="#" id="btn-submit">Make Payment</a>
+      <a class="action small silver right" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
     </div>
 
   </form>

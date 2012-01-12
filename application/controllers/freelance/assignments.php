@@ -65,6 +65,67 @@ class Assignments extends CI_Controller {
     }
   }
 
+  /**
+   * populate $data array with payment fields
+   * - $data passed in by reference
+   *
+   * @param array (by reference)
+   * @param object
+   * @return void
+   */
+  protected function payments_data(&$data, $assignment)
+  {
+    $employer_id = $assignment->client()->id;
+    $project_id = $assignment->project_get_project_id();
+    $freelancer_id = $assignment->application()->provider_id;
+
+    $summary = Ledger::summary($employer_id, $project_id);
+    $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+    $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
+    $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    $proposed = Ledger::summary(array($employer_id, $freelancer_id), $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
+    $summary = $this->totalAmountParts($assignment, $summary->balance);
+    $pending = $this->totalAmountParts($assignment, $pending->credit);
+    $proposed = $this->totalAmountParts($assignment, $proposed->credit);
+
+    // employer and freelancer transaction ids may intersect
+    $employer_transaction_ids = Ledger::listTransactionIds($employer_id, $project_id, false, false);
+    $freelancer_transaction_ids = Ledger::listTransactionIds($freelancer_id, $project_id, false, false);
+
+    $employer_transaction_ids = (is_array($employer_transaction_ids)) ? $employer_transaction_ids : array();
+    $freelancer_transaction_ids = (is_array($freelancer_transaction_ids)) ? $freelancer_transaction_ids : array();
+    $transaction_ids = $employer_transaction_ids + $freelancer_transaction_ids;
+
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_ids);
+    $transaction_pairs = (is_array($transaction_pairs)) ? $transaction_pairs : array();
+    krsort($transaction_pairs);
+
+    $ledger = new stdClass;
+    $ledger->summary = $summary;
+    $ledger->employer_paid = $employer_paid;
+    $ledger->freelancer_paid = $freelancer_paid;
+    $ledger->pending = $pending;
+    $ledger->proposed = $proposed;
+
+    switch ($this->auth_user->id)
+    {
+      case $employer_id :
+        $data['account_balance'] = Ledger::balance($employer_id, null);
+        break;
+      case $freelancer_id :
+        $data['account_balance'] = Ledger::balance($freelancer_id, null);
+        break;
+    }
+
+    $data['employer_id'] = $employer_id;
+    $data['freelancer_id'] = $freelancer_id;
+    $data['project_id'] = $project_id;
+
+    $data['transaction_pairs'] = $transaction_pairs;
+    $data['ledger'] = $ledger;
+  }
+
   public function payments($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -80,55 +141,8 @@ class Assignments extends CI_Controller {
 
       $this->load->model('payment', 'payment', true);
 
-      $employer_id = $this->assignment->client()->id;
-      $project_id = $this->assignment->project_get_project_id();
-      $freelancer_id = $this->assignment->application()->provider_id;
-
-      $summary = Ledger::summary($employer_id, $project_id);
-      $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
-      $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
-      $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-      $proposed = Ledger::summary(array($employer_id, $freelancer_id), $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-
-      $summary = $this->totalAmountParts($this->assignment, $summary->balance);
-      $pending = $this->totalAmountParts($this->assignment, $pending->credit);
-      $proposed = $this->totalAmountParts($this->assignment, $proposed->credit);
-
-      // employer and freelancer transaction ids may intersect
-      $employer_transaction_ids = Ledger::listTransactionIds($employer_id, $project_id, false, false);
-      $freelancer_transaction_ids = Ledger::listTransactionIds($freelancer_id, $project_id, false, false);
-
-      $employer_transaction_ids = (is_array($employer_transaction_ids)) ? $employer_transaction_ids : array();
-      $freelancer_transaction_ids = (is_array($freelancer_transaction_ids)) ? $freelancer_transaction_ids : array();
-      $transaction_ids = $employer_transaction_ids + $freelancer_transaction_ids;
-
-      $transaction_pairs = Ledger::listTransactionPairs($transaction_ids);
-      $transaction_pairs = (is_array($transaction_pairs)) ? $transaction_pairs : array();
-      krsort($transaction_pairs);
-
-      $ledger = new stdClass;
-      $ledger->summary = $summary;
-      $ledger->employer_paid = $employer_paid;
-      $ledger->freelancer_paid = $freelancer_paid;
-      $ledger->pending = $pending;
-      $ledger->proposed = $proposed;
-
-      switch ($this->auth_user->id)
-      {
-        case $employer_id :
-          $data['account_balance'] = Ledger::balance($employer_id, null);
-          break;
-        case $freelancer_id :
-          $data['account_balance'] = Ledger::balance($freelancer_id, null);
-          break;
-      }
-
-      $data['employer_id'] = $employer_id;
-      $data['freelancer_id'] = $freelancer_id;
-      $data['project_id'] = $project_id;
-
-      $data['transaction_pairs'] = $transaction_pairs;
-      $data['ledger'] = $ledger;
+      $this->payments_data($data, $this->assignment);
+      $data['show_escrow_buttons'] = true;
 
       $data['assignment'] = $this->assignment;
       $data['paymentObject'] = $this->payment;
@@ -242,18 +256,7 @@ class Assignments extends CI_Controller {
     {
       $this->load->model('payment', 'payment', true);
 
-      $employer_id = $this->assignment->job()->owner_id;
-      $freelancer_id = $this->assignment->provider_id;
-
-      switch ($this->auth_user->id)
-      {
-        case $employer_id :
-          $data['account_balance'] = Ledger::balance($employer_id, null);
-          break;
-        case $freelancer_id :
-          $data['account_balance'] = Ledger::balance($freelancer_id, null);
-          break;
-      }
+      $this->payments_data($data, $this->assignment);
 
       $data['assignment'] = $this->assignment;
       $data['paymentObject'] = $this->payment;
@@ -287,18 +290,7 @@ class Assignments extends CI_Controller {
 
     if ($this->auth_user->owns($this->assignment->job()))
     {
-      $employer_id = $this->assignment->job()->owner_id;
-      $freelancer_id = $this->assignment->provider_id;
-
-      switch ($this->auth_user->id)
-      {
-        case $employer_id :
-          $data['account_balance'] = Ledger::balance($employer_id, null);
-          break;
-        case $freelancer_id :
-          $data['account_balance'] = Ledger::balance($freelancer_id, null);
-          break;
-      }
+      $this->payments_data($data, $this->assignment);
 
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
@@ -329,18 +321,7 @@ class Assignments extends CI_Controller {
 
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
-      $employer_id = $this->assignment->job()->owner_id;
-      $freelancer_id = $this->assignment->provider_id;
-
-      switch ($this->auth_user->id)
-      {
-        case $employer_id :
-          $data['account_balance'] = Ledger::balance($employer_id, null);
-          break;
-        case $freelancer_id :
-          $data['account_balance'] = Ledger::balance($freelancer_id, null);
-          break;
-      }
+      $this->payments_data($data, $this->assignment);
 
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
@@ -371,18 +352,7 @@ class Assignments extends CI_Controller {
 
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
-      $employer_id = $this->assignment->job()->owner_id;
-      $freelancer_id = $this->assignment->provider_id;
-
-      switch ($this->auth_user->id)
-      {
-        case $employer_id :
-          $data['account_balance'] = Ledger::balance($employer_id, null);
-          break;
-        case $freelancer_id :
-          $data['account_balance'] = Ledger::balance($freelancer_id, null);
-          break;
-      }
+      $this->payments_data($data, $this->assignment);
 
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
@@ -882,23 +852,11 @@ class Assignments extends CI_Controller {
 
     if ($this->auth_user->owns($this->assignment->job()) && is_array($transaction_pairs))
     {
-      $employer_id = $this->assignment->client()->id;
-      $project_id = $this->assignment->project_get_project_id();
-      $freelancer_id = $this->assignment->application()->provider_id;
-
       $transaction_pair = $transaction_pairs[$transaction_id];
       $amount = $transaction_pair[0]->debit;
       $amounts = $this->totalAmountParts($this->assignment, $amount);
 
-      switch ($this->auth_user->id)
-      {
-        case $employer_id :
-          $data['account_balance'] = Ledger::balance($employer_id, null);
-          break;
-        case $freelancer_id :
-          $data['account_balance'] = Ledger::balance($freelancer_id, null);
-          break;
-      }
+      $this->payments_data($data, $this->assignment);
 
       $data['amounts'] = $amounts;
       $data['note'] = $transaction_pair[0]->note;
@@ -911,9 +869,9 @@ class Assignments extends CI_Controller {
 
       $data['assets'] = get_assets('freelance/assignments/fund-escrow');
       $data['section'] = 'payments';
-      $data['page'] = ($transaction_pair[1]->user_id == $employer_id) ? 'approve-escrow' : 'approve-payment';
+      $data['page'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'approve-escrow' : 'approve-payment';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Approve Escrow Request';
+      $data['tab_header'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'Approve Escrow Request' : 'Release Payment';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 

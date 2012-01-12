@@ -1,8 +1,4 @@
-<div id="payment-form-header" class="span-17 prepend-top prepend-1 append-1">
-  <span class="header-xlg span-12">Approve Payment Request</span>
-  <hr />
-</div>
-
+<? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url("freelance/assignments/processPaymentApproval/{$assignment->id}/$transaction_id") ?>" method="post">
 
@@ -45,9 +41,9 @@
       <span style="color: red;">*</span>
     </div>
 
-    <div class="span-6 prepend-10 last prepend-top append-bottom">
-      <a class="action small silver" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
-      <a class="action small" href="#" id="btn-submit">Make Payment</a>
+    <div class="span-15 prepend-top append-bottom">
+      <a class="action small last right" href="#" id="btn-submit">Release Payment</a>
+      <a class="action small silver right" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
     </div>
 
   </form>
