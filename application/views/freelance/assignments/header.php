@@ -1,0 +1,77 @@
+<? if( $this->auth_user->id == $assignment->provider_id and $application->is('completed') ): ?>
+  <div class="notification-message-container notification-class-general">
+    <div class="notification-message-content">
+      <strong>Your contract is completed!</strong>
+      The final payment of <?= money($assignment->withheldPayment()) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">feedback</a>.
+    </div>
+  </div>
+<? endif ?>
+
+<? // STATUS-BAR ?>
+<div id="status-bar"  class="frame toolbar grey span-24 last append-bottom">
+  <? // Toolbar ?>
+  <ul class="links">
+    <li><a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id) ?>" class="icon-messages">Send a Message</a></li>
+  
+  <? if( $this->auth_user->owns($job) ): ?>
+    <? $user = $candidate; ?>
+      <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
+      <? if( $assignment->isActive() ): ?>
+      <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-delete">End Contract</a></li>
+      <? endif ?>
+  <? else: ?>
+    <? $user = $job->owner(); ?>
+    <? if( $application->is('completed') ): ?>
+      <li><a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
+    <? endif ?>
+  <? endif ?>
+  </ul>
+  
+  <? // Avatar and badges ?>
+  <div id="avatar-container" class="span-2 last container align-center">
+    <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>" class="font-blue">
+      <img src="<?= $user->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
+    </a>
+    <? $badge = $user->htwApproved(); ?>
+    <? if ($badge): ?>
+      <img src="<?= $badge->url(); ?>" class="badge">
+      <div class="help-content hidden"><?= $badge->_html->description ?></div>
+    <? endif ?>
+  </div>
+
+  <? // User's name and other header text ?>
+  <div class="span-18 last prepend-small">
+    <span class = "header-xlg last">
+      <?= $user->_html->displayName(false) ?>
+    </span>
+
+    <? $country = $user->address()->country(); ?>
+
+    <div class = "span-18 row">
+      <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
+      <span class="header-sm"><?= $user->address()->country()->_html->name ?></span>
+
+      <span class="divider">&nbsp;</span>
+      <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
+
+    <? if( $this->auth_user->owns($job) ): ?>
+      <span class="divider">&nbsp;</span>
+      <a href = "<?= site_url('profile/'.$user->_uri->user_name.'/portfolio') ?>">View Portfolio</a>
+      <? if($application->invited ): ?>
+        <span class="divider">&nbsp;</span>
+        <span class = "icon-invitation-applied">Invited contractor</span>
+      <? endif ?>
+    <? endif ?>
+    </div>
+  </div>
+</div>
+
+<? // WORKROOM HEADER BAR ?>
+<div class="section-header">
+  <h4>Workroom:&nbsp;<?= $application->_html->title() ?></h4>
+  <? if( $assignment->isActive() ): ?>
+  <span class="contract-status icon-status-green icon-right">Contract is active</span>
+  <? else: ?>
+  <span class="contract-status icon-status-red icon-right">Contract is completed</span>
+  <? endif ?>
+</div>

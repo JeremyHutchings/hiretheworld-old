@@ -391,11 +391,19 @@ $(function() {
     $(this).find('img.normal').removeClass('hide');
   });
 
-  $('.approval_badge').hover(function() {
-    $(this).siblings('.approval_badge_tooltip').css('display','inline');
-  },
-  function() {
-    $(this).siblings('.approval_badge_tooltip').css('display','none');
+  $("img.badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
   });
 
 });

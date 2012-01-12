@@ -2351,7 +2351,7 @@ class HTW_User extends BaseModel
       unlink($original);
 
     $contents = file_get_contents($avatar);
-    $fileType = get_mime_by_extension($avatar);
+    $fileType = get_mime_by_info($avatar);
     if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
     {
       unlink($avatar);
@@ -2730,7 +2730,7 @@ class HTW_User extends BaseModel
         else
           $data['view'] = 'emails/confirmation';
 
-        $ci->load->helper('campaign_tracking_helper');
+        $ci->load->helper('user_helper');
         register_user_to_campaign($this);
 
         $this->searchAcceptance();
