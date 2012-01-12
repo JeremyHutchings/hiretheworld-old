@@ -246,13 +246,13 @@ class Tasks extends CI_Controller {
       foreach( $this->entry->shareUrls() as $url )
       {
         $fql = $this->facebook->fql( 'SELECT share_count, like_count FROM link_stat WHERE url="'.$url->url.'"' );
-        $data = $fql->data[0];
-        $fb_shares = $data->share_count;
-        $fb_likes = $data->like_count;
+        $fb_data = $fql->data[0];
+        $fb_shares = $fb_data->share_count;
+        $fb_likes = $fb_data->like_count;
         $facebook_shares = $fb_shares + $fb_likes;
         $tweets = $this->tweet->count(array('url'=>$url->url))->count;
         $linkedin_shares = $this->linkedin->shares($url->url);
-        $date = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+        $date = date('Y-m-d H:i:s', strtotime('Yesterday Midnight'));
         $this->entry->savePoints($url, $facebook_shares, $date, 'facebook.com');
         $this->entry->savePoints($url, $tweets, $date, 'twitter.com');
         $this->entry->savePoints($url, $linkedin_shares, $date, 'linkedin.com');
@@ -286,7 +286,7 @@ class Tasks extends CI_Controller {
         $stumbles = $this->stumbleupon->stumbles($url->url);
         $reddits = $this->reddit->reddits($url->url);
         $diggs = $this->digg->diggs($url->url);
-        $date = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+        $date = date('Y-m-d H:i:s', strtotime('Yesterday Midnight'));
         $this->entry->savePoints($url, $stumbles, $date, 'stumbleupon.com');
         $this->entry->savePoints($url, $reddits, $date, 'reddit.com');
         $this->entry->savePoints($url, $diggs, $date, 'digg.com');
