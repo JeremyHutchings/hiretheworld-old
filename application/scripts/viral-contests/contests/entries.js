@@ -247,10 +247,10 @@ $(function() {
     $(".share-bubble").hide();
     var chart_area = $("div.chart-area");
     var video_date = new Date(date);
-    $(".datepicker:first").val(date);
     $(".datepicker").each(function(index, element) {
       $(element).datepicker("option", "minDate", video_date);
     });
+    $(".datepicker:first").val(date);
     $(".analytics-toggler").unbind();
     if (chart_area.is(":visible")) {
       $(".analytics-toggler").click(function(ev) {
