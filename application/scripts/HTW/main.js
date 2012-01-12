@@ -346,7 +346,7 @@ $(function() {
 
   // Show the little red undread counter boxes, if required.
   if( $('#countUnreadMessages').html() !== '0' ) {
-    $('div#messages').show()
+    $('div#messages').css('display', 'inline-block');
     $('#countUnreadMessages').show();
   }
   if( $('#countUnreadNotifications').html() !== '0' ) {
