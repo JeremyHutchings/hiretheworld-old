@@ -639,6 +639,11 @@ class HTW_User extends BaseModel
    */
   function saveAddressFromPayment()
   {
+	if(!$this->exists())
+	{
+		return false;
+	}
+
     $name = explode( ' ', $this->input->post('cardOwner'), 2 );
     if( empty( $this->first_name ) )
       $this->first_name = $name[0];
@@ -683,7 +688,7 @@ class HTW_User extends BaseModel
 
     // Save
     $this->address()->save();
-    $this->save();
+    return $this->save();
   }
 
   /**
