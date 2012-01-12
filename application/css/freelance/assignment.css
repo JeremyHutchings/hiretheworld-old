@@ -319,6 +319,10 @@ border: thin solid red;
   width: 165px;
 }
 
+.workroom .t-description-long {
+  width: 400px;
+}
+
 .workroom .t-money {
   width: 70px;
 }
