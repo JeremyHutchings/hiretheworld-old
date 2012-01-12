@@ -1,6 +1,6 @@
 
-module FormFillHelper
 
+module FormFillHelper
   def login_form_fill_lando
     sendKeys $driver[:xpath => "//form[@id='login-form']//input[@name='user_name']"], 'lando'
     sendKeys $driver[:xpath => "//form[@id='login-form']//input[@name='password']"], '1234'

@@ -2730,7 +2730,7 @@ class HTW_User extends BaseModel
         else
           $data['view'] = 'emails/confirmation';
 
-        $ci->load->helper('campaign_tracking_helper');
+        $ci->load->helper('user_helper');
         register_user_to_campaign($this);
 
         $this->searchAcceptance();

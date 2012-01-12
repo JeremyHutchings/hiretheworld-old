@@ -433,6 +433,7 @@ class Jobs extends CI_Controller {
             $free_features[] = $feature['id'];
         }
       }
+
       // If we're past step 1, then
       // add sej, if it's already been selected
       if( $this->input->post('step') > 1 )
@@ -462,30 +463,12 @@ class Jobs extends CI_Controller {
         $this->job->saveFeatures( $paid_features, $free_features );
 
       // Upload the file, if there is one, set the limit to 50MB
-      $config['upload_path'] = './application/tmp/';
-      $config['max_size'] = 51200; // 50 MB
-      $config['encrypt_name'] = true;
-      $config['allowed_types'] = '*';
-      $this->load->library('upload', $config);
-      $this->load->model('file');
-
-      if( !empty( $_FILES ) and $_FILES['file_1']['name'] != '' )
+      if( !empty( $_FILES ) and !empty($_FILES['file_1']['name']) )
       {
-        if( !$this->upload->do_upload('file_1') )
-        {
-          $data['file_error'] = $this->upload->display_errors(); // this gets the standard display error
-        }
-        else
-        {
-          $this->load->model('file');
-          $this->file->clear();
-          $this->file->type = $this->file->type('fjpf')->id;
-          $this->file->source_id = $this->job->id;
-          $this->file->save( $this->upload->data() );
-          $data['file']['link'] = $this->file->link();
-          $data['file']['id'] = $this->file->id;
-          $data['file']['name'] = $this->file->name;
-        }
+        $this->load->model('file');
+        $ret = $this->file->upload('file_1', $this->job, 'fjpf');
+        if( $ret['success'] ) $data['file'] = $ret['file'];
+        else $data['file_error'] = $ret['message'];
       }
 
       // Set up the cookie that gets stored

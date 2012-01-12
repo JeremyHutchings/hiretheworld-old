@@ -126,7 +126,7 @@ class Users extends CI_Controller {
 
     $this->load->library('facebook');
     $this->load->library('tweet');
-    $this->load->helper('campaign_tracking_helper');
+    $this->load->helper('user_helper');
 
     // disallow user_type_id = 3 during registration
     $this->form_validation->set_rules('user_type_id', 'User Type', 'in[1, 2]');
