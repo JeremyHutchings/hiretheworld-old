@@ -186,6 +186,9 @@ border: thin solid red;
 
 .workroom .description-note {
   font-style: italic;
+
+  max-height: 38px; /* firefox doesn't show scrollbars for < 38px */
+  overflow-y: auto;
 }
 
 .workroom #new-card label,
@@ -309,6 +312,7 @@ border: thin solid red;
 
 .workroom .t-date {
   width: 75px;
+  max-width: 75px;
 }
 
 .workroom .t-date.date {
@@ -317,11 +321,13 @@ border: thin solid red;
 
 .workroom .t-description {
   width: 240px;
+  max-width: 240px;
 }
 
 .workroom .t-action
 {
   width: 165px;
+  max-width: 165px;
 }
 
 .workroom .t-description-long {
@@ -330,6 +336,7 @@ border: thin solid red;
 
 .workroom .t-money {
   width: 70px;
+  max-width: 70px;
 }
 
 .workroom .t-user {
