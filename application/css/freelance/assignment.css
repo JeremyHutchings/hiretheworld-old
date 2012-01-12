@@ -139,25 +139,48 @@ img.badge {
 
 /*----------------------------------------
  *
+ * Payment Summary layout
+ *
+ ----------------------------------------*/
+.workroom .summary.container.internal
+{
+  padding-left: 15px;
+  border-left: 1px solid #E6E7E7;
+}
+
+.workroom .summary.title {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.workroom .summary.funds {
+  text-align: right;
+}
+
+.workroom .escrow-button-container
+{
+  display: inline-block;
+  margin-top: 16px;
+}
+
+/*
+.span-1, .span-2, .span-2-5, .span-3, .span-4, .span-4-5, .span-5
+{
+border: thin solid red;
+}
+*/
+
+/*----------------------------------------
+ *
  * Payments history layout
  *
  ----------------------------------------*/
-.workroom .top-box,
-.workroom .top-box div {
-  display: block;
-  float: left;
-  width: 250px;
+.workroom .description-action {
+  font-weight: bold;
 }
 
-.workroom .top-box.first {
-  border-right: 1px solid #d5d5d5;
-  padding-right: 25px;
-  margin-right: 25px;
-}
-
-.workroom .top-box .action {
-  width: 120px;
-  margin-top: 10px;
+.workroom .description-note {
+  font-style: italic;
 }
 
 .workroom #new-card label,
@@ -170,7 +193,7 @@ img.badge {
 }
 
 .workroom label {
-  margin-top: 5px; 
+  margin-top: 5px;
   margin-right: 10px;
 }
 
@@ -237,14 +260,14 @@ img.badge {
  *
  ----------------------------------------*/
 .workroom table {
-  width: 700px;
+  width: 710px;
 }
 
 .workroom tbody {
   display: block;
   height: 320px;
-  width: 700px;
-  overflow: auto;
+  width: 710px;
+  overflow-y: scroll;
 }
 
 .workroom thead tr,
@@ -280,18 +303,24 @@ img.badge {
 }
 
 .workroom .t-date {
-  width: 120px;
+  width: 75px;
 }
+
 .workroom .t-date.date {
   font-size: 11px;
 }
 
 .workroom .t-description {
-  width: 250px;
+  width: 240px;
+}
+
+.workroom .t-action
+{
+  width: 165px;
 }
 
 .workroom .t-money {
-  min-width: 70px;
+  width: 70px;
 }
 
 .workroom .t-user {

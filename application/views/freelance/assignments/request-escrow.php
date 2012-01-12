@@ -1,8 +1,3 @@
-<div id="payment-form-header" class="span-17 prepend-top prepend-1 append-1">
-  <span class="header-xlg span-12">Request Escrow Deposit</span>
-  <hr />
-</div>
-
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url('freelance/assignments/processEscrowRequest') ?>" method="post">
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>

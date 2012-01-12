@@ -1,49 +1,53 @@
-<div class="span-5 first prepend-1">
-  <div>In Escrow:</div>
-  <span class="span-3">Total</span>
-  <span class="span-2 last"><?= money($ledger->summary->total) ?></span>
-  <span class="span-3">Available</span>
-  <span class="span-2 last"><?= money($ledger->summary->escrow) ?></span>
+<div class="summary container span-4-5 prepend-1 last">
+  <div class="summary title">Requested</div>
+  <span class="span-2-5 last ">Total</span>
+  <span class="span-2 last summary funds"><?= money($ledger->proposed->total) ?></span>
+  <span class="span-2-5 last">- Tax and Fees</span>
+  <span class="span-2 last summary funds"><?= money($ledger->proposed->total - $ledger->proposed->escrow) ?></span>
+  <span class="span-2-5 last">Available</span>
+  <span class="span-2 last summary funds"><?= money($ledger->proposed->escrow) ?></span>
+</div>
+<div class="summary container internal span-4-5 last">
+  <div class="summary title">Pending</div>
+  <span class="span-2-5 last">Total</span>
+  <span class="span-2 last summary funds"><?= money($ledger->pending->total) ?></span>
+  <span class="span-2-5 last">- Tax and Fees</span>
+  <span class="span-2 last summary funds"><?= money($ledger->pending->total - $ledger->pending->escrow) ?></span>
+  <span class="span-2-5 last">Available</span>
+  <span class="span-2 last summary funds"><?= money($ledger->pending->escrow) ?></span>
+</div>
+<div class="summary container internal span-4-5 last">
+  <div class="summary title">In Escrow</div>
+  <span class="span-2-5 last">Total</span>
+  <span class="span-2 last summary funds"><?= money($ledger->summary->total) ?></span>
+  <span class="span-2-5 last">- Tax and Fees</span>
+  <span class="span-2 last summary funds"><?= money($ledger->summary->total - $ledger->summary->escrow) ?></span>
+  <span class="span-2-5 last">Available</span>
+  <span class="span-2 last summary funds"><?= money($ledger->summary->escrow) ?></span>
+  <div class="escrow-button-container">
   <? if( $this->auth_user->owns($job) ): ?>
-    <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="action small silver">Fund Escrow</a>
+    <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="span-3 action small silver">Fund Escrow</a>
   <? else: ?>
-    <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="action small silver">Request Deposit</a>
+    <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver">Request Deposit</a>
   <? endif ?>
+  </div>
 </div>
-<div class="span-5">
-  <div>Paid to Date:</div>
-  <span class="span-3">Total</span>
-  <span class="span-2 last"><?= money($ledger->employer_paid->debit) ?></span>
-  <span class="span-3">Freelancer</span>
-  <span class="span-2 last"><?= money($ledger->freelancer_paid->credit) ?></span>
+<div class="summary container internal span-4-5 last">
+  <div class="summary title">Paid to Date</div>
+  <span class="span-2-5 last">Total</span>
+  <span class="span-2 last summary funds"><?= money($ledger->employer_paid->debit) ?></span>
+  <span class="span-2-5 last">- Tax and Fees</span>
+  <span class="span-2 last summary funds"><?= money($ledger->employer_paid->debit - $ledger->freelancer_paid->credit) ?></span>
+  <span class="span-2-5 last">Available</span>
+  <span class="span-2 last summary funds"><?= money($ledger->freelancer_paid->credit) ?></span>
+  <div class="escrow-button-container">
   <? if( $this->auth_user->owns($job) ): ?>
-    <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="action small">Make a Payment</a>
+    <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small">Make a Payment</a>
   <? else: ?>
-    <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="action small">Request Payment</a>
+    <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small">Request Payment</a>
   <? endif ?>
+  </div>
 </div>
-<div class="span-5 prepend-1">
-  <div>Balances:</div>
-  <span class="span-3">Employer</span>
-  <span class="span-2 last"><?= money($employer_balance) ?></span>
-  <span class="span-3">Freelancer</span>
-  <span class="span-2 last"><?= money($freelancer_balance) ?></span>
-
-  <div>Requested:</div>
-  <span class="span-3">Total</span>
-  <span class="span-2 last"><?= money($ledger->proposed->total) ?></span>
-  <span class="span-3">Available</span>
-  <span class="span-2 last"><?= money($ledger->proposed->escrow) ?></span>
-
-  <div>Pending:</div>
-  <span class="span-3">Total</span>
-  <span class="span-2 last"><?= money($ledger->pending->total) ?></span>
-  <span class="span-3">Available</span>
-  <span class="span-2 last"><?= money($ledger->pending->escrow) ?></span>
-</div>
-
-<?
-?>
 
 <div id="payments-history" class="span-17 prepend-top prepend-1 append-1">
   <table>
@@ -63,12 +67,10 @@
         {
           $parent_pair = (is_null($pair[0]->parent_id)) ? null : $transaction_pairs[$pair[0]->parent_id];
 
-          $action = "unknown";
+          $action = '';
+          $action_icon = '';
           $escrow_amount = 0;
           $paid_amount = 0;
-
-          //var_dump($pair[0]);
-          //var_dump($pair[1]);
 
           switch ($pair[0]->status)
           {
@@ -81,27 +83,48 @@
 
               if (is_null($pair[0]->project_id))
               {
-                $action = "Deposit Request";
+                $description_action = 'Escrow deposit request';
+                $action_approve = 'Fund Escrow';
+                $action_cancel = 'Cancel Funding Request';
+                $action_final = 'Escrow deposit';
               }
               else
               {
-                $action = "Payment Request";
+                $description_action = "Payment Request";
+                $action_approve = 'Approve Payment';
+                $action_cancel = 'Cancel Payment Request';
+                $action_final = 'Payment request';
               }
 
-              $action .= ' of ' . money($pair[0]->debit);
+              $description_action .= ' of ' . money($pair[0]->debit);
 
               if (($pair[0]->attr & (Ledger::$_ATTR['completed'] | Ledger::$_ATTR['cancelled'])) == 0)
               {
-                $action_class = 'class="action yellow tiny"';
+                $action_class = 'class="action yellow tiny last"';
                 if ($this->auth_user->owns($job))
                 {
                   $action_href = 'href="' . site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
-                  $action = "<div>$action</div><a $action_class $action_href>Approve</a>";
+                  $action = "<a $action_class $action_href>$action_approve</a>";
+                  $action .= " <a $action_class href=\"#\">Dispute</a>";
                 }
                 else
                 {
                   $action_href = 'href="' . site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
-                  $action = "<div>$action</div><a $action_class $action_href>Cancel</a>";
+                  $action = "<a $action_class $action_href>$action_cancel</a>";
+                }
+
+              }
+              else
+              {
+                if ($pair[0]->attr & Ledger::$_ATTR['completed'])
+                {
+                  $action = "$action_final approved";
+                  $action_icon = 'ok';
+                }
+                elseif ($pair[0]->attr & Ledger::$_ATTR['cancelled'])
+                {
+                  $action = "$action_final cancelled";
+                  $action_icon = 'notok';
                 }
 
               }
@@ -117,14 +140,14 @@
 
               if (is_null($pair[0]->project_id))
               {
-                $action = "Deposit Request";
+                $description_action = "Deposit Request";
               }
               else
               {
-                $action = "Payment Request";
+                $description_action = "Payment Request";
               }
 
-              $action = "Cancelled $action of " . money($pair[0]->debit);
+              $description_action = "Cancelled $description_action of " . money($pair[0]->debit);
 
               break;
             case Ledger::$_STATUS['pending'] :
@@ -141,19 +164,22 @@
               }
               elseif (is_null($pair[0]->project_id))
               {
-                $action = "Pending Deposit";
+                $description_action = "Pending Deposit";
               }
               else
               {
-                $action = "Pending Payment";
+                $description_action = "Pending Payment";
               }
 
               if (is_numeric($pair[1]->user_id) && is_null($pair[1]->project_id))
               {
-                $action .= ' to Freelancer';
+                $description_action .= ' to Freelancer';
               }
 
-              $action .= ' of ' . money($pair[0]->debit);
+              $description_action .= ' of ' . money($pair[0]->debit);
+
+              $action = "Waiting for system";
+              $action_icon = 'pending';
 
               break;
             case Ledger::$_STATUS['completed'] :
@@ -169,7 +195,7 @@
                   continue 2;
                 }
 
-                $action = 'Deposit into Escrow';
+                $description_action = 'Deposit into Escrow';
                 $escrow_amount = $pair[1]->credit;
               }
               elseif (is_null($pair[1]->user_id) && ($pair[1]->project_id == $project_id))
@@ -177,10 +203,10 @@
                 switch ($pair[1]->type)
                 {
                   case Ledger::$_TYPE['fees'] :
-                    $action = 'HiretheWorld fee';
+                    $description_action = 'HiretheWorld fee';
                     break;
                   case Ledger::$_TYPE['taxes'] :
-                    $action = 'Taxes';
+                    $description_action = 'Taxes';
                     break;
                 }
 
@@ -188,7 +214,7 @@
               }
               elseif (($pair[1]->user_id == $freelancer_id) && ($pair[0]->project_id == $project_id) && is_null($pair[1]->project_id))
               {
-                $action = 'Payment to Freelancer';
+                $description_action = 'Payment to Freelancer';
                 $paid_amount = $pair[1]->credit;
               }
               elseif (($pair[0]->user_id == $employer_id) && ($pair[1]->user_id == $freelancer_id))
@@ -202,12 +228,21 @@
               continue 2;
           }
 
+          $description = '<div class="description-action">' . $description_action . '</div>';
+          $description .= '<div class="description-note">' . $pair[0]->note . '</div>';
+
+          if (!empty($action_icon))
+          {
+            $action_class = "class = \"icon-{$action_icon}-small\"";
+            $action = "<strong $action_class>$action</strong>";
+          }
+
           $escrow_amount = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
           $paid_amount = (empty($paid_amount)) ? '&nbsp;' : money($paid_amount);
       ?>
         <tr>
-          <td class="t-date"><strong><?= date_format(new DateTime($pair[0]->modified), 'M d, Y, h:ia') ?></strong></td>
-          <td class="t-description"><?= $pair[0]->note ?></td>
+          <td class="t-date"><?= date_format(new DateTime($pair[0]->modified), 'M d, Y, h:ia') ?></td>
+          <td class="t-description"><?= $description ?></td>
           <td class="t-action"><?= $action ?></td>
           <td class="t-money"><?= $escrow_amount ?></td>
           <td class="t-money"><?= $paid_amount ?></td>
@@ -216,34 +251,5 @@
         } // foreach ($transaction_pairs)
       ?>
     </tbody>
-    <tfoot><?= $header ?></tfoot>
   </table>
 </div>
-
-<? // remove below this line ?>
-    <?
-      foreach( $assignment->payments() as $payment ):
-        $payment = $paymentObject->load($payment);
-        $amount = ($this->auth_user->owns($assignment)) ? $payment->amount : $payment->amount * ( 1 - $assignment->feeRate() );
-    ?>
-      <tr>
-        <td class="t-date"><strong><?= date_format(new DateTime($payment->date), 'M d, Y, h:ia') ?></strong></td>
-        <td class="t-description">
-          <strong><?= $payment->getSubtype() ?> <?= money($amount) ?></strong>
-          <? if( !empty($payment->note) ): ?>
-            <em><?= $payment->note ?></em>
-          <? endif ?>
-        </td>
-        <td class="t-action">
-          <strong class="icon-ok-small">
-            <? if( $this->auth_user->owns($job) ): ?>
-            You approved payment
-            <? else: ?>
-            Approved payment
-            <? endif ?>
-          </strong>
-        </td>
-        <td class="t-money">&nbsp;</td>
-        <td class="t-money"><?= money($amount) ?></td>
-      </tr>
-    <? endforeach ?>
