@@ -1651,16 +1651,8 @@ class Projects extends CI_Controller {
 
   function processUpload()
   {
-    $this->load->helper('path');
-    $this->load->library('upload');
-    $this->load->model('file');
-    $config['upload_path'] = './application/tmp/';
-    $config['allowed_types'] = '*';
-    $config['max_size'] = 51200;  // 50 MB
-    $config['encrypt_name'] = true;
-
     $this->load->model('entry', 'entry', true);
-    $this->load->model('file');
+
     $this->entry->read($this->input->post('entry_id'));
     if (!$this->entry->project()->exists() or ($this->entry->project()->isDeleted() and !$this->auth_user->isAdministrator()))
     {
@@ -1669,16 +1661,12 @@ class Projects extends CI_Controller {
       exit;
     }
 
+    $this->load->helper('path');
+    $this->load->model('file');
+    $ret = $this->file->upload('file', $this->entry->winner()->id, 'dcwu');
 
-    $this->upload->initialize($config) ;
-    if ( $this->upload->do_upload('file') )
+    if ( $ret['success'] )
     {
-      $data = $this->upload->data();
-
-      $this->file->type = $this->file->type('dcwu')->id;
-      $this->file->source_id = $this->entry->winner()->id;
-      $this->file->save($data, true);
-
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->file);
 
