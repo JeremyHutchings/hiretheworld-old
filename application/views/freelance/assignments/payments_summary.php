@@ -25,7 +25,7 @@
   <span class="span-2-5 last">Available</span>
   <span class="span-2 last summary funds"><?= money($ledger->summary->escrow) ?></span>
   <div class="escrow-button-container">
-  <? if (isset($show_escrow_buttons) && $show_escrow_buttons): ?>
+  <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
     <? if ($this->auth_user->owns($job)): ?>
       <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="span-3 action small silver">Fund Escrow</a>
     <? else: ?>

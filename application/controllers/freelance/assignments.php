@@ -290,6 +290,14 @@ class Assignments extends CI_Controller {
 
     if ($this->auth_user->owns($this->assignment->job()))
     {
+      if (!$this->assignment->isActive())
+      {
+        $this->session->set_usermsg(4, 'This assignment has already ended.');
+
+        redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
+      }
+
       $this->payments_data($data, $this->assignment);
 
       $data['assignment'] = $this->assignment;
@@ -352,6 +360,14 @@ class Assignments extends CI_Controller {
 
     if( $this->auth_user->id == $this->assignment->provider_id )
     {
+      if (!$this->assignment->isActive())
+      {
+        $this->session->set_usermsg(4, 'This assignment has already ended.');
+
+        redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
+      }
+
       $this->payments_data($data, $this->assignment);
 
       $data['assignment'] = $this->assignment;
