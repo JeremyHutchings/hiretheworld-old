@@ -129,7 +129,7 @@ class Jobs extends CI_Controller {
       $data['candidates'] = $this->job->candidates('active');
 
       // View fileneme, assets and titles
-      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['assets'] = get_assets('freelance/jobs/applicants');
       $data['view'] = 'jobs/applicants';
       $data['page'] = 'applicants';
       $data['page_title'] = $this->job->title;
@@ -172,7 +172,7 @@ class Jobs extends CI_Controller {
         $data['candidates'] = $this->job->candidates($tab);
 
       // View fileneme, assets and titles
-      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['assets'] = get_assets('freelance/jobs/applicants');
       $data['view'] = 'jobs/invitations';
       $data['page'] = $tab;
       $data['page_title'] = $this->job->title;
@@ -561,7 +561,6 @@ class Jobs extends CI_Controller {
       $paymentReceived = false;
       $balance_credit = $this->auth_user->balance(null, true, true);
 
-
       // Only calculate the job amount
       // if the job has not been published yet
       if( !$this->job->published() )
@@ -584,10 +583,10 @@ class Jobs extends CI_Controller {
         $amount = 0;
         $editing = true;
       }
+
       // If there exists a payment_method_id in the post,
       // let's try to read that payment method and use it
       // to pay
-
       if( is_numeric( $this->input->post('payment_method_id') ) )
       {
         $this->paymentMethod->read( $this->input->post('payment_method_id') );
@@ -681,8 +680,10 @@ class Jobs extends CI_Controller {
         $this->job->publish_date = $date;
         $this->job->status = job::$_STATUS['pending'];
         $this->job->save();
-        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) or !$paymentConfident)
+        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) 
+        or !$paymentConfident )
           $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
+
         $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
       }
       else

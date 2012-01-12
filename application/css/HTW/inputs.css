@@ -180,5 +180,6 @@ textarea:focus {
   float: left;
   font-size: 15px;
   font-weight: bold;
+  width: 8px;
 }
 
