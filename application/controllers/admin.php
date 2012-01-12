@@ -1554,7 +1554,7 @@ class Admin extends CI_Controller {
         {
           $file = $this->upload->data();
           $contents = file_get_contents($file['full_path']);
-          $ext = get_mime_by_extension($file['full_path']);
+          $ext = get_mime_by_info($file['full_path']);
           $raw_name = strtolower($file['raw_name']);
           $orig_name = strtolower($file['raw_name']);
           $file_ext = strtolower($file['file_ext']);
@@ -1571,7 +1571,7 @@ class Admin extends CI_Controller {
             else
             {
               $contents = file_get_contents($file['full_path']);
-              $ext = get_mime_by_extension($file['full_path']);
+              $ext = get_mime_by_info($file['full_path']);
               $this->s3->putObject($raw_name.$file_ext, $contents, $bucket, 'public-read', $ext, null, true);
               unlink($file['full_path']);
               $container = $this->config->item('container_bucket');

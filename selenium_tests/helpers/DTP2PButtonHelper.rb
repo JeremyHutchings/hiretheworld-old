@@ -19,4 +19,13 @@ module DTP2PButtonHelper
     click $driver[:id => 'continue-budget']
   end
 
+  def click_add_additional type = 'standard'
+    if type.include? 'standard'
+      click $driver[:id => 'features-standard']
+    elsif type.include? 'budget'
+      click $driver[:id => 'features-budget']
+    else
+      click $driver[:id => 'features-pro']
+    end
+  end
 end

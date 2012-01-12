@@ -285,7 +285,8 @@ class Entry extends BaseModel
     $file_data['file_name'] = $this->name();
     $file_data['orig_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
-    $file_data['file_type'] = get_mime_by_extension($file_data['full_path']);
+    $file_data['file_type'] = get_mime_by_info('./application/tmp/'.$this->name());
+
     $this->portfolio->clear();
     /* TODO: If possible, save the portfolio item only if image file save succeeds.
       Currently, the image file saves after the portfolip item, as it requires its id as its source id */
@@ -333,7 +334,7 @@ class Entry extends BaseModel
     $CI->image_lib->watermark();
 
     $contents = file_get_contents('./application/tmp/'.$this->name());
-    $filetype = get_mime_by_extension('./application/tmp/'.$this->name());
+    $filetype = get_mime_by_info('./application/tmp/'.$this->name());
     $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
     unlink('./application/tmp/'.$this->name());
 

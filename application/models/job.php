@@ -1087,10 +1087,12 @@ class Job extends BaseProject
       $CI = & get_instance();
       $CI->load->model('skill', 'skill', true);
       $skills = explode(', ', $skills);
+      $addedSkills = array();
+
       foreach( $skills as $skill )
       {
         $skill = trim($skill);
-        if( $skill != '')
+        if( $skill != '' && !in_array($skill,$addedSkills))
         {
           $CI->skill->clear();
           $CI->skill->readByName( $skill );
@@ -1100,8 +1102,13 @@ class Job extends BaseProject
             $CI->skill->save();
           }
           $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+
+          $addedSkills[] = $skill;
         }
       }
+
+      //Free memory
+      unset($addedSkills);
     }
   }
 

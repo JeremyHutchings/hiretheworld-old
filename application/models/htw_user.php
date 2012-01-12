@@ -2450,7 +2450,7 @@ class HTW_User extends BaseModel
       unlink($original);
 
     $contents = file_get_contents($avatar);
-    $fileType = get_mime_by_extension($avatar);
+    $fileType = get_mime_by_info($avatar);
     if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
     {
       unlink($avatar);
@@ -2712,7 +2712,7 @@ class HTW_User extends BaseModel
    */
   public function checkEmailExists($email)
   {
-    return count($this->db->get_where('users', array('email_address'=>$email))->row()) > 0;
+    return $this->db->get_where('users', array('email_address'=>$email))->num_rows > 0;
   }
 
   /**
@@ -2722,7 +2722,7 @@ class HTW_User extends BaseModel
    */
   public function checkUsernameExists($username)
   {
-    return count($this->db->get_where('users', array('user_name'=>$username))->row()) > 0;
+    return $this->db->get_where('users', array('user_name'=>$username))->num_rows > 0;
   }
 
   /**
@@ -2772,8 +2772,11 @@ class HTW_User extends BaseModel
         // Add a number to the user name. Keep trying different numbers until the name becomes unique
         $i = 1;
         $username = substr( $baseUsername, 0, 20 );
-        $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
         $username = (empty($username)) ? 'user' : $username;
+        $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+        $username = array_slice($username, 0, 2);
+        $username = implode('-', $username);
+        $baseUsername = $username;
         while( $this->checkUsernameExists($username) )
         {
           $username = $baseUsername.$i;
@@ -2826,7 +2829,7 @@ class HTW_User extends BaseModel
         else
           $data['view'] = 'emails/confirmation';
 
-        $ci->load->helper('campaign_tracking_helper');
+        $ci->load->helper('user_helper');
         register_user_to_campaign($this);
 
         $this->searchAcceptance();
@@ -2845,6 +2848,7 @@ class HTW_User extends BaseModel
         $ci->load->model('subscription', 'subscription', true);
         $ci->load->model_only('systemlog');
         $ci->load->model('job', 'job', true);
+        $ci->load->model_only('project');
         $job_class = get_class($ci->job);
         $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 

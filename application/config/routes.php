@@ -91,6 +91,7 @@ $route['freelance/jobs/browse-by-category/search'] = 'freelance/jobs/browse/sear
 $route['freelance/jobs/browse-by-category/(:any)/(:num)'] = 'freelance/jobs/browse/$1/$2';
 $route['freelance/jobs/browse-by-category'] = 'freelance/jobs/browseCategories';
 $route['freelance/jobs/view-candidate/(:num)/(:num)'] = 'freelance/jobs/viewCandidate/$1/$2';
+$route['freelance/workroom/(:num)/(:any)'] = 'freelance/assignments/view/$1/$2';
 
 $route['idea-contests/(:num)'] = "idea-contests/projects/viewEntries/$1";
 $route['idea-contests/entries/rate/(:num)'] = "idea-contests/projects/viewEntries/$1/";

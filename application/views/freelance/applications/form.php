@@ -18,7 +18,7 @@
 
     <?= form_hidden('draft', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
-    <?= form_hidden('upfront_payment', '', 'class="forget"') ?>
+    <?= form_hidden('application_id', $application->id) ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
     <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
@@ -28,7 +28,7 @@
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
-        <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required number"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
+        <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
       </div>
     </div>
     <div class="span-24 last">
@@ -49,8 +49,11 @@
           <span class="header-lg">(optional)</span>
         </div>
         <div class="span-12 last" >
-          <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?><div class="span-1 header-xlg">%</div>
-          <span class="dollar-sign">or $</span><?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 number"') ?>
+          <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?>
+          <span class="span-1 header-xlg">%</span>
+          <span class="span-1 header-xlg">or</span>
+          <span class="dollar-sign">$</span>
+		  <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 currency"') ?>
           <br />
           <span class="span-6 last hint">
             You can limit your risk by requiring an upfront payment. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an upfront payment?</a>
@@ -69,29 +72,34 @@
 
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
-        <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>','cover_letter') ?><br/>
+        <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
       </div>
       <div class="span-11 last">
-        <?= form_textarea('cover_letter', set_value('cover_letter', $application->cover_letter), 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
-      </div>
-
-      <div class="tooltip">
-        <ul>
-          <li>Answer any specific questions given by the employer</li>
-          <li>Be professional and concise. There is no room for spelling mistakes.</li>
-          <li>Do not use a template cover letter this usually will not lead to an interview.</li>
-          <li>Do not include your contact information (email address, chat ID etc.) This violates HiretheWorld's user policy and you can transfer contact info during the interview phase</li>
-        </ul>
+        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
+        <div class="hidden help-content">
+          <ul>
+            <li>Answer any specific questions given by the employer</li>
+            <li>Be professional and concise. There is no room for spelling mistakes.</li>
+            <li>Do not use a template cover letter this usually will not lead to an interview.</li>
+            <li>Do not include your contact information (email address, chat ID etc.) This violates HiretheWorld's user policy and you can transfer contact info during the interview phase</li>
+          </ul>
+        </div>
       </div>
       <span style = "color: red;"> *</span>
     </div>
 
     <div class="span-24 last prepend-top">
-      <div class="span-6 align-right header-xlg">
-        <?= form_label('Attachment:', 'attachment') ?>
-      </div>
-      <div class="span-10 last">
-        <?= form_upload('attachment') ?>
+      <div class="files prepend-6 span-11 last">
+        <?= form_label('Attached File(s):') ?><br/>
+        <div id="files-container">
+        <? foreach($application->files() as $file): ?>
+          <div class="span-11 last file">
+            <a href="<?= site_url('files/get/').$file->id ?>" class="file" target="_blank"><?= $file->name ?></a>&nbsp;
+            <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
+          </div>
+        <? endforeach  ?>
+        </div>
+        <?= form_upload('attachment', '', 'class="nosave prepend-top"') ?><br />
         <span class="hint span-11">
           File size should be less than 50MB. Include any documents of samples that will support your application. Do not attach your resume as your profile is automatically forwarded to your potential employer.
         </span>
