@@ -109,7 +109,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/mine':
-      $assets['style_sheets'] = array_merge($listCSS, array('HTW/checklist.css', 'HTW/contests-vs-freelance.css'));
+      $assets['style_sheets'] = array_merge($listCSS, array('HTW/contests-vs-freelance.css'));
       $assets['category'] = 'mine';
       break;
     case 'projects/watched':
@@ -642,7 +642,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.draggable.js', 'jquery/autocomplete.js', 'users/team.js');
       break;
     case 'users/browse':
-      $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css', 'users/profile-approval.css');
+      $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'jquery/tooltip.js', 'users/browse.js', 'users/relationship.js');
       $assets['category'] = 'browse';
       break;
@@ -726,7 +726,7 @@ function get_assets($path)
      ************************************************************************/
     /* assets for freelance lists */
     case 'freelance/list':
-      $assets['style_sheets'] = array_merge($listCSS, array('HTW/checklist.css', 'freelance/list.css', 'HTW/contests-vs-freelance.css'));
+      $assets['style_sheets'] = array_merge($listCSS, array('freelance/list.css', 'HTW/contests-vs-freelance.css'));
       $assets['scripts'] = array();
       break;
 
@@ -742,7 +742,7 @@ function get_assets($path)
       }
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css', 'freelance/interview.css'));
       $assets['scripts'] = array('freelance/applications/view.js');
       break;
 
@@ -767,23 +767,38 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css'));
+      $assets['style_sheets'] = $viewCSS;
+      $assets['scripts'] = array('freelance/jobs/view.js');
+      break;
+    case 'freelance/jobs/applicants':
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/candidates.css', 'freelance/interview.css'));
       $assets['scripts'] = array('freelance/jobs/view.js');
       break;
 
       /* assets for assignments controller */
     case 'freelance/assignments/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/portal.css', 'users/profile.css', 'freelance/assignment.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/view.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
+      $assets['scripts'] = array();
       break;
-    case 'freelance/assignments/form-pay':
-      $assets['style_sheets'] = array('freelance/hire.css');
-      $assets['scripts'] = array('freelance/jobs/form-pay.js');
+    case 'freelance/assignments/discussion':
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'freelance/interview.css'));
+      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/discussion.js');
+      break;
+    case 'freelance/assignments/payments':
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
+      $assets['scripts'] = array();
+      break;
+    case 'freelance/assignments/payment-form':
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'path-to-x.css'));
+      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/payment-form.js');
       break;
     case 'freelance/assignments/ending':
-    case 'freelance/assignments/feedback':
-      $assets['style_sheets'] = array('HTW/portal.css', 'HTW/rating.css', 'HTW/modal.css');
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/end-contract.css', 'HTW/rating.css', 'HTW/modal.css'));
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'freelance/assignments/ending.js');
+      break;
+    case 'freelance/assignments/feedback':
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/end-contract.css', 'HTW/rating.css'));
+      $assets['scripts'] = array('jquery/rating.js', 'freelance/assignments/feedback.js');
       break;
     }
 

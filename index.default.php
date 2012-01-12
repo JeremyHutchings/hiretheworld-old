@@ -62,8 +62,17 @@
       define('ENVIRONMENT', 'stage');
     break;
     default:
-      define('ENVIRONMENT', 'local');
-      $_SERVER['HTTP_HOST'] .= ':' . $_SERVER['SERVER_PORT'];
+      if ( preg_match('/^(.+?)\.dev\.hiretheworld\.com$/', $_SERVER['HTTP_HOST'], $matches) )
+      {
+        define('ENVIRONMENT', 'development');
+        define('DEV_DB_SUFFIX', $matches[1]);  // used to modify database name later
+      }
+      else
+      {
+        define('ENVIRONMENT', 'local');
+        $_SERVER['HTTP_HOST'] .= ':' . $_SERVER['SERVER_PORT'];
+      }
+
     break;
   }
 
