@@ -92,44 +92,29 @@
           <div class="span-12 append-bottom">
             <?= form_label('Full Name', 'cardOwner') ?>
             <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'needed nosave account-info cc-info') ) ?>
-            <div id="name-help" class="zenhelp">
-              <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-              <div class="hidden zenhelp-content">Enter the name that appears on your card</div>
-            </div>
+            <a href="#" id="name-help" class="zenhelp" title='Enter the name that appears on your card'></a>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Card Number', 'cardNumber') ?>
             <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'needed digits nosave cc-info') ) ?>
-            <div id="card-help" class="zenhelp">
-              <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-              <div class="hidden zenhelp-content">Enter the card number without spaces</div>
-            </div>
+           <a href="#" id="card-help" class="zenhelp" title='Enter the card number without spaces'></a>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
             <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'needed digits nosave cc-info') ) ?>
-            <div id="cvd-help" class="zenhelp">
-              <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-              <div class="hidden zenhelp-content">The CVD/CVV is a 3 digit number that appears on the back of your card</div>
-            </div>
+            <a href="#" id="cvd-help" class="zenhelp" title='The CVD/CVV is a 3 digit number that appears on the back of your card'></a>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Expiry', 'expMonth') ?>
             <?= form_dropdown( 'expMonth', $months, '', 'class="needed nosave cc-info" id="expMonth"' ) ?>
             <?= form_dropdown( 'expYear', $years, '', 'class="needed nosave cc-info" id="expYear"' ) ?>
-            <div id="expiry-help" class="zenhelp">
-              <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-              <div class="hidden zenhelp-content">Please enter the expiry date as it appears on your card</div>
-            </div>
+            <a href="#" id="expiry-help" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Address', 'address1') ?>
             <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
+             <a href="#" id="address-help" class="zenhelp" title='Please enter the address you used to apply for your card'></a>
             <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
-            <div id="address-help" class="zenhelp">
-              <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-              <div class="hidden zenhelp-content">Please enter the address you used to apply for your card</div>
-            </div>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('City', 'city') ?>
@@ -154,10 +139,7 @@
             <div class="area-code hint">(Area Code)</div>
             <div class="local-number hint">(Dialing Number)</div>
             <?= form_hidden('phone', '') ?>
-            <div id="phone-help" class="zenhelp">
-              <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-              <div class="hidden zenhelp-content">Please enter only digits</div>
-            </div>
+            <a href="#" id="phone-help" class="zenhelp" title='Please enter only digits'></a>
           </div>
         </div>
         <div class="span-12 append-bottom">

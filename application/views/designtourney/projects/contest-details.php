@@ -196,6 +196,7 @@
         </div>
         <div class="span-22 append-bottom last">
           <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'Included' : money($nda->price, true) ).')', $nda->code); ?>
+          <a href="#" id="stealth-help" class="zenhelp" title='Stealth mode requires every designer to sign a Non Disclosure Agreement prior to accessing your contest. Your contest is also excluded from search engines like Google and Bing.'></a>
           <?= form_label('<span><br/>Want to keep your contest out of the public eye? Stealth mode requires every designer to sign a Non Disclosure Agreement prior to seeing your contest details. Your contest is also excluded from search engines such as Google and Bing. Stealth Mode disables tweets for your contest.</span>', $nda->code); ?>
         </div>
 
@@ -205,6 +206,7 @@
         </div>
         <div class="span-22 last append-bottom">
           <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'Included' : 'Included in Stealth Mode or available separately for ' . money($see->price, true) ).')', $see->code) ?>
+          <a href="#" id="search-help" class="zenhelp" title='Want to keep your contest out of Google and Bing searches? This gadget can do that.'></a>
           <?= form_label('<span><br/>Keep your entries out of the public search engines, such as Google and Bing.</span>', $see->code); ?>
         </div>
 
@@ -218,6 +220,7 @@
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
           <?= form_label('Blind Contest ('.( $project->inBudgetType('ps')? 'Included' : money($ps->price, true) ).')', $ps->code); ?>
+          <a href="#" id="blind-help" class="zenhelp" title='A blind contest prevents contestants from viewing each others’ entries. This ensures that each of your designs are completely unique, but requires you to provide regular feedback so that designers will understand when they’re on the right track. All entries will be made public at the end of the contest.'></a>
           <?= form_label('<span><br/>During the course of a blind contest, entries are only viewable by either yourself or the designer who submitted the entry (contestants cannot see their competitor\'s entries). This ensures that each of your designs are completely unique, but requires you to provide regular individual feedback so that the designers will understand your preferences. All entries are made public at the end of the contest.</span>', $ps->code);?>
         </div>
 
@@ -230,13 +233,17 @@
         </div>
         <div class="span-22 append-bottom last">
             <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'Included' : money($ptd->price, true) ).')', $ptd->code); ?>
+            <a href="#" id="email-help" class="zenhelp" title='Generates more awareness of your contest, maximizing the quantity and quality of your entries.'></a>
             <?= form_label('<span><br/>Increases quality and quantity of entries, but listed after Professional and Managed Contests.</span>', $ptd->code); ?>
+
         </div>
 
 
         <h3>Contest Timeline</h3>
+
         <? $tl = $project->feature('tl', true); ?>
         <p>In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (<?= ( $project->inBudgetType('tl')? 'Included' : money($tl->price, true) ) ?>)</p>
+        <a href="#" id="timeline-help" class="zenhelp" title='The default length for a contest is 7 days. However, if you are under a tight deadline or would like to allow for more entries, you can customize the length of your contest from between 3 to 11 days.'></a>
           <div class="span-11 value-slider-container last">
             <div id="length" class="value-slider"></div>
             <div id="length-labels"></div>
@@ -272,6 +279,7 @@
             <? endforeach ?>
           <? endif ?>
           <a id="add-prizes" href="#">Add more prizes</a>
+          <a href="#" id="prize-help" class="zenhelp" title='Larger prizes will attract a higher quality and quantity of designers. You can increase the 1st place prize or award additional prizes of any size to encourage participation.'></a>
         </div>
         <div class="span-5">
           <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>

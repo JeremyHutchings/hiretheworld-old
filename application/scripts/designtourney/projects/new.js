@@ -326,9 +326,9 @@ function setup()
 /* Setup Prize warnings on any additional prizes on the page */
 function setupPrizes()
 {
-  
-  var prize_count = $('input[type="text"]','.prizes').length + 1;  
-    
+
+  var prize_count = $('input[type="text"]','.prizes').length + 1;
+
   //Loop through all the prize boxes except the first one.
   for(var i=2; i<prize_count;i++)
   {
@@ -346,7 +346,7 @@ function addMinPrizeWarning(elemName)
   {
     var my_val = parseFloat($(this).val());
     var prize_amount = parseFloat($('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val());
-  
+
     if(my_val < prize_amount && my_val > 0 && my_val != '' )
     {
       if(typeof $(this).data('qtip') == 'undefined')
@@ -630,7 +630,7 @@ $(function()
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
     $('label[for^=prize_]:last', '.prizes').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
-     
+
     addMinPrizeWarning('#prize_' + prize_count);
 
   });
@@ -842,7 +842,7 @@ $(function()
   // initialize qtip
   $('span.tip[title]').qtip({
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level'
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
     },
     position: {
       my: 'bottom left',

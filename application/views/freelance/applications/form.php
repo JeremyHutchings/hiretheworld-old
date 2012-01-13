@@ -30,10 +30,7 @@
       <div class="span-7 last">
         <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
       </div>
-      <div id="bid-help" class="zenhelp">
-        <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-        <div class="hidden zenhelp-content">Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.</div>
-      </div>
+      <a href="#" id="bid-help" class="zenhelp" title='Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.'></a>
     </div>
 
     <div class="span-24 last">
@@ -70,10 +67,7 @@
       <div class="span-10 last htw-delivery">
         <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-7 required"') ?><span style = "color: red;"> *</span>
       </div>
-      <div id="delivery-help" class="zenhelp">
-        <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-        <div class="hidden zenhelp-content">Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.</div>
-      </div>
+      <a href="#" id="delivery-help" class="zenhelp" title='Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.'></a>
     </div>
 
 
@@ -94,12 +88,8 @@
         </ul>
       </div>
       <span style = "color: red;"> *</span>
-      <div id="letter-help" class="zenhelp">
-        <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application" >
-        <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-        <div class="hidden zenhelp-content">Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click here for additional tips on writing a cover letter.  </div>
-        </a>
-      </div>
+      <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application" class="zenhelp" title='Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click here for additional tips on writing a cover letter.'>
+      </a>
     </div>
 
     <div class="span-24 last prepend-top">
@@ -112,10 +102,7 @@
           File size should be less than 50MB. Include any documents of samples that will support your application. Do not attach your resume as your profile is automatically forwarded to your potential employer.
         </span>
       </div>
-      <div id="attachment-help" class="zenhelp">
-        <img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/>
-        <div class="hidden zenhelp-content">Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.</div>
-      </div>
+      <a href="#" id="attachment-help" class="zenhelp" title='Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.'></a>
     </div>
     <? if( !$this->auth_user->hasCompleted('contact') ): ?>
       <div id="account-info" class="span-24 last prepend-top frame grey align-center">

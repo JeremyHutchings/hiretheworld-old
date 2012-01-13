@@ -62,6 +62,7 @@
             <div class="span-4">
               <?= form_label('<img src="/application/images/amex.png" alt="American Express"/><img src="/application/images/paypal.png" alt="Paypal"/>', 'paypal')  ?>
             </div>
+            <a href="#" id="payment-help" class="zenhelp" title='We accept Visa, MasterCard and Paypal. We can accept American Express indirectly if you use your card to fund your Paypal account and use your Paypal account to pay us.'></a>
           </div>
 
           <div id="cc-section" class="span-23 append-bottom">
@@ -162,7 +163,7 @@
             <div class="span-4"><?= money( $project->amount(false, false) ) ?></div>
           </div>
           <div class="span-1 append-14 last">
-            <a href="#" class="help" title="
+            <a href="#" class="zenhelp" title="
               <div class='span-8 last' id='help-text'>
                 <div class='span-4'><?= $budgetType['name'] ?> package</div>
                 <div class='span-4 last'><?= money( $price ) ?></div>
@@ -181,7 +182,7 @@
                   <hr />
                 <? endforeach ?>
               </div>
-            ">( ? )</a>
+            "></a>
           </div>
         </div>
 
@@ -189,7 +190,10 @@
           <div class="span-3">- promo discount</div>
           <div class="span-4 promo-amount"><?= money( $project->adjustment() ) ?></div>
         </div>
-        <div class="span-5 append-9 last"><a href="#" id="add-promo-code">Insert a promo code</a></div>
+        <div class="span-5 append-9 last">
+          <a href="#" id="add-promo-code">Insert a promo code</a>
+          <a href="#" id="promo-help" class="zenhelp" title='Enter your promotional code to get a percentage discount off your contest fees.'></a>
+        </div>
         <div class="tax text-right span-23">
           <div class="span-3">+ tax</div>
           <div class="span-4 tax-amount"><?= money( $project->tax() ) ?></div>
