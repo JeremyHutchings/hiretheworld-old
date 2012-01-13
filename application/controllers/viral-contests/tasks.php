@@ -160,18 +160,17 @@ class Tasks extends CI_Controller {
               $most_socials = array( $this->entry->id );
               $this->most_social->load( $this->entry );
             }
-            
-            elseif( $this->most_social->points('social', $start_date, $end_date) == $viewPoints )
+            elseif( $this->most_social->points('social', $start_date, $end_date) == $socialPoints )
             {
               $most_socials[] = $this->entry->id;
             }
+
             if ( $this->most_feedback->points('feedback', $start_date, $end_date) < $feedbackPoints )
             {
               $most_feedbacks = array( $this->entry->id );
               $this->most_feedback->load( $this->entry );
             }
-            
-            elseif( $this->most_feedback->points('feedback', $start_date, $end_date) == $viewPoints )
+            elseif( $this->most_feedback->points('feedback', $start_date, $end_date) == $feedbackPoints )
             {
               $most_feedbacks[] = $this->entry->id;
             }
