@@ -183,7 +183,7 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->library('image_lib');
-    $ci->load->library('s3');
+    //$ci->load->library('s3');
     $ci->load->helper('file');
     $config['image_library'] = 'gd2';
     $config['source_image'] = $file['full_path'];
@@ -211,8 +211,8 @@ class VT_Entry extends BaseModel
 
     $file_name = strtolower( $file['file_name'] );
 
-    if ( $ci->s3->putObject($file_name, $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
-      unlink($file['full_path']);
+    //if ( $ci->s3->putObject($file_name, $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
+    //  unlink($file['full_path']);
     $this->image = $file_name;
     $this->date = date('Y-m-d H:i:s');
     $this->save();

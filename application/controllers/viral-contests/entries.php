@@ -221,6 +221,34 @@ class Entries extends CI_Controller
       $this->comment->user_id = $this->auth_user->id;
       $this->comment->date = date('Y-m-d H:i:s');
       $this->comment->toVideo( $this->entry );
+
+      //Youtube
+      $this->load->library('youtube');
+      $this->youtube->addComment($this->entry->identifier,
+                                  'Comment from HiretheWorld by ' . $this->auth_user->user_name . ': ' . "\r\n" . $this->input->post('body'));
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before commenting.');
+      redirect('users/login/');
+    }
+  }
+
+  function deleteComment()
+  {
+    if ( $this->auth_user->exists() )
+    {
+      $this->load->model('comment', 'comment', true);
+      $this->comment->read( $this->input->post('comment_id') );
+      if($this->auth_user->isModerator() or $this->auth_user->id == $this->comment->user_id)
+      {
+        $this->comment->delete();
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Sorry, you cannot delete this comment.');
+        redirect('users/login'); // checked message and aware of problems
+      }
     }
     else
     {
@@ -231,10 +259,16 @@ class Entries extends CI_Controller
 
   function comments($id)
   {
+    $CI = &get_instance();
     $this->entry->read($id);
     $this->load->model('comment', 'comment', true);
     $data['comments'] = $this->comment->videos($this->entry);
-    $data['data'] = json_encode($data['comments']);
+    $data['data'] = json_encode(array('comments'  => $data['comments'],
+                                      'user_id'   => $this->auth_user->id,
+                                      'owner'     => $this->entry->contest()->user_id,
+                                      'bucket'    => $CI->config->item('container_bucket'),
+                                      'time'      => time()
+                                      ));
     $this->load->view('ajax-response', $data);
   }
 

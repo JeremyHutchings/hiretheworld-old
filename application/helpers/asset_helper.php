@@ -346,6 +346,7 @@ function get_assets($path)
           'HTW/modal.css',
           'viral-contests/contests/header.css',
           'viral-contests/contests/entries.css',
+          'viral-contests/contests/comments.css',
           'HTW/rating.css',
           'HTW/plot.css'
         )
