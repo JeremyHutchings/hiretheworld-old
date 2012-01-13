@@ -636,6 +636,64 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * 
+   * 
+   */
+  function saveAddressFromPayment()
+  {
+	if(!$this->exists())
+	{
+		return false;
+	}
+
+    $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+    if( empty( $this->first_name ) )
+      $this->first_name = $name[0];
+    if( empty( $this->last_name ) and count( $name ) > 1 )
+      $this->last_name = $name[1];
+
+    $this->load->model('country');
+    if( $this->input->post('countryCode') )
+    {
+      $this->country->readByCode( $this->input->post('countryCode') );
+    }
+
+    if( empty( $this->address()->state ) )
+    {
+      $this->address()->state = $this->input->post('provinceCode');
+    }
+    if (empty( $this->address()->city ))
+    {
+      $this->address()->city = $this->input->post('city'); 
+    }
+    if (empty( $this->address()->zip_code ))
+    {
+      $this->address()->zip_code = $this->input->post('postalCode'); 
+    }
+    if (empty( $this->address()->phone_number))
+    {
+      $this->address()->phone_number = $this->input->post('phone'); 
+    }
+
+    if (empty( $this->address()->street))
+    {
+      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2'); 
+    }
+    
+    if( !$this->address()->country()->exists() )
+    {
+      $this->address()->country_id = $this->country->id;
+    }
+
+    $this->address()->date = date('Y-m-d H:i:s');
+    $this->address()->user_id = $this->id;
+
+    // Save
+    $this->address()->save();
+    return $this->save();
+  }
+
+  /**
    * subscribe
    *
    * subscribe the user for given notification emails
