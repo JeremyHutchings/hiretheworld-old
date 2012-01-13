@@ -1712,7 +1712,7 @@ class HTW_User extends BaseModel
    * returns user's profile completeness index, from 0 to 1
    *
    * A user's profile completeness is calculated based on rules defined
-   * in #1389, first defined in #607, then in #1073.
+   * in #2525, first defined in #607, then in #1073, #1389.
    *
    * If $this->id is not currently available, return 0.
    *
@@ -1725,8 +1725,8 @@ class HTW_User extends BaseModel
     {
       return 0;
     }
-    // totally up to be more than 100% so user have the flexibility to fill in fields they want
-    $featuredSkillsCount = count($this->numberOfFeaturedSkills());
+
+    $featuredSkillsCount = $this->numberOfFeaturedSkills();
     $skillsCount         = count($this->skills());
     $employmentCount     = count($this->employments());
     $educationCount      = count($this->education());
@@ -1741,13 +1741,13 @@ class HTW_User extends BaseModel
     // confirm email is worth 5%
     $rate += $this->confirmed ? 0.05 : 0;
 
-    $rate += pivotNumber(0.25, $skillsCount, 0.05);
-    $rate += pivotNumber(0.15, $employmentCount, 0.05);
-    $rate += pivotNumber(0.1, $employmentCount, 0.05);
+    $rate += pivotNumber(0.20, $skillsCount, 0.05);
+    $rate += pivotNumber(0.10, $employmentCount, 0.05);
+    $rate += pivotNumber(0.10, $educationCount, 0.05);
     $rate += pivotNumber(0.15, $portfolioCount, 0.05);
     $rate += pivotNumber(0.10, $featuredSkillsCount, 0.05);
-    $rate += !empty($this->status) ? 0.05 : 0;
-    $rate += !empty($this->about) ? 0.1 : 0;
+    $rate += !empty($this->status) ? 0 : 0;
+    $rate += !empty($this->about) ? 0.15 : 0;
 
     return $rate > 1 ? 1 : $rate;
   }
@@ -1767,9 +1767,9 @@ class HTW_User extends BaseModel
     case 'categories':
       return ( count($this->categories()) > 0 );
     case 'skills':
-      return ( count($this->skills()) > 4 );
+      return ( count($this->skills()) > 3 );
     case 'employment':
-      return ( count($this->employments()) > 2 );
+      return ( count($this->employments()) > 1 );
     case 'education':
       return ( count($this->education()) > 1 );
     case 'availability':
@@ -1790,8 +1790,8 @@ class HTW_User extends BaseModel
       return !empty($this->keyword_description);
     case 'status':
       return !empty($this->status);
-    case 'featured_skill':
-      return (count($this->numberOfFeaturedSkills() > 2));
+    case 'featured_skills':
+      return ($this->numberOfFeaturedSkills() > 1);
     default:
       return false;
     }

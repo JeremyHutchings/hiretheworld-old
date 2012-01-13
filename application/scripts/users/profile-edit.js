@@ -99,6 +99,13 @@ function deleteSection(name, section, id) {
     }
     $.modal.close();
   });
+
+  // update the checklist
+  $.get($('#base_url').val()+'users/updateChecklist', function(data){
+    $('div#checklist').html(data);
+    var w = $(".progressFill").parent().width()*$("#completeness").val();
+    $(".progressFill").width(w).show();
+  })
 }
 
 function submitForm() {
@@ -184,6 +191,13 @@ function submitForm() {
 	        mouseoverAction();
             })
           }
+
+	  // update the checklist
+          $.get($('#base_url').val()+'users/updateChecklist', function(data){
+              $('div#checklist').html(data);
+              var w = $(".progressFill").parent().width()*$("#completeness").val();
+              $(".progressFill").width(w).show();
+	  })
         }
         section.hide().html('');
         section.parents('div#section-container').find('a.add-info#add-info').remove();

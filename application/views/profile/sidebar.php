@@ -54,6 +54,7 @@
   <? endif ?>
 <? endif ?>
 
+<div id="checklist">
 <? $completeness = $this->auth_user->profileCompleteness() ?>
 <input id="completeness" type="hidden" value="<?= $completeness ?>" />
 <? if($edit): ?>
@@ -66,34 +67,41 @@
     <div id="profile-completion-checklist" class="span-6">
       <? // this list has a specific order defined in Feature #1073, and only 3 show at a time ?>
       <ul>
-        <? if ( !$user->profileSectionComplete('skills') ): ?>
-        <li class="add-portfolio-item"><a href="#" id="skills" class = "add">Add <?= 5 - count($user->skills()) ?> skill<? if(5 - count($user->skills()) != 1): ?>s<? endif ?></a></li>
+        <? if ( !$user->hasCompleted('contact') ): ?>
+        <li class="add-portfolio-item"><a href="<?= site_url('users/contactInformation') ?>" id="add-contact-infomation">Add your Contact Information</a></li>
         <? endif; ?>
-        <? if ( !$user->profileSectionComplete('employment') ): ?>
-        <li class="add-portfolio-item"><a href="#" id="employment" class = "add">Add <?= 3 - count($user->employments()) ?> employment histor<? if(3 - count($user->employments()) != 1): ?>ies<? else: ?>y<? endif ?></a></li>
-        <? endif; ?>
-        <? if ( !$user->profileSectionComplete('education') ): ?>
-        <li class="add-portfolio-item"><a href="#" id="education" class = "add">Add <?= 2 - count($user->education()) ?> education histor<? if(2 - count($user->education()) != 1): ?>ies<? else: ?>y<? endif ?></a></li>
-        <? endif; ?>
-        <? if ( false and !$user->profileSectionComplete('status') ): ?>
-        <li class="add-portfolio-item"><a href="#" id="add-status">Say something in your status</a></li>
+        <? if ( !$user->confirmed ): ?>
+        <li class="add-portfolio-item"><a href="<?= site_url('') ?>" id="confirm-email">Confirm your email address</a></li>
         <? endif; ?>
         <? if ( !$user->profileSectionComplete('about') ): ?>
         <li class="add-portfolio-item"><a href="#" id="about" class = "add">Add a description of yourself</a></li>
         <? endif; ?>
-        <? if ( !$user->profileSectionComplete('keyword') ): ?>
-        <li class="add-portfolio-item"><a href="#" id="add-keyword">Complete your keyword box</a></li>
+        <? if ( !$user->profileSectionComplete('skills') ): ?>
+        <li class="add-portfolio-item"><a href="#" id="skills" class = "add">Add <?= 4 - count($user->skills()) ?> skill<? if(4 - count($user->skills()) != 1): ?>s<? endif ?></a></li>
+        <? endif; ?>
+        <? if ( count($user->skills()) > 0 && !$user->profileSectionComplete('featured_skills') ): ?>
+        <li class="add-portfolio-item"><a href="#" id = "featured-skills">Feature <?= 2 - $user->numberOfFeaturedSkills() ?> skill<? if(2 - count($user->numberOfFeaturedSkills()) != 1): ?>s<? endif ?></a></li>
+        <? endif; ?>
+        <? if ( !$user->profileSectionComplete('employment') ): ?>
+        <li class="add-portfolio-item"><a href="#" id="employment" class = "add">Add <?= 2 - count($user->employments()) ?> employment histor<? if(2 - count($user->employments()) != 1): ?>ies<? else: ?>y<? endif ?></a></li>
+        <? endif; ?>
+        <? if ( !$user->profileSectionComplete('education') ): ?>
+        <li class="add-portfolio-item"><a href="#" id="education" class = "add">Add <?= 2 - count($user->education()) ?> education histor<? if(2 - count($user->education()) != 1): ?>ies<? else: ?>y<? endif ?></a></li>
         <? endif; ?>
         <? if ( !$user->profileSectionComplete('portfolio') ): ?>
         <li class="add-portfolio-item"><a href="#" id = "add-portfolio">Add <?= 3 - count($user->portfolio()) ?> portfolio item<? if(3 - count($user->portfolio()) != 1): ?>s<? endif ?></a></li>
         <? endif; ?>
-        <? if ( !$user->hasCompleted('contact') ): ?>
-        <li class="add-portfolio-item"><a href="<?= site_url('users/contactInformation') ?>" id="add-contact-infomation">Add your Contact Information</a></li>
+        <? if ( false and !$user->profileSectionComplete('status') ): ?>
+        <li class="add-portfolio-item"><a href="#" id="add-status">Say something in your status</a></li>
+        <? endif; ?>
+        <? if ( !$user->profileSectionComplete('keyword') ): ?>
+        <li class="add-portfolio-item"><a href="#" id="add-keyword">Complete your keyword box</a></li>
         <? endif; ?>
       </ul>
     </div>
   <? endif ?>
 <? endif ?>
+</div>
 
 <? if ( $edit or ( count($portfolioObj->all($user)) > 0 ) ): ?>
   <div class ="span-7 portfolio" id = "sidebar-container">
