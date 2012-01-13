@@ -68,7 +68,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods'
+        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is manditory.</em>'
       ),
       '3' => array(
         'label'        => 'Job Offer',

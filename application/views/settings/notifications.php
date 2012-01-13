@@ -17,12 +17,13 @@
     <div class="span-19 last hidden prepend-top-half">
       <? foreach( $group['content'] as $key => $value ): ?>
         <div class = "span-18 last prepend-quarter">
-          <?= form_label($value['label'], $key) ?>
           <? if( isset($value['email_forced'])): ?>
-            <input type="checkbox" value="<?= $key ?>" name="notifications[]" checked="1" class="span-1 disabled" />
-            <div class = "span-4 hint">(not optional)
+            <?= form_label($value['label'], $key, array('class' => 'disabled-option')) ?>
+            <input type="checkbox" value="<?= $key ?>" name="notifications[]" checked="1" class="span-1 disabled" disabled="disabled"/>
+            <div class = "span-4 hint">
             <a href="#" id="notification-help" class="zenhelp" title="<?= 'You will receive an email when: <p><b>' . $value['tip'] . '</b></p>' ?>" ></a></div>
           <? else: ?>
+            <?= form_label($value['label'], $key) ?>
             <input type="checkbox" value="<?= $key ?>" name="notifications[]" <?= ($this->auth_user->prefers($key)) ? 'checked="1"' : '' ?> class="span-1" />
             <a href="#" id="notification-help" class="zenhelp" title="<?= 'You will receive an email when: <p><b>' . $value['tip'] . '</b></p>' ?>" ></a>
           <? endif ?>
