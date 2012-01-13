@@ -5,6 +5,8 @@
   <? if(!empty($user->about)): ?>
     <a href="#" class = "icon icon-profile-edit right" id = "edit-info">Edit</a>
     <?= nl2br($user->_html->about) ?>
+  <? else: ?>
+    <a href="#" class = "add-info" id = "edit-info">+Tell the world about yourself and why you're great to work with</a>
   <? endif ?>
 </div>
 <div class = "span-15 highlight hidden" id = "body-edit">
