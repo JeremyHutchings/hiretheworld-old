@@ -677,6 +677,9 @@ class Assignments extends CI_Controller {
           }
 
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+
+          $this->load->model('notification', 'notification', true);
+          $this->notification->fundPayment($this->assignment, $amounts->total);
         }
         else
         {
@@ -729,6 +732,9 @@ class Assignments extends CI_Controller {
           $amounts = $this->rawAmountParts($this->assignment, $amount);
 
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+
+          $this->load->model('notification', 'notification', true);
+          $this->notification->fundEscrow($this->assignment, $amounts->total);
         }
         else
         {
@@ -778,6 +784,9 @@ class Assignments extends CI_Controller {
         Ledger::proposeTransfer($amounts->total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, $_TYPE['default'], null, $note);
 
         $this->session->set_usermsg(2, 'You have successfully requested a payment of ' . money($amounts->total));
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->requestPayment($this->assignment, $amounts->total);
       }
       else
       {
@@ -819,6 +828,9 @@ class Assignments extends CI_Controller {
         Ledger::proposeTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, $_TYPE['default'], null, $note);
 
         $this->session->set_usermsg(2, 'You have successfully requested an escrow deposit of ' . money($amounts->total));
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->requestEscrow($this->assignment, $amounts->total);
       }
       else
       {
@@ -957,6 +969,9 @@ class Assignments extends CI_Controller {
         $this->addEscrowFunds($this->assignment, $amounts->raw, $note, false);
 
         $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->acceptEscrow($this->assignment, $amounts->total);
       }
       else
       {
@@ -1044,6 +1059,9 @@ class Assignments extends CI_Controller {
         }
 
         $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->acceptPayment($this->assignment, $amounts->total);
       }
       else
       {

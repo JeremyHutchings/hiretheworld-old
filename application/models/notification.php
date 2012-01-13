@@ -50,7 +50,7 @@ class Notification extends BaseModel
       'freelance'=>array('new_candidates', 'interviews'),
       'designtourney'=>array('contest_ends', 'comments_for_client'),
       );
-  /** @var static array */    
+  /** @var static array */
   static $_SUB_GROUPS = array (
       '1' => array(
         'label'        => 'Private messages',
@@ -58,7 +58,6 @@ class Notification extends BaseModel
         'user'         => 'p|c',
         'default'      => true,
         'display'      => true
-        
       ),
       '2' => array(
         'label'        => 'Payments',
@@ -73,7 +72,7 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        
+
         'email_forced' => true
       ),
       '4' => array(
@@ -81,7 +80,7 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        
+
         'email_forced' => true
       ),
       '5' => array(
@@ -90,7 +89,6 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true
-        
       ),
       '6' => array(
         'label'        => 'Application Status Change',
@@ -98,7 +96,7 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true
-        
+
       ),
       '7' => array(
         'label'        => 'New Message',
@@ -106,7 +104,7 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true
-        
+
       ),
       '8' => array(
         'label'        => 'Job Started',
@@ -122,7 +120,7 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true
-        
+
       ),
       '10' => array(
         'label'        => 'Applicants Updates',
@@ -138,7 +136,6 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true
-        
       ),
       '12' => array(
         'label'        => 'New Message',
@@ -146,7 +143,6 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true
-        
       ),
       '13' => array(
         'label'        => 'Job Offer Declined',
@@ -154,7 +150,6 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true
-        
       ),
       '14' => array(
         'label'        => 'Job Offer Accepted',
@@ -178,7 +173,6 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true
-        
       ),
       '17' => array(
         'label'        => 'Winner!',
@@ -194,14 +188,13 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true
-        
       ),
       '19' => array(
         'label'        => 'Contest Ends',
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-        
+
         'email_forced' => true
       ),
       '20' => array(
@@ -217,7 +210,7 @@ class Notification extends BaseModel
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-        
+
         'email_forced' => true
       ),
       // '22' => array(
@@ -225,14 +218,12 @@ class Notification extends BaseModel
       //   'group'         => '6',
       //   'default'      => true,
       //   'display'      => true
-        
       // ),
       // '23' => array(
       //   'label'        => 'My Topics',
       //   'group'        => '6',
       //   'default'      => true,
       //   'display'      => true
-        
       // ),
       '24' => array(
         'label'        => 'Employer Newsletter',
@@ -240,7 +231,6 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true
-        
       ),
       '25' => array(
         'label'        => 'Admin',
@@ -250,7 +240,7 @@ class Notification extends BaseModel
         'email_forced'=> true
       ),
       // New Jobs and Contests digest subscription.
-	  // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
+      // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
         'email_forced'  => true
       //   'label'         => 'new jobs and contests',
@@ -573,7 +563,31 @@ class Notification extends BaseModel
     '61' => array(
       'parent' => '14',
       'email'  => 'emails/assignment-started'
-    )
+    ),
+    '62' => array(
+      'label' => 'Escrow Requested',
+      'parent'  => '2',
+    ),
+    '63' => array(
+      'label' => 'Payment Requested',
+      'parent'  => '2',
+    ),
+    '64' => array(
+      'label' => 'Escrow Request Accepted',
+      'parent'  => '2',
+    ),
+    '65' => array(
+      'label' => 'Payment Request Accepted',
+      'parent'  => '2',
+    ),
+    '66' => array(
+      'label' => 'Escrow Funded',
+      'parent'  => '2',
+    ),
+    '67' => array(
+      'label' => 'Payment Released',
+      'parent'  => '2',
+    ),
   );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
@@ -614,12 +628,12 @@ class Notification extends BaseModel
   */
   function updateSharingSetting($user_id, $sharings)
   {
-    
+
     foreach( self::$_SUB_GROUPS as $id => $val )
     {
       if( !array_key_exists('shareable', $val) ) continue;
       $this->db->update('users_settings', array('wants_sharing'=>in_array($id, $sharings)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
-    } 
+    }
   }
 
   /**
@@ -745,7 +759,7 @@ class Notification extends BaseModel
 
       $this->user_id = $userId;
       $this->body = $data['body'];
-      
+
       if( $reuseId )
       {
         $result = $this->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
@@ -768,7 +782,7 @@ class Notification extends BaseModel
         $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
         $this->tweet->logout();
       }
-      
+
       if($data['user']->isConnected('facebook'))
       {
         $attachment = array
@@ -834,7 +848,7 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
       case '34': // Interview process
-      case '17':  
+      case '17':
         $index = '_link_interview_job';
         $name = $index.'_model';
         $comment = $this->db->select('job_id, provider_id')->where( array('comment_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
@@ -1714,6 +1728,78 @@ class Notification extends BaseModel
     $data['user'] = $entry->project()->owner();
     $data['source_id'] = $entry->project->id;
     $this->event('60', $entry->project()->site(), $data);
+  }
+
+  public function requestEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Freelancer has requested an escrow deposit of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow requested';
+    $data['user'] = $assignment->client();
+    $this->event('62', 'freelance', $data);
+  }
+
+  public function requestPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Freelancer has requested a payment of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Payment requested';
+    $data['user'] = $assignment->client();
+    $this->event('63', 'freelance', $data);
+  }
+
+  public function acceptEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has approved an escrow request of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow request accepted';
+    $data['user'] = $assignment->provider();
+    $this->event('64', 'freelance', $data);
+  }
+
+  public function acceptPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has approved a payment request of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Payment request accepted';
+    $data['user'] = $assignment->provider();
+    $this->event('65', 'freelance', $data);
+  }
+
+  public function fundEscrow($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has funded the escrow account with $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Escrow account funded';
+    $data['user'] = $assignment->provider();
+    $this->event('66', 'freelance', $data);
+  }
+
+  public function fundPayment($assignment, $amount)
+  {
+    $amount = money($amount);
+
+    $data['assignment'] = $assignment;
+    $data['source_id'] = $assignment->id;
+    $data['body'] = "Employer has made a payment of $amount for contract: " . $assignment->application()->provider_title;
+    $data['subject'] = 'Payment released';
+    $data['user'] = $assignment->provider();
+    $this->event('67', 'freelance', $data);
   }
 
   private function postSharing($parent, $data)
