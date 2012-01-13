@@ -23,7 +23,7 @@
 
       <? if( $filter_tab == 'payments' or $filter_tab == 'withdrawals' ): ?>
         <a class="action-tab btn-add" href="#">Add new method</a>
-        <a href="http://hiretheworld.zendesk.com/entries/503609-how-do-i-add-a-payment-method" class="zenhelp" title='Use the “Add new method” button above to begin the payment method validation process. Click here for more detailed instructions.'>
+        <a href="#" class="zenhelp" title='Use the “Add new method” button above to begin the payment method validation process. Click <a href="http://hiretheworld.zendesk.com/entries/503609-how-do-i-add-a-payment-method">here</a> for more detailed instructions.'>
         </a>
       <? endif ?>
     </div>

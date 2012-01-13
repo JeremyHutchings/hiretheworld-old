@@ -17,7 +17,7 @@
   <? // CANDIDATE ?>
   <div class="candidate">
 
-    <? // CANDIDATE HEADER ?>    
+    <? // CANDIDATE HEADER ?>
     <div class = "span-24 last candidate-header bg-dark-grey">
       <div class = "span-24 last top">
         <? // HEADER > AVATAR ?>
@@ -92,7 +92,7 @@
         <div class="left"><?= $country->_html->name ?></div>
         <div id = "divider"></div>
         <div class = "feedback-inline left">
-          Feedback: 
+          Feedback:
           <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
         </div>
         <div id = "divider"></div>
@@ -149,6 +149,7 @@
         <?= form_hidden('application_id', $application->id) ?>
         <div class = "span-11 last">
           <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
+          <a href="#" id="hire-help" class="zenhelp" title="<ul><li>A descriptive position title will help you keep track of multiple jobs.</li> <li>If you select “I want more applicants” your job will remain public.</li></ul>"></a>
         </div>
         <div class = "span-11 last bold">
           What is the Position Title you would like to give for this job?
@@ -232,7 +233,7 @@
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
           <div class="interview-thread">
-        <? 
+        <?
           if( count($comments) != 0 )
             $this->load->view('chat/comment-thread');
           elseif( !$hired )
@@ -264,7 +265,7 @@
               <div class = "span-10">
                 <?= form_textarea('body', set_value('body'), 'class="body"') ?>
               </div>
-              
+
               <div class="span-10 last fileinputs">
                 <input name = "attachment" type="file" class="file" />
                 <div class="fakefile span-10 last">

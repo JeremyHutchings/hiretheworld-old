@@ -1,12 +1,10 @@
   //displays zendesk help tooltips for images within a .zenhelp class
-  //Fetch tooltip content from the next element with a .zenhelp-content class
+  //Fetch tooltip content from title attribute
   $('a.zenhelp').each(function(index){
     $(this).css('position', 'relative')
     $(this).css('cursor', 'help')
     $(this).click(function(e) {
-      if($(this).attr('href')==='#'){
         e.preventDefault();
-      }
     });
     $(this).prepend('<img src="/application/images/icon/help.png" alt="Help!"/>')
     $(this).qtip({
@@ -18,6 +16,9 @@
         at: 'right center',
       },
       show: 'mouseover',
-      hide: 'mouseout'
+      hide: {
+        fixed: true,
+        delay: 100
+      }
     });
   });

@@ -318,7 +318,6 @@
   </div>
 <? endif ?>
 <!-- END CONTENT -->
-<a href="#" id="filter-help" class="zenhelp" title='Setting a custom filter allows you to…'></a>
 <? if (!isset($embedded)): ?>
 </body>
 </html>
