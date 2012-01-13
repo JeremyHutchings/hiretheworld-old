@@ -1,7 +1,7 @@
 <div id="contract-terms" class="span-18 prepend-1 append-bottom">
   <span class="span-17 last header-lg">
-    Contract between 
-    <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and 
+    Contract between
+    <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and
     <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (contractor)
   </span>
 
@@ -16,7 +16,7 @@
       <?= $assignment->application()->delivery() ?>
     </span>
   </div>
-  
+
   <div class="span-17 prepend-top">
     <span class="span-2 last header-normal">Budget:</span>
     <span class="span-5 prepend-quarter last header-lg">
@@ -25,7 +25,7 @@
 
     <? if( $job->isFixed() ): ?>
       <span class="span-3-5 last header-normal">
-        Upfront Payment:
+        Initial Escrow Deposit:
       </span>
       <span class="span-5 last header-lg">
         <?= $assignment->application()->upfrontPayment() ?>

@@ -45,7 +45,7 @@
     <? if( $job->isFixed() ): ?>
       <div class="span-24 last prepend-top append-bottom">
         <div class="span-6 align-right header-xlg">
-          <?= form_label('Upfront Payment:', 'upfront_percent') ?><br/>
+          <?= form_label('Initial Escrow Deposit:', 'upfront_percent') ?><br/>
           <span class="header-lg">(optional)</span>
         </div>
         <div class="span-12 last" >
@@ -53,10 +53,10 @@
           <span class="span-1 header-xlg">%</span>
           <span class="span-1 header-xlg">or</span>
           <span class="dollar-sign">$</span>
-		  <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 currency"') ?>
+      <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 currency"') ?>
           <br />
           <span class="span-6 last hint">
-            You can limit your risk by requiring an upfront payment. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an upfront payment?</a>
+            You can limit your risk by requiring an initial escrow deposit. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
           </span>
         </div>
       </div>

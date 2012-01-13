@@ -17,7 +17,7 @@
   <? // CANDIDATE ?>
   <div class="candidate">
 
-    <? // CANDIDATE HEADER ?>    
+    <? // CANDIDATE HEADER ?>
     <div class = "span-24 last candidate-header bg-dark-grey">
       <div class = "span-24 last top">
         <? // HEADER > AVATAR ?>
@@ -92,7 +92,7 @@
         <div class="left"><?= $country->_html->name ?></div>
         <div id = "divider"></div>
         <div class = "feedback-inline left">
-          Feedback: 
+          Feedback:
           <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
         </div>
         <div id = "divider"></div>
@@ -119,7 +119,7 @@
           <div class = "span-5 last bold">Estimated End Date:</div>
           <div class = "span-2 last bold">Bid:</div>
           <? if( $job->isFixed() ): ?>
-          <div class = "span-4 last bold">Upfront Payment:</div>
+          <div class = "span-4 last bold">Initial Escrow Deposit:</div>
           <? endif ?>
           <div class = "header span-5 last"><?= $application->delivery() ?></div>
           <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
@@ -188,7 +188,7 @@
                 $up_total = $up_amount + $up_tax;
               ?>
               <div class = "span-5 last">
-                <span class = "span-3 align-right last">Upfront Payment:</span>
+                <span class = "span-3 align-right last">Escrow Deposit:</span>
                 <span class = "span-2 align-right money"><?= money($up_amount) ?></span>
               </div>
               <div class = "span-5 last">
@@ -196,7 +196,7 @@
                 <span class = "span-2 align-right money"><?= money($up_tax)?></span>
               </div>
               <div class = "span-5 last bold" id = "sub-total">
-                <span class = "span-3 header-sm align-right last">Upfront Total:</span>
+                <span class = "span-3 header-sm align-right last">Escrow Total:</span>
                 <span class = "span-2 align-right money"><?= money($up_total) ?></span>
               </div>
             </div>
@@ -232,7 +232,7 @@
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
           <div class="interview-thread">
-        <? 
+        <?
           if( count($comments) != 0 )
             $this->load->view('chat/comment-thread');
           elseif( !$hired )
@@ -264,7 +264,7 @@
               <div class = "span-10">
                 <?= form_textarea('body', set_value('body'), 'class="body"') ?>
               </div>
-              
+
               <div class="span-10 last fileinputs">
                 <input name = "attachment" type="file" class="file" />
                 <div class="fakefile span-10 last">

@@ -213,7 +213,7 @@ class Payment extends BaseModel
       }
       else
       {
-        $caption = 'Upfront Payment';
+        $caption = 'Escrow Deposit';
       }
     }
     else

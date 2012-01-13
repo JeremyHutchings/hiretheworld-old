@@ -8,15 +8,15 @@
           <div class = "header-xsm span-5 last">Estimated End Date:</div>
           <div class = "header-xsm span-3 last">Bid:</div>
           <? if($job->isFixed()): ?>
-            <div class = "header-xsm span-3 last">Upfront Payment:</div>
+            <div class = "header-xsm span-3-5 last">Initial Escrow Deposit:</div>
           <? endif ?>
         </div>
-        
+
         <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
         <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
         <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
         <? if($job->isFixed()): ?>
-        <div class = "header span-3 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
+        <div class = "header span-3-5 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         <? endif ?>
         <?= form_hidden('bid-increment', $increment); ?>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
@@ -57,16 +57,16 @@
         else
         {
           if( $message ) $interview_height .= ' message';
-          if( $bidChange ) 
+          if( $bidChange )
           {
             if( $job->isFixed() ) $interview_height .= ' bid fixed';
             else $interview_height .= ' bid';
           }
-        } 
+        }
       ?>
       <div class = "span-12 last interview <?= $interview_height ?>">
         <div class="interview-thread">
-        <? 
+        <?
           $comments = $this->comment->application( $application );
 
           if( count($comments) != 0 )
@@ -77,14 +77,14 @@
               echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
             elseif( $this->auth_user->isAdministrator() )
               echo '<b>The contractor\'s application status has been changed, and they cannot currently send messages</b>';
-                      
+
           elseif( !$application->is(array('hired', 'completed', 'finalized')) )
             if( $this->auth_user->id == $application->provider_id )
               echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
             elseif( $this->auth_user->isAdministrator() )
               echo '<b>There has been no messages sent</b>';
         ?>
-          
+
         <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
           <? if( $this->auth_user->id == $application->provider_id ): ?>
             <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
@@ -93,7 +93,7 @@
           <? endif ?>
         <? endif ?>
         </div>
-        
+
         <div id="ajax-loader-local" class="noprint hidden">
           <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
         </div>
@@ -121,7 +121,7 @@
 
             <? if( $job->isFixed() ): ?>
             <div class = "span-12 last">
-              <?= form_label('Change upfront payment? (optional)', 'upfront_payment', array('class' => 'span-6 last')) ?>
+              <?= form_label('Change escrow deposit? (optional)', 'upfront_payment', array('class' => 'span-6 last')) ?>
               <?= form_input('upfront_percent', '', 'class="digits flipIt"') ?>
               <span class="signs">% or $</span>
               <?= form_input('upfront_payment', '', 'class="number"') ?>
