@@ -731,7 +731,7 @@ class Assignments extends CI_Controller {
           $this->addEscrowFunds($this->assignment, $amount, $note, false);
           $amounts = $this->rawAmountParts($this->assignment, $amount);
 
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+          $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->total));
 
           $this->load->model('notification', 'notification', true);
           $this->notification->fundEscrow($this->assignment, $amounts->total);
@@ -968,7 +968,7 @@ class Assignments extends CI_Controller {
         $amounts = $this->totalAmountParts($this->assignment, $amount);
         $this->addEscrowFunds($this->assignment, $amounts->raw, $note, false);
 
-        $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+        $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->total));
 
         $this->load->model('notification', 'notification', true);
         $this->notification->acceptEscrow($this->assignment, $amounts->total);
