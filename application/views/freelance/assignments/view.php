@@ -11,7 +11,7 @@
     <div id="tab-header" class="span-18 prepend-top prepend-1 append-1">
       <div class="header-xlg span-11"><?= $tab_header ?></div>
       <div class="span-7 last">
-        <div class="span-6 prepend-1">
+        <div class="span-7">
           <a href="<?= site_url('freelance/jobs/view/'.$job->id) ?>">
             View original job posting and application
           </a>
