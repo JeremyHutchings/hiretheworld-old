@@ -1,20 +1,28 @@
 <div class="summary container span-4-5 prepend-1 last">
-  <div class="summary title">Requested</div>
-  <span class="span-2-5 last ">Total</span>
-  <span class="span-2 last summary funds"><?= money($ledger->proposed->total) ?></span>
-  <span class="span-2-5 last">- Tax and Fees</span>
-  <span class="span-2 last summary funds"><?= money($ledger->proposed->total - $ledger->proposed->escrow) ?></span>
-  <span class="span-2-5 last">Available</span>
-  <span class="span-2 last summary funds"><?= money($ledger->proposed->escrow) ?></span>
+  <? if ($ledger->proposed->total > 0): ?>
+    <div class="summary title">Requested</div>
+    <span class="span-2-5 last ">Total</span>
+    <span class="span-2 last summary funds"><?= money($ledger->proposed->total) ?></span>
+    <span class="span-2-5 last">- Tax and Fees</span>
+    <span class="span-2 last summary funds"><?= money($ledger->proposed->total - $ledger->proposed->escrow) ?></span>
+    <span class="span-2-5 last">Available</span>
+    <span class="span-2 last summary funds"><?= money($ledger->proposed->escrow) ?></span>
+  <? else: ?>
+    &nbsp;
+  <? endif ?>
 </div>
 <div class="summary container internal span-4-5 last">
-  <div class="summary title">Pending</div>
-  <span class="span-2-5 last">Total</span>
-  <span class="span-2 last summary funds"><?= money($ledger->pending->total) ?></span>
-  <span class="span-2-5 last">- Tax and Fees</span>
-  <span class="span-2 last summary funds"><?= money($ledger->pending->total - $ledger->pending->escrow) ?></span>
-  <span class="span-2-5 last">Available</span>
-  <span class="span-2 last summary funds"><?= money($ledger->pending->escrow) ?></span>
+  <? if ($ledger->pending->total > 0): ?>
+    <div class="summary title">Pending</div>
+    <span class="span-2-5 last">Total</span>
+    <span class="span-2 last summary funds"><?= money($ledger->pending->total) ?></span>
+    <span class="span-2-5 last">- Tax and Fees</span>
+    <span class="span-2 last summary funds"><?= money($ledger->pending->total - $ledger->pending->escrow) ?></span>
+    <span class="span-2-5 last">Available</span>
+    <span class="span-2 last summary funds"><?= money($ledger->pending->escrow) ?></span>
+  <? else: ?>
+    &nbsp;
+  <? endif ?>
 </div>
 <div class="summary container internal span-4-5 last">
   <div class="summary title">In Escrow</div>
