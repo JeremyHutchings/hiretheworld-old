@@ -11,7 +11,8 @@
     &nbsp;
   <? endif ?>
 </div>
-<div class="summary container internal span-4-5 last">
+<? $next_class_internal = ($ledger->proposed->total > 0) && ($ledger->pending->total > 0); ?>
+<div class="summary container <?= $next_class_internal ? 'internal' : '' ?> span-4-5 last">
   <? if ($ledger->pending->total > 0): ?>
     <div class="summary title">Pending</div>
     <span class="span-2-5 last">Total</span>
@@ -24,7 +25,8 @@
     &nbsp;
   <? endif ?>
 </div>
-<div class="summary container internal span-4-5 last">
+<? $next_class_internal = ($ledger->pending->total > 0); ?>
+<div class="summary container <?= $next_class_internal ? 'internal' : '' ?> span-4-5 last">
   <div class="summary title">In Escrow</div>
   <span class="span-2-5 last">Total</span>
   <span class="span-2 last summary funds"><?= money($ledger->summary->total) ?></span>
