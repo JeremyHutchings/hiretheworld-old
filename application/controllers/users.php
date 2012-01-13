@@ -53,7 +53,7 @@ class Users extends CI_Controller {
     {
       redirect('users/register');
     }
-
+    
     $data['user_name'] = '';
     $data['email_address'] = '';
     //$this->load->library('facebook');
@@ -155,6 +155,55 @@ class Users extends CI_Controller {
 
     redirect();
   }
+
+  /**
+  * addFacebook
+  *
+  * This function creates a user for HTW based on
+  * The facebook settings returned from facebook
+  *
+  */
+  public function addFacebook()
+  {
+    if( $this->facebook->logged_in() )
+    {
+      $fb_user = $this->session->userdata('fb_data');
+      $fb_user = (object) $fb_user['me']; 
+      $info = array( 'fb_id'=>$fb_user->id, 'user_name'=>$fb_user->username, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
+      
+      // If there is already an account here with the same email address, then set the fb_id, first and last name.
+      if( $this->auth_user->read(array('email_address'=>$email)) )
+      {
+        $this->auth_user->fb_id = $fb_user->id;
+        $this->auth_user->first_name = $fb_user->first_name;
+        $this->auth_user->last_name = $fb_user->last_name;
+        $this->auth_user->save(); 
+      }
+      // If the username already exists, then make one from their other information
+      elseif( $this->auth_user->read(array('user_name'=>$fb_user->username)) )
+      {
+        $this->auth_user->clear();
+        $this->auth_user->load( $info );
+        $info['user_name'] = $this->auth_user->generateUsername();
+      }
+      if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
+      {
+        $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_facebook']);
+        redirect('home');
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
+        redirect('users/register'); 
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
+      redirect('users/register'); 
+    }
+  }
+
 
   public function subscribe()
   {

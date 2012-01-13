@@ -15,6 +15,8 @@ class HTW_User extends BaseModel
 
   /** @var integer users id */
   var $id;
+  /** @var integer fb_id */
+  var $fb_id;
   /** @var string */
   var $first_name;
   /** @var string */
@@ -102,6 +104,7 @@ class HTW_User extends BaseModel
   static $_LOG_TYPES = array(
       'new_user'                      => 10,  //New user account has been created
       'user_confirmed'                => 11,  //User account confirmed
+      'new_user_fb'                   => 12,  //New user account from facebook created
       'new_private_message'           => 20,  //User has received a new private message
       'password_changed'              => 50,  //Password Changed
       'password_reset'                => 51,  //Password Reset
@@ -2720,30 +2723,7 @@ class HTW_User extends BaseModel
       $nameGenerated = false;
       if( !isset($this->user_name) )
       {
-        // Try to use company name
-        if( $this->company_name ) $baseUsername = $this->company_name;
-        // Try last name if there is no company name
-        elseif( $this->last_name ) $baseUsername = $this->last_name;
-        // Try first name if there is no last name
-        elseif( $this->first_name ) $baseUsername = $this->first_name;
-        // Use a word 'user' otherwise
-        else $baseUsername = 'user';
-
-        // Add a number to the user name. Keep trying different numbers until the name becomes unique
-        $i = 1;
-        $username = substr( $baseUsername, 0, 20 );
-        $username = (empty($username)) ? 'user' : $username;
-        $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
-        $username = array_slice($username, 0, 2);
-        $username = implode('-', $username);
-        $baseUsername = $username;
-        while( $this->checkUsernameExists($username) )
-        {
-          $username = $baseUsername.$i;
-          $i++;
-        }
-
-        $this->user_name = $username;
+        $this->user_name = $this->generateUsername();
         $nameGenerated = true;
       }
 
@@ -2913,6 +2893,40 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $subscription->exists();
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+  * GenerateUsername
+  * This function generates a username
+  * based on other information of this
+  * user object
+  *
+  */
+  public function generateUsername()
+  {
+    // Try to use company name
+    if( $this->company_name ) $baseUsername = $this->company_name;
+    // Try last name if there is no company name
+    elseif( $this->last_name ) $baseUsername = $this->last_name;
+    // Try first name if there is no last name
+    elseif( $this->first_name ) $baseUsername = $this->first_name;
+    // Use a word 'user' otherwise
+    else $baseUsername = 'user';
+
+    // Add a number to the user name. Keep trying different numbers until the name becomes unique
+    $i = 1;
+    $username = substr( $baseUsername, 0, 20 );
+    $username = (empty($username)) ? 'user' : $username;
+    $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+    $username = array_slice($username, 0, 2);
+    $username = implode('-', $username);
+    $baseUsername = $username;
+    while( $this->checkUsernameExists($username) )
+    {
+      $username = $baseUsername.$i;
+      $i++;
+    } 
+    return $username;
   }
 
   /**********************************************

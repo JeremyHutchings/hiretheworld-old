@@ -56,5 +56,12 @@
         <?= form_hidden('selected_product',$selected_product) ?>
       </div>
     </form>
+    <? if( !$this->facebook->logged_in() ): ?>
+      <div>
+        <a href="<?= $this->facebook->getLoginUrl() ?>">Register with facebook</a>
+      </div>
+    <? else: ?>
+      <? var_dump($this->session->userdata('fb_data')); ?>
+    <? endif ?>
   </div>
 </div>
