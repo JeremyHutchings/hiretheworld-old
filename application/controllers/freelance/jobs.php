@@ -129,7 +129,7 @@ class Jobs extends CI_Controller {
       $data['candidates'] = $this->job->candidates('active');
 
       // View fileneme, assets and titles
-      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['assets'] = get_assets('freelance/jobs/applicants');
       $data['view'] = 'jobs/applicants';
       $data['page'] = 'applicants';
       $data['page_title'] = $this->job->title;
@@ -172,7 +172,7 @@ class Jobs extends CI_Controller {
         $data['candidates'] = $this->job->candidates($tab);
 
       // View fileneme, assets and titles
-      $data['assets'] = get_assets('freelance/jobs/view');
+      $data['assets'] = get_assets('freelance/jobs/applicants');
       $data['view'] = 'jobs/invitations';
       $data['page'] = $tab;
       $data['page_title'] = $this->job->title;
@@ -192,7 +192,7 @@ class Jobs extends CI_Controller {
    *
    * opens a new job posting form
    */
-  function create( $id = null)
+  function create( $id = null, $category_id = null)
   {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
@@ -276,6 +276,9 @@ class Jobs extends CI_Controller {
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
 
+    if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
+      $category_id = $this->job->subcategory()->category_id;
+
     $data['balance_credits'] = $balance_credit;
     $data['total'] = $total;
     $data['fileObj'] = $this->file;
@@ -284,6 +287,7 @@ class Jobs extends CI_Controller {
     $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
     $data['categories'] = $this->categories();
+    $data['category_id'] = $category_id;
     $data['durations'] = $this->durations();
     $data['workloads'] = $this->workloads();
     $data['skills'] = $this->skills();
@@ -366,7 +370,7 @@ class Jobs extends CI_Controller {
     $data['response'] = true;
 
     // Read from the cookie, if there is one
-    if( $this->input->post('id') ) 
+    if( $this->input->post('id') )
       $this->job->read($this->input->post('id'));
     else
     {
@@ -374,7 +378,7 @@ class Jobs extends CI_Controller {
       if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
         $this->job->read( $cookie_job->id );
     }
-      
+
     $this->job->populate( $this->input );
 
     if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
@@ -429,6 +433,7 @@ class Jobs extends CI_Controller {
             $free_features[] = $feature['id'];
         }
       }
+
       // If we're past step 1, then
       // add sej, if it's already been selected
       if( $this->input->post('step') > 1 )
@@ -458,30 +463,12 @@ class Jobs extends CI_Controller {
         $this->job->saveFeatures( $paid_features, $free_features );
 
       // Upload the file, if there is one, set the limit to 50MB
-      $config['upload_path'] = './application/tmp/';
-      $config['max_size'] = 51200; // 50 MB
-      $config['encrypt_name'] = true;
-      $config['allowed_types'] = '*';
-      $this->load->library('upload', $config);
-      $this->load->model('file');
-
-      if( !empty( $_FILES ) and $_FILES['file_1']['name'] != '' )
+      if( !empty( $_FILES ) and !empty($_FILES['file_1']['name']) )
       {
-        if( !$this->upload->do_upload('file_1') )
-        {
-          $data['file_error'] = $this->upload->display_errors(); // this gets the standard display error
-        }
-        else
-        {
-          $this->load->model('file');
-          $this->file->clear();
-          $this->file->type = $this->file->type('fjpf')->id;
-          $this->file->source_id = $this->job->id;
-          $this->file->save( $this->upload->data() );
-          $data['file']['link'] = $this->file->link();
-          $data['file']['id'] = $this->file->id;
-          $data['file']['name'] = $this->file->name;
-        }
+        $this->load->model('file');
+        $ret = $this->file->upload('file_1', $this->job, 'fjpf');
+        if( $ret['success'] ) $data['file'] = $ret['file'];
+        else $data['file_error'] = $ret['message'];
       }
 
       // Set up the cookie that gets stored
@@ -574,7 +561,6 @@ class Jobs extends CI_Controller {
       $paymentReceived = false;
       $balance_credit = $this->auth_user->balance(null, true, true);
 
-
       // Only calculate the job amount
       // if the job has not been published yet
       if( !$this->job->published() )
@@ -597,10 +583,10 @@ class Jobs extends CI_Controller {
         $amount = 0;
         $editing = true;
       }
+
       // If there exists a payment_method_id in the post,
       // let's try to read that payment method and use it
       // to pay
-
       if( is_numeric( $this->input->post('payment_method_id') ) )
       {
         $this->paymentMethod->read( $this->input->post('payment_method_id') );
@@ -694,8 +680,10 @@ class Jobs extends CI_Controller {
         $this->job->publish_date = $date;
         $this->job->status = job::$_STATUS['pending'];
         $this->job->save();
-        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) or !$paymentConfident)
+        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) 
+        or !$paymentConfident )
           $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
+
         $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
       }
       else
@@ -831,6 +819,23 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->isAdministrator())
     {
       $this->job->read($id);
+
+      if(!$this->job->private){
+        $this->load->library('bitly');
+        $this->load->helper('twitter_helper');
+
+        if($this->job->isFixed())
+        {
+          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i','',$this->job->subcategory()->name);
+        }
+        else
+        {
+          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(site_url('freelance/jobs/view/'.$this->job->id)) .' '. '#' . preg_replace('/[^a-z0-9]/i','',$this->job->subcategory()->name);
+        }
+
+        tweet('projects', $message);
+      }
+
       $this->job->approve();
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
 

@@ -223,6 +223,8 @@ $(function() {
     });
   });
 
+  $('select[name="category_id"]').change();
+
   // hiding advanced options and making it toggle on click
   $('#advanced_options_toggle').click(function(ev) {
     ev.preventDefault();

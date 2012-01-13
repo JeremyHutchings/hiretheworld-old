@@ -8,21 +8,21 @@
 
   <div class="span-3">
     <div class="span-3 approval-profile-box" id="profile-edit">
-      <? if( $edit ): ?>
-        <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">
-      <? endif ?>
+    <? if( $edit ): ?>
+      <a href="<?= site_url('settings') ?>" id="edit-avatar">
+    <? endif ?>
       <img class="avatar" itemprop="image" src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
-      <? $badge = $user->htwApproved(); ?>
-      <? if ($badge): ?>
-        <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-        <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
-      <? endif ?>
-      <? if( $edit ): ?>
-        </a>
-      <? endif ?>
+    <? if( $edit ): ?>
+      </a>
+    <? endif ?>
+    <? $badge = $user->htwApproved(); ?>
+    <? if( $badge ): ?>
+      <img src="<?= $badge->url(); ?>" class="badge">
+      <div class="help-content hidden"><?= $badge->_html->description ?></div>
+    <? endif ?>
     </div>
     <? if( $edit ): ?>
-      <a href="<?= site_url('users/changeAvatar') ?>" id="edit-avatar">[change avatar]</a>
+      <a href="<?= site_url('settings') ?>" id="edit-avatar">[change avatar]</a>
     <? endif ?>
   </div>
   <div class="span-21 last">
