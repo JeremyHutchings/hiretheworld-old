@@ -76,18 +76,41 @@ class Assignments extends CI_Controller {
   protected function payments_data(&$data, $assignment)
   {
     $employer_id = $assignment->client()->id;
-    $project_id = $assignment->project_get_project_id();
     $freelancer_id = $assignment->application()->provider_id;
+    $project_id = $assignment->project_get_project_id();
 
+    $application = $this->assignment->application();
+    $terms = $application->terms();
+
+    $proposed = Ledger::summary(array($employer_id, $freelancer_id), $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
     $summary = Ledger::summary($employer_id, $project_id);
     $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
     $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
-    $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-    $proposed = Ledger::summary(array($employer_id, $freelancer_id), $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
 
-    $summary = $this->totalAmountParts($assignment, $summary->balance);
-    $pending = $this->totalAmountParts($assignment, $pending->credit);
     $proposed = $this->totalAmountParts($assignment, $proposed->credit);
+    $pending = $this->totalAmountParts($assignment, $pending->credit);
+    $summary = $this->totalAmountParts($assignment, $summary->balance);
+
+    $to_date = new stdClass;
+    $to_date->total = $employer_paid->debit;
+    $to_date->escrow = $freelancer_paid->credit;
+
+    $total = $this->totalAmountParts($assignment, $pending->total + $proposed->total + $summary->total + $to_date->total);
+
+    $fixed_term = $terms->job()->isFixed();
+    if ($fixed_term)
+    {
+      $fixed_bid = $this->rawAmountParts($assignment, $terms->bid);
+      $diff_to_date = $this->totalAmountParts($assignment, $fixed_bid->total - $to_date->total);
+      $diff_total = $this->totalAmountParts($assignment, $fixed_bid->total - $total->total);
+    }
+    else
+    {
+      $fixed_bid = null;
+      $diff_to_date = null;
+      $diff_total = null;
+    }
 
     // employer and freelancer transaction ids may intersect
     $employer_transaction_ids = Ledger::listTransactionIds($employer_id, $project_id, false, false);
@@ -102,11 +125,14 @@ class Assignments extends CI_Controller {
     krsort($transaction_pairs);
 
     $ledger = new stdClass;
-    $ledger->summary = $summary;
     $ledger->employer_paid = $employer_paid;
     $ledger->freelancer_paid = $freelancer_paid;
-    $ledger->pending = $pending;
     $ledger->proposed = $proposed;
+    $ledger->pending = $pending;
+    $ledger->summary = $summary;
+    $ledger->to_date = $to_date;
+    $ledger->diff_to_date = $diff_to_date;
+    $ledger->diff_total = $diff_total;
 
     switch ($this->auth_user->id)
     {
@@ -124,6 +150,7 @@ class Assignments extends CI_Controller {
 
     $data['transaction_pairs'] = $transaction_pairs;
     $data['ledger'] = $ledger;
+    $data['fixed_bid'] = $fixed_bid;
   }
 
   public function payments($id)

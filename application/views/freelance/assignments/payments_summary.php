@@ -47,11 +47,11 @@
 <div class="summary container internal span-4-5 last">
   <div class="summary title">Paid to Date</div>
   <span class="span-2-5 last">Total</span>
-  <span class="span-2 last summary funds"><?= money($ledger->employer_paid->debit) ?></span>
+  <span class="span-2 last summary funds"><?= money($ledger->to_date->total) ?></span>
   <span class="span-2-5 last">- Tax and Fees</span>
-  <span class="span-2 last summary funds"><?= money($ledger->employer_paid->debit - $ledger->freelancer_paid->credit) ?></span>
+  <span class="span-2 last summary funds"><?= money($ledger->to_date->total - $ledger->to_date->escrow) ?></span>
   <span class="span-2-5 last">Available</span>
-  <span class="span-2 last summary funds"><?= money($ledger->freelancer_paid->credit) ?></span>
+  <span class="span-2 last summary funds"><?= money($ledger->to_date->escrow) ?></span>
   <div class="escrow-button-container">
   <? if (isset($show_escrow_buttons) && $show_escrow_buttons): ?>
     <? if ($this->auth_user->owns($job)): ?>
