@@ -110,6 +110,7 @@ set @editing = 1469;
 set @scriptwriting = 1003;
 set @resume_writing = 1061;
 set @press_release_writing = 1053;
+set @proofreading = 1431;
 
 set @video_editing = 1414;
 set @video_production = 1295;
@@ -263,6 +264,117 @@ insert into skills (name, category_id) values ('Finance', @cat_business);
 set @finance = LAST_INSERT_ID();
 insert into skills (name, category_id) values ('Business Development', @cat_business);
 set @bus_development = LAST_INSERT_ID();
+
+
+/*//////////////////////////////////////////
+
+  Add Langugages
+
+//////////////////////////////////////////*/
+
+-- From here: http://en.wikipedia.org/wiki/List_of_languages_by_number_of_native_speakers
+-- Added in order until I'd covered our five largest countries by visits
+
+insert into skills (name, category_id) values ('Mandarin', @cat_writing);
+set @lang_mandarin = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Spanish', @cat_writing);
+set @lang_spanish = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('English', @cat_writing);
+set @lang_english = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Hindi-Urdu', @cat_writing);
+set @lang_urdu = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Arabic', @cat_writing);
+set @lang_arabic = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Bengali', @cat_writing);
+set @lang_bengali = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Portuguese', @cat_writing);
+set @lang_portuguese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Russian', @cat_writing);
+set @lang_russian = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Japanese', @cat_writing);
+set @lang_japanese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Punjabi', @cat_writing);
+set @lang_punjabi = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('German', @cat_writing);
+set @lang_german = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Javanese', @cat_writing);
+set @lang_javanese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Wu (Shanghainese)', @cat_writing);
+set @lang_wu = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Marathi', @cat_writing);
+set @lang_marathi = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Telugu', @cat_writing);
+set @lang_telugu = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Vietnamese', @cat_writing);
+set @lang_vietnamese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('French', @cat_writing);
+set @lang_french = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Korean', @cat_writing);
+set @lang_korean = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Tamil', @cat_writing);
+set @lang_tamil = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Yue (Cantonese)', @cat_writing);
+set @lang_cantonese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Turkish', @cat_writing);
+set @lang_turkish = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Pashto', @cat_writing);
+set @lang_pashto = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Italian', @cat_writing);
+set @lang_italian = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Min Nan (Amoy, Hokkien, Taiwanese)', @cat_writing);
+set @lang_taiwanese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Gujarati', @cat_writing);
+set @lang_gujarati = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Polish', @cat_writing);
+set @lang_polish = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Persian', @cat_writing);
+set @lang_persian = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Bhojpuri', @cat_writing);
+set @lang_bhojpuri = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Awadhi', @cat_writing);
+set @lang_awadhi = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Ukrainian', @cat_writing);
+set @lang_ukrainian = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Malay (Malaysian-Indonesian)', @cat_writing);
+set @lang_malay = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Indonesian', @cat_writing);
+set @lang_indonesian = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Xiang (Hunanese)', @cat_writing);
+set @lang_hunanese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Malayalam', @cat_writing);
+set @lang_malayalam = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Kannada', @cat_writing);
+set @lang_kannada = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Maithili', @cat_writing);
+set @lang_maithili = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Sundanese', @cat_writing);
+set @lang_sundanese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Burmese', @cat_writing);
+set @lang_burmese = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Oriya', @cat_writing);
+set @lang_oriya = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Marwari', @cat_writing);
+set @lang_marwari = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Hakka', @cat_writing);
+set @lang_hakka = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Thai', @cat_writing);
+set @lang_thai = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Tagalog (Filipino)', @cat_writing);
+set @lang_filipino = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Romanian', @cat_writing);
+set @lang_romanian = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Dutch', @cat_writing);
+set @lang_dutch = LAST_INSERT_ID();
+
+-- Some more added to cover people who'd already added these as ad-hoc skills
+insert into skills (name, category_id) values ('Hebrew', @cat_writing);
+set @lang_hebrew = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Bulgarian', @cat_writing);
+set @lang_bulgarian = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Hungarian', @cat_writing);
+set @lang_hungarian = LAST_INSERT_ID();
+insert into skills (name, category_id) values ('Serbian', @cat_writing);
+set @lang_serbian = LAST_INSERT_ID();
 
 
 /*//////////////////////////////////////////
@@ -1172,10 +1284,110 @@ values
 ;
 
 
+/*//////////////////////////////////////////
+
+   Cleanup languages and translation
+
+//////////////////////////////////////////*/
+
+delete from users_skills where user_id = 3384 and skill_id = 236;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- Japanese><English Translation
+(3384, @translation, 4, 4, 2011, NULL),
+(3384, @lang_english, 4, 4, 2011, NULL),
+(3384, @lang_japanese, 5, 4, 2011, NULL)
+;
+
+delete from users_skills where user_id = 6555 and skill_id = 1413;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'translating texts from English into Indonesian and vice versa'
+(6555, @translation, 4, 4, 2011, NULL),
+(6555, @lang_english, 4, 4, 2011, NULL),
+(6555, @lang_indonesian, 5, 4, 2011, NULL)
+;
+
+delete from users_skills where user_id = 6701 and skill_id = 1461;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'English to Hebrew translation and localization of technical, marketing, UI & website texts.'
+(6701, @translation, 9, 5, 2011, NULL),
+(6701, @lang_english, 9, 5, 2011, NULL),
+(6701, @lang_hebrew, 9, 5, 2011, NULL)
+;
+
+delete from users_skills where user_id = 7007 and skill_id = 1707;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'Translation to italian and writing in italian'
+(7007, @translation, 10, 4, 2011, NULL),
+(7007, @lang_english, 10, 4, 2011, NULL),
+(7007, @lang_italian, 10, 4, 2011, NULL)
+;
+
+delete from users_skills where user_id = 6880 and skill_id = 1520;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'English, Spanish and Bulgarian written and spoken'
+(6880, @translation, 10, 5, 2011, NULL),
+(6880, @lang_english, 10, 5, 2011, NULL),
+(6880, @lang_spanish, 10, 5, 2011, NULL),
+(6880, @lang_bulgarian, 10, 5, 2011, NULL)
+;
+
+delete from users_skills where user_id = 4270 and skill_id = 236;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'from english to arabic '
+(4270, @translation, 10, 5, 2011, NULL),
+(4270, @lang_english, 10, 5, 2011, NULL),
+(4270, @lang_arabic, 10, 5, 2011, NULL)
+;
+
+delete from users_skills where user_id = 5120 and skill_id = 337;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'English-Serbian, English-Hunagrian'
+(5120, @translation, 5, 4, 2011, NULL),
+(5120, @lang_english, 5, 4, 2011, NULL),
+(5120, @lang_serbian, 5, 4, 2011, NULL),
+(5120, @lang_hungarian, 5, 4, 2011, NULL)
+;
+
+
+delete from users_skills where user_id = 6991;
+insert into users_skills
+(user_id, skill_id, experience, `level`, last_used, description)
+values
+-- 'translator, proofreader, editor, writer/re-writer'
+(6991, @translation, 4, 1, 2011, NULL),
+(6991, @lang_english, 10, 1, 2011, NULL),
+(6991, @proofreader, 6, 1, 2011, NULL),
+(6991, @editing, 6, 1, 2011, NULL)
+;
+
+delete from fr_jobs_skills where skill_id = 1712;
+insert into fr_jobs_skills
+(job_id, skill_id)
+values
+-- 'Japanese to English translation'
+(464, @translation),
+(464, @lang_english),
+(464, @lang_japanese)
+;
+
 
 /*//////////////////////////////////////////
 
-   Cleanup by deleting and new orphans
+   Cleanup by deleting any new orphans
 
 //////////////////////////////////////////*/
 
@@ -1212,3 +1424,5 @@ select user_id from users_skills where
 user_id not in (select id from users)
 ;
 delete from users_skills where user_id in (select user_id from orphans);
+
+select 'All Done';

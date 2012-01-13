@@ -33,11 +33,11 @@ where name like '%trans%'
 ;
 
 select * from users_skills
-where skill_id = 1107
+where skill_id = 1461
 ;
 
 select * from skills
-where id = 29
+where id = 983
 ;
 
 /*****************************************************
@@ -105,9 +105,18 @@ skills.category_id,
 (select count(*) from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id) as total_jobs,
 (select job_id from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id limit 1) as first_or_only_job_id
 from skills
--- where name like '%etc%'
--- or name like '%blog%'
+where name like '%transl%'
+or name like '%spanish%'
+-- or name like '%write%'
 order by total_users desc
+;
+
+
+select *,
+(select name from skills where users_skills.skill_id = skills.id) as skill_name
+from users_skills
+where
+description like '%arab%'
 ;
 
 
