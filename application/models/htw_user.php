@@ -2421,6 +2421,16 @@ class HTW_User extends BaseModel
     $CI->load->library('image_lib');
     $CI->load->helper('file');
 
+    // Upload original
+    $contents = file_get_contents($original);
+    $fileType = get_mime_by_info($original);
+    if( !$CI->s3->putObject($this->id.'.png', $contents, 'avatars/originals', 'public-read', $fileType, null, true) )
+    {
+      unlink($original);
+      return false;
+    }
+
+    // Resize
     $folder_path = pathinfo($original);
     $avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
 
@@ -2428,8 +2438,8 @@ class HTW_User extends BaseModel
     $config['quality'] = 85;
     $config['source_image'] = $original;
     $config['maintain_ratio'] = true;
-    $config['width'] = 80;
-    $config['height'] = 80;
+    $config['width'] = 120;
+    $config['height'] = 120;
 
     $CI->image_lib->clear();
     $CI->image_lib->initialize($config);
