@@ -247,31 +247,19 @@ class Projects extends CI_Controller {
           $this->project->savePrizes( array( $min_prize  ) );
         elseif( $this->input->post('prize') )
           $this->project->savePrizes( $this->input->post('prize') );
-        $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200;  // 50 MB
-        $config['encrypt_name'] = true;
-        $config['allowed_types'] = '*';
-        $this->load->library('upload', $config);
-        $this->load->model('file');
 
-        foreach($_FILES as $key => $val)
+        // Save file if necessary
+        if( !empty( $_FILES ) )
         {
-          if( !$this->upload->do_upload($key) )
+          $this->load->model('file');
+          foreach($_FILES as $key => $val)
           {
-            $errors = $this->upload->display_errors();
-          }
-          else
-          {
-            // @todo: move this functionality into the 'project' model
-            $this->file->clear();
-            $this->file->type = $this->file->type('dcbf')->id;
-            $this->file->source_id = $this->project->id;
-            $this->file->save( $this->upload->data(), false );
-            $data['file']['link'] = $this->file->link();
-            $data['file']['name'] = $this->file->name;
-            $data['file']['id'] = $this->file->id;
+            $ret = $this->file->upload($key, $this->project, 'dcbf');
+            if( !$ret['success'] ) $errors = $ret['message'];
+            else $data['file'] = $ret['file'];
           }
         }
+      
         $data['project']['subtotal'] = money( $this->project->amount( false ) );
 
         $data['step'] = 2;
@@ -1663,16 +1651,8 @@ class Projects extends CI_Controller {
 
   function processUpload()
   {
-    $this->load->helper('path');
-    $this->load->library('upload');
-    $this->load->model('file');
-    $config['upload_path'] = './application/tmp/';
-    $config['allowed_types'] = '*';
-    $config['max_size'] = 51200;  // 50 MB
-    $config['encrypt_name'] = true;
-
     $this->load->model('entry', 'entry', true);
-    $this->load->model('file');
+
     $this->entry->read($this->input->post('entry_id'));
     if (!$this->entry->project()->exists() or ($this->entry->project()->isDeleted() and !$this->auth_user->isAdministrator()))
     {
@@ -1681,16 +1661,12 @@ class Projects extends CI_Controller {
       exit;
     }
 
+    $this->load->helper('path');
+    $this->load->model('file');
+    $ret = $this->file->upload('file', $this->entry->winner()->id, 'dcwu');
 
-    $this->upload->initialize($config) ;
-    if ( $this->upload->do_upload('file') )
+    if ( $ret['success'] )
     {
-      $data = $this->upload->data();
-
-      $this->file->type = $this->file->type('dcwu')->id;
-      $this->file->source_id = $this->entry->winner()->id;
-      $this->file->save($data, true);
-
       $this->load->model('notification', 'notification', true);
       $this->notification->filesUploaded($this->file);
 

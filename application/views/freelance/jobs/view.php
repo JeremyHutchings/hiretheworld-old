@@ -39,7 +39,7 @@
         <div class="span-2">Spent:</div>
         <div class="span-4 last"><strong>&nbsp;<?= money($job->owner()->totalSpent()) ?></strong></div>
         </div>
-        <div class="span-3 last" id = "jobs-posted">Jobs Posted:</div>
+        <div class="span-2">Jobs Posted:</div>
         <div class="span-4 last"><strong>&nbsp;<?= 0 ?></strong></div>
         <div class="span-2">Jobs Filled:</div>
         <div class="span-4 last"><strong>&nbsp;<?= 0 ?></strong></div>

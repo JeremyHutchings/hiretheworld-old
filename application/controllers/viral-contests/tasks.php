@@ -398,7 +398,7 @@ class Tasks extends CI_Controller {
       $this->zip->read_dir('./application/tmp/vcdp-'.$this->contest->id.'/', false);
       $this->zip->archive('./application/tmp/vcdp-'.$this->contest->id.'.zip');
       
-      if ( $this->s3->putObject( 'vcdp-'.$this->contest->id.'.zip', file_get_contents('./application/tmp/vcdp-'.$this->contest->id.'.zip'), $bucket, 'authenticated-read', get_mime_by_extension('./application/tmp/vcdp-'.$this->contest->id.'.zip') ) )
+      if ( $this->s3->putObject( 'vcdp-'.$this->contest->id.'.zip', file_get_contents('./application/tmp/vcdp-'.$this->contest->id.'.zip'), $bucket, 'authenticated-read', get_mime_by_info('./application/tmp/vcdp-'.$this->contest->id.'.zip') ) )
       {
         unlink('./application/tmp/vcdp-'.$this->contest->id.'.zip');
         delete_directory('./application/tmp/vcdp-'.$this->contest->id);
