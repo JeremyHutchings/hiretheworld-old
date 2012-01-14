@@ -634,7 +634,7 @@ class HTW_User extends BaseModel
   {
     for($i=1;$i<=5;$i++){
       $this->db->insert('users_profile_sections', array('user_id'=>$this->id, 'profile_section_id'=>$i, 'privacy_level_id'=>4, 'sort_order'=>$i));var_dump($this->db->last_query());
-    } 
+    }
   }
 
   /**
@@ -1411,7 +1411,7 @@ class HTW_User extends BaseModel
     $index = '_get_featured_skills_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
+      $this->_custom_vars[$index] = $this->db->select('skills_and_subcategories.name, id')->from('users_skills')->join('skills_and_subcategories', 'skills_and_subcategories.id = users_skills.skill_id')->where(array('users_skills.user_id'=>$this->id, 'users_skills.featured'=> 1))->limit( $this->numberOfFeaturedSkillAllowed() )->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -1484,7 +1484,7 @@ class HTW_User extends BaseModel
 
     return $ret;
   }
-  
+
 
   public function hasSkill($skill_id)
   {
@@ -1712,7 +1712,7 @@ class HTW_User extends BaseModel
    * returns user's profile completeness index, from 0 to 1
    *
    * A user's profile completeness is calculated based on rules defined
-   * in #1389, first defined in #607, then in #1073.
+   * in #2525, first defined in #607, then in #1073, #1389.
    *
    * If $this->id is not currently available, return 0.
    *
@@ -1725,8 +1725,8 @@ class HTW_User extends BaseModel
     {
       return 0;
     }
-    // totally up to be more than 100% so user have the flexibility to fill in fields they want
-    $featuredSkillsCount = count($this->numberOfFeaturedSkills());
+
+    $featuredSkillsCount = $this->numberOfFeaturedSkills();
     $skillsCount         = count($this->skills());
     $employmentCount     = count($this->employments());
     $educationCount      = count($this->education());
@@ -1741,13 +1741,13 @@ class HTW_User extends BaseModel
     // confirm email is worth 5%
     $rate += $this->confirmed ? 0.05 : 0;
 
-    $rate += pivotNumber(0.25, $skillsCount, 0.05);
-    $rate += pivotNumber(0.15, $employmentCount, 0.05);
-    $rate += pivotNumber(0.1, $employmentCount, 0.05);
+    $rate += pivotNumber(0.20, $skillsCount, 0.05);
+    $rate += pivotNumber(0.10, $employmentCount, 0.05);
+    $rate += pivotNumber(0.10, $educationCount, 0.05);
     $rate += pivotNumber(0.15, $portfolioCount, 0.05);
     $rate += pivotNumber(0.10, $featuredSkillsCount, 0.05);
-    $rate += !empty($this->status) ? 0.05 : 0;
-    $rate += !empty($this->about) ? 0.1 : 0;
+    $rate += !empty($this->status) ? 0 : 0;
+    $rate += !empty($this->about) ? 0.15 : 0;
 
     return $rate > 1 ? 1 : $rate;
   }
@@ -1767,9 +1767,9 @@ class HTW_User extends BaseModel
     case 'categories':
       return ( count($this->categories()) > 0 );
     case 'skills':
-      return ( count($this->skills()) > 4 );
+      return ( count($this->skills()) > 3 );
     case 'employment':
-      return ( count($this->employments()) > 2 );
+      return ( count($this->employments()) > 1 );
     case 'education':
       return ( count($this->education()) > 1 );
     case 'availability':
@@ -1790,8 +1790,8 @@ class HTW_User extends BaseModel
       return !empty($this->keyword_description);
     case 'status':
       return !empty($this->status);
-    case 'featured_skill':
-      return (count($this->numberOfFeaturedSkills() > 2));
+    case 'featured_skills':
+      return ($this->numberOfFeaturedSkills() > 1);
     default:
       return false;
     }
@@ -1870,7 +1870,7 @@ class HTW_User extends BaseModel
 
     if($order_by)
       $this->db->order_by('users_skills.level DESC');
-    
+
     $this->_skills = $this->db->select('skills_and_subcategories.*, users_skills.*')->join('users_skills', 'users_skills.skill_id = skills_and_subcategories.id')->where('users_skills.user_id = '.$this->id)->get('skills_and_subcategories')->result();
     $this->_custom_vars['_skills'] = true;
     return $this->_skills;
@@ -2421,6 +2421,16 @@ class HTW_User extends BaseModel
     $CI->load->library('image_lib');
     $CI->load->helper('file');
 
+    // Upload original
+    $contents = file_get_contents($original);
+    $fileType = get_mime_by_info($original);
+    if( !$CI->s3->putObject($this->id.'.png', $contents, 'avatars/originals', 'public-read', $fileType, null, true) )
+    {
+      unlink($original);
+      return false;
+    }
+
+    // Resize
     $folder_path = pathinfo($original);
     $avatar = $folder_path['dirname'].'/'.$folder_path['filename'].'_avatar.'.$folder_path['extension'];
 
@@ -2428,8 +2438,8 @@ class HTW_User extends BaseModel
     $config['quality'] = 85;
     $config['source_image'] = $original;
     $config['maintain_ratio'] = true;
-    $config['width'] = 80;
-    $config['height'] = 80;
+    $config['width'] = 120;
+    $config['height'] = 120;
 
     $CI->image_lib->clear();
     $CI->image_lib->initialize($config);
@@ -2605,9 +2615,9 @@ class HTW_User extends BaseModel
       if( $limit_count )
         $this->db->limit($limit_count, is_null($limit_offset)?'':$limit_offset);
 
-      if($order_by)
-        $this->db->order_by('date', $order_by);
-      else
+      if($order_by == "dateASC")
+        $this->db->order_by('date', 'asc');
+      else if($order_by == "dateDESC")
         $this->db->order_by('date', 'desc');
 
       if( !empty($conditions) )
@@ -2815,7 +2825,7 @@ class HTW_User extends BaseModel
 
         // Default Profile Order
         $this->defaultProfileOrder();
-        
+
         // Send a confirmation email
         $ci->load->helper('email');
         $data['user'] = $this;
@@ -2977,7 +2987,7 @@ class HTW_User extends BaseModel
 
     if( !$this->auth_user->loggedIn() )
       return false;
-    
+
     // auth_user logged in
 
     // owner should always be able to see their profile
@@ -3016,14 +3026,14 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = $this->db->where(array('user_id'=>$user_id, 'profile_section_id'=>$section_id))->get('users_profile_sections')->row()->privacy_level_id;
     }
     return $this->_custom_vars[$index];
-    
+
   }
 
   /**
   * change the user's privacy level on $section of profile page
   *
   * @param string $section, $level, the level to change to
-  * 
+  *
   * @return: false if the user doesn't exitst, true if update successfully
   */
   public function changePrivacyLevel($section, $level)
@@ -3055,7 +3065,7 @@ class HTW_User extends BaseModel
         $this->_custom_vars[$index] = $this->db->select('sort_order, profile_section_id')->from('users_profile_sections')->where('user_id = ' .$this->id)->order_by('sort_order')->get()->result_array();
     }
     return $this->_custom_vars[$index];
-    
+
   }
 
   public function changeProfileSectionOrder($origin, $next)
@@ -3069,7 +3079,7 @@ class HTW_User extends BaseModel
 
     // update current section
     $this->db->update('users_profile_sections', array('sort_order'=>$next), array('user_id'=>$this->id, 'sort_order'=>$origin));
-    
+
     // update the section swapped with
     $this->db->update('users_profile_sections', array('sort_order'=>$origin), array('user_id'=>$this->id, 'sort_order'=>$next, 'profile_section_id'=>$section_id));
 

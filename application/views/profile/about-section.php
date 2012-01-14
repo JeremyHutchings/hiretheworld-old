@@ -2,7 +2,7 @@
   $empty_about = strlen($user->_html->about) <= 0;
   $empty_skills = true;
 ?>
-<? if( $edit or (!$empty_about and $user->sectionVisible('about')) ): ?>
+<? if( $edit ): ?>
   <div class = "span-15 append-bottom about" id = "section-container">
     <div class = "span-15">
       <div class = "span-8 last header-lg">About</div>
@@ -38,7 +38,7 @@
       <? elseif ( $edit ): ?>
         <a href="#" class = "add-info" id = "edit-info">+Tell the world about yourself and why you're great to work with</a>
       <? endif ?>
-      
+
       <? if($edit): ?>
       <div class = "left highlight hidden" id="body-edit">
       </div>

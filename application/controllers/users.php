@@ -1226,6 +1226,20 @@ class Users extends CI_Controller {
     $this->load->view('profile/update', $data);
   }
 
+  public function updateChecklist()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $data['user'] = $this->auth_user;
+      $this->load->view('profile/updateChecklist', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your employment history.');
+      redirect('users/login');
+    }
+  }
+
   public function browseCategories()
   {
     $this->load->model('category', 'category', true);

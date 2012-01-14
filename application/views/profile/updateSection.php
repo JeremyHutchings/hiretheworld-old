@@ -5,6 +5,8 @@
   <? if(!empty($user->about)): ?>
     <a href="#" class = "icon icon-profile-edit right" id = "edit-info">Edit</a>
     <?= nl2br($user->_html->about) ?>
+  <? else: ?>
+    <a href="#" class = "add-info" id = "edit-info">+Tell the world about yourself and why you're great to work with</a>
   <? endif ?>
 </div>
 <div class = "span-15 highlight hidden" id = "body-edit">
@@ -74,7 +76,15 @@
   </div>
 
 <? elseif($section == 'featuredSkills'): ?>
-  <? foreach($featuredSkills as $skill): ?>
-    <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
-  <? endforeach ?>
+  <? if(empty($featuredSkills)): ?>
+    <a href = "#add-new-featured-skill" class = "add-info">+Highlight your top skills by featuring them in Skills section</a>
+      <? else: ?>
+        <? foreach($featuredSkills as $skill): ?>
+          <div class="featured-skill" id = "body">
+            <?= form_hidden('skill_id', $skill->id) ?>
+            <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
+          </div>
+        <div class = "span-15 highlight hidden" id = "body-edit"></div>
+      <? endforeach ?>
+    <? endif ?>
 <? endif ?>

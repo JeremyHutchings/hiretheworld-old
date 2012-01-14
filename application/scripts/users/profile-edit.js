@@ -32,6 +32,10 @@ function showPortfolioDetail() {
 function updateSection(section, name, id) {
   id = id || '';
 
+  if(name == 'featured_skills') {
+    name = 'skills';
+  }
+
   currentForm.name = name;
   currentForm.section = section;
 
@@ -95,6 +99,13 @@ function deleteSection(name, section, id) {
     }
     $.modal.close();
   });
+
+  // update the checklist
+  $.get($('#base_url').val()+'users/updateChecklist', function(data){
+    $('div#checklist').html(data);
+    var w = $(".progressFill").parent().width()*$("#completeness").val();
+    $(".progressFill").width(w).show();
+  })
 }
 
 function submitForm() {
@@ -148,7 +159,7 @@ function submitForm() {
             if(name == 'portfolio')
               section.prev('#portfolio-box').replaceWith(data.view);
             else
-              section.prev('#body').show().replaceWith(data.view); 
+              section.prev('#body').show().replaceWith(data.view);
           }
           else if(section.attr('id') == 'body-add') {
             if(name == 'skills'){
@@ -177,6 +188,13 @@ function submitForm() {
               $('div#featured-skills-container').html(data);
             })
           }
+
+	  // update the checklist
+          $.get($('#base_url').val()+'users/updateChecklist', function(data){
+              $('div#checklist').html(data);
+              var w = $(".progressFill").parent().width()*$("#completeness").val();
+              $(".progressFill").width(w).show();
+	  })
         }
         section.hide().html('');
         section.parents('div#section-container').find('a.add-info#add-info').remove();
@@ -317,6 +335,12 @@ $(function(){
   mouseoverAction();
   mouseoutAction();
   
+  $('.featured-skill').live('click', function(){
+    var skill = $(this).find('input[name="skill_id"]').val();
+      window.location.href = "#add-new-featured-skill";
+    var test = $('input[name="field_id"][value="'+skill+'"]').parent().mouseover().click();
+  });
+
   $('a.icon').mouseover(function(){
     $(this).addClass('active');  
   });
@@ -359,7 +383,7 @@ $(function(){
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
   
     // do we want portfolio to be submitted as well when click away?
-    if(currentForm. section.is(':visible') 
+    if(currentForm.section.is(':visible') 
     && $(ev.target).closest('#body-edit').length == 0 
     && $(ev.target).closest('#body-add').length == 0 ){
       submitForm();

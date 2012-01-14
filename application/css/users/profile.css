@@ -120,7 +120,7 @@ div .divider {
 #profile textarea#keyword_description {
   min-height: 37px;
   height: 37px;
-  width: 468px;
+  width: 450px;
   border-width: 2px;
   font-size: 13px;
   font-weight: bold;
@@ -151,8 +151,8 @@ div .divider {
 }
 
 #profile #page-header #keyword {
-  padding: 2px 5px;
-  width: 468px;
+  padding: 2px 0;
+  width: 450px;
   font-size: 13px;
   color: #666;
   font-weight: bold;
@@ -403,4 +403,48 @@ a.button.yellow
 #profile-edit.approval-profile-box
 {
   max-height: 95px;
+}
+
+#avatar-container
+{
+  height: 120px;
+  width: 120px;
+}
+
+.avatar
+{
+  max-height: 120px;
+  min-width: 120px;
+}
+
+#profile .flag
+{
+  padding-left: 2px;
+  padding-right: 5px;
+}
+
+#profile .country
+{
+  font-size: 13px;
+  vertical-align: center;
+}
+
+#profile .span-12, #profile .span-13
+{
+  width: 440px;
+}
+
+#profile .header-xlg
+{
+  font-size: 32px;
+}
+
+#profile .header-lg
+{
+  padding: 15px 0 5px;
+}
+
+#profile .featured-skill
+{
+  display:inline-block;
 }
