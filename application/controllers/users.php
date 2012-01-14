@@ -178,6 +178,7 @@ class Users extends CI_Controller {
         $this->auth_user->first_name = $fb_user->first_name;
         $this->auth_user->last_name = $fb_user->last_name;
         $this->auth_user->save(); 
+        $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
       elseif( $this->auth_user->read(array('user_name'=>$fb_user->username)) )
@@ -189,7 +190,7 @@ class Users extends CI_Controller {
       if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
       {
         $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_facebook']);
-        redirect('home');
+        redirect('home/blank?fb_login_success=true', true);
       }
       else
       {
