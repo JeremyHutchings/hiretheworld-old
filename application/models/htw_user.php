@@ -2619,21 +2619,6 @@ class HTW_User extends BaseModel
         $this->db->order_by('date', 'asc');
       else if($order_by == "dateDESC")
         $this->db->order_by('date', 'desc');
-      if($order_by == "dateASC")
-        $this->db->order_by('date', 'asc');
-      else if($order_by == "dateDESC")
-        $this->db->order_by('date', 'desc');
-      if($order_by == "dateASC")
-        $this->db->order_by('date', 'asc');
-      else if($order_by == "dateDESC")
-        $this->db->order_by('date', 'desc');
-      else
-      {
-        if($order_by)
-          $this->db->order_by('date', $order_by);
-        else
-          $this->db->order_by('date', 'desc');
-      }
 
       if( !empty($conditions) )
       {

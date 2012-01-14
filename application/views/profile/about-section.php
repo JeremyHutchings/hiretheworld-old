@@ -35,7 +35,7 @@
         <? endif ?>
         <?= nl2br($user->_html->about) ?>
       </div>
-      <? else: ?>
+      <? elseif ( $edit ): ?>
         <a href="#" class = "add-info" id = "edit-info">+Tell the world about yourself and why you're great to work with</a>
       <? endif ?>
 

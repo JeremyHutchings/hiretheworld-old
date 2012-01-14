@@ -159,9 +159,7 @@ function submitForm() {
             if(name == 'portfolio')
               section.prev('#portfolio-box').replaceWith(data.view);
             else
-	    {
               section.prev('#body').show().replaceWith(data.view);
-            }
           }
           else if(section.attr('id') == 'body-add') {
             if(name == 'skills'){
@@ -188,7 +186,6 @@ function submitForm() {
           if( name == 'skills'){
             $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
               $('div#featured-skills-container').html(data);
-	        mouseoverAction();
             })
           }
 
@@ -253,13 +250,6 @@ function convertDates(){
 };
 
 function mouseoverAction() {
-  $('.featured-skill').click(function(){
-    var skill = $(this).find('input[name="skill_id"]').val();
-      window.location.href = "#add-new-featured-skill";
-    var test = $('input[name="field_id"][value="'+skill+'"]').parent().mouseover().click();
-  });
-
-
   $('div#sub-section').find('#body').mouseover(function(){
     $(this).addClass('highlight');
     $(this).css('cursor', 'pointer');
@@ -345,6 +335,12 @@ $(function(){
   mouseoverAction();
   mouseoutAction();
   
+  $('.featured-skill').live('click', function(){
+    var skill = $(this).find('input[name="skill_id"]').val();
+      window.location.href = "#add-new-featured-skill";
+    var test = $('input[name="field_id"][value="'+skill+'"]').parent().mouseover().click();
+  });
+
   $('a.icon').mouseover(function(){
     $(this).addClass('active');  
   });
