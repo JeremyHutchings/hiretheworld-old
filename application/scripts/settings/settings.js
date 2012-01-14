@@ -4,12 +4,10 @@ $(function()
   $('form#setting-form').validate({
     rules: {
       first_name: {
-        required: true,
         minlength: 2,
         alpha: true
       },
       last_name: {
-        required: true,
         minlength: 2,
         alpha: true
       },
@@ -26,15 +24,12 @@ $(function()
     },
     messages: {
       country_code: {
-        required: 'Please enter a country code',
         maxlength: 'Please enter a valid country code'
       },
       area_code: {
-        required: 'Please enter an area code',
         maxlength: 'Please enter a valid area code'
       },
       number: {
-        required: 'Please enter a local number',
         minlength: 'This is not a valid phone number',
         maxlength: 'This phone number is too long'
       },

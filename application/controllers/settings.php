@@ -233,15 +233,19 @@ class Settings extends CI_Controller {
       redirect();
     }
     
-    $this->load->model('address', 'address', true);
-    $this->address->populate($this->input);
-    if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
+    $countryId = $this->input->post('country');
+    if( !empty($countryId) )
     {
-      $this->session->set_usermsg(4, "Unexpected input parameter");
-      redirect();
+      $this->load->model('address', 'address', true);
+      $this->address->populate($this->input);
+      if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
+      {
+        $this->session->set_usermsg(4, "Unexpected input parameter");
+        redirect();
+      }
+      $this->address->save();
     }
-
-    $this->address->save();
+    
     $this->auth_user->populate($this->input);
     $this->auth_user->changePrivacy($this->input->post('private'));
     $this->auth_user->save();
