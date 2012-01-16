@@ -200,8 +200,6 @@ function submitForm() {
 
         section.hide().html('');
         section.parents('div#section-container').find('a.add-info#add-info').remove();
-        mouseoverAction();
-        mouseoutAction();
         showPortfolioDetail();
         portfolioAction();
       }
@@ -250,26 +248,6 @@ function convertDates(){
   $('input[name="start_date"]').val(start_date);
   $('input[name="end_date"]').val(end_date);
 };
-
-function mouseoverAction() {
-  $('div#sub-section').find('#body').mouseover(function(){
-    $(this).addClass('highlight');
-    $(this).css('cursor', 'pointer');
-    $(this).find('.icon').addClass('active');
-  }).click(function(){
-    closeOther();
-    updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
-    $(this).hide();
-  });
-}
-
-function mouseoutAction() {
-  $('div#sub-section').find('#body').mouseout(function(){
-    $(this).removeClass('highlight');
-    $(this).css('cursor', 'auto');
-    $(this).find('.icon').removeClass('active');
-  });
-}
 
 function portfolioAction () {
   $('a.delete-portfolio').click(function(ev){
@@ -323,8 +301,6 @@ function addSkill(name){
     if(data.success){
       parent.find('a.add-info#add-info').remove();
       parent.append(data.view);
-      mouseoverAction();
-      mouseoutAction();
     }
   });
 }
@@ -334,20 +310,33 @@ $(function(){
   var w = $(".progressFill").parent().width()*$("#completeness").val();
   $(".progressFill").width(w).show();
 
-  mouseoverAction();
-  mouseoutAction();
-  
+  $('div#sub-section #body').live('mouseover', function(){
+    $(this).addClass('highlight');
+    $(this).css('cursor', 'pointer');
+    $(this).find('.icon').addClass('active');
+  })
+  $('div#sub-section #body').live('click', function(){
+    closeOther();
+    updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
+    $(this).hide();
+  });
+  $('div#sub-section #body').live('mouseout', function(){
+    $(this).removeClass('highlight');
+    $(this).css('cursor', 'auto');
+    $(this).find('.icon').removeClass('active');
+  })
+
   $('.featured-skill').live('click', function(){
     var skill = $(this).find('input[name="skill_id"]').val();
       window.location.href = "#add-new-featured-skill";
     var test = $('input[name="field_id"][value="'+skill+'"]').parent().mouseover().click();
   });
 
-  $('a.icon').mouseover(function(){
+  $('a.icon').live('mouseover', function(){
     $(this).addClass('active');  
   });
 
-  $('a.icon').mouseout(function(){
+  $('a.icon').live('mouseout', function(){
     if($(this).hasClass('icon-profile-lock'))
       if($(this).parent().find('.privacy-setting').is(':visible'))
         return;
@@ -360,7 +349,7 @@ $(function(){
     $(this).removeClass('active');  
   });
 
-  $('a#edit-info').click(function(ev){
+  $('a#edit-info').live('click', function(ev){
     ev.preventDefault();
     closeOther();
     parent = $(this).parents('div#section-container');
@@ -368,7 +357,7 @@ $(function(){
     parent.find('#sub-section').find('#body').hide();
   });
 
-  $('a#add-info').click(function(ev){
+  $('a#add-info').live('click', function(ev){
     ev.preventDefault();
     $(this).addClass('active');
     closeOther();
@@ -378,7 +367,7 @@ $(function(){
 
   /**************PRIVACY SETTING************/
   // hide the privacy setting menu when click outside
-  $('body').bind('click', function(ev){
+  $('body').live('click', function(ev){
     if($(ev.target).hasClass('icon-profile-lock')) return;
     if($(ev.target).closest('div').hasClass('ui-datepicker') || $(ev.target).parents('div.ui-datepicker').length > 0) return;
 
@@ -393,7 +382,7 @@ $(function(){
     }
   });
 
-  $('a#privacy').click(function(ev){
+  $('a#privacy').live('click', function(ev){
     ev.preventDefault();
     $('div.privacy-setting').not($(this).prev()).hide().prev('div.arrow-right').hide();
     $('a#privacy').not(this).removeClass('active');
@@ -410,7 +399,7 @@ $(function(){
     current.parent().css('top', offset - 5);
   });
 
-  $('div.privacy-setting').find('div').click(function(ev)
+  $('div.privacy-setting div').live('click', function(ev)
   {
     if($(this).hasClass('black')) {
       $(this).parent().hide();
@@ -436,7 +425,7 @@ $(function(){
   });
 
   // change order of display
-  $('a.icon-move-down').click(function(ev){
+  $('a.icon-move-down').live('click', function(ev){
     ev.preventDefault();
     var size = $('input[name="numberOfSections"]').val();
     var position = $(this).parent().find('input[name="sort_order"]').val();
@@ -461,7 +450,7 @@ $(function(){
     });
   });
 
-  $('a.icon-move-up').click(function(ev){
+  $('a.icon-move-up').live('click', function(ev){
     ev.preventDefault();
     var size = $('input[name="numberOfSections"]').val();
     var position = $(this).parent().find('input[name="sort_order"]').val();
@@ -490,11 +479,11 @@ $(function(){
 
   // have to have it here or the height will get overwrite
   $('textarea#status').height($('div#status-box').height()-6);
-  $('textarea#status').focus(function(){
+  $('textarea#status').live('focus', function(){
     $('div#status-placeholder').hide();
   });
 
-  $('textarea#status').focusout(function(){
+  $('textarea#status').live('focusout', function(){
     if($(this).val() == '') $('div#status-placeholder').show();
     loader();
     $('form#profileStatus-form').ajaxSubmit({
@@ -511,12 +500,12 @@ $(function(){
   // keyword description
   $('textarea#keyword_description').height($('div.placeholder#keyword').height());
 
-  $('textarea#keyword_description').focusin(function(){
+  $('textarea#keyword_description').live('focusin', function(){
     addAutocomplete($(this), 1, true);
     $('div#update-btn-container').show();
   });
 
-  $('textarea#keyword_description').focusout(function(e){
+  $('textarea#keyword_description').live('focusout', function(e){
     if($(this).is(':visible') && !$('.ac_results').is(':visible'))
     {
       loader();
@@ -540,21 +529,24 @@ $(function(){
     }
   });
 
-  $('div.placeholder#keyword').click(function(){
+  $('div.placeholder#keyword').live('click', function(){
     $(this).hide();
     $('textarea#keyword_description').show();
     $('textarea#keyword_description').focus();
-  }).mouseover(function(){
+  });
+
+ $('div.placeholder#keyword').live('mouseover', function(){
     $(this).css('border', 'solid 2px #8A8A8A');
     $(this).css('cursor', 'pointer');
     $(this).css('background', 'white');
-  }).mouseout(function(){
+  })
+ $('div.placeholder#keyword').live('mouseout', function(){
     $(this).css('border', 'solid 2px transparent');
     $(this).css('background', 'transparent');
     $(this).css('cursor', 'default');
   });
 
-  $('div#status-placeholder').click(function(){
+  $('div#status-placeholder').live('click', function(){
     $(this).hide();
     $('textarea#status').show().focus();
   });
@@ -567,7 +559,7 @@ $(function(){
     addSkill(formatted);
   });
 
-  $('li.add-portfolio-item a.add').click(function(ev){
+  $('li.add-portfolio-item a.add').live('click', function(ev){
     ev.preventDefault();
     closeOther();
     var section_name = $(this).attr('id');
@@ -594,18 +586,18 @@ $(function(){
     updateSection(body, section_name);
   });
 
-  $('li.add-portfolio-item a#add-status').click(function(ev){
+  $('li.add-portfolio-item a#add-status').live('click', function(ev){
     closeOther();
     $('textarea[name="status"]').focus();
   });
 
-  $('li.add-portfolio-item a#add-keyword').click(function(ev){
+  $('li.add-portfolio-item a#add-keyword').live('click', function(ev){
     closeOther();
     $('div.placeholder#keyword').click();
     $('textarea[name="keyword_description"]').focus();
   });
 
-  $('li.add-portfolio-item a#add-portfolio').click(function(ev){
+  $('li.add-portfolio-item a#add-portfolio').live('click', function(ev){
     closeOther();
     $('div.page-container').hide();
     $('div.page-container#portfolio').show();
