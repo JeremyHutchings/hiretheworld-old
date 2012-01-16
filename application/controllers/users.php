@@ -521,7 +521,7 @@ class Users extends CI_Controller {
     {
       $this->auth_user->about = '';
       $this->auth_user->populate($this->input);
-      
+
       $this->auth_user->save();
       $this->auth_user->searchAcceptance();
       $data['section'] = 'about';
@@ -551,8 +551,13 @@ class Users extends CI_Controller {
       $this->auth_user->about = '';
       $this->auth_user->save();
       $this->auth_user->searchAcceptance();
+
+      $data['section'] = 'about';
+      $data['user'] = $this->auth_user;
+
       $ret = array(
-          'success' => true
+          'success' => true,
+          'view' => $this->load->view('profile/updateSection', $data, true)
       );
     }
     else
@@ -575,7 +580,7 @@ class Users extends CI_Controller {
       $data['numberOfFeatured'] = $this->auth_user->numberOfFeaturedSkills();
       if ($skillId)
         $data['skillData'] = $this->auth_user->getSkill($skillId);
-     
+
       $data['view'] = 'profile/skills-edit';
       $this->load->view($data['view'], $data);
     }
@@ -640,7 +645,7 @@ class Users extends CI_Controller {
         $ret = array(
           'success' => true,
           'view' => $this->load->view('profile/updateSection', $data, true)
-        ); 
+        );
       }
       else
       {
@@ -693,7 +698,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(4, 'Please log in as a contractor before editing your employment history.');
       redirect('users/login');
     }
-    
+
   }
 
   function edit_employment($id = null)
@@ -734,7 +739,7 @@ class Users extends CI_Controller {
         {
           $error = true;
         }
-      } 
+      }
       else
         $this->employment->end_date = '(null)';
 
@@ -794,7 +799,7 @@ class Users extends CI_Controller {
       $this->load->model('users_links', 'users_links', true);
       if ($links_id)
         $data['linksData'] = $this->users_links->get($links_id);
-     
+
       $data['view'] = 'profile/links-edit';
       $this->load->view($data['view'], $data);
     }
@@ -956,7 +961,7 @@ class Users extends CI_Controller {
           $errors = $this->upload->display_errors();
         $newFile = true;
       }
-      if ($this->input->post('featured')) 
+      if ($this->input->post('featured'))
         $this->portfolio->makeFeatured();
       $this->portfolio->populate($this->input);
       $this->portfolio->user_id = $this->auth_user->id;
@@ -976,8 +981,8 @@ class Users extends CI_Controller {
         $this->portfolio->createThumb($data['full_path']);
         if( !$this->file->save($data, true) )
           $errors = 'Error uploading file. Please try again.';
-      } 
-      
+      }
+
       if($errors)
       {
         $ret = array(
@@ -989,7 +994,7 @@ class Users extends CI_Controller {
         return;
       }
 
-      
+
       $data['section'] = 'portfolio';
       $data['portfolio'] = $this->portfolio;
       $ret = array(
@@ -1099,7 +1104,7 @@ class Users extends CI_Controller {
     if ($this->auth_user->id === $this->user->id)
     {
       if($viewPublic)
-        $data['edit'] = ($viewPublic == true) ? false : true; 
+        $data['edit'] = ($viewPublic == true) ? false : true;
       else
         $data['edit'] = true;
     }
@@ -1131,7 +1136,7 @@ class Users extends CI_Controller {
     $this->load->model('rating', 'rating', true);
     $this->load->model('systemproject', 'systemproject', true);
     $this->load->model('entry', 'entry', true);
-    
+
     $this->load->helper( 'encoding_helper' );
 
     // Passing models to the view
@@ -1166,17 +1171,17 @@ class Users extends CI_Controller {
     $data['view'] = 'profile/view';
 
     $data = array_merge($data, $this->getUserFeedback($this->user));
-    
+
     $data['page_title'] = 'Profile of '.$this->user->user_name;
     $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
-    
+
     $data['keyword_description_html'] = add_html_tag($this->user->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
     $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
     $data['portfolio'] = $this->portfolio->all($this->user->id);
-    
+
 
     $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
     $data['update_data'] = $this->getUserFeedback($this->user);

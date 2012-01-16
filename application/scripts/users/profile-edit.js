@@ -92,20 +92,21 @@ function deleteSection(name, section, id) {
       {
         section.hide();
         $('a.icon-profile-add#edit-info').show();
+	section.parents('div#sub-section').show().html(data.view);
       }
       else
         section.remove();
       
     }
     $.modal.close();
-  });
 
-  // update the checklist
-  $.get($('#base_url').val()+'users/updateChecklist', function(data){
-    $('div#checklist').html(data);
-    var w = $(".progressFill").parent().width()*$("#completeness").val();
-    $(".progressFill").width(w).show();
-  })
+    // update the checklist
+    $.get($('#base_url').val()+'users/updateChecklist', function(data){
+      $('div#checklist').html(data);
+      var w = $(".progressFill").parent().width()*$("#completeness").val();
+      $(".progressFill").width(w).show();
+    })
+  });
 }
 
 function submitForm() {
@@ -188,14 +189,15 @@ function submitForm() {
               $('div#featured-skills-container').html(data);
             })
           }
-
-	  // update the checklist
-          $.get($('#base_url').val()+'users/updateChecklist', function(data){
-              $('div#checklist').html(data);
-              var w = $(".progressFill").parent().width()*$("#completeness").val();
-              $(".progressFill").width(w).show();
-	  })
         }
+
+	      // update the checklist
+        $.get($('#base_url').val()+'users/updateChecklist', function(data){
+            $('div#checklist').html(data);
+            var w = $(".progressFill").parent().width()*$("#completeness").val();
+            $(".progressFill").width(w).show();
+	      })
+
         section.hide().html('');
         section.parents('div#section-container').find('a.add-info#add-info').remove();
         mouseoverAction();
