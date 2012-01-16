@@ -1,6 +1,5 @@
 <div id="content" class="container prepend-top">
   <div class="container" id = "profile">
-    <input id="startTab" type="hidden" value="<?= $startTab ?>" />
     <div class="span-16">
       <? $this->load->view('profile/header') ?>
       <div class = "span-16 page-container" id = "overview">

@@ -29,6 +29,7 @@ $(function(){
     $(this).addClass('current');
     $('div.page-container').hide();
     var name = $(this).attr('id');
+    window.location.hash = name;
     $(this).parents('div#page-header').nextAll('div.page-container#'+name).show();
     if(name == 'overview')
       $('div#sidebar-container').show(); 
@@ -115,9 +116,9 @@ $(function(){
     }
   });
 
-  if($('#startTab').val() == "portfolio")
+  if(window.location.hash == "#portfolio")
     $('ul#tabs li#portfolio').click();
-  else if($('#startTab').val() == "feedback")
+  else if(window.location.hash == "#feedback")
     $('ul#tabs li#feedback').click();
 
 })

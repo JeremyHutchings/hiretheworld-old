@@ -1111,13 +1111,6 @@ class Users extends CI_Controller {
     else
       $data['edit'] = false;
 
-    if($viewPublic == "portfolio")
-      $data['startTab'] = "portfolio";
-    else if($viewPublic == "feedback")
-      $data['startTab'] = "feedback";
-    else
-      $data['startTab'] = "profile";
-
     $data['owns'] = $this->auth_user->id === $this->user->id;
     $data['sections'] = $this->user->getProfileSectionOrder();
     $data['numberOfSections'] = count(htw_user::$_PROFILE_SECTIONS);
