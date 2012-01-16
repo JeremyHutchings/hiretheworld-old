@@ -28,7 +28,7 @@
 }
 
 #profile ul.buttons li {
-  min-width: 207px;  
+  min-width: 207px;
 }
 
 #profile .ui-tooltip, .qtip{
@@ -76,7 +76,7 @@ div .divider {
 
 #profile #education-form select,
 #profile #employment-form select {
-  width: 104px; 
+  width: 104px;
 }
 
 #profile input[type="checkbox"] {
@@ -209,7 +209,7 @@ div .divider {
   width: 200px;
   height: 225px;
   display: inline-block;
-  vertical-align: middle; 
+  vertical-align: middle;
 }
 
 #profile #sidebar-container ul {
@@ -297,7 +297,7 @@ div .divider {
   height: 100px;
   margin: 10px 0px 10px 15px;
   display: inline-block;
-  vertical-align: middle;  
+  vertical-align: middle;
 }
 
 .relative {
@@ -329,7 +329,7 @@ div .divider {
   list-style-image: url("/application/images/icon/icon-add-blue.png");
 }
 
-#profile div.instance-title a 
+#profile div.instance-title a
 {
   font-size: 13px;
   font-weight: bold;
@@ -447,4 +447,10 @@ a.button.yellow
 #profile .featured-skill
 {
   display:inline-block;
+}
+
+#profile #settings-link
+{
+  color: inherit;
+  text-decoration: none;
 }

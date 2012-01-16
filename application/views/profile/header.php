@@ -19,8 +19,14 @@
         <?= $user->displayName(true) ?>
       </div>
       <div class = "span-12 last country">
-        <img class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
-        <?= $user->address()->country()->_html->name ?>
+        <? if($edit): ?>
+        <a id="settings-link" href="<?= site_url('settings') ?>">
+        <? endif ?>
+          <img class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
+          <?= $user->address()->country()->_html->name ?>
+        <? if($edit): ?>
+        </a>
+        <? endif ?>
         <!-- <span class = "divider"></span>
         Local Time -->
       </div>
