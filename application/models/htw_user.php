@@ -2738,6 +2738,9 @@ class HTW_User extends BaseModel
 
       $this->password = md5( $password );
 
+      if( !empty($this->fb_id) and is_numeric($this->fb_id) )
+        $this->confirmed = 1;
+
       // Save the user
       if( $this->save() )
       {
@@ -2752,30 +2755,32 @@ class HTW_User extends BaseModel
 
         // Default notification settings
         $this->notifications = $this->defaultSettings();
+       
+        if( !is_numeric( $this->fb_id ) )
+        { 
+          // Send a confirmation email
+          $ci->load->helper('email');
+          $data['user'] = $this;
+          $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+          if( $nameGenerated )
+          {
+            $data['view'] = 'emails/new-user';
+            $data['temp_password'] = $password;
+            $data['user_name'] = $username;
+          }
+          else
+            $data['view'] = 'emails/confirmation';
+          sendEmail($data);
 
-        // Send a confirmation email
-        $ci->load->helper('email');
-        $data['user'] = $this;
-        $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-        if( $nameGenerated )
-        {
-          $data['view'] = 'emails/new-user';
-          $data['temp_password'] = $password;
-          $data['user_name'] = $username;
+          //Log that confirmation email was sent
+          $ci->load->model('systemlog', 'systemlog', true);
+          $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
         }
-        else
-          $data['view'] = 'emails/confirmation';
 
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
 
         $this->searchAcceptance();
-
-        sendEmail($data);
-
-        //Log that confirmation email was sent
-        $ci->load->model('systemlog', 'systemlog', true);
-        $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
 
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
