@@ -184,6 +184,7 @@ class Address extends BaseModel
           $active_address = $active_address->row();
           if (($this->country_id != $active_address->country_id) || ($this->state != $active_address->state))
           {
+            $this->date = date('Y-m-d H:i:s');
             $this->create();
           }
           else
