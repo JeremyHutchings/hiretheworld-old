@@ -7,24 +7,6 @@
 <div class = "span-15 append-bottom education" id = "section-container">
   <div class = "span-15">
     <div class = "span-8 last header-lg">Education</div>
-    <? if( $edit ): ?>
-      <div class = "span-7 last align-right relative">
-        <span class = "relative">
-          <div class = "arrow-right"></div>
-          <div class="span-4 privacy-setting align-left" id="education">
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
-            <div class = "span-4 clickable <?= $user->privacyLevel('education', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
-        </span>
-        <a href="#" class = "icon icon-move-down <?= $sort_order == $numberOfSections?'hidden':'' ?>">Move Down</a>
-        <a href="#" class = "icon icon-move-up <?= $sort_order == 1?'hidden':'' ?>">Move Up</a>
-        <?= form_hidden('sort_order', $sort_order) ?>
-        <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
-      </div>
-    <? endif ?>
   </div>
   <hr class = "section-divider">
   <div class = "span-15" id = "sub-section">
@@ -61,5 +43,23 @@
       <a href="#" class="add-info" id = "add-info">+Show the world any formal training, certificates or degress you've received</a>
     <? endif ?>
   </div>
+  <? if( $edit ): ?>
+      <div class = "span-15 last align-right relative">
+        <span class = "relative">
+          <div class = "arrow-right"></div>
+          <div class="span-4 privacy-setting align-left" id="education">
+            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
+            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
+            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
+            <div class = "span-4 clickable <?= $user->privacyLevel('education', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
+          </div>
+          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+        </span>
+        <a href="#" class = "icon icon-move-down <?= $sort_order == $numberOfSections?'hidden':'' ?>">Move Down</a>
+        <a href="#" class = "icon icon-move-up <?= $sort_order == 1?'hidden':'' ?>">Move Up</a>
+        <?= form_hidden('sort_order', $sort_order) ?>
+        <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
+      </div>
+    <? endif ?>
 </div>
 <? endif ?>

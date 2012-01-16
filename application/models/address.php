@@ -63,7 +63,7 @@ class Address extends BaseModel
     {
       if( is_null($date) ) $date = date('Y-m-d H:i:s');
 
-      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('date', 'desc')->limit(1)->get('addresses');//
+      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('change_date', 'desc')->limit(1)->get('addresses');//
       if ($res->num_rows()>0)
       {
         $this->load($res->row());

@@ -114,4 +114,10 @@ $(function(){
       });
     }
   });
+
+  if($('#startTab').val() == "portfolio")
+    $('ul#tabs li#portfolio').click();
+  else if($('#startTab').val() == "feedback")
+    $('ul#tabs li#feedback').click();
+
 })

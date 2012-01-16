@@ -272,7 +272,7 @@ class Scripts extends CI_Controller {
       $this->htw_user->read($user->id);
       $this->htw_user->recordSystemMessageAction('complete_subscription', 'close');
       echo $user->id;
-    }   
+    }
   }
 
   /*function sendMail()

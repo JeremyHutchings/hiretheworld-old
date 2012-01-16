@@ -40,7 +40,7 @@ function updateSection(section, name, id) {
   currentForm.section = section;
 
   section.parents('div#section-container').find('a.add-info').hide();
-  
+
   $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
   {
     section.show().html(data);
@@ -96,7 +96,7 @@ function deleteSection(name, section, id) {
       }
       else
         section.remove();
-      
+
     }
     $.modal.close();
 
@@ -116,7 +116,7 @@ function submitForm() {
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
   var form = $('form#'+name+'-form');
-  
+
   form.validate({
     messages: {
       image: {
@@ -135,10 +135,10 @@ function submitForm() {
           break;
         default :
           feedbackPlacement(error, element);
-      } 
+      }
     }
   });
-  
+
   if(!form.valid()) return;
   loader();
 
@@ -218,7 +218,7 @@ function submitForm() {
       console.log(arguments);
       $.modal.close();
       $('div#overlay').hide();
-    } 
+    }
   });
 }
 
@@ -234,7 +234,7 @@ function closeOther(){
   overview.find('a.add-info').show();
 }
 
-function onEditHandler(){  
+function onEditHandler(){
   if( $('input[name="present"]').is(':checked') )
     $('select[name="end_month"],select[name="end_year"]').parent().hide();
 }
@@ -282,13 +282,13 @@ function addAutocomplete(section, minChars, multiple){
     minChars: minChars,
     multipleSeparator: ', ',
     selectFirst: false,
-    formatItem: function(row) 
+    formatItem: function(row)
     {
       return row.name;
     },
     formatResult: function(row)
     {
-      return row.name; 
+      return row.name;
     }
   });
 }
@@ -346,13 +346,13 @@ $(function(){
     if($(this).hasClass('icon-profile-edit'))
       if($(this).parents('div#section-container').find('div#body-edit').is(':visible'))
         return;
-    $(this).removeClass('active');  
+    $(this).removeClass('active');
   });
 
   $('a#edit-info').live('click', function(ev){
     ev.preventDefault();
     closeOther();
-    parent = $(this).parents('div#section-container');
+    var parent = $(this).parents('div#section-container');
     updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());
     parent.find('#sub-section').find('#body').hide();
   });
@@ -361,7 +361,7 @@ $(function(){
     ev.preventDefault();
     $(this).addClass('active');
     closeOther();
-    parent = $(this).parents('div#section-container');
+    var parent = $(this).parents('div#section-container');
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
 
@@ -372,10 +372,10 @@ $(function(){
     if($(ev.target).closest('div').hasClass('ui-datepicker') || $(ev.target).parents('div.ui-datepicker').length > 0) return;
 
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
-  
+
     // do we want portfolio to be submitted as well when click away?
-    if(currentForm.section.is(':visible') 
-    && $(ev.target).closest('#body-edit').length == 0 
+    if(typeof currentForm.section === 'object' && currentForm.section.is(':visible')
+    && $(ev.target).closest('#body-edit').length == 0
     && $(ev.target).closest('#body-add').length == 0 ){
       submitForm();
       return;
@@ -443,8 +443,8 @@ $(function(){
           element2.find('a.icon-move-up').hide();
         }
         if(nextposition == size){
-          element1.find('a.icon-move-down').show();
-          element2.find('a.icon-move-down').hide();
+          element2.find('a.icon-move-down').show();
+          element1.find('a.icon-move-down').hide();
         }
       }
     });
@@ -496,7 +496,7 @@ $(function(){
       error: function(){$.modal.close();}
     });
   });
-  
+
   // keyword description
   $('textarea#keyword_description').height($('div.placeholder#keyword').height());
 
@@ -550,7 +550,7 @@ $(function(){
     $(this).hide();
     $('textarea#status').show().focus();
   });
-  
+
   portfolioAction();
   // get the selected value
   var input_keyword = $('input[name="input_keyword"]').val();
@@ -574,9 +574,9 @@ $(function(){
     $('ul#tabs li#'+tab.attr('id')).addClass('current');
 
     if(tab.attr('id') != 'overview')
-      $('div#sidebar-container').hide(); 
+      $('div#sidebar-container').hide();
     else
-      $('div#sidebar-container').show(); 
+      $('div#sidebar-container').show();
 
     var body = section.find('div#body-add');
     if(section_name == 'about')
@@ -604,9 +604,9 @@ $(function(){
     $('ul#tabs li').removeClass('current');
     $('ul#tabs li#portfolio').addClass('current');
     $('div.portfolio#section-container a#add-info').click();
-    $('div#sidebar-container').hide(); 
+    $('div#sidebar-container').hide();
   });
-    
+
   $('input[name="present"]').live('click', function(ev)
   {
     $('select[name="end_month"],select[name="end_year"]').parent().toggle();
