@@ -124,10 +124,10 @@ class File extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
-    
+
     if( $this->hashed_name ) $name = $this->hashed_name;
     else $name = $this->name;
-      
+
     if( $this->in_bucket )
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
     else
@@ -239,7 +239,7 @@ class File extends BaseModel
     $contents = file_get_contents($this->temp_path);
     $file_type = get_mime_by_extension($this->temp_path);
     $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
-    
+
     if( $ret )
     {
       unlink($this->temp_path);
@@ -262,7 +262,7 @@ class File extends BaseModel
       break;
     }
   }
-  
+
   public function ownedBy($user)
   {
     if( is_object($user) ) $user_id = $user->id;
@@ -274,8 +274,8 @@ class File extends BaseModel
   public function delete($deleteFromS3 = false)
   {
     $this->deleted = 1;
-    
-    if ( $deleteFromS3 == true ) 
+
+    if ( $deleteFromS3 == true )
     {
       $ci = &get_instance();
       $ci->load->library('s3');
