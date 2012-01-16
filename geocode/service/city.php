@@ -144,10 +144,10 @@
         switch ($pMode)
         {
           case 0 :
-            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND $field = :city$key";
+            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m ON g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc AND m.admin1=a.code WHERE m.fclass='P' AND $field = :city$key";
             break;
           case 1 :
-            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m on g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc WHERE m.fclass='P' AND $field = :city$key";
+            $query .= "SELECT DISTINCT m.latitude, m.longitude, m.name AS city, IFNULL(a.short, a.region) AS state, m.country, m.fclass AS fc FROM (geonames_alt AS g INNER JOIN geonames_main AS m ON g.geonameid=m.id) INNER JOIN geonames_admin1codes2 AS a ON m.country=a.cc WHERE m.fclass='P' AND $field = :city$key";
             break;
           default :
             return false;
