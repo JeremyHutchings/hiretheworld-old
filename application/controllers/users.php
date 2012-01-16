@@ -172,11 +172,13 @@ class Users extends CI_Controller {
       $info = array( 'fb_id'=>$fb_user->id, 'user_name'=>$fb_user->username, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
       
       // If there is already an account here with the same email address, then set the fb_id, first and last name.
-      if( $this->auth_user->read(array('email_address'=>$email)) )
+      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) )
       {
         $this->auth_user->fb_id = $fb_user->id;
-        $this->auth_user->first_name = $fb_user->first_name;
-        $this->auth_user->last_name = $fb_user->last_name;
+        if( empty($this->auth_user->first_name) )
+          $this->auth_user->first_name = $fb_user->first_name;
+        if( empty($this->auth_user->last_name) )
+          $this->auth_user->last_name = $fb_user->last_name;
         $this->auth_user->save(); 
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
@@ -189,19 +191,21 @@ class Users extends CI_Controller {
       }
       if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
       {
-        $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_facebook']);
-        redirect('home/blank?fb_login_success=true', true);
+        $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_fb']);
+        redirect('home/blank?fb_login=true', true);
       }
+      elseif( $this->auth_user->exists() )
+        redirect('home/blank?fb_login=true', true);
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-        redirect('users/register'); 
+        redirect('home/blank?fb_login=true', true);
       }
     }
     else
     {
       $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-      redirect('users/register'); 
+      redirect('home/blank?fb_login=true', true);
     }
   }
 

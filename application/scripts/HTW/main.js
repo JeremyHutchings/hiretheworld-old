@@ -50,7 +50,7 @@ function checkLoginStatus( popup, p_window ) {
 }
 
 function closeWindow() {
- if( getParameterByName( 'fb_login_success' ) )
+ if( getParameterByName( 'fb_login' ) )
    window.close();
 }
 
