@@ -2,11 +2,14 @@
   /**
    * City Service
    *
-   * Requires a city.  If a country is supplied, then filter by country
-   * as well.
+   * Requires a city.
+   * - optionally filter by state (short or long forms)
+   * - optionally filter by country
    *
    * parameters:
    * - city: city name
+   * - st: state code (short form)
+   *   - state: state (long form)
    * - cc: country code (two character)
    */
 
@@ -36,6 +39,9 @@
         $this->input->cc = $this->countryToCC($this->input->cc);
         $this->input->cc = preg_replace('/\W/', '', $this->input->cc);
       }
+
+      // want st and/or state
+      $this->input->want(array('st', 'state'));
 
       // service function
       switch ($this->input->cc)
@@ -153,6 +159,17 @@
             return false;
         }
 
+        if (!is_null($this->input->st))
+        {
+          $params["st_s$key"] = $this->input->st;
+          $query .= " AND a.short = :st_s$key";
+        }
+        elseif (!is_null($this->input->state))
+        {
+          $params["st_l$key"] = $this->input->state;
+          $query .= " AND a.region = :st_l$key";
+        }
+
         if (!is_null($this->input->cc))
         {
           $params["country$key"] = $this->input->cc;
@@ -163,7 +180,7 @@
 
       // switch to the next mode if the current query fails
       $status = $this->genericQuery($query, $params);
-      if ($status === false)
+      if (($status === false) && is_null($this->input->st) && ($this->input->state))
       {
         $status = $this->geonames($pMode + 1);
       }
