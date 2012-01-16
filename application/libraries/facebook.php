@@ -107,9 +107,9 @@ class Facebook extends BaseFacebook
     try 
     {
       if( !empty($token) )
-        $profile = $this->api('/me?fields=id,first_name,last_name,email,username', array('access_token'=>$token));
+        $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$token));
       elseif( $this->getUser() )
-        $profile = $this->api('/me?fields=id,first_name,last_name,email,username&access_token='.$this->getAccessToken());
+        $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location&access_token='.$this->getAccessToken());
       else
         return false;
     } 
