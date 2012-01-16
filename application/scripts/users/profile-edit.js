@@ -52,7 +52,7 @@ function updateSection(section, name, id) {
 
     $('.___autoresizeclone').remove();
     $('textarea').autoResize();
-    $('input.date').datepicker({dateFormat: 'yy/mm/dd'});
+    $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
 
     $('a.btn-submit-'+name).click(function(ev){
       ev.preventDefault();
