@@ -42,8 +42,7 @@ $(function(){
     else
     {
       // infinity -> we should always set the upfront payment to 0
-      $('input[name="upfront_percent"]').val(0);
-      $('input[name="upfront_percent"]').keyup();
+      $('input[name="upfront_percent"]').val(0).keyup();
     }
   });
 
@@ -62,12 +61,31 @@ $(function(){
     $('input[name="draft"]').val(0);
     $('form#application').submit();
   });
+
   $('a#save-for-later').click(function(ev){
     ev.preventDefault();
     $('input[name="draft"]').val(1);
-    $('form#application').submit();
+    $('form#application').ajaxSubmit({
+      url: baseURL+'freelance/applications/ajaxSave',
+      dataType: 'json',
+      success: function(data) {
+        showMessage(data.message);
+      }
+    });
+  });
+
+  $('a.file-remover').live('click', fileRemover);
+  
+  $('input[name="attachment"]').live('change', function(ev){
+    ev.preventDefault();
+    $('input[name="draft"]').val(1);
+    $('form#application').ajaxSubmit({
+      url: baseURL+'freelance/applications/ajaxSave',
+      dataType: 'json',
+      success: function(data) {
+        if(data.success) fileAdder(data);
+        else showMessage(data.message);
+      }
+    });
   });
 });
-
-
-
