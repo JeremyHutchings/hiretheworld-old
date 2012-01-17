@@ -377,4 +377,29 @@ class reports {
 
     return $res;
   } // summaryCampaigns
+
+  /**
+   * notifications
+   *
+   * Generates users email notifications statistics 
+   *
+   * @return {array:object} : ->event_id, ->event_name, ->total_users, ->subscribed_users, ->sharing_users
+   */
+  function notifications()
+  {
+    $query = "
+       select event_id, '' event_name, count(*) total_users, sum(if(wants_email=1,1,0)) subscribed_users, sum(if(wants_sharing=1,1,0)) sharing_users from users_settings group by event_id";
+    
+    $ci = &get_instance();
+
+    $ci->load->model('notification');
+
+    $res = $ci->db->query($query)->result();
+    foreach( $res as $key => $value ) 
+    {
+      $value->event_name = notification::$_SUB_GROUPS[$value->event_id]['label'];
+    }
+
+    return $res;
+  } // notifications
 }
