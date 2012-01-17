@@ -55,7 +55,8 @@
 <? endif ?>
 
 <div id="checklist">
-  <?= $this->load->view('profile/updateChecklist') ?>
+  <? if($owns and $edit)
+      echo $this->load->view('profile/updateChecklist') ?>
 </div>
 
 <? if ( $edit or ( count($portfolioObj->all($user)) > 0 ) ): ?>

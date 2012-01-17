@@ -76,6 +76,7 @@ function updateSection(section, name, id) {
 
 function deleteSection(name, section, id) {
   loader();
+  $.ajaxSetup ({ cache: false});
   $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
     if(data.success == true)
     {
@@ -103,9 +104,10 @@ function deleteSection(name, section, id) {
     // update the checklist
     $.get($('#base_url').val()+'users/updateChecklist', function(data){
       $('div#checklist').html(data);
+      $('li.add-portfolio-item').slice(4).hide();
       var w = $(".progressFill").parent().width()*$("#completeness").val();
       $(".progressFill").width(w).show();
-    })
+    });
   });
 }
 
@@ -187,16 +189,17 @@ function submitForm() {
           if( name == 'skills'){
             $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
               $('div#featured-skills-container').html(data);
-            })
+            });
           }
         }
 
 	      // update the checklist
         $.get($('#base_url').val()+'users/updateChecklist', function(data){
             $('div#checklist').html(data);
+            $('li.add-portfolio-item').slice(4).hide();
             var w = $(".progressFill").parent().width()*$("#completeness").val();
             $(".progressFill").width(w).show();
-	      })
+	      });
 
         section.hide().html('');
         section.parents('div#section-container').find('a.add-info#add-info').remove();
@@ -314,7 +317,7 @@ $(function(){
     $(this).addClass('highlight');
     $(this).css('cursor', 'pointer');
     $(this).find('.icon').addClass('active');
-  })
+  });
   $('div#sub-section #body').live('click', function(){
     closeOther();
     updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
@@ -324,7 +327,7 @@ $(function(){
     $(this).removeClass('highlight');
     $(this).css('cursor', 'auto');
     $(this).find('.icon').removeClass('active');
-  })
+  });
 
   $('.featured-skill').live('click', function(){
     var skill = $(this).find('input[name="skill_id"]').val();
@@ -333,7 +336,7 @@ $(function(){
   });
 
   $('a.icon').live('mouseover', function(){
-    $(this).addClass('active');  
+    $(this).addClass('active');
   });
 
   $('a.icon').live('mouseout', function(){
@@ -539,7 +542,7 @@ $(function(){
     $(this).css('border', 'solid 2px #8A8A8A');
     $(this).css('cursor', 'pointer');
     $(this).css('background', 'white');
-  })
+  });
  $('div.placeholder#keyword').live('mouseout', function(){
     $(this).css('border', 'solid 2px transparent');
     $(this).css('background', 'transparent');
@@ -613,4 +616,4 @@ $(function(){
     if( $(this).is(':checked') )
       $('input[name="end_date"]').val('(NULL)');
   });
-})
+});
