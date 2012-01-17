@@ -604,6 +604,11 @@ $(function(){
     $('textarea[name="keyword_description"]').focus();
   });
 
+  $('li.add-portfolio-item a#add-hourly-wage').live('click', function(ev){
+    closeOther();
+    $('div.placeholder#hourly_rate').click();
+  });
+
   $('li.add-portfolio-item a#add-portfolio').live('click', function(ev){
     closeOther();
     $('div.page-container').hide();

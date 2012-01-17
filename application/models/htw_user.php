@@ -660,15 +660,15 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * 
-   * 
+   *
+   *
    */
   function saveAddressFromPayment()
   {
-	if(!$this->exists())
-	{
-		return false;
-	}
+  if(!$this->exists())
+  {
+    return false;
+  }
 
     $name = explode( ' ', $this->input->post('cardOwner'), 2 );
     if( empty( $this->first_name ) )
@@ -688,22 +688,22 @@ class HTW_User extends BaseModel
     }
     if (empty( $this->address()->city ))
     {
-      $this->address()->city = $this->input->post('city'); 
+      $this->address()->city = $this->input->post('city');
     }
     if (empty( $this->address()->zip_code ))
     {
-      $this->address()->zip_code = $this->input->post('postalCode'); 
+      $this->address()->zip_code = $this->input->post('postalCode');
     }
     if (empty( $this->address()->phone_number))
     {
-      $this->address()->phone_number = $this->input->post('phone'); 
+      $this->address()->phone_number = $this->input->post('phone');
     }
 
     if (empty( $this->address()->street))
     {
-      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2'); 
+      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2');
     }
-    
+
     if( !$this->address()->country()->exists() )
     {
       $this->address()->country_id = $this->country->id;
@@ -1770,7 +1770,7 @@ class HTW_User extends BaseModel
    * returns user's profile completeness index, from 0 to 1
    *
    * A user's profile completeness is calculated based on rules defined
-   * in #2525, first defined in #607, then in #1073, #1389.
+   * in #2445, first defined in #607, then in #1073, #1389.
    *
    * If $this->id is not currently available, return 0.
    *
@@ -1799,13 +1799,22 @@ class HTW_User extends BaseModel
     // confirm email is worth 5%
     $rate += $this->confirmed ? 0.05 : 0;
 
-    $rate += pivotNumber(0.20, $skillsCount, 0.05);
-    $rate += pivotNumber(0.10, $employmentCount, 0.05);
-    $rate += pivotNumber(0.10, $educationCount, 0.05);
-    $rate += pivotNumber(0.15, $portfolioCount, 0.05);
-    $rate += pivotNumber(0.10, $featuredSkillsCount, 0.05);
+    if($skillsCount == 1)
+      $rate += 0.10;
+    else if($skillsCount > 1)
+      $rate += 0.15;
+
+    //$rate += pivotNumber(0.20, $skillsCount, 0.05);
+    $rate += pivotNumber(0.10, $employmentCount, 0.10);
+    $rate += pivotNumber(0.05, $educationCount, 0.05);
+    //$rate += pivotNumber(0.15, $portfolioCount, 0.05);
+    $rate += pivotNumber(0.05, $featuredSkillsCount, 0.05);
     $rate += !empty($this->status) ? 0 : 0;
-    $rate += !empty($this->about) ? 0.15 : 0;
+    $rate += !empty($this->about) ? 0.10 : 0;
+
+    $rate += !empty($this->keyword_description) ? 0.10 : 0;
+    $rate += !empty($this->hourly_rate) ? 0.05 : 0;
+    $rate += !empty($this->avatar) ? 0.20 : 0;
 
     return $rate > 1 ? 1 : $rate;
   }
@@ -1825,11 +1834,11 @@ class HTW_User extends BaseModel
     case 'categories':
       return ( count($this->categories()) > 0 );
     case 'skills':
-      return ( count($this->skills()) > 3 );
+      return ( count($this->skills()) > 1 );
     case 'employment':
-      return ( count($this->employments()) > 1 );
+      return ( count($this->employments()) > 0 );
     case 'education':
-      return ( count($this->education()) > 1 );
+      return ( count($this->education()) > 0 );
     case 'availability':
       return !empty($this->availability);
     case 'title':
@@ -1849,7 +1858,9 @@ class HTW_User extends BaseModel
     case 'status':
       return !empty($this->status);
     case 'featured_skills':
-      return ($this->numberOfFeaturedSkills() > 1);
+      return ($this->numberOfFeaturedSkills() > 0);
+    case 'avatar':
+      return !empty($this->avatar);
     default:
       return false;
     }
