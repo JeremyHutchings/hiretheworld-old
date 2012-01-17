@@ -37,7 +37,7 @@ class Tasks extends CI_Controller {
       $url = parse_url($url);
       $query_array = explode_query_array($url['query']);
       $max_date = $query_array['endtime'] / 1000;
-      $start_date = strtotime(' -1 days', $max_date);
+      $start_date = strtotime(' -30 days', $max_date);
       $end_date = $max_date;
 
       $query_array['user_starttime'] = number_format( $start_date * 1000, 0, '', '');
@@ -56,10 +56,12 @@ class Tasks extends CI_Controller {
         while( $zip_entry = zip_read($zip_handler) )
         {
           $file_name = zip_entry_name($zip_entry);
+          
           $file_size = zip_entry_filesize($zip_entry);
           zip_entry_open($zip_handler, $zip_entry );
           $data = $this->csv->parse_text( zip_entry_read($zip_entry, $file_size) );
-          if( strpos($file_name, '_views_1') )
+
+          if( strpos($file_name, '_views_1'))
             $this->entry->saveViews( $data ); 
           elseif( strpos($file_name, '_referrers_1') )
             $this->entry->saveReferrers( $data ); 
@@ -70,21 +72,23 @@ class Tasks extends CI_Controller {
         }
       }
       $processed_objects++;
-      
     }
 
    /* if( $url_array['starttime'] > $url_array['user_starttime'] )
       $url_array['user_starttime'] = $url_array['starttime'];
     if( $url_array['endtime'] < $url_array['user_endtime'] )
       $url_array['user_endtime'] = $url_array['endtime'];
-    $url_query = '';*/
+    $url_query = '';
+    */
+    /*
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'arash@hiretheworld.com';
     $data['user'] = $this->user;
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Youtube Stats Cron Complete';
-    sendEmail($data, false);     
+    sendEmail($data, false);  
+    */  
   }
   
   function weeklyBonus( $verification = null )

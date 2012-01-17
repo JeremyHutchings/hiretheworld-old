@@ -484,6 +484,58 @@ class VT_Entry extends BaseModel
   }
 
   /**
+   * Returns last available date in the database for this entry
+   * if no date exists returns 30 days in the past from today
+   */
+  public function getLastAvailableViewsDate()
+  {
+    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_views');
+    if($result->num_rows() > 0)
+    {
+     return $result->row()->date;
+    }
+    else
+    {
+      return date('Y-m-d' ,strtotime('-30 days'));
+    }
+  }
+
+  /**
+   * Returns last available date in the database for this entry
+   * if no date exists returns 30 days in the past from today
+   */
+  public function getLastAvailableReferrersDate()
+  {
+    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_referrers');
+    if($result->num_rows() > 0)
+    {
+     return $result->row()->date;
+    }
+    else
+    {
+      return date('Y-m-d' ,strtotime('-30 days'));
+    }
+  }
+
+
+  /**
+   * Returns last available date in the database for this entry
+   * if no date exists returns 30 days in the past from today
+   */
+  public function getLastAvailableViewTypesDate()
+  {
+    $result =  $this->db->select('date')->order_by('date','desc')->where(array('entry_id'=>$this->id))->limit(1)->get('vt_entries_view_types');
+    if($result->num_rows() > 0)
+    {
+     return $result->row()->date;
+    }
+    else
+    {
+      return date('Y-m-d' ,strtotime('-30 days'));
+    }
+  }
+
+  /**
    * Saves the views from youtube into the database.
    *
    * @param array $data : An array of arrays that contains youtube stats
@@ -493,13 +545,19 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('country', 'country', true);
+    
+    $lastDate = $this->getLastAvailableViewsDate();
     foreach( $data as $row )
     {
-      if( $row['Views'] > 0 )
+
+      if( $row['Views'] > 0 && strtotime($row['Date']) > strtotime($lastDate) )
       {
+        
         $ci->country->readByCode( $row['Region'] );
-        $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'views'=>$row['Views'], 'unique_users'=>$row['Unique users'], 'comments'=>$row['Comments'], 'date'=>$row['Date']);
-        $this->db->insert('vt_entries_views', $values);
+        if( !$ci->country->exists() )
+          $ci->country->readByCode('ZZ');
+          $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'views'=>$row['Views'], 'unique_users'=>$row['Unique users'], 'comments'=>$row['Comments'], 'date'=>$row['Date']);
+          $this->db->insert('vt_entries_views', $values);
       }
     }
   }
@@ -764,13 +822,17 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('country', 'country', true);
+    $lastDate = $this->getLastAvailableReferrersDate();
+
     foreach( $data as $row )
     {
       $source = url_cleanup($row['Detail']);
       $referrer = self::referralType( $row['Source type'] );
-      if( $row['Referred views'] > 0 and isset( $referrer ) )
+      if( $row['Referred views'] > 0 and isset( $referrer ) && strtotime($row['Date']) > strtotime($lastDate) )
       {
         $ci->country->readByCode( $row['Region'] );
+        if( !$ci->country->exists() )
+          $ci->country->readByCode('ZZ');
         $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>$referrer->id, 'source'=>self::sourceType($source)->id, 'views'=>$row['Referred views'], 'date'=>$row['Date']);
         $this->db->insert('vt_entries_referrers', $values);
       }
@@ -787,11 +849,14 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('country', 'country', true);
+    $lastDate = $this->getLastAvailableViewTypesDate();
     foreach( $data as $row )
     {
-      if( $row['Views'] > 0 )
+      if( $row['Views'] > 0  && strtotime($row['Date']) > strtotime($lastDate) )
       {
         $ci->country->readByCode( $row['Region'] );
+        if( !$ci->country->exists() )
+          $ci->country->readByCode('ZZ');
         $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>self::viewType($row['Player location'])->id, 'views'=>$row['Views'], 'date'=>$row['Date']);
         $this->db->insert('vt_entries_view_types', $values);
       }
