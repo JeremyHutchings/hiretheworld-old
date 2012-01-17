@@ -70,8 +70,8 @@ div .divider {
 
 #profile .approval_badge {
   position: absolute;
-  left: 60px;
-  top: 55px;
+  left: 100px;
+  top: 100px;
 }
 
 #profile #education-form select,

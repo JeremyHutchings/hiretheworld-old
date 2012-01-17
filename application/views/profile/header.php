@@ -11,7 +11,7 @@
       <? $badge = $user->htwApproved(); ?>
       <? if( $badge ): ?>
         <img src="<?= $badge->url(); ?>" class="approval_badge" alt="">
-        <span class = "approval_badge_tooltip">HiretheWorld Approvided Freelancer</span>
+        <span class = "approval_badge_tooltip hidden">HiretheWorld Approvided Freelancer</span>
       <? endif ?>
     </div>
     <div class ="span-12 prepend-quarter last">
