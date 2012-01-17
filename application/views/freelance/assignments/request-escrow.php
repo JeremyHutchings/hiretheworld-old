@@ -1,6 +1,6 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div class="span-17 prepend-1 append-1">
-  <form id="payment-form" action="<?= site_url('freelance/assignments/processEscrowRequest') ?>" method="post">
+  <form id="escrow-form" action="<?= site_url('freelance/assignments/processEscrowRequest') ?>" method="post">
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
     <?= form_hidden('receiver', '', 'class="forget"') ?>
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>

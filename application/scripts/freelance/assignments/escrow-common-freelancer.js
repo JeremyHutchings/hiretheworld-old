@@ -1,6 +1,6 @@
 $(function()
 {
-  $('form#payment-form').validate({
+  $('form#escrow-form').validate({
     onkeyup: false,
     rules: {
       'amount':{
@@ -12,7 +12,25 @@ $(function()
     },
     messages: {
       'amount':{
-        min: 'Amount paid must be at least $10',
+        min: 'Escrow amount request must be at least $10',
+        max: 'Escrow amount request must not exceed $1,000,000'
+      }
+    }
+  });
+
+  $('form#payment-form').validate({
+    onkeyup: false,
+    rules: {
+      'amount':{
+        required: true,
+        number: true,
+        min: 1,
+        max: 1000000
+      }
+    },
+    messages: {
+      'amount':{
+        min: 'Amount paid must be at least $1',
         max: 'Amount paid must not exceed $1,000,000'
       }
     }
@@ -20,7 +38,7 @@ $(function()
 
   $('a#btn-submit').live('click',function(ev) {
     ev.preventDefault();
-    $('form#payment-form').submit();
+    $(this).closest('form').submit();
   });
 
 });
