@@ -229,6 +229,17 @@
               <?
                 $assignment = $assignmentObject->load($assignment);
                 $person = $assignment->provider();
+
+                $employer_id = $assignment->client()->id;
+                $freelancer_id = $assignment->application()->provider_id;
+                $project_id = $assignment->project_get_project_id();
+
+                $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+                $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
+
+                $to_date = new stdClass;
+                $to_date->total = $employer_paid->debit;
+                $to_date->escrow = $freelancer_paid->credit;
               ?>
               <div class="contract">
                 <div class="avatar span-1">
@@ -243,22 +254,35 @@
                   </a>
                 </div>
                 <div class="contract-title span-5 last">
-                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom">
+                  <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>" title="View Workroom" class="username">
                     <?= $person->_html->displayName(false) ?>
                     <? if( $assignment->application()->provider_title ): ?>
                       <?= ', '.$assignment->application()->_html->provider_title ?>
                     <? endif ?>
                   </a>
-                  <br/>Paid to Date: <?= money($assignment->paidToDate($this->auth_user)) ?>
+                  <div><a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id).'#message-form' ?>" class="icon-messages">send message</a></div>
+                  <div><a href="<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>" class="icon-payments">paid to date: <?= money($to_date->total) ?></a></div>
                 </div>
                 <div class="span-6 last">
                   <?= $assignment->_html->status() ?><br />
-                  <a class="action yellow tiny" href="<?= site_url('freelance/assignments/discussion/'.$assignment->id).'#message-form' ?>">
-                    send message
-                  </a>
-                  <a class="action yellow tiny" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    view workroom
-                  </a>
+                  <div class="action-container">
+                    <? if (false): // if there are new message: TODO ?>
+                      <a class="action yellow tiny" href="<?= site_url('freelance/assignments/discussion/'.$assignment->id) ?>">
+                        view new messages
+                      </a>
+                    <? else: ?>
+                      &nbsp;
+                    <? endif ?>
+                  </div>
+                  <div class="action-container">
+                    <? if (Ledger::listTransactionIds($employer_id, $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed'])): ?>
+                      <a class="action yellow tiny" href="<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>">
+                        view payment requests
+                      </a>
+                    <? else: ?>
+                      &nbsp;
+                    <? endif ?>
+                  </div>
                 </div>
               </div>
               <? endforeach ?>
