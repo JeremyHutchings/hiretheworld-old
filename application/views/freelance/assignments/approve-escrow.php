@@ -12,7 +12,7 @@
       <span class="span-3-5 prepend-half bold" id="fee-amount"><?= money($amounts->htw) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last">
+    <div class="span-15 prepend-top last<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">+ Estimated Tax</span>
       <span class="span-3-5 prepend-half bold" id="tax-amount"><?= money($amounts->tax) ?></span>
     </div>
