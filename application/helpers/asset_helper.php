@@ -787,7 +787,7 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = $viewCSS;
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/view.css'));
       $assets['scripts'] = array('freelance/jobs/view.js');
       break;
     case 'freelance/jobs/applicants':
