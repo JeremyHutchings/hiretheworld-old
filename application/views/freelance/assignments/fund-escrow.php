@@ -10,7 +10,10 @@
       <?= form_label('Amount:', '', array('class'=>'span-4 last align-right')) ?>
       <span style="color: red; float: left; margin-right: 5px;"> *</span>
       <span class="dollar-sign">$</span>
-      <?= form_input('amount','','class="required number" autocomplete=off') ?>
+      <div class="span-10">
+        <?= form_input('amount','','class="required number" autocomplete=off') ?>
+        <br />minimum escrow amount is $10.00
+      </div>
     </div>
 
     <div class="span-15 prepend-top last">
