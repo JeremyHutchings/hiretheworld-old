@@ -156,6 +156,10 @@ function submitForm() {
           else
             $('a.icon-profile-add#edit-info').hide();
         }
+        else if(name == 'hourly-rate')
+        {
+          $('#hourly-rate').html(data.view);
+        }
         else{
           if(section.attr('id') == 'body-edit')
           {
@@ -616,4 +620,33 @@ $(function(){
     if( $(this).is(':checked') )
       $('input[name="end_date"]').val('(NULL)');
   });
-});
+
+  $('div.placeholder#hourly_rate').live('click', function(){
+    $(this).hide();
+    $('input#hourly_rate').show();
+    $('input#hourly_rate').focus();
+    currentForm.name = 'hourly-rate';
+    currentForm.section = $('div#hourly_rate');
+  });
+
+ $('div.placeholder#hourly_rate').live('mouseover', function(){
+    $(this).css('border', 'solid 2px #8A8A8A');
+    $(this).css('cursor', 'pointer');
+    $(this).css('background', 'white');
+  });
+ $('div.placeholder#hourly_rate').live('mouseout', function(){
+    $(this).css('border', 'solid 2px transparent');
+    $(this).css('background', 'transparent');
+    $(this).css('cursor', 'default');
+  });
+  
+  $('input[type="text"]#hourly_rate').live('focusout', function(){
+    submitForm();
+    return;
+  });
+  
+  $('').live('submit', function() {
+  
+  });
+  
+})

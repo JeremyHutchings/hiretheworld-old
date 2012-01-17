@@ -18,7 +18,7 @@
       <div class = "span-12 last header-xlg">
         <?= $user->displayName(true) ?>
       </div>
-      <div class = "span-12 last country">
+      <div class = "country">
         <? if($edit): ?>
         <a id="settings-link" href="<?= site_url('settings') ?>">
         <? endif ?>
@@ -29,6 +29,9 @@
         <? endif ?>
         <!-- <span class = "divider"></span>
         Local Time -->
+      </div>
+      <div id = "hourly-rate" class="last">
+        <?= $this->load->view('profile/hourly-rate-section'); ?>
       </div>
       <hr>
       <? if($edit): ?>

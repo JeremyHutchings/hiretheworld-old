@@ -1945,6 +1945,30 @@ class Users extends CI_Controller {
     }
   }
 
+  public function updateHourlyRate()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->auth_user->hourly_rate = $this->input->post('hourly_rate');
+      $this->auth_user->save();
+      $data['edit'] = true;
+      $data['user'] = $this->auth_user;
+      $ret = array(
+          'success' => true,
+          'view' => $this->load->view('profile/hourly-rate-section', $data, true)
+      );
+    }
+    else
+    {
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
+    }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
+  }
+
   public function setNoStandards()
   {
     if(!$this->input->cookie('no_standards'))
