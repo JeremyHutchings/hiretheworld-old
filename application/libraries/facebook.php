@@ -173,4 +173,13 @@ class Facebook extends BaseFacebook
     }
     return true;
   }
+
+  public function fql( $url, $access_token = null )
+  {
+    if( !empty($access_token) )
+      $url = self::$DOMAIN_MAP['graph'].'fql?q='.urlencode( $url ).'&access_token='.$this->getAccessToken();
+    else
+      $url = self::$DOMAIN_MAP['graph'].'fql?q='.urlencode( $url );
+    return json_decode( file_get_contents( $url ) ); 
+  }
 }

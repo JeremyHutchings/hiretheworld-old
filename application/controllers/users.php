@@ -180,17 +180,28 @@ class Users extends CI_Controller {
         if( empty($this->auth_user->last_name) )
           $this->auth_user->last_name = $fb_user->last_name;
         $this->auth_user->save(); 
+
+        // If the user doesn't have an address, then make sure 
+        // we get their address from facebook and save it 
+        if( !$this->auth_user->address()->exists() )
+          $this->addressFromFB( $fb_user ); 
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
       elseif( $this->auth_user->read(array('user_name'=>$fb_user->username)) )
       {
-        $this->auth_user->clear();
-        $this->auth_user->load( $info );
-        $info['user_name'] = $this->auth_user->generateUsername();
+        if( $this->auth_user->fb_id == $fb_user->id )
+          $this->session->set_userdata('auth_user_id', $this->auth_user->id);
+        else
+        {
+          $this->auth_user->clear();
+          $this->auth_user->load( $info );
+          $info['user_name'] = $this->auth_user->generateUsername();
+        }
       }
       if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
       {
+        $this->addressFromFB( $fb_user ); 
         $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_fb']);
         redirect('home/blank?fb_login=true', true);
       }
@@ -1894,6 +1905,34 @@ class Users extends CI_Controller {
       $temp[$country->id] = $country->name;
 
     return $temp;
+  }
+
+  /**
+  * addressFromFB
+  * This function creates an address for a user
+  * based on fb information
+  *
+  */
+  private function addressFromFB( $fb_user )
+  {
+    $this->load->model('address');
+    $this->load->model('country');
+    $this->load->model('province');
+
+    $fb_address = $this->facebook->fql('SELECT current_location FROM user WHERE uid='.$fb_user->id, true)->data;
+    $fb_address = $fb_address[0]->current_location;
+    $this->address->city = $fb_address->city;
+    $this->country->read( array('name'=>$fb_address->country) );
+    $this->address->country_id = $this->country->id;
+    $this->address->state = $fb_address->state;
+    if( $this->country->code == 'CA' or $this->country->code == 'US' )
+    {
+      $this->province->read( array('name'=>$fb_address->state, 'country_id'=>$this->country->id) );
+      if( $this->province->exists() )
+        $this->address->state = $this->province->code;
+    }
+    $this->address->user_id = $this->auth_user->id;
+    return $this->address->save(); 
   }
 }
 ?>
