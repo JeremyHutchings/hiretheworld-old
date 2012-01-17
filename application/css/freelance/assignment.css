@@ -346,3 +346,16 @@ border: thin solid red;
 .workroom .t-file {
   width: 300px;
 }
+
+/*----------------------------------------
+ *
+ * escrow pages layout
+ *
+ ----------------------------------------*/
+.workroom .unpaid-warning span {
+  background-color: #ffff00;
+}
+
+.workroom .unpaid-warning-amount {
+  font-weight: bold
+}

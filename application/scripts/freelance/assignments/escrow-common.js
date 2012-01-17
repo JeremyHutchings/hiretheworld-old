@@ -13,6 +13,23 @@ $(function()
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
     $('span#total-charge').html('$' + total_charge.toFixed(2));
+
+    // warn if total_charge > unpaid amount
+    var unpaid_amount = $('#unpaid-warning-amount').html();
+    unpaid_amount = unpaid_amount.replace(/[^\d\.]+/g, '');
+
+    amount = parseFloat(Number(amount).toFixed(2));
+    unpaid_amount = parseFloat(Number(unpaid_amount).toFixed(2));
+
+    if (amount > unpaid_amount)
+    {
+      $('.unpaid-warning').show();
+    }
+    else
+    {
+      $('.unpaid-warning').hide();
+    }
+
   });
 
 });
