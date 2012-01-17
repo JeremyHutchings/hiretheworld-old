@@ -155,7 +155,7 @@ class File extends BaseModel
   /**
    * uploads the file passed along with the form data
    */
-  public function upload($field, $source, $purpose, $allowedTypes = '*')
+  public function upload($field, $source, $purpose, $allowedTypes = '*', $autoRelease = true)
   {
     $this->clear();
 
@@ -185,7 +185,16 @@ class File extends BaseModel
 
       if( is_object($source) ) $sourceId = $source->getPK();
       else $sourceId = $source;
-
+      
+      // Sometimes we need a temporary file to stay on the HTW server
+      // a bit longer so that the application could perform an extra operation on it
+      // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
+      // we cannot guarantee that the file will stay in the temporary folder for a certain 
+      // time unless we explicitly tell it to stay: in_bucket = 2
+      // If we do that, we must release the file after we done with it by using 'release()' method.
+      if( $autoRelease ) $this->in_bucket = 0;
+      else $this->in_bucket = 2;
+      
       $this->type = $this->type($purpose)->id;
       $this->source_id = $sourceId;
       $this->owner_id = $this->auth_user->id;
@@ -194,7 +203,6 @@ class File extends BaseModel
       $this->hashed_name = $file_data['file_name'];
       $this->temp_path = $file_data['full_path'];
       $this->save();
-      $this->saveToS3();
 
       $response = array(
         'success' => true,
@@ -207,6 +215,15 @@ class File extends BaseModel
     }
 
     return $response;
+  }
+
+  /**
+   * releases the file maknig it available for the S3 sending process
+   */
+  public function release()
+  {
+    $this->in_bucket = 0;
+    $this->save();
   }
 
   /**
