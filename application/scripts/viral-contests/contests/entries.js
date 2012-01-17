@@ -173,6 +173,10 @@ $(function() {
     ev.preventDefault();
     var url = $(this).closest("form").attr("action");
     $("#comment-form").ajaxSubmit({
+      beforeSubmit: function() {
+        $('#comment-form').validate();
+        return $('#comment-form').valid();
+      },
       success: function(data) {
         nowPlaying();
       }

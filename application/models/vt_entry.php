@@ -276,7 +276,8 @@ class VT_Entry extends BaseModel
 
   public function numberOfComments()
   {
-    return count($this->db->where(array('entry_id'=>$this->id))->get('vt_entries_comments')->result());
+    $this->db->join('comments', 'vt_entries_comments.comment_id=comments.id');
+    return count($this->db->where(array('entry_id'=>$this->id,'deleted' => '0'))->get('vt_entries_comments')->result());
   }
 
   public function numberOfVotes()

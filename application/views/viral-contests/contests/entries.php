@@ -72,7 +72,7 @@
         <? if ($this->auth_user->loggedIn()):?>
           <span class="comment-title">Comment</span>
           <form id="comment-form" action="<?= site_url('viral-contests/entries/addComment', true) ?>" method="post">
-            <textarea class="comment span-24 box" name="body"></textarea>
+            <textarea class="comment span-24 box required" name="body"></textarea>
             <?= form_hidden('entry_id','') ?>
             <div class="span-20" id="rules">
               <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a target="_blank" title="Help Center" href="http://hiretheworld.zendesk.com/anonymous_requests/new">Help Center</a> or through support@hiretheworld.com.</p>

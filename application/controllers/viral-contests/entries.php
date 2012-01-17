@@ -215,17 +215,20 @@ class Entries extends CI_Controller
   {
     if ( $this->auth_user->exists() )
     {
-      $this->load->model('comment', 'comment', true);
-      $this->entry->read( $this->input->post('entry_id') );
-      $this->comment->body = $this->input->post('body');
-      $this->comment->user_id = $this->auth_user->id;
-      $this->comment->date = date('Y-m-d H:i:s');
-      $this->comment->toVideo( $this->entry );
+      if($this->input->post('body'))
+      {
+        $this->load->model('comment', 'comment', true);
+        $this->entry->read( $this->input->post('entry_id') );
+        $this->comment->body = $this->input->post('body');
+        $this->comment->user_id = $this->auth_user->id;
+        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->toVideo( $this->entry );
 
-      //Youtube
-      $this->load->library('youtube');
-      $this->youtube->addComment($this->entry->identifier,
-                                  'Comment from HiretheWorld by ' . $this->auth_user->user_name . ': ' . "\r\n" . $this->input->post('body'));
+        //Youtube
+        $this->load->library('youtube');
+        $this->youtube->addComment($this->entry->identifier,
+                                    'Comment from HiretheWorld by ' . $this->auth_user->user_name . ': ' . "\r\n" . $this->input->post('body'));
+      }
     }
     else
     {
