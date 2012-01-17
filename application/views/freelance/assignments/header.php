@@ -12,7 +12,7 @@
   <? // Toolbar ?>
   <ul class="links">
     <li><a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id) ?>" class="icon-messages">Send a Message</a></li>
-  
+
   <? if( $this->auth_user->owns($job) ): ?>
     <? $user = $candidate; ?>
       <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
@@ -26,7 +26,7 @@
     <? endif ?>
   <? endif ?>
   </ul>
-  
+
   <? // Avatar and badges ?>
   <div id="avatar-container" class="span-2 last container align-center">
     <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>" class="font-blue">
@@ -56,7 +56,7 @@
 
     <? if( $this->auth_user->owns($job) ): ?>
       <span class="divider">&nbsp;</span>
-      <a href = "<?= site_url('profile/'.$user->_uri->user_name.'/portfolio') ?>">View Portfolio</a>
+      <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
       <? if($application->invited ): ?>
         <span class="divider">&nbsp;</span>
         <span class = "icon-invitation-applied">Invited contractor</span>
