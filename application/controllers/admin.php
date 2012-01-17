@@ -226,6 +226,11 @@ class Admin extends CI_Controller {
 
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
+      foreach( $data['users'] as $key => $value ) 
+      {
+        $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
+      }
+
       if( $method === 'export' )
       {
         //$this->load->helper('csv');
