@@ -1,6 +1,6 @@
 $(function(){
   $('ul#tabs li#overview').addClass('current');
-  
+
   $('a.portfolio-detail').click(function(ev){
     ev.preventDefault();
     $('div#body-add').hide();
@@ -32,15 +32,15 @@ $(function(){
     window.location.hash = name;
     $(this).parents('div#page-header').nextAll('div.page-container#'+name).show();
     if(name == 'overview')
-      $('div#sidebar-container').show(); 
+      $('div#sidebar-container').show();
     else if(name == 'feedback'){
       $('div#sidebar-container.portfolio').show();
-      $('div#sidebar-container.feedback').hide(); 
+      $('div#sidebar-container.feedback').hide();
     }
     else
-      $('div#sidebar-container').hide(); 
-      
-  }); 
+      $('div#sidebar-container').hide();
+
+  });
 
   $('a.view-tabs').click(function(ev){
     ev.preventDefault();
@@ -121,4 +121,19 @@ $(function(){
   else if(window.location.hash == "#feedback")
     $('ul#tabs li#feedback').click();
 
+
+  $("img.approval_badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.approval_badge_tooltip').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
 })
