@@ -1694,7 +1694,7 @@ class HTW_User extends BaseModel
    *    or gravatar depending on user's preference; if $avatar_type is anything
    *    else, returns path to gravatar
    */
-  public function avatar($avatar_type = null)
+  public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
     $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
@@ -1704,7 +1704,7 @@ class HTW_User extends BaseModel
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
       return $pic;
     else
-      return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?d=mm';
+      return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?s='.$size.'&d=mm';
   }
 
   /**
@@ -2476,7 +2476,7 @@ class HTW_User extends BaseModel
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
       break;
     case 'avatar':
-      if($this->avatar_type != 1)
+      if($this->avatar_type != self::$_AVATAR_TYPES['Gravatar.com'])
         return true;
       else if(!isset($this->email_address))
         return false;
@@ -2484,6 +2484,7 @@ class HTW_User extends BaseModel
       {
         $url = 'http://www.gravatar.com/avatar/'.md5(strtolower($this->email_address)).'?d=404';
         $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_HEADER, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_exec($ch);
         $error = curl_getinfo($ch, CURLINFO_HTTP_CODE);

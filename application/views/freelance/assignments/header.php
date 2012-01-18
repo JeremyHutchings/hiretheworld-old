@@ -30,7 +30,7 @@
   <? // Avatar and badges ?>
   <div id="avatar-container" class="span-2 last container align-center">
     <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>" class="font-blue">
-      <img src="<?= $user->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
+      <img src="<?= $user->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
     </a>
     <? $badge = $user->htwApproved(); ?>
     <? if ($badge): ?>

@@ -8,7 +8,7 @@
     <div class="span-3 last container">
       <div class="span-3 last">
         <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
-          <img src="<?= $contractor->avatar() ?>" class="profile_avatar" />
+          <img src="<?= $contractor->avatar(80) ?>" class="profile_avatar" />
         </a>
         <? $badge = $contractor->htwApproved(); ?>
         <? if( $badge ): ?>

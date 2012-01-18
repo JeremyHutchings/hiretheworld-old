@@ -4,9 +4,9 @@
   <div class = "span-15 frame grey last append-bottom" itemscope="itemscope" itemtype="http://schema.org/Person">
     <div class = "span-2 relative" id = "avatar-container">
       <? if($edit): ?>
-        <a href = "<?= site_url('settings')?>"><img itemprop="image" class="avatar" src="<?= $this->user->avatar() ?>" alt ="&nbsp"/></a>
+        <a href = "<?= site_url('settings')?>"><img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt ="&nbsp"/></a>
       <? else: ?>
-        <img itemprop="image" class="avatar" src="<?= $this->user->avatar() ?>" alt ="&nbsp"/>
+        <img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt ="&nbsp"/>
       <? endif ?>
       <? $badge = $user->htwApproved(); ?>
       <? if( $badge ): ?>
