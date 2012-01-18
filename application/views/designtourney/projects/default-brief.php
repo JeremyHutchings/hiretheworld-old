@@ -1,7 +1,7 @@
 <div id="brief" class="span-24 last append-bottom ">
   <!-- BRIEF BUTTON -->
 <ul id="tabs" class="buttons dark-grey light-grey expander">
-    <li class="first current" id="brief-button">
+    <li class="first" id="brief-button">
       <a href="#">Show Brief</a>
     </li>
     <? if( $this->auth_user->owns($project) and !$project->ended()): ?>
@@ -63,7 +63,7 @@
   <? endif ?>
   </div>
 
-  <div class="span-24 frame light-grey clear expander-content">
+  <div class="span-24 frame light-grey clear expander-content hidden">
     <!-- LEFT SECTION -->
     <div class="span-6 last">
       <h3>Project Type</h3>
