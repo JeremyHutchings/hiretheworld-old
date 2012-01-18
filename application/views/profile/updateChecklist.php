@@ -1,9 +1,9 @@
-<? $completeness = $this->auth_user->profileCompleteness() ?>
+<? $completeness = $this->auth_user->profile_completeness ?>
 <input id="completeness" type="hidden" value="<?= $completeness ?>" />
-  <? if ( round($completeness*100,0) < 100 ): ?>
+  <? if ( round($completeness) < 100 ): ?>
     <div class="span-7 progress"><div class="progressFill hide"></div></div>
     <strong class="left header-lg" id="progressLabel">
-      Profile Completeness:&nbsp;<?= round($completeness*100,0) ?>%&nbsp;
+      Profile Completeness:&nbsp;<?= round($completeness) ?>%&nbsp;
     </strong>
     <div class="span-7 small">To ensure a higher chance of getting an interview, complete the following:</div>
     <div id="profile-completion-checklist" class="span-6">

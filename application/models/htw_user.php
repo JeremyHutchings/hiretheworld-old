@@ -1574,6 +1574,7 @@ class HTW_User extends BaseModel
       {
         $this->confirmed = 1;
         $this->save();
+        $this->updateProfileCompleteness();
 
         return true;
       }
@@ -1694,7 +1695,7 @@ class HTW_User extends BaseModel
    *    or gravatar depending on user's preference; if $avatar_type is anything
    *    else, returns path to gravatar
    */
-  public function avatar($avatar_type = null)
+  public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
     $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
@@ -1704,7 +1705,7 @@ class HTW_User extends BaseModel
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
       return $pic;
     else
-      return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?d=mm';
+      return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?s='.$size.'&d=mm';
   }
 
   /**
@@ -1820,6 +1821,15 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Updates the profile_completeness column in the database
+   */
+  function updateProfileCompleteness()
+  {
+    $this->profile_completeness = $this->profileCompleteness() * 100;
+    $this->save();
+  }
+
+  /**
    * Returns 'true' if the profile category given in the argument is completed.
    * Default returns false.
    *
@@ -1873,7 +1883,7 @@ class HTW_User extends BaseModel
    */
   public function minProfileCompleteness()
   {
-    return $this->profileCompleteness() >= 0.75;
+    return $this->profile_completeness >= 75;
   }
 
   /**
@@ -1909,7 +1919,7 @@ class HTW_User extends BaseModel
     else
       $accepted = 0;
     }
-    $profile = $this->profileCompleteness() * 100; // Also saving profile completeness index for the search/sort
+    $profile = $this->profile_completeness; // Also saving profile completeness index for the search/sort
 
     $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
   }
@@ -2040,6 +2050,7 @@ class HTW_User extends BaseModel
   public function deleteSkill($skill_id)
   {
     $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill_id);
+    $this->updateProfileCompleteness();
   }
 
   /**
@@ -2478,7 +2489,7 @@ class HTW_User extends BaseModel
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
       break;
     case 'avatar':
-      if($this->avatar_type != 1)
+      if($this->avatar_type != self::$_AVATAR_TYPES['Gravatar.com'])
         return true;
       else if(!isset($this->email_address))
         return false;
@@ -2486,6 +2497,7 @@ class HTW_User extends BaseModel
       {
         $url = 'http://www.gravatar.com/avatar/'.md5(strtolower($this->email_address)).'?d=404';
         $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_HEADER, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_exec($ch);
         $error = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -2555,6 +2567,7 @@ class HTW_User extends BaseModel
     {
       unlink($avatar);
     }
+    $this->updateProfileCompleteness();
   }
 
   public function isActive()
@@ -2932,6 +2945,7 @@ class HTW_User extends BaseModel
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
 
+        $this->updateProfileCompleteness();
         $this->searchAcceptance();
 
         sendEmail($data);

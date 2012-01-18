@@ -23,7 +23,7 @@
         <? // HEADER > AVATAR ?>
         <div class="span-2 align-center" id = "avatar-container">
           <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
-            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
+            <img src="<?= $candidate->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
