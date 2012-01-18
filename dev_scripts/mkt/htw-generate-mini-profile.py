@@ -167,7 +167,7 @@ for c_user in r_users:
         s += '        <img src="%s%s.png" alt="" class="left" itemprop="image" />\n' % (avatar_url, c_user['user_name'])
 
         if c_user['htw_approved']:
-            s += '        <img class="approved" src="/application/images/badges/htw-approved.png" />\n'
+            s += '        <img class="approved" src="/application/images/badges/htw-approved.png" title="HiretheWorld Approved Freelancer" />\n'
 
         s += '      </div>\n'
         s += '      <div class="left">\n'
