@@ -87,6 +87,16 @@
       </div>
     </div>
   <? endif ?>
+  <div class="span-24 prepend-top frame border how-it-works">
+      <h2>How Design Contests Work</h2>
+      <ul class="center">
+        <a href="#"><li><img alt="list" src="<?= site_url('application/images/homepage-icons_18.png')?>" >Tell your Design <br /> Community what you need</li></a>
+        <a href="#"><li><img alt="world" src="<?= site_url('application/images/howitworks-contests-icons_06.png')?>" >Receive Designs <br /> From Around the World</li></a>
+        <a href="#"><li><img alt="speech bubble" src="<?= site_url('application/images/closed-contests_11.png')?>" >Give Feedback To Guide <br /> Designers Towards Your Goal</li></a>
+        <a href="#"><li class="last"><img alt="ribbon" src="<?= site_url('application/images/howitworks-contests-icons_03.png')?>" >Choose Your <br /> Favourite</li></a>
+      </ul>
+      <a href="#" id="learn-more" class="align-right">Learn more</a>
+  </div>
   <div class="span-24 prepend-top did-you-know">
     <h2>Did you know?</h2>
     <h3>Our clients use design contests for all of their graphic design needs, including:</h3>
