@@ -1,3 +1,5 @@
+var input_keyword = '';
+
 var currentForm = {
   name: '',
   section: ''
@@ -308,6 +310,27 @@ function addSkill(name){
   });
 }
 
+function updateKeywords(e) {
+  loader();
+  $('input[name="input_keyword"]').val(input_keyword);
+  $('form#keywordDescription-form').ajaxSubmit({
+    dataType: 'json',
+    success: function(data) {
+      $('textarea#keyword_description').hide().val(data.keyword_description);
+      $('div#update-btn-container').hide();
+      if(data.keyword_description_html == '')
+        $('div.placeholder#keyword').show().html('<i>Tell the world what skills you have...</i>');
+      else
+        $('div.placeholder#keyword').show().html(data.keyword_description_html);
+      $('input[name="input_keyword"]').val(data.input_keyword);
+      $.modal.close();
+      $('div#keyword-container').height($('div.placeholder#keyword').height()+16);
+      $('textarea#keyword_description').height($('div.placeholder#keyword').height());
+    },
+    error: function(){$.modal.close();}
+  });
+}
+
 $(function(){
   $('li.add-portfolio-item').slice(4).hide();
   var w = $(".progressFill").parent().width()*$("#completeness").val();
@@ -375,6 +398,13 @@ $(function(){
     if($(ev.target).closest('div').hasClass('ui-datepicker') || $(ev.target).parents('div.ui-datepicker').length > 0) return;
 
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
+
+    // Update 'about' section when click outside of it
+    if( !$(ev.target).is("textarea#keyword_description")
+    && !$(ev.target).is("div#keyword")
+    && $("textarea#keyword_description").is(':visible'))
+      updateKeywords();
+
 
     // do we want portfolio to be submitted as well when click away?
     if(typeof currentForm.section === 'object' && currentForm.section.is(':visible')
@@ -508,29 +538,7 @@ $(function(){
     $('div#update-btn-container').show();
   });
 
-  $('textarea#keyword_description').live('focusout', function(e){
-    if($(this).is(':visible') && !$('.ac_results').is(':visible'))
-    {
-      loader();
-      $('input[name="input_keyword"]').val(input_keyword);
-      $('form#keywordDescription-form').ajaxSubmit({
-        dataType: 'json',
-        success: function(data) {
-          $('textarea#keyword_description').hide().val(data.keyword_description);
-          $('div#update-btn-container').hide();
-          if(data.keyword_description_html == '')
-            $('div.placeholder#keyword').show().html('<i>Tell the world what skills you have...</i>');
-          else
-            $('div.placeholder#keyword').show().html(data.keyword_description_html);
-          $('input[name="input_keyword"]').val(data.input_keyword);
-          $.modal.close();
-          $('div#keyword-container').height($('div.placeholder#keyword').height()+16);
-          $('textarea#keyword_description').height($('div.placeholder#keyword').height());
-        },
-        error: function(){$.modal.close();}
-      });
-    }
-  });
+  //$('textarea#keyword_description').live('focusout', updateKeywords);
 
   $('div.placeholder#keyword').live('click', function(){
     $(this).hide();
