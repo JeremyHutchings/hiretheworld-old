@@ -98,6 +98,12 @@ function deleteSection(name, section, id) {
       else
         section.remove();
 
+    if(typeof data.count != undefined && data.count < 1)
+    {
+      $("#"+name+"-message").removeClass('hidden');
+      $("#"+name+"-message a.add-info").show();
+    }  
+  
     }
     $.modal.close();
 
@@ -149,6 +155,7 @@ function submitForm() {
     dataType: 'json',
     success: function(data) {
       if(data.success == true) {
+        $('#'+name+'-message').addClass('hidden');
         if(name == 'about') {
           section.parents('div#sub-section').show().html(data.view);
           if(data.empty == true)
@@ -206,7 +213,7 @@ function submitForm() {
 	      });
 
         section.hide().html('');
-        section.parents('div#section-container').find('a.add-info#add-info').remove();
+        section.parents('div#section-container').find('a.add-info#add-info').hide();
         showPortfolioDetail();
         portfolioAction();
       }

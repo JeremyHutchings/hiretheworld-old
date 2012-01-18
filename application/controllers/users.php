@@ -670,7 +670,8 @@ class Users extends CI_Controller {
       $this->auth_user->deleteSkill($skill_id);
       $this->auth_user->searchAcceptance();
       $ret = array(
-          'success' => true
+          'success' => true,
+          'count' => count($this->auth_user->skills())
       );
     }
     else
@@ -778,7 +779,8 @@ class Users extends CI_Controller {
       $this->employment->delete();
       $this->auth_user->searchAcceptance();
       $ret = array(
-          'success' => true
+          'success' => true,
+          'count' => count($this->auth_user->employments())
       );
     }
     else
@@ -896,7 +898,8 @@ class Users extends CI_Controller {
       $this->education->delete();
       $this->auth_user->searchAcceptance();
       $ret = array(
-          'success' => true
+          'success' => true,
+          'count' => count($this->auth_user->education())
       );
     }
     else

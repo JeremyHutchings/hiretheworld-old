@@ -39,8 +39,11 @@
         <? endif ?>
         <? $prepend = '<div class="span-15 breaker">&nbsp</div>' ?>
       <? endforeach ?>
-    <? elseif( $edit ): ?>
-      <a href="#" class="add-info" id = "add-info">+Show the world any formal training, certificates or degress you've received</a>
+    <? endif ?>
+    <? if ( $edit ): ?>
+    <div id="education-message" <?= !$empty_education ? 'class="hidden"' : ''?> >
+      <?= $this->load->view('profile/education-message'); ?>
+    </div>
     <? endif ?>
   </div>
   <? if( $edit ): ?>
