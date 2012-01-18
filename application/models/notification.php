@@ -252,8 +252,8 @@ class Notification extends BaseModel
       // New Jobs and Contests digest subscription.
 	  // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
-        'email_forced'  => true
-      //   'label'         => 'new jobs and contests',
+        'email_forced'  => true,
+        'label'         => 'New jobs and contests'
       //   'group'         => '8',
       //   'user'          => 'c',
       //   'default'       => true,
