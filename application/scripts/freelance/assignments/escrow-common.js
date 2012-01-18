@@ -21,15 +21,18 @@ $(function()
     amount = parseFloat(Number(amount).toFixed(2));
     unpaid_amount = parseFloat(Number(unpaid_amount).toFixed(2));
 
+    notsuck(this);
     if (amount > unpaid_amount)
     {
-      $('.unpaid-warning').show();
-    }
-    else
-    {
-      $('.unpaid-warning').hide();
+      var clone = $('.unpaid-warning').clone();
+      feedbackPlacement(clone, this, 'reminder');
     }
 
   });
+
+  if ($('.unpaid-warning:visible').length)
+  {
+    feedbackPlacement($('.unpaid-warning'), $('#total-charge'), 'reminder');
+  }
 
 });

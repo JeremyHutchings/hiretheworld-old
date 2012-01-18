@@ -19,24 +19,24 @@
 
     <div class="span-15 prepend-top last">
       <span class="span-4 last align-right">Freelancer Amount</span>
-      <span class="span-3-5 prepend-half bold" id="escrow-amount"><?= money(0) ?></span>
+      <span class="span-2-5 align-right bold" id="escrow-amount"><?= money(0) ?></span>
     </div>
 
     <div class="span-15 prepend-top last">
       <span class="span-4 last align-right">+ Estimated Fee</span>
-      <span class="span-3-5 prepend-half bold" id="fee-amount"><?= money(0) ?></span>
+      <span class="span-2-5 align-right bold" id="fee-amount"><?= money(0) ?></span>
     </div>
 
     <div class="span-15 prepend-top last<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">+ Estimated Tax</span>
-      <span class="span-3-5 prepend-half bold" id="tax-amount"><?= money(0) ?></span>
+      <span class="span-2-5 align-right bold" id="tax-amount"><?= money(0) ?></span>
     </div>
 
     <hr class="span-7 prepend-1" />
 
     <div class="span-15 append-bottom last">
       <span class="span-4 last bold align-right">Total:</span>
-      <span class="span-3-5 prepend-half bold" id="total-charge"><?= money(0) ?></span>
+      <span class="span-2-5 align-right bold" id="total-charge"><?= money(0) ?></span>
     </div>
 
     <div class="span-17 last">

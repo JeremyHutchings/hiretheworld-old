@@ -4,29 +4,26 @@
 
     <div class="span-15 prepend-top last">
       <span class="span-4 last align-right">Freelancer Amount</span>
-      <span class="span-3-5 prepend-half bold" id="escrow-amount"><?= money($amounts->escrow) ?></span>
+      <span class="span-2-5 align-right bold" id="escrow-amount"><?= money($amounts->escrow) ?></span>
     </div>
 
     <div class="span-15 prepend-top last">
       <span class="span-4 last align-right">+ HiretheWorld Fee</span>
-      <span class="span-3-5 prepend-half bold" id="fee-amount"><?= money($amounts->htw) ?></span>
+      <span class="span-2-5 align-right bold" id="fee-amount"><?= money($amounts->htw) ?></span>
     </div>
 
     <div class="span-15 prepend-top last<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">+ Tax</span>
-      <span class="span-3-5 prepend-half bold" id="tax-amount"><?= money($amounts->tax) ?></span>
+      <span class="span-2-5 align-right bold" id="tax-amount"><?= money($amounts->tax) ?></span>
     </div>
 
     <hr class="span-7 prepend-1" />
 
     <div class="span-15 append-bottom last">
       <span class="span-4 last bold align-right">Total:</span>
-      <span class="span-3-5 prepend-half bold" id="total-charge"><?= money($amounts->total) ?></span>
+      <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
       <? if ($ledger->diff_total->total < 0): ?>
-        <div class="span-15 last">
-          <span class="span-4 last">&nbsp;</span>
-          <span class="span-10 prepend-half unpaid-warning"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->total + $amounts->total) ?></span></span></span>
-        </div>
+        <span class="unpaid-warning">warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->total + $amounts->total) ?></span></span>
       <? endif ?>
     </div>
 
