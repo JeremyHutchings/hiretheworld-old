@@ -412,10 +412,10 @@ $(function(){
 
     // Update 'about' section when click outside of it
     if( !$(ev.target).is("textarea#keyword_description")
+    && !$(ev.target).parent().is("div#keyword")
     && !$(ev.target).is("div#keyword")
     && $("textarea#keyword_description").is(':visible'))
       updateKeywords();
-
 
     // do we want portfolio to be submitted as well when click away?
     if(typeof currentForm.section === 'object' && currentForm.section.is(':visible')
