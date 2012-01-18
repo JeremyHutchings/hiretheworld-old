@@ -122,13 +122,13 @@ class Applications extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
-
-      $this->load->view('freelance/jobs/interview-thread', $data);
+    
+      $this->load->view('freelance/chat/comment-thread', $data);
     }
     return;
   }
 
-  function create($jobID)
+  public function create($jobID)
   {
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
@@ -160,9 +160,11 @@ class Applications extends CI_Controller {
         or $this->application->is('invited') )
       {
         $this->load->model('contract_terms');
-
+        $this->load->model('file');
         $this->load->model('country', 'country', true);
+
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+        $data['fileObj'] = $this->file;
         $data['deliveries'] = prepare_for_dropdown(contract_terms::$_DELIVERY);
         $data['job'] = $this->job;
         $data['application'] = $this->application;
@@ -197,128 +199,135 @@ class Applications extends CI_Controller {
   }
 
   /**
-   * save 
-   * 
+   * saveDraft
+   *
+   * saves a job application draft. 
+   * This method is not accessible directly from the front-end
+   *
+   * @access protected
+   * @return void
+   */
+  protected function saveDraft()
+  {
+    $this->job->read($this->input->post('job_id'));
+
+    // Ownership check
+    if( $this->auth_user->id == $this->job->owner_id )
+    {
+      $ret = array(
+        'success' => false,
+        'message' => 'You cannot apply to a job you have created.'
+      );
+    }
+    else
+    {
+      $terms = array('upfront_payment' => 0);
+      if( $this->input->post('upfront_payment') != '') 
+        $terms['upfront_payment'] = $this->input->post('upfront_payment');
+      if( $this->input->post('upfront_percent') !== false ) 
+        $terms['upfront_percent'] = $this->input->post('upfront_percent');
+      if( $this->input->post('bid') !== false ) 
+        $terms['bid'] = $this->input->post('bid');
+      if( $this->input->post('delivery') !== false ) 
+        $terms['delivery'] = $this->input->post('delivery');
+      $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+
+      // Save draft application. If the file upload fails, the application will remain draft
+      $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, true );
+
+      $ret = array(
+        'success' => true,
+        'message' => 'Your application draft has been saved.'
+      );
+
+      // Save file if necessary
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      {
+        $this->load->model('file');
+        $ret = $this->file->upload('attachment', $this->application, 'fjaf');
+      }
+    }
+
+    return $ret;
+  } // saveDraft
+
+  /**
+   * ajaxSave
+   *
+   * AJAX wrapper for the saveDraft method.
+   *
+   * @access public
+   * @return void
+   */
+  public function ajaxSave()
+  {
+    $ret = $this->saveDraft();
+    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+  } // ajaxSave
+
+  /**
+   * save
+   *
    * Saves a job application.
    *
-   * @param string $redirect
    * @access public
    * @return void
    */
   public function save()
   {
     $this->job->read($this->input->post('job_id'));
+
+    // Ownership check
     if( $this->auth_user->id == $this->job->owner_id )
     {
       $this->session->set_usermsg(4, 'You cannot apply to a job you have created.');
       redirect('freelance/jobs/view/'.$this->input->post('job_id'));
+      return;
     }
-    else
+
+    // Captcha check for logged out users
+    if( !$this->auth_user->loggedIn() )
     {
-      if (!$this->auth_user->loggedIn())
-      {
-        $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
-        $this->input->post();
-      }
-      $this->form_validation->set_rules('bid', 'Your Bid', 'required|abs|round[2]|clamp_range[0, 1000000]');
-      $this->form_validation->set_rules('upfront_percent', 'Upfront Payment (percent)', 'clamp_range[0, 100]');
-      if($this->input->post('upfront_payment') != '')
-        $this->form_validation->set_rules('upfront_payment', 'Your Upfront Payment', 'required|abs|round[2]|clamp_range[0, 1000000]');
-      if ($this->form_validation->run())
-      {
-        // Saving user's contact info if necessary
-        if( $this->input->post('save_user_info') )
-        {
-          $this->load->model('country');
-
-          if( !$this->auth_user->loggedIn() )
-            $ret = $this->auth_user->createNew($this->input->post('email'), $this->input);
-
-          if( $ret === false )
-          {
-            $this->session->set_usermsg(4, 'This user name or email address is already in use!');
-            redirect('freelance/applications/create/'.$this->job->id);
-            return;
-          }
-
-          $this->auth_user->first_name = $this->input->post('first_name');
-          $this->auth_user->last_name = $this->input->post('last_name');
-          $this->auth_user->save();
-
-          if( $this->input->post('countryCode') )
-          {
-            $this->country->readByCode( $this->input->post('countryCode') );
-            $this->auth_user->address()->state = $this->input->post('state');
-          }
-
-          $this->auth_user->address()->user_id = $this->auth_user->id;
-          $this->auth_user->address()->phone_number = $this->input->post('phone');
-          $this->auth_user->address()->country_id = $this->country->id;
-          $this->auth_user->address()->date = date('Y-m-d H:i:s');
-          $this->auth_user->address()->save();
-        }
-
-        // Saving the application
-        $this->load->model('fr_user', 'fr_user', true);
-        $this->fr_user->read($this->auth_user->id);
-        $this->fr_user->addInterest(); // Automatically add freelance to your list of interests when you apply to a job
-        $this->auth_user->addType('Provider'); // Automatically activate your freelancer account when you apply to a job
-
-        $saveDraft = $this->input->post('draft');
-        //TODO: Make the file upload section correspond to P2P logic
-        $this->load->model('file');
-        $errors = false;
-        if( $_FILES['attachment']['name'] != '' )
-        {
-          $config['upload_path'] = './application/tmp/';
-          $config['max_size'] = 51200; // 50 MB
-          $config['encrypt_name'] = true;
-          $config['allowed_types'] = '*';
-          $this->load->library('upload', $config);
-          if( !$this->upload->do_upload('attachment') )
-            $errors = $this->upload->display_errors();
-        }
-
-        if( !$errors )
-        {
-          $terms = array('upfront_payment' => 0);
-          if( $this->input->post('upfront_payment') != '') $terms['upfront_payment'] = $this->input->post('upfront_payment');
-          if( $this->input->post('upfront_percent') !== false ) $terms['upfront_percent'] = $this->input->post('upfront_percent');
-          if( $this->input->post('bid') !== false ) $terms['bid'] = $this->input->post('bid');
-          if( $this->input->post('delivery') !== false ) $terms['delivery'] = $this->input->post('delivery');
-          $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
-
-          // Save application
-          $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, $saveDraft );
-
-          // Save file if necessary
-          if( $_FILES['attachment']['name'] != '' ) $this->application->saveFile( $this->upload->data() );
-
-          if( $this->application->is('draft') )
-            $this->session->set_usermsg(2, 'Your application draft has been saved.');
-          else
-          {
-            $this->session->set_usermsg(2, 'Success! You have submitted your application.');
-            redirect('freelance/applications/view/'.$this->job->id);
-            return;
-          }
-        }
-        else
-          $this->session->set_usermsg(4, 'Your application was not submitted because ' . strtolower(strip_tags($errors)));
-      }
-      elseif ($this->form_validation->run('check_captcha') == FALSE)
+      $this->form_validation->set_rules('recaptcha_response_field', 'lang:recaptcha_field_name', 'required|check_captcha');
+      if( $this->form_validation->run('check_captcha') == false )
       {
         $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
         redirect('freelance/applications/create/'.$this->job->id);
-        exit;
-      }
-      else
-      {
-        // shouldn't get to here
-        $this->session->set_usermsg(4, 'You have supplied an invalid bid.');
+        return;
       }
     }
-    redirect('freelance/applications/create/'.$this->job->id);
+
+    // Saving user's contact info if necessary
+    if( $this->input->post('save_user_info') )
+    {
+      $this->load->helper('user_helper');
+      if( !processUserInfo() )
+      {
+        $this->session->set_usermsg(4, 'This user name or email address is already in use!');
+        redirect('freelance/applications/create/'.$this->job->id);
+      }
+    }
+
+    // Automatically add freelance to your list of candidate's interests
+    $this->load->model('fr_user', 'fr_user', true);
+    $this->fr_user->read($this->auth_user->id);
+    $this->fr_user->addInterest(); 
+    //$this->auth_user->addType('Provider');
+
+    // Saving the application
+    $ret = $this->saveDraft();
+    if( $ret['success'] )
+    {
+      // If there were no errors, release the application
+      $this->application->apply();
+      $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+      redirect('freelance/applications/view/'.$this->job->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(2, $ret['message']);
+      redirect('freelance/applications/create/'.$this->job->id);
+    }
   } // save
 
   public function withdraw($job_id)
@@ -405,59 +414,31 @@ class Applications extends CI_Controller {
 
     if( $this->auth_user->owns($this->job) or $this->auth_user->hasApplied($this->job) )
     {
-      $this->load->model('file');
+      $success = true;
 
-      $errors = false;
-      if( trim($_FILES['attachment']['name']) !='' )
+      $this->comment->populate( $this->input );
+      $this->comment->user_id = $this->auth_user->id;
+      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->toApplication($this->application);
+
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
-        $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200; // 50 MB
-        $config['encrypt_name'] = true;
-        $config['allowed_types'] = '*';
-        $this->load->library('upload', $config);
-        if( !$this->upload->do_upload('attachment') )
-        {
-          $errors = $this->upload->display_errors();
-        }
-        else
-        {
-          $data = $this->upload->data();
-        }
+        $this->load->model('file');
+        $ret = $this->file->upload('attachment', $this->comment, 'cf');
+        $success = $ret['success'];
       }
 
-      if( !$errors )
+      if( $success )
       {
-        $this->comment->populate( $this->input );
-        $this->comment->user_id = $this->auth_user->id;
-        $this->comment->date = date('Y-m-d H:i:s');
-        $this->comment->toApplication($this->application);
-        if( isset($data) )
-        {
-          $this->file->type = $this->file->type('cf')->id;
-          $this->file->source_id = $this->comment->id;
-          $this->file->save($data, true);
-        }
-
         return array('success' => true);
       }
       else
       {
-        if( $this->upload->file_size > $config['max_size'] )
-        {
-          return array(
-            'success' => false,
-            'action' => 'error',
-            'message' => 'Sorry, the file you are attempting to upload is larger than the permitted size (4 MB)'
-          );
-        }
-        else
-        {
-          return array(
-            'success' => false,
-            'action' => 'error',
-            'message' => 'There was a problem uploading the file. You may try again, or contact us by phone (1-888-771-9675) or email (support@hiretheworld.com).'
-          );
-        }
+        return array(
+          'success' => false,
+          'action' => 'error',
+          'message' => 'There was a problem uploading the file.'
+        );
       }
     }
     else
@@ -507,7 +488,8 @@ class Applications extends CI_Controller {
       }
     }
 
-    redirect(site_url('freelance/assignments/view/'.$id).'#message-form');
+    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    return;
   }
 
   /**
@@ -607,7 +589,8 @@ class Applications extends CI_Controller {
     {
       // Allow the client to hire freelancers if he has a verified payment method or has >= 10%
       // of the job budget on his account
-      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->terms()->bid, 2)) )
+      if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney(round(0.1*$this->application->terms()->bid, 2))
+        or (ENVIRONMENT == 'local') )
       {
         $title = $this->input->post('provider_title');
 
@@ -690,12 +673,13 @@ class Applications extends CI_Controller {
         }
 
         $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
-        redirect('freelance/assignments');
+        redirect('freelance/assignments/view/'.$this->application->assignment()->id);
       }
       else
+      {
         $this->session->set_usermsg(9, 'Invalid application status');
-
-      redirect();
+        redirect();
+      }
     }
     else
     {

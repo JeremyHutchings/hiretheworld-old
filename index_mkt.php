@@ -249,6 +249,9 @@
     $full_mkt_path_app = $root_path . '/' . $mkt_path_app;
     $full_mkt_path_static = $root_path . '/' . $mkt_path_static;
 
+	// Get user data from session
+	$user_data = index_mkt_session_data();
+
     ////////////////////////////////////////////////////////
     // handle statics                                     //
     ////////////////////////////////////////////////////////

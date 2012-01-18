@@ -207,7 +207,7 @@ class VT_Entry extends BaseModel
     $ci->image_lib->image_overlay();
 
     $contents = file_get_contents($file['full_path']);
-    $ext = get_mime_by_extension($file['full_path']);
+    $ext = get_mime_by_info($file['full_path']);
 
     $file_name = strtolower( $file['file_name'] );
 

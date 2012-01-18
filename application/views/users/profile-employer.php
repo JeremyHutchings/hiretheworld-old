@@ -19,9 +19,9 @@
           <? endif ?>
           <img src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
           <? $badge = $user->htwApproved(); ?>
-          <? if ($badge): ?>
-            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+          <? if( $badge ): ?>
+            <img src="<?= $badge->url(); ?>" class="badge">
+            <div class="help-content hidden"><?= $badge->_html->description ?></div>
           <? endif ?>
           <? if( $edit ): ?>
             </a>

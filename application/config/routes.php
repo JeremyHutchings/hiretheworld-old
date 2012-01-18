@@ -77,7 +77,12 @@ $route['freelancer-profile'] = 'users/profile//overview/Provider';
 $route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Client';
 $route['employer-profile/(:any)'] = 'users/profile/$1/overview/Client';
 
-$route['contractors/browse-by-category'] = 'users/browseCategories';
+// FOR NOW WE ARE GOING TO SEND PEOPLE DIRECTLY TO THE BROWSE PAGE
+// WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE 
+// LSIT OF CATEGORIES AND SUBCATEGORIES, THEN WE NEED TO UNCOMMENT
+// /THE LINE BELOW
+//$route['contractors/browse-by-category'] = 'users/browseCategories';
+$route['contractors/browse-by-category'] = 'users/browse';
 $route['contractors/browse-by-category/search'] = 'users/browse/search';
 $route['contractors/browse-by-category/(:any)/(:num)'] = 'users/browse/$1/$2';
 $route['contractors/search/(:any)/(:num)'] = 'users/searchContractors/$1/$2';
@@ -90,6 +95,7 @@ $route['freelance/jobs/browse-by-category/search'] = 'freelance/jobs/browse/sear
 $route['freelance/jobs/browse-by-category/(:any)/(:num)'] = 'freelance/jobs/browse/$1/$2';
 $route['freelance/jobs/browse-by-category'] = 'freelance/jobs/browseCategories';
 $route['freelance/jobs/view-candidate/(:num)/(:num)'] = 'freelance/jobs/viewCandidate/$1/$2';
+$route['freelance/workroom/(:num)/(:any)'] = 'freelance/assignments/view/$1/$2';
 
 $route['idea-contests/(:num)'] = "idea-contests/projects/viewEntries/$1";
 $route['idea-contests/entries/rate/(:num)'] = "idea-contests/projects/viewEntries/$1/";
