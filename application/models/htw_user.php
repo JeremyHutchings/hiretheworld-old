@@ -1814,7 +1814,7 @@ class HTW_User extends BaseModel
 
     $rate += !empty($this->keyword_description) ? 0.10 : 0;
     $rate += !empty($this->hourly_rate) ? 0.05 : 0;
-    $rate += !empty($this->avatar) ? 0.20 : 0;
+    $rate += $this->hasCompleted('avatar') ? 0.2 : 0;
 
     return $rate > 1 ? 1 : $rate;
   }
@@ -1860,7 +1860,7 @@ class HTW_User extends BaseModel
     case 'featured_skills':
       return ($this->numberOfFeaturedSkills() > 0);
     case 'avatar':
-      return !empty($this->avatar);
+      return $this->hasCompleted('avatar');
     default:
       return false;
     }
@@ -2474,6 +2474,25 @@ class HTW_User extends BaseModel
       break;
     case 'interests':
       return $this->db->where(array('user_id'=>$this->id))->get('users_subcategories')->num_rows() > 0;
+      break;
+    case 'avatar':
+      if($this->avatar_type != 1)
+        return true;
+      else if(!isset($this->email_address))
+        return false;
+      else
+      {
+        $url = 'http://www.gravatar.com/avatar/'.md5(strtolower($this->email_address)).'?d=404';
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_exec($ch);
+        $error = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($error == '200')
+          return true;
+        else
+         return false;
+      }
       break;
     }
   }
