@@ -2461,6 +2461,8 @@ class HTW_User extends BaseModel
    */
   public function hasCompleted($section)
   {
+    if( !$this->exists() ) return false;
+
     switch($section)
     {
     case 'email':
