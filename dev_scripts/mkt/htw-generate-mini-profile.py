@@ -164,7 +164,7 @@ for c_user in r_users:
         s += '  <div class="mini-profile frame grey">\n'
         s += '    <a href="%s" itemprop="url">\n' % (profile_url + c_user['user_name'])
         s += '      <div class="avatar">\n'
-        s += '        <img src="%s%s.png" alt="moonflower" class="left" itemprop="image" />\n' % (avatar_url, c_user['user_name'])
+        s += '        <img src="%s%s.png" alt="" class="left" itemprop="image" />\n' % (avatar_url, c_user['user_name'])
 
         if c_user['htw_approved']:
             s += '        <img class="approved" src="/application/images/badges/htw-approved.png" />\n'
