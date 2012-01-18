@@ -122,13 +122,13 @@ class Applications extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
-
-      $this->load->view('freelance/jobs/interview-thread', $data);
+    
+      $this->load->view('freelance/chat/comment-thread', $data);
     }
     return;
   }
 
-  function create($jobID)
+  public function create($jobID)
   {
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
@@ -488,7 +488,8 @@ class Applications extends CI_Controller {
       }
     }
 
-    redirect(site_url('freelance/assignments/view/'.$id).'#message-form');
+    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    return;
   }
 
   /**
@@ -672,12 +673,13 @@ class Applications extends CI_Controller {
         }
 
         $this->session->set_usermsg(2, 'Success! You are now hired for the job!');
-        redirect('freelance/assignments');
+        redirect('freelance/assignments/view/'.$this->application->assignment()->id);
       }
       else
+      {
         $this->session->set_usermsg(9, 'Invalid application status');
-
-      redirect();
+        redirect();
+      }
     }
     else
     {

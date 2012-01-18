@@ -3,7 +3,7 @@
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
       <span class="ribbon-img-left"></span>
-      <h1> You are creating a: <?=_htmltransform($project_type->name)?> Design Contest </h1>
+      <h1> You are creating <?=_htmltransform($project_type->name)?> Design Contest <?= $project_type->name == 'Web Page' ? "(Uncoded) " : ""; ?></h1>
       <p>Not what what you want? <a href="<?= site_url('designtourney/projects/new/?step=1', true) ?>" id="go-back">Go back and choose a different design contest.</a></p>
       <span class="ribbon-img-right"></span>
     </div>
@@ -183,7 +183,7 @@
       </div>
 
       <div class="span-23 contest-additional-features">
-        <h2>Contest Preferences. You have selected a <span id="contest-budget-type-label"><? $budgetType = $project->budgetType(); echo $budgetType['name'] ?></span> <strong><?=_htmltransform($project_type->name)?> Contest</strong></h2>
+        <h2>Contest Preferences. You have selected a <span id="contest-budget-type-label"><? $budgetType = $project->budgetType(); echo $budgetType['name'] ?></span> <strong><?=_htmltransform($project_type->name)?> Contest <?= $project_type->name == 'Web Page' ? "(Uncoded)" : ""; ?></strong></h2>
         <p>Customize your settings below or choose a different feature set.</p>
 
         <h3>Privacy Options</h3>

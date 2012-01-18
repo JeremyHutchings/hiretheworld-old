@@ -634,6 +634,64 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * 
+   * 
+   */
+  function saveAddressFromPayment()
+  {
+	if(!$this->exists())
+	{
+		return false;
+	}
+
+    $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+    if( empty( $this->first_name ) )
+      $this->first_name = $name[0];
+    if( empty( $this->last_name ) and count( $name ) > 1 )
+      $this->last_name = $name[1];
+
+    $this->load->model('country');
+    if( $this->input->post('countryCode') )
+    {
+      $this->country->readByCode( $this->input->post('countryCode') );
+    }
+
+    if( empty( $this->address()->state ) )
+    {
+      $this->address()->state = $this->input->post('provinceCode');
+    }
+    if (empty( $this->address()->city ))
+    {
+      $this->address()->city = $this->input->post('city'); 
+    }
+    if (empty( $this->address()->zip_code ))
+    {
+      $this->address()->zip_code = $this->input->post('postalCode'); 
+    }
+    if (empty( $this->address()->phone_number))
+    {
+      $this->address()->phone_number = $this->input->post('phone'); 
+    }
+
+    if (empty( $this->address()->street))
+    {
+      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2'); 
+    }
+    
+    if( !$this->address()->country()->exists() )
+    {
+      $this->address()->country_id = $this->country->id;
+    }
+
+    $this->address()->date = date('Y-m-d H:i:s');
+    $this->address()->user_id = $this->id;
+
+    // Save
+    $this->address()->save();
+    return $this->save();
+  }
+
+  /**
    * subscribe
    *
    * subscribe the user for given notification emails
@@ -2349,7 +2407,7 @@ class HTW_User extends BaseModel
       unlink($original);
 
     $contents = file_get_contents($avatar);
-    $fileType = get_mime_by_extension($avatar);
+    $fileType = get_mime_by_info($avatar);
     if( $CI->s3->putObject($this->id.'.png', $contents, 'avatars', 'public-read', $fileType, null, true) )
     {
       unlink($avatar);
@@ -2614,7 +2672,7 @@ class HTW_User extends BaseModel
    */
   public function checkEmailExists($email)
   {
-    return count($this->db->get_where('users', array('email_address'=>$email))->row()) > 0;
+    return $this->db->get_where('users', array('email_address'=>$email))->num_rows > 0;
   }
 
   /**
@@ -2624,7 +2682,7 @@ class HTW_User extends BaseModel
    */
   public function checkUsernameExists($username)
   {
-    return count($this->db->get_where('users', array('user_name'=>$username))->row()) > 0;
+    return $this->db->get_where('users', array('user_name'=>$username))->num_rows > 0;
   }
 
   /**
@@ -2674,8 +2732,11 @@ class HTW_User extends BaseModel
         // Add a number to the user name. Keep trying different numbers until the name becomes unique
         $i = 1;
         $username = substr( $baseUsername, 0, 20 );
-        $username = preg_replace('/^[^\w\.\-_]*([\w\.\-_]*).*$/', '$1', $username);
         $username = (empty($username)) ? 'user' : $username;
+        $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+        $username = array_slice($username, 0, 2);
+        $username = implode('-', $username);
+        $baseUsername = $username;
         while( $this->checkUsernameExists($username) )
         {
           $username = $baseUsername.$i;
@@ -2701,6 +2762,7 @@ class HTW_User extends BaseModel
       if( $this->save() )
       {
         $ci->session->set_userdata('auth_user_id', $this->id);
+        $ci->auth_user = $this;
 
         // The user is a client by default
         if( $this->input->post('user_type_id', true) == 2)
@@ -2743,13 +2805,14 @@ class HTW_User extends BaseModel
         $ci->load->model('subscription', 'subscription', true);
         $ci->load->model_only('systemlog');
         $ci->load->model('job', 'job', true);
+        $ci->load->model_only('project');
         $job_class = get_class($ci->job);
         $this->subscription->add($this->id, $job_class, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 
         //When the user is registered, add a subscription for "Contest extended" emails
         $ci->load->model('project', 'project', true);
         $project_class = get_class($ci->project);
-        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, job::$_LOG_TYPES['paid_extension']));
+        $this->subscription->add($this->id, $project_class, SystemLog::getMessageOffset($project_class, project::$_LOG_TYPES['paid_extension']));
 
         return $this;
       }

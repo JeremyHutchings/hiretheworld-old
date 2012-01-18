@@ -1,9 +1,9 @@
 $(function(){
   /* Form validation rules should inherit from the registration widget validator if it exists on the page */
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
-  formValidator.rules.bid = {min: 0};
+  formValidator.rules.bid = {currencyMin: 0};
   formValidator.rules.upfront_percent = {min: 0, max: 100};
-  formValidator.messages.bid = {min: 'Amount paid must be greater than 0'};
+  formValidator.messages.bid = {currencyMin: 'Amount paid must be greater than 0'};
   formValidator.messages.upfront_percent = {min: 'Please enter a valid percentage', max: 'Please enter a valid percentage'};
 
   $('form#application').validate(formValidator);
@@ -18,7 +18,7 @@ $(function(){
     $('div#htw-fee').html('$'+htw_fee.toFixed(2)+paymentTail);
     $('div#paid-to-contractor').html('$'+paid.toFixed(2)+paymentTail);
     var prc = $('input[name="upfront_percent"]').val();
-    if( prc>0 ) 
+    if( prc>0 )
       $('input[name="upfront_percent"]').keyup();
     else
       $('input[name="upfront_payment"]').keyup();
@@ -46,10 +46,18 @@ $(function(){
     }
   });
 
+  $('input.help').tooltip({position:"center right", offset: [0,10]});
+  $('textarea.help').tooltip({position:"center right", offset: [0,10]});
+
   $('input.char-count , textarea.char-count').keyup(countChars).keyup();
 
   $('a.btn-submit').click(function(ev){
     ev.preventDefault();
+    var value = '';
+    $('input.currency').each(function(index, element) {
+      value = $(element).val().replace(/\,/g,'');
+      $(element).val( value );
+    });
     $('input[name="draft"]').val(0);
     $('form#application').submit();
   });

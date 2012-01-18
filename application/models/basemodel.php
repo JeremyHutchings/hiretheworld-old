@@ -508,7 +508,7 @@ class BaseModel extends CI_Model
    */
   public function exists()
   {
-    return is_numeric($this->{$this->_pk});
+    return (is_numeric($this->{$this->_pk}) and !empty($this->{$this->_pk}));
   }
 
   /**

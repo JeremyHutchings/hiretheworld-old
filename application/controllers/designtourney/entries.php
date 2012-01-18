@@ -53,13 +53,15 @@ class Entries extends CI_Controller {
       {
         $this->session->set_usermsg(3, 'This contest is Private. You must be logged in to submit an entry');
         redirect('users/login');
+        return;
       }
       elseif( !$this->auth_user->signedNDA($this->project) )
       {
         $this->session->set_usermsg(3, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
         redirect('designtourney/projects/nda/'.$this->project->id);
+        return;
       }
-      return;
+     // return;
     }
     elseif( $this->auth_user->owns($this->project) )
     {
@@ -251,7 +253,7 @@ class Entries extends CI_Controller {
       ini_set('memory_limit', $memory_limit);
       $contents = file_get_contents($original);
 
-      if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
+      if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_info($original)) )
       {
         unlink($original);
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
@@ -430,7 +432,7 @@ class Entries extends CI_Controller {
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
       $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
       $this->load->library('s3');
-      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
+      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_info($original)) )
         unlink($original);
 
       $this->load->model('notification', 'notification', true);
