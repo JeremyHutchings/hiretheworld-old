@@ -505,6 +505,7 @@ $(function(){
         $('div#status-box').html(data);
         $('textarea#status').height($('div#status-box').height()-6);
         $.modal.close();
+        updateChecklist();
       },
       error: function(){$.modal.close();}
     });
@@ -536,6 +537,7 @@ $(function(){
           $.modal.close();
           $('div#keyword-container').height($('div.placeholder#keyword').height()+16);
           $('textarea#keyword_description').height($('div.placeholder#keyword').height());
+          updateChecklist();
         },
         error: function(){$.modal.close();}
       });
