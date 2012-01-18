@@ -1,4 +1,4 @@
-<div id="sub-tabs" class="span-24">
+<div id="sub-tabs">
   <ul>
     <li <?= ($page == 'users')? 'class="current"' : '' ?>><a href="<?= site_url('admin/users') ?>">Users</a></li>
     <li <?= ($page == 'listUsers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/listUsers') ?>">Users List</a></li>
@@ -6,6 +6,7 @@
     <li <?= ($page == 'jobs')? 'class="current"' : '' ?>><a href="<?=site_url('admin/jobs') ?>">Jobs</a></li>
     <li <?= ($page == 'design-contests')? 'class="current"' : '' ?>><a href="<?=site_url('admin/designContests') ?>">Contests</a></li>
     <li <?= ($page == 'withdrawals')? 'class="current"' : '' ?>><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
+    <li <?= ($page == 'notifications')? 'class="current"' : '' ?>><a href="<?= site_url('admin/notifications') ?>">Notifications</a></li>
     <li <?= ($page == 'campaigns')? 'class="current"' : '' ?>><a href="<?= site_url('admin/campaigns') ?>">Campaigns</a></li>
     <li <?= ($page == 'promoCodes')? 'class="current"' : '' ?>><a href="<?=site_url('admin/promoCodes') ?>">Promo Codes</a></li>
     <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
