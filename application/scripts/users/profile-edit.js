@@ -656,9 +656,15 @@ $(function(){
     submitForm();
     return;
   });
+
+  $('hourly-rate-form').live('submit', function(ev) {
+    ev.preventDefault();
+  });
   
-  $('').live('submit', function() {
-  
+  $('a#set-a-rate').live('click', function() {
+    $('div#set-a-rate').addClass('hidden');
+    $('div#hourly-rate-edit').removeClass('hidden');
+    $('div.placeholder#hourly_rate').click();
   });
   
 })

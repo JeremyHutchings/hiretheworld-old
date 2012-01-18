@@ -1952,7 +1952,9 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->auth_user->hourly_rate = $this->input->post('hourly_rate');
+      $hourly_rate = $this->input->post('hourly_rate');
+      $hourly_rate = $hourly_rate == "" ? 0 : $hourly_rate;
+      $this->auth_user->hourly_rate = $hourly_rate;
       $this->auth_user->save();
       $data['edit'] = true;
       $data['user'] = $this->auth_user;
