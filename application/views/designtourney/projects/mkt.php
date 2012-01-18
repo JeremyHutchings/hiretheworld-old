@@ -1,4 +1,4 @@
-<? if( $this->project->winnersSelected() and !$this->auth_user->mustCompleteWrapUp($project)  and !$this->auth_user->isAdministrator() ): ?>
+<? if( !$this->auth_user->loggedIn() or ($this->project->winnersSelected() and !$this->auth_user->mustCompleteWrapUp($project)  and !$this->auth_user->isAdministrator() )): ?>
   <?
     $projectTypeName = $project->projectType()->name;
     switch ($projectTypeName)

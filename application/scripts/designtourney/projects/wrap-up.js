@@ -30,7 +30,7 @@ $(function()
     this_form.validate(
     {
       errorPlacement: function(error, element) {
-        console.log(error, element);
+        //console.log(error, element); console unsupported in IE, stops the script
         // custom error placement for star rating fields
         if (element.hasClass('star-rating-applied'))
         {

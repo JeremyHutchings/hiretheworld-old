@@ -37,7 +37,8 @@
         <div id="entry-button" class="span-6">
          <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="action <?= ($page == 'add') ? 'current' : '' ?>">Submit an Entry</a>
         </div>
-      <? else: ?>
+      <? endif ?>
+      <? if( !$this->auth_user->loggedIn() ): ?>
         <!-- START A CONTEST BUTTON -->
         <div id="contest-button" class="span-8">
           <a href=<?= site_url('designtourney/projects/new') ?> class="action">Start a <?= $project->projectType()->_html->name ?> Design Contest</a>

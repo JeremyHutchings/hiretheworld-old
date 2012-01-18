@@ -186,7 +186,7 @@ a.action-right:visited {
 }
 
 .action.dark-grey, .action-right.dark-grey {
-  background: #3C3A3A url('../images/tabbutton-darkgrey-bg.png') repeat-x 50% 0; /* Old browsers */
+  background: #3C3A3A url('/application/images/buttons/tabbutton-darkgrey-bg.png') repeat-x 50% 0; /* Old browsers */
   background: -moz-linear-gradient(top, #b3b2b2 0%, #7a7a7a 3%, #5c5c5c 5%, #3c3a3a 100%); /* FF3.6+ */
   background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#b3b2b2), color-stop(3%,#7a7a7a), color-stop(5%,#5c5c5c), color-stop(100%,#3c3a3a)); /* Chrome,Safari4+ */
   background: -webkit-linear-gradient(top, #b3b2b2 0%,#7a7a7a 3%,#5c5c5c 5%,#3c3a3a 100%); /* Chrome10+,Safari5.1+ */
@@ -202,7 +202,7 @@ a.action-right:visited {
 .action.dark-grey.current,
 .action.dark-grey.current:hover,
 .action-right.dark-grey:active  {
-  background: #3C3C3C url('../images/tabbutton-darkgrey-bg-active.png') repeat-x 50% 0; /* Old browsers */
+  background: #3C3C3C url('/application/images/buttons/tabbutton-darkgrey-bg-active.png') repeat-x 50% 0; /* Old browsers */
   background: -moz-linear-gradient(top, #171312 0%, #1f1918 3%, #221c1c 5%, #393838 84%, #3c3c3c 100%); /* FF3.6+ */
   background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#171312), color-stop(3%,#1f1918), color-stop(5%,#221c1c), color-stop(84%,#393838), color-stop(100%,#3c3c3c)); /* Chrome,Safari4+ */
   background: -webkit-linear-gradient(top, #171312 0%,#1f1918 3%,#221c1c 5%,#393838 84%,#3c3c3c 100%); /* Chrome10+,Safari5.1+ */
@@ -211,7 +211,7 @@ a.action-right:visited {
   background: linear-gradient(top, #171312 0%,#1f1918 3%,#221c1c 5%,#393838 84%,#3c3c3c 100%); /* W3C */
 }
 .action.dark-grey:hover, .action-right.dark-grey:hover {
-  background: #1A1A1A url('../images/tabbutton-darkgrey-bg-hover.png') repeat-x 50% 0; /* Old browsers */
+  background: #1A1A1A url('/application/images/buttons/tabbutton-darkgrey-bg-hover.png') repeat-x 50% 0; /* Old browsers */
   background: -moz-linear-gradient(top, #a8a8a8 0%, #686767 3%, #474646 5%, #3d3c3c 30%, #242323 76%, #1a1a1a 100%); /* FF3.6+ */
   background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#a8a8a8), color-stop(3%,#686767), color-stop(5%,#474646), color-stop(30%,#3d3c3c), color-stop(76%,#242323), color-stop(100%,#1a1a1a)); /* Chrome,Safari4+ */
   background: -webkit-linear-gradient(top, #a8a8a8 0%,#686767 3%,#474646 5%,#3d3c3c 30%,#242323 76%,#1a1a1a 100%); /* Chrome10+,Safari5.1+ */
