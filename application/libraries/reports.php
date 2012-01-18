@@ -387,17 +387,25 @@ class reports {
    */
   function notifications()
   {
+    $ci = &get_instance();
+    $ci->load->model('notification');
+
     $query = "
        select event_id, '' event_name, count(*) total_users, sum(if(wants_email=1,1,0)) subscribed_users, sum(if(wants_sharing=1,1,0)) sharing_users from users_settings group by event_id";
     
-    $ci = &get_instance();
-
-    $ci->load->model('notification');
-
     $res = $ci->db->query($query)->result();
     foreach( $res as $key => $value ) 
     {
       $value->event_name = notification::$_SUB_GROUPS[$value->event_id]['label'];
+
+      // event #26 (new jobs and contests) is a special case: we should not rely on 
+      // the users_settings table because there is a number of ways to subscribe for
+      // this event outside the settings page
+      if( $value->event_id == 26 )
+      {
+        $query = "select count(*) cnt from subscriptions where message_type=50004";
+        $value->subscribed_users = $ci->db->query($query)->row(0)->cnt;
+      }
     }
 
     return $res;
