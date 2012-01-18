@@ -46,10 +46,15 @@ ALTER TABLE `geonames_featureCodes`
  ADD PRIMARY KEY (`code`),
  ADD INDEX `name`(`name`);
 
+ALTER TABLE `geonames_pc`
+ ADD INDEX `cc2`(`cc2`),
+ ADD INDEX `pc`(`pc`);
+
 -- optimize
 OPTIMIZE TABLE `geonames_main`;
 OPTIMIZE TABLE `geonames_alt`;
 OPTIMIZE TABLE `geonames_country`;
 OPTIMIZE TABLE `geonames_admin1Codes`;
 OPTIMIZE TABLE `geonames_featureCodes`;
+OPTIMIZE TABLE `geonames_pc`;
 
