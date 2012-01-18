@@ -555,9 +555,11 @@ class VT_Entry extends BaseModel
         
         $ci->country->readByCode( $row['Region'] );
         if( !$ci->country->exists() )
+        {
           $ci->country->readByCode('ZZ');
-          $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'views'=>$row['Views'], 'unique_users'=>$row['Unique users'], 'comments'=>$row['Comments'], 'date'=>$row['Date']);
-          $this->db->insert('vt_entries_views', $values);
+        }
+        $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'views'=>$row['Views'], 'unique_users'=>$row['Unique users'], 'comments'=>$row['Comments'], 'date'=>$row['Date']);
+        $this->db->insert('vt_entries_views', $values);
       }
     }
   }
@@ -832,7 +834,9 @@ class VT_Entry extends BaseModel
       {
         $ci->country->readByCode( $row['Region'] );
         if( !$ci->country->exists() )
+        {
           $ci->country->readByCode('ZZ');
+        }
         $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>$referrer->id, 'source'=>self::sourceType($source)->id, 'views'=>$row['Referred views'], 'date'=>$row['Date']);
         $this->db->insert('vt_entries_referrers', $values);
       }
@@ -856,7 +860,9 @@ class VT_Entry extends BaseModel
       {
         $ci->country->readByCode( $row['Region'] );
         if( !$ci->country->exists() )
+        {
           $ci->country->readByCode('ZZ');
+        }
         $values = array('entry_id'=>$this->id, 'country_id'=>$ci->country->id, 'type'=>self::viewType($row['Player location'])->id, 'views'=>$row['Views'], 'date'=>$row['Date']);
         $this->db->insert('vt_entries_view_types', $values);
       }

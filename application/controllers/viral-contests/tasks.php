@@ -80,7 +80,6 @@ class Tasks extends CI_Controller {
       $url_array['user_endtime'] = $url_array['endtime'];
     $url_query = '';
     */
-    /*
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
     $this->user->email_address = 'arash@hiretheworld.com';
@@ -88,7 +87,6 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Youtube Stats Cron Complete';
     sendEmail($data, false);  
-    */  
   }
   
   function weeklyBonus( $verification = null )
