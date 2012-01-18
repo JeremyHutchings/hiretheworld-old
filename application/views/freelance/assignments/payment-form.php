@@ -19,7 +19,7 @@
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
         <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->raw) ?></span></span></div>
-        <div>minimum payment amount is $1.00</div>
+        <div class="hint">minimum payment amount is $1.00</div>
       </div>
     </div>
 
