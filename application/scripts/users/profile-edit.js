@@ -664,7 +664,7 @@ $(function(){
     return;
   });
 
-  $('hourly-rate-form').live('submit', function(ev) {
+  $('#hourly-rate-form').live('submit', function(ev) {
     ev.preventDefault();
   });
   
