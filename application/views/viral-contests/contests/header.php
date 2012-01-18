@@ -25,6 +25,11 @@
               <a href="<?= HTW.'viral-contests/contests/approve-videos/'.$contest->id ?>">Admin</a>
             </li>
           <? else: ?>
+            <? if ( count($contest->prizes('sharing')) > 0): ?>
+              <li class="<?= $page == 'my-shares' ? 'current' : '' ?>">
+                <a href="<?= HTW.'viral-contests/contests/my-shares/'.$contest->id ?>">My Share Stats</a>
+              </li>
+            <? endif ?>
             <? if ( $this->auth_user->hasJoined($contest) ): ?>
               <li class="<?= $page == 'my-pitches' ? 'current' : '' ?> last">
                 <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>

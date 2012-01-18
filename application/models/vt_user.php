@@ -67,6 +67,11 @@ class VT_User extends HTW_User
     return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
   }
 
+  public function hasShared($contest)
+  {
+    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->limit(1)->get('vt_contests_shares')->num_rows >= 1;
+  }
+
   public function pitches($contest)
   {
     return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->order_by('status asc, response_id asc, submit_date desc')->get('vt_pitches')->result();

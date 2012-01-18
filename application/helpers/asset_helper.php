@@ -414,6 +414,33 @@ function get_assets($path)
           'https://www.google.com/jsapi'
         );
       break;
+    case 'contests/myShares':
+      $assets['scripts']=
+        array(
+          'jquery/jquery.ui.datepicker.js',
+          'jquery/tooltip.js',
+          'jquery/jqdialog.js',
+          'jquery/modal.js',
+          'jquery/sharethis.js',
+          'viral-contests/contests/header.js',
+          'viral-contests/contests/my-shares-page.js'
+        );
+      $assets['style_sheets']= array_merge( $viewCSS,
+        array(
+          'HTW/portal.css',
+          'HTW/jqdialog.css',
+          'HTW/modal.css',
+          'viral-contests/contests/header.css',
+          'viral-contests/contests/my-shares-page.css',
+          'HTW/tooltip.css'
+        )
+      );
+      $assets['external_scripts']=
+        array(
+          'https://ws.sharethis.com/button/buttons.js',
+          'https://www.google.com/jsapi'
+        );
+      break;
     case 'contests/submitPitch':
       $assets['scripts']=
         array(

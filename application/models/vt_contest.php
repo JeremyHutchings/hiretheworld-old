@@ -839,9 +839,29 @@ class VT_Contest extends BaseProject
     return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
   }
 
+  public function shares($user_id = null)
+  {
+    if(isset($user_id))
+    {
+      return $this->db->select('COUNT(*) as clicks, DATE_FORMAT(date, \'%M %e, %Y\') as formatted_date', false)
+                      ->where( array('user_id'=>$user_id, 'contest_id'=>$this->id) )
+                      ->group_by('formatted_date')
+                      ->get('vt_contests_shares')->result();
+    }
+    else
+    {
+      return $this->db->select('COUNT(*) as clicks, user_id, user_name', false)
+                      ->join('users','users.id = vt_contests_shares.user_id')
+                      ->where( array('contest_id'=>$this->id) )
+                      ->group_by('user_id')
+                      ->order_by('clicks','desc')
+                      ->get('vt_contests_shares')->result();
+    }
+  }
+
   public function obtainablePrizes()
   {
-    $early_entry_prizes = $this->db->get_where('vt_prizes', array('type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => date('Y-m-d')))->result();
+    $early_entry_prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => date('Y-m-d')))->result();
     $prizes = array_merge($early_entry_prizes, $this->prizes('choice'), $this->prizes('viral'), $this->prizes('sharing'));
 
     return $prizes;

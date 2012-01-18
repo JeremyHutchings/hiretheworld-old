@@ -479,6 +479,13 @@ class Contests extends CI_Controller
     $this->load->view('ajax-response', $data);
   }
 
+  function shareAnalytics()
+  {
+    $this->contest->read( $this->input->get('id') );
+    $data['data'] = json_encode($this->contest->shares($this->auth_user->id));
+    $this->load->view('ajax-response', $data);
+  }
+
   function viewAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
@@ -901,6 +908,47 @@ class Contests extends CI_Controller
       redirect('settings');
     }
   }
+
+  function myShares($id)
+  {
+    $this->contest->read($id);
+    if ( !$this->contest->is('available') )
+    {
+      $this->session->set_usermsg(9, 'This contest is still a draft.  Please check back later!');
+      redirect();
+    }
+    if ( $this->auth_user->owns( $this->contest ) )
+    {
+      $this->session->set_usermsg(9, 'Approve your videos here.');
+      redirect('viral-contests/contests/approve-videos/'.$id);
+    }
+    if ( $this->auth_user->loggedIn() )
+    {
+      if($this->auth_user->hasShared($this->contest))
+      {
+        $data['page'] = 'my-shares';
+        $this->load->model('vt_user', 'user', true);
+        $this->load->model('vt_prize', 'prize', true);
+        $data['contest'] = $this->contest;
+        $data['contestShares'] = $this->contest->shares();
+        $data['assets'] = get_assets('contests/myShares');
+        $data['page_title'] = 'Share Analytics for '.$this->contest->name;
+        $data['page_description'] = '';
+        $data['view'] = 'contests/my-shares-page';
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        redirect('viral-contests/contests/entries/'.$id);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your pitches.');
+      redirect('users/login/');
+    }
+  }
+
   function myPitches($id)
   {
     $this->contest->read($id);

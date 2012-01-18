@@ -433,7 +433,7 @@
         <? endif ?>
         <? if ( $contest->prizeAmount('sharing') ): ?>
           <div class="portalBlock span-24">
-            <div class="portalHeader">Sharing Ranking</div>
+            <div id="sharing-ranking" class="portalHeader">Sharing Ranking</div>
             <div class="portalContent">
               <div class="small">
                 The Sharing Ranking prizes are broken down as the following:
