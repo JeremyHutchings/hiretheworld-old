@@ -226,6 +226,11 @@ class Admin extends CI_Controller {
 
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
+      foreach( $data['users'] as $key => $value ) 
+      {
+        $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
+      }
+
       if( $method === 'export' )
       {
         //$this->load->helper('csv');
@@ -511,6 +516,37 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // campaigns
+
+  /**
+   * notifications
+   *
+   * email subscription for system notifications statistics page
+   */
+  function notifications()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      // Get data for the given time period
+      $data['notifications'] = $this->reports->notifications();
+
+      $data['assets'] = get_assets('admin/notifications');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/notifications';
+      $data['page'] = 'notifications';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Notifications';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // notifications
 
   /**
    * promoCodes
