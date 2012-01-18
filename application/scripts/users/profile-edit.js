@@ -337,14 +337,14 @@ function updateChecklist()
   $.get($('#base_url').val()+'users/updateChecklist', function(data){
     $('div#checklist').html(data);
     $('li.add-portfolio-item').slice(4).hide();
-    var w = $(".progressFill").parent().width()*$("#completeness").val();
+    var w = $(".progressFill").parent().width()*$("#completeness").val()/100.0;
     $(".progressFill").width(w).show();
   });
 }
 
 $(function(){
   $('li.add-portfolio-item').slice(4).hide();
-  var w = $(".progressFill").parent().width()*$("#completeness").val();
+  var w = $(".progressFill").parent().width()*$("#completeness").val()/100.0;
   $(".progressFill").width(w).show();
 
   $('div#sub-section #body').live('mouseover', function(){

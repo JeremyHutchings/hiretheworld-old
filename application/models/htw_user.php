@@ -1574,6 +1574,7 @@ class HTW_User extends BaseModel
       {
         $this->confirmed = 1;
         $this->save();
+        $this->updateProfileCompleteness();
 
         return true;
       }
@@ -1820,6 +1821,15 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Updates the profile_completeness column in the database
+   */
+  function updateProfileCompleteness()
+  {
+    $this->profile_completeness = $this->profileCompleteness() * 100;
+    $this->save();
+  }
+
+  /**
    * Returns 'true' if the profile category given in the argument is completed.
    * Default returns false.
    *
@@ -1873,7 +1883,7 @@ class HTW_User extends BaseModel
    */
   public function minProfileCompleteness()
   {
-    return $this->profileCompleteness() >= 0.75;
+    return $this->profile_completeness >= 75;
   }
 
   /**
@@ -1909,7 +1919,7 @@ class HTW_User extends BaseModel
     else
       $accepted = 0;
     }
-    $profile = $this->profileCompleteness() * 100; // Also saving profile completeness index for the search/sort
+    $profile = $this->profile_completeness; // Also saving profile completeness index for the search/sort
 
     $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
   }
@@ -2040,6 +2050,7 @@ class HTW_User extends BaseModel
   public function deleteSkill($skill_id)
   {
     $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill_id);
+    $this->updateProfileCompleteness();
   }
 
   /**
@@ -2556,6 +2567,7 @@ class HTW_User extends BaseModel
     {
       unlink($avatar);
     }
+    $this->updateProfileCompleteness();
   }
 
   public function isActive()
@@ -2933,6 +2945,7 @@ class HTW_User extends BaseModel
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
 
+        $this->updateProfileCompleteness();
         $this->searchAcceptance();
 
         sendEmail($data);

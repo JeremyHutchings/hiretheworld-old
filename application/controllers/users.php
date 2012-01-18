@@ -494,6 +494,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(4, 'Please log in as a contractor before editing your profile.');
       redirect('users/login');
     }
+    $this->auth_user->updateProfileCompleteness();
   }
 
   function processProfileKeyword()
@@ -513,6 +514,7 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(4, 'Please log in as a contractor before editing your profile.');
       redirect('users/login');
     }
+    $this->auth_user->updateProfileCompleteness();
   }
 
   function processAbout()
@@ -531,6 +533,7 @@ class Users extends CI_Controller {
         'empty' => empty($this->auth_user->about),
         'view' => $this->load->view('profile/updateSection', $data, true)
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -559,6 +562,7 @@ class Users extends CI_Controller {
           'success' => true,
           'view' => $this->load->view('profile/updateSection', $data, true)
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -614,6 +618,7 @@ class Users extends CI_Controller {
         'id'        => $data['id'],
         'view'      => $this->load->view('profile/updateSection', $data, true)
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
       $ret = array(
@@ -673,6 +678,7 @@ class Users extends CI_Controller {
           'success' => true,
           'count' => count($this->auth_user->skills())
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -756,6 +762,7 @@ class Users extends CI_Controller {
           'success' => true,
           'view' => $this->load->view('profile/updateSection', $data, true)
         );
+        $this->auth_user->updateProfileCompleteness();
       }
     }
     else
@@ -782,6 +789,7 @@ class Users extends CI_Controller {
           'success' => true,
           'count' => count($this->auth_user->employments())
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -875,6 +883,7 @@ class Users extends CI_Controller {
           'success' => true,
           'view' => $this->load->view('profile/updateSection', $data, true)
         );
+        $this->auth_user->updateProfileCompleteness();
       }
     }
     else
@@ -901,6 +910,7 @@ class Users extends CI_Controller {
           'success' => true,
           'count' => count($this->auth_user->education())
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -1005,6 +1015,7 @@ class Users extends CI_Controller {
         'view' => $this->load->view('profile/updateSection', $data, true),
         'newfile' => $newFile
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -1045,6 +1056,7 @@ class Users extends CI_Controller {
       $ret = array(
           'success' => true
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -1324,6 +1336,7 @@ class Users extends CI_Controller {
       $data['contact'] = (int)$this->auth_user->hasCompleted('contact');
       $data['data'] = json_encode( $data );
       $this->load->view('ajax-response', $data);
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -1923,6 +1936,7 @@ class Users extends CI_Controller {
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordReset($this->user);
       $this->session->set_usermsg(2, 'You have successfully reset your password. A notification email with the new password has been sent to your email.');
+      $this->auth_user->updateProfileCompleteness();
       redirect('users/login');
     }
   }
@@ -1940,6 +1954,7 @@ class Users extends CI_Controller {
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
       sendEmail($data);
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {
@@ -1962,6 +1977,7 @@ class Users extends CI_Controller {
           'success' => true,
           'view' => $this->load->view('profile/hourly-rate-section', $data, true)
       );
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {

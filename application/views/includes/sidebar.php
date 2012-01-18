@@ -10,12 +10,12 @@
       <a href="<?= site_url('users/profile') ?>">Edit Your Profile</a>
     </div>
 
-    <? if ( $this->auth_user->hasRole('provider') and $this->auth_user->profileCompleteness() < 1 ): ?>
+    <? if ( $this->auth_user->hasRole('provider') and $this->auth_user->profile_completeness < 100 ): ?>
       <div class="mini-completeness">
         <div class="completeness-bar tiny">
-          <div class="completeness-progress" style="width: <?= $this->auth_user->profileCompleteness() * 100 ?>%"></div>
+          <div class="completeness-progress" style="width: <?= $this->auth_user->profile_completeness ?>%"></div>
         </div>
-        <p>Profile Completeness: <strong><?= $this->auth_user->profileCompleteness() * 100 ?>%</strong><br />
+        <p>Profile Completeness: <strong><?= $this->auth_user->profile_completeness ?>%</strong><br />
         <a href="<?= site_url('freelancer-profile/'.$this->auth_user->_uri->user_name) ?>">Complete your profile</a>
         to improve your chances of getting an interview.</p>
       </div>
