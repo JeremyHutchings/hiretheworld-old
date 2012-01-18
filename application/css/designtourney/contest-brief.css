@@ -5,10 +5,8 @@
  ----------------------------------------*/
 .expander {
   position: relative;
-  padding: 5px 15px 5px 0;
   margin-bottom: -2px;
 
-  border: 1px solid transparent;
 
   -webkit-border-bottom-left-radius: 0;
       -moz-border-radius-bottomleft: 0;
@@ -23,8 +21,8 @@
 .expander:after {
   content: " ";
   position: absolute;
-  top: 22px;
-  right: 35px;
+  top: 32px;
+  left: 122px;
   width: 11px;
   height: 6px;
   background: transparent url('../../images/nav-arrow-up-white.png') no-repeat 100%;
@@ -32,8 +30,8 @@
 .expander.closed:after {
   content: " ";
   position: absolute;
-  top: 22px;
-  right: 35px;
+  top: 32px;
+  left: 122px;
   width: 11px;
   height: 6px;
   background: transparent url('../../images/nav-arrow-down-white.png') no-repeat 100%;
@@ -41,6 +39,10 @@
 
 .expander.frame {
   border-bottom: 0;
+}
+
+#tabs.buttons {
+  padding: 1.2em;
 }
 
 .expander a {
@@ -76,7 +78,7 @@
   padding: 6px 0px 5px 6px;
 }
 #contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a{
-  padding: 0.3em 1.7em;
+  padding: 0.4em 1em;
 }
 #contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a {
   font-size: 1.5em;
@@ -84,4 +86,7 @@
 #contest-button {
   position: relative;
   left: -12px;
+}
+#button-controls {
+  padding: 8px;
 }

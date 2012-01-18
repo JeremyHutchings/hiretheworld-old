@@ -669,7 +669,7 @@ class Projects extends CI_Controller {
         $this->load->model('paymentmethod', 'paymentMethod', true);
         $this->load->library('pagination');
         $config['per_page'] = 1;
-        $config['uri_segment'] = 7;
+        $config['uri_segment'] = 6;
         if( $this->project->winnersSelected() )
         {
           $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);

@@ -1,8 +1,27 @@
 <div id="brief" class="span-24 last append-bottom ">
   <!-- BRIEF BUTTON -->
+<ul id="tabs" class="buttons dark-grey light-grey expander">
+    <li class="first current" id="brief-button">
+      <a href="#">Show Brief</a>
+    </li>
+    <? if( $this->auth_user->owns($project) and !$project->ended()): ?>
+    <li class="<?= ($page == 'view') ? 'current' : '' ?>">
+      <a href="<?= site_url('designtourney/project/' . url_title($project->name) . '/' . $project->id) ?>" >View Entries</a>
+    </li>
+    <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
+      <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
+    </li>
+    <? else: ?>
+      <li class="last <?= ($page == 'view') ? 'current' : '' ?>">
+        <a href="<?= site_url('designtourney/project/' . url_title($project->name) . '/' . $project->id) ?>" >View Entries</a>
+      </li>
+    <? endif ?>
+</ul>
+  <!--
   <div id="brief-button" class="span-5 frame light-grey expander">
     <a href="#" class="action-right current dark-grey">Show Brief</a>
-  </div>
+  </div> -->
+  <div id="button-controls">
   <? if( $this->project->published() ): ?>
     <? // CONTEST OWNER ?>
     <? if( $this->auth_user->owns($project) ): ?>
@@ -16,10 +35,6 @@
             <a class="action <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
           </div>
         <? endif ?>
-      <? else: ?>
-        <div id="rate-button" class="span-5">
-          <a class="action <?= ($page == 'rating') ? 'current' : '' ?> dark-grey" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
-        </div>
       <? endif ?>
       <? if( !$project->winnersSelected() ): ?>
         <div id="upgrade-button" class="span-5">
@@ -34,7 +49,7 @@
           <a class="action <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
         </div>
       <? elseif( !$project->ended() ): ?>
-        <div id="entry-button" class="span-6">
+        <div id="entry-button" class="span-5">
          <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="action <?= ($page == 'add') ? 'current' : '' ?>">Submit an Entry</a>
         </div>
       <? endif ?>
@@ -46,6 +61,7 @@
       <? endif ?>
     <? endif ?>
   <? endif ?>
+  </div>
 
   <div class="span-24 frame light-grey clear expander-content">
     <!-- LEFT SECTION -->

@@ -125,9 +125,7 @@ $route['designtourney/project/add/comment'] = "designtourney/projects/addComment
 $route['designtourney/project/add/winnerComment'] = "designtourney/projects/addWinnerComment";
 $route['designtourney/project/upload/winner/(:num)'] = "designtourney/projects/uploadZIP/$1";
 $route['designtourney/project/process/upload'] = "designtourney/projects/processUpload";
-$route['designtourney/project/(:any)/entries/(:num)'] = "designtourney/projects/viewEntries/$2";
-$route['designtourney/project/(:any)/entries/(:num)/(:any)'] = "designtourney/projects/viewEntries/$2/$3";
-$route['designtourney/project/(:any)/brief/(:num)'] = "designtourney/projects/viewBrief/$2";
+$route['designtourney/project/(:any)/(:num)/(:any)'] = "designtourney/projects/view/$2/$3";
 $route['designtourney/project/(:any)/(:num)'] = "designtourney/projects/view/$2";
 $route['designtourney/project/(:any)/preview/(:num)'] = "designtourney/projects/preview/$2";
 

@@ -168,7 +168,7 @@
       <p>Thanks for helping me choose a winner! Browse the entries below and tell me which ones you like by clicking on the green "thumbs up" icon. You can then leave your name so I know who likes what. Thanks again!</p>
     </div>
   <? endif ?>
-  <? if( (!$this->auth_user->loggedIn() or $this->project->winnersSelected()) and !$this->auth_user->owns($project) and !$this->auth_user->mustCompleteWrapUp($project) ): ?>
+  <? if( $page =='view' and (!$this->auth_user->loggedIn() or $this->project->winnersSelected()) and !$this->auth_user->owns($project) and !$this->auth_user->mustCompleteWrapUp($project) ): ?>
     <div class="span-24 prepend-top frame border how-it-works">
       <h2>How Design Contests Work</h2>
       <ul class="center">
