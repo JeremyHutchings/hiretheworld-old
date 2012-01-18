@@ -30,7 +30,7 @@
   <input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
   <input type="hidden" name="project_id" value="<?= $project->id ?>" />
   <? if( $page == 'entries' ): ?>
-    <input type="hidden" id="uri" value="project/<?= url_title($project->name) ?>/entries/<?= $project->id ?>" />
+    <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
     <?= form_hidden('rating','1') ?>
@@ -162,45 +162,23 @@
   </div>
   <? endif ?>
 
-  <? // SUBNAVIGATION ?>
-  <? if( $this->project->published() ): ?>
-    <? if( $this->auth_user->owns($project) and !$project->ended() ) $show_rate_entries = true; else $show_rate_entries = false; ?>
-
-    <? if( $show_rate_entries ): ?>
-      <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
-    <? endif ?>
-  <? endif ?>
-
-  <? // CALL-TO-ACTION BUTTONS ?>
-  <? if( $this->project->published() ): ?>
-    <? // CONTEST OWNER ?>
-    <? if( $this->auth_user->owns($project) ): ?>
-      <? if( $project->ended()): ?>
-        <? if( $this->project->winnersSelected() ): ?>
-          <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-        <? else: ?>
-          <a class="action-tab <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
-        <? endif ?>
-      <? endif ?>
-      <? if( !$project->winnersSelected() ): ?>
-        <a class="action-tab <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
-      <? endif ?>
-
-    <? else: ?>
-      <? // CONTEST WINNER ?>
-      <? if( $project->ended() and $this->auth_user->mustCompleteWrapUp($project) ): ?>
-        <a class="action-tab <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
-
-      <? // OTHER USERS ?>
-      <? elseif( !$project->ended() ): ?>
-        <a class="action-tab <?= ($page == 'add') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/add/'.$project->id) ?>">Submit an Entry</a>
-      <? endif ?>
-    <? endif ?>
-  <? endif ?>
   <div id="statsContainer" class = "hidden"></div>
   <? if ($this->session->userdata('canVote'.$project->id) and ($this->project->owner()->id != $this->auth_user->id) and $page == 'entries'): ?>
     <div class="important span-24 prepend-top">
       <p>Thanks for helping me choose a winner! Browse the entries below and tell me which ones you like by clicking on the green "thumbs up" icon. You can then leave your name so I know who likes what. Thanks again!</p>
     </div>
   <? endif ?>
+  <? if( (!$this->auth_user->loggedIn() or $this->project->winnersSelected()) and !$this->auth_user->owns($project) and !$this->auth_user->mustCompleteWrapUp($project) ): ?>
+    <div class="span-24 prepend-top frame border how-it-works">
+      <h2>How Design Contests Work</h2>
+      <ul class="center">
+        <a href="#"><li><img alt="list" src="<?= site_url('application/images/homepage-icons_18.png')?>" >Tell your Design <br /> Community what you need</li></a>
+        <a href="#"><li><img alt="world" src="<?= site_url('application/images/howitworks-contests-icons_06.png')?>" >Receive Designs <br /> From Around the World</li></a>
+        <a href="#"><li><img alt="speech bubble" src="<?= site_url('application/images/closed-contests_11.png')?>" >Give Feedback To Guide <br /> Designers Towards Your Goal</li></a>
+        <a href="#"><li class="last"><img alt="ribbon" src="<?= site_url('application/images/howitworks-contests-icons_03.png')?>" >Choose Your <br /> Favourite</li></a>
+      </ul>
+      <a href="#" id="learn-more" class="align-right">Learn more</a>
+    </div>
+  <? endif ?>
+  <? $this->load->view('projects/default-brief'); ?>
 </div>

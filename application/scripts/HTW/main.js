@@ -137,6 +137,12 @@ function displayNotificationMessage() {
         var dashboard_container = $('#dashboard');
         content_container = $('#content');
 
+        // This is a hack just to make sure that the notifications show up
+        // Please clean up this file and get rid of this mess
+
+        if( typeof content_container.attr('class') === 'undefined' )
+          content_container.attr('class', '');
+
         if (dashboard_container.length === 1) {
           content_container = dashboard_container;
         } else if (content_container.length === 1) {

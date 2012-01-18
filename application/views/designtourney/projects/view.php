@@ -3,7 +3,6 @@
 
   <? if ( !isset($content_file) )
      {
-       $this->load->view('projects/default-brief');
        $this->load->view('projects/entriesList');
      }
      else {

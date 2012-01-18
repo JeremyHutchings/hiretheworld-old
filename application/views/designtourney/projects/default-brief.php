@@ -3,10 +3,49 @@
   <div id="brief-button" class="span-5 frame light-grey expander">
     <a href="#" class="action-right current dark-grey">Show Brief</a>
   </div>
-  <!-- START A CONTEST BUTTON -->
-  <div id="contest-button" class="span-10">
-    <a href=<?= site_url('designtourney/projects/new') ?> class="action">Start a <?= $project->projectType()->_html->name ?> Design Contest</a>
-  </div>
+  <? if( $this->project->published() ): ?>
+    <? // CONTEST OWNER ?>
+    <? if( $this->auth_user->owns($project) ): ?>
+      <? if( $project->ended()): ?>
+        <? if( $this->project->winnersSelected() ): ?>
+          <div id="wrap-button" class="span-6">
+            <a class="action <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+          </div>
+        <? else: ?>
+          <div id="wrap-button" class="span-6">
+            <a class="action <?= ($page == 'rating') ? 'current' : '' ?>" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Complete Wrap Up</a>
+          </div>
+        <? endif ?>
+      <? else: ?>
+        <div id="rate-button" class="span-5">
+          <a class="action <?= ($page == 'rating') ? 'current' : '' ?> dark-grey" href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
+        </div>
+      <? endif ?>
+      <? if( !$project->winnersSelected() ): ?>
+        <div id="upgrade-button" class="span-5">
+          <a class="action <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
+        </div>
+      <? endif ?>
+
+    <? else: ?>
+      <? // CONTEST WINNER ?>
+      <? if( $project->ended() and $this->auth_user->mustCompleteWrapUp($project) ): ?>
+        <div id="wrap-button" class="span-6">
+          <a class="action <?= ($page == 'wrapup') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/wrap-up/'.$project->id) ?>">Complete Wrap Up</a>
+        </div>
+      <? elseif( !$project->ended() ): ?>
+        <div id="entry-button" class="span-6">
+         <a href=<?= site_url('designtourney/entries/add/'.$project->id) ?> class="action <?= ($page == 'add') ? 'current' : '' ?>">Submit an Entry</a>
+        </div>
+      <? else: ?>
+        <!-- START A CONTEST BUTTON -->
+        <div id="contest-button" class="span-8">
+          <a href=<?= site_url('designtourney/projects/new') ?> class="action">Start a <?= $project->projectType()->_html->name ?> Design Contest</a>
+        </div>
+      <? endif ?>
+    <? endif ?>
+  <? endif ?>
+
   <div class="span-24 frame light-grey clear expander-content">
     <!-- LEFT SECTION -->
     <div class="span-6 last">
@@ -35,7 +74,7 @@
         <hr/>
         <h3>Files</h3>
         <ol>
-          <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
+          <? foreach( $project->files() as $file ): $file = $project->file->load( $file ) ?>
             <li>
               <a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a>
             </li>
@@ -73,7 +112,7 @@
       <? $sliderQuestions = $project->questions( false, 'slider' ); ?>
       <? if( count($sliderQuestions) > 0 ): ?>
       <div class="span-16 values prepend-top append-bottom">
-        <h3> What values should our <?= strtolower( $project_type->name ) ?> communicate </h3>
+        <h3> What values should our <?= strtolower( $project->projectType()->_html->name ) ?> communicate </h3>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
             <div class="span-22 last prepend-top prepend-1">
               <div class="span-3"><?=$label[0]?></div>
@@ -90,8 +129,3 @@
     </div>
   </div>
 </div>
-<? if( !$this->auth_user->owns($project) and !$project->ended() ): ?>
-<div class="span-23 align-right prepend-top append-bottom last">
-  <a href="<?= HTW.'designtourney/entries/add/'.$project->id ?>" class="action">Submit an Entry</a>
-</div>
-<? endif ?>

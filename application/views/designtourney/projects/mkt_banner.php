@@ -36,7 +36,7 @@
         in <strong><?= $project->length ?> days</strong>!
       </p>
       <p>
-        You too can get your perfect logo! Set a budget, tell us what you want, and relax as you watch hundreds of logo design concepts roll in. Entries arrive within hours, and our money-back guarantee ensures there is no risk. <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/entries/'.$project->id) ?>">Learn more.</a>
+        You too can get your perfect <?= strtolower($project->projectType()->_html->name) ?>! Set a budget, tell us what you want, and relax as you watch hundreds of <?= strtolower($project->projectType()->_html->name) ?> design concepts roll in. Entries arrive within hours, and our money-back guarantee ensures there is no risk. <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/'.$project->id) ?>">Learn more.</a>
       </p>
     </div>
 
@@ -60,17 +60,6 @@
           <a href="<?= site_url('graphic-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
         <? endif ?>
       </div>
-  </div>
-
-<div class="span-24 prepend-top frame border how-it-works">
-  <h2>How Design Contests Work</h2>
-  <ul class="center">
-    <a href="#"><li><img alt="list" src="<?= site_url('application/images/homepage-icons_18.png')?>" >Tell your Design <br /> Community what you need</li></a>
-    <a href="#"><li><img alt="world" src="<?= site_url('application/images/howitworks-contests-icons_06.png')?>" >Receive Designs <br /> From Around the World</li></a>
-    <a href="#"><li><img alt="speech bubble" src="<?= site_url('application/images/closed-contests_11.png')?>" >Give Feedback To Guide <br /> Designers Towards Your Goal</li></a>
-    <a href="#"><li class="last"><img alt="ribbon" src="<?= site_url('application/images/howitworks-contests-icons_03.png')?>" >Choose Your <br /> Favourite</li></a>
-  </ul>
-  <a href="#" id="learn-more" class="align-right">Learn more</a>
   </div>
 
 <? endif ?>

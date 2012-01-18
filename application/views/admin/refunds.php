@@ -23,8 +23,8 @@
           <td><?= $project->status() ?></td>
           <td>
             <?= $project->_html->name ?><br />
-            <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/brief/'.$project->id.'/' ?>">view</a> |
-            <a href="<?= HTW.'designtourney/projects/refundComplete/'.url_title($project->name).'/brief/'.$project->id.'/' ?>">complete refund process</a>
+            <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/'.$project->id.'/' ?>">view</a> |
+            <a href="<?= HTW.'designtourney/projects/refundComplete/'.url_title($project->name).'/'.$project->id.'/' ?>">complete refund process</a>
           </td>
           <td><?= money( $project->combinedPrizeAmounts(),true ) ?></td>
           <td>
@@ -64,7 +64,7 @@
           <td><?= $project->status() ?></td>
           <td>
             <?= $project->_html->name ?><br />
-            <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/brief/'.$project->id.'/' ?>">view</a> |
+            <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/'.$project->id.'/' ?>">view</a> |
             <a href="<?= HTW.'designtourney/projects/refundStart/'.$project->id.'/' ?>" class="delete">start refund process</a>
           </td>
           <td><?= money( $project->combinedPrizeAmounts(),true ) ?></td>
@@ -98,7 +98,7 @@
           <td><?= $project->status() ?></td>
           <td>
             <?= $project->_html->name ?><br />
-            <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/brief/'.$project->id.'/' ?>">view</a> | 
+            <a href="<?= HTW.'designtourney/project/'.url_title($project->name).'/'.$project->id.'/' ?>">view</a> |
           </td>
           <td><?= money( $project->combinedPrizeAmounts(),true ) ?></td>
           <td>

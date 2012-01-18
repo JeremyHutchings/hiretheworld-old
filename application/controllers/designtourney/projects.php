@@ -107,7 +107,7 @@ class Projects extends CI_Controller {
     $this->checkType();
     if( $this->project->valid($code) )
       $this->session->set_userdata('canVote'.$id, '1');
-    redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+    redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
   }
 
   public function saveBrief ()
@@ -518,7 +518,7 @@ class Projects extends CI_Controller {
       $this->load->view('includes/main', $data);
     }
     else
-      redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+      redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
   }
 
   function viewNDA($project_id)
@@ -626,7 +626,7 @@ class Projects extends CI_Controller {
         $this->notification->contestEndedEarly($this->project, $guy);
       }
     }
-    redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$project_id);
+    redirect('designtourney/project/'.url_title($this->project->name).'/'.$project_id);
   }
 
     function view($id, $filter='all', $page_number=1, $rating=false)
@@ -678,7 +678,7 @@ class Projects extends CI_Controller {
         {
           $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 40);
         }
-        $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter;
+        $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
@@ -793,7 +793,7 @@ class Projects extends CI_Controller {
         {
           $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 40);
         }
-        $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter;
+        $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/'.$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
@@ -1057,7 +1057,7 @@ class Projects extends CI_Controller {
         else
         {
           $this->session->set_usermsg(2, 'Success! Your changes have been applied to your contest.');
-          redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+          redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
         }
       }
       // if we're paying for a brand new contest to start:
@@ -1435,7 +1435,7 @@ class Projects extends CI_Controller {
           sendEmail($data);
         }
 
-        redirect('designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+        redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
         exit;
       }
       else
@@ -1674,7 +1674,7 @@ class Projects extends CI_Controller {
     $this->auth_user->watch($this->project);
 
     $this->session->set_usermsg(2, 'You are now watching this contest!');
-    redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+    redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
   }
 
   function addCommentToDesign()
@@ -1723,7 +1723,7 @@ class Projects extends CI_Controller {
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
     $this->auth_user->setVisit($this->project);
-    redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+    redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
   }
 
   function addWinnerComment()
@@ -1813,7 +1813,7 @@ class Projects extends CI_Controller {
       if( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(3, 'Please confirm your email address before continuing to the wrap up.');
-        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+        redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
       }
       else
       {
@@ -2231,7 +2231,7 @@ class Projects extends CI_Controller {
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
     $this->paypal_lib->add_field('cancel_return', HTW);
     if( $type == 'initial' )
     {
@@ -2333,15 +2333,15 @@ class Projects extends CI_Controller {
 
       if( $type == 'publish' )
       {
-        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = money($project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $project->name .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'extend' )
       {
-        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = $project->name . ' Extended! '. project::$_EXTENSION_LENGTH . ' more days to win ' . money($project->combinedPrizeAmounts(), true) .' '. $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
       elseif( $type == 'prizes' )
       {
-        $message = $project->name . ' Upgraded! Now ' . money($project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/brief/' . $project->id)) .' '. $project->projectType()->hash_tag;
+        $message = $project->name . ' Upgraded! Now ' . money($project->combinedPrizeAmounts(), true). ' in total prizes ' . $this->bitly->shorten(site_url('designtourney/project/' . url_title($project->name) . '/' . $project->id)) .' '. $project->projectType()->hash_tag;
       }
 
       $this->tweet->call('post', 'statuses/update', array('status' => $message));

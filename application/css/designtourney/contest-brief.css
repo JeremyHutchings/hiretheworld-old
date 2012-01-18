@@ -72,12 +72,16 @@
   width: 100px;
 }
 
-#contest-button {
-  padding: 5px 0px 5px 5px;
+#contest-button, #entry-button, #rate-button, #upgrade-button, #wrap-button {
+  padding: 6px 0px 5px 6px;
 }
-#contest-button a {
+#contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a{
   padding: 0.3em 1.7em;
 }
-#contest-button a {
+#contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a {
   font-size: 1.5em;
+}
+#contest-button {
+  position: relative;
+  left: -12px;
 }
