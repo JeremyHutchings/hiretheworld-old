@@ -12,7 +12,7 @@
 <? if ( $filteredActivities == 0): ?>
   <hr class="span-14 activity-separator"/>
   <div class="no-activity-message">
-  <? 
+  <?
     echo ($user->id == $this->auth_user->id)?'You have ':$user->_html->user_name. ' has ';
     switch($filter_type)
     {
@@ -39,8 +39,8 @@
 <? endif ?>
 
 <? foreach( $activities as $activity ): ?>
-  <? 
-    $budget = ''; 
+  <?
+    $budget = '';
     $project = systemproject::factory($activity->project_type, $activity->project_id);
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
     switch($project->project_get_type())
@@ -51,7 +51,7 @@
       case 101: // assignments
         $url = "/freelance/jobs/view/".$project->job()->id;
         break;
-      case 2: // design contests 
+      case 2: // design contests
         $url = "/designtourney/project/".url_title($project->project_get_name())."/entries/".$project->id;
       break;
       case 4: // idea contest
@@ -59,7 +59,7 @@
       break;
     }
 
-    // have to get the entry id for design contests 
+    // have to get the entry id for design contests
     if($project->project_get_type() == 2 and $activity->user_type == 'pr')
     {
       $entry = $entryObj->read($activity->object_id);
@@ -80,7 +80,7 @@
           <?= $project->name()?>
         </div>
         <div class = "left divider"></div>
-        <div class = "left"><?= dateShort($activity->date)?></div>
+        <div class = "left" itemprop="dtstart"><?= dateShort($activity->date)?></div>
         <div class = "left divider"></div>
         <div class = "left" itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" itemprop="price"><?= $project->budget() ?></div>
       </div>
@@ -88,7 +88,7 @@
     <div class="instance-details span-13">
     <? if(!empty($ratings)): ?>
       <? foreach ($ratings as $rating): ?>
-      <? 
+      <?
           if($activity->user_type == 'pr')
             echo '<strong>Employer:</strong> '. $project->owner()->user_name;
           else

@@ -35,8 +35,11 @@
         </div>
       <? endif ?>
       <? endforeach ?>
-    <? elseif ( $edit ): ?>
-      <a href="#" id = "add-info" class = "add-info">+Help the world find you when they search for a specific skill set</a>
+    <? endif ?>
+    <? if ( $edit ): ?>
+    <div id="skills-message" <?= !$empty_skills ? 'class="hidden"' : ''?> >
+      <?= $this->load->view('profile/skills-message'); ?>
+    </div>
     <? endif ?>
   </div>
   <? if( $edit ): ?>

@@ -670,7 +670,8 @@ class Users extends CI_Controller {
       $this->auth_user->deleteSkill($skill_id);
       $this->auth_user->searchAcceptance();
       $ret = array(
-          'success' => true
+          'success' => true,
+          'count' => count($this->auth_user->skills())
       );
     }
     else
@@ -778,7 +779,8 @@ class Users extends CI_Controller {
       $this->employment->delete();
       $this->auth_user->searchAcceptance();
       $ret = array(
-          'success' => true
+          'success' => true,
+          'count' => count($this->auth_user->employments())
       );
     }
     else
@@ -896,7 +898,8 @@ class Users extends CI_Controller {
       $this->education->delete();
       $this->auth_user->searchAcceptance();
       $ret = array(
-          'success' => true
+          'success' => true,
+          'count' => count($this->auth_user->education())
       );
     }
     else
@@ -1943,6 +1946,32 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before updating your email.');
       redirect('users/login');
     }
+  }
+
+  public function updateHourlyRate()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $hourly_rate = $this->input->post('hourly_rate');
+      $hourly_rate = $hourly_rate == "" ? 0 : $hourly_rate;
+      $this->auth_user->hourly_rate = $hourly_rate;
+      $this->auth_user->save();
+      $data['edit'] = true;
+      $data['user'] = $this->auth_user;
+      $ret = array(
+          'success' => true,
+          'view' => $this->load->view('profile/hourly-rate-section', $data, true)
+      );
+    }
+    else
+    {
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
+    }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   public function setNoStandards()

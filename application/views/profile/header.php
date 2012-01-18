@@ -1,12 +1,12 @@
 <? // PAGE HEADER ?>
 <div id="page-header">
   <? // top part ?>
-  <div class = "span-15 frame grey last append-bottom">
+  <div class = "span-15 frame grey last append-bottom" itemscope="itemscope" itemtype="http://schema.org/Person">
     <div class = "span-2 relative" id = "avatar-container">
       <? if($edit): ?>
-        <a href = "<?= site_url('settings')?>"><img class="avatar" src="<?= $this->user->avatar() ?>" alt ="&nbsp"/></a>
+        <a href = "<?= site_url('settings')?>"><img itemprop="image" class="avatar" src="<?= $this->user->avatar() ?>" alt ="&nbsp"/></a>
       <? else: ?>
-        <img class="avatar" src="<?= $this->user->avatar() ?>" alt ="&nbsp"/>
+        <img itemprop="image" class="avatar" src="<?= $this->user->avatar() ?>" alt ="&nbsp"/>
       <? endif ?>
       <? $badge = $user->htwApproved(); ?>
       <? if( $badge ): ?>
@@ -15,20 +15,23 @@
       <? endif ?>
     </div>
     <div class ="span-12 prepend-quarter last">
-      <div class = "span-12 last header-xlg">
+      <div class = "span-12 last header-xlg" itemprop="name">
         <?= $user->displayName(true) ?>
       </div>
-      <div class = "span-12 last country">
+      <div class = "country" itemprop="nationality" itemscope="itemscope" itemtype="Country">
         <? if($edit): ?>
         <a id="settings-link" href="<?= site_url('settings') ?>">
         <? endif ?>
-          <img class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
-          <?= $user->address()->country()->_html->name ?>
+          <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
+          <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
         <? if($edit): ?>
         </a>
         <? endif ?>
         <!-- <span class = "divider"></span>
         Local Time -->
+      </div>
+      <div id = "hourly-rate" class="last">
+        <?= $this->load->view('profile/hourly-rate-section'); ?>
       </div>
       <hr>
       <? if($edit): ?>
@@ -38,13 +41,13 @@
           <?= form_hidden('input_keyword', $input_keyword) ?>
           <?= form_textarea(array('name' => 'keyword_description', 'id' => 'keyword_description', 'maxlength'=>200, 'class'=>'span-12 hidden','value'=>$keyword_description)) ?>
           </form>
-          <div class = "placeholder span-12" id = "keyword"><?= empty($keyword_description_html)?'<i>Tell the world what skills you have...</i>':$keyword_description_html?></div>
+          <div itemprop="description" class = "placeholder span-12" id = "keyword"><?= empty($keyword_description_html)?'<i>Tell the world what skills you have...</i>':$keyword_description_html?></div>
         </div>
         <div class = "span-12 align-right prepend-small2 hidden" id = "update-btn-container">
           <a href = "#" class = "action small narrow">Update</a>
         </div>
       <? else: ?>
-        <div class = "left" id = "keyword"><?= $keyword_description_html?></div>
+        <div itemprop="description"  class = "left" id = "keyword"><?= $keyword_description_html?></div>
       <? endif ?>
     </div>
 

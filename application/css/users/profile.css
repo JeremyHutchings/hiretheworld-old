@@ -426,6 +426,8 @@ a.button.yellow
 {
   font-size: 13px;
   vertical-align: center;
+  width: 220px;
+  display: inline-block;
 }
 
 #profile .span-12, #profile .span-13
@@ -452,4 +454,52 @@ a.button.yellow
 {
   color: inherit;
   text-decoration: none;
+}
+
+#profile #hourly-rate
+{
+  width: auto;
+  text-align: right;
+  display: inline-block;
+  float: right;
+  font-weight: bold;
+  font-size: 13px
+}
+
+#profile #hourly-rate-edit.hidden, #profile #set-a-rate.hidden
+{
+  display:none;
+}
+
+#profile #hourly-rate-edit, #profile #set-a-rate, #profile #hourly-rate #title
+{
+  width:auto;
+  display:inline-block;
+}
+
+#profile input[type="text"]#hourly_rate
+{
+  width:40px;
+  height: 14px;
+}
+
+#profile #hourly-rate-edit form.hidden, #profile #hourly-rate-edit input.hidden
+{
+  display: none;
+}
+
+#profile #hourly-rate-edit span, #profile #hourly-rate-edit div, #profile #hourly-rate-edit form, #profile #hourly-rate-edit input
+{
+  display: inline-block;
+}
+
+#profile #hourly-rate-edit div
+{
+  margin-left:0px;
+  margin-right: 3px;
+}
+#profile #hourly-rate-edit span,
+{
+  margin-left: 0px;
+  margin-right: 0px;
 }

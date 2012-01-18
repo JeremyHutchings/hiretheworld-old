@@ -39,9 +39,12 @@
         <? endif ?>
         <? $prepend = '<div class="span-15 breaker">&nbsp</div>' ?>
       <? endforeach ?>
-    <? elseif( $edit ): ?>
-      <a href = "#" class="add-info" id = "add-info">+Show off your experience. All work you do on Hiretheworld will automatically be listed in Feedback &#38; History</a>
      <? endif ?>
+    <? if ( $edit ): ?>
+    <div id="employment-message" <?= !$empty_employment ? 'class="hidden"' : ''?> >
+      <?= $this->load->view('profile/employment-message'); ?>
+    </div>
+    <? endif ?>
   </div>
   <? if( $edit ): ?>
       <div class = "span-15 last align-right relative">

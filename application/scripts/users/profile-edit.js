@@ -100,16 +100,16 @@ function deleteSection(name, section, id) {
       else
         section.remove();
 
+    if(typeof data.count != undefined && data.count < 1)
+    {
+      $("#"+name+"-message").removeClass('hidden');
+      $("#"+name+"-message a.add-info").show();
+    }  
+  
     }
     $.modal.close();
 
-    // update the checklist
-    $.get($('#base_url').val()+'users/updateChecklist', function(data){
-      $('div#checklist').html(data);
-      $('li.add-portfolio-item').slice(4).hide();
-      var w = $(".progressFill").parent().width()*$("#completeness").val();
-      $(".progressFill").width(w).show();
-    });
+    updateChecklist();
   });
 }
 
@@ -151,12 +151,17 @@ function submitForm() {
     dataType: 'json',
     success: function(data) {
       if(data.success == true) {
+        $('#'+name+'-message').addClass('hidden');
         if(name == 'about') {
           section.parents('div#sub-section').show().html(data.view);
           if(data.empty == true)
             $('a.icon-profile-add#edit-info').show();
           else
             $('a.icon-profile-add#edit-info').hide();
+        }
+        else if(name == 'hourly-rate')
+        {
+          $('#hourly-rate').html(data.view);
         }
         else{
           if(section.attr('id') == 'body-edit')
@@ -195,16 +200,10 @@ function submitForm() {
           }
         }
 
-	      // update the checklist
-        $.get($('#base_url').val()+'users/updateChecklist', function(data){
-            $('div#checklist').html(data);
-            $('li.add-portfolio-item').slice(4).hide();
-            var w = $(".progressFill").parent().width()*$("#completeness").val();
-            $(".progressFill").width(w).show();
-	      });
+        updateChecklist();
 
         section.hide().html('');
-        section.parents('div#section-container').find('a.add-info#add-info').remove();
+        section.parents('div#section-container').find('a.add-info#add-info').hide();
         showPortfolioDetail();
         portfolioAction();
       }
@@ -326,8 +325,20 @@ function updateKeywords(e) {
       $.modal.close();
       $('div#keyword-container').height($('div.placeholder#keyword').height()+16);
       $('textarea#keyword_description').height($('div.placeholder#keyword').height());
+      updateChecklist();
     },
     error: function(){$.modal.close();}
+  });
+}
+
+function updateChecklist()
+{
+  // update the checklist
+  $.get($('#base_url').val()+'users/updateChecklist', function(data){
+    $('div#checklist').html(data);
+    $('li.add-portfolio-item').slice(4).hide();
+    var w = $(".progressFill").parent().width()*$("#completeness").val();
+    $(".progressFill").width(w).show();
   });
 }
 
@@ -525,6 +536,7 @@ $(function(){
         $('div#status-box').html(data);
         $('textarea#status').height($('div#status-box').height()-6);
         $.modal.close();
+        updateChecklist();
       },
       error: function(){$.modal.close();}
     });
@@ -537,8 +549,6 @@ $(function(){
     addAutocomplete($(this), 1, true);
     $('div#update-btn-container').show();
   });
-
-  //$('textarea#keyword_description').live('focusout', updateKeywords);
 
   $('div.placeholder#keyword').live('click', function(){
     $(this).hide();
@@ -608,6 +618,11 @@ $(function(){
     $('textarea[name="keyword_description"]').focus();
   });
 
+  $('li.add-portfolio-item a#add-hourly-wage').live('click', function(ev){
+    closeOther();
+    $('div.placeholder#hourly_rate').click();
+  });
+
   $('li.add-portfolio-item a#add-portfolio').live('click', function(ev){
     closeOther();
     $('div.page-container').hide();
@@ -624,4 +639,39 @@ $(function(){
     if( $(this).is(':checked') )
       $('input[name="end_date"]').val('(NULL)');
   });
-});
+
+  $('div.placeholder#hourly_rate').live('click', function(){
+    $(this).hide();
+    $('input#hourly_rate').show();
+    $('input#hourly_rate').focus();
+    currentForm.name = 'hourly-rate';
+    currentForm.section = $('div#hourly_rate');
+  });
+
+ $('div.placeholder#hourly_rate').live('mouseover', function(){
+    $(this).css('border', 'solid 2px #8A8A8A');
+    $(this).css('cursor', 'pointer');
+    $(this).css('background', 'white');
+  });
+ $('div.placeholder#hourly_rate').live('mouseout', function(){
+    $(this).css('border', 'solid 2px transparent');
+    $(this).css('background', 'transparent');
+    $(this).css('cursor', 'default');
+  });
+  
+  $('input[type="text"]#hourly_rate').live('focusout', function(){
+    submitForm();
+    return;
+  });
+
+  $('hourly-rate-form').live('submit', function(ev) {
+    ev.preventDefault();
+  });
+  
+  $('a#set-a-rate').live('click', function() {
+    $('div#set-a-rate').addClass('hidden');
+    $('div#hourly-rate-edit').removeClass('hidden');
+    $('div.placeholder#hourly_rate').click();
+  });
+  
+})
