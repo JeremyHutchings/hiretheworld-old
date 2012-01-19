@@ -557,6 +557,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('admin/report.css', 'admin/admin-header.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/campaigns.js');
       break;
+    case 'admin/notifications':
+      $assets['style_sheets'] = array('admin/report.css', 'admin/admin-header.css');
+      $assets['scripts'] = array();
+      break;
     case 'admin/users-list':
       $assets['style_sheets'] = array('admin/admin-header.css', 'HTW/pagination.css', 'admin/report.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.ui.datepicker.js', 'admin/users-list.js');
@@ -787,7 +791,7 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = $viewCSS;
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/view.css'));
       $assets['scripts'] = array('freelance/jobs/view.js');
       break;
     case 'freelance/jobs/applicants':
