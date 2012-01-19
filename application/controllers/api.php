@@ -49,7 +49,7 @@ Email='.$this->auth_user->email_address;
   {
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
-    echo $this->user->avatar($size);
+    return $this->user->avatar($size);
   }
 
   /*function upload($file, $bucket='forum-files')
