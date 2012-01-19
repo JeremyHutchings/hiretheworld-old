@@ -6,10 +6,10 @@
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
-    <div class="span-15 prepend-top last">
+    <div class="span-15 prepend-top last hidden">
       <?= form_label('Payment Type:','subtype', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer">*</span>
-      <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last required"') ?>
+      <?= form_dropdown('subtype', $subtypes, '', 'class="span-5 last"') ?>
     </div>
 
     <div class="span-15 prepend-top last">
