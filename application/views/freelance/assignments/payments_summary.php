@@ -5,11 +5,14 @@
 
   // get raw numbers for bar (order that elements are inserted into the
   // object will determine the bar rendering order)
-  $bar_labels->todate = 'Paid to Date';
-  $bar_labels->escrow = 'In Escrow';
-  $bar_labels->pending = 'Pending System';
-  $bar_labels->proposed = 'Requested';
-  $bar_labels->remaining = 'Amount Remaining';
+  $bar_labels->todate->label = 'Paid to Date';
+  $bar_labels->todate->always_show = true;
+  $bar_labels->escrow->label = 'In Escrow';
+  $bar_labels->escrow->always_show = true;
+  $bar_labels->pending->label = 'Pending System';
+  $bar_labels->proposed->label = 'Requested';
+  $bar_labels->remaining->label = 'Amount Remaining';
+  $bar_labels->remaining->always_show = true;
 
   $bar->todate = $ledger->to_date->raw;
   $bar->escrow = $ledger->summary->raw;
@@ -102,7 +105,7 @@
   </div>
 </div>
 
-<div class="span-18 prepend-1">
+<div class="span-18 prepend-1 append-bottom">
   <div class="bar-container">
   <?
     $bar_keys = array_reverse(array_keys((array)$bar_labels));
@@ -120,10 +123,10 @@
   </div><!-- bar-container -->
   <div class="bar-label-container">
   <? foreach ($bar_labels as $key => $bar_label): ?>
-    <? if ($bar->$key > 0): ?>
+    <? if (($bar->$key > 0) || (isset($bar_label->always_show) && $bar_label->always_show)): ?>
       <div class="bar-summary-container">
         <div class="bar-segment-container"><div class="bar-segment <?= $key ?>"></div></div>
-        <?= $bar_label ?>: <span class="summary-value"><?= money($bar->$key) ?></span>
+        <?= $bar_label->label ?>: <span class="summary-value"><?= money($bar->$key) ?></span>
       </div>
     <? endif ?>
   <? endforeach ?>
