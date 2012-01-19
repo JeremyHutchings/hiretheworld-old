@@ -95,7 +95,7 @@ function deleteSection(name, section, id) {
       {
         section.hide();
         $('a.icon-profile-add#edit-info').show();
-	section.parents('div#sub-section').show().html(data.view);
+        section.parents('div#sub-section').show().html(data.view);
       }
       else
         section.remove();

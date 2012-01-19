@@ -1539,7 +1539,6 @@ class HTW_User extends BaseModel
     // a passed in skill_id
     $ret['skill_id'] = $CI->$name->id;
     $this->db->update( 'users_skills', array('skill_id'=>$CI->$name->id, 'level'=>$data['level'], 'featured'=>$data['featured']), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
-
     return $ret;
   }
 
