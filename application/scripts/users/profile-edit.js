@@ -234,7 +234,8 @@ function closeOther(){
     $(this).next('a#privacy').removeClass('active');
     $(this).prev('div.arrow-right').hide();
   });
-  overview.find('a.add-info').show();
+  
+  overview.find('#sub-section:not(:has(#body))').find('a.add-info').show();
 }
 
 function onEditHandler(){
