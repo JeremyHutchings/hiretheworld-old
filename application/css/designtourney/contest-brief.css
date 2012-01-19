@@ -43,6 +43,7 @@
 
 #tabs.buttons {
   padding: 1.2em;
+  margin-bottom: -2px;
 }
 
 .expander a {

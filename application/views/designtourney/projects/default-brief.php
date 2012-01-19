@@ -91,7 +91,7 @@
         <hr/>
         <h3>Files</h3>
         <ol>
-          <? foreach( $project->files() as $file ): $file = $project->file->load( $file ) ?>
+          <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
             <li>
               <a href="<?= $file->link() ?>" title="Download <?= $file->name ?>"><?= $file->name ?></a>
             </li>
