@@ -839,24 +839,6 @@ $(function()
 
   }
 
-  // initialize qtip
-  $('span.tip[title]').qtip({
-    style: {
-      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
-    },
-    position: {
-      my: 'bottom left',
-      at: 'right top',
-      adjust: {
-        x: 12,
-        y: 18
-      }
-    },
-    hide: {
-      fixed: true,
-      delay: 100
-    }
-  });
 
   $('#countryCode').change(function(ev) {
     ev.preventDefault();

@@ -69,7 +69,7 @@
       </div>
       <hr/>
       <? endif ?>
-      <div class="span-10 append-13 values append-bottom">
+      <div class="span-18 append-13 values append-bottom">
         <h3> What values should your <?= strtolower( $project_type->name ) ?> communicate </h3>
         <a href="#" id="values-help" class="zenhelp" title="Click and drag the sliders to indicate what values you’d like in your design."></a>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>

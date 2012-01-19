@@ -138,7 +138,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'You have new applicants for your job. This will be sent only once a day.'
+        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is manditory.</em>'
       ),
       '11' => array(
         'label'        => 'Job Invitation Accepted',
@@ -182,7 +182,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'The employer has commented on one of your entries.'
+        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is manditory.</em>'
       ),
       '16' => array(
         'label'        => 'Files Confirmed',
@@ -225,7 +225,7 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'email_forced' => true,
-        'tip'          => 'Your winning designer has uploaded the final files for your contest.'
+        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is manditory.</em>'
       ),
       '21' => array(
         'label'        => 'Files Confirmed',

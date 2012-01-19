@@ -161,8 +161,6 @@
           <div class="large text-right span-8">
             <div class="span-3">Sub-total</div>
             <div class="span-4"><?= money( $project->amount(false, false) ) ?></div>
-          </div>
-          <div class="span-1 append-14 last">
             <a href="#" class="zenhelp" title="
               <div class='span-8 last' id='help-text'>
                 <div class='span-4'><?= $budgetType['name'] ?> package</div>
@@ -189,10 +187,10 @@
         <div class="text-right span-8">
           <div class="span-3">- promo discount</div>
           <div class="span-4 promo-amount"><?= money( $project->adjustment() ) ?></div>
+          <a href="#" id="promo-help" class="zenhelp" title='Enter your promotional code to get a percentage discount off your contest fees.'></a>
         </div>
         <div class="span-5 append-9 last">
           <a href="#" id="add-promo-code">Insert a promo code</a>
-          <a href="#" id="promo-help" class="zenhelp" title='Enter your promotional code to get a percentage discount off your contest fees.'></a>
         </div>
         <div class="tax text-right span-23">
           <div class="span-3">+ tax</div>

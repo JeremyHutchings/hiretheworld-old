@@ -79,15 +79,7 @@
         <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
       </div>
       <div class="span-11 last">
-        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
-        <div class="hidden help-content">
-          <ul>
-            <li>Answer any specific questions given by the employer</li>
-            <li>Be professional and concise. There is no room for spelling mistakes.</li>
-            <li>Do not use a template cover letter this usually will not lead to an interview.</li>
-            <li>Do not include your contact information (email address, chat ID etc.) This violates HiretheWorld's user policy and you can transfer contact info during the interview phase</li>
-          </ul>
-        </div>
+        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count" maxlength="1500"') ?>
       </div>
       <span style = "color: red;"> *</span>
       <a href="#" class="zenhelp" title='Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.'>

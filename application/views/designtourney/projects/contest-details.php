@@ -87,43 +87,43 @@
               </td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you.">Legal Contract</span></td>
+              <td class="feature"><span>Legal Contract <a href="#" id="contract-help" class="zenhelp" title="Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you."></a></span></td>
               <td class="inc feature-col first"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col last"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="Your contest is featured in a private message we send to contestants.">Promotion to Top Designers</span></td>
+              <td class="feature"><span>Promotion to Top Designers <a href="#" id="promotion-help" class="zenhelp" title="Your contest is featured in a private message we send to contestants."></a></span></td>
               <td class="opt feature-col first">Optional</td>
               <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="A dedicated account manager will monitor your contest for the best result possible.">Dedicated Support</span></td>
+              <td class="feature"><span>Dedicated Support <a href="#" id="support-help" class="zenhelp" title="A dedicated account manager will monitor your contest for the best result possible."></a></span></td>
               <td class="opt feature-col first">Basic support</td>
               <td class="inc feature-col popular"><img src="/application/images/checkmark.png" alt="Included" /></td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="A longer contest will generally yield more designs, but a shorter contest can be useful if you are facing a looming deadline.">Flexible Timeline</span></td>
+              <td class="feature"><span>Flexible Timeline <a href="#" id="timeline-help" class="zenhelp" title="A longer contest will generally yield more designs, but a shorter contest can be useful if you are facing a looming deadline."></a></span></td>
               <td class="opt feature-col first">Optional</td>
               <td class="inc feature-col popular">Optional</td>
               <td class="inc feature-col"><img src="/application/images/checkmark.png" alt="Included" /></td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="All of our designers are incredibly talented but our elite designers are in such demand that they have to prioritize contests with the largest prizes.">Quality of Designers</span></td>
+              <td class="feature"><span>Quality of Designers <a href="#" id="quality-help" class="zenhelp" title="All of our designers are incredibly talented but our elite designers are in such demand that they have to prioritize contests with the largest prizes."></a></span></td>
               <td class="opt feature-col first">Good</td>
               <td class="inc feature-col popular">Great</td>
               <td class="inc feature-col">Best</td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="A bigger prize attracts more designers and more designs.">Average Number of Designs</span></td>
+              <td class="feature"><span>Average Number of Designs  <a href="#" id="designs-help" class="zenhelp" title="A bigger prize attracts more designers and more designs."></a></span></td>
               <td class="opt feature-col first">70+ designs</td>
               <td class="inc feature-col popular">100+ designs</td>
               <td class="inc feature-col">Lots</td>
             </tr>
             <tr>
-              <td class="feature"><span class="tip" title="Our communications to designers prioritize contests with larger prizes.">Promotion Priority</span></td>
+              <td class="feature"><span>Promotion Priority <a href="#" id="promotion-help" class="zenhelp" title="Our communications to designers prioritize contests with larger prizes."></a></span></td>
               <td class="opt feature-col first">Third</td>
               <td class="inc feature-col popular">Second</td>
               <td class="inc feature-col">First</td>

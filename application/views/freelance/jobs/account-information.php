@@ -144,9 +144,8 @@
         </div>
         <div class="span-12 append-bottom">
           <? if( $total  > 0 ): ?>
-            <h2 class="span-5 last total">Total: <?= money( $total ) ?></h2>
-            <a href="#" id="price-breakdown-link" class="help"><img src=<?=site_url('application/images/icon/help.png') ?> alt="Help!"/></a>
-            <div class="hidden help-content span-3">
+            <h2 class="span-5 last total">Total: <?= money( $total ) ?> <a href="#" id="price-help" class="zenhelp" title='
+            <div>
               <? if( $budgetType->fee > 0 ): ?>
                 <strong>Posting fee: <?= money( $budgetType->fee ) ?></strong>
                 <br />
@@ -166,7 +165,7 @@
                   Existing Credits: <?= money( - $balance_credits ) ?>
                 </strong>
               <? endif ?>
-            </div>
+            </div>'></a></h2>
           <? endif ?>
         </div>
       <? endif ?>

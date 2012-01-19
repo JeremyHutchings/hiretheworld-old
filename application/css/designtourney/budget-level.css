@@ -75,11 +75,6 @@ body #tiptip_content {
   padding: 1em;
 }
 .budget-level tbody td.feature {
-  background-image: url("/application/images/icon/help.png");
-  background-repeat: no-repeat;
-  background-position: 99% center;
-
-  cursor: help;
   padding-left: 0px;
   padding-right: 24px;
   text-align: right;
@@ -220,14 +215,6 @@ body #tiptip_content {
   font-weight: bold;
 }
 
-/* support for qtip */
-.budget-level td.feature span.tip
-{
-  display: block;
-  margin: -12px;
-  padding: 12px;
-}
-
 .ui-tooltip-budget-level.ui-tooltip,
 .ui-tooltip-budget-level.qtip
 {
@@ -268,61 +255,57 @@ body #tiptip_content {
 {
   left:-215px;
   top:48px;
-  top:58px\9; /* IE only */
 }
 
 #print-help
 {
   left:195px;
   top:27px;
-  top:37px\9; /* IE only */
 }
 
 #packaging-help
 {
   left:-200px;
   top:96px;
-  top:111px\9; /* IE only */
 }
 
 #banner-help
 {
   left:270px;
   top:75px;
-  top:90px\9; /* IE only */
 }
 
 #twitter-help
 {
   left:-170px;
   top:144px;
-  top:164px\9; /* IE only */
 }
 
 #clothing-help
 {
   left:250px;
   top:123px;
-  top:143px\9; /* IE only */
 }
 
 #button-help
 {
   left:-150px;
   top:192px;
-  top:217px\9; /* IE only */
 }
 
 #book-help
 {
   left:270px;
   top:171px;
-  top:196px\9; /* IE only */
 }
 
 #custom-help
 {
   left:110px;
   top:258px;
-  top:298px\9; /* IE only */
+}
+#design-categories p {
+  margin: 0 0 1.5em;
+  font-size: 13px;
+  line-height: 18px;
 }
