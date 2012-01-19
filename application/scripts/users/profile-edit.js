@@ -546,7 +546,7 @@ $(function(){
   $('textarea#keyword_description').height($('div.placeholder#keyword').height());
 
   $('textarea#keyword_description').live('focusin', function(){
-    addAutocomplete($(this), 1, true);
+    //addAutocomplete($(this), 1, true);
     $('div#update-btn-container').show();
   });
 
