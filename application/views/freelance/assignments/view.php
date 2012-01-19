@@ -22,12 +22,6 @@
             <span class="span-2 last summary funds"><?= money($account_balance) ?></span>
           </div>
         <? endif ?>
-        <? if (isset($fixed_bid) && (!is_null($fixed_bid))): ?>
-          <div class="span-7">
-            <span class="span-5 last">Amount Unpaid on Contract:</span>
-            <span class="span-2 last summary funds"><?= money($ledger->diff_total->raw) ?></span>
-          </div>
-        <? endif ?>
       </div>
       <hr />
     </div>
