@@ -33,6 +33,7 @@
     $bar_total = $bar->todate + $bar->escrow + $bar->pending + $bar->proposed;
   }
 
+  // prevent divide by zero
   if (($bar_total == 0) && ($bar->remaining == 0))
   {
     $bar_total = ($terms->bid > 0) ? $terms->bid : 0.01;

@@ -7,7 +7,7 @@
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
     <div class="span-15 prepend-top last">
-      <?= form_label('Amount:', '', array('class'=>'span-4 last align-right')) ?>
+      <?= form_label('Total Amount:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">

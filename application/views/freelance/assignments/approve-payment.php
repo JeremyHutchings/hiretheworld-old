@@ -28,7 +28,7 @@
     <hr class="span-7 prepend-1" />
 
     <div class="span-15 append-bottom last">
-      <span class="span-4 last align-right">Total:</span>
+      <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
       <? if ($ledger->diff_total->total < 0): ?>
         <span class="unpaid-warning">warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->total + $amounts->total) ?></span></span>
