@@ -19,7 +19,6 @@
 <div class = "span-15 highlight hidden" id = "body-edit">
 </div>
 
-
 <? elseif($section == 'employment'): ?>
 <div class="span-15" id = "body">
   <?= form_hidden('field_id', $employment->id) ?>
@@ -35,6 +34,7 @@
 </div>
 <div class = "span-15 highlight hidden" id = "body-edit">
 </div>
+
 <? elseif($section == 'education'): ?>
 <div class="span-15" id = "body">
   <?= form_hidden('field_id', $education->id) ?>

@@ -1569,14 +1569,14 @@ class HTW_User extends BaseModel
       // Add a skill if the user doesn't have it yet
       if( !$this->hasSkill($cur->id) )
       {
-        $this->saveSkill(
-          $cur->name,
-          array(
-            'level'       => 5,
-            'featured'    => 1
-          )
+        $newSkill = array(
+          'level'       => 5,
+          'featured'    => 1
         );
-        $addedSkills[] = $cur;
+        $this->saveSkill($cur->name, $newSkill);
+        $newSkill['id'] = $cur->id;
+        $newSkill['skill'] = $cur->name;
+        $addedSkills[] = $newSkill;
       }
     }
 
@@ -1584,6 +1584,7 @@ class HTW_User extends BaseModel
     $this->keyword_description = add_symbol($description, $skillNames);
     $this->save();
     $this->searchAcceptance();
+    $this->updateProfileCompleteness();
 
     return $addedSkills;
   }

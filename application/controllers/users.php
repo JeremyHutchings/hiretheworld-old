@@ -491,7 +491,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your profile.');
+      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
     }
     $this->auth_user->updateProfileCompleteness();
@@ -501,47 +501,35 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
-      $addedSkills
       $description = $this->input->post('keyword_description');
-
-      // Parse description to see if there is any new skills in it
-      $query = '
-        select s.id, s.name from
-        skills s
-         where s.category_id is not null and instr(\''.strtolower($description).'\', lower(s.name)) > 0';
-
-      $input_array = array();
-      $res = $this->db->query($query)->result();
-      foreach( $res as $cur )
+      if( !empty($description) )
       {
-        $input_array[] = $cur->name;
-        if( !$this->auth_user->hasSkill($cur->id) )
+        $addedSkills = $this->auth_user->processKeywords($description);
+        $data['keyword_description_html'] = add_html_tag($this->auth_user->keyword_description, '<strong>', '</strong>');
+        $data['keyword_description'] = remove_symbol($this->auth_user->keyword_description);
+        $data['input_keyword'] = get_keywords($this->auth_user->keyword_description);
+
+        // Render new skills to pass them back to the view
+        $data['view'] = '';
+        foreach( $addedSkills as $skill )
         {
-          $this->auth_user->saveSkill(
-            $cur->name,
-            array(
-              'level'       => 5,
-              'featured'    => 1
-            )
-          );
+          $skill['section'] = 'skills';
+          $data['view'] .= $this->load->view('profile/updateSection', $skill, true);
         }
       }
-
-//      $input_array = explode('|', $this->input->post('input_keyword'));
-      $this->auth_user->keyword_description = add_symbol($this->input->post('keyword_description'), $input_array);
-      $this->auth_user->save();
-      $this->auth_user->searchAcceptance();
-      $data['keyword_description_html'] = add_html_tag($this->auth_user->keyword_description, '<strong>', '</strong>');
-      $data['keyword_description'] = remove_symbol($this->auth_user->keyword_description);
-      $data['input_keyword'] = get_keywords($this->auth_user->keyword_description);
+      else
+      {
+        $data['keyword_description_html'] = '';
+        $data['keyword_description'] = '';
+        $data['input_keyword'] = '';
+      }
       $this->load->view('ajax-response', array('data'=>json_encode($data)));
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your profile.');
+      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
     }
-    $this->auth_user->updateProfileCompleteness();
   }
 
   function processAbout()

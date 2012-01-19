@@ -284,7 +284,7 @@ function addAutocomplete(section, minChars, multiple){
     multiple:multiple,
     matchContains:true,
     minChars: minChars,
-    multipleSeparator: ', ',
+    multipleSeparator: ' ',
     selectFirst: false,
     formatItem: function(row)
     {
@@ -322,9 +322,24 @@ function updateKeywords(e) {
       else
         $('div.placeholder#keyword').show().html(data.keyword_description_html);
       $('input[name="input_keyword"]').val(data.input_keyword);
+     
       $.modal.close();
+     
       $('div#keyword-container').height($('div.placeholder#keyword').height()+16);
       $('textarea#keyword_description').height($('div.placeholder#keyword').height());
+
+      if( 'view' in data )
+      {
+        $('div#skills-message').hide();
+        $('div#skill-labels').show();
+        $('div.skills-section').show().append(data.view);
+      }
+     
+      // update the featured skill section
+      $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
+        $('div#featured-skills-container').html(data);
+      });
+
       updateChecklist();
     },
     error: function(){$.modal.close();}
