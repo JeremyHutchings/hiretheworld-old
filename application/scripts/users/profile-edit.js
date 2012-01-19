@@ -121,10 +121,24 @@ function submitForm() {
   var form = $('form#'+name+'-form');
 
   form.validate({
+    rules: {
+      keyword_description: { maxlength: 400 },
+      school: { maxlength: 150 },
+      area_of_study: { maxlength: 250 },
+      degree: { maxlength: 30 },
+      position: { maxlength: 50 },
+      company: { maxlength: 150 },
+      description: { maxlength: 500 }
+    },
     messages: {
-      image: {
-        required: 'Please select an image to upload'
-      }
+      image: { required: 'Please select an image to upload' },
+      keyword_description: { maxlength: 'Please keep your keyword description under 400 characters' },
+      school: { maxlength: 'Please keep your school name under 150 characters' },
+      area_of_study: { maxlength: 'Please keep your area of study under 250 characters' },
+      degree: { maxlength: 'Please keep your degree under 30 characters' },
+      position: { maxlength: 'Please keep your job position under 50 characters' },
+      company: { maxlength: 'Please keep your company name under 150 characters' },
+      description: { maxlength: 'Please keep your description under 500 characters' }
     },
     errorPlacement: function(error, element)
     {
