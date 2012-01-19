@@ -2,7 +2,7 @@
   $empty_about = strlen($user->_html->about) <= 0;
   $empty_skills = true;
 ?>
-<? if( $edit ): ?>
+<? if( $edit or (!$empty_about and $user->sectionVisible('about'))): ?>
   <div class="span-15 append-bottom about" id = "section-container">
     <div class="span-15">
       <div class="span-8 last header-lg">About</div>
@@ -12,9 +12,6 @@
       <?= form_hidden('section_name', 'about', 'class="about"') ?>
       <? if (!$empty_about): ?>
       <div class="span-15" id = "body">
-        <? if($edit): ?>
-          <a href="#" class="icon icon-profile-edit right" id = "edit-info">Edit</a>
-        <? endif ?>
         <?= nl2br($user->_html->about) ?>
       </div>
       <? endif ?>
