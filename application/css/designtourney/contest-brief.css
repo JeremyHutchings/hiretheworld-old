@@ -25,7 +25,7 @@
   left: 122px;
   width: 11px;
   height: 6px;
-  background: transparent url('../../images/nav-arrow-up-white.png') no-repeat 100%;
+  background: transparent url('/application/images/nav-arrow-up-white.png') no-repeat 100%;
 }
 .expander.closed:after {
   content: " ";
@@ -34,7 +34,7 @@
   left: 122px;
   width: 11px;
   height: 6px;
-  background: transparent url('../../images/nav-arrow-down-white.png') no-repeat 100%;
+  background: transparent url('/application/images/nav-arrow-down-white.png') no-repeat 100%;
 }
 
 .expander.frame {
