@@ -1418,15 +1418,14 @@ class Users extends CI_Controller {
     {
       $keyword = $this->input->post('search');
       $data['filter_parameters']['search'] = $keyword;
-      $conditions[] = '
+      $conditions[] = "
       (
-       users.title like \'%'.$keyword.'%\'
-       OR users.user_name like \'%'.$keyword.'%\'
-       OR ( users.first_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
-       OR ( users.last_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
-       OR skills.name like \'%'.$keyword.'%\'
-       OR users_skills.description like \'%'.$keyword.'%\'
-      )';
+       users.title like '%$keyword%'
+       OR users.user_name like '%$keyword%'
+       OR ( users.first_name like '%$keyword%' AND users.show_name = 1 )
+       OR ( users.last_name like '%$keyword%' AND users.show_name = 1 )
+       OR skills.name like '%$keyword%'
+      )";
     }
     if( $ratings = $this->input->post('rate') )
     {
