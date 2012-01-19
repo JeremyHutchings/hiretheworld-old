@@ -92,9 +92,8 @@ class Assignments extends CI_Controller {
     $pending = $this->totalAmountParts($assignment, $pending->credit);
     $summary = $this->totalAmountParts($assignment, $summary->balance);
 
-    $to_date = new stdClass;
-    $to_date->total = $employer_paid->debit;
-    $to_date->escrow = $freelancer_paid->credit;
+    $to_date = $this->totalAmountParts($assignment, $employer_paid->debit);
+    $to_date->escrow = $freelancer_paid->credit; // use the exact amount available
 
     $total = $this->totalAmountParts($assignment, $pending->total + $proposed->total + $summary->total + $to_date->total);
 

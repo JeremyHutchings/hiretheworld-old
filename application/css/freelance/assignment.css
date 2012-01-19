@@ -142,6 +142,150 @@ img.badge {
  * Payment Summary layout
  *
  ----------------------------------------*/
+.workroom .bar-container
+{
+  height: 18px;
+  padding: 0px 0px 1px 1px;
+
+  border: 1px solid #E5E6E6;
+  border-bottom: 1px solid #4B4B4B;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+
+  text-shadow: 1px 1px 2px white;
+}
+
+.workroom .bar-container .bar-segment
+{
+  display: block;
+  float: right;
+  margin-right: -2px;
+
+  border: 1px solid #ffffff;
+  border-width: 0px 1px 0px 0px;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 2px;
+  -moz-border-radius: 2px;
+  border-radius: 2px;
+}
+
+.workroom .bar-summary-container
+{
+  display: block;
+  float: left;
+  font-size: 75%;
+  margin-right: 10px;
+  padding-top: 2px;
+}
+
+.workroom .bar-segment-container
+{
+  display: inline-block;
+  padding: 1px;
+  margin-right: 1px;
+  margin-bottom: -1px;
+
+  border: 1px solid #E5E6E6;
+  border-bottom: 1px solid #4B4B4B;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 3px;
+     -moz-border-radius: 3px;
+          border-radius: 3px;
+
+  text-shadow: 1px 1px 2px white;
+}
+
+.workroom .bar-segment-container .bar-segment
+{
+  width: 8px;
+  height: 8px;
+
+  -webkit-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+     -moz-box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+          box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.3);
+
+  -webkit-border-radius: 2px;
+     -moz-border-radius: 2px;
+          border-radius: 2px;
+}
+
+/* flat colors for bar-segments for now, until someone puts the gradients in */
+
+.workroom .bar-segment.todate
+{
+  background-color: #46a612;
+  background-image: linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(70,166,18) 0%, rgb(94,188,43) 100%);
+}
+
+.workroom .bar-segment.escrow
+{
+  background-color: #0978be;
+  background-image: linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(9,121,190) 0%, rgb(0,175,239) 100%);
+}
+
+.workroom .bar-segment.pending
+{
+  background-color: #fdbc04;
+  background-image: linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
+}
+
+.workroom .bar-segment.proposed
+{
+  background-color: #3a3130;
+  background-image: linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
+}
+
+.workroom .bar-segment.remaining
+{
+  background-color: #dee0e0;
+  background-image: linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -o-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -moz-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -webkit-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+  background-image: -ms-linear-gradient(bottom, rgb(222,224,224) 0%, rgb(251,251,251) 100%);
+}
+
+.workroom .bar-label-container
+{
+  padding-top: 4px;
+  text-align: right;
+}
+
+.workroom .bar-label-container .summary-value
+{
+  font-weight: bold;
+}
+
 .workroom .summary.container.internal
 {
   padding-left: 15px;
@@ -160,7 +304,8 @@ img.badge {
 .workroom .escrow-button-container
 {
   display: inline-block;
-  margin-top: 16px;
+  float: right;
+  margin-bottom: 8px;
 }
 
 .workroom .summary-footer {
