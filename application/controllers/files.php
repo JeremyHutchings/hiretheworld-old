@@ -78,4 +78,18 @@ class Files extends CI_Controller
     }
     echo 'Done';
   }
+
+  /**
+   * gets a link to the file in S3 by the file name and folder
+   * 
+   * @param  string $folder a name of the S3folder 
+   * @param  string $file   a name of the file we want to get a link for
+   * 
+   * @return string
+   */
+  function get_link($folder, $file)
+  {
+    $this->load->helper('s3_auth');
+    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
+  }
 }
