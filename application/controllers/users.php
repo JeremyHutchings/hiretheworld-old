@@ -156,6 +156,18 @@ class Users extends CI_Controller {
     redirect();
   }
 
+  /** 
+  * fbLogin
+  * This function is only here to serve as a redirect to 
+  * the proper facebook url
+  *
+  */
+  public function fbLogin()
+  {
+    redirect( $this->facebook->getLoginUrl() );
+    exit; 
+  }
+
   /**
   * addFacebook
   *
@@ -169,7 +181,10 @@ class Users extends CI_Controller {
     {
       $fb_user = $this->session->userdata('fb_data');
       $fb_user = (object) $fb_user['me']; 
-      $info = array( 'fb_id'=>$fb_user->id, 'user_name'=>$fb_user->username, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
+      $info = array( 'fb_id'=>$fb_user->id, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
+      
+      if( !empty( $fb_user->username ) )
+        $info['use_name'] = $fb_user->username;
       
       // If there is already an account here with the same email address, then set the fb_id, first and last name.
       if( $this->auth_user->read(array('email_address'=>$fb_user->email)) )
@@ -188,7 +203,7 @@ class Users extends CI_Controller {
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
-      elseif( $this->auth_user->read(array('user_name'=>$fb_user->username)) )
+      elseif( !empty($fb_user->username) and $this->auth_user->read(array('user_name'=>$fb_user->username)) )
       {
         if( $this->auth_user->fb_id == $fb_user->id )
           $this->session->set_userdata('auth_user_id', $this->auth_user->id);
@@ -1921,18 +1936,27 @@ class Users extends CI_Controller {
 
     $fb_address = $this->facebook->fql('SELECT current_location FROM user WHERE uid='.$fb_user->id, true)->data;
     $fb_address = $fb_address[0]->current_location;
-    $this->address->city = $fb_address->city;
-    $this->country->read( array('name'=>$fb_address->country) );
-    $this->address->country_id = $this->country->id;
-    $this->address->state = $fb_address->state;
-    if( $this->country->code == 'CA' or $this->country->code == 'US' )
+    if( !empty( $fb_address ) )
     {
-      $this->province->read( array('name'=>$fb_address->state, 'country_id'=>$this->country->id) );
-      if( $this->province->exists() )
-        $this->address->state = $this->province->code;
+      if( !empty($fb_address->city) )
+        $this->address->city = $fb_address->city;
+      if( !empty($fb_address->country) )
+      {
+        $this->country->read( array('name'=>$fb_address->country) );
+        $this->address->country_id = $this->country->id;
+      }
+      if( !empty($fb_address->state) )
+        $this->address->state = $fb_address->state;
+      if( $this->country->code == 'CA' or $this->country->code == 'US' and !empty($fb_address->state) )
+      {
+        $this->province->read( array('name'=>$fb_address->state, 'country_id'=>$this->country->id) );
+        if( $this->province->exists() )
+          $this->address->state = $this->province->code;
+      }
+      $this->address->user_id = $this->auth_user->id;
+      if( $this->country->exists() )
+        return $this->address->save(); 
     }
-    $this->address->user_id = $this->auth_user->id;
-    return $this->address->save(); 
   }
 }
 ?>

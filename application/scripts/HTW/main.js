@@ -428,7 +428,7 @@ $(function() {
 
   // Event handler for clicking facebook-login buttons
   // anywhere
-  $('.facebook-login').click(function(ev) {
+  $('.fb-login').click(function(ev) {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=200,heigh=300,scrollbars=yes";
