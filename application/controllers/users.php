@@ -501,9 +501,10 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
+      $addedSkills
       $description = $this->input->post('keyword_description');
 
-      // Parce description to see if there is any new skills in it
+      // Parse description to see if there is any new skills in it
       $query = '
         select s.id, s.name from 
         skills s 

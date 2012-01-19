@@ -1542,6 +1542,51 @@ class HTW_User extends BaseModel
     return $ret;
   }
 
+  /**
+   * searches user's keywords description area text for known skill names,
+   * adds found skills to the user's profile and saves it
+   *
+   * @param {string} $description : text to be processed
+   *
+   * @return {array} a list of all the skills that have been added by this function run
+   */
+  public function processKeywords($description)
+  {
+    if( !$this->exists() ) return array();
+        
+    $query = '
+      select s.id, s.name from 
+      skills s 
+       where s.category_id is not null and instr(\''.strtolower($description).'\', lower(s.name)) > 0';
+
+    // Parse description to see if there is any new skills in it
+    $skillNames = array();
+    $addedSkills = array();
+    $res = $this->db->query($query)->result();
+    foreach( $res as $cur )
+    {
+      $skillNames[] = $cur->name;
+      // Add a skill if the user doesn't have it yet
+      if( !$this->hasSkill($cur->id) )
+      {
+        $this->saveSkill(
+          $cur->name,
+          array(
+            'level'       => 5,
+            'featured'    => 1
+          )
+        );
+        $addedSkills[] = $cur;
+      }
+    }
+
+    // Highlite found skills in the text and save current record
+    $this->keyword_description = add_symbol($description, $skillNames);
+    $this->save();
+    $this->searchAcceptance();
+
+    return $addedSkills;
+  }
 
   public function hasSkill($skill_id)
   {
