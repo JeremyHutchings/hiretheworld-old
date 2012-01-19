@@ -78,7 +78,6 @@ function updateSection(section, name, id) {
 
 function deleteSection(name, section, id) {
   loader();
-  $.ajaxSetup ({ cache: false});
   $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
     if(data.success == true)
     {
@@ -343,6 +342,8 @@ function updateChecklist()
 }
 
 $(function(){
+  $.ajaxSetup({ cache: false }); // Fix IE Bug
+  
   $('li.add-portfolio-item').slice(4).hide();
   var w = $(".progressFill").parent().width()*$("#completeness").val()/100.0;
   $(".progressFill").width(w).show();
