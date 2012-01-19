@@ -53,7 +53,7 @@ function get_assets($path)
       /* assets for entries controller */
     case 'entries/add':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/comments.css', 'designtourney/header.css'));
-      $assets['scripts'] = array('HTW/form-helper.js', 'HTW/validate.js', 'jquery/tooltip.js', 'jquery/prompt.js', 'designtourney/entries/form.js', 'jquery/modal.js', 'designtourney/projects/view.js', 'HTW/zenhelp.js');
+      $assets['scripts'] = array('HTW/form-helper.js', 'HTW/validate.js', 'jquery/tooltip.js', 'jquery/prompt.js', 'designtourney/entries/form.js', 'jquery/modal.js', 'designtourney/projects/view.js',  'HTW/zenhelp.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {
