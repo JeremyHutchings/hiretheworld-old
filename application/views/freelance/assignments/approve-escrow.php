@@ -28,8 +28,9 @@
     </div>
 
     <div class="span-17 last">
-      <span class="span-4 last bold align-right">Notes:</span>
-      <span class="span-3-5 prepend-half"><?= $note ?></span>
+      <span class="span-4 last bold align-right">Memo:</span>
+      <span style="float: left; margin-right: 5px;">&nbsp;</span>
+      <span class="span-6 prepend-half"><?= $note ?></span>
     </div>
 
     <div class="span-15 prepend-top last">

@@ -814,15 +814,15 @@ function get_assets($path)
       break;
     case 'freelance/assignments/payment-form':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css', 'path-to-x.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-employer.js', 'freelance/assignments/payment-form.js');
+      $assets['scripts'] = array('jquery/modal.js', 'HTW/form-helper.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-employer.js', 'freelance/assignments/payment-form.js');
       break;
     case 'freelance/assignments/fund-escrow':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-employer.js', 'freelance/assignments/fund-escrow.js');
+      $assets['scripts'] = array('jquery/modal.js', 'HTW/form-helper.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-employer.js', 'freelance/assignments/fund-escrow.js');
       break;
     case 'freelance/assignments/request':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'freelance/assignment.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-freelancer.js', 'freelance/assignments/request.js');
+      $assets['scripts'] = array('jquery/modal.js', 'HTW/form-helper.js', 'freelance/assignments/escrow-common.js', 'freelance/assignments/escrow-common-freelancer.js', 'freelance/assignments/request.js');
       break;
     case 'freelance/assignments/ending':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/end-contract.css', 'HTW/rating.css', 'HTW/modal.css'));

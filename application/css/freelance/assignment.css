@@ -306,6 +306,7 @@ img.badge {
   display: inline-block;
   float: right;
   margin-bottom: 8px;
+  margin-left: 8px;
 }
 
 .workroom .summary-footer {
@@ -496,4 +497,9 @@ img.badge {
 
 .workroom .unpaid-warning-amount {
   font-weight: bold
+}
+
+.workroom .payment-memo {
+  width: 170px;
+  height: 48px;
 }

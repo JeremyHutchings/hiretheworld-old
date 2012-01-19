@@ -35,4 +35,6 @@ $(function()
     feedbackPlacement($('.unpaid-warning'), $('#total-charge'), 'reminder');
   }
 
+  $('textarea.payment-memo').keyup(countChars).keyup();
+
 });

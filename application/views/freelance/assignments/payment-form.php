@@ -46,9 +46,9 @@
     </div>
 
     <div class="span-17 last">
-      <?= form_label('Notes:', '', array('class'=>'span-4 align-right')) ?>
-      <span style="color: red; float: left; margin-right: 15px;">&nbsp;</span>
-      <?= form_textarea('note', '', 'maxlength=250') ?>
+      <?= form_label('Memo:<br/><span class="char-count header-sm">70</span><span class="header-sm"> characters left</span>', '', array('class' => 'span-4 align-right', 'for' => 'note')) ?>
+      <span style="float: left; margin-right: 15px;">&nbsp;</span>
+      <?= form_textarea('note', '', 'class="payment-memo" maxlength="70"') ?>
     </div>
 
     <div class="span-15 prepend-top last">
