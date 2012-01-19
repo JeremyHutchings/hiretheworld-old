@@ -373,7 +373,7 @@ img.badge {
   margin-left: 0px;
 }
 
-.workroom #payment-form .agree {
+.workroom #payment-form .agree, .workroom #escrow-form .agree {
   margin-top: 10px;
   margin-left: 170px;
 }

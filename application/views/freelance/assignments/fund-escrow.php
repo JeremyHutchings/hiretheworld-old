@@ -35,8 +35,12 @@
     <hr class="span-7 prepend-1" />
 
     <div class="span-15 append-bottom last">
-      <span class="span-4 last bold align-right">Total:</span>
-      <span class="span-2-5 align-right bold" id="total-charge"><?= money(0) ?></span>
+      <?= form_label('Total:', '', array('class'=>'span-4 last align-right')) ?>
+      <span class="required-spacer-dollar-sign">*</span>
+      <span class="dollar-sign">$</span>
+      <div class="span-10">
+        <?= form_input('total','','class="required number" autocomplete=off') ?>
+      </div>
     </div>
 
     <div class="span-17 last">
