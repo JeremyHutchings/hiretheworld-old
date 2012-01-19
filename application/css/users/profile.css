@@ -248,11 +248,15 @@ div .divider {
   z-index: 0;
 }
 
+#profile #body-edit.highlight{
+  margin: 10px 0px 10px 0px;
+}
+
 #profile .highlight{
   border: solid 2px #FECC34;
   background-color: #FFFC9F;
   padding: 10px;
-  margin: -12px 0px -12px -12px;
+  margin: 0px 0px 0px 0px;
   position: relative;
   z-index: 999;
 }
