@@ -13,7 +13,7 @@
   left: -17px;
   width: 165px;
   height: 52px;
-  background: url('../../images/closed-contests_07.png') no-repeat 100%;
+  background: url('/application/images/closed-contests_07.png') no-repeat 100%;
 }
 
 #mkt_banner #winner {
@@ -36,7 +36,7 @@
   left: 0px;
   width: 20px;
   height: 20px;
-  background: url('../../images/closed-contests_03.png') no-repeat 100%;
+  background: url('/application/images/closed-contests_03.png') no-repeat 100%;
 }
 
 #mkt_banner .blurb p {
@@ -85,7 +85,7 @@
   right: -30px;
   width: 36px;
   height: 36px;
-  background: url('../../images/homepage-icons_21.png') no-repeat 100%;
+  background: url('/application/images/homepage-icons_21.png') no-repeat 100%;
 }
 
 .how-it-works li.last {
