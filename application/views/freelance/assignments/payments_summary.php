@@ -31,7 +31,7 @@
   }
 
   // calculate percentages for bar
-  $bar_length = 707;
+  $bar_length = 703;
   $acc_length = 0;
   $acc_total = 0;
   foreach ($bar as $key => $value)
@@ -111,7 +111,7 @@
       if ($bar_px->$key > 0)
       {
   ?>
-      <div class="bar-segment <?= $key ?>" style="width:<?= $bar_px->$key + 1 ?>px">&nbsp;</div>
+      <div class="bar-segment <?= $key ?>" style="width:<?= $bar_px->$key + 2 ?>px">&nbsp;</div>
   <?
       } // if ($bar_px->key > 0)
 
