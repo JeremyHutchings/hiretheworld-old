@@ -285,7 +285,6 @@ class Scripts extends CI_Controller {
       $this->htw_user->updateProfileCompleteness();
     }
     echo "Done";
-    die();
   }
 
   /*function sendMail()
