@@ -17,8 +17,6 @@
         <? endif ?>
         <?= nl2br($user->_html->about) ?>
       </div>
-      <? elseif ( $edit ): ?>
-        <a href="#" class = "add-info" id = "edit-info">+Tell the world about yourself and why you're great to work with</a>
       <? endif ?>
 
       <? if($edit): ?>
@@ -27,6 +25,9 @@
       <? endif ?>
     </div>
     <? if( $edit ): ?>
+        <div id="about-message" <?= !$empty_about ? 'class="hidden"' : ''?> >
+          <?= $this->load->view('profile/about-message'); ?>
+        </div>
         <div class = "span-15 last align-right">
           <span class = "relative">
             <div class = "arrow-right"></div>

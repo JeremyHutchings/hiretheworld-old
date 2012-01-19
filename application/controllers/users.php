@@ -505,8 +505,8 @@ class Users extends CI_Controller {
 
       // Parce description to see if there is any new skills in it
       $query = '
-        select s.id, s.name from 
-        skills s 
+        select s.id, s.name from
+        skills s
          where s.category_id is not null and instr(\''.strtolower($description).'\', lower(s.name)) > 0';
 
       $input_array = array();
@@ -586,7 +586,7 @@ class Users extends CI_Controller {
 
       $ret = array(
           'success' => true,
-          'view' => $this->load->view('profile/updateSection', $data, true)
+          'count' => 0
       );
       $this->auth_user->updateProfileCompleteness();
     }
