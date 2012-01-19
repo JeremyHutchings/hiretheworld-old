@@ -235,10 +235,12 @@
                 $project_id = $assignment->project_get_project_id();
 
                 $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
+                $employer_tax = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['taxes'], null, null, Ledger::$_ATTR['default']);
                 $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
 
                 $to_date = new stdClass;
                 $to_date->total = $employer_paid->debit;
+                $to_date->raw = $employer_paid->debit - $employer_tax->debit;
                 $to_date->escrow = $freelancer_paid->credit;
               ?>
               <div class="contract">
@@ -260,20 +262,13 @@
                       <?= ', '.$assignment->application()->_html->provider_title ?>
                     <? endif ?>
                   </a>
-                  <div><a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id).'#message-form' ?>" class="icon-messages">send message</a></div>
-                  <div><a href="<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>" class="icon-payments">paid to date: <?= money($to_date->total) ?></a></div>
+                  <div>
+                    <a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id).'#message-form' ?>" class="icon-messages" title="send message"></a>
+                    <a href="<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>" class="icon-payments" title="paid to date: <?= money($to_date->raw) ?>"></a>
+                  </div>
                 </div>
                 <div class="span-6 last">
                   <?= $assignment->_html->status() ?><br />
-                  <div class="action-container">
-                    <? if (false): // if there are new message: TODO ?>
-                      <a class="action yellow tiny" href="<?= site_url('freelance/assignments/discussion/'.$assignment->id) ?>">
-                        view new messages
-                      </a>
-                    <? else: ?>
-                      &nbsp;
-                    <? endif ?>
-                  </div>
                   <div class="action-container">
                     <? if (Ledger::listTransactionIds($employer_id, $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed'])): ?>
                       <a class="action yellow tiny" href="<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>">
