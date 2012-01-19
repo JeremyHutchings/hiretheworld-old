@@ -405,6 +405,11 @@ img.badge {
   cursor: pointer;
 }
 
+#contract-terms .tax {
+  font-size: 13px;
+  font-weight: normal;
+}
+
 /*----------------------------------------
  *
  * Tables

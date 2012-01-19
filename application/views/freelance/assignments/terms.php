@@ -33,8 +33,17 @@
     <? else: ?>
       &nbsp;
     <? endif ?>
-<!--   <span class="span-5 last header-normal">Initial Escrow Deposit:</span> -->
   </div>
+
+  <div class="span-17">
+    <? if ($show_tax): ?>
+      <span class="span-2 last header-normal">Tax:</span>
+      <span class="span-5 prepend-quarter last tax">
+        <?= money($amounts->tax) ?> (on budget amount)
+      </span>
+    <? endif ?>
+  </div>
+
 </div>
 
 <? if( $assignment->isEnded() ): ?>
