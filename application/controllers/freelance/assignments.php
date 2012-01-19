@@ -153,6 +153,7 @@ class Assignments extends CI_Controller {
     $data['transaction_pairs'] = $transaction_pairs;
     $data['ledger'] = $ledger;
     $data['fixed_bid'] = $fixed_bid;
+    $data['terms'] = $terms;
   }
 
   public function payments($id)

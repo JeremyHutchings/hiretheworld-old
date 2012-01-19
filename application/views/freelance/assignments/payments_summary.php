@@ -33,6 +33,12 @@
     $bar_total = $bar->todate + $bar->escrow + $bar->pending + $bar->proposed;
   }
 
+  if (($bar_total == 0) && ($bar->remaining == 0))
+  {
+    $bar_total = ($terms->bid > 0) ? $terms->bid : 0.01;
+    $bar->remaining = $bar_total;
+  }
+
   // calculate percentages for bar
   $bar_length = 703;
   $acc_length = 0;
