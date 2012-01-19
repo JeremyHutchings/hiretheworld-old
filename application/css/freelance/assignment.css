@@ -514,6 +514,10 @@ img.badge {
   font-weight: bold
 }
 
+.workroom #fee-tax-detail {
+  text-decoration: none;
+}
+
 .workroom .payment-memo {
   width: 170px;
   height: 48px;

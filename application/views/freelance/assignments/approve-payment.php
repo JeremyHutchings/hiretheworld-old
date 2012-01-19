@@ -1,26 +1,34 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url("freelance/assignments/processPaymentApproval/{$assignment->id}/$transaction_id") ?>" method="post">
+    <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
+    <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
     <div class="span-15 prepend-top last">
-      <span class="span-4 last align-right">Freelancer Amount</span>
+      <span class="span-4 last align-right">Freelancer Amount:</span>
       <span class="span-2-5 align-right bold" id="escrow-amount"><?= money($amounts->escrow) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last">
-      <span class="span-4 last align-right">+ HiretheWorld Fee</span>
+    <div class="span-15 prepend-top last fee-detail hidden">
+      <span class="span-4 last align-right">+ Fee:</span>
       <span class="span-2-5 align-right bold" id="fee-amount"><?= money($amounts->htw) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
-      <span class="span-4 last align-right">+ Tax</span>
+    <div class="span-15 prepend-top last tax-detail hidden">
+      <span class="span-4 last align-right">+ Tax:</span>
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money($amounts->tax) ?></span>
+    </div>
+
+    <div class="span-15 prepend-top last fee-tax-detail<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+      <span class="span-4 last align-right">+ Fee + Tax:</span>
+      <span class="span-2-5 align-right bold" id="fee-tax-amount"><?= money($amounts->htw + $amounts->tax) ?></span>
+      <a href="#" class="span-2-5 align-right" id="fee-tax-detail">(details)</a>
     </div>
 
     <hr class="span-7 prepend-1" />
 
     <div class="span-15 append-bottom last">
-      <span class="span-4 last bold align-right">Total:</span>
+      <span class="span-4 last align-right">Total:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
       <? if ($ledger->diff_total->total < 0): ?>
         <span class="unpaid-warning">warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->total + $amounts->total) ?></span></span>
@@ -28,7 +36,7 @@
     </div>
 
     <div class="span-17 last">
-      <span class="span-4 last bold align-right">Memo:</span>
+      <span class="span-4 last align-right">Memo:</span>
       <span class="required-spacer">&nbsp;</span>
       <span class="span-6"><?= $note ?></span>
     </div>

@@ -28,37 +28,39 @@ $(function()
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
     var fee = fee_rate * amount;
-    var escrow = amount - fee;
+    var freelancer = amount - fee;
     var tax = tax_rate * fee;
-    var total_charge = escrow + fee + tax;
+    var total_charge = freelancer + fee + tax;
 
-    $('span#escrow-amount').html('$' + escrow.toFixed(2));
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
+    $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
+    $('span#total-amount').html('$' + total_charge.toFixed(2));
 
-    var ctrl = $('input[name="total"]');
-    ctrl.val(total_charge.toFixed(2));
+    var ctrl = $('input[name="freelancer"]');
+    ctrl.val(freelancer.toFixed(2));
     ctrl.data('previousValue', null).valid();
     notsuck(ctrl);
 
     warn_unpaid(amount);
   });
 
-  $('input[name="total"]').keyup(function(ev) {
-    var total_charge = $(this).val().replace(/,/g, '');
-    total_charge = parseFloat(total_charge);
-    total_charge = (isNaN(total_charge)) ? 0 : total_charge;
+  $('input[name="freelancer"]').keyup(function(ev) {
+    var freelancer = $(this).val().replace(/,/g, '');
+    freelancer = parseFloat(freelancer);
+    freelancer = (isNaN(freelancer)) ? 0 : freelancer;
 
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
-    var amount = total_charge / (1 + (tax_rate * fee_rate));
+    var amount = freelancer / (1 - fee_rate);
     var fee = fee_rate * amount;
-    var escrow = amount - fee;
     var tax = tax_rate * fee;
+    var total_charge = freelancer + fee + tax;
 
-    $('span#escrow-amount').html('$' + escrow.toFixed(2));
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
+    $('span#fee-tax-amount').html('$' + (fee + tax).toFixed(2));
+    $('span#total-amount').html('$' + total_charge.toFixed(2));
 
     var ctrl = $('input[name="amount"]');
     ctrl.val(amount.toFixed(2));
@@ -66,6 +68,22 @@ $(function()
     notsuck(ctrl);
 
     warn_unpaid(amount);
+  });
+
+  $('#fee-tax-detail').click(function(ev) {
+    $('.fee-tax-detail').hide();
+
+    var fee_rate = $('input[name="fee-rate"]').val();
+    if (fee_rate > 0) {
+      $('.fee-detail').show();
+    }
+
+    var tax_rate = $('input[name="tax-rate"]').val();
+    if (tax_rate > 0) {
+      $('.tax-detail').show();
+    }
+
+    return false;
   });
 
   if ($('.unpaid-warning:visible').length)
