@@ -9,70 +9,145 @@
  */
 class HTW_User extends BaseModel
 {
-  /**#@+
+  /****** Unique identificators *******/
+  /**
+   * @var {integer} users id 
    * @access public
    */
+  public $id;
+  /** 
+   * @var {string} unique username. Must not contain spaces 
+   * @access public
+   */
+  public $user_name;
+  /** 
+   * @var {string} md5-encoded pssword 
+   * @access public
+   */
+  public $password;
+  /** 
+   * @var {string} user's email address 
+   * @access public
+   */
+  public $email_address;
 
-  /** @var integer users id */
-  var $id;
-  /** @var string */
-  var $first_name;
-  /** @var string */
-  var $last_name;
-  /** @var string */
-  var $user_name;
-  /** @var string */
-  var $password;
-  /** @var string */
-  var $email_address;
+  /****** Optional personal info *******/
+  /**
+   * @var {string} 
+   * @access public
+   */
+  public $first_name;
+  /**
+   * @var {string} 
+   * @access public
+   */
+  public $last_name;
+  /**
+   * @var {string} A company name for users of the type 'Client' 
+   * @access public
+   */
+  public $company_name;
+  /**
+   * @var {integer} defines whet is this user using as an avatar:
+   *  local image file or a Gravatar.com account. References to self::$_AVATAR_TYPES 
+   * @access public
+   */
+  public $avatar_type;
+  /**
+   * @var {integer} 0/1, set to 1 if the user wants to show his real name and 0 if he prefers the username only
+   * @access public
+   */
+  public $show_name;
+  /**
+   * @var {integer} english proficiency level: 1-5 
+   * @access public
+   */
+  public $english_lvl;
+  /**
+   * @var {integer} user's primary role 
+   * @access public
+   */
+  public $role_id;
+  /**
+   * @var {float} preferred hourly rate 
+   * @access public
+   */
+  public $hourly_rate;
+  /**
+   * @var {integer} availability (hours per week) 
+   * @access public
+   */
+  public $availability;
+  /**
+   * @var string 
+   * @access public
+   */
+  public $title;
+  /**
+   * @var string 
+   * @access public
+   */
+  public $description;
+
+  /****** Internal account settings and stats *******/
+  /**
+   * @var {integer} 0/1, is set to 1 when the user confirms his email address 
+   * @access public
+   */
+  public $confirmed;
+  /**
+   * @var {integer} determins level of privileges for the user: regular user/moderator/admin. Refers to self::$_USER_TYPES 
+   * @access public
+   */
+  public $user_type_id;
+  /**
+   * @var {date} user's registration date 
+   * @access public
+   */
+  public $registration_date;
+  /**
+   * @var {datetime} user's last login date 
+   * @access public
+   */
+  public $last_active;
+  /**
+   * @var {integer} current lavel of user's profile completeness. Used in SQL scripts for admin views, sorting and search 
+   * @access public
+   */
+  public $profile_completeness;
+  /**
+   * @var {float} user's average rating as an employer. Used in SQL for search/sort purposes 
+   * @access public
+   */
+  public $rating_client;
+  /**
+   * @var {float} user's average rating as a contractor. Used in SQL for search/sort purposes 
+   * @access public
+   */
+  public $rating_provider;
+  /**
+   * @var {integer} 0/1, set to one if the user is subscribed for HTW newsletter 
+   * @access public
+   */
+  public $newsletters;
+
+  /***** Not sure ****/
   /** @var integer */
-  var $confirmed;
-  /** @var integer */
-  var $user_type_id;
-  /** @var integer */
-  var $avatar_type;
-  /** @var date */
-  var $registration_date;
-  /** @var integer */
-  var $show_name;
-  /** @var string */
-  var $notifications;
-  /** @var datetime */
-  var $last_active;
-  /** @var integer */
-  var $english_lvl;
-  /** @var {integer} An ID of the project, created by this user during the employer bypass process */
-  var $last_project;
-  var $last_project_site;
-  /** @var {string} A company name for users of the type 'Client' */
-  var $company_name;
-  /** @var integer */
-  var $search_accept;
-  var $profile_completeness;
-  var $rating_client;
-  var $rating_provider;
-  var $newsletters;
-  /** @var integer */
-  var $role_id;
-  /** @var float */
-  var $hourly_rate;
-  /** @var integer */
-  var $availability;
-  /** @var string */
-  var $title;
-  /** @var string */
-  var $description;
-  /** @var integer */
-  var $forum_flag;
-  /** @var integer */
-  var $reset_password;
+  public $forum_flag;
   /** $var bool */
-  var $private;
-  /**#@-*/
+  public $private;
+
+  /**
+   * @deprecated 
+   */
+  public $notifications;
+  /** @var {integer} 0/1, indicates if the user should appera in search for people results */
+  public $search_accept;
+  /** @var {integer} 0/1, indicates that this user must change his password next time he logs in. IThis flag is automatically set to 1 for all auto-registered users. 
+  @TODO use top-screen system messages instesd */
+  public $reset_password;
 
   // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_table;
   /** @var static array */
   static $_AVATAR_TYPES = array('Gravatar.com'=>1, 'Hiretheworld'=>2);
   /** @var static array */
@@ -99,17 +174,18 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
+  /** log event types related to this model */
   static $_LOG_TYPES = array(
-      'new_user'                      => 10,  //New user account has been created
-      'user_confirmed'                => 11,  //User account confirmed
-      'new_private_message'           => 20,  //User has received a new private message
-      'password_changed'              => 50,  //Password Changed
-      'password_reset'                => 51,  //Password Reset
-      'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
-      'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
-      'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
-      'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
-    );
+    'new_user'                      => 10,  //New user account has been created
+    'user_confirmed'                => 11,  //User account confirmed
+    'new_private_message'           => 20,  //User has received a new private message
+    'password_changed'              => 50,  //Password Changed
+    'password_reset'                => 51,  //Password Reset
+    'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
+    'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
+    'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
+    'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+  );
 
   /**
    * constructor
@@ -3009,16 +3085,6 @@ class HTW_User extends BaseModel
     if( !$this->_ov->is_natural_no_zero_not_required( $this->english_lvl ) )
     {
       $this->session->set_validationmsg('Invalid English level');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project ) )
-    {
-      $this->session->set_validationmsg('Invalid last project');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->last_project_site ) )
-    {
-      $this->session->set_validationmsg('Invalid last project site');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->company_name, 50 ) )

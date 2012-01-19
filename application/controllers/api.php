@@ -18,7 +18,7 @@ class Api extends CI_Controller
 
 /* DO NOT REFORMAT text output of this function
 refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
-  function vanillaSSO()
+  public function vanillaSSO()
   {
     if( $this->auth_user->loggedIn() ) {  
     $data['data'] = 'UniqueID='.$this->auth_user->id.'
@@ -33,23 +33,36 @@ Email='.$this->auth_user->email_address;
 
   /**
    * Sets a user message into session data.
-   *
-   * $data is a json-encoded object with two members:
-   * - code
-   * - str
    */
-  function set_usermsg($code, $msg)
+  public function set_usermsg($code, $msg)
   {
     $code = intval($code);
     $msg = urldecode($msg);
     $this->session->set_usermsg($code, $msg);
   }
 
-  function avatar($username)
+  public function avatar($username)
   {
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
     echo $this->user->avatar();
   }
 
+  /**********************************************/
+  /*      API FOR iNUTS CLIENT SOFTWARE         */
+  /**********************************************/
+  
+  /**
+   * updates user's status and/or the assignment this user is currently working on
+   * 
+   * @param  integer $userId       user's ID
+   * @param  integer $newStatus    a new status ID
+   * @param  integer $assignmentId currently active assignment ID
+   * 
+   * @return JSON
+   */
+  public function update_status($userId, $newStatus, $assignmentId = null)
+  {
+    
+  }
 }
