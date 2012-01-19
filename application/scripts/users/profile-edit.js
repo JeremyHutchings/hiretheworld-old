@@ -94,7 +94,7 @@ function deleteSection(name, section, id) {
       {
         section.hide();
         $('a.icon-profile-add#edit-info').show();
-	section.parents('div#sub-section').show().html(data.view);
+        section.parents('div#sub-section').show().html(data.view);
       }
       else
         section.remove();
@@ -547,7 +547,7 @@ $(function(){
   $('textarea#keyword_description').height($('div.placeholder#keyword').height());
 
   $('textarea#keyword_description').live('focusin', function(){
-    addAutocomplete($(this), 1, true);
+    //addAutocomplete($(this), 1, true);
     $('div#update-btn-container').show();
   });
 
