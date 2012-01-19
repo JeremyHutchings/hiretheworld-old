@@ -275,6 +275,19 @@ class Scripts extends CI_Controller {
     }
   }
 
+  public function updateUserProfileCompleteness()
+  {
+    $this->load->model('htw_user');
+    $users = $this->htw_user->get('users');
+    foreach($users as $user)
+    {
+      $this->htw_user->read($user->id);
+      $this->htw_user->updateProfileCompleteness();
+    }
+    echo "Done";
+    die();
+  }
+
   /*function sendMail()
   {
     $this->load->helper('email');
