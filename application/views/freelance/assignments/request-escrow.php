@@ -8,7 +8,7 @@
 
     <div class="span-15 prepend-top last">
       <?= form_label('Amount:', '', array('class'=>'span-4 last align-right')) ?>
-      <span style="color: red; float: left; margin-right: 5px;"> *</span>
+      <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
@@ -40,8 +40,8 @@
     </div>
 
     <div class="span-17 last">
-      <?= form_label('Memo:<br/><span class="char-count header-sm">70</span><span class="header-sm"> characters left</span>', '', array('class' => 'span-4 align-right', 'for' => 'note')) ?>
-      <span style="float: left; margin-right: 15px;">&nbsp;</span>
+      <?= form_label('Memo:<br/><span class="char-count header-sm">70</span><span class="header-sm"> characters left</span>', '', array('class' => 'span-4 last align-right', 'for' => 'note')) ?>
+      <span class="required-spacer">&nbsp;</span>
       <?= form_textarea('note', '', 'class="payment-memo" maxlength="70"') ?>
     </div>
 

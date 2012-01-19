@@ -29,13 +29,13 @@
 
     <div class="span-17 last">
       <span class="span-4 last bold align-right">Memo:</span>
-      <span style="float: left; margin-right: 5px;">&nbsp;</span>
-      <span class="span-6 prepend-half"><?= $note ?></span>
+      <span class="required-spacer">&nbsp;</span>
+      <span class="span-6"><?= $note ?></span>
     </div>
 
     <div class="span-15 prepend-top last">
       <?= form_label('Your Password:', '', array('class'=>'span-4 last align-right required')) ?>
-      <span style="color: red; float: left; margin-right: 20px;"> *</span>
+      <span class="required-spacer">*</span>
       <?= form_password('password','', 'class="forget required"') ?>
     </div>
 
