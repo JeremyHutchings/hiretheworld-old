@@ -4,9 +4,9 @@
   <div class = "span-15 frame grey last append-bottom" itemscope="itemscope" itemtype="http://schema.org/Person">
     <div class = "span-2 relative" id = "avatar-container">
       <? if($edit): ?>
-        <a href = "<?= site_url('settings')?>"><img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt ="&nbsp"/></a>
+        <a href = "<?= site_url('settings')?>"><img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt =""/></a>
       <? else: ?>
-        <img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt ="&nbsp"/>
+        <img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt =""/>
       <? endif ?>
       <? $badge = $user->htwApproved(); ?>
       <? if( $badge ): ?>
@@ -22,7 +22,7 @@
         <? if($edit): ?>
         <a id="settings-link" href="<?= site_url('settings') ?>">
         <? endif ?>
-          <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="flag of <?= $user->address()->country()->_html->name ?>" title="<?= $user->address()->country()->_html->name ?>" />
+          <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="" title="<?= $user->address()->country()->_html->name ?>" />
           <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
         <? if($edit): ?>
         </a>
