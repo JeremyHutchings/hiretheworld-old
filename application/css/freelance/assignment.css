@@ -296,13 +296,24 @@ img.badge {
   border-left: 1px solid #E6E7E7;
 }
 
-.workroom .summary.title {
-  font-size: 14px;
+.workroom .summary-title, .qtip .summary-title {
+  font-weight: bold;
+  text-align: right;
+}
+
+.workroom .summary.title, .qtip .summary.title {
+  display: inline-block;
+  float: left;
   font-weight: bold;
 }
 
-.workroom .summary.funds {
+.workroom .summary.funds, .qtip .summary.funds {
   text-align: right;
+}
+
+.workroom .summary.hr, .qtip .summary.hr {
+  margin-top: 2px;
+  margin-bottom: -12px;
 }
 
 .workroom .escrow-button-container

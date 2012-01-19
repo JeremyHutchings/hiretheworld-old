@@ -135,14 +135,17 @@ class Assignments extends CI_Controller {
     $ledger->to_date = $to_date;
     $ledger->diff_to_date = $diff_to_date;
     $ledger->diff_total = $diff_total;
+    $ledger->total = $total;
 
     switch ($this->auth_user->id)
     {
       case $employer_id :
         $data['account_balance'] = Ledger::balance($employer_id, null);
+        $data['role'] = 'employer';
         break;
       case $freelancer_id :
         $data['account_balance'] = Ledger::balance($freelancer_id, null);
+        $data['role'] = 'freelancer';
         break;
     }
 

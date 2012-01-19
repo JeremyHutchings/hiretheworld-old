@@ -7,12 +7,21 @@
   // object will determine the bar rendering order)
   $bar_labels->todate->label = 'Paid to Date';
   $bar_labels->todate->always_show = true;
+  $bar_labels->todate->source = 'to_date';
+
   $bar_labels->escrow->label = 'In Escrow';
   $bar_labels->escrow->always_show = true;
+  $bar_labels->escrow->source = 'summary';
+
   $bar_labels->pending->label = 'Pending System';
+  $bar_labels->pending->source = 'pending';
+
   $bar_labels->proposed->label = 'Requested';
+  $bar_labels->proposed->source = 'proposed';
+
   $bar_labels->remaining->label = 'Amount Remaining';
   $bar_labels->remaining->always_show = true;
+  $bar_labels->remaining->source = 'diff_total';
 
   $bar->todate = $ledger->to_date->raw;
   $bar->escrow = $ledger->summary->raw;
@@ -29,8 +38,8 @@
 
   if ($bar->remaining <= 0)
   {
-    $bar->remaining = 0;
     $bar_total = $bar->todate + $bar->escrow + $bar->pending + $bar->proposed;
+    $bar->remaining = 0;
   }
 
   // prevent divide by zero
@@ -60,7 +69,7 @@
   $bar_borrowed = 0;
   foreach ($bar_px as $key => $value)
   {
-    if ($value == 0)
+    if ($bar->$key == 0)
     {
       // don't need to handle this
     }
@@ -141,72 +150,36 @@
   </div><!-- bar-label-container -->
 </div>
 
-<!--
-<div class="summary container span-4-5 prepend-1 last">
-  <? if ($ledger->proposed->total > 0): ?>
-    <div class="summary title">Requested</div>
-    <span class="span-2-5 last ">Total</span>
-    <span class="span-2 last summary funds"><?= money($ledger->proposed->total) ?></span>
-    <span class="span-2-5 last">- Tax and Fees</span>
-    <span class="span-2 last summary funds"><?= money($ledger->proposed->total - $ledger->proposed->escrow) ?></span>
-    <span class="span-2-5 last">Available</span>
-    <span class="span-2 last summary funds"><?= money($ledger->proposed->escrow) ?></span>
-  <? else: ?>
-    &nbsp;
+<div class="hidden">
+<? foreach ($bar_labels as $key => $bar_label): ?>
+  <? if (property_exists($bar_label, 'source')): ?>
+    <? $source = $ledger->{$bar_label->source} ?>
+    <div class="summary container span-4 last" id="summary-detail-<?= $key ?>">
+      <div class="summary-title">
+        <span class="summary title"><?= $bar_label->label ?>:</span>
+        <?= money($source->raw) ?>
+      </div>
+      <span class="span-3-5 last summary hr"><hr /></span>
+      <div>
+        <span class="span-2 last">Freelancer:</span>
+        <span class="span-2 last summary funds"><?= money($source->escrow) ?></span>
+      </div>
+      <div>
+        <span class="span-2 last">+ Fees:</span>
+        <span class="span-2 last summary funds"><?= money($source->htw) ?></span>
+      </div>
+      <? if ($role == 'employer'): ?>
+        <div>
+          <span class="span-2 last">+ Taxes:</span>
+          <span class="span-2 last summary funds"><?= money($source->tax) ?></span>
+        </div>
+        <span class="span-3-5 last summary hr"><hr /></span>
+        <div>
+          <span class="span-2 last">Total:</span>
+          <span class="span-2 last summary funds"><?= money($source->total) ?></span>
+        </div>
+      <? endif ?>
+    </div>
   <? endif ?>
+<? endforeach ?>
 </div>
-<? $next_class_internal = ($ledger->proposed->total > 0) && ($ledger->pending->total > 0); ?>
-<div class="summary container <?= $next_class_internal ? 'internal' : '' ?> span-4-5 last">
-  <? if ($ledger->pending->total > 0): ?>
-    <div class="summary title">Pending</div>
-    <span class="span-2-5 last">Total</span>
-    <span class="span-2 last summary funds"><?= money($ledger->pending->total) ?></span>
-    <span class="span-2-5 last">- Tax and Fees</span>
-    <span class="span-2 last summary funds"><?= money($ledger->pending->total - $ledger->pending->escrow) ?></span>
-    <span class="span-2-5 last">Available</span>
-    <span class="span-2 last summary funds"><?= money($ledger->pending->escrow) ?></span>
-  <? else: ?>
-    &nbsp;
-  <? endif ?>
-</div>
-<? $next_class_internal = ($ledger->pending->total > 0); ?>
-<div class="summary container <?= $next_class_internal ? 'internal' : '' ?> span-4-5 last">
-  <div class="summary title">In Escrow</div>
-  <span class="span-2-5 last">Total</span>
-  <span class="span-2 last summary funds"><?= money($ledger->summary->total) ?></span>
-  <span class="span-2-5 last">- Tax and Fees</span>
-  <span class="span-2 last summary funds"><?= money($ledger->summary->total - $ledger->summary->escrow) ?></span>
-  <span class="span-2-5 last">Available</span>
-  <span class="span-2 last summary funds"><?= money($ledger->summary->escrow) ?></span>
-  <div class="escrow-button-container">
-  <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
-    <? if ($this->auth_user->owns($job)): ?>
-      <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="span-3 action small silver">Fund Escrow</a>
-    <? else: ?>
-      <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver">Request Deposit</a>
-    <? endif ?>
-  <? endif ?>
-  </div>
-</div>
-<div class="summary container internal span-4-5 last">
-  <div class="summary title">Paid to Date</div>
-  <span class="span-2-5 last">Total</span>
-  <span class="span-2 last summary funds"><?= money($ledger->to_date->total) ?></span>
-  <span class="span-2-5 last">- Tax and Fees</span>
-  <span class="span-2 last summary funds"><?= money($ledger->to_date->total - $ledger->to_date->escrow) ?></span>
-  <span class="span-2-5 last">Available</span>
-  <span class="span-2 last summary funds"><?= money($ledger->to_date->escrow) ?></span>
-  <div class="escrow-button-container">
-  <? if (isset($show_escrow_buttons) && $show_escrow_buttons): ?>
-    <? if ($this->auth_user->owns($job)): ?>
-      <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small">Make a Payment</a>
-    <? else: ?>
-      <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small">Request Payment</a>
-    <? endif ?>
-  <? endif ?>
-  </div>
-</div>
-<? if (!isset($show_escrow_buttons)): ?>
-  <div class="span-18 prepend-1 append-1 summary-footer"><hr></div>
-<? endif ?>
--->

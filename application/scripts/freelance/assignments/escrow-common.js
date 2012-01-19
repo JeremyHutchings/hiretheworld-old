@@ -70,6 +70,7 @@ $(function()
     warn_unpaid(amount);
   });
 
+  // detail link handler
   $('#fee-tax-detail').click(function(ev) {
     $('.fee-tax-detail').hide();
 
@@ -86,11 +87,40 @@ $(function()
     return false;
   });
 
+  // initialize qtip for summary bar
+  $('.bar-container .bar-segment').qtip({
+    content: function() {
+      var classes = $(this).attr('class').split(' ');
+      var id = '#summary-detail-' + classes[1];
+
+      return $(id).html();
+    },
+    position: {
+      my: 'bottom middle',
+      at: 'top middle'
+    }
+  });
+
+  $('.bar-summary-container').qtip({
+    content: function() {
+      var classes = $('.bar-segment', this).attr('class').split(' ');
+      var id = '#summary-detail-' + classes[1];
+
+      return $(id).html();
+    },
+    position: {
+      my: 'bottom middle',
+      at: 'top middle'
+    }
+  });
+
+  // show unpaid warning if it is available (only happens on approval pages)
   if ($('.unpaid-warning:visible').length)
   {
     feedbackPlacement($('.unpaid-warning'), $('#total-charge'), 'reminder');
   }
 
+  // initialize memo counters
   $('textarea.payment-memo').keyup(countChars).keyup();
 
 });
