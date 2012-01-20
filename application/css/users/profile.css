@@ -117,6 +117,11 @@ div .divider {
   overflow: hidden;
 }
 
+#profile #keyword {
+  min-height: 50px;
+  height: 50px;
+}
+
 #profile textarea#keyword_description {
   min-height: 37px;
   height: 37px;
@@ -502,7 +507,7 @@ a.button.yellow
   margin-left:0px;
   margin-right: 3px;
 }
-#profile #hourly-rate-edit span,
+#profile #hourly-rate-edit span
 {
   margin-left: 0px;
   margin-right: 0px;
