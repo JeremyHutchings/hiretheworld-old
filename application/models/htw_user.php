@@ -1553,10 +1553,10 @@ class HTW_User extends BaseModel
   public function processKeywords($description)
   {
     if( !$this->exists() ) return array();
-        
+
     $query = '
-      select s.id, s.name from 
-      skills s 
+      select s.id, s.name from
+      skills s
        where s.category_id is not null and instr(\''.strtolower($description).'\', lower(s.name)) > 0';
 
     // Parse description to see if there is any new skills in it
@@ -2763,9 +2763,9 @@ class HTW_User extends BaseModel
       if( $limit_count )
         $this->db->limit($limit_count, is_null($limit_offset)?'':$limit_offset);
 
-      if($order_by == "dateASC")
+      if($order_by == "asc")
         $this->db->order_by('date', 'asc');
-      else if($order_by == "dateDESC")
+      else if($order_by == "desc")
         $this->db->order_by('date', 'desc');
 
       if( !empty($conditions) )
