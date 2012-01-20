@@ -76,8 +76,6 @@
           <a href="#" class="profile-provider-button" id="cancel-title">Cancel</a>
           <span class="span-15 left" id="title_caption">You have 75 characters remaining.</span>
       </div>
-      <? // uncommented if statement below to allow preferences to show, regardless if user is freelancer or not ?>
-      <? // if( $user->isInterestedIn('freelance') ): ?>
       <div id="view_objective" class="span-21 last profile-provider-<?=$editable?>">
         <a href="#" class="profile-provider-editable-button" id="edit-objective">
           <img src="<?= site_url('application/images/icon/CTA-edit-icon.png') ?>" alt="edit" />

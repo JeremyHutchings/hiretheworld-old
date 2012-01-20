@@ -15,24 +15,21 @@ class Assignment extends BaseModel
 {
   // db attributes
   /** @var integer assignment id */
-  var $id;
+  public $id;
   /** @var integer */
-  var $job_id;
+  public $job_id;
   /** @var integer */
-  var $application_id;
+  public $application_id;
   /** @var integer */
-  var $provider_id;
+  public $provider_id;
   /** @var integer */
-  var $reason_id;
+  public $reason_id;
   /** @var string */
-  var $start_date;
+  public $start_date;
   /** @var string */
-  var $end_date;
+  public $end_date;
 
   // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_table;
-
   static $_LOG_TYPES = array (
     'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
     'assignment_comment'      => 170,   //A comment has been left on the contract
@@ -195,6 +192,32 @@ class Assignment extends BaseModel
   public function reason()
   {
     return $this->getRelatedModel('reason', 'reason_id');
+  }
+
+  /**
+   * checks if a given user is one of the contract sides (either employer or provider)
+   *
+   * @param mixed $user : user object or user ID to be checked
+   *
+   * @return boolean
+   */
+  public function involves($user)
+  {
+    if( !$this->exists() ) return false;
+
+    $user = self::checkId($user);
+    if( !$user ) return false;
+
+    $index = '_involves_'.$user;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      if( $this->provider_id == $user or $this->job()->owner_id == $user )
+        $this->_custom_vars[$index] = true;
+      else
+        $this->_custom_vars[$index] = false;
+    }
+    
+    return $this->_custom_vars[$index];
   }
 
   /**

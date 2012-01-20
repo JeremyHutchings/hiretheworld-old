@@ -59,7 +59,7 @@
               <?= form_checkbox('', '', false, 'id = "everyday-select"') ?>
             </div>
             <? $days = $this->auth_user->preferredNotificationDays(26); ?>
-            <? foreach( htw_user:: $_DAYS_OF_WEEK as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
+            <? foreach( weekDays() as $dayKey => $dayValue ): $k = '26_'.$dayValue; ?>
               <div class="span-11">
               <label for="26_<?= $dayValue ?>" class="days"><?= $dayKey ?></label>
               <?= form_checkbox('notification_days[]', $k, in_array($dayValue, $days), 'id="26_'.$dayValue.'"') ?>

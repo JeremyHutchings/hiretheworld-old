@@ -3,7 +3,7 @@
     <h1>End Contract with <?= $assignment->provider()->_html->displayName() ?></h1>
   </div>
 
-  <form id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
+  <form id="form" action="<?= site_url('freelance/assignments/processEnding/'.$assignment->id) ?>" method="post">
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
     <?= form_hidden('initial-remaining', ($paid>0) ? $paid : 0) ?>

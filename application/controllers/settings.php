@@ -113,6 +113,7 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to change your email settings');
     $this->load->model('notification', 'notification', true);
     $this->load->model('userfilter', 'userfilter', true);
+    $this->load->helper('date_helper');
 
     $data['notifications'] = array();
     foreach (notification::$_GROUPS as $group => $name)

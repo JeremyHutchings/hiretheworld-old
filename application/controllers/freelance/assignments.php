@@ -19,11 +19,30 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
+  /**
+   * helper function that check if the current user can view assignment pages
+   * 
+   * @param  {integer} $id assignment id
+   * 
+   * @return boolean
+   */
+  protected function canViewAssignment($id)
+  {
+    $this->assignment->read($id);
+    if( $this->assignment->involves($this->auth_user) or $this->auth_user->isAdministrator() )
+      return true;
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+      return false;
+    }
+  }
+
   public function view($id)
   {
-    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    if( $this->canViewAssignment($id) )
     {
-      $this->assignment->read($id);
       $application = $this->assignment->application();
 
       if( $application->is('pending') )
@@ -57,18 +76,12 @@ class Assignments extends CI_Controller {
 
       $this->load->view('includes/main', $data);
     }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
-      redirect('users/login');
-    }
   }
 
   public function payments($id)
   {
-    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    if( $this->canViewAssignment($id) )
     {
-      $this->assignment->read($id);
       $application = $this->assignment->application();
 
       if( $application->is('pending') )
@@ -95,18 +108,11 @@ class Assignments extends CI_Controller {
 
       $this->load->view('includes/main', $data);
     }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
-      redirect('users/login');
-    }
   }
 
   public function makePayment($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
-
     if( $this->auth_user->owns($this->assignment->job()) )
     {
       $this->load->model('payment', 'payment', true);
@@ -151,9 +157,8 @@ class Assignments extends CI_Controller {
 
   public function discussion($id)
   {
-    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    if( $this->canViewAssignment($id) )
     {
-      $this->assignment->read($id);
       $application = $this->assignment->application();
 
       if( $application->is('pending') )
@@ -181,18 +186,12 @@ class Assignments extends CI_Controller {
 
       $this->load->view('includes/main', $data);
     }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
-      redirect('users/login');
-    }
   }
 
   public function files($id)
   {
-    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    if( $this->canViewAssignment($id) )
     {
-      $this->assignment->read($id);
       $application = $this->assignment->application();
 
       if( $application->is('pending') )
@@ -221,11 +220,6 @@ class Assignments extends CI_Controller {
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
-      redirect('users/login');
     }
   }
 
@@ -322,7 +316,7 @@ class Assignments extends CI_Controller {
     redirect('freelance/assignments/payments/'.$this->assignment->id);
   }
 
-  public function endAssignment($id)
+  public function processEnding($id)
   {
     $this->load->model('comment', 'comment', true);
     $this->load->model('reason', 'reason', true);

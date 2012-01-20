@@ -111,6 +111,16 @@ class HTW_User extends BaseModel
    */
   public $last_active;
   /**
+   * @var {integer} current status of the user (online/offline/away, etc...). Refers to self::$_STATUS
+   * @access public
+   */
+  public $status;
+  /**
+   * @var {integer} ID of the assignment this user is currently working on
+   * @access public
+   */
+  public $current_assignment;
+  /**
    * @var {integer} current lavel of user's profile completeness. Used in SQL scripts for admin views, sorting and search 
    * @access public
    */
@@ -125,13 +135,10 @@ class HTW_User extends BaseModel
    * @access public
    */
   public $rating_provider;
-  /**
-   * @var {integer} 0/1, set to one if the user is subscribed for HTW newsletter 
-   * @access public
-   */
-  public $newsletters;
 
   /***** Not sure ****/
+  /** @var integer */
+  public $newsletters;
   /** @var integer */
   public $forum_flag;
   /** $var bool */
@@ -149,13 +156,34 @@ class HTW_User extends BaseModel
 
   // Any NON-DB Attribute MUST start with _
   /** @var static array */
-  static $_AVATAR_TYPES = array('Gravatar.com'=>1, 'Hiretheworld'=>2);
+  static $_AVATAR_TYPES = array(
+    'Gravatar.com'        => 1, 
+    'Hiretheworld'        => 2
+  );
+
   /** @var static array */
-  static $_DAYS_OF_WEEK = array('Monday'=>1, 'Tuesday'=>2, 'Wednesday'=>3, 'Thursday'=>4, 'Friday'=>5, 'Saturday'=>6, 'Sunday'=>7);
+  static $_LOGIN_ERRORS = array(
+    'invalid username'    => 1, 
+    'invalid password'    => 2, 
+    'unconfirmed account' => 3
+  );
+
   /** @var static array */
-  static $_LOGIN_ERRORS = array('invalid username'=>1, 'invalid password'=>2, 'unconfirmed account'=>3);
+  static $_STATUS = array(
+    'offline'             => 1, 
+    'online'              => 2, 
+    'away'                => 3, 
+    'working'             => 4
+  );
+
   /** @var static array */
-  static $_USER_TYPES = array('Client'=>1, 'Provider'=>2, 'Administrator'=>3, 'Moderator'=>4);
+  static $_USER_TYPES = array(
+    'Client'              => 1, 
+    'Provider'            => 2, 
+    'Administrator'       => 3, 
+    'moderator'           => 4
+  );
+
   /** @var static array */
   static $_ENGLISH_LEVEL = array(
     'values' => array(
@@ -167,12 +195,17 @@ class HTW_User extends BaseModel
     ),
     'default'=>1
   );
+
   /** @var static array */
-  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4);
+  static $_TOKEN_TYPES = array(
+    'facebook'            => 1, 
+    'twitter_oauth'       => 2, 
+    'twitter_secret'      => 3
+  );
+
   /** @var static array*/
   static $_MAILING_LIST_ID = array('htw' => '4f8bb88951');
 
-  static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3);
 
   /** log event types related to this model */
   static $_LOG_TYPES = array(
@@ -278,7 +311,6 @@ class HTW_User extends BaseModel
       unset($conditions['skill']);
     }
 
-
     // Search by anything
     if ( isset($conditions['search']) )
     {
@@ -289,43 +321,6 @@ class HTW_User extends BaseModel
     }
 
     return $conditions;
-  }
-
-  /**
-   * Checks if the user has agreed to the code of conduct for a site
-   *
-   * @param (mixed) $site : name or integer type of site
-   *
-   * @return (boolean) : whether the user has agreed to the code of conduct for that site
-   */
-  public function hasAgreedCodeOfConduct($site)
-  {
-    $site_id = $site;
-    if(!is_numeric($site))
-    {
-      $site_id = config_item("sites")->$site;
-    }
-
-    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows == 1;
-  }
-
-  /**
-   * Sets the code of conduct entry, as it has been accepted, provided it hasn't already been accepted
-   *
-   * @params (mixed) $site : Site for which the code of conduct is being accepted
-   */
-  public function isAgreeingCodeOfConduct($site)
-  {
-    if(!$this->hasAgreedCodeOfConduct($site))
-    {
-      $site_id = $site;
-      if(!is_numeric($site))
-      {
-        $site_id = config_item("sites")->$site;
-      }
-
-      $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
-    }
   }
 
   /**
@@ -366,6 +361,28 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Reads all db attributes using the provided unique username
+   *
+   * @param string $username
+   * @access public
+   * @return boolean returns true if the user could be read, false otherwise
+   */
+  public function readFromUsername($username)
+  {
+    $conditions['user_name'] = $username;
+
+    $query = $this->db->get_where($this->_table, $conditions);
+
+    if( $query->num_rows() == 1)
+    {
+      $this->populate( $query->row_array() );
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
    * call parent::populate
    *
    * @param object|array $input
@@ -390,26 +407,40 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * checks if this user is involved in the given contract as a freelancer or an employer
+   * Checks if the user has agreed to the code of conduct for a site
    *
-   * @return boolean
+   * @param (mixed) $site : name or integer type of site
+   *
+   * @return (boolean) : whether the user has agreed to the code of conduct for that site
    */
-  public function inContract($contract)
+  public function hasAgreedCodeOfConduct($site)
   {
-    if( !$this->exists() ) return false;
+    $site_id = $site;
+    if(!is_numeric($site))
+    {
+      $site_id = config_item("sites")->$site;
+    }
 
-    if (is_object($contract)) $contract_id = $contract->id;
-    else $contract_id = $contract;
+    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows == 1;
+  }
 
-    if( !$contract_id ) return false;
+  /**
+   * Sets the code of conduct entry, as it has been accepted, provided it hasn't already been accepted
+   *
+   * @params (mixed) $site : Site for which the code of conduct is being accepted
+   */
+  public function isAgreeingCodeOfConduct($site)
+  {
+    if(!$this->hasAgreedCodeOfConduct($site))
+    {
+      $site_id = $site;
+      if(!is_numeric($site))
+      {
+        $site_id = config_item("sites")->$site;
+      }
 
-    $CI = &get_instance();
-    $CI->load->model('assignment', 'assignment', true);
-    $CI->assignment->read( $contract_id );
-
-    if( $CI->assignment->provider_id == $this->id ) return true;
-    elseif( $CI->assignment->job()->owner_id == $this->id ) return true;
-    else return false;
+      $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
+    }
   }
 
   /**
@@ -418,7 +449,7 @@ class HTW_User extends BaseModel
    * @access public
    * @return string
    */
-  function displayEnglishLevel()
+  public function displayEnglishLevel()
   {
     if (!$this->english_lvl) $this->english_lvl = self::$_ENGLISH_LEVEL['default'];
     return self::$_ENGLISH_LEVEL['values'][$this->english_lvl];
@@ -448,6 +479,146 @@ class HTW_User extends BaseModel
     {
       return $this->user_name;
     }
+  }
+
+  /**
+   * Activates the user using the user_name and id. Returns 'false' on failure.
+   *
+   * @param string $info : String of information, delimited by '.' and should contain user_name and id.
+   *
+   * @return boolean
+   */
+  public function activate($info)
+  {
+    $info = explode('.', $info);
+    $user_name = $info[0];
+
+    if( count($info) == 2 )
+    {
+      $id = $info[1];
+      $this->read($id);
+      if( $this->exists() and md5($this->user_name) == $user_name )
+      {
+        $this->confirmed = 1;
+        $this->save();
+
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * user authentication: checks if the username and password match the database record
+   * and if they do - populates current user objects
+   *
+   * Usernames may contain spaces.  These are converted to dashes for
+   * compatibility between old usernames which allow spaces, and new
+   * usernames which do not.
+   *
+   * Convert multiple space runs in usernames to a single dash.
+   * Verified that no current ACTIVE usernames contain double dashes.
+   *
+   * @param string $username
+   * @param string $password
+   *
+   * @return boolean
+   */
+  public function authenticate($username, $password)
+  {
+    $username = preg_replace('/\s+/', '-', $username);
+
+    $conditions['user_name'] = $username;
+    $conditions['password'] = md5($password);
+
+    $query = $this->db->get_where($this->_table, $conditions);
+
+    if( $query->num_rows() == 1)
+    {
+      $this->populate( $query->row_array() );
+      return true;
+    }
+    else
+    {
+      $query = $this->db->get_where($this->_table, array('user_name'=>$username));
+      if( $query->num_rows() == 1 )
+        $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
+      else
+      {
+        $query = $this->db->get_where($this->_table, array('user_name'=>$username));
+        if( $query->num_rows() == 0 )
+          $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
+      }
+    }
+
+    return false;
+  }
+
+  /**
+   * returns the last login error if there is any
+   *
+   * @return integer|null
+   */
+  public function loginError()
+  {
+    if( !isset($this->_login_error) ) $this->_login_error = null;
+    return $this->_login_error;
+  }
+
+  /**
+   * Returns path to the user's avatar or gravatar
+   *
+   * @param string $avatar_type useful values are null or 'Hiretheworld'
+   * @access public
+   * @return string if $avatar_type is 'Hiretheworld', returns path to local
+   *    avatar; if $avatar_type is null, returns path either to local avatar
+   *    or gravatar depending on user's preference; if $avatar_type is anything
+   *    else, returns path to gravatar
+   */
+  public function avatar($avatar_type = null)
+  {
+    $CI = &get_instance();
+    $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
+
+    if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
+
+    if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
+      return $pic;
+    else
+      return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?d=mm';
+  }
+
+  /**
+   * returns user's address with optional date paramater
+   *
+   * @param string $date date at which we want the user's address. An address
+   *    is stored with a datestamp when it is changed. By default $date is now.
+   * @access public
+   * @return string
+   */
+  public function address($date = null)
+  {
+    $index = '_address_'.$this->id.'_'.$date;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $CI = &get_instance();
+      $address = $CI->load->model_temp('address', true);
+      $address->readForUser($this->id, $date);
+      $this->_custom_vars[$index] = $address;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  public function setType($type)
+  {
+    if ($this->user_type_id == 3) {
+      return;
+    }
+    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
+    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
+    $this->user_type_id = $type;
+    $this->save();
+    $this->addType($type);
   }
 
   /**
@@ -680,7 +851,7 @@ class HTW_User extends BaseModel
   /**
    * Create a default setting in users_settings for a new user
    */
-  function defaultSettings()
+  public function defaultSettings()
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
@@ -690,7 +861,7 @@ class HTW_User extends BaseModel
   /**
    * returns all the records for this user in users_settings
    */
-  function getUserSettings()
+  public function getUserSettings()
   {
     return $this->db->where('user_id', $this->id)->get('users_settings')->result();
   }
@@ -699,7 +870,7 @@ class HTW_User extends BaseModel
    * @param {string} $column_name: which column to update -> wants_email, wants_sharing
    * update the user setting of $column_name(wants_email, wants_sharing) column in the datebase
    */
-  function updateSetting($notifications, $column_name)
+  public function updateSetting($notifications, $column_name)
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
@@ -707,64 +878,6 @@ class HTW_User extends BaseModel
       $CI->notification->updateEmailSetting($this->id, $notifications);
     else
       $CI->notification->updateSharingSetting($this->id, $notifications);
-  }
-
-  /**
-   * 
-   * 
-   */
-  function saveAddressFromPayment()
-  {
-	if(!$this->exists())
-	{
-		return false;
-	}
-
-    $name = explode( ' ', $this->input->post('cardOwner'), 2 );
-    if( empty( $this->first_name ) )
-      $this->first_name = $name[0];
-    if( empty( $this->last_name ) and count( $name ) > 1 )
-      $this->last_name = $name[1];
-
-    $this->load->model('country');
-    if( $this->input->post('countryCode') )
-    {
-      $this->country->readByCode( $this->input->post('countryCode') );
-    }
-
-    if( empty( $this->address()->state ) )
-    {
-      $this->address()->state = $this->input->post('provinceCode');
-    }
-    if (empty( $this->address()->city ))
-    {
-      $this->address()->city = $this->input->post('city'); 
-    }
-    if (empty( $this->address()->zip_code ))
-    {
-      $this->address()->zip_code = $this->input->post('postalCode'); 
-    }
-    if (empty( $this->address()->phone_number))
-    {
-      $this->address()->phone_number = $this->input->post('phone'); 
-    }
-
-    if (empty( $this->address()->street))
-    {
-      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2'); 
-    }
-    
-    if( !$this->address()->country()->exists() )
-    {
-      $this->address()->country_id = $this->country->id;
-    }
-
-    $this->address()->date = date('Y-m-d H:i:s');
-    $this->address()->user_id = $this->id;
-
-    // Save
-    $this->address()->save();
-    return $this->save();
   }
 
   /**
@@ -828,6 +941,57 @@ class HTW_User extends BaseModel
     return $CI->notification->userWantsShare($this->id, $preference);
   }
 
+  public function saveAddressFromPayment()
+  {
+    if(!$this->exists()) return false;
+
+    $name = explode( ' ', $this->input->post('cardOwner'), 2 );
+    if( empty( $this->first_name ) )
+      $this->first_name = $name[0];
+    if( empty( $this->last_name ) and count( $name ) > 1 )
+      $this->last_name = $name[1];
+
+    $this->load->model('country');
+    if( $this->input->post('countryCode') )
+    {
+      $this->country->readByCode( $this->input->post('countryCode') );
+    }
+
+    if( empty( $this->address()->state ) )
+    {
+      $this->address()->state = $this->input->post('provinceCode');
+    }
+    if (empty( $this->address()->city ))
+    {
+      $this->address()->city = $this->input->post('city'); 
+    }
+    if (empty( $this->address()->zip_code ))
+    {
+      $this->address()->zip_code = $this->input->post('postalCode'); 
+    }
+    if (empty( $this->address()->phone_number))
+    {
+      $this->address()->phone_number = $this->input->post('phone'); 
+    }
+
+    if (empty( $this->address()->street))
+    {
+      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2'); 
+    }
+    
+    if( !$this->address()->country()->exists() )
+    {
+      $this->address()->country_id = $this->country->id;
+    }
+
+    $this->address()->date = date('Y-m-d H:i:s');
+    $this->address()->user_id = $this->id;
+
+    // Save
+    $this->address()->save();
+    return $this->save();
+  }
+
   /**
    * Returns an array of days a user wants to get notified about for a specific
    * notification type.
@@ -840,7 +1004,8 @@ class HTW_User extends BaseModel
   {
     $notifications = explode('|', $this->notifications);
     $pref_days = array();
-    foreach( self::$_DAYS_OF_WEEK as $day )
+    $this->load->helper('date_helper');
+    foreach( weekDays() as $day )
     {
       if( in_array($preference.'_'.$day, $notifications) )
         $pref_days[] = $day;
@@ -851,46 +1016,9 @@ class HTW_User extends BaseModel
   /**
    * Saves the notifications subscription days for the user
    */
-  function saveNotifications()
+  public function saveNotifications()
   {
     $this->db->update('users', array('notifications'=>$this->notifications), array('id'=>$this->id));
-  }
-
-  /**
-   * Returns true if the user is interested in $product.
-   * This searches to see if the user is a user of $product.
-   *
-   * @param string $product : The product name
-   *
-   * @return boolean
-   */
-  public function isInterestedIn($product)
-  {
-    $index = '_is_interested_in_'.$this->id.'_'.$product;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->db->where('user_id = '.$this->id);
-      switch($product)
-      {
-      case 'freelance':
-        $this->$index = $this->db->get('fr_users')->num_rows() > 0;
-        break;
-      case 'design':
-        $this->$index = $this->db->get('dt_users')->num_rows() > 0;
-        break;
-      case 'video':
-        $this->$index = $this->db->get('vt_users')->num_rows() > 0;
-        break;
-      case 'sound':
-        $this->$index = $this->db->get('st_users')->num_rows() > 0;
-        break;
-      case 'idea':
-        $this->$index = $this->db->get('it_users')->num_rows() > 0;
-        break;
-      }
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
   }
 
   /**
@@ -1535,91 +1663,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Activates the user using the user_name and id. Returns 'false' on failure.
-   *
-   * @param string $info : String of information, delimited by '.' and should contain user_name and id.
-   *
-   * @return boolean
-   */
-  public function activate($info)
-  {
-    $info = explode('.', $info);
-    $user_name = $info[0];
-
-    if( count($info) == 2 )
-    {
-      $id = $info[1];
-      $this->read($id);
-      if( $this->exists() and md5($this->user_name) == $user_name )
-      {
-        $this->confirmed = 1;
-        $this->save();
-
-        return true;
-      }
-    }
-    return false;
-  }
-
-  public function setType($type)
-  {
-    if ($this->user_type_id == 3) {
-      return;
-    }
-    if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
-    elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
-    $this->user_type_id = $type;
-    $this->save();
-    $this->addType($type);
-  }
-
-  /**
-   * user authentication: checks if the username and password match the database record
-   * and if they do - populates current user objects
-   *
-   * Usernames may contain spaces.  These are converted to dashes for
-   * compatibility between old usernames which allow spaces, and new
-   * usernames which do not.
-   *
-   * Convert multiple space runs in usernames to a single dash.
-   * Verified that no current ACTIVE usernames contain double dashes.
-   *
-   * @param string $username
-   * @param string $password
-   *
-   * @return boolean
-   */
-  public function authenticate($username, $password)
-  {
-    $username = preg_replace('/\s+/', '-', $username);
-
-    $conditions['user_name'] = $username;
-    $conditions['password'] = md5($password);
-
-    $query = $this->db->get_where($this->_table, $conditions);
-
-    if( $query->num_rows() == 1)
-    {
-      $this->populate( $query->row_array() );
-      return true;
-    }
-    else
-    {
-      $query = $this->db->get_where($this->_table, array('user_name'=>$username));
-      if( $query->num_rows() == 1 )
-        $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
-      else
-      {
-        $query = $this->db->get_where($this->_table, array('user_name'=>$username));
-        if( $query->num_rows() == 0 )
-          $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
-      }
-    }
-
-    return false;
-  }
-
-  /**
    * changePassword
    *
    * sets a new password for the user
@@ -1629,83 +1672,6 @@ class HTW_User extends BaseModel
     $this->password = md5($newPassword);
     $this->reset_password = 0;
     $this->save();
-  }
-
-  /**
-   * returns the last login error if there is any
-   *
-   * @return integer|null
-   */
-  public function loginError()
-  {
-    if( !isset($this->_login_error) ) $this->_login_error = null;
-    return $this->_login_error;
-  }
-
-  /**
-   * Reads all db attributes using the provided unique username
-   *
-   * @param string $username
-   * @access public
-   * @return boolean returns true if the user could be read, false otherwise
-   */
-  public function readFromUsername($username)
-  {
-    $conditions['user_name'] = $username;
-
-    $query = $this->db->get_where($this->_table, $conditions);
-
-    if( $query->num_rows() == 1)
-    {
-      $this->populate( $query->row_array() );
-      return true;
-    }
-
-    return false;
-  }
-
-  /**
-   * Returns path to the user's avatar or gravatar
-   *
-   * @param string $avatar_type useful values are null or 'Hiretheworld'
-   * @access public
-   * @return string if $avatar_type is 'Hiretheworld', returns path to local
-   *    avatar; if $avatar_type is null, returns path either to local avatar
-   *    or gravatar depending on user's preference; if $avatar_type is anything
-   *    else, returns path to gravatar
-   */
-  public function avatar($avatar_type = null)
-  {
-    $CI = &get_instance();
-    $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
-
-    if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
-
-    if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
-      return $pic;
-    else
-      return 'https://secure.gravatar.com/avatar/'.md5( strtolower($this->email_address) ).'?d=mm';
-  }
-
-  /**
-   * returns user's address with optional date paramater
-   *
-   * @param string $date date at which we want the user's address. An address
-   *    is stored with a datestamp when it is changed. By default $date is now.
-   * @access public
-   * @return string
-   */
-  public function address($date = null)
-  {
-    $index = '_address_'.$this->id.'_'.$date;
-    if( !isset( $this->_custom_vars[$index] ) )
-    {
-      $CI = &get_instance();
-      $address = $CI->load->model_temp('address', true);
-      $address->readForUser($this->id, $date);
-      $this->_custom_vars[$index] = $address;
-    }
-    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2432,8 +2398,6 @@ class HTW_User extends BaseModel
       break;
     case 'company':
     case 'contact':
-      // uncommented if statement below since non-freelancers can fill out their preferences too
-      //if ($this->isInterestedIn('freelance'))
       return ( !empty( $this->first_name ) and !empty( $this->last_name ) and $this->address()->exists() and $this->address()->country()->exists() and !empty($this->address()->phone_number) );
       break;
     case 'interests':
@@ -2537,28 +2501,12 @@ class HTW_User extends BaseModel
     }
   }
 
-  /**
-   * returns the number of design contests which a user has won
-   *
-   * @return integer
-   */
-  public function numberOfTourneysWon()
-  {
-    $index = '_number_of_tourneys_won_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id, 'dt_projects.deleted'=>0))->get()->row()->nom;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
-  }
-
   /** Returns the connection tokens for the user ( facebook or twitter tokens ).
     * @param string $type
     * @return $tokens string
     */
 
-  function token($type)
+  public function token($type)
   {
     $index = '_tokens_'.$this->id.'_'.$type;
     if( !isset($this->_custom_vars[$index]) )
@@ -2581,7 +2529,7 @@ class HTW_User extends BaseModel
     * @param string $type
     * @return boolean
     */
-  function hasToken($type)
+  public function hasToken($type)
   {
     if( $type == 'twitter' )
     {
@@ -2595,7 +2543,7 @@ class HTW_User extends BaseModel
     * @param string $type
     * @return boolean
     */
-  function isConnected($type)
+  public function isConnected($type)
   {
     $ci = &get_instance();
     if( $type == 'twitter')
@@ -2771,7 +2719,7 @@ class HTW_User extends BaseModel
    *
    * @return {boolean}
    */
-  function createNew($emailAddr, $input = false, $newsletter = false)
+  public function createNew($emailAddr, $input = false, $newsletter = false)
   {
     $ci = &get_instance();
 
@@ -2965,6 +2913,20 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * updates current user status and (optional) current assignment the user is working on.
+   */
+  public function updateStatus($newStatus, $newAssignment = null)
+  {
+    if( !$this->exists() ) return;
+
+    $this->status = $newStatus;
+    if( !is_null($newAssignment) )
+      $this->current_assignment = $newAssignment;
+
+    $this->save();
+  }
+
+  /**
   * Returns 'true' if the user has subscribed to the User Filter.
   *
   *
@@ -2972,7 +2934,6 @@ class HTW_User extends BaseModel
   *
   * @return boolean
   */
-
   public function hasSubscribed( $userFilter, $messageType )
   {
     $index = '_user_has_subscribed_'.$userFilter->id.'_'.$this->id;

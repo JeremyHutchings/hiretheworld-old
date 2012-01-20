@@ -592,7 +592,7 @@ class Notification extends BaseModel
   function createDefaultSetting($user_id)
   {
     foreach (self::$_SUB_GROUPS as $id => $val)
-        $this->db->insert('users_settings', array( 'user_id'=>$user_id, 'event_id'=>$id, 'wants_email'=>array_key_exists('default', $val), 'wants_sharing'=>'0' ));
+      $this->db->insert('users_settings', array( 'user_id'=>$user_id, 'event_id'=>$id, 'wants_email'=>array_key_exists('default', $val), 'wants_sharing'=>'0' ));
   }
 
   /**
@@ -681,7 +681,7 @@ class Notification extends BaseModel
   }
 
   /**
-   * Returns 'true' if the user wants to be notified about the event by e-mail
+   * Returns 'true' if the user wants to be notified about the event by email
    *
    * @param user object $user
    * @param string $preference : The event code referencing to the array $_SUB_GROUPS

@@ -63,6 +63,8 @@ Email='.$this->auth_user->email_address;
    */
   public function update_status($userId, $newStatus, $assignmentId = null)
   {
-    
+    $this->load->model('htw_user', 'user', true);
+    $this->user->read($userId);
+    $this->user->updateStatus($newStatus, $assignmentId);
   }
 }
