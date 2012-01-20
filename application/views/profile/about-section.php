@@ -12,6 +12,9 @@
       <?= form_hidden('section_name', 'about', 'class="about"') ?>
       <? if (!$empty_about): ?>
       <div class="span-15" id = "body">
+        <? if($edit): ?>
+          <a href="#" class="icon icon-profile-edit right" id = "edit-info">Edit</a>
+        <? endif ?>
         <?= nl2br($user->_html->about) ?>
       </div>
       <? endif ?>
