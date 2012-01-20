@@ -5,9 +5,25 @@
 
 <? if( $edit or (!$empty_employment and $user->sectionVisible('employment')) ): ?>
 <div class = "span-15 append-bottom employment" id = "section-container">
-  <div class = "span-15">
-    <div class = "span-8 last header-lg">Work Experience</div>
-  </div>
+    <div class = "span-4 header-lg">Work Experience</div>
+    <? if( $edit ): ?>
+      <div class = "span-10 last align-right relative icons">
+        <span class = "relative">
+          <div class = "arrow-right"></div>
+          <div class="span-4 privacy-setting align-left" id="employment">
+            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
+            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
+            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
+            <div class = "span-4 clickable <?= $user->privacyLevel('employment', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
+          </div>
+          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
+        </span>
+        <a href="#" class = "icon icon-move-down <?= $sort_order == $numberOfSections?'hidden':'' ?>">Move Down</a>
+        <a href="#" class = "icon icon-move-up <?= $sort_order == 1?'hidden':'' ?>">Move Up</a>
+        <?= form_hidden('sort_order', $sort_order) ?>
+        <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
+      </div>
+    <? endif ?>
   <hr class = "section-divider">
   <div class = "span-15" id = "sub-section">
   <?= form_hidden('section_name', 'employment') ?>
@@ -46,23 +62,5 @@
     </div>
     <? endif ?>
   </div>
-  <? if( $edit ): ?>
-      <div class = "span-15 last align-right relative">
-        <span class = "relative">
-          <div class = "arrow-right"></div>
-          <div class="span-4 privacy-setting align-left" id="employment">
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
-            <div class = "span-4 clickable <?= $user->privacyLevel('employment', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
-        </span>
-        <a href="#" class = "icon icon-move-down <?= $sort_order == $numberOfSections?'hidden':'' ?>">Move Down</a>
-        <a href="#" class = "icon icon-move-up <?= $sort_order == 1?'hidden':'' ?>">Move Up</a>
-        <?= form_hidden('sort_order', $sort_order) ?>
-        <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
-      </div>
-    <? endif ?>
 </div>
 <? endif ?>

@@ -4,46 +4,10 @@
 ?>
 
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
-
-<div class = "span-15 append-bottom skills" id = "section-container">
-  <div class = "span-15" id = "add-new-featured-skill">
-    <div class = "span-8 last header-lg">Skills</div>
-  </div>
-  <hr class = "section-divider">
-  <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "skill-labels">
-    <div class = "span-4">Name</div>
-    <div class = "span-4">Level</div>
-    <div class = "span-4">Name</div>
-    <div class = "span-4">Level</div>
-  </div>
-  <div class = "span-17 skills-section" id = "sub-section">
-  <?= form_hidden('section_name', 'skills') ?>
+  <div class = "span-15 append-bottom skills" id = "section-container">
+    <div class = "span-4 header-lg" id = "add-new-featured-skill">Skills</div>
     <? if( $edit ): ?>
-      <div class = "span-15 highlight hidden" id = "body-add">
-      </div>
-    <? endif ?>
-    <? if ( !$empty_skills ): ?>
-      <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
-      <div class = "skills-container"  id = "body">
-        <?= form_hidden('field_id', $skill->id) ?>
-        <div class = "span-4 last"><?= $skill->_html->name ?></div>
-        <div class="left"><?= skillRating(round($skill->level)) ?></div>
-
-      </div>
-      <? if( $edit ): ?>
-        <div class = "span-15 highlight hidden" id = "body-edit">
-        </div>
-      <? endif ?>
-      <? endforeach ?>
-    <? endif ?>
-    <? if ( $edit ): ?>
-    <div id="skills-message" <?= !$empty_skills ? 'class="hidden"' : ''?> >
-      <?= $this->load->view('profile/skills-message'); ?>
-    </div>
-    <? endif ?>
-  </div>
-  <? if( $edit ): ?>
-      <div class = "span-15 last align-right relative">
+      <div class = "span-10 last align-right relative icons">
         <span class = "relative">
           <div class = "arrow-right"></div>
           <div class="span-4 privacy-setting align-left" id="skills">
@@ -60,5 +24,38 @@
         <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
       </div>
     <? endif ?>
-</div>
+    <hr class = "section-divider">
+    <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "skill-labels">
+      <div class = "span-4">Name</div>
+      <div class = "span-4">Level</div>
+      <div class = "span-4">Name</div>
+      <div class = "span-4">Level</div>
+    </div>
+    <div class = "span-17 skills-section" id = "sub-section">
+    <?= form_hidden('section_name', 'skills') ?>
+      <? if( $edit ): ?>
+        <div class = "span-15 highlight hidden" id = "body-add">
+        </div>
+      <? endif ?>
+      <? if ( !$empty_skills ): ?>
+        <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
+        <div class = "skills-container"  id = "body">
+          <?= form_hidden('field_id', $skill->id) ?>
+          <div class = "span-4 last"><?= $skill->_html->name ?></div>
+          <div class="left"><?= skillRating(round($skill->level)) ?></div>
+
+        </div>
+        <? if( $edit ): ?>
+          <div class = "span-15 highlight hidden" id = "body-edit">
+          </div>
+        <? endif ?>
+        <? endforeach ?>
+      <? endif ?>
+      <? if ( $edit ): ?>
+      <div id="skills-message" <?= !$empty_skills ? 'class="hidden"' : ''?> >
+        <?= $this->load->view('profile/skills-message'); ?>
+      </div>
+      <? endif ?>
+    </div>
+  </div>
 <? endif ?>

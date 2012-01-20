@@ -233,6 +233,8 @@ div .divider {
   color: #8C8F94;
   text-decoration: none;
   position: relative;
+  margin-right: 0px;
+  margin-left: 15px;
 }
 
 #profile .icon.active {
@@ -452,6 +454,8 @@ a.button.yellow
 #profile .header-lg
 {
   padding: 15px 0 5px;
+  display: inline-block;
+  float: none;
 }
 
 #profile .featured-skill
@@ -511,4 +515,11 @@ a.button.yellow
 {
   margin-left: 0px;
   margin-right: 0px;
+}
+
+#profile .icons
+{
+  display: inline-block;
+  float: none;
+  width: 427px;
 }
