@@ -438,9 +438,13 @@ class Assignments extends CI_Controller {
         $this->load->model('rating', 'rating', true);
         $application = $this->assignment->application();
 
+        $this->payments_data($data, $this->assignment);
+        $unpaid = $data['ledger']->diff_total->raw;
+        $unpaid = ($unpaid < 0) ? 0 : $unpaid; // clamp to 0
+
         $data['assignment'] = $this->assignment;
         $data['application'] = $application;
-        $data['paid'] = round($application->terms()->bid - $this->assignment->paidToDate(), 2);
+        $data['paid'] = round($unpaid, 2);
         $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
         $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
 

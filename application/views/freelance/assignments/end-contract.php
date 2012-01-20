@@ -41,7 +41,7 @@
 
       <? if( $assignment->job()->isFixed() and ($paid > 0) ): ?>
         <div class="span-20 prepend-2 append-2 prepend-top">
-          You have <strong><?= money($paid) ?></strong> remaining in your contract agreements for payment. Please enter your password to give the final payment and/or enter an amount you wish to pay.
+          You have <strong><?= money($paid) ?></strong> remaining in your contract agreements for payment. This amount does NOT include outstanding escrow and payment requests that you have not yet approved. Please enter your password to give the final payment and/or enter an amount you wish to pay.
         </div>
       <? endif ?>
 
@@ -66,7 +66,7 @@
         <?= form_label('Total:') ?>
       </div>
       <div class="span-16 last" id="total-charge">$0</div>
-          
+
       <div class="span-8 header-lg align-right prepend-top">
         <?= form_label('Password:') ?>
       </div>
