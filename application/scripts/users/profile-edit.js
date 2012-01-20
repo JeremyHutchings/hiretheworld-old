@@ -46,8 +46,6 @@ function updateSection(section, name, id) {
   $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
   {
     section.show().html(data);
-<<<<<<< HEAD
-    onEditHandler();
     
     $('form#'+name+'-form').validate({
       rules: {
@@ -82,11 +80,9 @@ function updateSection(section, name, id) {
         }
       }
     });
-=======
 
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
->>>>>>> fd17df50aba8d925a4b8e0c92413b0663dc60e4d
 
     if(name == 'skills'){
       addAutocomplete(section.find('input[name="skill"]'), 0, false);
