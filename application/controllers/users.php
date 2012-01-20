@@ -1000,6 +1000,7 @@ class Users extends CI_Controller {
       {
         $data = $this->upload->data();
         $this->portfolio->createThumb($this->file->temp_path);
+        $this->file->release();
       }
       else
       {
