@@ -16,7 +16,7 @@
     </div>
     <div class ="span-12 prepend-quarter last">
       <div class = "span-12 last header-xlg" itemprop="name">
-        <?= $user->displayName(true) ?>
+        <?= $user->displayName(false) ?>
       </div>
       <div class = "country" itemprop="nationality" itemscope="itemscope" itemtype="Country">
         <? if($edit): ?>

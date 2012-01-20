@@ -1,9 +1,9 @@
 <!-- <a href="#" class="icon-facebook">Share on Facebook</a>
 <a href="#" class="icon-twitter">Share On Twitter</a> -->
 <? if($owns and $edit): ?>
-  <a href="<?= site_url('users/profile/'.$user->user_name.'/true') ?>" class="action span-6 append-bottom">Preview Your Profile</a>
+  <a href="<?= site_url('profile/'.$user->user_name.'/true') ?>" class="action span-6 append-bottom">Preview Your Profile</a>
 <? elseif( $owns and !$edit): ?>
-  <a href="<?= site_url('users/profile/'.$user->user_name) ?>" class="action span-6 append-bottom">Edit Your Profile</a>
+  <a href="<?= site_url('profile/'.$user->user_name) ?>" class="action span-6 append-bottom">Edit Your Profile</a>
 <? else: ?>
 
   <?
