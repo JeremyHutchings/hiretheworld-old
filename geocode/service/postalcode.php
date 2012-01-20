@@ -46,8 +46,8 @@
           $this->us_populardata();
           break;
         default :
-          $this->obj->reason = 'not supported';
-          return false;
+          $this->geonames();
+          break;
       }
 
       return true;
@@ -108,6 +108,16 @@
     protected function us_civicspace()
     {
       return $this->genericQuery("SELECT latitude, longitude, city, state, 'US' AS country FROM civicspace_pc_us WHERE zip = :pc");
+    } // function
+
+    /**
+     * geonames world wide postal codes
+     * - (not accurate for Canada)
+     * @return bool
+     */
+    protected function geonames()
+    {
+      return $this->genericQuery("SELECT latitude, longitude, name AS city, admin1_code AS state, cc2 AS country FROM geonames_pc WHERE pc = :pc");
     } // function
 
     /**
