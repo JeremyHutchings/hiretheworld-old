@@ -1413,6 +1413,14 @@ class Users extends CI_Controller {
         $subcategories = $id;
         $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
         break;
+      case 'featured_skill':
+        if( count($id) > 0 )
+        {
+          $id = $id[0];
+          $data['filter_parameters']['featured_skill'] = array($id);
+          $conditions[] = '`users`.id IN (SELECT `user_id` FROM `users_skills` WHERE `featured`=1 && `skill_id`='.$id.')';
+        }
+        $pagination['base_url'] = site_url('contractors/browse-by-category/featured_skill/'.$id);
     }
     if( !isNull($this->input->post('search'), true) or $type == 'search' )
     {
