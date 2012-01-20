@@ -1413,7 +1413,6 @@ class HTW_User extends BaseModel
     $index = '_number_of_contractors_'.$condition;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
       $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria

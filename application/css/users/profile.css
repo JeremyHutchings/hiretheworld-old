@@ -119,12 +119,12 @@ div .divider {
 
 #profile #keyword {
   min-height: 50px;
-  height: 50px;
+  height: auto;
 }
 
 #profile textarea#keyword_description {
   min-height: 37px;
-  height: 37px;
+  height: auto;
   border-width: 2px;
   font-size: 13px;
   font-weight: bold;

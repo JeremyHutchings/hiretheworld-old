@@ -1398,7 +1398,7 @@ class Users extends CI_Controller {
       case 'categories':
         if( count($id) > 0 )
         {
-          $id = $id[0];
+          $id = (int)$id[0];
           $data['filter_parameters']['categories'] = array($id);
           $conditions[] = '`categories`.`id` = '.$id;
         }
@@ -1426,6 +1426,7 @@ class Users extends CI_Controller {
     {
       $keyword = $this->input->post('search');
       $data['filter_parameters']['search'] = $keyword;
+      $keyword = $this->db->escape_like_str($keyword);
       $conditions[] = "
       (
        users.title like '%$keyword%'
