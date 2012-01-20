@@ -46,7 +46,43 @@ function updateSection(section, name, id) {
   $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
   {
     section.show().html(data);
-    onEditHandler();
+    
+    $('form#'+name+'-form').validate({
+      rules: {
+        school: { maxlength: 150 },
+        area_of_study: { maxlength: 250 },
+        degree: { maxlength: 30 },
+        position: { maxlength: 50 },
+        company: { maxlength: 150 },
+        description: { maxlength: 500 }
+      },
+      messages: {
+        image: { required: 'Please select an image to upload' },
+        school: { maxlength: 'Please keep your school name under 150 characters' },
+        area_of_study: { maxlength: 'Please keep your area of study under 250 characters' },
+        degree: { maxlength: 'Please keep your degree under 30 characters' },
+        position: { maxlength: 'Please keep your job position under 50 characters' },
+        company: { maxlength: 'Please keep your company name under 150 characters' },
+        description: { maxlength: 'Please keep your description under 500 characters' }
+      },
+      errorPlacement: function(error, element)
+      {
+        switch (element.attr('name'))
+        {
+          case 'start_month' :
+            feedbackPlacement(error, $('select[name="start_year"]'));
+            break;
+          case 'end_month' :
+            feedbackPlacement(error, $('select[name="end_year"]'));
+            break;
+          default :
+            feedbackPlacement(error, element);
+        }
+      }
+    });
+
+    if( $('input[name="present"]').is(':checked') )
+      $('select[name="end_month"],select[name="end_year"]').parent().hide();
 
     if(name == 'skills'){
       addAutocomplete(section.find('input[name="skill"]'), 0, false);
@@ -119,28 +155,6 @@ function submitForm() {
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
   var form = $('form#'+name+'-form');
-
-  form.validate({
-    messages: {
-      image: {
-        required: 'Please select an image to upload'
-      }
-    },
-    errorPlacement: function(error, element)
-    {
-      switch (element.attr('name'))
-      {
-        case 'start_month' :
-          feedbackPlacement(error, $('select[name="start_year"]'));
-          break;
-        case 'end_month' :
-          feedbackPlacement(error, $('select[name="end_year"]'));
-          break;
-        default :
-          feedbackPlacement(error, element);
-      }
-    }
-  });
 
   if(!form.valid()) return;
   loader();
@@ -236,11 +250,6 @@ function closeOther(){
   });
   
   overview.find('#sub-section:not(:has(#body))').find('a.add-info').show();
-}
-
-function onEditHandler(){
-  if( $('input[name="present"]').is(':checked') )
-    $('select[name="end_month"],select[name="end_year"]').parent().hide();
 }
 
 function convertDates(){
@@ -360,20 +369,35 @@ function updateChecklist()
 $(function(){
   $.ajaxSetup({ cache: false }); // Fix IE Bug
   
+  $('form#keywordDescription-form').validate({
+    rules: {
+      keyword_description: { maxlength: 400 },
+    },
+    messages: {
+      keyword_description: { maxlength: 'Please keep your keyword description under 400 characters' },
+    }
+  });
+  
+  
   $('li.add-portfolio-item').slice(4).hide();
+
+  // Show profile completeness bar
   var w = $(".progressFill").parent().width()*$("#completeness").val()/100.0;
   $(".progressFill").width(w).show();
 
+  // Highlight profile sections when hovering the mouse over them
   $('div#sub-section #body').live('mouseover', function(){
     $(this).addClass('highlight');
     $(this).css('cursor', 'pointer');
     $(this).find('.icon').addClass('active');
   });
+
   $('div#sub-section #body').live('click', function(){
     closeOther();
     updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
     $(this).hide();
   });
+
   $('div#sub-section #body').live('mouseout', function(){
     $(this).removeClass('highlight');
     $(this).css('cursor', 'auto');
@@ -431,7 +455,8 @@ $(function(){
     if( !$(ev.target).is("textarea#keyword_description")
     && !$(ev.target).parent().is("div#keyword")
     && !$(ev.target).is("div#keyword")
-    && $("textarea#keyword_description").is(':visible'))
+    && $("textarea#keyword_description").is(':visible')
+    && !$(ev.target).is("a.#add-keyword"))
       updateKeywords();
 
     // do we want portfolio to be submitted as well when click away?
@@ -450,18 +475,13 @@ $(function(){
     var setting = $(this).parent().find('div.privacy-setting');
     setting.prev('div.arrow-right').toggle();
     setting.toggle();
-    $(this).toggle(
-      function(){ $(this).addClass('active'); },
-      function(){ $(this).removeClass('active'); }
-    )
     // align the current selected item with the arrow
     var current = setting.find('div.black');
     var offset = $(this).position().top - current.position().top;
     current.parent().css('top', offset - 5);
   });
 
-  $('div.privacy-setting div').live('click', function(ev)
-  {
+  $('div.privacy-setting div').live('click', function(ev) {
     if($(this).hasClass('black')) {
       $(this).parent().hide();
       $(this).parent().prev('div.arrow-right').hide();
@@ -630,14 +650,12 @@ $(function(){
   });
 
   $('li.add-portfolio-item a#add-keyword').live('click', function(ev){
-    closeOther();
     $('div.placeholder#keyword').click();
-    $('textarea[name="keyword_description"]').focus();
   });
 
   $('li.add-portfolio-item a#add-hourly-wage').live('click', function(ev){
     closeOther();
-    $('div.placeholder#hourly_rate').click();
+    $('a#set-a-rate').click();
   });
 
   $('li.add-portfolio-item a#add-portfolio').live('click', function(ev){
@@ -690,5 +708,8 @@ $(function(){
     $('div#hourly-rate-edit').removeClass('hidden');
     $('div.placeholder#hourly_rate').click();
   });
-  
+   
+  $('a.icon-profile-edit').live('click', function(ev) {
+    ev.preventDefault();
+  });
 })

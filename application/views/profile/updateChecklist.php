@@ -5,8 +5,8 @@
     <strong class="left header-lg" id="progressLabel">
       Profile Completeness:&nbsp;<?= round($completeness) ?>%&nbsp;
     </strong>
-    <div class="span-7 small">To ensure a higher chance of getting an interview, complete the following:</div>
-    <div id="profile-completion-checklist" class="span-6">
+    <div class="span-7 last small">To ensure a higher chance of getting an interview, complete the following:</div>
+    <div id="profile-completion-checklist" class="span-7 last">
       <? // this list has a specific order defined in Feature #1073, and only 3 show at a time ?>
       <ul>
         <? if ( !$user->hasCompleted('contact') ): ?>

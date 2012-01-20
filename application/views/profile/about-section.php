@@ -2,7 +2,7 @@
   $empty_about = strlen($user->_html->about) <= 0;
   $empty_skills = true;
 ?>
-<? if( $edit ): ?>
+<? if( $edit or (!$empty_about and $user->sectionVisible('about'))): ?>
   <div class="span-15 append-bottom about" id = "section-container">
     <div class="span-15">
       <div class="span-8 last header-lg">About</div>

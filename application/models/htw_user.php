@@ -1413,7 +1413,6 @@ class HTW_User extends BaseModel
     $index = '_number_of_contractors_'.$condition;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
       $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
@@ -2763,9 +2762,9 @@ class HTW_User extends BaseModel
       if( $limit_count )
         $this->db->limit($limit_count, is_null($limit_offset)?'':$limit_offset);
 
-      if($order_by == "dateASC")
+      if($order_by == "asc")
         $this->db->order_by('date', 'asc');
-      else if($order_by == "dateDESC")
+      else if($order_by == "desc")
         $this->db->order_by('date', 'desc');
 
       if( !empty($conditions) )
