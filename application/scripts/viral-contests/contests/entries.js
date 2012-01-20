@@ -47,6 +47,7 @@ function drawChart(stats, chart_area) {
 function nowPlaying() {
   var current = $("iframe#youtube-video-player").attr("now-playing"), entry_id = $('img[alt="' + current + '"]').nextAll('input[name="entry_id"]').val(), url = $("#base_url").val() + "viral-contests/entries/comments/" + entry_id + "/";
   $(".now-playing").hide();
+  $.ajaxSetup({ cache: false }); // IE bug
   $.getJSON(url, function(data) {
     $(".comments-div").html("");
     var comments = data.comments;
@@ -81,7 +82,7 @@ function nowPlaying() {
                   +'<p class="comment-time">' + comments[i].formatted_date + '</p>'
                 +'</div>'
                 +((comments[i].user_id == data.user_id) ?
-                  +'<div class="span-2 last">'
+                  '<div class="span-2 last">'
                     +'<form method="post" action="' + $('#base_url').val() +'viral-contests/entries/deleteComment/" id="delete-form">'
                       +'<input type="hidden" value="' + comments[i].id + '" name="comment_id" />'
                     +'</form>'

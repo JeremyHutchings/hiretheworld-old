@@ -179,6 +179,16 @@ class VT_Contest extends BaseProject
         'max'=>200
       )
     );
+  static $_SOURCE_TYPES = array(
+    array('id'=>1, 'source'=>'other'),
+    array('id'=>2, 'source'=>'facebook.com'),
+    array('id'=>3, 'source'=>'twitter.com'),
+    array('id'=>4, 'source'=>'linkedin.com'),
+    array('id'=>5, 'source'=>'digg.com'),
+    array('id'=>6, 'source'=>'reddit.com'),
+    array('id'=>7, 'source'=>'stumbleupon.com'),
+    array('id'=>8, 'source'=>'email')
+  );
 
   function __construct()
   {
@@ -839,24 +849,45 @@ class VT_Contest extends BaseProject
     return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
   }
 
-  public function shares($user_id = null)
+  public function shares($user_id,$date=null, $referer = null)
   {
-    if(isset($user_id))
+    if (!is_null($referer) && $referer != 'total')
     {
-      return $this->db->select('COUNT(*) as clicks, DATE_FORMAT(date, \'%M %e, %Y\') as formatted_date', false)
-                      ->where( array('user_id'=>$user_id, 'contest_id'=>$this->id) )
-                      ->group_by('formatted_date')
-                      ->get('vt_contests_shares')->result();
+      $referer = self::sourceType($referer);
+      $this->db->where( array('referer_id'=> $referer->id) );
+    }
+
+    $result = $this->db->select('COUNT(*) as clicks, date', false)
+                       ->where( array('user_id'=>$user_id, 'contest_id'=>$this->id, 'date'=>$date) )
+                       ->group_by('date')
+                       ->get('vt_contests_shares');
+    if($result->num_rows > 0)
+    {
+      return $result->row()->clicks;
     }
     else
     {
-      return $this->db->select('COUNT(*) as clicks, user_id, user_name', false)
-                      ->join('users','users.id = vt_contests_shares.user_id')
-                      ->where( array('contest_id'=>$this->id) )
-                      ->group_by('user_id')
-                      ->order_by('clicks','desc')
-                      ->get('vt_contests_shares')->result();
+      return 0;
     }
+  }
+
+  public function sharesByDate($date, $total=false)
+  {
+    if($total === true)
+    {
+      $this->db->where(array('date <='=>$date));
+    }
+    else
+    {
+      $this->db->where( array('date'=>$date) );
+    }
+    return $this->db->select('COUNT(*) as clicks, user_id, user_name', false)
+                    ->join('users','users.id = vt_contests_shares.user_id')
+                    ->where( array('contest_id'=>$this->id) )
+                    ->group_by('user_id')
+                    ->order_by('clicks','desc')
+                    ->get('vt_contests_shares')->result();
+    
   }
 
   public function obtainablePrizes()
@@ -874,12 +905,40 @@ class VT_Contest extends BaseProject
     return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->num_rows();
   }
 
+  public static function sourceType($source)
+  {
+    if (is_numeric($source))
+    {
+      foreach( self::$_SOURCE_TYPES as $type )
+      {
+        $type = (object)$type;
+        if( $type->id == $source )
+          return $type;
+      }
+    }
+    else
+    {
+      $other_type = null;
+      foreach( self::$_SOURCE_TYPES as $type )
+      {
+        $type = (object)$type;
+        if( $type->source == $source )
+          return $type;
+        elseif( $type->source == 'other' )
+          $other_type = $type;
+      }
+      return $other_type;
+    }
+  }
+
   public function saveSharingPoints($user)
   {
     $ci = &get_instance();
     $ip = $ci->session->userdata('ip_address');
+    $source_type = $this->sourceType(url_cleanup($_SERVER['HTTP_REFERER']));
+    $referer_id = $source_type->id;
     $user_agent = $ci->session->userdata('user_agent');
-    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent) );
+    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d')) );
   }
 
   public function clientBonuses()

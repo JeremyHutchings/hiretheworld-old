@@ -21,21 +21,19 @@
             <a href="<?= HTW.'viral-contests/contests/brief/'.$contest->id ?>">Brief</a>
           </li>
           <? if ( $this->auth_user->owns($contest) ): ?>
-            <li class="<?= ( $page == 'approve-pitches' or $page == 'approve-videos' or $page == 'client-analytics' ) ? 'current' : '' ?> last">
+            <li class="<?= ( $page == 'approve-pitches' or $page == 'approve-videos' or $page == 'client-analytics' ) ? 'current' : '' ?>">
               <a href="<?= HTW.'viral-contests/contests/approve-videos/'.$contest->id ?>">Admin</a>
             </li>
           <? else: ?>
-            <? if ( count($contest->prizes('sharing')) > 0): ?>
-              <li class="<?= $page == 'my-shares' ? 'current' : '' ?>">
-                <a href="<?= HTW.'viral-contests/contests/my-shares/'.$contest->id ?>">My Share Stats</a>
-              </li>
-            <? endif ?>
             <? if ( $this->auth_user->hasJoined($contest) ): ?>
-              <li class="<?= $page == 'my-pitches' ? 'current' : '' ?> last">
+              <li class="<?= $page == 'my-pitches' ? 'current' : '' ?>">
                 <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>
               </li>
             <? endif ?>
           <? endif ?>
+          <li class="<?= $page == 'leaderboards' ? 'current' : '' ?> last">
+              <a href="<?= HTW.'viral-contests/contests/leaderboards/'.$contest->id ?>">Leaderboards</a>
+          </li>
         </ul>
         <div class="social-links right">
           <span class="giant bold">
