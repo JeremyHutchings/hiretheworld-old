@@ -711,5 +711,8 @@ $(function(){
     $('div#hourly-rate-edit').removeClass('hidden');
     $('div.placeholder#hourly_rate').click();
   });
-  
+   
+  $('a.icon-profile-edit').live('click', function(ev) {
+    ev.preventDefault();
+  });
 })
