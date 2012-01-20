@@ -1,8 +1,8 @@
 /**
  * Make date column into a Date type instead of timestamp
  */
-ALTER TABLE `vt_contests_shares` MODIFY COLUMN `date` date null AFTER `referer_id` ,comment = 'utf8_general_ci' 
-
+alter table `vt_contests_shares` add column `referer_id` int not null AFTER `date`; 
+ALTER TABLE `vt_contests_shares` MODIFY COLUMN `date` date null;
 
 /**
  * Create the table for recording ranks
@@ -14,4 +14,4 @@ CREATE TABLE IF NOT EXISTS `vt_contests_share_ranks` (
   `rank` int(11) NOT NULL,
   `date` date DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8 COMMENT='utf8_general_ci'
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COMMENT='utf8_general_ci';
