@@ -170,6 +170,7 @@ class HTW_User extends BaseModel
 
   /** @var static array */
   static $_STATUS = array(
+    'none'                => 0,  // Invisible?
     'offline'             => 1, 
     'online'              => 2, 
     'away'                => 3, 

@@ -66,5 +66,23 @@ Email='.$this->auth_user->email_address;
     $this->load->model('htw_user', 'user', true);
     $this->user->read($userId);
     $this->user->updateStatus($newStatus, $assignmentId);
+
+    $ret = array(
+      'success' => true
+    );
+
+    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+  }
+
+  /**
+   * returns all the records of a given type available to the current user\
+   * 
+   * @param  string $className : type of records to return
+   * 
+   * @return JSON
+   */
+  public get_all($className)
+  {
+    
   }
 }
