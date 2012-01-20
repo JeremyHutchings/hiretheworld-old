@@ -414,7 +414,7 @@ function get_assets($path)
           'https://www.google.com/jsapi'
         );
       break;
-    case 'contests/myShares':
+    case 'contests/leaderboards':
       $assets['scripts']=
         array(
           'jquery/jquery.ui.datepicker.js',
@@ -423,7 +423,7 @@ function get_assets($path)
           'jquery/modal.js',
           'jquery/sharethis.js',
           'viral-contests/contests/header.js',
-          'viral-contests/contests/my-shares-page.js'
+          'viral-contests/contests/leaderboards.js'
         );
       $assets['style_sheets']= array_merge( $viewCSS,
         array(
@@ -431,7 +431,7 @@ function get_assets($path)
           'HTW/jqdialog.css',
           'HTW/modal.css',
           'viral-contests/contests/header.css',
-          'viral-contests/contests/my-shares-page.css',
+          'viral-contests/contests/leaderboards.css',
           'HTW/tooltip.css'
         )
       );

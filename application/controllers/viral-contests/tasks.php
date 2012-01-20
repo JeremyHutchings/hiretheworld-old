@@ -309,10 +309,13 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
+      
     echo '<pre>';
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
-    $today = date('Y-m-d');
+    $this->load->model('vt_user','vt_user', true);
+    $date = date('Y-m-d', strtotime('Yesterday Midnight'));
+    
     $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $ranks = array();
     $processed_objects = 0;
@@ -323,10 +326,10 @@ class Tasks extends CI_Controller {
       {
         $type = (object)$type;
         if ( $type->hasRank )
-          $points[$type->name]['total'][$this->entry->id] = $this->entry->points($type->name, $this->entry->date, $today);
+          $points[$type->name]['total'][$this->entry->id] = $this->entry->points($type->name, $this->entry->date, $date);
         foreach(vt_entry::children($type->name) as $source)
         {
-          $points[$type->name][$source->source][$this->entry->id] = $this->entry->points($type->name, $this->entry->date, $today, $source);
+          $points[$type->name][$source->source][$this->entry->id] = $this->entry->points($type->name, $this->entry->date, $date, $source);
         }
       }
       $processed_objects++;
@@ -342,12 +345,31 @@ class Tasks extends CI_Controller {
           if( $entry > 0 )
           {
             $this->entry->id = $id;
-            $this->entry->saveRank(vt_entry::pointType($point_type), vt_entry::sourceType($source_name), $rank, $today);
+            $this->entry->saveRank(vt_entry::pointType($point_type), vt_entry::sourceType($source_name), $rank, $date);
             $rank++;
           }
         }
       }
     }
+
+    // Sharing Ranks
+    $contests = $this->contest->get(array('status'=>$this->contest->statusId('available')));
+    foreach($contests as $contest)
+    {
+      $this->contest->load($contest);
+      // These are sorted
+      // so we just add ranks by index
+      $sharesResults = $this->contest->sharesByDate($date, true);
+
+      $rank = 1;
+      foreach($sharesResults as $shares)
+      {
+        $this->vt_user->read($shares->user_id);
+        $this->vt_user->saveShareRank($this->contest->id,$rank,$date);
+        $rank++;
+      }
+    }
+
     print_r($points);
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();

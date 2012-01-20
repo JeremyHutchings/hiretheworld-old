@@ -47,6 +47,7 @@ function drawChart(stats, chart_area) {
 function nowPlaying() {
   var current = $("iframe#youtube-video-player").attr("now-playing"), entry_id = $('img[alt="' + current + '"]').nextAll('input[name="entry_id"]').val(), url = $("#base_url").val() + "viral-contests/entries/comments/" + entry_id + "/";
   $(".now-playing").hide();
+  $.ajaxSetup({ cache: false }); // IE bug
   $.getJSON(url, function(data) {
     $(".comments-div").html("");
     var comments = data.comments;
