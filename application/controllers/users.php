@@ -977,53 +977,45 @@ class Users extends CI_Controller {
     {
       $this->load->model('portfolio', 'portfolio', true);
       $this->load->model('file');
-      $this->load->library('upload');
-      $errors = null;
-      $newFile = false;
-      if( $_FILES['image']['name'] != '' )
-      {
-        $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200; // 50 MB
-        $config['encrypt_name'] = true;
-        $config['allowed_types'] = 'gif|jpg|png';
-        $this->upload->initialize($config);
-        if( !$this->upload->do_upload('image') )
-          $errors = $this->upload->display_errors();
-        $newFile = true;
-      }
-      if ($this->input->post('featured'))
-        $this->portfolio->makeFeatured();
+
+      // Updating portfolio record
       $this->portfolio->populate($this->input);
       $this->portfolio->user_id = $this->auth_user->id;
+      $this->portfolio->save();
+
+      // Uploading portfolio file
       if ( isset($this->portfolio->file()->id) )
       {
         $id = $this->portfolio->file()->id;
         $this->file->read($id);
       }
 
-      $this->portfolio->save();
-      $this->auth_user->searchAcceptance();
-      $this->file->type = $this->file->type('pf')->id;
-      if($newFile)
+      $errors = null;
+      if( !empty( $_FILES ) and !empty($_FILES['image']['name']) )
       {
-        $this->file->source_id = $this->portfolio->id;
-        $data = $this->upload->data();
-        $this->portfolio->createThumb($data['full_path']);
-        if( !$this->file->save($data, true) )
-          $errors = 'Error uploading file. Please try again.';
+        $res = $this->file->upload('image', $this->portfolio, 'pf', 'gif|jpg|png', false);
       }
 
-      if($errors)
+      if($res['success'])
+      {
+        $data = $this->upload->data();
+        $this->portfolio->createThumb($this->file->temp_path);
+      }
+      else
       {
         $ret = array(
           'success' => false,
           'action'  => 'error',
-          'message' => strip_tags($errors)
+          'message' => 'Error uploading file. Please try again.'
         );
         $this->load->view('ajax-response', array('data'=>json_encode($ret)));
         return;
       }
+      
+      // Making the record featured if necessary
+      if ($this->input->post('featured')) $this->portfolio->makeFeatured();
 
+      $this->auth_user->searchAcceptance();
 
       $data['section'] = 'portfolio';
       $data['portfolio'] = $this->portfolio;
@@ -1041,6 +1033,7 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
+
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
     return;
   }
