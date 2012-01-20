@@ -370,7 +370,6 @@ class Tasks extends CI_Controller {
       }
     }
 
-/*
     print_r($points);
     $data['processed_objects'] = $processed_objects;
     $this->user->clear();
@@ -379,7 +378,6 @@ class Tasks extends CI_Controller {
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Daily Ranks Cron Complete';
     sendEmail($data, false);
-*/
   }
   
   function directorsPackage( $verification = null )
