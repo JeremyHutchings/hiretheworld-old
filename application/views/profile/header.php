@@ -75,7 +75,7 @@
           <? foreach($featuredSkills as $skill): ?>
             <div class="featured-skill" id = "body">
               <?= form_hidden('skill_id', $skill->id) ?>
-              <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
+              <a <? if (!$edit): ?>href="<?= site_url('contractors/browse-by-category/featured_skill/'.$skill->id) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
             </div>
           <? endforeach ?>
         <? endif ?>
@@ -87,15 +87,31 @@
   <? // Tabs ?>
   <? $viewPublic = $edit ? '' : ($owns?'/true':'') ?>
   <ul id="tabs" class="buttons dark-grey">
-    <li class="first" id = "overview">
-      <a href="#" title="Overview">Overview</a>
-    </li>
-    <li class="" id = "feedback">
-      <a href="#" title="Feedback & History">Feedback &#38; History</a>
-    </li>
-    <li class="last" id = "portfolio">
-      <a href="#" title="Portfolio">Portfolio</a>
-    </li>
+    <? $tabs = array();
+      if(!$user->overviewEmpty() or $edit)
+        $tabs[] = "overview";
+      $tabs[] = "feedback";
+      if((count($portfolioObj->all($user)) > 0) or $edit)
+        $tabs[] = "portfolio";
+
+      for($i=0, $size = sizeof($tabs); $i < $size; ++$i)
+      {
+        if($i==0 && $size==1)
+          echo '<li class="first last current" id = "' . $tabs[$i] . '">';
+        elseif($i==0)
+          echo '<li class="first current" id = "' . $tabs[$i] . '">';
+        elseif($i==$size-1)
+          echo '<li class="last" id = "' . $tabs[$i] . '">';
+        else
+          echo '<li class="" id = "' . $tabs[$i] . '">';
+        if($tabs[$i]=='overview')
+          echo '<a href="#" title="Overview">Overview</a>';
+        elseif($tabs[$i]=='feedback')
+          echo '<a href="#" title="Feedback & History">Feedback &#38; History</a>';
+        elseif($tabs[$i]=='portfolio')
+          echo '<a href="#" title="Portfolio">Portfolio</a>';
+      }
+    ?>
   </ul>
 </div>
 

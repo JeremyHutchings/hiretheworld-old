@@ -1393,7 +1393,7 @@ class Users extends CI_Controller {
       case 'categories':
         if( count($id) > 0 )
         {
-          $id = $id[0];
+          $id = (int)$id[0];
           $data['filter_parameters']['categories'] = array($id);
           $conditions[] = '`categories`.`id` = '.$id;
         }
@@ -1408,20 +1408,28 @@ class Users extends CI_Controller {
         $subcategories = $id;
         $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
         break;
+      case 'featured_skill':
+        if( count($id) > 0 )
+        {
+          $id = $id[0];
+          $data['filter_parameters']['featured_skill'] = array($id);
+          $conditions[] = '`users`.id IN (SELECT `user_id` FROM `users_skills` WHERE `featured`=1 && `skill_id`='.$id.')';
+        }
+        $pagination['base_url'] = site_url('contractors/browse-by-category/featured_skill/'.$id);
     }
     if( !isNull($this->input->post('search'), true) or $type == 'search' )
     {
       $keyword = $this->input->post('search');
       $data['filter_parameters']['search'] = $keyword;
-      $conditions[] = '
+      $keyword = $this->db->escape_like_str($keyword);
+      $conditions[] = "
       (
-       users.title like \'%'.$keyword.'%\'
-       OR users.user_name like \'%'.$keyword.'%\'
-       OR ( users.first_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
-       OR ( users.last_name like \'%'.$keyword.'%\' AND users.show_name = 1 )
-       OR skills.name like \'%'.$keyword.'%\'
-       OR users_skills.description like \'%'.$keyword.'%\'
-      )';
+       users.title like '%$keyword%'
+       OR users.user_name like '%$keyword%'
+       OR ( users.first_name like '%$keyword%' AND users.show_name = 1 )
+       OR ( users.last_name like '%$keyword%' AND users.show_name = 1 )
+       OR skills.name like '%$keyword%'
+      )";
     }
     if( $ratings = $this->input->post('rate') )
     {

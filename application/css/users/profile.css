@@ -117,9 +117,14 @@ div .divider {
   overflow: hidden;
 }
 
+#profile #keyword {
+  min-height: 50px;
+  height: auto;
+}
+
 #profile textarea#keyword_description {
   min-height: 37px;
-  height: 37px;
+  height: auto;
   border-width: 2px;
   font-size: 13px;
   font-weight: bold;
@@ -248,11 +253,15 @@ div .divider {
   z-index: 0;
 }
 
+#profile #body-edit.highlight{
+  margin: 10px 0px 10px 0px;
+}
+
 #profile .highlight{
   border: solid 2px #FECC34;
   background-color: #FFFC9F;
   padding: 10px;
-  margin: -12px 0px -12px -12px;
+  margin: 0px 0px 0px 0px;
   position: relative;
   z-index: 999;
 }
@@ -498,7 +507,7 @@ a.button.yellow
   margin-left:0px;
   margin-right: 3px;
 }
-#profile #hourly-rate-edit span,
+#profile #hourly-rate-edit span
 {
   margin-left: 0px;
   margin-right: 0px;

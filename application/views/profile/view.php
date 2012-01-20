@@ -2,12 +2,30 @@
   <div class="container" id = "profile">
     <div class="span-16">
       <? $this->load->view('profile/header') ?>
-      <div class = "span-16 page-container" id = "overview">
-        <? $this->load->view('profile/overview') ?>
-      </div>
-      <div class = "span-16 hidden page-container" id = "feedback">
-        <? $this->load->view('profile/feedback') ?>
-      </div>
+      <? if(!$edit): ?>
+        <? if($user->overviewEmpty()): ?>
+          <div class = "span-16 hidden page-container" id = "overview">
+            <? $this->load->view('profile/overview') ?>
+          </div>
+          <div class = "span-16 page-container" id = "feedback">
+            <? $this->load->view('profile/feedback') ?>
+          </div>
+        <? else: ?>
+          <div class = "span-16 page-container" id = "overview">
+            <? $this->load->view('profile/overview') ?>
+          </div>
+          <div class = "span-16 hidden page-container" id = "feedback">
+            <? $this->load->view('profile/feedback') ?>
+          </div>
+        <? endif ?>
+      <? else: ?>
+        <div class = "span-16 page-container" id = "overview">
+          <? $this->load->view('profile/overview') ?>
+        </div>
+        <div class = "span-16 hidden page-container" id = "feedback">
+          <? $this->load->view('profile/feedback') ?>
+        </div>
+      <? endif ?>
       <div class = "span-16 hidden page-container" id = "portfolio">
         <? $this->load->view('profile/portfolio') ?>
       </div>

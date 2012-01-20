@@ -1413,7 +1413,6 @@ class HTW_User extends BaseModel
     $index = '_number_of_contractors_'.$condition;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->db->where('users_types.type = '.self::$_USER_TYPES['Provider']);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
       $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
@@ -1553,10 +1552,10 @@ class HTW_User extends BaseModel
   public function processKeywords($description)
   {
     if( !$this->exists() ) return array();
-        
+
     $query = '
-      select s.id, s.name from 
-      skills s 
+      select s.id, s.name from
+      skills s
        where s.category_id is not null and instr(\''.strtolower($description).'\', lower(s.name)) > 0';
 
     // Parse description to see if there is any new skills in it
@@ -2763,9 +2762,9 @@ class HTW_User extends BaseModel
       if( $limit_count )
         $this->db->limit($limit_count, is_null($limit_offset)?'':$limit_offset);
 
-      if($order_by == "dateASC")
+      if($order_by == "asc")
         $this->db->order_by('date', 'asc');
-      else if($order_by == "dateDESC")
+      else if($order_by == "desc")
         $this->db->order_by('date', 'desc');
 
       if( !empty($conditions) )
@@ -3215,6 +3214,16 @@ class HTW_User extends BaseModel
     }
     return $this->_custom_vars[$index];
 
+  }
+
+  public function overviewEmpty()
+  {
+     $skills = $this->skills(null, 'desc');
+     $employment = $this->employments();
+     $education = $this->education();
+     if(empty($employment) and empty($education) and empty($skills) and (strlen($this->_html->about) <= 0))
+        return true;
+     return false;
   }
 
   public function changeProfileSectionOrder($origin, $next)
