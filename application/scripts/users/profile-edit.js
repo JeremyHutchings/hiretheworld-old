@@ -46,7 +46,9 @@ function updateSection(section, name, id) {
   $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
   {
     section.show().html(data);
-    onEditHandler();
+
+    if( $('input[name="present"]').is(':checked') )
+      $('select[name="end_month"],select[name="end_year"]').parent().hide();
 
     if(name == 'skills'){
       addAutocomplete(section.find('input[name="skill"]'), 0, false);
@@ -238,11 +240,6 @@ function closeOther(){
   overview.find('#sub-section:not(:has(#body))').find('a.add-info').show();
 }
 
-function onEditHandler(){
-  if( $('input[name="present"]').is(':checked') )
-    $('select[name="end_month"],select[name="end_year"]').parent().hide();
-}
-
 function convertDates(){
   var start_date = $('select[name="start_year"]').val()+'-'+$('select[name="start_month"]').val()+'-01';
   if( $('input[name="present"]').is(':checked') )
@@ -361,19 +358,24 @@ $(function(){
   $.ajaxSetup({ cache: false }); // Fix IE Bug
   
   $('li.add-portfolio-item').slice(4).hide();
+
+  // Show profile completeness bar
   var w = $(".progressFill").parent().width()*$("#completeness").val()/100.0;
   $(".progressFill").width(w).show();
 
+  // Highlight profile sections when hovering the mouse over them
   $('div#sub-section #body').live('mouseover', function(){
     $(this).addClass('highlight');
     $(this).css('cursor', 'pointer');
     $(this).find('.icon').addClass('active');
   });
+
   $('div#sub-section #body').live('click', function(){
     closeOther();
     updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
     $(this).hide();
   });
+
   $('div#sub-section #body').live('mouseout', function(){
     $(this).removeClass('highlight');
     $(this).css('cursor', 'auto');
@@ -450,18 +452,13 @@ $(function(){
     var setting = $(this).parent().find('div.privacy-setting');
     setting.prev('div.arrow-right').toggle();
     setting.toggle();
-    $(this).toggle(
-      function(){ $(this).addClass('active'); },
-      function(){ $(this).removeClass('active'); }
-    )
     // align the current selected item with the arrow
     var current = setting.find('div.black');
     var offset = $(this).position().top - current.position().top;
     current.parent().css('top', offset - 5);
   });
 
-  $('div.privacy-setting div').live('click', function(ev)
-  {
+  $('div.privacy-setting div').live('click', function(ev) {
     if($(this).hasClass('black')) {
       $(this).parent().hide();
       $(this).parent().prev('div.arrow-right').hide();
