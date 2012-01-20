@@ -453,7 +453,8 @@ $(function(){
     if( !$(ev.target).is("textarea#keyword_description")
     && !$(ev.target).parent().is("div#keyword")
     && !$(ev.target).is("div#keyword")
-    && $("textarea#keyword_description").is(':visible'))
+    && $("textarea#keyword_description").is(':visible')
+    && !$(ev.target).is("a.#add-keyword"))
       updateKeywords();
 
     // do we want portfolio to be submitted as well when click away?
@@ -652,14 +653,12 @@ $(function(){
   });
 
   $('li.add-portfolio-item a#add-keyword').live('click', function(ev){
-    closeOther();
     $('div.placeholder#keyword').click();
-    $('textarea[name="keyword_description"]').focus();
   });
 
   $('li.add-portfolio-item a#add-hourly-wage').live('click', function(ev){
     closeOther();
-    $('div.placeholder#hourly_rate').click();
+    $('a#set-a-rate').click();
   });
 
   $('li.add-portfolio-item a#add-portfolio').live('click', function(ev){
