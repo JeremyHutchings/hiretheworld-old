@@ -122,9 +122,10 @@ class Portfolio extends BaseModel
   }
 
   /**
-   * Returns the file corresponding to the job. @todo unverified
+   * Returns the file corresponding to the current portfolio item.
+   * Ignores all the previous (deleted) files
    *
-   * @return $this->_custom_vars[$index] @todo unverified
+   * @return {object} file model object
    */
   public function file()
   {
