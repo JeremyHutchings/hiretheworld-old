@@ -1553,10 +1553,10 @@ class HTW_User extends BaseModel
   public function processKeywords($description)
   {
     if( !$this->exists() ) return array();
-        
+
     $query = '
-      select s.id, s.name from 
-      skills s 
+      select s.id, s.name from
+      skills s
        where s.category_id is not null and instr(\''.strtolower($description).'\', lower(s.name)) > 0';
 
     // Parse description to see if there is any new skills in it
@@ -3215,6 +3215,16 @@ class HTW_User extends BaseModel
     }
     return $this->_custom_vars[$index];
 
+  }
+
+  public function overviewEmpty()
+  {
+     $skills = $this->skills(null, 'desc');
+     $employment = $this->employments();
+     $education = $this->education();
+     if(empty($employment) and empty($education) and empty($skills) and (strlen($this->_html->about) <= 0))
+        return true;
+     return false;
   }
 
   public function changeProfileSectionOrder($origin, $next)
