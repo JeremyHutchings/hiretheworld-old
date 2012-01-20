@@ -184,7 +184,7 @@ class Users extends CI_Controller {
       $info = array( 'fb_id'=>$fb_user->id, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
       
       if( !empty( $fb_user->username ) )
-        $info['use_name'] = $fb_user->username;
+        $info['user_name'] = $fb_user->username;
       
       // If there is already an account here with the same email address, then set the fb_id, first and last name.
       if( $this->auth_user->read(array('email_address'=>$fb_user->email)) )
