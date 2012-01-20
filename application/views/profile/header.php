@@ -86,16 +86,61 @@
 
   <? // Tabs ?>
   <? $viewPublic = $edit ? '' : ($owns?'/true':'') ?>
-  <ul id="tabs" class="buttons dark-grey">
-    <li class="first" id = "overview">
-      <a href="#" title="Overview">Overview</a>
-    </li>
-    <li class="" id = "feedback">
-      <a href="#" title="Feedback & History">Feedback &#38; History</a>
-    </li>
-    <li class="last" id = "portfolio">
-      <a href="#" title="Portfolio">Portfolio</a>
-    </li>
-  </ul>
+  <? $skills = $user->skills(null, 'desc'); ?>
+  <? if(!$edit): ?>
+  <? if(( count($portfolioObj->all($user)) > 0 )): ?>
+    <? if(empty($user->employments) and empty($user->education) and empty($skills) and (strlen($user->_html->about) <= 0)): ?>
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first" id = "feedback">
+          <a href="#" title="Feedback & History">Feedback &#38; History</a>
+        </li>
+        <li class="last" id = "portfolio">
+        <a href="#" title="Portfolio">Portfolio</a>
+      </li>
+      </ul>
+    <? else: ?>
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first" id = "overview">
+          <a href="#" title="Overview">Overview</a>
+        </li>
+        <li class="" id = "feedback">
+          <a href="#" title="Feedback & History">Feedback &#38; History</a>
+        </li>
+        <li class="last" id = "portfolio">
+        <a href="#" title="Portfolio">Portfolio</a>
+      </li>
+      </ul>
+    <? endif ?>
+  <? else: ?>
+    <? if(empty($user->employments) and empty($user->education) and empty($skills) and (strlen($user->_html->about) <= 0)): ?>
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first last" id = "feedback">
+          <a href="#" title="Feedback & History">Feedback &#38; History</a>
+        </li>
+      </ul>
+    <? else: ?>
+      <ul id="tabs" class="buttons dark-grey">
+        <li class="first" id = "overview">
+          <a href="#" title="Overview">Overview</a>
+        </li>
+        <li class="last" id = "feedback">
+          <a href="#" title="Feedback & History">Feedback &#38; History</a>
+        </li>
+      </ul>
+    <? endif ?>
+  <? endif ?>
+  <? else: ?>
+    <ul id="tabs" class="buttons dark-grey">
+        <li class="first" id = "overview">
+          <a href="#" title="Overview">Overview</a>
+        </li>
+        <li class="" id = "feedback">
+          <a href="#" title="Feedback & History">Feedback &#38; History</a>
+        </li>
+        <li class="last" id = "portfolio">
+        <a href="#" title="Portfolio">Portfolio</a>
+      </li>
+    </ul>
+  <? endif ?>
 </div>
 
