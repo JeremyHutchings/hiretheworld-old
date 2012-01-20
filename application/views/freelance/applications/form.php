@@ -56,7 +56,7 @@
       <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 currency"') ?>
           <br />
           <span class="span-6 last hint">
-            You can limit your risk by requiring an initial escrow deposit. <a href="http://hiretheworld.zendesk.com/entries/20106157-what-is-an-upfront-payment" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
+            You can limit your risk by requiring an initial escrow deposit. <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
           </span>
         </div>
       </div>
