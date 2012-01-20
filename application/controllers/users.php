@@ -519,6 +519,8 @@ class Users extends CI_Controller {
       }
       else
       {
+        $this->auth_user->keyword_description = '';
+        $this->auth_user->save();
         $data['keyword_description_html'] = '';
         $data['keyword_description'] = '';
         $data['input_keyword'] = '';
