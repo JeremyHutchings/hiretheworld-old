@@ -167,6 +167,12 @@
                 $description_action = 'Payment to Freelancer';
                 $paid_amount = $pair[1]->credit;
               }
+              elseif (($pair[0]->user_id == $employer_id) && ($pair[0]->project_id == $project_id) && ($pair[1]->user_id == $freelancer_id) && ($pair[1]->project_id == $project_id))
+              {
+                $description_action = 'Payment to Freelancer (held)';
+                $escrow_amount = $pair[1]->credit * -1;
+                $paid_amount = $pair[1]->credit * -1;
+              }
               elseif (($pair[0]->user_id == $employer_id) && ($pair[1]->user_id == $freelancer_id))
               {
                 continue 2;

@@ -85,13 +85,21 @@ class Assignments extends CI_Controller {
     $application = $this->assignment->application();
     $terms = $application->terms();
 
-    $proposed = Ledger::summary(array($employer_id, $freelancer_id), $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    $proposed_employer = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    $proposed_freelancer = Ledger::summary($freelancer_id, $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
     $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
     $summary = Ledger::summary($employer_id, $project_id);
     $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
     $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
 
-    $proposed = $this->totalAmountParts($assignment, $proposed->credit);
+    $escrow_payment_overlap = ($summary->balance < $proposed_freelancer->credit) ? $summary->balance : $proposed_freelancer->credit;
+    $escrow_payment_overlap = $this->totalAmountParts($assignment, $escrow_payment_overlap);
+
+    $proposed = $this->totalAmountParts($assignment, $proposed_employer->credit + $proposed_freelancer->credit);
+    $proposed_employer = $this->totalAmountParts($assignment, $proposed_employer->credit);
+    $proposed_freelancer = $this->totalAmountParts($assignment, $proposed_freelancer->credit);
+
     $pending = $this->totalAmountParts($assignment, $pending->credit);
     $summary = $this->totalAmountParts($assignment, $summary->balance);
 
@@ -129,7 +137,10 @@ class Assignments extends CI_Controller {
     $ledger = new stdClass;
     $ledger->employer_paid = $employer_paid;
     $ledger->freelancer_paid = $freelancer_paid;
+    $ledger->escrow_payment_overlap = $escrow_payment_overlap;
     $ledger->proposed = $proposed;
+    $ledger->proposed_employer = $proposed_employer;
+    $ledger->proposed_freelancer = $proposed_freelancer;
     $ledger->pending = $pending;
     $ledger->summary = $summary;
     $ledger->to_date = $to_date;
@@ -439,14 +450,19 @@ class Assignments extends CI_Controller {
         $application = $this->assignment->application();
 
         $this->payments_data($data, $this->assignment);
-        $unpaid = $data['ledger']->diff_total->raw;
+
+        $unapproved = $data['ledger']->proposed->raw;
+        $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
+
+        $unpaid = $data['ledger']->diff_total->raw + $data['ledger']->escrow_payment_overlap->raw;
         $unpaid = ($unpaid < 0) ? 0 : $unpaid; // clamp to 0
 
         $data['assignment'] = $this->assignment;
         $data['application'] = $application;
-        $data['paid'] = round($unpaid, 2);
-        $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
-        $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
+        $data['amount_unpaid'] = round($unpaid, 2);
+        $data['amount_unapproved'] = round($unapproved, 2);
+        $data['tax_amount'] = round($data['amount_unpaid'] * $this->assignment->taxRate(), 2);
+        $data['total'] = round($data['amount_unpaid'] * (1 + $this->assignment->taxRate()), 2);
 
         $data['reasons'] = $this->reason->assignmentTermination();
         $data['provider_ratings'] = $this->rating->provider();
@@ -716,7 +732,7 @@ class Assignments extends CI_Controller {
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
 
           $this->load->model('notification', 'notification', true);
-          $this->notification->fundPayment($this->assignment, $amounts->total);
+          $this->notification->fundPayment($this->assignment, $amounts->raw);
         }
         else
         {
@@ -771,7 +787,7 @@ class Assignments extends CI_Controller {
           $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->total));
 
           $this->load->model('notification', 'notification', true);
-          $this->notification->fundEscrow($this->assignment, $amounts->total);
+          $this->notification->fundEscrow($this->assignment, $amounts->raw);
         }
         else
         {
@@ -820,10 +836,10 @@ class Assignments extends CI_Controller {
         $amounts = $this->rawAmountParts($this->assignment, $amount);
         Ledger::proposeTransfer($amounts->total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, $_TYPE['default'], null, $note);
 
-        $this->session->set_usermsg(2, 'You have successfully requested a payment of ' . money($amounts->total));
+        $this->session->set_usermsg(2, 'You have successfully requested a payment of ' . money($amounts->raw));
 
         $this->load->model('notification', 'notification', true);
-        $this->notification->requestPayment($this->assignment, $amounts->total);
+        $this->notification->requestPayment($this->assignment, $amounts->raw);
       }
       else
       {
@@ -864,10 +880,10 @@ class Assignments extends CI_Controller {
         $amounts = $this->rawAmountParts($this->assignment, $amount);
         Ledger::proposeTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, $_TYPE['default'], null, $note);
 
-        $this->session->set_usermsg(2, 'You have successfully requested an escrow deposit of ' . money($amounts->total));
+        $this->session->set_usermsg(2, 'You have successfully requested an escrow deposit of ' . money($amounts->raw));
 
         $this->load->model('notification', 'notification', true);
-        $this->notification->requestEscrow($this->assignment, $amounts->total);
+        $this->notification->requestEscrow($this->assignment, $amounts->raw);
       }
       else
       {
@@ -1008,7 +1024,7 @@ class Assignments extends CI_Controller {
         $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->total));
 
         $this->load->model('notification', 'notification', true);
-        $this->notification->acceptEscrow($this->assignment, $amounts->total);
+        $this->notification->acceptEscrow($this->assignment, $amounts->raw);
       }
       else
       {
@@ -1089,6 +1105,7 @@ class Assignments extends CI_Controller {
             {
               $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
               $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note);
+              Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note);
             }
 
           }
@@ -1098,7 +1115,7 @@ class Assignments extends CI_Controller {
         $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
 
         $this->load->model('notification', 'notification', true);
-        $this->notification->acceptPayment($this->assignment, $amounts->total);
+        $this->notification->acceptPayment($this->assignment, $amounts->raw);
       }
       else
       {
@@ -1125,24 +1142,90 @@ class Assignments extends CI_Controller {
     if ($this->auth_user->owns($this->assignment->job()))
     {
       // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Final Payment', 'required|abs|round[2]|clamp_range[1,1000000]');
+      $this->form_validation->set_rules('amount', 'Final Payment', 'required|abs|round[2]|clamp_range[0,1000000]');
 
       if ($this->form_validation->run())
       {
         $this->load->model('notification', 'notification', true);
         $this->load->model('payment', 'payment', true);
         $this->load->model('rating', 'rating', true);
+        $this->load->model_only('Ledger');
 
+        // grab standard payments data
+        $data = array();
+        $this->payments_data($data, $this->assignment);
+
+        // complete all proposed transactions
+        $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+        Ledger::markTransferCompleted($proposed_ids);
+
+        // create a new transaction of total amount
+        $unapproved = $data['ledger']->proposed->raw;
+        $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
+
+        $unpaid = 0;
         if( $this->input->post('amount') > 0 )
         {
-          $this->payment->source_id = $this->assignment->id;
-          $this->payment->date = date('Y-m-d H:i:s');
-          $this->payment->type = payment::$_TYPES['freelance final payment'];
-          $this->payment->amount = $this->input->post('amount');
-          $this->payment->site = config_item('sites')->freelance;
-          $this->payment->save();
-          $this->notification->creditSent($this->payment);
+          $unpaid = $this->input->post('amount');
+          $unpaid = ($unpaid < 0) ? 0 : $unpaid; // clamp to 0
         }
+
+        $amount = $unapproved + $unpaid;
+        $note = 'final payment ending contract';
+
+        // See if there are enough funds in escrow.  If there are not
+        // enough funds, we need to fund the project account.
+        $employer_id = $this->assignment->job()->owner_id;
+        $freelancer_id = $this->assignment->provider_id;
+        $project_id = $this->assignment->project_get_project_id();
+
+        $balance = Ledger::balance($employer_id, $project_id);
+        $amounts = $this->rawAmountParts($this->assignment, $amount);
+        if (Ledger::ge($balance, $amounts->total))
+        {
+          // enough funds in escrow: do a direct transfer
+          $this->transferEscrowFunds($this->assignment, $amounts->raw, $note);
+          Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
+        }
+        else
+        {
+          // not enough funds in escrow: transfer into escrow first
+          $amount_diff = $amounts->total - $balance;
+          $amounts_diff = $this->totalAmountParts($this->assignment, $amount_diff);
+
+          if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', true))
+          {
+            // project account is fully funded: do a direct transfer
+            Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
+          }
+          else
+          {
+            // project account has a pending amount: queue up the rest
+            // and transfer the balance.
+            if (Ledger::gt($balance, 0))
+            {
+              $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
+              $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note);
+              Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note);
+            }
+
+          }
+
+        }
+
+        if ($amount > 0)
+        {
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total) . ' and ended the assignment "' . $this->assignment->application()->provider_title . '".');
+        }
+        else
+        {
+          $this->session->set_usermsg(2, 'You have successfully ended the assignment "' . $this->assignment->application()->provider_title . '".');
+        }
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->fundPayment($this->assignment, $amounts->raw);
+
+        // payment complete; handle ratings
         $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
         $this->assignment->rateSite( $this->input->post('site_rating'), 'client' );
         $this->assignment->reason_id = $this->input->post('reason_id');
@@ -1167,11 +1250,6 @@ class Assignments extends CI_Controller {
           $this->comment->user_id = $this->assignment->job()->owner_id;
           $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
         }
-
-        if ($this->input->post('amount') > 0)
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
-        else
-          $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
 
         $this->assignment->application()->end();
       }

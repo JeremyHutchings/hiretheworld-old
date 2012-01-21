@@ -1,16 +1,24 @@
+<?
+  if ($assignment->job()->isHourly())
+  {
+    $amount_unpaid = 0;
+  }
+
+  $amount_unpaid = ($amount_unpaid > 0) ? $amount_unpaid : 0;
+?>
 <div id="content" class="container end-contract">
-  <div id="page-title" class="span-24 prepend-top">
+  <div id="page-title" class="span-24 last prepend-top">
     <h1>End Contract with <?= $assignment->provider()->_html->displayName() ?></h1>
   </div>
 
   <form id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
-    <?= form_hidden('initial-remaining', ($paid>0) ? $paid : 0) ?>
+    <?= form_hidden('initial-remaining', $amount_unpaid) ?>
 
-    <div id="payment" class="span-24 frame grey">
-      <div class="span-8 header-lg align-right">Contract Title:</div>
-      <div class="span-16 last header-lg">
+    <div id="payment" class="block span-24 last frame grey">
+      <div class="span-8 header-lg align-right prepend-top">Contract Title:</div>
+      <div class="span-16 last header-lg prepend-top">
         <a href="<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>"><?= $assignment->job()->_html->title ?></a>
       </div>
 
@@ -26,7 +34,7 @@
         <? foreach( $reasons as $reason ): ?>
           <? if( $reason->id != 4 ): // 4 stands for rejected by freelancer ?>
           <div class="span-13 last">
-            <div class="span-1">
+            <div class="span-1 last ">
               <?= form_radio(array('name'=>'reason_id', 'id'=>$reason->id, 'value'=>$reason->id,'checked'=>false, 'class'=>'required')) ?>
             </div>
             <div class="span-12 last">
@@ -39,45 +47,63 @@
 
       <div class="span-22 prepend-1 append-1 prepend-top"><hr /></div>
 
-      <? if( $assignment->job()->isFixed() and ($paid > 0) ): ?>
-        <div class="span-20 prepend-2 append-2 prepend-top">
-          You have <strong><?= money($paid) ?></strong> remaining in your contract agreements for payment. This amount does NOT include outstanding escrow and payment requests that you have not yet approved. Please enter your password to give the final payment and/or enter an amount you wish to pay.
-        </div>
-      <? endif ?>
+      <div class="span-20 prepend-2 append-2 prepend-top">
+        <? if (($assignment->job()->isFixed()) && ($amount_unpaid > 0)): ?>
+          <p>You have <strong><?= money($amount_unpaid) ?></strong> remaining in your contract agreements for payment.</p>
+        <? endif ?>
 
-      <div class="span-8 header-lg align-right prepend-top append-bottom">
-        <?= form_label('Final Payment:') ?>
+        <? if (($amount_unpaid > 0) && ($amount_unapproved > 0)): ?>
+          <p>In addition to your final payment, you also have <strong><?= money($amount_unapproved) ?></strong> in outstanding escrow and payment requests.  These will automatically be approved with your final payment.</p>
+        <? elseif ($amount_unapproved > 0): ?>
+          <p>You have <strong><?= money($amount_unapproved) ?></strong> in outstanding escrow and payment requests.  These will automatically be approved with your final payment.</p>
+        <? endif ?>
+        <p>Please enter your password to give the final payment and/or enter an amount you wish to pay.</p>
       </div>
-      <div class="span-16 last prepend-top append-bottom">
+
+      <div class="span-24 prepend-top append-bottom last">
+        <?= form_label('Final Payment:', '', array('class'=>'span-4 prepend-4 last align-right required')) ?>
+        <span class="required-spacer-dollar-sign">*</span>
         <span class="dollar-sign">$</span>
-        <? if($assignment->job()->isHourly()) $paid = 0; ?>
-        <?= form_input('amount_number', ($paid>0) ? str_replace('$','',money($paid)) : 0, 'class="forget"')?>
-        <?= form_hidden('amount', ($paid>0) ? $paid : 0) ?>
+        <div class="span-10">
+          <?= form_input('amount_number', ($amount_unpaid > 0) ? str_replace('$', '', money($amount_unpaid)) : 0, 'class="forget required"') ?>
+          <?= form_hidden('amount', $amount_unpaid) ?>
+          <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->raw) ?></span></span></div>
+        </div>
       </div>
 
-      <div class="span-8 align-right append-bottom">
-        <?= form_label('+ Tax') ?>
+      <div class="span-24 last append-bottom<?= ($amount_unapproved > 0) ? '' : ' hidden' ?>">
+        <span class="span-4 prepend-4 last align-right">+ Outstanding Requests:</span>
+        <span class="span-2-5 align-right bold"><?= money($amount_unapproved) ?></span>
+        <?= form_hidden('amount_unapproved', $amount_unapproved) ?>
       </div>
-      <div class="span-16 last append-bottom" id="tax">$0</div>
 
-      <div class="span-10 prepend-4 append-10 append-bottom"><hr /></div>
+      <div class="span-24 last append-bottom<?= ($assignment->feeRate() * $assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+        <span class="span-4 prepend-4 last align-right">+ Tax:</span>
+        <span class="span-2-5 align-right bold" id="tax"><?= money(($amount_unpaid + $amount_unapproved) * $assignment->feeRate() * $assignment->taxRate()) ?></span>
+      </div>
 
-      <div class="span-8 align-right">
-        <?= form_label('Total:') ?>
+      <div class="span-19 prepend-5 append-bottom last">
+        <hr class="span-8" />
       </div>
-      <div class="span-16 last" id="total-charge">$0</div>
 
-      <div class="span-8 header-lg align-right prepend-top">
-        <?= form_label('Password:') ?>
+      <div class="span-24 last append-bottom<?= (($amount_unapproved > 0) || ($assignment->feeRate() * $assignment->taxRate() > 0)) ? '' : ' hidden' ?>">
+        <span class="span-4 prepend-4 last align-right">Total Charged:</span>
+        <span class="span-2-5 align-right bold" id="total-charge"><?= money(($amount_unpaid + $amount_unapproved) * (1 + ($assignment->feeRate() * $assignment->taxRate()))) ?></span>
       </div>
-      <? if( !$this->auth_user->isHacked() ): ?>
-      <div class="span-16 last prepend-top">
-        <?= form_password('password', '', 'class="forget required"') ?>
+
+      <div class="span-24 prepend-top append-bottom last">
+        <?= form_label('Your Password:', '', array('class'=>'span-4 prepend-4 last align-right required')) ?>
+        <span class="required-spacer">*</span>
+        <div class="span-10">
+          <? if( !$this->auth_user->isHacked() ): ?>
+            <?= form_password('password','', 'class="forget required"') ?>
+          <? endif ?>
+        </div>
       </div>
-      <? endif ?>
+
     </div>
 
-    <p class="span-24 prepend-top">
+    <p class="span-24 last prepend-top">
       Thank you for using HiretheWorld. Please take a moment to leave some feedback for the contractor, which will be shown in their public profile. They will in return be asked to do the same for you. We would also appreciate feedback on your experience using HiretheWorld and welcome any suggestions on what we can do to improve.
     </p>
 

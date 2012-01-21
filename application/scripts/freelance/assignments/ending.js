@@ -80,13 +80,18 @@ $(function(){
   });
 
   $('input[name="amount_number"]').keyup(function(ev) {
-    var tax_rate = $('input[name="tax-rate"]').val();
-    var fee_rate = $('input[name="fee-rate"]').val();
-    var amount = $(this).val().replace(/[,$]/g, '');
+    var tax_rate = parseFloat($('input[name="tax-rate"]').val());
+    var fee_rate = parseFloat($('input[name="fee-rate"]').val());
+    var unapproved = parseFloat($('input[name="amount_unapproved"]').val());
+    var amount = parseFloat($(this).val().replace(/[,$]/g, ''));
+    amount = (isNaN(amount)) ? 0 : amount;
+
     validator.element($('input[name="amount"]').val(amount));
-    var tax    = amount * fee_rate * tax_rate;
-    var total_charge = amount * 1 + tax;
-    $('div#tax').html('$' + tax.toFixed(2));
-    $('div#total-charge').html('$' + total_charge.toFixed(2));
+    var tax    = (amount + unapproved) * fee_rate * tax_rate;
+    var total_charge = (amount + unapproved) + tax;
+
+    $('#tax').html('$' + tax.toFixed(2));
+    $('#total-charge').html('$' + total_charge.toFixed(2));
   }).keyup();
+
 });
