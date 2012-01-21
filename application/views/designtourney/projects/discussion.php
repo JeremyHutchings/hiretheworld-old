@@ -9,6 +9,7 @@
         <div class="span-16 pad-projectDiscussion-title">
           <strong class="font-dark">Project Discussion</strong>
           <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
+          <a href="#" id="filter-help" class="zenhelp" title='Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder’s expectations.'></a>
         </div>
         <div class="span-7 prepend-small align-right last font-dark padding-dropDown">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
@@ -25,7 +26,6 @@
           <? else: ?>
             <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
             title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
-            <a href="#" id="filter-help" class="zenhelp" title='Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder’s expectations.'></a>
           <? endif ?>
         </div>
         <div class="prepend-small span-3 align-right prepend-top append-bottom last">

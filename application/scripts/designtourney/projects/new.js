@@ -18,7 +18,7 @@ function ordinal(n) {
 
 function setRequired() {
   $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    $(this).siblings('label').append('<span style="color: red;"> *</span>');
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }

@@ -91,13 +91,13 @@
           <?= form_label('Skills Required:', 'skills') ?>
           <a href="#" id="skills-help" class="zenhelp" title="Describe the skills you are looking for in a successful applicant. Separate them with a comma “,” to ensure they display properly.">
           </a>
-          <div>Separate with commas. E.g. Programming, Photoshop, HTML</div>
+          <div>E.g. Programming, Photoshop, HTML</div>
           <?= form_input('skills', commaDelimit($job->skills(), 'name'), 'class="description_field" id="skills"') ?>
         </div>
 
         <div class="files span-13 append-10 last prepend-top append-bottom">
-          <?= form_label('Upload File(s)') ?>
-          <span>Upload any files you think would help your job posting.<br /></span>
+          <?= form_label('Upload File(s):') ?>
+          <a href="#" class="zenhelp" title="Upload any files you think would be useful for applicants."></a><br /></span>
           <? foreach($job->files() as $file): $file = $fileObj->load($file) ?>
             <a href="<?= $file->link() ?>" class="file" name="<?= $file->id ?>" target="_blank"><?= $file->name ?></a>
             <a href="#" class="file-remover" name="<?= $file->id?>">(-) Remove file</a>
@@ -197,7 +197,7 @@
             <div>
               <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later', 'value'=>2, 'checked'=> !$job->startsImmediately() ) ); ?>
               <?= form_label('Choose start date.', 'choose') ?>
-              <a href="#" id="date-help" class="zenhelp" title="Use this to give your applicants an idea of when they will be expected to begin working.">
+              <a href="#" class="zenhelp" title="Use this to give your applicants an idea of when they will be expected to begin working.">
               </a>
               <?= form_input( array(
                 'name' => 'chosen_start_date',
@@ -212,7 +212,7 @@
             <div class="span-12 append-bottom">
               <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->private) ); ?>
               <?= form_label('Public', 'public') ?>
-              <p class="hint">Everyone and search engines can see the posting.</p>
+               <a href="#" class="zenhelp" title="Public jobs are visible to applicants and search engines. You can hide the job from search engines if you’d like to minimize your exposure."></a><br/>
               <? $sej = $job->feature('sej', true); ?>
               <?= form_label('Don\'t allow search engines to view?', 'feature['.$sej->code.']', array('id' => "no_search")) ?>
               <?= form_checkbox(array(
@@ -226,7 +226,7 @@
             <div class="clear">
               <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
-              <p class="hint">Only contractors you invite to this job will see the posting.</p>
+               <a href="#" class="zenhelp" title="Private jobs do not appear in the browse page and are only visible to contractors you invite to apply to your posting."></a>
             </div>
           </div>
 

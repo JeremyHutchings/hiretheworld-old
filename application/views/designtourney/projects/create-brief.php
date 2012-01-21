@@ -24,7 +24,7 @@
       <div class="append-bottom span-13 append-10">
         <? $org_desc = $project->question( 'organization_description' ); ?>
         <?= form_label( $org_desc->question_text, $org_desc->id ); ?>
-        <a href="#" id="organization-help" class="zenhelp" title="A thorough description will give your designers the best of creating something that fits your expectations."></a>
+        <a href="#" id="organization-help" class="zenhelp" title="A thorough description will give your designers the best chance of creating something that fits your expectations."></a>
         <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question jesusbig','value'=>$project->getAnswer( $org_desc->id ), 'maxlength'=>$org_desc->max_length) ); ?>
       </div>
       <? if( strtolower( $project_type->name ) == 'web page'): ?>
