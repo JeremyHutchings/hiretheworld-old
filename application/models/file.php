@@ -113,8 +113,7 @@ class File extends BaseModel
     'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
   );
 
-  var $_table;
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'files';
