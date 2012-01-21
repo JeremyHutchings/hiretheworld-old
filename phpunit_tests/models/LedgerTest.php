@@ -1789,9 +1789,9 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
-   * test markTransferCompleted
+   * test markTransferCompleted (single transaction)
    */
-  public function testMarkTransferCompleted()
+  public function testMarkTransferCompleted_single()
   {
     /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
@@ -1823,6 +1823,46 @@ class LedgerTest extends CIUnit_TestCase
 
     $this->assertFloatEquals(0, Ledger::balance(null, null, false, false), "overall balance should match");
     $this->assertFloatEquals(0, Ledger::balance(1, 99, false, false), "overall balance should match");
+
+    $this->assertFloatEquals(0, Ledger::balance(false, null, false, false), "overall balance should match (even across users)");
+    $this->assertFloatEquals(0, Ledger::balance(false, 99, false, false), "overall balance should match (even across users)");
+  }
+
+  /**
+   * test markTransferCompleted (multiple transactions)
+   */
+  public function testMarkTransferCompleted_multiple()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+      'projects' => __CLASS__ . '/projects',
+      'ledger' => __CLASS__ . '/ledger',
+    ));
+
+    // propose transfers and mark by transaction ids
+    $tx_ids = array();
+
+    $amount = 12.34;
+    $tx_id = Ledger::proposeTransfer($amount, null, null, Ledger::$_TYPE['default'], 1, 99);
+    $tx_ids += $tx_id;
+
+    $amount = 23.45;
+    $tx_id = Ledger::proposeTransfer($amount, 1, 99, Ledger::$_TYPE['default'], 2, 99);
+    $tx_ids += $tx_id;
+
+    // mark the last transaction id
+    $transaction_ids = Ledger::markTransferCompleted($tx_ids);
+    $this->assertFloatEquals(0, Ledger::userBalance(1), "should be 0 balance");
+
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, false, Ledger::$_STATUS['proposed']), "proposed balance should match");
+
+    $this->assertFloatEquals(0, Ledger::balance(null, null, false, false), "overall balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(1, 99, false, false), "overall balance should match");
+    $this->assertFloatEquals(0, Ledger::balance(2, 99, false, false), "overall balance should match");
 
     $this->assertFloatEquals(0, Ledger::balance(false, null, false, false), "overall balance should match (even across users)");
     $this->assertFloatEquals(0, Ledger::balance(false, 99, false, false), "overall balance should match (even across users)");
