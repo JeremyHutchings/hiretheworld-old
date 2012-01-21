@@ -2289,12 +2289,26 @@ class Ledger extends BaseModel
    * Mark proposed transfer as completed and add balancing transactions.
    * Return balancing transaction id.
    *
-   * @param integer
+   * @param integer|array
    * @param string
    * @return mixed array|false
    */
   public static function markTransferCompleted($transaction_id, $note = null)
   {
+    // array adapter for function
+    if (is_array($transaction_id))
+    {
+      $transaction_ids = array();
+
+      krsort($transaction_id);
+      foreach ($transaction_id as $tx_id)
+      {
+        $transaction_ids += self::markTransferCompleted($tx_id, $note);
+      }
+
+      return $transaction_ids;
+    }
+
     // read the transaction id and create records to balance that
     // transaction
     $source = new self;
