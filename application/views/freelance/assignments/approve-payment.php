@@ -31,7 +31,11 @@
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
       <? if ($ledger->diff_total->total < 0): ?>
-        <span class="unpaid-warning">warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->total + $amounts->total) ?></span></span>
+        <?
+          $proposed_freelancer = $ledger->proposed_freelancer->total - $amounts->total;
+          $escrow_payment_overlap = ($ledger->summary->total < $proposed_freelancer) ? $ledger->summary->total : $proposed_freelancer;
+        ?>
+        <span class="unpaid-warning">warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_todate->total - $ledger->pending->total - $escrow_payment_overlap - $ledger->proposed_employer->total) ?></span></span>
       <? endif ?>
     </div>
 

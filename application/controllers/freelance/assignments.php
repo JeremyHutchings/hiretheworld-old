@@ -112,13 +112,13 @@ class Assignments extends CI_Controller {
     if ($fixed_term)
     {
       $fixed_bid = $this->rawAmountParts($assignment, $terms->bid);
-      $diff_to_date = $this->totalAmountParts($assignment, $fixed_bid->total - $to_date->total);
+      $diff_todate = $this->totalAmountParts($assignment, $fixed_bid->total - $to_date->total);
       $diff_total = $this->totalAmountParts($assignment, $fixed_bid->total - $total->total);
     }
     else
     {
       $fixed_bid = null;
-      $diff_to_date = null;
+      $diff_todate = null;
       $diff_total = null;
     }
 
@@ -144,7 +144,7 @@ class Assignments extends CI_Controller {
     $ledger->pending = $pending;
     $ledger->summary = $summary;
     $ledger->to_date = $to_date;
-    $ledger->diff_to_date = $diff_to_date;
+    $ledger->diff_todate = $diff_todate;
     $ledger->diff_total = $diff_total;
     $ledger->total = $total;
 

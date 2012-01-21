@@ -12,7 +12,7 @@
       <span class="dollar-sign">$</span>
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
-        <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->raw) ?></span></span></div>
+        <div class="unpaid-warning hidden"><span>warning: unfunded amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->raw + $ledger->escrow_payment_overlap->raw) ?></span></span></div>
         <div class="hint">minimum escrow amount is $10.00</div>
       </div>
     </div>
