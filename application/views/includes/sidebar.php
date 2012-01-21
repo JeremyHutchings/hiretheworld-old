@@ -16,7 +16,7 @@
           <div class="completeness-progress" style="width: <?= $this->auth_user->profile_completeness ?>%"></div>
         </div>
         <p>Profile Completeness: <strong><?= $this->auth_user->profile_completeness ?>%</strong><br />
-        <a href="<?= site_url('freelancer-profile/'.$this->auth_user->_uri->user_name) ?>">Complete your profile</a>
+        <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name) ?>">Complete your profile</a>
         to improve your chances of getting an interview.</p>
       </div>
     <? endif ?>

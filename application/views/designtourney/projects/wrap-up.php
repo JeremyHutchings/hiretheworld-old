@@ -327,7 +327,6 @@
                       </div>
                       <div class="span-19 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
                         <div class="span-17" id="comment-header">
-                          <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
                           <? $label= '' ?>
                           <? $highlight = '' ?>
                           <? $label_text = '' ?>
@@ -347,7 +346,7 @@
                             <? $label_text = 'YOU' ?>
                           <? endif ?>
 
-                          <a  rel="author" href="<?= site_url($profile.'/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
+                          <a  rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
                           <? if ($label_text != ''): ?>
                             <span id="<?= $label ?>"><?= $label_text ?></span>
                           <? endif ?>
