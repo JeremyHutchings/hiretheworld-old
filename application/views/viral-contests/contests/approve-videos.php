@@ -56,10 +56,6 @@
             </div>
             <div class="hidden approve-form">
               <div class="portalHeaderEdit">
-                <div class="prepend-1 portalButtons">
-                  <a href="#" class="action approve-submitter left">Confirm Approval</a>
-                  <a href="#" class="action cancel-approve left">Cancel</a>
-                </div>
               </div>
               <form method="post" action="<?= HTW.'viral-contests/entries/approve' ?>" method="post" class="approve-msg">
                 <div class="prepend-1 span-23 last append-bottom small">
@@ -82,10 +78,6 @@
             </div>
             <div class="hidden decline-form">
               <div class="portalHeaderEdit">
-                <div class="prepend-1 portalButtons">
-                  <a href="#" class="action decline-submitter">Decline</a>
-                  <a href="#" class="action cancel-decline">Cancel</a>
-                </div>
               </div>
               <form method="post" action="<?= HTW.'viral-contests/entries/decline' ?>" method="post" class="approve-msg">
                 <p class="prepend-1">
