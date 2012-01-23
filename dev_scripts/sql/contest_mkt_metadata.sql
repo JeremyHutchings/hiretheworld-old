@@ -26,6 +26,8 @@ CREATE TABLE  `mkt_metadata_freelancer` (
   INDEX `idx_freelancers` (`freelancer_id` ASC) )
 COMMENT = 'Marketing metadata for freelancers';
 
+
+
 drop table if exists `mkt_metadata_niches`;
 CREATE  TABLE `mkt_metadata_niches` (
   `id` INT NOT NULL AUTO_INCREMENT ,
@@ -116,10 +118,10 @@ create or replace view `mkt_metadata_freelancer_summary` as
 /*
   Insert data for mkt types table
 */
-insert into `mkt_metadata_types` (`type`) values
-('contest'),
-('job'),
-('freelancer')
+insert into `mkt_metadata_types` (`id`, `type`) values
+(1, 'Design Contest'),
+(2, 'Freelance Job'),
+(3, 'Freelance Contractor')
 ;
 
 /*
@@ -152,8 +154,8 @@ ALTER TABLE `fr_jobs` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
   Create a mkt material flag in users table to say if we've looked at the user
   and decided if they are good mkt material.
 */
-
 ALTER TABLE `users` ADD `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE `users` ADD `mkt_material_last_checked_date` DATE NULL;
 
 /*
   Create the list of niches for which we currently have examples
@@ -171,7 +173,15 @@ insert into `mkt_metadata_niches` (id, niche_name) values
   (10, 'Education'),
   (11, 'Vehicle'),
   (12, 'Clothing'),
-  (13, 'Nanaimo')
+  (13, 'Nanaimo'),
+  (14, 'Book Cover'),
+  (15, 'Logo Design'),
+  (16, 'Website Design'),
+  (17, 'Stationery Design'),
+  (18, 'Print Design'),
+  (19, 'Packaging Design'),
+  (20, 'Realtors &amp; Realty')
+  (21, 'Music')
 ;
 
 /*
@@ -198,7 +208,7 @@ insert into `mkt_metadata_contest`
 (62, 4563),
 -- Tactical Approach: 2 sided print brochure for franchise show
 (68, 5203),
--- Dr. Cool SScience
+-- Dr. Cool Science
 (42, 3172)
 ;
 
@@ -263,7 +273,60 @@ insert into `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_n
 (506, 13, 1),
 (172, 13, 1),
 (98, 13, 1),
-(62, 13, 1)
+(62, 13, 1),
+-- Book Cover
+(355, 14, 1),
+(474, 14, 1),
+(1200, 14, 1),
+-- Logo Design
+(434, 15, 1),
+(573, 15, 1),
+(372, 15, 1),
+(386, 15, 1),
+(104, 15, 1),
+(136, 15, 1),
+(205, 15, 1),
+(226, 15, 1),
+(434, 15, 1),
+(451, 15, 1),
+(508, 15, 1),
+(518, 15, 1),
+(539, 15, 1),
+(547, 15, 1),
+-- Website Design
+(111, 16, 1),
+(325, 16, 1),
+(177, 16, 1),
+-- Stationery Design
+(192, 17, 1),
+(385, 17, 1),
+(376, 17, 1),
+(516, 17, 1),
+(1292, 17, 1),
+(1191, 17, 1),
+(, 17, 1),
+(, 17, 1),
+(, 17, 1),
+-- Print Design
+(, 18, 1),
+(, 18, 1),
+(, 18, 1),
+(, 18, 1),
+(, 18, 1),
+-- Packaging Design
+(, 19, 1),
+(, 19, 1),
+(, 19, 1),
+(, 19, 1),
+(, 19, 1),
+-- Realtors &amp; Realty
+(177, 20, 1),
+(192, 20, 1),
+(1292, 20, 1),
+(1191, 20, 1),
+(, 20, 1),
+-- Music
+(136, 21, 1),
 
 ;
 
