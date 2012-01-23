@@ -133,7 +133,7 @@ class File extends BaseModel
   static $_STATUS = array(
     'ready'      => 0,  // file in the temp folder ready to be sent to S3
     'sent'       => 1,  // file was successfully sent to S3. We should have the file in both places at this point
-    'locked'     => 2,  // file in the temp folder on HTW server and is is being held there for some additinal processing (such as making a thumbnail)
+    'locked'     => 2,  // file is being held in the HTW server's temp folder for some additinal processing (such as making a thumbnail)
     'confirmed'  => 3   // file is double-checked with S3 and removed from the local temp folder
   );
 
@@ -173,7 +173,7 @@ class File extends BaseModel
     if( $this->hashed_name ) $name = $this->hashed_name;
     else $name = $this->name;
 
-    if( $this->in_bucket )
+    if( $this->is('confirmed') )
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
     else
       return site_url('/application/tmp/').$name;

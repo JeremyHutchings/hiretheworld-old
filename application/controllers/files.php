@@ -65,7 +65,28 @@ class Files extends CI_Controller
    */
   public function sendToS3($fileId = 'all')
   {
-    $conditions = array('in_bucket' => 0);
+    $conditions = array('status' => 0);
+    if( $fileId != 'all' ) $conditions['id'] = $fileId;
+
+    $files = $this->file->get($conditions);
+    foreach( $files as $file )
+    {
+      $this->file->read($file->id);
+      echo $this->file->name;
+      if( $this->file->saveToS3() ) echo ' ...OK</br>';
+      else echo ' ...FAILED</br>';
+    }
+    echo 'Done';
+  }
+
+  /**
+   * queries S3 to check if the given file exists
+   *
+   * @param {integer} $id: id of the file to be sent (optional)
+   */
+  public function checkS3($fileId = 'all')
+  {
+    $conditions = array('status' => 0);
     if( $fileId != 'all' ) $conditions['id'] = $fileId;
 
     $files = $this->file->get($conditions);

@@ -117,15 +117,17 @@ class Messages extends CI_Controller {
         $this->message->sender_id = $this->auth_user->id;
         $this->message->date_sent = date('Y-m-j H:i:s');
         $this->message->read = 0;
+        
         if( $this->input->post('interview') or $this->input->post('invite') )
         {
-          $this->load->model('job', 'job', true);
-          $this->job->read($this->input->post('job_id'));
-          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->job->id).'">View job posting here</a>';
+          $this->message->body .= '<br /><a href="'.site_url('freelance/jobs/view/'.$this->input->post('job_id')).'">View job posting here</a>';
         }
+
         if(! isset($this->message->thread_id) )
           $this->message->thread_id = $this->message->thread_id();
+        
         $this->message->save();
+
         if ( isset($data) )
         {
           $this->file->type = $this->file->type('mf')->id;

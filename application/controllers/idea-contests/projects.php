@@ -172,6 +172,7 @@ class Projects extends CI_Controller
     $this->project->populate( $this->input );
     $this->_uploaded = array();
     $errors = false;
+    // @todo use new upload function from the file model
     $files = $_FILES;
     if($files['file_1']['name'] != '')
     {
