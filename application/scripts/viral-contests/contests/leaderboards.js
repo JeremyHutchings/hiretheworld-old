@@ -127,7 +127,8 @@ $(function()
     {
       if(data.length === 0)
       {
-        //SHOW MESSAGE
+        $("#sharing-chart-title").hide();
+        $("#datepickers").css('float','left');
       }
       else
       {
@@ -144,7 +145,8 @@ $(function()
       {
         if(data.length === 0)
         {
-          //SHOW MESSAGE 
+          $("#virality-chart-title").hide();
+          $("#datepickers").css('float','left');
         }
         else
         {

@@ -16,8 +16,8 @@
 		</div>
 	</div>
 	<div class="span-24 prepend-top">
-		<h2 class="span-11 align-left">Virality Statistics</h2>
-		<h2 class="span-11 align-left">Sharing Statistics</h2>
+		<h2 class="span-11 align-left" id="virality-chart-title">Virality Statistics</h2>
+		<h2 class="span-11 align-left" id="sharing-chart-title">Sharing Statistics</h2>
 	</div>
 	<div class="span-11 virality-chart"></div>
 	<div class="span-11 sharing-chart">	</div>
@@ -34,7 +34,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				<? $c=0; ?>
+				<? $c=0; $prev_rank=0; ?>
 				<? foreach($sorted_entries as $entry) : 
 					$c++;
 					$entry = $entryObject->load($entry);
@@ -49,18 +49,22 @@
                   		</td>
 						<td <?= ($entry->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $entry->points("total", $start , $end ,"total"); ?></td>
 					</tr>
+					<? $prev_rank = $c; ?>
 					<? endif; ?>
 					<? if ( $c>10 && $share->user_id == $this->auth_user->id ) : ?>
-						<tr>
-							<td colspan="3">
-								.<br/>.<br/>.<br/>
-							</td>
-						</tr>
+						<? if (($c - $prev_rank) > 1) : ?>
+							<tr>
+								<td colspan="3">
+									.<br/>.<br/>.<br/>
+								</td>
+							</tr>
+						<? endif; ?>
 						<tr>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>> <?= $share->user_name ?></td>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $share->clicks ?></td>
 						</tr>
+					<? $prev_rank = $c; ?>
 					<? endif; ?>
 				<? endforeach; ?>
 			</tbody>
@@ -79,26 +83,31 @@
 				</tr>
 			</thead>
 			<tbody>
-				<? $c=0; ?>
+				<? $c=0; $prev_rank = 0; ?>
 				<? foreach($contestShares as $share) : $c++; ?>
-					<? if ( $c<=10 ) :?>
+					<? if ( $c<=10 ) : ?>
 					<tr>
 						<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
 						<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><a rel="user" href="<?= site_url('/profile/' . $share->user_name . '/') ?>"><?= $share->user_name ?></a></td>
 						<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $share->clicks ?></td>
 					</tr>
+					<? $prev_rank = $c; ?>
 					<? endif; ?>
+
 					<? if ( $c>10 && $share->user_id == $this->auth_user->id ) : ?>
-						<tr>
-							<td colspan="3">
-								.<br/>.<br/>.<br/>
-							</td>
-						</tr>
+						<? if (($c - $prev_rank) > 1) : ?>
+							<tr>
+								<td colspan="3">
+									.<br/>.<br/>.<br/>
+								</td>
+							</tr>
+						<? endif; ?>
 						<tr>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>> <?= $share->user_name ?></td>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $share->clicks ?></td>
 						</tr>
+					<? $prev_rank = $c; ?>
 					<? endif; ?>
 				<? endforeach; ?>
 			</tbody>
