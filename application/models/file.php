@@ -17,86 +17,100 @@ class File extends BaseModel
   public $date;
   public $deleted;
   public $source_id;
-  public $in_bucket;
+  public $status;
   public $temp_path;
   public $owner_id;
 
+  // Any NON-DB Attribute MUST start with _
   static $_SIZE_LIMIT = 51200; // 50 MB
   static $_UPLOAD_PATH = './application/tmp/';
 
-  // Any NON-DB Attribute MUST start with _
+  // File owner objects. 
+  // @TODO clarify VT-Contest and Idea-Contest files
   static $_TYPES = array(
     array(
-      'id'=>1,
-      'purpose'=>'vt_contest_brief_files',
-      'code'=>'vcbf',
-      'bucket'=>'vt-contests-files'
+      'id'      => 1,
+      'purpose' => 'vt_contest_brief_files',
+      'code'    => 'vcbf',
+      'bucket'  => 'vt-contests-files',
+      'source'  => ''
     ),
     array(
-      'id'=>2,
-      'purpose'=>'vt_contest_brief_logo',
-      'code'=>'vcbl',
-      'bucket'=>'vt-contests-logos'
+      'id'      => 2,
+      'purpose' => 'vt_contest_brief_logo',
+      'code'    => 'vcbl',
+      'bucket'  => 'vt-contests-logos',
+      'source'  => ''
     ),
     array(
-      'id'=>3,
-      'purpose'=>'htw_static_files',
-      'code'=>'static',
-      'bucket'=>'static'
+      'id'      => 3,
+      'purpose' => 'htw_static_files',
+      'code'    => 'static',
+      'bucket'  => 'static',
+      'source'  => ''
     ),
     array(
-      'id'=>4,
-      'purpose'=>'design_contest_brief_files',
-      'code'=>'dcbf',
-      'bucket'=>'dt-projects-files'
+      'id'      => 4,
+      'purpose' => 'design_contest_brief_files',
+      'code'    => 'dcbf',
+      'bucket'  => 'dt-projects-files',
+      'source'  => 'project'
     ),
     array(
-      'id'=>5,
-      'purpose'=>'freelance_job_posting_files',
-      'code'=>'fjpf',
-      'bucket'=>'fr-jobs-files'
+      'id'      => 5,
+      'purpose' => 'freelance_job_posting_files',
+      'code'    => 'fjpf',
+      'bucket'  => 'fr-jobs-files',
+      'source'  => 'job'
     ),
     array(
-      'id'=>6,
-      'purpose'=>'design_contest_wrap_up',
-      'code'=>'dcwu',
-      'bucket'=>'dt-projects-winning-files'
+      'id'      => 6,
+      'purpose' => 'design_contest_wrap_up',
+      'code'    => 'dcwu',
+      'bucket'  => 'dt-projects-winning-files',
+      'source'  => 'ProjectWinner'
     ),
     array(
-      'id'=>7,
-      'purpose'=>'freelance_job_application_files',
-      'code'=>'fjaf',
-      'bucket'=>'fr-candidates-files'
+      'id'      => 7,
+      'purpose' => 'freelance_job_application_files',
+      'code'    => 'fjaf',
+      'bucket'  => 'fr-candidates-files',
+      'source'  => 'candidate'
     ),
     array(
-      'id'=>8,
-      'purpose'=>'messages_files',
-      'code'=>'mf',
-      'bucket'=>'messages-files'
+      'id'      => 8,
+      'purpose' => 'messages_files',
+      'code'    => 'mf',
+      'bucket'  => 'messages-files',
+      'source'  => 'message'
     ),
     array(
-      'id'=>9,
-      'purpose'=>'comment_files',
-      'code'=>'cf',
-      'bucket'=>'comment-files'
+      'id'      => 9,
+      'purpose' => 'comment_files',
+      'code'    => 'cf',
+      'bucket'  => 'comment-files',
+      'source'  => 'comment'
     ),
     array(
-      'id'=>10,
-      'purpose'=>'vt_contest_pitches_files',
-      'code'=>'vcpf',
-      'bucket'=>'vt-pitches-files'
+      'id'      => 10,
+      'purpose' => 'vt_contest_pitches_files',
+      'code'    => 'vcpf',
+      'bucket'  => 'vt-pitches-files',
+      'source'  => ''
     ),
     array(
-      'id'=>11,
-      'purpose'=>'portfolio_files',
-      'code'=>'pf',
-      'bucket'=>'porfolio-images'
+      'id'      => 11,
+      'purpose' => 'portfolio_files',
+      'code'    => 'pf',
+      'bucket'  => 'porfolio-images',
+      'source'  => 'portfolio'
     ),
     array(
-      'id'=>12,
-      'purpose'=>'idea_contest_brief_files',
-      'code'=>'icbf',
-      'bucket'=>'dt-projects-files'
+      'id'      => 12,
+      'purpose' => 'idea_contest_brief_files',
+      'code'    => 'icbf',
+      'bucket'  => 'dt-projects-files',
+      'source'  => ''
     )
   );
 
@@ -113,12 +127,44 @@ class File extends BaseModel
     'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
   );
 
+  /**
+   * @var {array} list of all possible statuses that a file can have
+   */
+  static $_STATUS = array(
+    'ready'      => 0,  // file in the temp folder ready to be sent to S3
+    'sent'       => 1,  // file was successfully sent to S3. We should have the file in both places at this point
+    'locked'     => 2,  // file in the temp folder on HTW server and is is being held there for some additinal processing (such as making a thumbnail)
+    'confirmed'  => 3   // file is double-checked with S3 and removed from the local temp folder
+  );
+
   public function __construct()
   {
     parent::__construct();
     $this->_table = 'files';
   }
 
+  /**
+   * checks if the file has a specific status
+   * 
+   * @param  {mixed} $status : a status to check against
+   * 
+   * @return {boolean}
+   */
+  public function is($status)
+  {
+    if( !$this->exists() or $this->deleted ) return false;
+
+    if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
+
+    return ( $this->status == $status );
+  }
+
+  /**
+   * generates proper link to the file based on it's current status.
+   * For confirmed files it will be a link to S3 bucket, for others a link to HTW temp folder
+   * 
+   * @return string
+   */
   public function link()
   {
     $ci = & get_instance();
@@ -142,17 +188,65 @@ class File extends BaseModel
   {
     if( is_null($param) )
       $param = $this->type;
+
     foreach( self::$_TYPES as $type)
     {
-      $type = (object)$type;
-      if ( $param == $type->id or $param == $type->code or $param == $type->purpose )
-        return $type;
+      if ( $param == $type['id'] or $param == $type['code'] or $param == $type['purpose'] )
+        return (object)$type;
     }
+
     return false;
   }
 
   /**
-   * uploads the file passed along with the form data
+   * creates an instance of the file source model class. 
+   * Checks the file type description for the source class. 
+   * If the class is not specified returns source id
+   * 
+   * @return {mixed}
+   */
+  public function source()
+  {
+    $type = $this->type();
+    if( !empty($type->source) )
+      return $this->getRelatedModel($type->source, 'source_id');
+    else
+      return $this->source_id;
+  }
+
+  /**
+   * checks if the given user owns current file
+   * 
+   * @param  {user} $user : a user object or ID to check the ownership for
+   * 
+   * @return {boolean}
+   */
+  public function ownedBy($user)
+  {
+    // Non-existing file doesn't belong to anybody
+    if( !$this->exists() ) return false;
+
+    // User object check: non-existing users can't own files
+    $user_id = self::checkId($user);
+    if( !$user_id ) return false;
+
+    return ( $user_id == $this->owner_id );
+  }
+
+  /**
+   * uploads the file passed with the form data
+   * 
+   * @param {string} $field : name of the input field containing file to be uploaded
+   * @param {mixed} $source : object/ID of the model owning this file
+   * @param {string} $purpose : file model type (a code referring to self::$_TYPES)
+   * @param {string} $allowedTypes : pipe-separated list of file extensions allowed for this upload (optional, any type is allowed by default)
+   * @param {bool} $autoRelease : true  - make the file available for the S3 sender when uploaded (default)
+   *                              false - keep it on the server for additional processing and release after useing 'release()' method
+   *                              
+   * @return {array} : - success (true/false)
+   *                   - file (array containing uploaded file name, id and current link to the file)
+   *                   - error (if success is false)
+   *                   - message (error message from the upload library if the process failed)
    */
   public function upload($field, $source, $purpose, $allowedTypes = '*', $autoRelease = true)
   {
@@ -167,8 +261,8 @@ class File extends BaseModel
 
     $ci = &get_instance();
     $ci->load->library('upload', $config);
-    $ci->load->model('file');
 
+    // Try to upload the file
     if( !$ci->upload->do_upload($field) )
     {
       $response = array(
@@ -189,11 +283,12 @@ class File extends BaseModel
       // a bit longer so that the application could perform an extra operation on it
       // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
       // we cannot guarantee that the file will stay in the temporary folder for a certain 
-      // time unless we explicitly tell it to stay: in_bucket = 2
+      // time unless we explicitly tell it to stay: status = 2
       // If we do that, we must release the file after we done with it by using 'release()' method.
-      if( $autoRelease ) $this->in_bucket = 0;
-      else $this->in_bucket = 2;
+      if( $autoRelease ) $this->status = self::$_STATUS['ready'];
+      else $this->status = self::$_STATUS['locked'];
       
+      // Save database record
       $this->type = $this->type($purpose)->id;
       $this->source_id = $sourceId;
       $this->owner_id = $this->auth_user->id;
@@ -221,15 +316,37 @@ class File extends BaseModel
    */
   public function release()
   {
-    $this->in_bucket = 0;
-    $this->save();
+    if( $this->is('locked'))
+    {
+      $this->status = self::$_STATUS['ready'];
+      $this->save();
+    }
   }
 
   /**
-   * saves the file to S3
+   * marks the file as confirmed and removes it's copy from the temporary folder
+   */
+  public function confirm()
+  {
+    if( $this->is('sent'))
+    {
+      $this->status = self::$_STATUS['confirmed'];
+      $this->save();
+      unlink($this->temp_path);
+    }
+  }
+
+  /**
+   * sends the file to S3
+   * 
+   * @return  {bool} success status
    */
   public function saveToS3( $authenticated = true )
   {
+    // We should not process locked files because we can't be sure that they are not currently being changed
+    // Confirmed files also can't be sent to S3 because they are not supposed to have local copies
+    if( $this->is('locked') or $this->is('confirmed') ) return false;
+
     $ret = false;
     $ci = &get_instance();
     $ci->load->library('s3');
@@ -258,8 +375,7 @@ class File extends BaseModel
 
     if( $ret )
     {
-      unlink($this->temp_path);
-      $this->in_bucket = 1;
+      $this->status = self::$_STATUS['sent'];
       $ret = $this->save();
     }
 
@@ -269,24 +385,14 @@ class File extends BaseModel
     return $ret;
   }
 
-  public function source()
-  {
-    switch( $this->type()->code )
-    {
-      case 'dcwu':
-        return $this->getRelatedModel('projectWinner', 'source_id');
-      break;
-    }
-  }
-
-  public function ownedBy($user)
-  {
-    if( is_object($user) ) $user_id = $user->id;
-    else $user_id = $user;
-
-    return ( $user_id != $this->owner_id );
-  }
-
+  /**
+   * marks file's database record as deleted. 
+   * WARNING: this method can also delete the file itself from S# repository if $deleteFromS3 is set to true.
+   * It is jighly advised NOT to use this option if possible
+   * 
+   * @param  {boolean} $deleteFromS3 : allows the file to be hard-deleted from the repository (optional, default false)
+   * @return {boolean}
+   */
   public function delete($deleteFromS3 = false)
   {
     $this->deleted = 1;
@@ -323,6 +429,8 @@ class File extends BaseModel
 
   /**
    * returns a CSS icon class associated with this file's type
+   * 
+   * @return  {string}
    */
   public function iconClass()
   {
