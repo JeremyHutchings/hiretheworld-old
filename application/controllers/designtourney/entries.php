@@ -47,7 +47,7 @@ class Entries extends CI_Controller {
       redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/');
       return;
     }
-    elseif( $this->project->has('nda') )
+    elseif( !$this->auth_user->canView($this->project) )
     {
       if( !$this->auth_user->loggedIn() )
       {
