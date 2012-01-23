@@ -85,5 +85,9 @@ div.features ul li {
 }
 #posting-type .space-left
 {
-  margin-left: 150px; 
+  margin-left: 150px;
+}
+
+div.span-12 {
+  width:550px;
 }
