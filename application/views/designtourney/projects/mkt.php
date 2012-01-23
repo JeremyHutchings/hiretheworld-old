@@ -35,7 +35,7 @@
         break;
       case 'Custom' :
         $mkt_designs = $this->project->mktProjects($projectTypeName);
-        $button_label = 'Custom Design';
+        $button_label = $project->projectType()->_html->name;
         break;
       case 'Web Page' :
         $mkt_designs = $this->project->mktProjects('website');

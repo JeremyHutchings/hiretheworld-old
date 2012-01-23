@@ -1,14 +1,8 @@
 <? if( $mktBanner ): ?>
   <?
     $projectTypeName = $project->projectType()->name;
-    switch ($projectTypeName)
-    {
-      case 'Custom' :
-        $button_label = 'Custom Design';
-        break;
-      default :
-        $button_label = $project->projectType()->_html->name;
-    }
+    $button_label = $project->projectType()->_html->name;
+
   ?>
   <? $winning_entry = $project->winners(1)->entry() ?>
   <div id="mkt_banner" class="span-24 frame border append-bottom">
@@ -32,11 +26,11 @@
       </h2>
       <p>
         <?= $project->owner()->_html->user_name ?> ran a successful <strong><?= $project->projectType()->_html->name ?> design contest</strong> for only <strong>$<?= $project->combinedPrizeAmounts() ?></strong>
-        and received <strong><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?= $name ?> designs</strong> from <strong><?= $project->designersCount() ?> designers</strong>
+        and received <strong><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?= ($name=='custom' ? '' : $name) ?> designs</strong> from <strong><?= $project->designersCount() ?> designers</strong>
         in <strong><?= $project->length ?> days</strong>!
       </p>
       <p>
-        You too can get your perfect <?= strtolower($project->projectType()->_html->name) ?>! Set a budget, tell us what you want, and relax as you watch hundreds of <?= strtolower($project->projectType()->_html->name) ?> design concepts roll in. Entries arrive within hours, and our money-back guarantee ensures there is no risk. <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/'.$project->id) ?>">Learn more.</a>
+        You too can get your perfect <?= strtolower($project->projectType()->_html->name) . ' ' .($name=='custom' ? 'design' : '') ?>! Set a budget, tell us what you want, and relax as you watch hundreds of <?= strtolower($project->projectType()->_html->name) ?> design concepts roll in. Entries arrive within hours, and our money-back guarantee ensures there is no risk. <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/'.$project->id) ?>">Learn more.</a>
       </p>
     </div>
 
@@ -45,6 +39,8 @@
         <br/>
         <? if( ($name == 'stationery') or (substr($name,-1,1) == 's') ): ?>
           <? $name_plural = $name; ?>
+        <? elseif($name == 'custom'): ?>
+          <? $name_plural = $name.' designs'; ?>
         <? else: ?>
           <? $name_plural = $name.'s'; ?>
         <? endif ?>
