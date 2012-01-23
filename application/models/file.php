@@ -152,7 +152,7 @@ class File extends BaseModel
    */
   public function is($status)
   {
-    if( !$this->exists() or $this->deleted ) return false;
+    if( !$this->exists() ) return false;
 
     if( isset(self::$_STATUS[$status]) ) $status = self::$_STATUS[$status];
 
@@ -316,7 +316,7 @@ class File extends BaseModel
    */
   public function release()
   {
-    if( $this->is('locked'))
+    if( $this->is('locked') )
     {
       $this->status = self::$_STATUS['ready'];
       $this->save();
@@ -328,11 +328,23 @@ class File extends BaseModel
    */
   public function confirm()
   {
-    if( $this->is('sent'))
+    if( $this->is('sent') )
     {
       $this->status = self::$_STATUS['confirmed'];
       $this->save();
       unlink($this->temp_path);
+    }
+  }
+
+  /**
+   * reverts file's status to 'ready'. Used by S3 confirmation task when the confirmation fails
+   */
+  public function resend()
+  {
+    if( $this->is('sent') )
+    {
+      $this->status = self::$_STATUS['ready'];
+      $this->save();
     }
   }
 
@@ -383,6 +395,32 @@ class File extends BaseModel
     ini_set('memory_limit', $old_memory_limit);
 
     return $ret;
+  }
+
+  /**
+   * checks if the file exists on S3
+   * 
+   * @return  {bool}
+   */
+  public function checkOnS3()
+  {
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->helper('file');
+
+    $ret = $ci->s3->getObjectInfo($this->hashed_name, $this->type()->bucket);
+
+    if( !is_array($ret) ) return false;
+    if( !isset($ret['content-type']) ) return false;
+    if( $ret['content-type'] == 'application/xml' )
+    {
+      $ret = $ci->s3->getObject($this->hashed_name, $this->type()->bucket);
+      $ret = (array) simplexml_load_string($ret);
+
+      if( isset($ret['Code']) and $ret['Code'] == 'NoSuchKey' ) return false;
+    }
+
+    return true;
   }
 
   /**
