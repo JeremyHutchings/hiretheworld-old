@@ -473,10 +473,14 @@ $(function(){
     // Update hourly-rate when clicked outside
     if( !$(ev.target).is("hourly_rate")
     && !$(ev.target).parent().is("div#set-a-rate")
-    && !$(ev.target).parent().is("div#hourly-rate-edit")
-    && (currentForm.name == 'hourly-rate' || prevForm.name == 'hourly-rate')) {
-      submitForm('true');
-      return;
+    && !$(ev.target).parent().is("div#hourly-rate-edit")) {
+      if(currentForm.name == 'hourly-rate') {
+        submitForm();
+        return;
+      } else if(prevForm.name == 'hourly-rate') {
+        submitForm('true');
+        return;
+      }
     }
 
     // do we want portfolio to be submitted as well when click away?
