@@ -3,7 +3,7 @@
  * Freelance Job Application View
  *
  ----------------------------------------*/
-.application-form {  
+.application-form {
   border: 1px solid #E6E6E6;
 }
 
@@ -97,6 +97,6 @@
 }
 
 .message-box select[name = "delivery"] {
-  width: 232px;
+  width: 225px;
   padding-right: 2px;
 }
