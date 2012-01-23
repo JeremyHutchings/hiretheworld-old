@@ -2022,8 +2022,6 @@ class HTW_User extends BaseModel
 
   /**
    * change the value of show_name
-   *
-   * @return bool
    */
   public function changeShowName($show_name)
   {

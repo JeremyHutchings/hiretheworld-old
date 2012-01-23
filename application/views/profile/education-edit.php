@@ -33,7 +33,7 @@
     </div>
   </div>
   <div class="span-15 align-right">
-    <a href="#" class="action cancel-education small">Cancel</a>
+    <a href="#" class="action cancel cancel-education small">Cancel</a>
     <? if(!empty($education->id)): ?>
       <a href="#" class="action delete-education small">Delete</a>
     <? endif ?>

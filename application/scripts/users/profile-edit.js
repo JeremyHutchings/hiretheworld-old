@@ -240,16 +240,12 @@ function submitForm() {
 }
 
 function closeOther(){
-  var overview = $(this).find('div#overview');
-  overview.find('div#body-edit, div#body-add').html('').hide();
-  overview.find('div#body').show();
-  overview.find('div.privacy-setting').each(function(){
+  $('.cancel').click();
+  $(this).find('div#overview').find('div.privacy-setting').each(function(){
     $(this).hide();
     $(this).next('a#privacy').removeClass('active');
     $(this).prev('div.arrow-right').hide();
   });
-  
-  overview.find('#sub-section:not(:has(#body))').find('a.add-info').show();
 }
 
 function convertDates(){
@@ -588,6 +584,7 @@ $(function(){
   });
 
   $('div.placeholder#keyword').live('click', function(){
+    closeOther();
     $(this).hide();
     $('textarea#keyword_description').show();
     $('textarea#keyword_description').focus();
@@ -653,11 +650,6 @@ $(function(){
     $('div.placeholder#keyword').click();
   });
 
-  $('li.add-portfolio-item a#add-hourly-wage').live('click', function(ev){
-    closeOther();
-    $('a#set-a-rate').click();
-  });
-
   $('li.add-portfolio-item a#add-portfolio').live('click', function(ev){
     closeOther();
     $('div.page-container').hide();
@@ -704,6 +696,7 @@ $(function(){
   });
   
   $('a#set-a-rate').live('click', function() {
+    closeOther();
     $('div#set-a-rate').addClass('hidden');
     $('div#hourly-rate-edit').removeClass('hidden');
     $('div.placeholder#hourly_rate').click();

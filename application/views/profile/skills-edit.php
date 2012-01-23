@@ -17,7 +17,7 @@
     </div>
   <? endif ?>
   <div class="span-15 align-right prepend-top">
-    <a href="#" class="action cancel-skills small">Cancel</a>
+    <a href="#" class="action cancel cancel-skills small">Cancel</a>
     <? if(!empty($skillData)): ?>
       <a href="#" class="action delete-skills small">Delete</a>
     <? endif ?>

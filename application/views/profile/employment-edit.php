@@ -28,7 +28,7 @@
     </div>
   </div>
   <div class="span-15 align-right">
-    <a href="#" class="action cancel-employment small">Cancel</a>
+    <a href="#" class="action cancel cancel-employment small">Cancel</a>
     <? if(!empty($employment->id)): ?>
     <a href="#" class="action delete-employment small">Delete</a>
     <? endif ?>
