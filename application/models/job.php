@@ -105,7 +105,7 @@ class Job extends BaseProject
 
   // All log types for this model
   /** @var static array **/
-    static $_LOG_TYPES = array(
+  static $_LOG_TYPES = array(
     'expiry_date_changed'     => 10,    //Type for when the expiry date has changed
     'pending_expiry_message'  => 11,    //Type for when the expiry date message is needing to be sent out
     'job_has_expired'         => 12,    //Type for when job has expired
@@ -1172,11 +1172,13 @@ class Job extends BaseProject
   public function project_get_visible()
   {
     $parent_visible = parent::project_get_visible();
+    
     if( $parent_visible )
     {
-      // Visibility returns false on private jobs, but we only have to
-      // consider private jobs if the job is otherwise visible.
-      return( !$this->private and $this->status != self::$_STATUS['closed'] ) ? 1 : 0;
+      if( !$this->private and ($this->status == self::$_STATUS['open'] or $this->status == self::$_STATUS['closed']) )
+        return 1;
+      else
+        return 0;
     }
 
     return 0;
