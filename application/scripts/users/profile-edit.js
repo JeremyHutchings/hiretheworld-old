@@ -682,6 +682,10 @@ $(function(){
     $('div.placeholder#keyword').click();
   });
 
+  $('li.add-portfolio-item a#featured-skills').live('click', function(ev){
+    $('ul#tabs li#overview').click();
+  });
+
   $('li.add-portfolio-item a#add-portfolio').live('click', function(ev){
     closeOther();
     $('div.page-container').hide();
@@ -735,5 +739,9 @@ $(function(){
    
   $('a.icon-profile-edit').live('click', function(ev) {
     ev.preventDefault();
+  });
+  
+  $('#featured-skills-container a.add-info').live('click', function() {
+    $('ul#tabs li#overview').click();
   });
 })

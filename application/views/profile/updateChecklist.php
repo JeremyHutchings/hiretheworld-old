@@ -25,7 +25,7 @@
         <li class="add-portfolio-item"><a href="#" id="skills" class = "add">Add <?= 2 - count($user->skills()) ?> skill<? if(2 - count($user->skills()) != 1): ?>s<? endif ?> (+<?= count($user->skills()) == 0 ? '15' : '5' ?>%)</a></li>
         <? endif; ?>
         <? if ( count($user->skills()) > 0 && !$user->profileSectionComplete('featured_skills') ): ?>
-        <li class="add-portfolio-item"><a href="#" id = "featured-skills">Feature a skill (+5%)</a></li>
+        <li class="add-portfolio-item"><a href="#add-new-featured-skill" id = "featured-skills">Feature a skill (+5%)</a></li>
         <? endif; ?>
         <? if ( !$user->profileSectionComplete('employment') ): ?>
         <li class="add-portfolio-item"><a href="#" id="employment" class = "add">Add employment history (+10%)</a></li>
