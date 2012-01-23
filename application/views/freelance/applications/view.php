@@ -115,13 +115,13 @@
 
           <? if( $bidChange ): ?>
             <div class = "span-12 last">
-              <?= form_label('Change your bid? (optional)', 'bid', array('class' => 'span-6 last')) ?>
-              <?= form_input('bid', '', 'class="number span-5"') ?>
+              <?= form_label('Change your bid? (optional)<a href="#" id="bid-help" class="zenhelp" title="Enter a new bid and press the “Send” button to change your bid for this job."></a>', 'bid', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_input('bid', '', 'class="number span-4"') ?>
             </div>
 
             <? if( $job->isFixed() ): ?>
             <div class = "span-12 last">
-              <?= form_label('Change escrow deposit? (optional)', 'upfront_payment', array('class' => 'span-6 last')) ?>
+              <?= form_label('Change escrow deposit? (optional)', 'upfront_payment', array('class' => 'span-6 last prepend-small')) ?>
               <?= form_input('upfront_percent', '', 'class="digits flipIt"') ?>
               <span class="signs">% or $</span>
               <?= form_input('upfront_payment', '', 'class="number"') ?>
@@ -129,8 +129,8 @@
             <? endif ?>
 
             <div class = "span-12 last">
-              <?= form_label('Change delivery date? (optional)', 'delivery', array('class' => 'span-6 last')) ?>
-              <?= form_dropdown('delivery', $deliveries, '', '') ?>
+              <?= form_label('Change delivery date? (optional)<a href="#" id="bid-help" class="zenhelp" title="Enter a new delivery date and press the “Send” button to change your delivery date for this job."></a>', 'delivery', array('class' => 'span-6 last prepend-small')) ?>
+              <?= form_dropdown('delivery', $deliveries, '', 'class="span-4"') ?>
             </div>
           <? endif ?>
 

@@ -29,8 +29,10 @@
       </div>
       <div class="span-7 last">
         <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
+        <a href="#" id="bid-help" class="zenhelp" title='Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.'></a>
       </div>
     </div>
+
     <div class="span-24 last">
       <strong class="span-6 align-right header-sm">- 10% HiretheWorld fee:</strong>
       <div class="span-6" id="htw-fee"><?= money(0)?></div>
@@ -67,30 +69,27 @@
       </div>
       <div class="span-10 last htw-delivery">
         <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-7 required"') ?><span style = "color: red;"> *</span>
+        <a href="#" id="delivery-help" class="zenhelp" title='Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.'></a>
       </div>
     </div>
+
 
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
         <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
       </div>
       <div class="span-11 last">
-        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count help" maxlength="1500"') ?>
-        <div class="hidden help-content">
-          <ul>
-            <li>Answer any specific questions given by the employer</li>
-            <li>Be professional and concise. There is no room for spelling mistakes.</li>
-            <li>Do not use a template cover letter this usually will not lead to an interview.</li>
-            <li>Do not include your contact information (email address, chat ID etc.) This violates HiretheWorld's user policy and you can transfer contact info during the interview phase</li>
-          </ul>
-        </div>
+        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="required char-count" maxlength="1500"') ?>
       </div>
       <span style = "color: red;"> *</span>
+      <a href="#" class="zenhelp" title='Your cover letter is the first thing the employer will see so it’s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.'>
+      </a>
     </div>
 
     <div class="span-24 last prepend-top">
       <div class="files prepend-6 span-11 last">
-        <?= form_label('Attached File(s):') ?><br/>
+        <?= form_label('Attached File(s):') ?>
+        <a href="#" id="attachment-help" class="zenhelp" title='Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.'></a><br/>
         <div id="files-container">
         <? foreach($application->files() as $file): ?>
           <div class="span-11 last file">

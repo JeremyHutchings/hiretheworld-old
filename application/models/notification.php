@@ -57,7 +57,8 @@ class Notification extends BaseModel
         'group'         => '1',
         'user'         => 'p|c',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'Another user sends you a message'
       ),
       '2' => array(
         'label'        => 'Payments',
@@ -65,7 +66,8 @@ class Notification extends BaseModel
         'user'         => 'p|c',
         'default'      => true,
         'display'      => true,
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is manditory.</em>'
       ),
       '3' => array(
         'label'        => 'Job Offer',
@@ -88,14 +90,16 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'A posting you have applied to has been modified by the employer'
       ),
       '6' => array(
         'label'        => 'Application Status Change',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'Your application has been declined or restored'
 
       ),
       '7' => array(
@@ -103,7 +107,8 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'The employer has commented on your application'
 
       ),
       '8' => array(
@@ -112,14 +117,16 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'shareable'    => 'I got hired for a job'
+        'shareable'    => 'I got hired for a job',
+        'tip'          => 'You have accepted a job offer'
       ),
       '9' => array(
         'label'        => 'Job Ended',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'The employer has ended the Job you were working on.'
 
       ),
       '10' => array(
@@ -128,28 +135,32 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is manditory.</em>'
       ),
       '11' => array(
         'label'        => 'Job Invitation Accepted',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'Your invited contractor has applied to your job'
       ),
       '12' => array(
         'label'        => 'New Message',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'Your contractor has commented on your job'
       ),
       '13' => array(
         'label'        => 'Job Offer Declined',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'One of your invited contractors has declined your job offer'
       ),
       '14' => array(
         'label'        => 'Job Offer Accepted',
@@ -165,14 +176,16 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is manditory.</em>'
       ),
       '16' => array(
         'label'        => 'Files Confirmed',
         'group'         => '4',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'The employer has approved your final files and you need to provide feedback.'
       ),
       '17' => array(
         'label'        => 'Winner!',
@@ -187,7 +200,8 @@ class Notification extends BaseModel
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'Your contest has received a comment.'
       ),
       '19' => array(
         'label'        => 'Contest Ends',
@@ -203,7 +217,8 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is manditory.</em>'
       ),
       '21' => array(
         'label'        => 'Files Confirmed',
@@ -230,7 +245,8 @@ class Notification extends BaseModel
         'group'        => '7',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
+        'display'      => true,
+        'tip'          => 'HireTheWorld sends out your monthly newsletter.'
       ),
       '25' => array(
         'label'        => 'Admin',

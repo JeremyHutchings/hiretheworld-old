@@ -160,6 +160,11 @@
   float: left;
 }
 
+#filter-help img
+{
+  padding-left: 130px;
+}
+
 label[for="filter_name"]
 {
   float: left;
