@@ -54,10 +54,13 @@ function notsuck(element) {
  * that case, look for an error entry for that source.  The error object
  * that is passed in must have an 'htmlfor' property.
  */
-function feedbackPlacement(error, element) {
+function feedbackPlacement(error, element, style) {
   // if invalid or blank error message, delete it, else populate a qtip
   // with the error
   var error_htmlfor = error.attr('htmlfor');
+
+  // Make it red... the classic error colour!
+  style = (typeof style == "undefined") ? 'ui-tooltip-red' : style;
 
   if (error.is(':empty'))
   {
@@ -88,12 +91,13 @@ function feedbackPlacement(error, element) {
     },
     hide: false,
     style: {
-      classes: 'ui-tooltip-red' // Make it red... the classic error colour!
+      classes: style 
     }
   }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
 
-  // If we have a tooltip on this element already, just update its content
-  .qtip('option', 'content.text', error);
+  // If we have a tooltip on this element already, just update its content and style
+  .qtip('option', 'content.text', error)
+  .qtip('option', 'style.classes', style);
 
   // writeback
   elem.data('error_buffer', error_buffer);
@@ -210,6 +214,13 @@ jQuery.validator.addMethod("has", function(value, element, param) {
   return value.toLowerCase().search( param.toLowerCase() ) > -1;
 }, function(param) {
   return "Your input must contain "+param;
+});
+
+jQuery.validator.addMethod('currencyMin', function(value, element, param) {
+  value = value.replace(/\,/g,'');
+  return parseFloat(value) > param;
+}, function(param) {
+  return "Value must be greater than"+param;
 });
 
 jQuery.validator.addMethod("currency", function(value, element) {

@@ -1,0 +1,92 @@
+/***********************************
+*
+* Mini Profile Styles
+*
+***********************************/
+
+
+div.mini-profile {
+  margin-bottom: 10px;
+}
+
+.mini-profile h2 {
+  color: #000;
+  font-size: 24px;
+}
+
+
+.mini-profile a,
+.mini-profile a:hover {
+  text-decoration: none;
+  color: #000;
+}
+
+.mini-profile h3 {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+  color: black;
+}
+
+.mini-profile hr {
+  margin: 7px 0;
+}
+
+.mini-profile h4 {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 4px 0 7px;
+  color: black;
+}
+
+/* Avatar Box */
+.mini-profile div.avatar {
+  display: block;
+  position: relative;
+  width: 80px;
+  height: 80px;
+  float: left;
+}
+.mini-profile div.avatar img.approved {
+  position: absolute;
+  z-index: 10;
+  width: 27px;
+  height: 27px;
+  right: -10px;
+  bottom: -10px;
+}
+
+/* Stuff to the left of the avatar */
+.mini-profile div.left {
+  margin-left: 14px;
+}
+.mini-profile div.left p {
+  margin: 0;
+  line-height: auto;
+}
+
+
+.mini-profile p {
+  margin: 10px 0;
+  line-height: 18px;
+  font-size: 12px;
+}
+.mini-profile p.about {
+  clear: both;
+  height: 6ex;
+  width: 100%;
+}
+.mini-profile img.stars {
+  display: block;
+  margin-top: 3px;
+}
+
+/* Skills section */
+.mini-profile div.skills {
+  height: 8ex;
+}
+.mini-profile a.action.yellow {
+  font-size: 10px;
+  margin-right: 7px;
+  margin-bottom: 7px;
+}
