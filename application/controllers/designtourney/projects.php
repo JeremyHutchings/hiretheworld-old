@@ -624,7 +624,7 @@ class Projects extends CI_Controller {
     redirect('designtourney/project/'.url_title($this->project->name).'/'.$project_id);
   }
 
-    function view($id, $filter='all', $page_number=1, $rating=false)
+  function view($id, $filter='all', $page_number=1, $rating=false)
   {
     $this->project->read( $id );
 
@@ -658,7 +658,7 @@ class Projects extends CI_Controller {
         if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
           redirect($this->project->owner_url, 302);
 
-        // administrators should show deleted
+        // administrators should see deleted
         $conditions = ($this->auth_user->isAdministrator()) ? null : array('dt_entries.deleted' => 0);
 
         $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -847,69 +847,6 @@ class Projects extends CI_Controller {
         }
         $this->load->view('includes/main', $data);
       }
-    }
-  }
-
-  function viewBrief($id)
-  {
-    $this->project->read( $id );
-
-    $this->checkDeleted();
-    $this->checkModeration();
-
-    $this->checkType();
-    if( !$this->auth_user->canView($this->project) )
-    {
-      $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
-      redirect('users/login');
-    }
-    elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
-    {
-      $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before viewing this contest.');
-      redirect('designtourney/projects/nda/'.$this->project->id);
-    }
-    else
-    {
-
-      //If a redirect from closed has been requested, do that instead
-      if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
-        redirect($this->project->owner_url, 302);
-
-      $this->load->model('comment', 'comment', true);
-      $this->load->model('dt_user', 'author', true);
-      $this->load->model('file');
-      $this->comment->project_id = $this->project->id;
-
-      $data['project_type'] = $this->project->projectType();
-      $data['budgetType'] = $this->project->budgetType();
-      $data['commentObject'] = $this->comment;
-      $data['comments'] = $this->project->comments();
-      $data['project'] = $this->project;
-      $data['fileObj'] = $this->file;
-      $data['page'] = 'brief';
-      $data['content_file'] = 'projects/default-brief';
-
-      $data['mktBanner'] = true;
-      $this->load->model('project', 'projectObject', true);
-      $data['projectObject'] = $this->projectObject;
-
-      $data['view'] = 'projects/view';
-
-      $data['assets'] = get_assets('projects/viewBrief');
-
-      $data['assets']['code'] .= self::getConversionCode();
-
-      $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Design Brief';
-      $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Description: ' . $this->project->_html->public_description;
-      if(!$this->project->ended()){
-        $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-        if( $numberOfComments > 0 )
-        {
-          $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
-        }
-        $this->auth_user->setVisit($this->project);
-      }
-      $this->load->view('includes/main', $data);
     }
   }
 
