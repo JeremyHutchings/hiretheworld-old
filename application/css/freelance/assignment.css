@@ -259,7 +259,17 @@ img.badge {
   background-image: -ms-linear-gradient(bottom, rgb(253,187,4) 0%, rgb(255,221,0) 100%);
 }
 
-.workroom .bar-segment.proposed
+.workroom .bar-segment.eproposed
+{
+  background-color: #225577;
+  background-image: linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -o-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -moz-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -webkit-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+  background-image: -ms-linear-gradient(bottom, rgb(37,124,156) 100%, rgb(34,85,119) 0%);
+}
+
+.workroom .bar-segment.nproposed
 {
   background-color: #3a3130;
   background-image: linear-gradient(bottom, rgb(58,49,48) 0%, rgb(73,73,73) 100%);
@@ -283,6 +293,7 @@ img.badge {
 {
   padding-top: 4px;
   text-align: right;
+  white-space: nowrap;
 }
 
 .workroom .bar-label-container .summary-value

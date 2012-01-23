@@ -11,34 +11,38 @@
 
   $bar_labels->escrow->label = 'In Escrow';
   $bar_labels->escrow->always_show = true;
-  $bar_labels->escrow->source = 'summary';
+  $bar_labels->escrow->source = 'escrow_payment_nooverlap';
 
   $bar_labels->pending->label = 'Pending System';
   $bar_labels->pending->source = 'pending';
 
-  $bar_labels->proposed->label = 'Requested';
-  $bar_labels->proposed->source = 'proposed';
+  $bar_labels->eproposed->label = 'Requested (escrow secured)';
+  $bar_labels->eproposed->source = 'escrow_payment_overlap';
+
+  $bar_labels->nproposed->label = 'Requested (unsecured)';
+  $bar_labels->nproposed->source = 'payment_escrow_nooverlap';
 
   $bar_labels->remaining->label = 'Amount Remaining';
   $bar_labels->remaining->always_show = true;
   $bar_labels->remaining->source = 'diff_total';
 
   $bar->todate = $ledger->to_date->raw;
-  $bar->escrow = $ledger->summary->raw;
+  $bar->escrow = $ledger->escrow_payment_nooverlap->raw;
   $bar->pending = $ledger->pending->raw;
-  $bar->proposed = $ledger->proposed->raw;
+  $bar->eproposed = $ledger->escrow_payment_overlap->raw;
+  $bar->nproposed = $ledger->payment_escrow_nooverlap->raw;
 
   $bar_total = 0;
   $bar->remaining = 0;
   if (!is_null($fixed_bid))
   {
     $bar_total = $fixed_bid->raw;
-    $bar->remaining = $bar_total - ($bar->todate + $bar->escrow + $bar->pending + $bar->proposed);
+    $bar->remaining = $bar_total - ($bar->todate + $bar->escrow + $bar->pending + $bar->eproposed + $bar->nproposed);
   }
 
   if ($bar->remaining <= 0)
   {
-    $bar_total = $bar->todate + $bar->escrow + $bar->pending + $bar->proposed;
+    $bar_total = $bar->todate + $bar->escrow + $bar->pending + $bar->eproposed + $bar->nproposed;
     $bar->remaining = 0;
   }
 
@@ -137,15 +141,17 @@
     } // foreach ($bar)
   ?>
   </div><!-- bar-container -->
-  <div class="bar-label-container">
-  <? foreach ($bar_labels as $key => $bar_label): ?>
-    <? if (($bar->$key > 0) || (isset($bar_label->always_show) && $bar_label->always_show)): ?>
-      <div class="bar-summary-container">
-        <div class="bar-segment-container"><div class="bar-segment <?= $key ?>"></div></div>
-        <?= $bar_label->label ?>: <span class="summary-value"><?= money($bar->$key) ?></span>
-      </div>
-    <? endif ?>
-  <? endforeach ?>
+  <div class="bar-label-container span-18 last">
+    <div class="span-15 last">
+    <? foreach ($bar_labels as $key => $bar_label): ?>
+      <? if (($bar->$key > 0) || (isset($bar_label->always_show) && $bar_label->always_show)): ?>
+        <div class="bar-summary-container">
+          <div class="bar-segment-container"><div class="bar-segment <?= $key ?>"></div></div>
+          <?= $bar_label->label ?>: <span class="summary-value"><?= money($bar->$key) ?></span>
+        </div>
+      <? endif ?>
+    <? endforeach ?>
+    </div>
   Total: <span class="summary-value"><?= money($acc_total) ?></span>
   </div><!-- bar-label-container -->
 </div>

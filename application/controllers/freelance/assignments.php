@@ -94,7 +94,12 @@ class Assignments extends CI_Controller {
     $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
 
     $escrow_payment_overlap = ($summary->balance < $proposed_freelancer->credit) ? $summary->balance : $proposed_freelancer->credit;
+    $escrow_payment_nooverlap = $summary->balance - $escrow_payment_overlap;
+    $payment_escrow_nooverlap = $proposed_employer->credit + ($proposed_freelancer->credit - $escrow_payment_overlap);
+
     $escrow_payment_overlap = $this->totalAmountParts($assignment, $escrow_payment_overlap);
+    $escrow_payment_nooverlap = $this->totalAmountParts($assignment, $escrow_payment_nooverlap);
+    $payment_escrow_nooverlap = $this->totalAmountParts($assignment, $payment_escrow_nooverlap);
 
     $proposed = $this->totalAmountParts($assignment, $proposed_employer->credit + $proposed_freelancer->credit);
     $proposed_employer = $this->totalAmountParts($assignment, $proposed_employer->credit);
@@ -138,6 +143,8 @@ class Assignments extends CI_Controller {
     $ledger->employer_paid = $employer_paid;
     $ledger->freelancer_paid = $freelancer_paid;
     $ledger->escrow_payment_overlap = $escrow_payment_overlap;
+    $ledger->escrow_payment_nooverlap = $escrow_payment_nooverlap;
+    $ledger->payment_escrow_nooverlap = $payment_escrow_nooverlap;
     $ledger->proposed = $proposed;
     $ledger->proposed_employer = $proposed_employer;
     $ledger->proposed_freelancer = $proposed_freelancer;
