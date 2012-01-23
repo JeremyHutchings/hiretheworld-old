@@ -246,7 +246,7 @@ div .divider {
 }
 
 #profile .skills-container {
-  padding: 0px 12px 10px 0px;
+  padding: 0px 10px 10px 0px;
   float: left;
   margin-bottom: 12px;
   margin-right: 40px;
@@ -269,8 +269,8 @@ div .divider {
 }
 
 #profile .skills-container.highlight{
-  margin-bottom: 10px;
-  margin-right: 40px;
+  margin-bottom: 0px;
+  margin-right: 25px;
 }
 
 #profile #body-add.highlight {
@@ -456,6 +456,7 @@ a.button.yellow
   padding: 15px 0 5px;
   display: inline-block;
   float: none;
+  margin: 0;
 }
 
 #profile .featured-skill
@@ -521,5 +522,68 @@ a.button.yellow
 {
   display: inline-block;
   float: none;
-  width: 427px;
+  width: 437px;
+}
+
+#profile #skill-labels h4
+{
+  font-size: 12px;
+  font-weight: bold;
+  height: 18px;
+  line-height: 18px;
+  margin-right: 0px;
+  margin-bottom: 0px;
+}
+
+#profile #skill-labels h4.spacing
+{
+  margin-right: 20px;
+}
+
+#profile .skills-container h5
+{
+  font-size: 100%;
+  font-weight: normal;
+  margin: 0;
+}
+
+#profile #body #position
+{
+  height: 19px;
+  line-height: 19px;
+  margin-bottom: 0px;
+  font-weight:bold;
+}
+
+#profile #body #company
+{
+  height: 19px;
+  line-height: 19px;
+  font-size: 13px;
+  font-weight: normal;
+  margin: 0;
+}
+
+#profile #body #school, #profile #body #area-of-study
+{
+  height: 19px;
+  line-height: 19px;
+  font-size:13px;
+  font-weight: normal;
+  margin: 0;
+}
+
+#profile #body #school
+{
+  font-weight:bold;
+  margin-right: 10px;
+}
+
+#profile h1 {
+  margin:0px;
+}
+
+#profile h2 {
+  font-weight: inherit;
+  font-size: inherit;
 }

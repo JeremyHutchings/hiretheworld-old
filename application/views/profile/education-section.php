@@ -5,7 +5,7 @@
 
 <? if( $edit or (!$empty_education and $user->sectionVisible('education')) ): ?>
 <div class = "span-15 append-bottom education" id = "section-container">
-    <div class = "span-4 header-lg">Education</div>
+    <h3 class = "span-4 header-lg">Education</h3>
     <? if( $edit ): ?>
       <div class = "span-10 last align-right relative icons">
         <span class = "relative">
@@ -37,7 +37,7 @@
         <?= $prepend ?>
         <div class="span-15" id = "body">
           <?= form_hidden('field_id', $education->id) ?>
-          <div class="span-9" id = "position"><strong><?= $education->_html->school ?></strong></div>
+          <h4 class="span-9" id = "school"><?= $education->_html->school ?></h4>
           <div class="span-6 align-right last">
               <?= dateShort($education->start_date) ?>
               &nbsp;-&nbsp;
@@ -46,7 +46,7 @@
               <a href = "#" class = "icon icon-profile-edit">Edit</a>
               <? endif ?>
           </div>
-          <div class="span-15 last" id = "position"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></div>
+          <h5 class="span-15 last" id = "area-of-study"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></h5>
           <div class="span-15 last prepend-top1"><?= nl2br($education->_html->description) ?></div>
         </div>
         <? if( $edit ): ?>

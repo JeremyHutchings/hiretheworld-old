@@ -5,7 +5,7 @@
 
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
   <div class = "span-15 append-bottom skills" id = "section-container">
-    <div class = "span-4 header-lg" id = "add-new-featured-skill">Skills</div>
+    <h3 class = "span-4 header-lg" id = "add-new-featured-skill">Skills</h3>
     <? if( $edit ): ?>
       <div class = "span-10 last align-right relative icons">
         <span class = "relative">
@@ -26,10 +26,10 @@
     <? endif ?>
     <hr class = "section-divider">
     <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "skill-labels">
-      <div class = "span-4">Name</div>
-      <div class = "span-4">Level</div>
-      <div class = "span-4">Name</div>
-      <div class = "span-4">Level</div>
+      <h4 class = "span-4">Name</h4>
+      <h4 class = "span-4 spacing">Level</h4>
+      <h4 class = "span-4">Name</h4>
+      <h4 class = "span-4">Level</h4>
     </div>
     <div class = "span-17 skills-section" id = "sub-section">
     <?= form_hidden('section_name', 'skills') ?>
@@ -41,7 +41,7 @@
         <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
         <div class = "skills-container"  id = "body">
           <?= form_hidden('field_id', $skill->id) ?>
-          <div class = "span-4 last"><?= $skill->_html->name ?></div>
+          <h5 class = "span-4 last"><?= $skill->_html->name ?></h5>
           <div class="left"><?= skillRating(round($skill->level)) ?></div>
 
         </div>

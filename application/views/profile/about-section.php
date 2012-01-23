@@ -4,7 +4,7 @@
 ?>
 <? if( $edit or (!$empty_about and $user->sectionVisible('about'))): ?>
   <div class="span-15 append-bottom about" id = "section-container">
-    <div class="span-4 header-lg">About</div>
+    <h3 class="span-4 header-lg">About</h3>
 
     <? if($edit): ?>
       <div class="span-10 last align-right icons">

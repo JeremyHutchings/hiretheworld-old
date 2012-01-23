@@ -15,9 +15,9 @@
       <? endif ?>
     </div>
     <div class ="span-12 prepend-quarter last">
-      <div class = "span-12 last header-xlg" itemprop="name">
+      <h1 class = "span-12 last header-xlg" itemprop="name">
         <?= $user->displayName(false) ?>
-      </div>
+      </h1>
       <div class = "country" itemprop="nationality" itemscope="itemscope" itemtype="Country">
         <? if($edit): ?>
         <a id="settings-link" href="<?= site_url('settings') ?>">
@@ -66,7 +66,7 @@
       </div>
     <? endif ?>
     <? if($edit or !empty($featuredSkills)): ?>
-      <div class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</div>
+      <h3 class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</h3>
       <div id="featured-skills-container">
       <input type="hidden" name="section_name" value="featured_skills" />
         <? if(empty($featuredSkills)): ?>
@@ -105,11 +105,11 @@
         else
           echo '<li class="" id = "' . $tabs[$i] . '">';
         if($tabs[$i]=='overview')
-          echo '<a href="#" title="Overview">Overview</a>';
+          echo '<h2><a href="#" title="Overview">Overview</a></h2>';
         elseif($tabs[$i]=='feedback')
-          echo '<a href="#" title="Feedback & History">Feedback &#38; History</a>';
+          echo '<h2><a href="#" title="Feedback & History">Feedback &#38; History</a></h2>';
         elseif($tabs[$i]=='portfolio')
-          echo '<a href="#" title="Portfolio">Portfolio</a>';
+          echo '<h2><a href="#" title="Portfolio">Portfolio</a></h2>';
       }
     ?>
   </ul>

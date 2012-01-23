@@ -5,7 +5,7 @@
 
 <? if( $edit or (!$empty_employment and $user->sectionVisible('employment')) ): ?>
 <div class = "span-15 append-bottom employment" id = "section-container">
-    <div class = "span-4 header-lg">Work Experience</div>
+    <h3 class = "span-4 header-lg">Work Experience</h3>
     <? if( $edit ): ?>
       <div class = "span-10 last align-right relative icons">
         <span class = "relative">
@@ -37,7 +37,7 @@
         <?= $prepend ?>
         <div class="span-15" id = "body">
           <?= form_hidden('field_id', $employment->id) ?>
-          <div class="span-9" id = "position"><strong><?= $employment->_html->position ?></strong></div>
+          <h4 class="span-9" id = "position"><?= $employment->_html->position ?></h4>
           <div class="span-6 align-right last">
             <?= dateShort($employment->start_date) ?>
             &nbsp;-&nbsp;
@@ -46,7 +46,7 @@
             <a href = "#" class = "icon icon-profile-edit">Edit</a>
             <? endif ?>
           </div>
-          <div class="span-15 last" id = "position"><?= $employment->_html->company ?></div>
+          <h5 class="span-15 last" id = "company"><?= $employment->_html->company ?></h5>
           <div class="span-15 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
         </div>
         <? if( $edit ): ?>
