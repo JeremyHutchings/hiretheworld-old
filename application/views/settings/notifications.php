@@ -12,23 +12,26 @@
         <div class="span-10 last"><?= form_checkbox('', '', false, 'class="selectAll"') ?></div>
       <? endif ?>
     </div>
-    
+
     <? // EVENT TYPES within the current group ?>
     <div class="span-19 last hidden prepend-top-half">
       <? foreach( $group['content'] as $key => $value ): ?>
         <div class = "span-18 last prepend-quarter">
-          <?= form_label($value['label'], $key) ?>
           <? if( isset($value['email_forced'])): ?>
-            <input type="checkbox" value="<?= $key ?>" name="notifications[]" checked="1" class="span-1 disabled" />
-            <div class = "span-4 hint">(not optional)</div>
+            <?= form_label($value['label'], $key, array('class' => 'disabled-option')) ?>
+            <input type="checkbox" value="<?= $key ?>" name="notifications[]" checked="1" class="span-1 disabled" disabled="disabled"/>
+            <div class = "span-4 hint">
+            <a href="#" id="notification-help" class="zenhelp" title="<?= 'You will receive an email when: <p><b>' . $value['tip'] . '</b></p>' ?>" ></a></div>
           <? else: ?>
+            <?= form_label($value['label'], $key) ?>
             <input type="checkbox" value="<?= $key ?>" name="notifications[]" <?= ($this->auth_user->prefers($key)) ? 'checked="1"' : '' ?> class="span-1" />
+            <a href="#" id="notification-help" class="zenhelp" title="<?= 'You will receive an email when: <p><b>' . $value['tip'] . '</b></p>' ?>" ></a>
           <? endif ?>
         </div>
       <? endforeach ?>
 
       <? // CUSTOM FILTERS for new projects digest emails ?>
-      <? if( $groupCode == 8 ): ?>  
+      <? if( $groupCode == 8 ): ?>
         <div class="span-18 last prepend-half">
           <div class = "span-8 append-10 bold">
             Here are your saved customized filters. Check the ones you would like to be emailed about:
@@ -43,7 +46,7 @@
                 <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work" class="filter-label"><?= $filter->_html->name ?></a>
                 <?= form_checkbox('filters[]', $filter->id, $this->auth_user->hasSubscribed($filter, 50004), 'id="filter_'.$filter->id.'" class="span-1"') ?>
               </div>
-            <? endforeach ?>            
+            <? endforeach ?>
           </div>
 
           <div class="span-11 last append-6 prepend-top">
