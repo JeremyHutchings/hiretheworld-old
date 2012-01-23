@@ -18,7 +18,6 @@ function ordinal(n) {
 
 function setRequired() {
   $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
-    console.log($(this).siblings('label').children('span').text());
     if (!/\*/i.test($(this).siblings('label').children('span').text())) {
       $(this).siblings('label').append('<span style="color: red;"> *</span>');
     }
