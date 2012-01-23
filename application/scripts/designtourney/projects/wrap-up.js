@@ -9,6 +9,7 @@ $(function()
   });
 
   $('form.rating-form').validate({
+    ignore: "",
     errorPlacement: function(error, element) {
       // custom error placement for star rating fields
       if (element.hasClass('star-rating-applied'))

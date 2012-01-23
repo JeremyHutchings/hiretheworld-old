@@ -13,7 +13,6 @@ $(function(){
 
   messageBoxValidation();
 
-
   var percent = $('input[name="upfront_percent"]');
   var payment = $('input[name="upfront_payment"]');
   var bid = $('input[name="bid"]');
@@ -72,7 +71,7 @@ $(function(){
   });
 
   var originalHeight = $('div#coverletter-content').height()-20;
-  var allowedHeight = $('div#left-col').parent().height() - $('div#application-header').height() - 60;
+  var allowedHeight = $('div.left-col').parent().height() - $('div#application-header').height() - 60;
   var currentHeight = 0;
   if( $('div#coverletter-content').height() > allowedHeight )
   {
@@ -141,9 +140,10 @@ $(function(){
 
             var ts = new Date().getTime();
             $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
-              msgs.html(data).change();
+              msgs.find('div.interview-thread').html(data).change();
               form.find('.body').val('');
             });
+
             $('input[name="attachment"]').val('');
             $('span#upload-file-name').html('');
             $('span#delete-file-icon').hide();

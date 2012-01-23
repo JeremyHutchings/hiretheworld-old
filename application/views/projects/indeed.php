@@ -2,7 +2,7 @@
 <?= '<?xml version="1.0" encoding="utf-8"?>' . "\n" ?>
 <source>
   <publisher><?= $feed_name ?></publisher>
-  <publisherurl><?= $feed_url ?></publisherurl>
+  <publisherurl><?= $site_url ?></publisherurl>
   <lastBuildDate><?= date('r') ?></lastBuildDate>
   <? foreach ( $projects as $proj ): ?>
     <?

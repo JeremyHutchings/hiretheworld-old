@@ -9,6 +9,7 @@
         <div class="span-16 pad-projectDiscussion-title">
           <strong class="font-dark">Project Discussion</strong>
           <strong class="prepend-small hint"> Use # to tag an entry (eg. #112), or @ to tag a user (eg. @username)</strong>
+          <a href="#" id="filter-help" class="zenhelp" title='Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder’s expectations.'></a>
         </div>
         <div class="span-7 prepend-small align-right last font-dark padding-dropDown">
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
@@ -45,9 +46,9 @@
           <div class="comment-avatar">
             <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
             <? $badge = $comment->author()->htwApproved(); ?>
-            <? if ($badge): ?>
-              <img src="<?= $badge->small_url(); ?>" class="approval_badge"/>
-              <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+            <? if( $badge ): ?>
+              <img src="<?= $badge->small_url(); ?>" class="badge">
+              <div class="help-content hidden"><?= $badge->_html->description ?></div>
             <? endif ?>
           </div>
           <div class="span-21 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">

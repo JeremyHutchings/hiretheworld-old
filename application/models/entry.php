@@ -268,7 +268,7 @@ class Entry extends BaseModel
     $CI->image_lib->image_overlay();
 
     $contents = file_get_contents($wmthumb);
-    if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
+    if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_info($thumb), null, true) )
     {
       unlink($thumb);
     }
@@ -287,7 +287,7 @@ class Entry extends BaseModel
 
     // Final tmp file cleanup
     $contents = file_get_contents($thumb);
-    if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
+    if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_info($thumb), null, true) )
     {
       unlink($thumb);
       unlink($wmthumb);
@@ -314,7 +314,7 @@ class Entry extends BaseModel
     $file_data['file_name'] = $this->name();
     $file_data['orig_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
-    $file_data['file_type'] = get_mime_by_extension('./application/tmp/'.$this->name());
+    $file_data['file_type'] = get_mime_by_info('./application/tmp/'.$this->name());
 
     $this->portfolio->clear();
     /* TODO: If possible, save the portfolio item only if image file save succeeds.
@@ -362,7 +362,7 @@ class Entry extends BaseModel
     $CI->image_lib->watermark();
 
     $contents = file_get_contents('./application/tmp/'.$this->name());
-    $filetype = get_mime_by_extension('./application/tmp/'.$this->name());
+    $filetype = get_mime_by_info('./application/tmp/'.$this->name());
     $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
     unlink('./application/tmp/'.$this->name());
 
