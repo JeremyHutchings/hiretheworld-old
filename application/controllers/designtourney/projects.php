@@ -634,7 +634,7 @@ class Projects extends CI_Controller {
     $this->checkType();
     if( !$this->auth_user->owns($this->project) && $rating )
     {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
+      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating it\'s entries.');
       redirect('users/login'); // checked message and aware of problems
     }
     else
@@ -726,118 +726,8 @@ class Projects extends CI_Controller {
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
 
-        if(!$this->project->ended()){
-          $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-          if( $numberOfComments > 0 )
-          {
-            $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
-          }
-          $this->auth_user->setVisit($this->project);
-        }
-        $this->load->view('includes/main', $data);
-      }
-    }
-  }
-
-  function viewEntries($id, $filter='all', $page_number=1, $rating=false)
-  {
-    $this->project->read( $id );
-
-    $this->checkDeleted();
-    $this->checkModeration();
-
-    $this->checkType();
-    if( !$this->auth_user->owns($this->project) && $rating )
-    {
-      $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
-      redirect('users/login'); // checked message and aware of problems
-    }
-    else
-    {
-      if( !$this->auth_user->canView($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
-      {
-        $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
-        redirect('users/login');  // checked message and aware of problems
-      }
-      elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
-        redirect('designtourney/projects/nda/'.$this->project->id);
-      else
-      {
-        if( $this->project->ended() and $this->project->status('Open') )
+        if(!$this->project->ended())
         {
-          $this->project->status = project::$_STATUS['Wrap Up'];
-          $this->project->save();
-        }
-
-        //If a redirect from closed has been requested, do that instead
-        if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
-          redirect($this->project->owner_url, 302);
-
-        // administrators should show deleted
-        $conditions = ($this->auth_user->isAdministrator()) ? null : array('dt_entries.deleted' => 0);
-
-        $this->load->model('paymentmethod', 'paymentMethod', true);
-        $this->load->library('pagination');
-        $config['per_page'] = 1;
-        $config['uri_segment'] = 7;
-        if( $this->project->winnersSelected() )
-        {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
-        }
-        else
-        {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 40);
-        }
-        $config['base_url'] = HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/'.$filter;
-        $this->pagination->initialize($config);
-
-        $this->load->model('comment', 'comment', true);
-        $this->comment->project_id = $this->project->id;
-
-        $this->load->model('entry', 'entry', true);
-
-        $data['entryObject'] = $this->entry;
-
-        $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-        $data['years'] = array();
-        for( $i = 0; $i <= 10; $i++ )
-        {
-          $year = date('y') + $i;
-          $data['years'][$year] = date('Y') + $i;
-        }
-        $this->load->model('country', 'country', true);
-        $data['paymentMethodObject'] = $this->paymentMethod;
-        $data['budgetType'] = $this->project->budgetType();
-        $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
-        $data['commentObject'] = $this->comment;
-        $data['comments'] = $this->project->comments($this->auth_user->isAdministrator());
-        $data['budgetType'] = $this->project->budgetType();
-        $data['project'] = $this->project;
-        $data['page_number'] = $page_number;
-        $data['filter'] = $filter;
-        $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
-        $data['rating'] = $rating;
-        if (!$this->project->published())
-          $data['page'] = 'brief';
-        elseif( $rating )
-          $data['page'] = 'rating';
-        else
-          $data['page'] = 'entries';
-        $data['content_file'] = 'projects/entriesList';
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
-
-        $data['mktBanner'] = true;
-        $this->load->model('project', 'projectObject', true);
-        $data['projectObject'] = $this->projectObject;
-
-        $data['view'] = 'projects/view';
-
-        $data['assets'] = get_assets('projects/viewEntries');
-        $data['assets']['code'] .= self::getConversionCode();
-        $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
-        $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
-
-        if(!$this->project->ended()){
           $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
           if( $numberOfComments > 0 )
           {

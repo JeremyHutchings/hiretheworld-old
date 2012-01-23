@@ -117,9 +117,9 @@ $route['idea-contests/project/(:any)/preview/(:num)'] = "idea-contests/projects/
 
 $route['idea-contests/nightly/notify/designers'] = "idea-contests/nightly/notifyDesigners";
 
-$route['designtourney/(:num)'] = "designtourney/projects/viewEntries/$1";
-$route['designtourney/entries/rate/(:num)'] = "designtourney/projects/viewEntries/$1/all/1/1";
-$route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/viewEntries/$1/$2/1/1";
+$route['designtourney/(:num)'] = "designtourney/projects/view/$1";
+$route['designtourney/entries/rate/(:num)'] = "designtourney/projects/view/$1/all/1/1";
+$route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/view/$1/$2/1/1";
 $route['designtourney/entries/save/rating'] = "designtourney/entries/saveRating";
 $route['designtourney/code-of-conduct'] = "designtourney/entries/showCodeOfConduct";
 $route['designtourney/design/add/comment'] = "designtourney/projects/addCommentToDesign";
