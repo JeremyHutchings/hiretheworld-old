@@ -333,6 +333,21 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Override BaseModel's save method to add check if we are adding first name
+   *
+   * @return boolean true
+   */
+  public function save()
+  {
+    if( isset($this->first_name) && $this->show_name == 0  && !isset($this->db->select('first_name')->where(array('id' => $this->id))->get('users')->row()->first_name))
+    {
+      $this->show_name = 1;
+    }
+
+    return parent::save();
+  }
+
+  /**
    * checks if this user is involved in the given contract as a freelancer or an employer
    *
    * @return boolean

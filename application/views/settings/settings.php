@@ -69,12 +69,6 @@
     </div>
   </div>
 
-  <div class = "span-19 last">
-    <?= form_label('Private Profle:', 'private') ?>
-    <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
-    <span id="private-profile">Don't show my profile in Browse</span>
-  </div>
-
   <? if(isset($this->auth_user->first_name)): ?>
   <div class = "span-19 last">
     <?= form_label('Show Real Name:', 'show_name') ?>
@@ -82,6 +76,13 @@
     <span id="private-profile">Display my real name when people view my profile</span>
   </div>
   <? endif ?>
+
+
+  <div class = "span-19 last">
+    <?= form_label('Private Profle:', 'private') ?>
+    <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
+    <span id="private-profile">Don't show my profile in Browse</span>
+  </div>
 
   <hr class="span-14 prepend-1 prepend-top" />
   <div class="span-9 prepend-half">&nbsp</div>
