@@ -5,6 +5,11 @@ var currentForm = {
   section: ''
 }
 
+var prevForm = {
+  name: '',
+  section: ''
+}
+
 function loader() {
   $('#ajax-loader').modal({
     close: false,
@@ -38,6 +43,8 @@ function updateSection(section, name, id) {
     name = 'skills';
   }
 
+  prevForm.name = currentForm.name;
+  prevForm.section = currentForm.section;
   currentForm.name = name;
   currentForm.section = section;
 
@@ -148,10 +155,16 @@ function deleteSection(name, section, id) {
   });
 }
 
-function submitForm() {
-  var name = currentForm.name;
-  var section = currentForm.section;
-
+function submitForm(prev) {
+  var name;
+  var section;
+  if (!prev) {
+    section = currentForm.section;
+    name = currentForm.name
+  } else {
+    section = prevForm.section;
+    name = prevForm.name  
+  }
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
   var form = $('form#'+name+'-form');
@@ -219,6 +232,9 @@ function submitForm() {
         section.parents('div#section-container').find('a.add-info#add-info').hide();
         showPortfolioDetail();
         portfolioAction();
+        
+        prevForm.name = '';
+        currentForm.name = '';
       }
       else {
         if( data.action == 'login' ) window.location = base_url+'/users/login';
@@ -455,10 +471,20 @@ $(function(){
     && !$(ev.target).is("a.#add-keyword"))
       updateKeywords();
 
+    // Update hourly-rate when clicked outside
+    if( !$(ev.target).is("hourly_rate")
+    && !$(ev.target).parent().is("div#set-a-rate")
+    && !$(ev.target).parent().is("div#hourly-rate-edit")
+    && (currentForm.name == 'hourly-rate' || prevForm.name == 'hourly-rate')) {
+      submitForm('true');
+      return;
+    }
+
     // do we want portfolio to be submitted as well when click away?
     if(typeof currentForm.section === 'object' && currentForm.section.is(':visible')
     && $(ev.target).closest('#body-edit').length == 0
-    && $(ev.target).closest('#body-add').length == 0 ){
+    && $(ev.target).closest('#body-add').length == 0
+    && currentForm.name != 'hourly-rate') {
       submitForm();
       return;
     }
@@ -585,6 +611,12 @@ $(function(){
 
   $('div.placeholder#keyword').live('click', function(){
     closeOther();
+    
+    prevForm.name = currentForm.name;
+    prevForm.section = currentForm.section;
+    currentForm.name = 'keyword';
+    currentForm.section = $('div#keyword-container');
+    
     $(this).hide();
     $('textarea#keyword_description').show();
     $('textarea#keyword_description').focus();
@@ -602,6 +634,7 @@ $(function(){
   });
 
   $('div#status-placeholder').live('click', function(){
+    closeOther();
     $(this).hide();
     $('textarea#status').show().focus();
   });
@@ -668,11 +701,16 @@ $(function(){
   });
 
   $('div.placeholder#hourly_rate').live('click', function(){
+    closeOther();
+
+    prevForm.name = currentForm.name;
+    prevForm.section = currentForm.section;
+    currentForm.name = 'hourly-rate';
+    currentForm.section = $('div#hourly_rate');
+
     $(this).hide();
     $('input#hourly_rate').show();
     $('input#hourly_rate').focus();
-    currentForm.name = 'hourly-rate';
-    currentForm.section = $('div#hourly_rate');
   });
 
  $('div.placeholder#hourly_rate').live('mouseover', function(){
@@ -685,18 +723,12 @@ $(function(){
     $(this).css('background', 'transparent');
     $(this).css('cursor', 'default');
   });
-  
-  $('input[type="text"]#hourly_rate').live('focusout', function(){
-    submitForm();
-    return;
-  });
 
   $('#hourly-rate-form').live('submit', function(ev) {
     ev.preventDefault();
   });
   
   $('a#set-a-rate').live('click', function() {
-    closeOther();
     $('div#set-a-rate').addClass('hidden');
     $('div#hourly-rate-edit').removeClass('hidden');
     $('div.placeholder#hourly_rate').click();
