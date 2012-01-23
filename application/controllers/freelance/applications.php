@@ -122,7 +122,7 @@ class Applications extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
-    
+
       $this->load->view('freelance/chat/comment-thread', $data);
     }
     return;
@@ -201,7 +201,7 @@ class Applications extends CI_Controller {
   /**
    * saveDraft
    *
-   * saves a job application draft. 
+   * saves a job application draft.
    * This method is not accessible directly from the front-end
    *
    * @access protected
@@ -222,13 +222,13 @@ class Applications extends CI_Controller {
     else
     {
       $terms = array('upfront_payment' => 0);
-      if( $this->input->post('upfront_payment') != '') 
+      if( $this->input->post('upfront_payment') != '')
         $terms['upfront_payment'] = $this->input->post('upfront_payment');
-      if( $this->input->post('upfront_percent') !== false ) 
+      if( $this->input->post('upfront_percent') !== false )
         $terms['upfront_percent'] = $this->input->post('upfront_percent');
-      if( $this->input->post('bid') !== false ) 
+      if( $this->input->post('bid') !== false )
         $terms['bid'] = $this->input->post('bid');
-      if( $this->input->post('delivery') !== false ) 
+      if( $this->input->post('delivery') !== false )
         $terms['delivery'] = $this->input->post('delivery');
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
@@ -311,7 +311,7 @@ class Applications extends CI_Controller {
     // Automatically add freelance to your list of candidate's interests
     $this->load->model('fr_user', 'fr_user', true);
     $this->fr_user->read($this->auth_user->id);
-    $this->fr_user->addInterest(); 
+    $this->fr_user->addInterest();
     //$this->auth_user->addType('Provider');
 
     // Saving the application
