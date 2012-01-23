@@ -23,7 +23,7 @@
     <?= form_label('Country:', 'country_id') ?>
     <?= form_dropdown('country_id', $countries, $this->auth_user->address()->country_id, 'class="required span-5"') ?>
   </div>
-  
+
   <div class = "span-19 last prepend-top">
     <?= form_label('State / Province:', 'state') ?>
     <div id = "state-div">
@@ -38,7 +38,7 @@
     <? endif ?>
     </div>
   </div>
-  
+
   <div class = "span-19 last prepend-top">
     <?= form_label('Phone Number:', 'country_code') ?>
     <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code required digits"') ?>
@@ -60,7 +60,7 @@
     </span>
   </div>
 
-  <div class = "avatar-container span-19 last prepend-top append-bottom"> 
+  <div class = "avatar-container span-19 last prepend-top append-bottom">
     <?= form_label('Avatar:', '') ?>
     <div class = "span-13 last">
       <img src = "<?= $this->auth_user->avatar() ?>" ><br />
@@ -74,6 +74,14 @@
     <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
     <span id="private-profile">Don't show my profile in Browse</span>
   </div>
+
+  <? if(isset($this->auth_user->first_name)): ?>
+  <div class = "span-19 last">
+    <?= form_label('Show Real Name:', 'show_name') ?>
+    <?= form_checkbox(array( 'id' => 'show_name', 'name' => 'show_name', 'checked' => (bool)$this->auth_user->show_name, 'value' => '1' )) ?>
+    <span id="private-profile">Display my real name when people view my profile</span>
+  </div>
+  <? endif ?>
 
   <hr class="span-14 prepend-1 prepend-top" />
   <div class="span-9 prepend-half">&nbsp</div>

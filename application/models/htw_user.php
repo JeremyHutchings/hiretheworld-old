@@ -2021,6 +2021,17 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * change the value of show_name
+   *
+   * @return bool
+   */
+  public function changeShowName($show_name)
+  {
+    $this->show_name = $show_name;
+    $this->save();
+  }
+
+  /**
    * Returns all the employment records the user is employed at.
    *
    * If $this->id is not currently available, return the empty array.
