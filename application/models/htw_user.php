@@ -2330,6 +2330,9 @@ class HTW_User extends BaseModel
     case 'VT_Contest':
       return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
       break;
+    case 'VT_Entry':
+      return ( $this->id == $object->user_id);
+      break;
     case 'Address':
       return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
       break;

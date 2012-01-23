@@ -27,7 +27,7 @@
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
 
   <? // HIDDEN FIELDS ?>
-  <input type="hidden" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
+  <input type="hidden" name="page_number" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
   <input type="hidden" name="project_id" value="<?= $project->id ?>" />
   <? if( $page == 'entries' ): ?>
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />

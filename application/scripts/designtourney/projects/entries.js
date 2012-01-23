@@ -9,7 +9,7 @@ function voteUp (element) {
 
 $(document).ready(function() {
   var project_id = $('input[name="project_id"]').val();
-  var page = parseInt($('#page_number').val());
+  var page = parseInt($('input#page_number').val());
   var filter = $('#show').val();
   var designer_id = $('input[name="designer_id"]');
   var token = String((new Date()).getTime()).replace(/\D/gi,'');

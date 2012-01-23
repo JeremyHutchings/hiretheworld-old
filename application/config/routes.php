@@ -117,9 +117,9 @@ $route['idea-contests/project/(:any)/preview/(:num)'] = "idea-contests/projects/
 
 $route['idea-contests/nightly/notify/designers'] = "idea-contests/nightly/notifyDesigners";
 
-$route['designtourney/(:num)'] = "designtourney/projects/viewEntries/$1";
-$route['designtourney/entries/rate/(:num)'] = "designtourney/projects/viewEntries/$1/all/1/1";
-$route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/viewEntries/$1/$2/1/1";
+$route['designtourney/(:num)'] = "designtourney/projects/view/$1";
+$route['designtourney/entries/rate/(:num)'] = "designtourney/projects/view/$1/all/1/1";
+$route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/view/$1/$2/1/1";
 $route['designtourney/entries/save/rating'] = "designtourney/entries/saveRating";
 $route['designtourney/code-of-conduct'] = "designtourney/entries/showCodeOfConduct";
 $route['designtourney/design/add/comment'] = "designtourney/projects/addCommentToDesign";
@@ -141,6 +141,7 @@ $route['viral-contests/contests/upload-entry/(:num)'] = "viral-contests/contests
 $route['viral-contests/contests/approve-pitches/(:num)'] = "viral-contests/contests/approvePitches/$1";
 $route['viral-contests/contests/approve-videos/(:num)'] = "viral-contests/contests/approveVideos/$1";
 $route['viral-contests/contests/my-pitches/(:num)'] = "viral-contests/contests/myPitches/$1";
+$route['viral-contests/contests/leaderboards/(:num)'] = "viral-contests/contests/leaderboards/$1";
 $route['viral-contests/contests/client-analytics/(:num)'] = "viral-contests/contests/clientAnalytics/$1";
 $route['viral-contests/contests/submit-pitch/(:num)'] = "viral-contests/contests/submitPitch/$1";
 $route['viral-contests/contests/upload-entry/(:num)'] = "viral-contests/contests/uploadEntry/$1";

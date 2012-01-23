@@ -218,16 +218,20 @@
             </div>
           </div>
           <div class="span-7 last pitch_right">
-            <div>
-              <strong>File attached:</strong>
-              <br />
-              <a href="<?= $pitch->file->link() ?>"><?= $pitch->file->name; ?></a>
-            </div>
-            <div class="prepend-top">
-              <strong>Additional URLs:</strong>
-              <br />
-              <?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
-            </div>
+            <? if( $pitch->file()->exists() ): ?>
+              <div>
+                <strong>File attached:</strong>
+                <br />
+                <a href="<?= $pitch->file()->link() ?>"><?= $pitch->file()->name; ?></a>
+              </div>
+            <? endif ?>
+            <? if( !empty( $pitch->additional_info ) ): ?>
+              <div class="prepend-top">
+                <strong>Additional URLs:</strong>
+                <br />
+                <?= auto_link( nl2br($pitch->_html->additional_info) ); ?>
+              </div>
+            <? endif ?>
           </div>
           <? if ($pitch->statusName($pitch->status) == 'queued'): ?>
             <div class="span-23 listFilter last">

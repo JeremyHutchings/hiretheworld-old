@@ -58,7 +58,7 @@ class Contests extends CI_Controller
 
   function create($type)
   {
-    if ( $this->auth_user->hasRole('Client') )
+    if ( $this->auth_user->loggedIn() )
     {
       $data['assets'] = get_assets('contests/create');
       if ( $type == 'video')
@@ -106,12 +106,6 @@ class Contests extends CI_Controller
       $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
       $this->load->view('includes/main', $data);
     }
-    elseif ( $this->auth_user->loggedIn() )
-    {
-      $this->auth_user->addType('Client');
-      $this->session->set_usermsg(9, 'Please fill out your company information.');
-      redirect('settings');
-    }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before starting a contest.');
@@ -151,7 +145,7 @@ class Contests extends CI_Controller
       else
       {
         $this->file->type = $this->file->type('vcbl')->id;
-        $this->file->project_id = $this->contest->id;
+        $this->file->source_id= $this->contest->id;
         $this->file->save($this->upload->data());
         $this->contest->logo_id = $this->file->id;
         $this->contest->save();
@@ -166,7 +160,7 @@ class Contests extends CI_Controller
       {
         $this->file->clear();
         $this->file->type = $this->file->type('vcbf')->id;
-        $this->file->project_id = $this->contest->id;
+        $this->file->source_id= $this->contest->id;
         $this->file->save( $this->upload->data(), false );
       }
     }
@@ -483,6 +477,77 @@ class Contests extends CI_Controller
     }
     $data['data'] = json_encode($stats);
     $this->load->view('ajax-response', $data);
+  }
+
+  /**
+   * Gives the share statistics for the logged in user
+   * @return ajax 
+   */
+  function shareAnalytics()
+  {  
+    $this->contest->read( $this->input->get('id') );
+    if($this->auth_user->exists())
+    {
+      if($this->contest->exists())
+      {
+        $time = date("Y-m-d", strtotime($this->input->get('start')));
+        $start_date = $this->contest->date('ul_period', 'Y-m-d');
+        $stats = array();
+        $prev_total = 0;
+        while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
+        {
+          $formatted_date = date('M j, Y', strtotime($time));
+          $values['total'] = $this->contest->shares( $this->auth_user->id , $time, 'total' ) + $prev_total;
+          $values['fb'] = $this->contest->shares( $this->auth_user->id, $time, 'facebook.com' );
+          $values['tw'] = $this->contest->shares( $this->auth_user->id, $time, 'twitter.com' );
+          $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
+          $values['rank'] = $this->auth_user->getSharingRank($this->contest, $time);
+          $values['max_rank'] = count($this->contest->sharesByDate($time));
+          
+          $stats[$formatted_date] = $values;
+          $time = date("Y-m-d", strtotime($time.'+1 day'));
+          $prev_total = $values['total'];
+        }
+        $data['data'] = json_encode($stats);
+        $this->load->view('ajax-response', $data);
+      }
+    }
+  }
+
+  function videoAnalytics()
+  {
+    $this->contest->read( $this->input->get('id') );
+    if($this->contest->exists())
+    {
+      $this->load->model('vt_entry' , 'entry', true);
+      $entries = $this->auth_user->videos($this->contest);
+      $result = array();
+
+      foreach( $entries as $entry )
+      {
+        $this->entry->load($entry);
+        if($this->entry->is('approved'))
+        {
+          $time = date("Y-m-d", strtotime($this->input->get('start')));
+          $start_date = $this->entry->date;
+          $stats = array();
+          
+          while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
+          {
+            $formatted_date = date('M j, Y', strtotime($time));
+            $values['points'] = $this->entry->points("total", $start_date, date("Y-m-d", strtotime($time.'+1 day')), "total");
+            $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), "total", "total");
+            $values['max_rank'] = $this->contest->numberOfVideos('approved');
+            $stats[$formatted_date] = $values;
+            $time = date("Y-m-d", strtotime($time.'+1 day'));
+          }
+          $result[$this->entry->title] = $stats;
+        }
+      }
+
+      $data['data'] = json_encode($result);
+      $this->load->view('ajax-response', $data);
+    }
   }
 
   function viewAnalytics()
@@ -833,7 +898,7 @@ class Contests extends CI_Controller
 	function approvePitches($id)
 	{
 		$this->contest->read($id);
-		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')))
+		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
 		{
 			$data['page'] = 'approve-pitches';
 			$this->load->model('pitch', 'pitch', true);
@@ -883,7 +948,7 @@ class Contests extends CI_Controller
   function approveVideos($id)
   {
     $this->contest->read($id);
-    if ( $this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')) )
+    if ( $this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
     {
       $data['page'] = 'approve-videos';
       $this->load->model('vt_entry', 'entry', true);
@@ -907,6 +972,40 @@ class Contests extends CI_Controller
       redirect('settings');
     }
   }
+
+  function leaderboards($id)
+  {
+    $this->contest->read($id);
+    if ( !$this->contest->is('available') )
+    {
+      $this->session->set_usermsg(9, 'This contest is still a draft.  Please check back later!');
+      redirect();
+    }
+    $data['page'] = 'leaderboards';
+    $this->load->model('vt_user', 'user', true);
+    $this->load->model('vt_prize', 'prize', true);
+    $this->load->model('vt_entry' , 'entry', true);
+    $data['contest'] = $this->contest;
+    $data['contestShares'] = $this->contest->sharesByDate(date('Y-m-d'), true);
+    $data['entries'] = $this->contest->videos('approved');
+    $data['entryObject'] = $this->entry;
+
+    $entryArray = array();
+    foreach($data['entries'] as $entry)
+    {
+      $this->entry->load($entry);
+      $entryArray[$this->entry->points('total', $this->contest->date('ul'), date('F j, Y'), "total")] = $entry;
+    }
+    krsort($entryArray);
+
+    $data['sorted_entries'] = $entryArray;
+    $data['assets'] = get_assets('contests/leaderboards');
+    $data['page_title'] = 'Leaderboards for '.$this->contest->name;
+    $data['page_description'] = '';
+    $data['view'] = 'contests/leaderboards';
+    $this->load->view('includes/main', $data);
+  }
+
   function myPitches($id)
   {
     $this->contest->read($id);
@@ -983,7 +1082,7 @@ class Contests extends CI_Controller
   function clientAnalytics($id)
   {
     $this->contest->read($id);
-    if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('company') and $this->auth_user->hasCompleted('email')))
+    if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
     {
       $data['page'] = 'client-analytics';
       $this->load->model('vt_entry', 'entry', true);
