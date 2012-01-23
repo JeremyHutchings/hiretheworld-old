@@ -2,38 +2,38 @@
   <?= form_hidden('save_user_info', '1') ?>
   <div class="span-14 prepend-top">
     <?= form_label('First Name:', 'first_name') ?>
-    <?= form_input( array('name'=>'first_name', 'value'=>set_value('first_name'), 'id'=>'first_name', 'class'=>'nosave'), $this->auth_user->first_name ) ?>
+    <?= form_input( array('name'=>'first_name', 'value'=>set_value('first_name'), 'id'=>'first_name', 'class'=>'nosave required'), $this->auth_user->first_name ) ?>
     <span style = "color: red;"> *</span>
   </div>
 
   <div class="span-14 prepend-top">
     <?= form_label('Last Name:', 'last_name') ?>
-    <?= form_input( array('name'=>'last_name', 'value'=>set_value('last_name'), 'id'=>'last_name', 'class'=>'nosave'), $this->auth_user->last_name ) ?>
+    <?= form_input( array('name'=>'last_name', 'value'=>set_value('last_name'), 'id'=>'last_name', 'class'=>'nosave required'), $this->auth_user->last_name ) ?>
     <span style = "color: red;"> *</span>
   </div>
 
   <? if( !$this->auth_user->loggedIn() ): ?>
     <div class="span-14 prepend-top">
       <?= form_label('Email:', 'email') ?>
-      <?= form_input( array('name'=>'email', 'value'=>set_value('email'), 'class'=>'cc-info nosave', 'id'=>'email') ) ?>
+      <?= form_input( array('name'=>'email', 'value'=>set_value('email'), 'class'=>'cc-info nosave required', 'id'=>'email') ) ?>
       <span style = "color: red;"> *</span>
     </div>
 
     <div class="span-14 prepend-top">
       <?= form_label('Username:', 'user_name') ?>
-      <?= form_input('user_name', set_value('user_name'), 'class="nosave" id="user_name" maxlength="20"') ?>
+      <?= form_input('user_name', set_value('user_name'), 'class="nosave required" id="user_name" maxlength="20"') ?>
       <span style = "color: red;"> *</span>
     </div>
 
     <div class="span-14 prepend-top">
       <?= form_label('Password:', 'password') ?>
-      <?= form_password('password', '', 'class="required nosave" id="password"') ?>
+      <?= form_password('password', '', 'class="required nosave required" id="password"') ?>
       <span style = "color: red;"> *</span>
     </div>
 
     <div class="span-14 prepend-top">
       <?= form_label('Retype Password:', 'confirm_password') ?>
-      <?= form_password('confirm_password', '', 'class="nosave" id="confirm_password"') ?>
+      <?= form_password('confirm_password', '', 'class="nosave required" id="confirm_password"') ?>
       <span style = "color: red;"> *</span>
     </div>
   <? endif ?>
@@ -58,9 +58,9 @@
 
   <div class="span-14 prepend-top">
     <?= form_label('Phone Number:', 'country_code') ?></th>
-    <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave" id="country_code"') ?>
-    <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits nosave" id="area_code"') ?>
-    <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits nosave" id="number"') ?>
+    <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave required" id="country_code"') ?>
+    <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits nosave required" id="area_code"') ?>
+    <?= form_input('phone_number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits nosave required" id="number"') ?>
     <?= form_hidden('phone', $this->auth_user->address()->phone_number) ?>
     <span style = "color: red;"> *</span>
   </div>

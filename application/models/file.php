@@ -118,7 +118,7 @@ class File extends BaseModel
     array(
       'id'=>1,
       'contest_type'=>2,
-      'name'=>'certified-freelancer.jpg',
+      'name'=>'htw_logo.ai',
       'type'=>3
     )
   );
