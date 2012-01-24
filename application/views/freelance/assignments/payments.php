@@ -43,7 +43,8 @@
             $action_type = 'Payment';
             $action_approve = 'Release Payment';
             $action_cancel = 'Cancel Payment Request';
-            $action_final = 'Payment request';
+            $action_final = 'Payment';
+            $action_final .= ($invoice->action & 0x0100) ? ' request' : '';
           }
 
           $action_type .= ($invoice->action & 0x0100) ? ' request' : '';
@@ -72,16 +73,9 @@
               break;
 
             case Ledger::$_STATUS['pending'] :
-              if ($invoice->action & 0x0100)
-              {
-                $action = "$action_final approved";
-                $action_icon = 'ok';
-              }
-              else
-              {
-                $action = "$action_final successful";
-                $action_icon = 'ok';
-              }
+              $action = $action_final . ' ';
+              $action .= ($invoice->action & 0x0100) ? 'approved' : 'successful';
+              $action_icon = 'ok';
 
               $action2 = "Waiting for system";
               $action2_icon = 'pending';
@@ -95,7 +89,8 @@
               break;
 
             case Ledger::$_STATUS['completed'] :
-              $action = "$action_final approved";
+              $action = $action_final . ' ';
+              $action .= ($invoice->action & 0x0100) ? 'approved' : 'successful';
               $action_icon = 'ok';
 
               if ($invoice->action & 0x0001)
