@@ -2,7 +2,7 @@
   <div class="span-22 last append-bottom">
     <strong>Before you submit your design make sure to:</strong>
     <ul>
-      <li>Read the <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/brief/').$project->id ?>">design brief</a></li>
+      <li>Read the <a href="#" id="open-brief">design brief</a></li>
       <li>Review the project discussion</li>
       <li>Read the feedback on your previous entries</li>
     </ul>

@@ -107,10 +107,10 @@
             }
             elseif ($activityObject->type == 'p')
             {
-              $activityObject->type = 'Per Unit';  
+              $activityObject->type = 'Per Unit';
               $budget = "perunit";
             }
-            else 
+            else
             {
               $activityObject->type = 'Unspecified';
               $budget = '';
@@ -133,12 +133,12 @@
               case category::$_TYPES['dt_project']:
                 $class = 'design';
                 $contest_type = 'Design Contest';
-                $url = "/designtourney/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+                $url = "/designtourney/project/".url_title($activityObject->name)."/".$activityObject->id;
               break;
               case category::$_TYPES['idea_contest']:
                 $class = 'idea';
                 $contest_type = 'Idea Contest';
-                $url = "/idea-contests/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+                $url = "/idea-contests/project/".url_title($activityObject->name)."/".$activityObject->id;
               break;
             }
           break;
