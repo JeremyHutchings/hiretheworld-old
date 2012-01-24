@@ -39,13 +39,29 @@ class Invoice extends BaseModel
   var $_table;
 
   // action that created the invoice
+  // - bit positions (0..6 are subsystem-defined):
+  //   0  - escrow
+  //   1  - payment
+  //   2  -
+  //   3  -
+  //   4  -
+  //   5  -
+  //   6  -
+  //   7  - final payment
+  //   8  - freelancer initiated
+  //   9  - employer initiated
+  //   A  - system initiated
+  //   B  -
+  //   CF - subsystem enumeration:
+  //        - 1: contest
+  //        - 2: freelance
   static $_ACTION = array(
-    'undefined'   => 0x00,  // unknown reason for the invoice
-    'fr_escrow'   => 0x11,  // freelancer created escrow request
-    'fr_payment'  => 0x12,  // freelancer created payment request
-    'em_escrow'   => 0x21,  // employer initiated escrow funding
-    'em_payment'  => 0x22,  // employer initiated payment
-    'final'       => 0xa2,  // final payment
+    'undefined'     => 0x0000,  // unknown reason for the invoice
+    'fr_f_escrow'   => 0x2101,  // freelancer created escrow request
+    'fr_f_payment'  => 0x2102,  // freelancer created payment request
+    'fr_e_escrow'   => 0x2201,  // employer initiated escrow funding
+    'fr_e payment'  => 0x2202,  // employer initiated payment
+    'fr_final'      => 0x2282,  // final payment
   );
 
   public function __construct()
