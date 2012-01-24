@@ -34,11 +34,11 @@
           <? $thumbnail = get_link($container, $thumbBucket.'/'.$cur->id.'.png');
           ?>
           <?= form_hidden('link', $cur->file()->exists()?$cur->file()->link():'') ?>
-          <div class = "align-center portfolioFrame">
-            <a href="#" class = "portfolio-detail">
+          <a href="#" class = "portfolio-detail">
+            <div class = "align-center portfolioFrame">
               <img src = "<?=$thumbnail?>" />
-            </a>
-          </div>
+            </div>
+          </a>
           <? if( $edit ): ?>
             <a href = "#" class = "action small edit-portfolio">Edit</a>
             <a href = "#" class = "action small delete-portfolio">Delete</a>
