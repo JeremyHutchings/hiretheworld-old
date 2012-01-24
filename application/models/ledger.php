@@ -2383,7 +2383,7 @@ class Ledger extends BaseModel
       return false;
     }
 
-    $last_transaction_id = self::transferHelperPrimitive($target->credit, $target->user_id, $target->project_id, $target->type, $target->attr, $source->user_id, $source->project_id, $source->type, $source->attr, $source->currency, $note, null, $source->transaction_id);
+    $last_transaction_id = self::transferHelperPrimitive($target->credit, $target->user_id, $target->project_id, $target->type, $target->attr, $source->user_id, $source->project_id, $source->type, $source->attr, $source->currency, $note, $source->invoice_id, $source->transaction_id);
     if ($last_transaction_id === false)
     {
       return false;
@@ -4138,6 +4138,9 @@ class Ledger extends BaseModel
       }
 
       $source_project_id = $target_project_id;
+
+      $invoice_id = ($invoice_id === true) ? $transaction_id : $invoice_id;
+      $parent_id = ($parent_id === true) ? $transaction_id : $parent_id;
     }
 
     if ($source_attr !== $target_attr)
@@ -4149,6 +4152,9 @@ class Ledger extends BaseModel
       }
 
       $source_attr = $target_attr;
+
+      $invoice_id = ($invoice_id === true) ? $transaction_id : $invoice_id;
+      $parent_id = ($parent_id === true) ? $transaction_id : $parent_id;
     }
 
     if ($source_type !== $target_type)
@@ -4160,6 +4166,9 @@ class Ledger extends BaseModel
       }
 
       $source_type = $target_type;
+
+      $invoice_id = ($invoice_id === true) ? $transaction_id : $invoice_id;
+      $parent_id = ($parent_id === true) ? $transaction_id : $parent_id;
     }
 
     if ($source_user_id !== $target_user_id)
@@ -4171,6 +4180,9 @@ class Ledger extends BaseModel
       }
 
       $source_user_id = $target_user_id;
+
+      $invoice_id = ($invoice_id === true) ? $transaction_id : $invoice_id;
+      $parent_id = ($parent_id === true) ? $transaction_id : $parent_id;
     }
 
     return $transaction_ids;
@@ -4264,7 +4276,6 @@ class Ledger extends BaseModel
     $source->credit = 0;
     $source->attr = $source_attr;
     $source->note = $note;
-    $source->invoice_id = $invoice_id;
 
     if (!$source->save())
     {
@@ -4273,6 +4284,7 @@ class Ledger extends BaseModel
 
     // patch transaction_id into $source
     $source->transaction_id = $source->id;
+    $source->invoice_id = ($invoice_id === true) ? $source->id : $invoice_id;
     $source->parent_id = ($parent_id === true) ? $source->id : $parent_id;
 
     if (!$source->save())
@@ -4294,7 +4306,7 @@ class Ledger extends BaseModel
     $target->credit = $amount;
     $target->attr = $target_attr;
     $target->note = null;
-    $target->invoice_id = $invoice_id;
+    $target->invoice_id = $source->invoice_id;
     $target->parent_id = $source->parent_id;
 
     if (!$target->save())
