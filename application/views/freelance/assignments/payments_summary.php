@@ -5,22 +5,22 @@
 
   // get raw numbers for bar (order that elements are inserted into the
   // object will determine the bar rendering order)
-  $bar_labels->todate->label = 'Paid to Date';
+  $bar_labels->todate->label = 'Paid';
   $bar_labels->todate->source = 'to_date';
 
   $bar_labels->escrow->label = 'In Escrow';
   $bar_labels->escrow->source = 'escrow_payment_nooverlap';
 
-  $bar_labels->pending->label = 'Pending System';
+  $bar_labels->pending->label = 'Pending';
   $bar_labels->pending->source = 'pending';
 
-  $bar_labels->eproposed->label = 'Requested (escrow secured)';
+  $bar_labels->eproposed->label = 'Requested from Escrow';
   $bar_labels->eproposed->source = 'escrow_payment_overlap';
 
-  $bar_labels->nproposed->label = 'Requested (unsecured)';
+  $bar_labels->nproposed->label = 'Payment/Deposit Requested';
   $bar_labels->nproposed->source = 'payment_escrow_nooverlap';
 
-  $bar_labels->remaining->label = 'Amount Remaining';
+  $bar_labels->remaining->label = 'Remaining';
   $bar_labels->remaining->source = 'diff_total';
 
   $bar->todate = $ledger->to_date->raw;
