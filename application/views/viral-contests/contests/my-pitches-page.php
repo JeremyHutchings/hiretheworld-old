@@ -152,10 +152,6 @@
                   <div class="prepend-1 span-4">
                     Withdraw Entry
                   </div>
-                  <div class="prepend-12 portalButtons">
-                    <a href="#" class="current yes">Yes</a>
-                    <a href="#" class="action no left">No</a>
-                  </div>
                 </div>
                 <p class="prepend-1 prepend-top">
                   Are you sure you want to withdraw your video entry? This action cannot be undone.
@@ -244,14 +240,6 @@
                 <div class="portalHeaderEdit">
                   <div class="prepend-1 span-4">
                     Withdraw Pitch
-                  </div>
-                  <div class="prepend-12 portalButtons"> 
-                    <a href="#" class="current yes">
-                      Yes
-                    </a>
-                    <a href="#" class="action no left">
-                      No
-                    </a>
                   </div>
                 </div>
                 <p class="prepend-1 prepend-top">
