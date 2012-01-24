@@ -64,7 +64,8 @@ class VT_User extends HTW_User
 
   public function hasJoined($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
+    ( is_numeric($contest) )? $contest_id = $contest : $contest_id = $contest->id;
+    return $this->db->where( array('contest_id'=>$contest_id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
   }
 
   public function hasShared($contest)

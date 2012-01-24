@@ -1,0 +1,93 @@
+/*----------------------------------------
+ *
+ * Expandable Contest Brief style buttons
+ *
+ ----------------------------------------*/
+.expander {
+  position: relative;
+  margin-bottom: -2px;
+
+
+  -webkit-border-bottom-left-radius: 0;
+      -moz-border-radius-bottomleft: 0;
+          border-bottom-left-radius: 0;
+
+  -webkit-border-bottom-right-radius: 0;
+      -moz-border-radius-bottomright: 0;
+          border-bottom-right-radius: 0;
+
+  z-index: 1;
+}
+.expander:after {
+  content: " ";
+  position: absolute;
+  top: 32px;
+  left: 122px;
+  width: 11px;
+  height: 6px;
+  background: transparent url('/application/images/nav-arrow-up-white.png') no-repeat 100%;
+}
+.expander.closed:after {
+  content: " ";
+  position: absolute;
+  top: 32px;
+  left: 122px;
+  width: 11px;
+  height: 6px;
+  background: transparent url('/application/images/nav-arrow-down-white.png') no-repeat 100%;
+}
+
+.expander.frame {
+  border-bottom: 0;
+}
+
+#tabs.buttons {
+  padding: 1.2em;
+  margin-bottom: -2px;
+}
+
+.expander a {
+  font-size: 1.5em;
+  padding: 0.3em 3em 0.3em 1.7em;
+}
+
+
+
+.expander-content hr {
+  background-color: #d7d7d7;
+}
+.expander-content {
+  -webkit-border-top-left-radius: 0;
+      -moz-border-radius-topleft: 0;
+          border-top-left-radius: 0;
+}
+
+
+/*----------------------------------------
+ *
+ * Page specific styles - these will need to be updated
+ * to fit the page you're using the expander on.
+ *
+ ----------------------------------------*/
+
+/* Should be fixed width, to avoid it resizing when it expands/collapses */
+#brief-button a {
+  width: 100px;
+}
+
+#contest-button, #entry-button, #rate-button, #upgrade-button, #wrap-button {
+  padding: 6px 0px 5px 6px;
+}
+#contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a{
+  padding: 0.4em 1em;
+}
+#contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a {
+  font-size: 1.5em;
+}
+#contest-button {
+  position: relative;
+  left: -12px;
+}
+#button-controls {
+  padding: 8px;
+}

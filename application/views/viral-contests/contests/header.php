@@ -156,11 +156,9 @@
           <? if ( $this->auth_user->hasJoined( $contest ) ): ?>
             <? if ( $contest->allowEntries() ): ?>
               <a href="<?= site_url('viral-contests/contests/upload-entry/'.$contest->id) ?>" class="action upload-entry"><span class="upload align-left">upload<br/>video</span></a>
-              <? if ( $contest->allowPitches() ): ?>
-                <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
-              <? endif ?>
-            <? else: ?>
-              &nbsp;
+            <? endif ?>
+            <? if ( $contest->allowPitches() ): ?>
+              <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>
             <? endif ?>
           <? else: ?>
             <? if ( $contest->allowJoin() ): ?>
