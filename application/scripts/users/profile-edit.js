@@ -748,4 +748,9 @@ $(function(){
   $('#featured-skills-container a.add-info').live('click', function() {
     $('ul#tabs li#overview').click();
   });
+  
+  $('#portfolio-message').live('click', function(ev) {
+    ev.preventDefault();
+    $('a#add-info.portfolio-upload').click();
+  });
 })

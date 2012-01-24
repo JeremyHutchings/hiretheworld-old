@@ -209,8 +209,8 @@ div .divider {
 }
 
 #profile .portfolio #portfolio-box {
-  margin-right: 25px;
-  width: 200px;
+  margin-right: 10px;
+  width: 198px;
   height: 225px;
   display: inline-block;
   vertical-align: middle;
@@ -586,4 +586,13 @@ a.button.yellow
 #profile h2 {
   font-weight: inherit;
   font-size: inherit;
+}
+
+#profile #portfolio-message {
+  color:inherit;
+  text-decoration: none;
+}
+
+#profile #portfolio input[type="text"], #profile #portfolio textarea {
+  padding: 2px;
 }
