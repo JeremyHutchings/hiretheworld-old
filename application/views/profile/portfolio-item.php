@@ -8,19 +8,19 @@
 </div>
 <div class = "span-15">
   <? if(!empty($portfolio->title)): ?>
-    <div class = "span-15 header-lg">Title</div>
+    <h3 class = "span-15 header-lg">Title</h3>
     <div class = "span-15">
       <?= $portfolio->title ?>
     </div>
   <? endif ?>
   <? if(!empty($portfolio->description)): ?>
-    <div class = "span-15 header-lg">Description</div>
+    <h3 class = "span-15 header-lg">Description</h3>
     <div class = "span-15">
       <?= $portfolio->description ?>
     </div>
   <? endif ?>
   <? if(!empty($portfolio->category)): ?>
-    <div class = "span-15 header-lg">Category</div>
+    <h3 class = "span-15 header-lg">Category</h3>
     <div class = "span-15">
       <?
         $category->read($portfolio->category);
@@ -29,7 +29,7 @@
     </div>
   <? endif ?>
   <? if(!empty($portfolio->url)): ?>
-    <div class = "span-15 header-lg">URL</div>
+    <h3 class = "span-15 header-lg">URL</h3>
     <div class = "span-15">
       <a href = "<?= $portfolio->url ?>"><?= $portfolio->url ?></a>
     </div>
