@@ -533,10 +533,17 @@
     <? endif ?>
   </div>
   <div class="span-4 last">
-    <? if($this->auth_user->isProvider()): ?>
-      <? $this->load->view('announcements/prices-dropped'); ?>
-    <? else: ?>
-      <? $this->load->view('announcements/dashboard-welcome'); ?>
-    <? endif ?>
+    <? /** This is a temp solution for Viral Contests **
+
+      $menshealth = $this->load->model_temp('vt_contest');
+      $menshealth->read( 1 );
+
+     if( $this->auth_user->isProvider() or $this->auth_user->owns( $menshealth ) ):
+       $this->load->view('announcements/menshealth');
+     else:
+      <? $this->load->view('announcements/dashboard-welcome');
+     endif */
+      $this->load->view('announcements/menshealth');
+    ?>
   </div>
 </div>
