@@ -59,7 +59,7 @@
        $this->load->view('profile/updateChecklist') ?>
 </div>
 
-<? if ( $edit or ( count($portfolioObj->all($user)) > 0 ) ): ?>
+<? if ( count($portfolioObj->all($user)) > 0 ): ?>
   <div class ="span-7 portfolio" id = "sidebar-container">
     <div class = "span-7 header-lg header">
       <div class = "prepend-half">Portfolio</div>

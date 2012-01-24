@@ -39,8 +39,10 @@ $(function(){
       $('div#sidebar-container.portfolio').show();
       $('div#sidebar-container.feedback').hide();
     }
-    else
-      $('div#sidebar-container').hide();
+    else {
+      $('div#sidebar-container.portfolio').hide();
+      $('div#sidebar-container.feedback').show();
+    }
 
   });
 
