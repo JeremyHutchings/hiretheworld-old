@@ -134,7 +134,8 @@ class File extends BaseModel
     'ready'      => 0,  // file in the temp folder ready to be sent to S3
     'sent'       => 1,  // file was successfully sent to S3. We should have the file in both places at this point
     'locked'     => 2,  // file is being held in the HTW server's temp folder for some additinal processing (such as making a thumbnail)
-    'confirmed'  => 3   // file is double-checked with S3 and removed from the local temp folder
+    'confirmed'  => 3,  // file is double-checked with S3 and removed from the local temp folder
+    'broken'     => 4   // file doesn't exist on S3 nor in the local folder
   );
 
   public function __construct()
@@ -357,7 +358,19 @@ class File extends BaseModel
   {
     // We should not process locked files because we can't be sure that they are not currently being changed
     // Confirmed files also can't be sent to S3 because they are not supposed to have local copies
-    if( $this->is('locked') or $this->is('confirmed') ) return false;
+    if( $this->is('locked') or $this->is('confirmed') or $this->is('broken') ) return false;
+
+    // Check if the local file exists and mark non-existing files as broken
+    if( !file_exists($this->temp_path) )
+    {
+      // Although it should not happen, check S3: the file might be already there
+      if( !$this->checkOnS3() )
+      {
+        $this->status = self::$_STATUS['broken'];
+        $this->save();
+        return false;
+      }
+    }
 
     $ret = false;
     $ci = &get_instance();
@@ -425,8 +438,8 @@ class File extends BaseModel
 
   /**
    * marks file's database record as deleted. 
-   * WARNING: this method can also delete the file itself from S# repository if $deleteFromS3 is set to true.
-   * It is jighly advised NOT to use this option if possible
+   * WARNING: this method can also delete the file itself from S3 repository (if $deleteFromS3 == true).
+   * It is highly advised NOT to use this option at all
    * 
    * @param  {boolean} $deleteFromS3 : allows the file to be hard-deleted from the repository (optional, default false)
    * @return {boolean}
