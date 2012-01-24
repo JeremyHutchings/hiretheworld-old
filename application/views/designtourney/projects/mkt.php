@@ -227,6 +227,6 @@
   <? endif ?>
 
   <div class="align-center clear">
-    <a class="action append-bottom medium" href="<?= site_url('designtourney/projects/new') ?>">Start a <?= $button_label ?> Design Contest!</a>
+    <a class="action append-bottom medium" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Start a <?= $button_label ?> Design Contest!</a>
   </div>
 <? endif ?>

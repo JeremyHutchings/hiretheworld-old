@@ -1,4 +1,3 @@
-<? if( $project_type->name == 'Custom' ) $project_type->name = 'Custom design'; ?>
 <div id="create-brief">
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
@@ -7,6 +6,7 @@
       <p>Not what what you want? <a href="<?= site_url('designtourney/projects/new/?step=1', true) ?>" id="go-back">Go back and choose a different design contest.</a></p>
       <span class="ribbon-img-right"></span>
     </div>
+    <? if( $project_type->name == 'Custom' ) $project_type->name = 'Custom design'; ?>
     <div class="boxContent">
       <div class="prepend-top span-22 best-logo append-bottom">
         <h3> Describe the best <?=_htmltransform( strtolower( $project_type->name ) )?> design for your brand. </h3>

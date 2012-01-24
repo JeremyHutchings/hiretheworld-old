@@ -30,12 +30,12 @@
         in <strong><?= $project->length ?> days</strong>!
       </p>
       <p>
-        You too can get your perfect <?= strtolower($project->projectType()->_html->name) . ' ' .($name=='custom' ? 'design' : '') ?>! Set a budget, tell us what you want, and relax as you watch hundreds of <?= strtolower($project->projectType()->_html->name) ?> design concepts roll in. Entries arrive within hours, and our money-back guarantee ensures there is no risk. <a href="<?= site_url('designtourney/project/'.url_title($project->name).'/'.$project->id) ?>">Learn more.</a>
+        You too can get your perfect <?= strtolower($project->projectType()->_html->name) . ' ' .($name=='custom' ? 'design' : '') ?>! Set a budget, tell us what you want, and relax as you watch hundreds of <?= strtolower($project->projectType()->_html->name) ?> design concepts roll in. Entries arrive within hours, and our money-back guarantee ensures there is no risk. <a href="<?= site_url('how-it-works/contests-employers') ?>">Learn more.</a>
       </p>
     </div>
 
       <div class="span-14 prepend-top append-bottom prepend-1 align-center">
-        <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Start a <?= $button_label ?> Design Contest</a>
+        <a href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>" class="action large">Start a <?= $button_label ?> Design Contest</a>
         <br/>
         <? if( ($name == 'stationery') or (substr($name,-1,1) == 's') ): ?>
           <? $name_plural = $name; ?>

@@ -308,7 +308,7 @@ function get_assets($path)
           'viral-contests/contests/header.js',
           'viral-contests/contests/brief.js'
         );
-      $assets['style_sheets']= array_merge( $viewCSS, 
+      $assets['style_sheets']= array_merge( $viewCSS,
         array(
           'HTW/portal.css',
           'HTW/jqdialog.css',

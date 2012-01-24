@@ -46,7 +46,7 @@
     <? else: ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">
-        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= ($name=='custom' ? ucfirst($name).' Design' : ucfirst($name) ) ?> Now!</a>
+        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
       </div>
     <? endif ?>
   </div>
