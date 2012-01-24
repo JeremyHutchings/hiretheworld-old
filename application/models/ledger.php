@@ -86,6 +86,11 @@
  * Note: use floating point utilities at the end of this class for
  * comparisons to ensure consistent results.
  *
+ * methods that begin with x_ work on the self-joined version of the
+ * ledger table using the following view:
+ *
+ * SELECT src.id AS id, src.modified AS modified, src.transaction_id AS transaction_id, src.status AS status, src.type AS src_type, dst.type AS dst_type, src.user_id AS src_user_id, src.project_id AS src_project_id, dst.user_id AS dst_user_id, dst.project_id AS dst_project_id, src.currency AS currency, src.debit AS amount, src.attr AS src_attr, dst.attr AS dst_attr, src.payment_method_id AS payment_method_id, src.note AS note, src.invoice_id AS invoice_id, src.parent_id AS parent_id FROM ledger AS src INNER JOIN ledger AS dst ON src.transaction_id = dst.transaction_id AND src.id <> dst.id AND src.id = src.transaction_id
+ *
  * @package Application
  * @subpackage Models
  */
@@ -380,6 +385,20 @@ class Ledger extends BaseModel
   {
     $summary = self::summary($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     return ($summary === false) ? false : $summary->balance;
+  }
+
+  /**
+   * self joined version of balance
+   *
+   * Note that some combinations of parameters will produce a result
+   * that isn't very useful.
+   */
+  public static function x_balance($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type = false, $dst_type = false, $status = null, $currency = null, $src_attr = false, $dst_attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
+  {
+    $db = self::x_ledgerFilter($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
+    $summary = self::groupBySummaryHelper($db, null, null, true, false, true);
+
+    return (count($summary)) ? $summary[0]->balance : false;
   }
 
   /**
@@ -848,6 +867,19 @@ class Ledger extends BaseModel
   }
 
   /**
+   * self joined version of listTransactions
+   */
+  public static function x_listTransactions($src_user_id = false, $src_project_id = false, $dst_user_id = false, $dst_project_id = false, $src_type = false, $dst_type = false, $status = null, $currency = null, $src_attr = false, $dst_attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
+  {
+    $db = self::x_ledgerFilter($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
+    $db = self::x_stdSelect();
+
+    $results = $db->get()->result();
+
+    return (count($results)) ? $results : false;
+  }
+
+  /**
    * list matching transaction ids
    *
    * See method ledgerFilter for parameter definitions.
@@ -861,6 +893,34 @@ class Ledger extends BaseModel
   {
     $db = self::ledgerFilter($user_id, $project_id, $type, $status, $currency, $attr, $invoice_id, $parent_id, $exclude_attr);
     $results = $db->distinct()->select('transaction_id')->get()->result();
+
+    if (count($results))
+    {
+      $ci = &get_instance();
+      $ci->load->helper('array');
+
+      $temp_ids = extract_subelements_from_array($results, 'transaction_id');
+      $transaction_ids = array();
+      foreach ($temp_ids as $value)
+      {
+        $transaction_ids[$value] = $value;
+      }
+
+      return $transaction_ids;
+    }
+
+    return false;
+  }
+
+  /**
+   * self joined version of listTransactionIds
+   */
+  public static function x_listTransactionIds($src_user_id = false, $src_project_id = false, $dst_user_id = false, $dst_project_id = false, $src_type = false, $dst_type = false, $status = null, $currency = null, $src_attr = false, $dst_attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
+  {
+    $db = self::x_ledgerFilter($src_user_id, $src_project_id, $dst_user_id, $dst_project_id, $src_type, $dst_type, $status, $currency, $src_attr, $dst_attr, $invoice_id, $parent_id, $exclude_attr);
+    $db->select('src.transaction_id AS transaction_id');
+
+    $results = $db->get()->result();
 
     if (count($results))
     {
@@ -3687,6 +3747,171 @@ class Ledger extends BaseModel
   }
 
   /**
+   * self joined version of ledgerFilter
+   */
+  protected static function x_ledgerFilter($src_user_id = false, $src_project_id = false, $dst_user_id = false, $dst_project_id = false, $src_type = false, $dst_type = false, $status = null, $currency = null, $src_attr = false, $dst_attr = false, $invoice_id = false, $parent_id = false, $exclude_attr = null)
+  {
+    $ci = &get_instance();
+
+    if (is_array($src_user_id))
+    {
+      $ci->db->where_in('src.user_id', $src_user_id);
+    }
+    elseif ($src_user_id !== false)
+    {
+      $ci->db->where('src.user_id', $src_user_id);
+    }
+
+    if (is_array($src_project_id))
+    {
+      $ci->db->where_in('src.project_id', $src_project_id);
+    }
+    elseif ($src_project_id !== false)
+    {
+      $ci->db->where('src.project_id', $src_project_id);
+    }
+
+    if (is_array($dst_user_id))
+    {
+      $ci->db->where_in('dst.user_id', $dst_user_id);
+    }
+    elseif ($dst_user_id !== false)
+    {
+      $ci->db->where('dst.user_id', $dst_user_id);
+    }
+
+    if (is_array($dst_project_id))
+    {
+      $ci->db->where_in('dst.project_id', $dst_project_id);
+    }
+    elseif ($dst_project_id !== false)
+    {
+      $ci->db->where('dst.project_id', $dst_project_id);
+    }
+
+    if (is_array($src_type))
+    {
+      $ci->db->where_in('src.type', $src_type);
+    }
+    elseif ($src_type !== false)
+    {
+      $ci->db->where('src.type', $src_type);
+    }
+
+    if (is_array($dst_type))
+    {
+      $ci->db->where_in('dst.type', $dst_type);
+    }
+    elseif ($dst_type !== false)
+    {
+      $ci->db->where('dst.type', $dst_type);
+    }
+
+    $status = (is_null($status)) ? self::$_STATUS['completed'] : $status;
+    if (is_array($status))
+    {
+      $ci->db->where_in('src.status', $status);
+    }
+    elseif ($status !== false)
+    {
+      $ci->db->where('src.status', $status);
+    }
+
+    if ($currency !== false)
+    {
+      $ci->db->where('src.currency', self::currency($currency));
+    }
+
+    // if $attr is an array, sum up all the attribute flags and see if
+    // any of the attributes are set, else match all attributes
+    if (is_array($src_attr))
+    {
+      $flags = 0;
+      foreach ($src_attr as $flag)
+      {
+        $flags += is_numeric($flag) ? $flag : self::$_ATTR[$flag];
+      }
+
+      $ci->db->where("(src.attr & $flags) > 0");
+    }
+    elseif (!empty($src_attr))
+    {
+      $src_attr = (int)$src_attr;
+      $ci->db->where("(src.attr & $src_attr) = $src_attr");
+    }
+
+    if (is_array($dst_attr))
+    {
+      $flags = 0;
+      foreach ($dst_attr as $flag)
+      {
+        $flags += is_numeric($flag) ? $flag : self::$_ATTR[$flag];
+      }
+
+      $ci->db->where("(dst.attr & $flags) > 0");
+    }
+    elseif (!empty($dst_attr))
+    {
+      $dst_attr = (int)$dst_attr;
+      $ci->db->where("(dst.attr & $dst_attr) = $dst_attr");
+    }
+
+    if ($invoice_id !== false)
+    {
+      $ci->db->where('src.invoice_id', $invoice_id);
+    }
+
+    if ($parent_id !== false)
+    {
+      $ci->db->where('src.parent_id', $parent_id);
+    }
+
+    // if $exclude_attr is an array, sum up all the attribute flags and
+    // see if any of the attributes are not set, else check to see if
+    // all attributes are cleared
+    if (is_null($exclude_attr))
+    {
+      $exclude_attr = self::$_ATTR['reversed'];
+      $ci->db->where("(src.attr & $exclude_attr) = 0");
+      $ci->db->where("(dst.attr & $exclude_attr) = 0");
+    }
+    elseif (is_array($exclude_attr))
+    {
+      $flags = 0;
+      foreach ($exclude_attr as $flag)
+      {
+        $flags += is_numeric($flag) ? $flag : self::$_ATTR[$flag];
+      }
+
+      $ci->db->where("(src.attr & $flags) <> $flags");
+      $ci->db->where("(dst.attr & $flags) <> $flags");
+    }
+    elseif (!empty($exclude_attr))
+    {
+      $exclude_attr = (int)$exclude_attr;
+      $ci->db->where("(src.attr & $exclude_attr) = 0");
+      $ci->db->where("(dst.attr & $exclude_attr) = 0");
+    }
+
+    $self = new self;
+    $ci->db->from($self->_table . ' AS src')->join($self->_table . ' AS dst', 'src.transaction_id = dst.transaction_id AND src.id <> dst.id AND src.id = src.transaction_id');
+
+    return $ci->db;
+  }
+
+  /**
+   * standard select for x_ledger methods
+   */
+  protected static function x_stdSelect()
+  {
+    $ci = &get_instance();
+
+    $ci->db->select('src.id AS id, src.modified AS modified, src.transaction_id AS transaction_id, src.status AS status, src.type AS src_type, dst.type AS dst_type, src.user_id AS src_user_id, src.project_id AS src_project_id, dst.user_id AS dst_user_id, dst.project_id AS dst_project_id, src.currency AS currency, src.debit AS amount, src.attr AS src_attr, dst.attr AS dst_attr, src.payment_method_id AS payment_method_id, src.note AS note, src.invoice_id AS invoice_id, src.parent_id AS parent_id');
+
+    return $ci->db;
+  }
+
+  /**
    * helper method used by *Summaries methods that need to group by
    * $group_by
    *
@@ -3703,6 +3928,8 @@ class Ledger extends BaseModel
    * If $balance_only is true, return the balance value only instead of
    * a summary object.
    *
+   * If $xmode is true, summarize the 'amount' field only.
+   *
    * Returns array of (group_by_field => summary_object).
    *
    * @param object
@@ -3710,9 +3937,10 @@ class Ledger extends BaseModel
    * @param mixed string|array
    * @param bool
    * @param bool
+   * @param bool
    * @return array
    */
-  protected static function groupBySummaryHelper($db, $group_by = null, $group_null = null, $zero_balances = false, $balance_only = false)
+  protected static function groupBySummaryHelper($db, $group_by = null, $group_null = null, $zero_balances = false, $balance_only = false, $xmode = false)
   {
     // group fields and include grouped fields in query
     if (!empty($group_by))
@@ -3751,8 +3979,14 @@ class Ledger extends BaseModel
     // make sure $group_null is initialized because we'll be using it
     // later
     $group_null = (is_array($group_null)) ? $group_null : array();
-
-    $results = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
+    if ($xmode)
+    {
+      $results = $db->select('COUNT(*) AS `count`')->select_sum('src.debit')->get()->result();
+    }
+    else
+    {
+      $results = $db->select('COUNT(*) AS `count`')->select_sum('debit')->select_sum('credit')->get()->result();
+    }
 
     // construct multi-dimensional return array
     $arr = array();
@@ -3761,9 +3995,17 @@ class Ledger extends BaseModel
       $obj = new stdClass();
 
       $obj->count = (int)$result->count;
-      $obj->debit = (empty($result->debit)) ? 0 : self::roundExternal($result->debit);
-      $obj->credit = (empty($result->credit)) ? 0 : self::roundExternal($result->credit);
-      $obj->balance = self::roundExternal($obj->credit - $obj->debit);
+
+      if ($xmode)
+      {
+        $obj->balance = (empty($result->debit)) ? 0 : self::roundExternal($result->debit);
+      }
+      else
+      {
+        $obj->debit = (empty($result->debit)) ? 0 : self::roundExternal($result->debit);
+        $obj->credit = (empty($result->credit)) ? 0 : self::roundExternal($result->credit);
+        $obj->balance = self::roundExternal($obj->credit - $obj->debit);
+      }
 
       $balance = $obj->balance;
       $obj = ($balance_only) ? $balance : $obj;
