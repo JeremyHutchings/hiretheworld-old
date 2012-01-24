@@ -88,6 +88,11 @@ function updateSection(section, name, id) {
       }
     });
 
+    if(name == 'portfolio')
+    {
+      $('#portfolio-message').hide();
+    }
+
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
 
@@ -114,6 +119,10 @@ function updateSection(section, name, id) {
       section.prev('#body').show();
       section.parents('div#section-container').find('a.add-info').show();
       section.parents('div#section-container').find('a.icon').removeClass('active');
+      if(name == 'portfolio')
+      {
+        $('#portfolio-message').show();
+      }
     });
   });
 }
