@@ -117,8 +117,8 @@ class Invoice extends BaseModel
     {
       $this->setModified();
 
-      $this->user_id = $this->assignment->client()->id;
-      $this->project_id = $this->assignment->project_get_project_id();
+      $this->user_id = $assignment->client()->id;
+      $this->project_id = $assignment->project_get_project_id();
     }
 
   }

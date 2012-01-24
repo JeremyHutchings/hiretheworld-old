@@ -695,7 +695,7 @@ class Applications extends CI_Controller {
    * @param string
    * @return bool
    */
-  protected function addEscrowFunds($assignment, $amount, $note)
+  protected function addEscrowFunds($assignment, $amount, $note = null, $invoice_id = null, $parent_id = null)
   {
     // get ids
     $employer_id = $assignment->job()->owner_id;
@@ -710,12 +710,12 @@ class Applications extends CI_Controller {
     // fund escrow
     if (Ledger::ge($default_balance, $amounts->total))
     {
-      Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note, null, null, true, false);
+      Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note, $invoice_id, $parent_id, true, false);
       return true;
     }
     else
     {
-      Ledger::pendingTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, null, null, true, true, true);
+      Ledger::pendingTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice_id, $parent_id, true, true, true);
       return false;
     }
 
@@ -743,8 +743,16 @@ class Applications extends CI_Controller {
           $amount = $this->application->terms()->upfront_payment;
           $note = 'Negotiated initial deposit into escrow';
 
+          $this->load->model('invoice', 'invoice', true);
+          $this->invoice->clear();
+          $this->invoice->setRawAmount($assignment, $amount);
+          $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
+          $this->invoice->note = $note;
+          $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->save();
+
           $amounts = $this->rawAmountParts($assignment, $amount);
-          $this->addEscrowFunds($assignment, $amount, $note);
+          $this->addEscrowFunds($assignment, $amount, $note, $this->invoice->id);
 
           $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->total));
 
