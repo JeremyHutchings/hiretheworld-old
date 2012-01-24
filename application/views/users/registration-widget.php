@@ -57,9 +57,9 @@
 
     <div class="span-14 prepend-top">
       <?= form_label('Phone Number:', 'country_code') ?></th>
-      <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave" id="country_code"') ?>
-      <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits nosave" id="area_code"') ?>
-      <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits nosave" id="number"') ?>
+      <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave required" id="country_code"') ?>
+      <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits nosave required" id="area_code"') ?>
+      <?= form_input('phone_number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits nosave required" id="number"') ?>
       <?= form_hidden('phone', $this->auth_user->address()->phone_number) ?>
       <span style = "color: red;"> *</span>
     </div>
@@ -106,9 +106,9 @@
 
     <div class="span-14 prepend-top">
       <?= form_label('Phone Number:', 'country_code') ?></th>
-      <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave" id="country_code"') ?>
-      <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits nosave" id="area_code"') ?>
-      <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits nosave" id="number"') ?>
+      <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave required" id="country_code"') ?>
+      <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code digits nosave required" id="area_code"') ?>
+      <?= form_input('phone_number', $this->auth_user->address()->phoneNumber(), 'class="local-number digits nosave required" id="number"') ?>
       <?= form_hidden('phone', $this->auth_user->address()->phone_number) ?>
       <span style = "color: red;"> *</span>
     </div>
