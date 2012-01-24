@@ -1,0 +1,24 @@
+.highlight
+{
+	background: #FEFF88 !important;
+	font-weight: bold;
+}
+
+
+#sharing-table a {color: #000; text-decoration: none;}
+#sharing-board {float: left;}
+#virality-board {float: left;clear: left;}
+#virality-table img {width: 40px;height: 30px;}
+
+.sharing-chart,.virality-chart {float: left;}
+#datepickers
+{
+	float: right;
+}
+
+#datepickers .datepicker
+{
+	border: 1px solid lightgrey;
+	padding: 5px;
+	width: 100px;
+}
