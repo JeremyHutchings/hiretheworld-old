@@ -446,6 +446,9 @@ class File extends BaseModel
    */
   public function delete($deleteFromS3 = false)
   {
+    // We can not delete a non-existing record
+    if( !$this->exists() ) return false;
+
     $this->deleted = 1;
 
     if ( $deleteFromS3 == true )
