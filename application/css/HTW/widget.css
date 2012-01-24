@@ -265,7 +265,6 @@
 
 .widget.announcement {
   background-color: #91D4FE;
-  border: solid 1px #0978BE;
   -webkit-border-radius: 0;
   -khtml-border-radius: 0;
   -moz-border-radius: 0;
@@ -303,8 +302,7 @@
 .widget.announcement.menshealth a.action {
   padding: 10px 20px 10px 20px;
   position: relative;
-  top: 200px;
-  left: 15px;
+  top: 150px;
 }
 
 .widget.announcement.menshealth h5{
@@ -319,4 +317,5 @@
 .widget.announcement.menshealth p{;
   font-size:120%;
   color:#0978BE;
+  line-height: 25px;
 }
