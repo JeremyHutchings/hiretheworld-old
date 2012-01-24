@@ -151,7 +151,7 @@
           <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
         </div>
         <div class = "span-11 last bold">
-          What is the Position Title you would like to give for this job?
+          What is the Position Title you would like to give for this job?<a href="#" class="zenhelp" title="A descriptive position title will help you keep track of multiple jobs."></a>
         </div>
         <div class = "span-11 last">
           <?= form_input('provider_title',$job->title,'class = "span-7" maxlength = "100"') ?>
@@ -211,7 +211,7 @@
           </div>
         </div>
         <div class = "span-11 prepend-top last">
-          Would you like to keep this job open to accept more applicants or close the job posting? (You can always repost it later)
+          Would you like to keep this job open to accept more applicants or close the job posting? (You can always repost it later)<a href="#" class="zenhelp" title="If you select “I want more applicants” your job will remain public."></a>
         </div>
         <div class = "span-11 last">
           <div class = "span-5 last">

@@ -47,11 +47,13 @@
               </div>
             </div>
             <div class="span-7 last hidden pitch_right">
-              <div>
-                <strong>File attached:</strong>
-                <br />
-                <a href="<?= $pitch->file->link() ?>"><?= $pitch->file->name; ?></a>
-              </div>
+                <div>
+                  <strong>File attached:</strong>
+                  <br />
+                  <? if( $pitch->file()->exists() ): ?>
+                    <a href="<?= $pitch->file()->link() ?>"><?= $pitch->file()->name; ?></a>
+                  <? endif ?>
+                </div>
               <div class="prepend-top">
                 <strong>Additional URLs:</strong>
                 <br />
@@ -63,10 +65,6 @@
 						</div>
             <div class="hidden reply-form prepend-top">
               <div class="portalHeaderEdit">
-								<div class="prepend-1 portalButtons">
-									<a href="#" class="action reply-submitter left">Submit</a>
-									<a href="#" class="action cancel-reply left">Cancel</a>
-								</div>
               </div>
               <form method="post" action="<?= HTW.'viral-contests/contests/processReply' ?>" method="post" class="reply-msg">
                 <div class="prepend-1">
@@ -83,8 +81,8 @@
                 </div>
               </form>
             </div>
+            <a href="#" class="expand-link">expand </a>
           </div>
-          <a href="#" class="expand-link">expand </a>
         </div>
       <? endforeach; ?>
     <? endif ?>
