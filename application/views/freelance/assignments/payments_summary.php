@@ -116,7 +116,7 @@
       <? if ($this->auth_user->owns($job)): ?>
         <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Fund Escrow</a>
       <? else: ?>
-        <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Deposit</a>
+        <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
       <? endif ?>
     <? endif ?>
   </div>
