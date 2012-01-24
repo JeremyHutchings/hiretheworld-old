@@ -14,6 +14,8 @@ class Comment extends BaseModel
   /** @var integer comment id */
   var $id;
   /** @var integer */
+  var $parent_id;
+  /** @var integer */
   var $user_id;
   /** @var string */
   var $body;
@@ -162,6 +164,19 @@ class Comment extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  /**
+   * returns an array with children comments
+   * @return array
+   */
+  public function getChildren($deleted)
+  {
+    if (empty($deleted) )
+    {
+      $this->db->where(array('comments.deleted'=> 0));
+    }
+    return $this->db->where(array('parent_id'=>$this->id))->order_by('date','asc')->get('comments')->result();
+  }
+
    /**
    * adds a comment's data for a design contest designer into the dt_designs_comments table
    *
@@ -194,6 +209,17 @@ class Comment extends BaseModel
   {
     $this->save();
     $this->db->insert( 'dt_projects_comments', array('comment_id'=>$this->id, 'project_id'=>$project->id) );
+  }
+
+   /**
+   * adds a comment's data for a job posting into the fr_job_comments table
+   *
+   * @param object $project
+   */
+  public function toJob($job)
+  {
+    $this->save();
+    $this->db->insert( 'fr_job_comments', array('comment_id'=>$this->id, 'job_id'=>$job->id) );
   }
 
   /**

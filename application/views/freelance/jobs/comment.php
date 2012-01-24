@@ -73,7 +73,7 @@
       <div class="span-21">
         <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
       </div>
-      <div class="<?= $box_span ?>">
+      <div class="span-19">
         <form class="reply-form" action="<?= site_url('freelance/comments/add/') ?>" method="post">
           <?= form_textarea('body', '', 'class="span-17 chat box"') ?>
           <?= form_hidden('job_id',$job->id) ?>

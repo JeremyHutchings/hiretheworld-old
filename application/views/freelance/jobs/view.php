@@ -72,4 +72,7 @@
       <p><?= commaDelimit( $job->skills(),'name' ) ?></p>
     </div>
   </div>
+
+  <?= $this->load->view('jobs/discussion-board') ?>
+
 </div>

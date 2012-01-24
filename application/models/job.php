@@ -1135,6 +1135,27 @@ class Job extends BaseProject
   }
 
   /**
+   * Return all top-level (no parents) comments for this job.
+   *
+   * @return array : stdClass (comments)
+   */
+  public function comments($deleted = 0)
+  {
+    if( !isset($this->_custom_vars['_comments']) )
+    {
+      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.parent_id' => null);
+      if (empty($deleted) )
+      {
+        $conditions['comments.deleted'] = 0;
+      }
+
+      $this->_comments = $this->db->select('comments.*')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
+      $this->_custom_vars['_comments'] = true;
+    }
+    return $this->_comments;
+  }
+
+  /**
    * Retrieves 6 jobs for the footer display.
    *
    * @return array : stdClass (fr_jobs)
