@@ -1316,7 +1316,8 @@ class VT_Contest extends BaseProject
 
   public function allowPitches()
   {
-    return $this->enable_pitches;
+    $today_is_before_tracking_period = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    return $this->enable_pitches and $today_is_before_tracking_period;
   }
 
   public function adjustment()
