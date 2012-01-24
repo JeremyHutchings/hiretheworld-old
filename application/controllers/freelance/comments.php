@@ -44,7 +44,54 @@ class Comments extends CI_Controller {
     $this->comment->populate( $this->input );
     if($this->job->exists() && $this->job->isVisible())
     {
-      $this->comment->toJob($this->job);
+      //Add the notifications
+      $this->load->model('notification', 'notification', true);
+
+      if(isset($this->comment->parent_id) and !empty($this->comment->parent_id))
+      {
+        //This is a reply to a comment notify the poster
+        $this->load->model('comment','parent_comment', true);
+        $this->parent_comment->read($this->comment->parent_id);
+
+        $this->notification->commentReply($this->comment,$this->parent_comment, 'freelance', 'freelance/jobs/view' . $this->job->id);
+      }
+      else
+      {
+        // New question notification for the employer
+        if( $this->job->owner()->id != $this->comment->user_id)
+        {
+          $this->notification->questionForEmployer($this->job, $this->comment);
+        }
+        else if($this->job->owner()->id == $this->comment->user_id)
+        {
+          $this->load->model('candidate', 'candidate', true);
+          $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
+
+          //Log should be here and not in notification model, so that it is only processed once per job edit
+          $this->job->logClassMessage(Job::$_LOG_TYPES['job_clarification_posted']);
+
+          foreach( $candidates as $candidate )
+          {
+            $this->candidate->load($candidate);
+            $this->notification->jobClarificationPosted($this->job, $this->candidate);
+          }
+        }
+      }
+
+      
+      $anonymous = ($this->input->post('anonymous') == 'yes');
+      if($anonymous)
+      {
+        //Send the email
+        $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+        $data['subject'] = 'Anonymous Comment';
+        $data['view'] = 'emails/admin/anonymous-comment';
+        $data['comment'] = $this->comment;
+        $data['job'] = $this->job;
+        sendEmail($data);
+      }
+
+      $this->comment->toJob($this->job, $anonymous);
       $this->session->set_usermsg(2, 'Your comment has been sent.');
     }
    

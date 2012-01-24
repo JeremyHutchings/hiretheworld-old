@@ -27,3 +27,12 @@
 .board-title {
 	font-size: 200%;
 }
+
+#anonymous-checkbox
+{
+	clear: both;
+}
+#anonymous-checkbox input[type="checkbox"]
+{
+	float: left;
+}

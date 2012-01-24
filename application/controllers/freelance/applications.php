@@ -78,12 +78,20 @@ class Applications extends CI_Controller {
 
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
+      $this->load->model('comment', 'job_comment', true);
+      $this->load->model('comment', 'parent_comment', true);
+
       $this->load->model('contract_terms');
       $this->load->model('file');
 
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
+      
+      $data['job_comments'] = $this->job->comments($this->auth_user->isAdministrator());
+      $data['job_commentObject'] = $this->job_comment;
+      $data['job_parentObject'] = $this->parent_comment;
+      
       $data['assignment'] = $this->assignment;
       $data['fileObj'] = $this->file;
 

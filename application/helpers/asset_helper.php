@@ -799,7 +799,7 @@ function get_assets($path)
       }
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css', 'freelance/interview.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css', 'freelance/interview.css','freelance/comments.css'));
       $assets['scripts'] = array('freelance/applications/view.js', 'HTW/zenhelp.js');
       break;
 

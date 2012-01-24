@@ -111,6 +111,7 @@ class Job extends BaseProject
     'job_has_expired'         => 12,    //Type for when job has expired
     'admin_delete'            => 25,    //Admin deleted this job
     'job_criteria_changed'    => 101,   //The job has been edited
+    'job_clarification_posted'=> 102,   //Job Clarification Posted
     'new_invitee'             => 110,   //Someone has been invited to the job. Invitee id in message text
   );
 
@@ -1143,7 +1144,7 @@ class Job extends BaseProject
   {
     if( !isset($this->_custom_vars['_comments']) )
     {
-      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.parent_id' => null);
+      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.parent_id' => null, 'fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation']);
       if (empty($deleted) )
       {
         $conditions['comments.deleted'] = 0;

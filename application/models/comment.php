@@ -35,12 +35,20 @@ class Comment extends BaseModel
   static $_LOG_TYPES = array (
     'comment_to_designer'         => 51,    //Comment made to designer. Project id and entry id in message text
     'comment_to_owner'            => 52,    //Comment made to contest owner. Project id and entry id in message text
+    'comment_reply'               => 53,    //Comment Reply. 
     'wrapup_comment_to_designer'  => 61,    //Comment made to winning designer during wrapup. Project id and entry id in message text
     'wrapup_comment_to_owner'     => 62,    //Comment made to owner during wrapup. Project id and entry id in message text
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'chat_message'                => 140,   //A chat message has been sent. Check message text for job id, application id and sender id.
     'assignment_comment'          => 170,   //A comment has been left on a contract. Job id, Assignment id and sender id in message text
+    'question_posted'             => 180,   //A new question has been posted on a job. Job id is in the message text
   );
+
+  static $_ANONYMOUS_COMMENT_STATUS = array(
+      'not_anonymous'     => 0,
+      'in_moderation'     => 1,
+      'approved'          => 2
+    );
 
   /**
    * calls parent constructor to construct a table named comments
@@ -216,10 +224,21 @@ class Comment extends BaseModel
    *
    * @param object $project
    */
-  public function toJob($job)
+  public function toJob($job, $isAnonymous=false)
   {
     $this->save();
-    $this->db->insert( 'fr_job_comments', array('comment_id'=>$this->id, 'job_id'=>$job->id) );
+    $values = array('comment_id'=>$this->id, 'job_id'=>$job->id);
+    if($isAnonymous === true)
+    {
+
+      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['in_moderation'];
+    }
+    else
+    {
+      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous']; 
+    }
+
+    $this->db->insert( 'fr_job_comments', $values );
   }
 
   /**

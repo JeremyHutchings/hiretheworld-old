@@ -1,10 +1,11 @@
   <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
-  <? $comment = $commentObject->load($comment) ?>
+  <? $job_commentObject->clear(); ?>
+  <? $comment = $job_commentObject->load($comment) ?>
   <? if (isset($reply) && $reply == true) {
       $comment_span = 'span-19';
       $box_span = 'span-19';
       $header_span =  'span-17';
-      $parent = $parentObject->load($parent);
+      $parent = $job_parentObject->load($parent);
     }
     else
     {
