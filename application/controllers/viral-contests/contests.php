@@ -138,32 +138,15 @@ class Contests extends CI_Controller
     $this->contest->saveGeoBonuses($this->input->post('country'), $this->input->post('point_multiplier'));
     $this->contest->saveCriterias($this->input->post('criteria'));
     $this->contest->saveTones($this->input->post('tone_and_manner'));
-    if( !empty($_FILES['logo']) and $_FILES['logo']['size'] > 0 )
+    // Save file if necessary
+    if( !empty( $_FILES ) and !empty($_FILES['logo']['name']) )
     {
-      if ( !$this->upload->do_upload('logo') )
-        $errors = $this->upload->display_errors();
-      else
-      {
-        $this->file->type = $this->file->type('vcbl')->id;
-        $this->file->source_id= $this->contest->id;
-        $this->file->save($this->upload->data());
-        $this->contest->logo_id = $this->file->id;
-        $this->contest->save();
-      }
+      $this->load->model('file');
+      $ret = $this->file->upload('logo', $this->contest, 'vcbl');
     }
     unset($_FILES['logo']);
     foreach($_FILES as $key=>$val)
-    {
-      if( !$this->upload->do_upload($key) )
-        $errors = $this->upload->display_errors();
-      else
-      {
-        $this->file->clear();
-        $this->file->type = $this->file->type('vcbf')->id;
-        $this->file->source_id= $this->contest->id;
-        $this->file->save( $this->upload->data(), false );
-      }
-    }
+      $ret = $this->file->upload($key, $this->contest, 'vcbf');
     $file_formats = explode(', ', $this->input->post('file_formats'));
     $this->contest->saveFileFormats( $file_formats );
     $this->contest->saveMustHaves( $this->input->post('must_have'), $this->input->post('other_must_have') );
@@ -208,7 +191,7 @@ class Contests extends CI_Controller
       {
         $this->load->model('file');
         $this->file->read( $file_id );
-        $this->contest->read($this->file->project_id);
+        $this->contest->read($this->file->source_id);
         if ( $this->auth_user->owns($this->contest) )
         {
           $this->file->delete();
