@@ -204,7 +204,7 @@ class VT_Contest extends BaseProject
     if ( $what == 'viral' or $what == 'video' )
       return $what == $this->contestType();
     if ( $what == 'available' )
-      return ( $this->status == array_search($what, self::$_STATUSES) and time_compare(date('Y-m-d'), '>=', $this->start_date));
+      return ( $this->status == array_search($what, self::$_STATUSES) );
     else
       return $this->status == array_search($what, self::$_STATUSES);
   }
