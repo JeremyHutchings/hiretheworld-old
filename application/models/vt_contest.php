@@ -345,23 +345,11 @@ class VT_Contest extends BaseProject
 
   public function logo()
   {
-    $index = '_logo_'.$this->id;
-    if ( !isset( $this->_custom_vars[$index] ) )
-    {
-      $name = $index.'_model';
-      $ci = &get_instance();
-      $ci->load->model('file', $name, true);
-      $ci->$name->read( $this->logo_id );
-      if ( $ci->$name->deleted )
-      {
-        $this->logo_id = '(null)';
-        $this->save();
-        $ci->$name->clear();
-      }
-      $this->$index = $ci->$name;
-      $this->_custom_vars[$index] = true;
-    }
-    return $this->$index;
+    $ci = &get_instance();
+    $logo = $ci->load->model_temp('file');
+    $type = $logo->type('vcbl');
+    $logo->read( array('source_id'=>$this->id, 'type'=>$type->id, 'deleted'=>0) );
+    return $logo;
   }
 
   public function directorsPackage()
