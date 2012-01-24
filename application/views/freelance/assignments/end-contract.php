@@ -53,7 +53,7 @@
         <? endif ?>
 
         <? if (($amount_unpaid > 0) && ($amount_unapproved > 0)): ?>
-          <p>In addition to your final payment, you also have <strong><?= money($amount_unapproved) ?></strong> in outstanding escrow and payment requests.  These will automatically be approved with your final payment.</p>
+          <p>In addition to your final payment, you also have <strong><?= money($amount_unapproved) ?></strong> in outstanding escrow and payment requests.  These will automatically be approved and transferred to the contractor with your final payment.</p>
         <? elseif ($amount_unapproved > 0): ?>
           <p>You have <strong><?= money($amount_unapproved) ?></strong> in outstanding escrow and payment requests.  These will automatically be approved with your final payment.</p>
         <? endif ?>

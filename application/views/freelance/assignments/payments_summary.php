@@ -163,26 +163,26 @@
     <div class="summary container span-4 last" id="summary-detail-<?= $key ?>">
       <div class="summary-title">
         <span class="summary title"><?= $bar_label->label ?>:</span>
-        <?= money($source->raw) ?>
+        <?= money(empty($source) ? 0 : $source->raw) ?>
       </div>
       <span class="span-3-5 last summary hr"><hr /></span>
       <div>
         <span class="span-2 last">Freelancer:</span>
-        <span class="span-2 last summary funds"><?= money($source->escrow) ?></span>
+        <span class="span-2 last summary funds"><?= money(empty($source) ? 0 : $source->escrow) ?></span>
       </div>
       <div>
         <span class="span-2 last">+ Fees:</span>
-        <span class="span-2 last summary funds"><?= money($source->htw) ?></span>
+        <span class="span-2 last summary funds"><?= money(empty($source) ? 0 : $source->htw) ?></span>
       </div>
       <? if ($role == 'employer'): ?>
         <div>
           <span class="span-2 last">+ Taxes:</span>
-          <span class="span-2 last summary funds"><?= money($source->tax) ?></span>
+          <span class="span-2 last summary funds"><?= money(empty($source) ? 0 : $source->tax) ?></span>
         </div>
         <span class="span-3-5 last summary hr"><hr /></span>
         <div>
           <span class="span-2 last">Total:</span>
-          <span class="span-2 last summary funds"><?= money($source->total) ?></span>
+          <span class="span-2 last summary funds"><?= money(empty($source) ? 0 : $source->total) ?></span>
         </div>
       <? endif ?>
     </div>

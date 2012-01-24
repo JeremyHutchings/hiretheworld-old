@@ -89,6 +89,8 @@ class Assignments extends CI_Controller {
     $proposed_freelancer = Ledger::summary($freelancer_id, $project_id, false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
 
     $pending = Ledger::summary(false, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
     $summary = Ledger::summary($employer_id, $project_id);
     $employer_paid = Ledger::summary($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['default']);
     $freelancer_paid = Ledger::summary($freelancer_id, $project_id);
@@ -106,6 +108,7 @@ class Assignments extends CI_Controller {
     $proposed_freelancer = $this->totalAmountParts($assignment, $proposed_freelancer->credit);
 
     $pending = $this->totalAmountParts($assignment, $pending->credit);
+    $pending_escrow = $this->totalAmountParts($assignment, $pending_escrow->credit);
     $summary = $this->totalAmountParts($assignment, $summary->balance);
 
     $to_date = $this->totalAmountParts($assignment, $employer_paid->debit);
@@ -149,6 +152,7 @@ class Assignments extends CI_Controller {
     $ledger->proposed_employer = $proposed_employer;
     $ledger->proposed_freelancer = $proposed_freelancer;
     $ledger->pending = $pending;
+    $ledger->pending_escrow = $pending_escrow;
     $ledger->summary = $summary;
     $ledger->to_date = $to_date;
     $ledger->diff_todate = $diff_todate;
@@ -458,7 +462,7 @@ class Assignments extends CI_Controller {
 
         $this->payments_data($data, $this->assignment);
 
-        $unapproved = $data['ledger']->proposed->raw;
+        $unapproved = $data['ledger']->proposed->raw + $data['ledger']->escrow_payment_nooverlap->raw + $data['ledger']->pending->raw;
         $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
 
         $unpaid = $data['ledger']->diff_total->raw + $data['ledger']->escrow_payment_overlap->raw;
@@ -1167,7 +1171,7 @@ class Assignments extends CI_Controller {
         Ledger::markTransferCompleted($proposed_ids);
 
         // create a new transaction of total amount
-        $unapproved = $data['ledger']->proposed->raw;
+        $unapproved = $data['ledger']->proposed->raw + $data['ledger']->escrow_payment_nooverlap->raw;
         $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
 
         $unpaid = 0;
@@ -1188,38 +1192,54 @@ class Assignments extends CI_Controller {
 
         $balance = Ledger::balance($employer_id, $project_id);
         $amounts = $this->rawAmountParts($this->assignment, $amount);
-        if (Ledger::ge($balance, $amounts->total))
+        if (Ledger::gt($amounts->total, 0))
         {
-          // enough funds in escrow: do a direct transfer
-          $this->transferEscrowFunds($this->assignment, $amounts->raw, $note);
-          Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
-        }
-        else
-        {
-          // not enough funds in escrow: transfer into escrow first
-          $amount_diff = $amounts->total - $balance;
-          $amounts_diff = $this->totalAmountParts($this->assignment, $amount_diff);
-
-          if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', true))
+          if (Ledger::ge($balance, $amounts->total))
           {
-            // project account is fully funded: do a direct transfer
+            // enough funds in escrow: do a direct transfer
+            $this->transferEscrowFunds($this->assignment, $amounts->raw, $note);
             Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
           }
           else
           {
-            // project account has a pending amount: queue up the rest
-            // and transfer the balance.
-            if (Ledger::gt($balance, 0))
+            // not enough funds in escrow: transfer into escrow first
+            $amount_diff = $amounts->total - $balance;
+            $amounts_diff = $this->totalAmountParts($this->assignment, $amount_diff);
+
+            if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', true))
             {
-              $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
-              $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note);
-              Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note);
+              // project account is fully funded: do a direct transfer
+              Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note);
+            }
+            else
+            {
+              // project account has a pending amount: queue up the rest
+              // and transfer the balance.
+              if (Ledger::gt($balance, 0))
+              {
+                $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
+                $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note);
+                Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note);
+              }
+
             }
 
           }
 
         }
 
+        // add transfers onto pending escrow funding transactions
+        if (Ledger::gt($data['ledger']->pending_escrow->total, 0))
+        {
+          // cancel out pending escrow deposits first
+          $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+          Ledger::reverseTransactionIds($tx_ids);
+
+          $this->addEscrowFunds($this->assignment, $data['ledger']->pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', true);
+          Ledger::withdrawProject($data['ledger']->pending_escrow->escrow, $freelancer_id, $project_id, null, $note);
+        }
+
+        // feedback messages
         if ($amount > 0)
         {
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total) . ' and ended the assignment "' . $this->assignment->application()->provider_title . '".');
