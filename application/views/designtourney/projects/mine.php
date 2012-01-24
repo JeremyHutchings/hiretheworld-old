@@ -68,7 +68,7 @@
           }
 
           else
-            $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/entries/'.$project->id );
+            $link = site_url( contest_uri( $project ) . 'project/'.url_title($project->name).'/'.$project->id );
         ?>
         <tr>
           <td class="span-7">
