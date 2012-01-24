@@ -106,7 +106,7 @@ function drawViralityChart(stats, chart_area) {
     pointSize: 5
   });
 }
-
+var stats = false;
 $(function()
 {
   $(".datepicker").each(function(index, element) {
@@ -133,6 +133,7 @@ $(function()
       else
       {
         drawChart(data, $("div.sharing-chart"));
+        stats = true;
       }
     });
 
@@ -151,8 +152,15 @@ $(function()
         else
         {
           drawViralityChart(data, $("div.virality-chart"));
+          stats = true;
         }
       });
+
+      //No stats to show, hide the date pickers
+      if(!stats)
+      {
+        $("#datepickers").hide();
+      }
   });
   $(".datepicker:first").change();
 });
