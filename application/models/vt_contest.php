@@ -871,7 +871,11 @@ class VT_Contest extends BaseProject
     }
     return $this->db->select('COUNT(*) as clicks, user_id, user_name', false)
                     ->join('users','users.id = vt_contests_shares.user_id')
-                    ->where( array('contest_id'=>$this->id, 'user_agent !='=>'bitlybot') )
+                    ->where( array('contest_id'=>$this->id) )
+                    ->not_like( 'user_agent', 'facebookexternal')
+                    ->not_like( 'user_agent', 'Python-urllib')
+                    ->not_like( 'user_agent', 'UnwindFetchor')
+                    ->not_like( 'user_agent', 'bot')
                     ->group_by('user_id')
                     ->order_by('clicks','desc')
                     ->get('vt_contests_shares')->result();
