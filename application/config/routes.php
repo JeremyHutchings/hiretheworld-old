@@ -142,6 +142,7 @@ $route['viral-contests/contests/upload-entry/(:num)'] = "viral-contests/contests
 $route['viral-contests/contests/approve-pitches/(:num)'] = "viral-contests/contests/approvePitches/$1";
 $route['viral-contests/contests/approve-videos/(:num)'] = "viral-contests/contests/approveVideos/$1";
 $route['viral-contests/contests/my-pitches/(:num)'] = "viral-contests/contests/myPitches/$1";
+$route['viral-contests/contests/leaderboards/(:num)'] = "viral-contests/contests/leaderboards/$1";
 $route['viral-contests/contests/client-analytics/(:num)'] = "viral-contests/contests/clientAnalytics/$1";
 $route['viral-contests/contests/submit-pitch/(:num)'] = "viral-contests/contests/submitPitch/$1";
 $route['viral-contests/contests/upload-entry/(:num)'] = "viral-contests/contests/uploadEntry/$1";

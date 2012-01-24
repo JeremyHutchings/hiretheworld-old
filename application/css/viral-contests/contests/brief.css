@@ -107,7 +107,7 @@
 #brief .prize .black
 {
   background: black;
-  color: white;
+  color: white !important;
   padding-left: 10px;
 }
 #brief .prize .white

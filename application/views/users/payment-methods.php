@@ -172,4 +172,10 @@
     <? endforeach ?>
     </tbody>
   </table>
+
+  <? if( count($methods) == 0 ): ?>
+  <div class="note">
+    Use the “Add new method” button above to begin the payment method validation process. Click <a href="http://hiretheworld.zendesk.com/entries/503609-how-do-i-add-a-payment-method" target="_blank">here</a> for more detailed instructions.
+  </div>
+  <? endif ?>
 </div>
