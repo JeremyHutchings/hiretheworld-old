@@ -517,6 +517,10 @@ img.badge {
   width: 300px;
 }
 
+.workroom .t-filler {
+  width: 10px;
+}
+
 /*----------------------------------------
  *
  * escrow pages layout

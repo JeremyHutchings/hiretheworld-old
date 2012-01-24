@@ -8,6 +8,7 @@
         <th class="t-action">Action</th>
         <th class="t-money">Escrow In</th>
         <th class="t-money">Paid Out</th>
+        <th class="t-filler">&nbsp;</th>
       </tr>';
     ?>
     <thead><?= $header ?></thead>
