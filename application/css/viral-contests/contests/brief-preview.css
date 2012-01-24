@@ -94,13 +94,6 @@
   margin: 0;
   vertical-align: middle;
 }
-#brief .upload
-{
-  background: url("/application/images/upload-arrow.png") no-repeat left center;
-  display: block;
-  margin-left: 15px;
-  padding-left: 35px;
-}
 /* font sizes */
 #brief .giant
 {
@@ -148,7 +141,7 @@
   background: url("/application/images/upload-arrow.png") no-repeat left center;
   display: block;
   margin-left: 15px;
-  padding-left: 35px;
+  padding-left: 25px;
 }
 #brief .download
 {
@@ -211,7 +204,7 @@
 #brief .prize .black
 {
   background: black;
-  color: white;
+  color: white !important;
   padding-left: 10px;
 }
 #brief .prize .white

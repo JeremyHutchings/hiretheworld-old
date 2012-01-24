@@ -406,7 +406,7 @@
                     </table>
                     <div class="append-bottom">
                       Each week the video with the most "View Points," the video with the most "Social Points," and the video with the most "Feedback Points" will earn a bonus for that category of points.
-                      The bonus will increase in magnitude with each passing week by <?= $contest->bonusPerWeek() ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
+                      The bonus will increase in magnitude with each passing week by <?= number_format( $contest->bonusPerWeek(), 2 )  ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
                     </div>
                     <div>
                       <div class="bold">
@@ -433,7 +433,7 @@
         <? endif ?>
         <? if ( $contest->prizeAmount('sharing') ): ?>
           <div class="portalBlock span-24">
-            <div class="portalHeader">Sharing Ranking</div>
+            <div id="sharing-ranking" class="portalHeader">Sharing Ranking</div>
             <div class="portalContent">
               <div class="small">
                 The Sharing Ranking prizes are broken down as the following:

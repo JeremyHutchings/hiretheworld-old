@@ -6,13 +6,13 @@
 <div id="brief" class="container prepend-top">
   <img src="<?= site_url('application/images/brief-progressbar-step2.png'); ?>" />
   <div class="span-24 prepend-top note">
-    <div class="span-17">
+    <div class="span-16">
       <div class="prepend-quarter small">
         Below is a preview of how your contest brief will look like to videographers.
         <br>Note: the director's package, upload entry, and submit pitch buttons are disabled until the contest is published.
       </div>
     </div>
-    <div class="span-7 last">
+    <div class="span-8 last">
       <a href="<?= site_url('viral-contests/contests/create/'.$contest->contestType()) ?>" class="action edit">Edit</a>
       <a href="<?= HTW.'viral-contests/contests/payment/'.$contest->id ?>" class="action confirm">Confirm and pay</a>
     </div>
