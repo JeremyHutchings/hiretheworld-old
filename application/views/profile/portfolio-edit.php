@@ -7,7 +7,7 @@
       <div class="span-3 align-right prepend-top1">
         <?= form_label('Date:','ddate') ?>
       </div>
-      <div class="span-10 last">
+      <div class="span-11 last">
         <?= form_input('ddate',set_value('estimated_end_date',format($portfolio->ddate,'Y-m-d')),'class="required dateISO"') ?>
       </div>
     </div>
@@ -15,15 +15,15 @@
       <div class="span-3 align-right prepend-top1">
         <?= form_label('Project Title:','title') ?>
       </div>
-      <div class="span-10 last">
-        <?= form_input('title',$portfolio->title,'class="required span-10" maxlength="128"') ?>
+      <div class="span-11 last">
+        <?= form_input('title',$portfolio->title,'class="required span-11" maxlength="128"') ?>
       </div>
     </div>
     <div class="span-14 last append-bottom">
       <div class="span-3 align-right">
         <?= form_label('Category:','category') ?>
       </div>
-      <div class="span-10 last">
+      <div class="span-11 last">
         <?= form_dropdown('category',$categories,$portfolio->category,'class="required"') ?>
       </div>
     </div>
@@ -31,7 +31,7 @@
       <div class="span-3 align-right prepend-top1">
         <?= form_label('Featured','featured') ?>
       </div>
-      <div class="span-10 last">
+      <div class="span-11 last">
       <input type="checkbox" name="featured" id="featured" value="1" id="<?=$portfolio->featured==1?>" />
       <label for="featured">I want to show this on my profile page as my featured portfolio item.</label>
       </div>
@@ -40,7 +40,7 @@
       <div class="span-3 align-right prepend-top1">
       <?= form_label('Image:','image') ?>
       </div>
-      <div class="span-10 last">
+      <div class="span-11 last">
       <? if( $portfolio->file()->exists() ): ?>
           <div class="span-8 last" id="file-container">
             <div class="span-6">
@@ -59,16 +59,16 @@
       <div class="span-3 align-right prepend-top1">
         <?= form_label('Project URL:','url') ?>
       </div>
-      <div class="span-10 last">
-        <?= form_input('url',$portfolio->url,'class="span-10"') ?>
+      <div class="span-11 last">
+        <?= form_input('url',$portfolio->url,'class="span-11"') ?>
       </div>
     </div>
     <div class="span-14">
       <div class="span-3 align-right prepend-top1">
         <?= form_label('Description:','url') ?>
       </div>
-      <div class="span-10 last">
-        <?= form_textarea('description',$portfolio->description,'class="span-10"') ?>
+      <div class="span-11 last">
+        <?= form_textarea('description',$portfolio->description,'class="span-11"') ?>
       </div>
     </div>
     <?= form_hidden('id',$portfolio->id) ?>

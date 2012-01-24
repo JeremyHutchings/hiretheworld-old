@@ -24,7 +24,7 @@
     ?>
     <div class = "span-16" id = "portfolio-item-container">
     <? if(empty($portfolio)): ?>
-      <div class = "span-16 align-center header-xlg" id = "portfolio-text">
+      <div class = "span-15 align-center header-xlg" id = "portfolio-text">
       <?=$edit? '<a href="#" id="portfolio-message">Upload samples of your past work to show the world what you can do!':'This user does not have any portfolio images yet</a>'?>
       </div>
     <? else: ?>
@@ -45,7 +45,7 @@
           <? endif ?>
         </div>
         <? if( $edit ): ?>
-          <div class = "span-16 highlight hidden" id = "body-edit">
+          <div class = "span-15 highlight hidden" id = "body-edit">
           </div>
         <? endif ?>
       <? endforeach ?>
