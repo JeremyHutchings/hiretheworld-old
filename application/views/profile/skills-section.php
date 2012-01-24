@@ -37,19 +37,29 @@
         <div class = "span-15 highlight hidden" id = "body-add">
         </div>
       <? endif ?>
+      <? $startRow = true; ?>
       <? if ( !$empty_skills ): ?>
         <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
-        <div class = "skills-container"  id = "body">
-          <?= form_hidden('field_id', $skill->id) ?>
-          <h5 class = "span-4 last"><?= $skill->_html->name ?></h5>
-          <div class="left"><?= skillRating(round($skill->level)) ?></div>
-
-        </div>
+        <? if($startRow): ?>
+          <div id="skills-table-row">
+        <? endif ?>
+          <div class = "skills-container"  id = "body">
+            <?= form_hidden('field_id', $skill->id) ?>
+            <h5 class = "span-4 last"><?= $skill->_html->name ?></h5>
+            <div class="left"><?= skillRating(round($skill->level)) ?></div>
+          </div>
         <? if( $edit ): ?>
           <div class = "span-15 highlight hidden" id = "body-edit">
           </div>
         <? endif ?>
+        <? if(!$startRow ): ?>
+          </div>
+        <? endif ?>
+        <? $startRow = !$startRow ?>
         <? endforeach ?>
+        <? if(!$startRow ): ?>
+          </div>
+        <? endif ?>
       <? endif ?>
       <? if ( $edit ): ?>
       <div id="skills-message" <?= !$empty_skills ? 'class="hidden"' : ''?> >
