@@ -832,44 +832,28 @@ class Contests extends CI_Controller
 			$this->upload->initialize($config) ;
 			$upload_errors = false;
 			$file_data = array();
-			if( $_FILES['file']['name'] != '' )
-			{
-				if( $this->upload->do_upload('file') )
-					$file_data = $this->upload->data();
-				else
-					$upload_errors = $this->upload->display_errors();
-			}
-			if( !$upload_errors )
-			{
-				$this->load->model('pitch', 'pitch', true);
-        $this->load->model('file');
-				$this->pitch->populate($this->input);
-				$this->pitch->status = $this->pitch->statusId('queued');
-				$this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
-        $this->pitch->user_id = $this->auth_user->id;
-				$this->pitch->save();
-        $this->load->model('notification', 'notification', true);
-        $this->notification->pitchSubmitted($this->pitch);
+      
+			$this->load->model('pitch', 'pitch', true);
+      $this->load->model('file');
+			$this->pitch->populate($this->input);
+			$this->pitch->status = $this->pitch->statusId('queued');
+			$this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
+      $this->pitch->user_id = $this->auth_user->id;
+			$this->pitch->save();
+      $this->load->model('notification', 'notification', true);
+      $this->notification->pitchSubmitted($this->pitch);
 
-        $video_specs = array();
-        if( $specs = $this->input->post('specs') )
-        {
-          foreach( $specs as $spec )
-            $video_specs[]->id = $spec;
-        }
-        $this->pitch->saveSpecs($video_specs);
-        $this->file->type = $this->file->type('vcpf')->id;
-        $this->file->source_id = $this->pitch->id;
-        $this->file->save($file_data, true);
-        
-        $this->session->set_usermsg(2, 'Your pitch was successfully submitted!');
-				redirect('viral-contests/contests/entries/'.$this->contest->id);
-			}
-			else
-			{
-				$this->session->set_flashdata('global_message', $upload_errors);
-				redirect('viral-contests/contests/submit-pitch/'.$this->contest->id); 
-			}
+      $video_specs = array();
+      if( $specs = $this->input->post('specs') )
+      {
+        foreach( $specs as $spec )
+          $video_specs[]->id = $spec;
+      }
+      $ret = $this->file->upload('file', $this->pitch, 'vcpf');
+      $this->pitch->saveSpecs($video_specs);
+      
+      $this->session->set_usermsg(2, 'Your pitch was successfully submitted!');
+			redirect('viral-contests/contests/entries/'.$this->contest->id);
 		}
 		else
 		{
