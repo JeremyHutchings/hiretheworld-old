@@ -73,23 +73,18 @@
       </div>
   <? else: ?>
 
-  <? if(is_null($this->auth_user->first_name)): ?>
     <div class="span-14 prepend-top">
       <?= form_label('First Name:', 'first_name') ?>
-      <?= form_input( array('name'=>'first_name', 'value'=>set_value('first_name'), 'id'=>'first_name', 'class'=>'nosave'), $this->auth_user->first_name ) ?>
+      <?= form_input( array('name'=>'first_name', 'value'=>set_value('first_name', $this->auth_user->first_name), 'id'=>'first_name', 'class'=>'nosave'), $this->auth_user->first_name ) ?>
       <span style = "color: red;"> *</span>
     </div>
-  <? endif ?>
 
-  <? if(is_null($this->auth_user->last_name)): ?>
     <div class="span-14 prepend-top">
       <?= form_label('Last Name:', 'last_name') ?>
-      <?= form_input( array('name'=>'last_name', 'value'=>set_value('last_name'), 'id'=>'last_name', 'class'=>'nosave'), $this->auth_user->last_name ) ?>
+      <?= form_input( array('name'=>'last_name', 'value'=>set_value('last_name', $this->auth_user->last_name), 'id'=>'last_name', 'class'=>'nosave'), $this->auth_user->last_name ) ?>
       <span style = "color: red;"> *</span>
     </div>
-  <? endif ?>
 
-  <? if(is_null($this->auth_user->address()->country()->code) or is_null($this->auth_user->address()->state)): ?>
     <div class="span-14 prepend-top">
       <? $countryCode = $this->auth_user->address()->country()->code; ?>
       <?= form_label('Country:', 'countryCode') ?>
@@ -108,9 +103,7 @@
       <? endif ?>
       </div>
     </div>
-  <? endif ?>
 
-  <? if(is_null($this->auth_user->address()->countryCode()) or is_null($this->auth_user->address()->areaCode()) or is_null($this->auth_user->address()->phone_number)): ?>
     <div class="span-14 prepend-top">
       <?= form_label('Phone Number:', 'country_code') ?></th>
       <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code digits nosave" id="country_code"') ?>
@@ -124,7 +117,6 @@
       <div class="area-code hint">(Area Code)</div>
       <div class="local-number hint">(Dialing Number)</div>
     </div>
-  <? endif ?>
 
   <? endif ?>
 </div>
