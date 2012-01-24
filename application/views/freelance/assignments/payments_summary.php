@@ -6,11 +6,9 @@
   // get raw numbers for bar (order that elements are inserted into the
   // object will determine the bar rendering order)
   $bar_labels->todate->label = 'Paid to Date';
-  $bar_labels->todate->always_show = true;
   $bar_labels->todate->source = 'to_date';
 
   $bar_labels->escrow->label = 'In Escrow';
-  $bar_labels->escrow->always_show = true;
   $bar_labels->escrow->source = 'escrow_payment_nooverlap';
 
   $bar_labels->pending->label = 'Pending System';
@@ -23,7 +21,6 @@
   $bar_labels->nproposed->source = 'payment_escrow_nooverlap';
 
   $bar_labels->remaining->label = 'Amount Remaining';
-  $bar_labels->remaining->always_show = true;
   $bar_labels->remaining->source = 'diff_total';
 
   $bar->todate = $ledger->to_date->raw;
@@ -144,12 +141,10 @@
   <div class="bar-label-container span-18 last">
     <div class="span-15 last">
     <? foreach ($bar_labels as $key => $bar_label): ?>
-      <? if (($bar->$key > 0) || (isset($bar_label->always_show) && $bar_label->always_show)): ?>
         <div class="bar-summary-container">
           <div class="bar-segment-container"><div class="bar-segment <?= $key ?>"></div></div>
           <?= $bar_label->label ?>: <span class="summary-value"><?= money($bar->$key) ?></span>
         </div>
-      <? endif ?>
     <? endforeach ?>
     </div>
   Total: <span class="summary-value"><?= money($acc_total) ?></span>
