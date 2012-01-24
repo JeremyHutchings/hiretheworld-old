@@ -139,10 +139,6 @@ class Assignments extends CI_Controller {
     $freelancer_transaction_ids = (is_array($freelancer_transaction_ids)) ? $freelancer_transaction_ids : array();
     $transaction_ids = $employer_transaction_ids + $freelancer_transaction_ids;
 
-    $transaction_pairs = Ledger::listTransactionPairs($transaction_ids);
-    $transaction_pairs = (is_array($transaction_pairs)) ? $transaction_pairs : array();
-    krsort($transaction_pairs);
-
     $ledger = new stdClass;
     $ledger->employer_paid = $employer_paid;
     $ledger->freelancer_paid = $freelancer_paid;
@@ -176,10 +172,12 @@ class Assignments extends CI_Controller {
     $data['freelancer_id'] = $freelancer_id;
     $data['project_id'] = $project_id;
 
-    $data['transaction_pairs'] = $transaction_pairs;
     $data['ledger'] = $ledger;
     $data['fixed_bid'] = $fixed_bid;
     $data['terms'] = $terms;
+
+    $data['invoice'] = $this->invoice;
+    $data['invoices'] = Invoice::projectInvoices($project_id);
   }
 
   public function payments($id)
@@ -690,7 +688,7 @@ class Assignments extends CI_Controller {
 
           $this->invoice->clear();
           $this->invoice->setRawAmount($this->assignment, $amount);
-          $this->invoice->action = Invoice::$_ACTION['fr_e_payment'];
+          $this->invoice->action = Invoice::$_ACTION['fr_e payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
           $this->invoice->save();

@@ -14,193 +14,121 @@
     <thead><?= $header ?></thead>
     <tbody>
       <?
-        foreach ($transaction_pairs as $transaction_id => $pair)
+        foreach ($invoices as $invoice_data)
         {
-          $parent_pair = (is_null($pair[0]->parent_id)) ? null : $transaction_pairs[$pair[0]->parent_id];
+          $invoice->load($invoice_data);
 
+          $modified = $invoice->modified;
+          $note = $invoice->note;
+
+          $action_field = '';
           $action = '';
           $action_icon = '';
+          $action2 = '';
+          $action2_icon = '';
+
           $escrow_amount = 0;
           $paid_amount = 0;
 
-          switch ($pair[0]->status)
+          $action_type = 'undefined';
+          if ($invoice->action & 0x0001)
           {
-            case Ledger::$_STATUS['proposed'] :
-              // cancelling transaction if parent id is set
-              if (!is_null($pair[0]->parent_id))
-              {
-                continue 2;
-              }
-
-              if (is_null($pair[0]->project_id))
-              {
-                $description_action = 'Escrow deposit request';
-                $action_approve = 'Fund Escrow';
-                $action_cancel = 'Cancel Funding Request';
-                $action_final = 'Escrow deposit';
-              }
-              else
-              {
-                $description_action = "Payment Request";
-                $action_approve = 'Release Payment';
-                $action_cancel = 'Cancel Payment Request';
-                $action_final = 'Payment request';
-              }
-
-              $description_action .= ' of ' . money($pair[0]->debit);
-
-              if (($pair[0]->attr & (Ledger::$_ATTR['completed'] | Ledger::$_ATTR['cancelled'])) == 0)
-              {
-                $action_class = 'class="action yellow tiny last"';
-                if ($this->auth_user->owns($job))
-                {
-                  $action_href = 'href="' . site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
-                  $action = "<a $action_class $action_href>$action_approve</a>";
-                  $action .= " <a $action_class href=\"#\">Dispute</a>";
-                }
-                else
-                {
-                  $action_href = 'href="' . site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
-                  $action = "<a $action_class $action_href>$action_cancel</a>";
-                }
-
-              }
-              else
-              {
-                if ($pair[0]->attr & Ledger::$_ATTR['completed'])
-                {
-                  $action = "$action_final approved";
-                  $action_icon = 'ok';
-                }
-                elseif ($pair[0]->attr & Ledger::$_ATTR['cancelled'])
-                {
-                  $action = "$action_final cancelled";
-                  $action_icon = 'notok';
-                }
-
-              }
-
-              break;
-            case Ledger::$_STATUS['cancelled'] :
-              // cancelling transaction if it doesn't match parent
-              // transaction details
-              if (($pair[0]->user_id != $parent_pair[0]->user_id) || ($pair[0]->project_id != $parent_pair[0]->project_id))
-              {
-                continue 2;
-              }
-
-              if (is_null($pair[0]->project_id))
-              {
-                $description_action = "Deposit Request";
-              }
-              else
-              {
-                $description_action = "Payment Request";
-              }
-
-              $description_action = "Cancelled $description_action of " . money($pair[0]->debit);
-
-              break;
-            case Ledger::$_STATUS['pending'] :
-              // don't show completed pending transactions because we
-              // should show the completed transaction instead
-              if ($pair[0]->attr & Ledger::$_ATTR['completed'])
-              {
-                continue 2;
-              }
-
-              if (($pair[0]->user_id != $pair[1]->user_id) && (!is_null($pair[1]->user_id)))
-              {
-                continue 2;
-              }
-              elseif (is_null($pair[0]->project_id))
-              {
-                $description_action = "Pending Deposit";
-              }
-              else
-              {
-                $description_action = "Pending Payment";
-              }
-
-              if (is_numeric($pair[1]->user_id) && is_null($pair[1]->project_id))
-              {
-                $description_action .= ' to Freelancer';
-              }
-
-              $description_action .= ' of ' . money($pair[0]->debit);
-
-              $action = "Waiting for system";
-              $action_icon = 'pending';
-
-              break;
-            case Ledger::$_STATUS['completed'] :
-              if ($pair[1]->credit <= 0)
-              {
-                continue 2;
-              }
-              elseif (($pair[1]->user_id == $employer_id) && ($pair[1]->project_id == $project_id))
-              {
-                if ($pair[0]->type != $pair[1]->type)
-                {
-                  // ignore type conversions
-                  continue 2;
-                }
-
-                $description_action = 'Deposit into Escrow';
-                $escrow_amount = $pair[1]->credit;
-              }
-              elseif (is_null($pair[1]->user_id) && ($pair[1]->project_id == $project_id))
-              {
-                switch ($pair[1]->type)
-                {
-                  case Ledger::$_TYPE['fees'] :
-                    $description_action = 'HiretheWorld fee';
-                    break;
-                  case Ledger::$_TYPE['taxes'] :
-                    $description_action = 'Taxes';
-                    break;
-                }
-
-                $paid_amount = $pair[1]->credit;
-              }
-              elseif (($pair[1]->user_id == $freelancer_id) && ($pair[0]->project_id == $project_id) && is_null($pair[1]->project_id))
-              {
-                $description_action = 'Payment to Freelancer';
-                $paid_amount = $pair[1]->credit;
-              }
-              elseif (($pair[0]->user_id == $employer_id) && ($pair[0]->project_id == $project_id) && ($pair[1]->user_id == $freelancer_id) && ($pair[1]->project_id == $project_id))
-              {
-                $description_action = 'Payment to Freelancer (held)';
-                $escrow_amount = $pair[1]->credit * -1;
-                $paid_amount = $pair[1]->credit * -1;
-              }
-              elseif (($pair[0]->user_id == $employer_id) && ($pair[1]->user_id == $freelancer_id))
-              {
-                continue 2;
-              }
-
-              break;
-            default :
-              // continue to next foreach on unhandled status
-              continue 2;
+            $action_type = 'Escrow deposit';
+            $action_approve = 'Fund Escrow';
+            $action_cancel = 'Cancel Funding Request';
+            $action_final = 'Escrow deposit';
+          }
+          elseif ($invoice->action & 0x0002)
+          {
+            $action_type = 'Payment';
+            $action_approve = 'Release Payment';
+            $action_cancel = 'Cancel Payment Request';
+            $action_final = 'Payment request';
           }
 
+          $action_type .= ($invoice->action & 0x0100) ? ' request' : '';
+          $description_action = $action_type . ' of ' . money($invoice->rawTotal());
+
           $description = '<div class="description-action">' . $description_action . '</div>';
-          $description .= '<div class="description-note">' . $pair[0]->note . '</div>';
+          $description .= '<div class="description-note">' . $note . '</div>';
+
+          switch ($invoice->status)
+          {
+            case Ledger::$_STATUS['proposed'] :
+              $transaction_id = $invoice->proposedTransactionId();
+              $action_class = 'class="action yellow tiny last"';
+              if ($this->auth_user->owns($job))
+              {
+                $action_href = 'href="' . site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
+                $action_field = "<a $action_class $action_href>$action_approve</a>";
+                $action_field .= " <a $action_class href=\"#\">Dispute</a>";
+              }
+              else
+              {
+                $action_href = 'href="' . site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
+                $action_field = "<a $action_class $action_href>$action_cancel</a>";
+              }
+
+              break;
+
+            case Ledger::$_STATUS['pending'] :
+              if ($invoice->action & 0x0100)
+              {
+                $action = "$action_final approved";
+                $action_icon = 'ok';
+              }
+              else
+              {
+                $action = "$action_final successful";
+                $action_icon = 'ok';
+              }
+
+              $action2 = "Waiting for system";
+              $action2_icon = 'pending';
+
+              break;
+
+            case Ledger::$_STATUS['cancelled'] :
+              $action = "$action_final cancelled";
+              $action_icon = 'notok';
+
+              break;
+
+            case Ledger::$_STATUS['completed'] :
+              $action = "$action_final approved";
+              $action_icon = 'ok';
+
+              if ($invoice->action & 0x0001)
+              {
+                $escrow_amount = $invoice->rawTotal();
+              }
+              elseif ($invoice->action & 0x0002)
+              {
+                $paid_amount = $invoice->rawTotal();
+              }
+
+              break;
+          }
 
           if (!empty($action_icon))
           {
             $action_class = "class = \"icon-{$action_icon}-small\"";
-            $action = "<strong $action_class>$action</strong>";
+            $action_field .= "<strong $action_class>$action</strong>";
+          }
+
+          if (!empty($action2_icon))
+          {
+            $action_class = "class = \"icon-{$action2_icon}-small\"";
+            $action_field .= "<strong $action_class>$action2</strong>";
           }
 
           $escrow_amount = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
           $paid_amount = (empty($paid_amount)) ? '&nbsp;' : money($paid_amount);
       ?>
         <tr>
-          <td class="t-date"><?= date_format(new DateTime($pair[0]->modified), 'M d, Y, h:ia') ?></td>
+          <td class="t-date"><?= date_format(new DateTime($modified), 'M d, Y, h:ia') ?></td>
           <td class="t-description"><?= $description ?></td>
-          <td class="t-action"><?= $action ?></td>
+          <td class="t-action"><?= $action_field ?></td>
           <td class="t-money"><?= $escrow_amount ?></td>
           <td class="t-money"><?= $paid_amount ?></td>
         </tr>

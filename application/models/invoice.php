@@ -168,6 +168,80 @@ class Invoice extends BaseModel
   }
 
   /**
+   * get a list of all invoices for a project
+   *
+   * @param integer project id
+   * @param bool
+   * @return array
+   */
+  public static function projectInvoices($project_id, $order_by_date = true)
+  {
+    $self = new self;
+    $ci = &get_instance();
+
+    $ci->db->where('project_id', $project_id);
+
+    if ($order_by_date)
+    {
+      $ci->db->order_by('modified DESC');
+    }
+
+    return $ci->db->get($self->_table)->result();
+  }
+
+  /**
+   * get associated transaction id
+   *
+   * For proposed transactions, get associated transaction id.  Else
+   * return false.
+   *
+   * @return mixed false|integer
+   */
+  public function proposedTransactionId()
+  {
+    if ($this->status == Ledger::$_STATUS['proposed'])
+    {
+      $transaction_ids = Ledger::listTransactionIds(false, false, false, Ledger::$_STATUS['proposed'], null, false, $this->id);
+      return ($transaction_ids === false) ? false : key($transaction_ids);
+    }
+
+    return false;
+  }
+
+  /**
+   * update invoices in pending
+   *
+   * Go through all invoices in the pending state and compare states
+   * with invoice lines in the ledger.  If the ledger does NOT contain
+   * any lines in the pending state that are NOT cancelled, completed,
+   * or reversed, then the invoice should be marked as completed.
+   */
+  public static function refreshPending()
+  {
+    $self = new self;
+
+    $ci = &get_instance();
+    $invoices = $ci->db->where('status', Ledger::$_STATUS['pending'])->get($self->_table)->result();
+    foreach ($invoices as $invoice)
+    {
+      $transaction_ids = Ledger::listTransactionIds(false, false, false, Ledger::$_STATUS['pending'], null, false, $invoice->id, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
+      // no pending transactions means that the pending transaction is completed
+      if ($transaction_ids === false)
+      {
+        if ($self->read($invoice->id))
+        {
+          $self->setStatus(Ledger::$_STATUS['completed']);
+          $self->save();
+        }
+
+      }
+
+    }
+
+  }
+
+  /**
    * invoice is an internal model: no need to validate
    */
   public function validateChild()

@@ -115,7 +115,7 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    
+
     redirect('files/sendToS3');
   }
 
@@ -130,6 +130,9 @@ class Tasks extends CI_Controller {
 
     $this->load->model_only('Ledger');
     Ledger::completeTransfer();
+
+    $this->load->model_only('Invoice');
+    Invoice::refreshPending();
 
     echo 'done';
   }
