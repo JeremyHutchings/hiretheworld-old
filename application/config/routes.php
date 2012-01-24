@@ -117,9 +117,9 @@ $route['idea-contests/project/(:any)/preview/(:num)'] = "idea-contests/projects/
 
 $route['idea-contests/nightly/notify/designers'] = "idea-contests/nightly/notifyDesigners";
 
-$route['designtourney/(:num)'] = "designtourney/projects/viewEntries/$1";
-$route['designtourney/entries/rate/(:num)'] = "designtourney/projects/viewEntries/$1/all/1/1";
-$route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/viewEntries/$1/$2/1/1";
+$route['designtourney/(:num)'] = "designtourney/projects/view/$1";
+$route['designtourney/entries/rate/(:num)'] = "designtourney/projects/view/$1/all/1/1";
+$route['designtourney/entries/rate/(:num)/(:any)'] = "designtourney/projects/view/$1/$2/1/1";
 $route['designtourney/entries/save/rating'] = "designtourney/entries/saveRating";
 $route['designtourney/code-of-conduct'] = "designtourney/entries/showCodeOfConduct";
 $route['designtourney/design/add/comment'] = "designtourney/projects/addCommentToDesign";
@@ -131,9 +131,8 @@ $route['designtourney/project/add/comment'] = "designtourney/projects/addComment
 $route['designtourney/project/add/winnerComment'] = "designtourney/projects/addWinnerComment";
 $route['designtourney/project/upload/winner/(:num)'] = "designtourney/projects/uploadZIP/$1";
 $route['designtourney/project/process/upload'] = "designtourney/projects/processUpload";
-$route['designtourney/project/(:any)/entries/(:num)'] = "designtourney/projects/viewEntries/$2";
-$route['designtourney/project/(:any)/entries/(:num)/(:any)'] = "designtourney/projects/viewEntries/$2/$3";
-$route['designtourney/project/(:any)/brief/(:num)'] = "designtourney/projects/viewBrief/$2";
+$route['designtourney/project/(:any)/(:num)/(:any)'] = "designtourney/projects/view/$2/$3";
+$route['designtourney/project/(:any)/(:num)'] = "designtourney/projects/view/$2";
 $route['designtourney/project/(:any)/preview/(:num)'] = "designtourney/projects/preview/$2";
 
 $route['designtourney/nightly/notify/designers'] = "designtourney/nightly/notifyDesigners";
