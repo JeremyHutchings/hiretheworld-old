@@ -927,7 +927,7 @@ class VT_Contest extends BaseProject
   {
     $ci = &get_instance();
     $ip = $ci->session->userdata('ip_address');
-    $referer = (url_cleanup($_SERVER['HTTP_REFERER']);
+    $referer = url_cleanup($_SERVER['HTTP_REFERER']);
     $source_type = $this->sourceType($referer);
     $referer_id = $source_type->id;
     $user_agent = $ci->session->userdata('user_agent');
