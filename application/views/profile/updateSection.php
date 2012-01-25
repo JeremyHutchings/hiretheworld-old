@@ -8,45 +8,45 @@
   <? if($bodyedit): ?><div class="left highlight hidden" id="body-edit"></div><? endif ?>
 <? endif ?>
 <? elseif($section == 'skills'): ?>
-<div class = "skills-container"  id = "body">
-  <?= form_hidden('field_id', $id) ?>
-  <div class = "span-4 last"><?= $skill ?></div>
-  <div class="left"><?= skillRating(round($level)) ?></div>
-</div>
-<div class = "span-15 highlight hidden" id = "body-edit">
+<div id="skills-table-row">
+  <div id="skills-holder">
+    <div class = "skills-container"  id = "body">
+      <?= form_hidden('field_id', $id) ?>
+      <h5 class = "span-4 last"><?= $skill ?></h5>
+      <div class="left"><?= skillRating(round($level)) ?></div>
+    </div>
+    <div class = "span-15 highlight hidden" id = "body-edit"></div>
+  </div>
 </div>
 
 <? elseif($section == 'employment'): ?>
 <div class="span-15" id = "body">
   <?= form_hidden('field_id', $employment->id) ?>
-  <div class="span-9" id = "position"><strong><?= $employment->_html->position ?></strong></div>
+  <h4 class="span-9" id = "position"><?= $employment->_html->position ?></h4>
   <div class="span-6 align-right last">
     <?= dateShort($employment->start_date) ?>
     &nbsp;-&nbsp;
-    <?= (!isNull($employment->end_date))?dateShort($employment->end_date):'Present' ?>
+    <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
     <a href = "#" class = "icon icon-profile-edit">Edit</a>
   </div>
-  <div class="span-15 last" id = "position"><?= $employment->_html->company ?></div>
+  <h5 class="span-15 last" id = "company"><?= $employment->_html->company ?></h5>
   <div class="span-15 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
 </div>
-<div class = "span-15 highlight hidden" id = "body-edit">
-</div>
+<div class = "span-15 highlight hidden" id = "body-edit"></div>
 
 <? elseif($section == 'education'): ?>
 <div class="span-15" id = "body">
   <?= form_hidden('field_id', $education->id) ?>
-  <div class="span-9" id = "position"><strong><?= $education->_html->school ?></strong></div>
+  <h4 class="span-9" id = "school"><?= $education->_html->school ?></h4>
   <div class="span-6 align-right last">
       <?= dateShort($education->start_date) ?>
       &nbsp;-&nbsp;
-      <?= (!isNull($education->end_date))?dateShort($education->end_date):'Present' ?>
+      <?= ($education->end_date)?dateShort($education->end_date):'Present' ?>
       <a href = "#" class = "icon icon-profile-edit">Edit</a>
-  </div>
-  <div class="span-15 last" id = "position"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></div>
-  <div class="span-15 last prepend-top1"><?= nl2br($education->_html->description) ?></div>
-</div>
-<div class = "span-15 highlight hidden" id = "body-edit">
-</div>
+    </div>
+  <h5 class="span-15 last" id = "area-of-study"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></h5>
+  <div class="span-15 last prepend-top1"><?= nl2br($education->_html->description) ?></div></div>
+<div class = "span-15 highlight hidden" id = "body-edit"></div>
 
 <? elseif($section == 'hourly-rate'): ?>
 <? $hourly_rate = number_format ($this->auth_user->hourly_rate, 2, '.', ''); ?>

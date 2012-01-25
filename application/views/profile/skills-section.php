@@ -34,25 +34,25 @@
     <div class = "span-17 skills-section" id = "sub-section">
     <?= form_hidden('section_name', 'skills') ?>
       <? if( $edit ): ?>
-        <div class = "span-15 highlight hidden" id = "body-add">
-        </div>
+        <div class = "span-15 highlight hidden" id = "body-add"></div>
+        <div id="add-message" <?= !$empty_skills ? 'class="hidden"' : ''?> ><?= $this->load->view('profile/skills-message'); ?></div>
       <? endif ?>
       <? $startRow = true; ?>
       <? if ( !$empty_skills ): ?>
         <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
         <? if($startRow): ?>
           <div id="skills-table-row">
-            <?= form_hidden('section_name', 'skills') ?>
         <? endif ?>
-          <div class = "skills-container"  id = "body">
-            <?= form_hidden('field_id', $skill->id) ?>
-            <h5 class = "span-4 last"><?= $skill->_html->name ?></h5>
-            <div class="left"><?= skillRating(round($skill->level)) ?></div>
+          <div id="skills-holder">
+            <div class = "skills-container"  id = "body">
+              <?= form_hidden('field_id', $skill->id) ?>
+              <h5 class = "span-4 last"><?= $skill->_html->name ?></h5>
+              <div class="left"><?= skillRating(round($skill->level)) ?></div>
+            </div>
+            <? if( $edit ): ?>
+            <div class = "span-15 highlight hidden" id = "body-edit"></div>
+            <? endif ?>
           </div>
-        <? if( $edit ): ?>
-          <div class = "span-15 highlight hidden" id = "body-edit">
-          </div>
-        <? endif ?>
         <? if(!$startRow ): ?>
           </div>
         <? endif ?>
@@ -63,9 +63,6 @@
         <? endif ?>
       <? endif ?>
       <? if ( $edit ): ?>
-      <div id="add-message" <?= !$empty_skills ? 'class="hidden"' : ''?> >
-        <?= $this->load->view('profile/skills-message'); ?>
-      </div>
       <? endif ?>
     </div>
   </div>

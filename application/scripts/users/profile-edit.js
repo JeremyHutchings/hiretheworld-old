@@ -59,6 +59,7 @@ function deleteSection(name, section, id) {
       if(name == 'skills')
         updateFeaturedSkills();
 
+
       section.prev('#body').remove();
 
       if(section.parents('#sub-section').find('#body').length == 0) {
@@ -71,8 +72,11 @@ function deleteSection(name, section, id) {
 
       currentForm.name = "";
       currentForm.submit = false;
-            
+       
       updateChecklist();
+
+      if(name == 'skills')
+        arrangeSkills()
     }
     $.modal.close();
   });
@@ -130,8 +134,11 @@ currentForm.name != ''
 
         section.hide().html('');
         currentForm.name = '';
-                
-        updateFeaturedSkills();
+        
+        if(name == 'skills') {        
+          updateFeaturedSkills();
+          arrangeSkills()
+        }
         updateChecklist();
       }
       else {
@@ -235,6 +242,35 @@ function addAutoResize() {
   $('textarea#keyword_description').height($('div#section-container.keywords #body').height());
 }
 
+function arrangeSkills() {
+  $('.skills-section').find('div#skills-table-row').each(function(){
+    if($(this).find('#skills-holder').length == 1)
+      $(this).append('<div id="skills-holder"></div>');
+     else if($(this).find('#skills-holder').length == 0)
+       $(this).remove();
+  });
+
+  var prev = null;
+  $('.skills-section').find('div#skills-holder').each(function(){
+    if(prev != null && $(prev).html() != null)
+      var html = $(prev).html().trim();
+    if(prev != null && $(prev).html().trim() == '') {
+      $(prev).html($(this).html());
+      $(this).html('');
+    }
+    prev = this;
+  });
+    
+  $('.skills-section').find('div#skills-table-row').each(function(){
+    if($(this).find('#skills-holder').length == 0)
+      $(this).remove();
+  });
+  $('.skills-section').find('div#skills-holder').each(function(){
+    if($(this).html().trim() == '')
+      $(this).remove();
+  });
+}
+
 // Update Functions
 function updateChecklist() {
   $.get($('#base_url').val()+'users/updateChecklist', function(data) {
@@ -306,11 +342,11 @@ $(function(){
   // Open the edit box when you click on an item
   $('div#section-container:not(.portfolio) div#sub-section #body').live('click', function(){
     closeOther();
-    updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
+    updateSection($(this).next('#body-edit'), $(this).parents().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
     $(this).hide();
   });
   
-  // Open the aparentsdd box
+  // Open the add box
   $('a#add-info, .add-info').live('click', function(ev){
     ev.preventDefault();
     closeOther();
