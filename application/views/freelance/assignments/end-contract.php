@@ -17,38 +17,46 @@
     <?= form_hidden('initial-remaining', $amount_unpaid) ?>
 
     <div id="payment" class="block span-24 last frame grey">
-      <div class="span-8 header-lg align-right prepend-top">Contract Title:</div>
-      <div class="span-16 last header-lg prepend-top">
-        <a href="<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>"><?= $assignment->job()->_html->title ?></a>
+
+      <div class="span-24 prepend-top last">
+        <span class="span-6-5 prepend-3 last header-lg align-right">Contract Title:</span>
+        <span class="required-spacer">&nbsp;</span>
+        <div class="span-10 header-lg blue">
+          <a href="<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>"><?= $assignment->job()->_html->title ?></a>
+        </div>
       </div>
 
-      <div class="span-8 header-lg align-right prepend-top">Contractor:</div>
-      <div class="span-16 last header-lg blue prepend-top">
-        <a href="<?= site_url('profile/').$assignment->provider()->_uri->user_name ?>"><?= $assignment->provider()->_html->displayName() ?></a>
+      <div class="span-24 prepend-top last">
+        <span class="span-6-5 prepend-3 last header-lg align-right">Contractor:</span>
+        <span class="required-spacer">&nbsp;</span>
+        <div class="span-10 header-lg blue">
+          <a href="<?= site_url('profile/').$assignment->provider()->_uri->user_name ?>"><?= $assignment->provider()->_html->displayName() ?></a>
+        </div>
       </div>
 
-      <div class="span-8 header-lg align-right prepend-top">
-        Reason for closing the contract:
-      </div>
-      <div class="span-16 last prepend-top">
-        <? foreach( $reasons as $reason ): ?>
-          <? if( $reason->id != 4 ): // 4 stands for rejected by freelancer ?>
-          <div class="span-13 last">
-            <div class="span-1 last ">
-              <?= form_radio(array('name'=>'reason_id', 'id'=>$reason->id, 'value'=>$reason->id,'checked'=>false, 'class'=>'required')) ?>
+      <div class="span-24 prepend-top append-bottom last">
+        <span class="span-6-5 prepend-3 last header-lg align-right">Reason for closing the contract:</span>
+        <span class="required-spacer">*</span>
+        <div class="span-10">
+          <? foreach( $reasons as $reason ): ?>
+            <? if( $reason->id != 4 ): // 4 stands for rejected by freelancer ?>
+            <div class="span-10 last">
+              <div class="span-1 last ">
+                <?= form_radio(array('name'=>'reason_id', 'id'=>$reason->id, 'value'=>$reason->id,'checked'=>false, 'class'=>'required')) ?>
+              </div>
+              <div class="span-9 last">
+                <label for="<?=$reason->id ?>" style="font-weight:normal"><?= _htmltransform($reason->name) ?></label>
+              </div>
             </div>
-            <div class="span-12 last">
-              <label for="<?=$reason->id ?>" style="font-weight:normal"><?= _htmltransform($reason->name) ?></label>
-            </div>
-          </div>
-          <? endif ?>
-        <? endforeach ?>
+            <? endif ?>
+          <? endforeach ?>
+        </div>
       </div>
 
       <div class="span-22 prepend-1 append-1 prepend-top"><hr /></div>
 
       <div class="span-24 prepend-top append-bottom last">
-        <?= form_label('Final Payment:', '', array('class'=>'span-4 prepend-4 last align-right required')) ?>
+        <?= form_label('Final Payment:', '', array('class'=>'span-6-5 prepend-3 last align-right required')) ?>
         <span class="required-spacer-dollar-sign">*</span>
         <span class="dollar-sign">$</span>
         <div class="span-10">
@@ -59,27 +67,27 @@
       </div>
 
       <div class="span-24 last append-bottom<?= ($amount_unapproved > 0) ? '' : ' hidden' ?>">
-        <span class="span-4 prepend-4 last align-right">+ Outstanding Requests:</span>
+        <span class="span-6-5 prepend-3 last align-right">+ Outstanding Requests:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_unapproved) ?></span>
         <?= form_hidden('amount_unapproved', $amount_unapproved) ?>
       </div>
 
       <div class="span-24 last append-bottom<?= ($assignment->feeRate() * $assignment->taxRate() > 0) ? '' : ' hidden' ?>">
-        <span class="span-4 prepend-4 last align-right">+ Tax:</span>
+        <span class="span-6-5 prepend-3 last align-right">+ Tax:</span>
         <span class="span-2-5 align-right bold" id="tax"><?= money(($amount_unpaid + $amount_unapproved) * $assignment->feeRate() * $assignment->taxRate()) ?></span>
       </div>
 
-      <div class="span-19 prepend-5 append-bottom last">
+      <div class="span-17 prepend-7 append-bottom last">
         <hr class="span-8" />
       </div>
 
       <div class="span-24 last append-bottom<?= (($amount_unapproved > 0) || ($assignment->feeRate() * $assignment->taxRate() > 0)) ? '' : ' hidden' ?>">
-        <span class="span-4 prepend-4 last align-right">Total Charged:</span>
+        <span class="span-6-5 prepend-3 last align-right">Total Charged:</span>
         <span class="span-2-5 align-right bold" id="total-charge"><?= money(($amount_unpaid + $amount_unapproved) * (1 + ($assignment->feeRate() * $assignment->taxRate()))) ?></span>
       </div>
 
       <div class="span-24 prepend-top append-bottom last">
-        <?= form_label('Your Password:', '', array('class'=>'span-4 prepend-4 last align-right required')) ?>
+        <?= form_label('Your Password:', '', array('class'=>'span-6-5 prepend-3 last align-right required')) ?>
         <span class="required-spacer">*</span>
         <div class="span-10">
           <? if( !$this->auth_user->isHacked() ): ?>
@@ -89,7 +97,7 @@
       </div>
 
       <div class="span-24 append-bottom last">
-        <span class="span-4 prepend-4 last align-right required">&nbsp;</span>
+        <span class="span-6-5 prepend-3 last align-right">&nbsp;</span>
         <span class="required-spacer">&nbsp;</span>
         <div class="span-10">
           <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
@@ -101,11 +109,7 @@
 
     </div>
 
-    <p class="span-24 last prepend-top">
-      Thank you for using HiretheWorld. Please take a moment to leave some feedback for the contractor, which will be shown in their public profile. They will in return be asked to do the same for you. We would also appreciate feedback on your experience using HiretheWorld and welcome any suggestions on what we can do to improve.
-    </p>
-
-    <div class="block span-24 last">
+    <div class="block span-24 prepend-top last">
       <div class="header header-xlg">Feedback for Contractor</div>
 
       <div class="content">
