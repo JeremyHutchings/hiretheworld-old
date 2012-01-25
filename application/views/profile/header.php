@@ -31,7 +31,7 @@
         </div>
         <?= $this->load->view('profile/hourly-rate-section'); ?>
       </div>
-      <hr id="header-seperator">
+      <hr>
       <?= $this->load->view('profile/keywords-section'); ?>
     </div>
 

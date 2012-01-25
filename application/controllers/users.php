@@ -475,7 +475,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in  before editing your profile.');
+      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
     }
   }
@@ -524,6 +524,7 @@ class Users extends CI_Controller {
           'view' => ''
         );
       }
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {

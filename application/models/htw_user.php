@@ -335,7 +335,7 @@ class HTW_User extends BaseModel
   /**
    * Override BaseModel's save method to add check if we are adding first name
    *
-   * @return boolean true
+   * @return boolean
    */
   public function save()
   {
