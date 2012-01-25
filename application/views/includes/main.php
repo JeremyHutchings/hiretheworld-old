@@ -41,8 +41,10 @@
     <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
 
     <meta http-equiv="imagetoolbar" content="no" />
-
-    <meta property="og:image" content="<?= site_url('application/images/facebook-share.jpg') ?>" />
+    
+    <? if( isset( $fb_img ) ): ?>
+    <meta property="og:image" content="<?= $fb_img ?>" />
+    <? endif ?>
     <meta property="og:title" content="<?= $page_title ?>" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="<?= base_url() ?>" />
