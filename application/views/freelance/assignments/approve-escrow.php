@@ -51,7 +51,7 @@
       <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
       <span class="required">*</span>
       <?= form_label('I understand my account will be charged', 'agree') ?>
-      <a href="#" id="contract-help" class="zenhelp" title="For more information about how your account will be charged, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit&quot; target=&quot;_blank&quot;>here</a>."></a>
+      <a href="#" id="contract-help" class="zenhelp" title="For more information about how your account will be charged, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account&quot; target=&quot;_blank&quot;>here</a>."></a>
     </div>
 
     <div class="span-15 prepend-top append-bottom">
