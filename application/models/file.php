@@ -268,7 +268,7 @@ class File extends BaseModel
     if( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
 
-    return ( $user_id != $this->owner_id );
+    return ( $user_id == $this->owner_id );
   }
 
   public function delete($deleteFromS3 = false)

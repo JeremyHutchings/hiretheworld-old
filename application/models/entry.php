@@ -332,10 +332,11 @@ class Entry extends BaseModel
     $this->file->date = date('Y-m-d H:i:s');
     $this->file->name = $this->name();
     $this->file->hashed_name = $this->name();
-    $this->temp_path = '';
-    $this->in_bucket = '';
+    $this->file->temp_path = $file_data['full_path'];
+    $this->file->in_bucket = 0;
 
-    $this->file->save($file_data, true);
+    $this->file->save();
+    $this->file->saveToS3(true);
   }
   /**
    * Adds a watermark to the big image and small image files of this entry.
