@@ -526,6 +526,10 @@ img.badge {
  * escrow pages layout
  *
  ----------------------------------------*/
+.workroom span.required {
+  color: red;
+}
+
 .workroom span.required-spacer, .workroom span.required-spacer-dollar-sign {
   color: red;
   display: inline-block;
