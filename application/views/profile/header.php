@@ -20,13 +20,15 @@
       </h1>
       <div class="span-13" id="country_span">
         <div class = "country" itemprop="nationality" itemscope="itemscope" itemtype="Country">
-          <? if($edit): ?>
-          <a id="settings-link" href="<?= site_url('settings') ?>">
-          <? endif ?>
-            <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="" title="<?= $user->address()->country()->_html->name ?>" />
-            <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
-          <? if($edit): ?>
-          </a>
+          <? if(!empty($user->address()->country()->_html->name)): ?>
+            <? if($edit): ?>
+            <a id="settings-link" href="<?= site_url('settings') ?>">
+            <? endif ?>
+              <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="" title="<?= $user->address()->country()->_html->name ?>" />
+              <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
+            <? if($edit): ?>
+            </a>
+            <? endif ?>
           <? endif ?>
         </div>
         <?= $this->load->view('profile/hourly-rate-section'); ?>

@@ -516,6 +516,11 @@ a.button.yellow
   display:inline-block;
 }
 
+#profile .featured-skill a:visited
+{
+  color: #192029;
+}
+
 #profile #settings-link
 {
   color: inherit;
