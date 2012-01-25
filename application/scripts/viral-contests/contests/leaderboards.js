@@ -106,7 +106,7 @@ function drawViralityChart(stats, chart_area) {
     pointSize: 5
   });
 }
-
+var stats = false;
 $(function()
 {
   $(".datepicker").each(function(index, element) {
@@ -125,7 +125,7 @@ $(function()
     }
     , function(data)
     {
-      if(data.length === 0)
+      if(data.length === 0 || data == null)
       {
         $("#sharing-chart-title").hide();
         $("#datepickers").css('float','left');
@@ -133,6 +133,7 @@ $(function()
       else
       {
         drawChart(data, $("div.sharing-chart"));
+        stats = true;
       }
     });
 
@@ -143,7 +144,7 @@ $(function()
         end: $('input[name="end_date"]').val()
       }, function(data)
       {
-        if(data.length === 0)
+        if(data.length === 0 || data == null)
         {
           $("#virality-chart-title").hide();
           $("#datepickers").css('float','left');
@@ -151,8 +152,15 @@ $(function()
         else
         {
           drawViralityChart(data, $("div.virality-chart"));
+          stats = true;
         }
       });
+
+      //No stats to show, hide the date pickers
+      if(!stats)
+      {
+        $("#datepickers").hide();
+      }
   });
   $(".datepicker:first").change();
 });

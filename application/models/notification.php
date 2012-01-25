@@ -34,7 +34,7 @@ class Notification extends BaseModel
     '4' => 'Contests I am competing in',
     '5' => 'Contests I am managing',
     '7' => 'Newsletters',
-    '8' => 'Viral Contests'
+    '9' => 'Viral Contests'
   );
     //'6' => 'Forum',
     //'v' => 'Video Contests',
@@ -926,7 +926,7 @@ class Notification extends BaseModel
         $CI = &get_instance();
         $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
-        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/entries/' . $this->source_id );
+        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/' . $this->source_id );
       break;
       case '42':
         return site_url('viral-contests/contests/approve-pitches/'.$this->source_id);
@@ -958,7 +958,7 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
-        return site_url( contest_uri($ci->project).'project/'.url_title($contest->name).'/entries/'.$contest->id );
+        return site_url( contest_uri($ci->project).'project/'.url_title($contest->name).'/'.$contest->id );
         break;
       case '52':
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
@@ -1726,10 +1726,10 @@ class Notification extends BaseModel
           $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
         break;
       case '17':
-        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/entries/'.$data['project']->id));
+        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
         break;
       case '30':
-        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/entries/'.$data['project']->id));
+        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
         break;
     }
     return $message;
