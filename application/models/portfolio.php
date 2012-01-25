@@ -41,7 +41,7 @@ class Portfolio extends BaseModel
   /**
    * Returns a featured portfolio item of the given user.
    * If there is no featured item - returns the latest portfolio item.
-   * If the portfolio is empty - returns false.
+   * If the portfolio is empty - returns an empty item.
    *
    * @param {mixed} $owner : portfolio owner user object or integer id
    *
@@ -70,7 +70,7 @@ class Portfolio extends BaseModel
         $data = $ci->portfolio->get($conditions, array('ddate' => 'DESC'));
         $ci->portfolio->load($data[0]);
       }
-      else return false;
+      else $ci->portfolio->clear();
     }
 
     return $ci->portfolio;

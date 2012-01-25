@@ -984,12 +984,12 @@ class Users extends CI_Controller {
 
       if( !empty( $_FILES ) and !empty($_FILES['image']['name']) )
       {
-        $this->load->model('file');
         $this->portfolio->file()->delete();
+        $this->load->model('file');
         $ret = $this->file->upload('image', $this->portfolio, 'pf', 'gif|jpg|png', false);
       }
 
-      if($res['success'])
+      if($ret['success'])
       {
         $data = $this->upload->data();
         $this->portfolio->createThumb($this->file->temp_path);

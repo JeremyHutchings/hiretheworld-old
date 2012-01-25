@@ -173,6 +173,7 @@ class File extends BaseModel
 
     if( !$ci->upload->do_upload($field) )
     {
+      error_log('ads');
       $response = array(
         'success' => false,
         'error'   => 'file-upload',
@@ -205,6 +206,9 @@ class File extends BaseModel
       $this->temp_path = $file_data['full_path'];
       $this->save();
 
+      // @todo: remove when two-step-file-upload goes live
+      if( $autoRelease ) $this->saveToS3();
+
       $response = array(
         'success' => true,
         'file'    => array(
@@ -225,6 +229,7 @@ class File extends BaseModel
   {
     $this->in_bucket = 0;
     $this->save();
+    $this->saveToS3();
   }
 
   /**
