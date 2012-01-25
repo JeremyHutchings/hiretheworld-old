@@ -125,7 +125,7 @@ $(function()
     }
     , function(data)
     {
-      if(data.length === 0)
+      if(data.length === 0 || data == null)
       {
         $("#sharing-chart-title").hide();
         $("#datepickers").css('float','left');
@@ -144,7 +144,7 @@ $(function()
         end: $('input[name="end_date"]').val()
       }, function(data)
       {
-        if(data.length === 0)
+        if(data.length === 0 || data == null)
         {
           $("#virality-chart-title").hide();
           $("#datepickers").css('float','left');
