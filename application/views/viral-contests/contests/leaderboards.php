@@ -96,7 +96,7 @@
 					<? if ( $c<=10 ) : ?>
 					<tr>
 						<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
-						<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><a target="_blank" rel="user" href="<?= site_url('/profile/' . $share->user_name . '/') ?>"><?= $share->user_name ?></a></td>
+						<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><a rel="user" href="<?= site_url('/profile/' . $share->user_name . '/') ?>"><?= $share->user_name ?></a></td>
 						<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $share->clicks ?></td>
 					</tr>
 					<? $prev_rank = $c; ?>
@@ -112,7 +112,7 @@
 						<? endif; ?>
 						<tr>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
-							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><a target="_blank" rel="user" href="<?= site_url('/profile/' . $share->user_name . '/') ?>"><?= $share->user_name ?></a></td>
+							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><a rel="user" href="<?= site_url('/profile/' . $share->user_name . '/') ?>"><?= $share->user_name ?></a></td>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $share->clicks ?></td>
 						</tr>
 					<? $prev_rank = $c; ?>
