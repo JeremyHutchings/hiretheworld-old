@@ -873,7 +873,7 @@ class VT_Contest extends BaseProject
                     ->join('users','users.id = vt_contests_shares.user_id')
                     ->where( array('contest_id'=>$this->id) )
                     ->not_like( 'user_agent', 'bot')
-                    ->not_like( 'user_agent', '+http')
+                    ->not_like( 'user_agent', 'http')
                     ->not_like( 'user_agent', '.com')
                     ->not_like( 'user_agent', 'Python-urllib')
                     ->group_by('user_id')
