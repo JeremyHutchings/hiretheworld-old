@@ -61,12 +61,20 @@
 						<? endif; ?>
 						<tr>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
-							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>> <?= $share->user_name ?></td>
-							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $share->clicks ?></td>
+							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>>
+							<a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id.'#'.$entry->_html->identifier ?>">
+                    			<img src="<?= $entry->thumbnail() ?>" />
+                  			</a>
+							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $entry->points("total", $start , $end ,"total"); ?></td>
 						</tr>
 					<? $prev_rank = $c; ?>
 					<? endif; ?>
 				<? endforeach; ?>
+				<? if (count($sorted_entries) == 0) : ?>
+					<tr>
+						<td colspan="3">No entries have been uploaded yet. </td>
+					</tr>
+				<? endif ?>
 			</tbody>
 		</table>
 	</div>
@@ -104,7 +112,7 @@
 						<? endif; ?>
 						<tr>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= ordinal($c) ?></td>
-							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>> <?= $share->user_name ?></td>
+							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><a rel="user" href="<?= site_url('/profile/' . $share->user_name . '/') ?>"><?= $share->user_name ?></a></td>
 							<td <?= ($share->user_id == $this->auth_user->id) ? 'class="highlight"' : '' ?>><?= $share->clicks ?></td>
 						</tr>
 					<? $prev_rank = $c; ?>

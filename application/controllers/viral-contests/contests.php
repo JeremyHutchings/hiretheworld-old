@@ -476,31 +476,28 @@ class Contests extends CI_Controller
   function shareAnalytics()
   {  
     $this->contest->read( $this->input->get('id') );
-    if($this->auth_user->exists())
+    if($this->contest->exists())
     {
-      if($this->contest->exists())
+      $time = date("Y-m-d", strtotime($this->input->get('start')));
+      $start_date = $this->contest->date('ul_period', 'Y-m-d');
+      $stats = array();
+      $prev_total = 0;
+      while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
       {
-        $time = date("Y-m-d", strtotime($this->input->get('start')));
-        $start_date = $this->contest->date('ul_period', 'Y-m-d');
-        $stats = array();
-        $prev_total = 0;
-        while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
-        {
-          $formatted_date = date('M j, Y', strtotime($time));
-          $values['total'] = $this->contest->shares( $this->auth_user->id , $time, 'total' ) + $prev_total;
-          $values['fb'] = $this->contest->shares( $this->auth_user->id, $time, 'facebook.com' );
-          $values['tw'] = $this->contest->shares( $this->auth_user->id, $time, 'twitter.com' );
-          $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
-          $values['rank'] = $this->auth_user->getSharingRank($this->contest, $time);
-          $values['max_rank'] = count($this->contest->sharesByDate($time));
-          
-          $stats[$formatted_date] = $values;
-          $time = date("Y-m-d", strtotime($time.'+1 day'));
-          $prev_total = $values['total'];
-        }
-        $data['data'] = json_encode($stats);
-        $this->load->view('ajax-response', $data);
+        $formatted_date = date('M j, Y', strtotime($time));
+        $values['total'] = $this->contest->shares( $this->auth_user->id , $time, 'total' ) + $prev_total;
+        $values['fb'] = $this->contest->shares( $this->auth_user->id, $time, 'facebook.com' );
+        $values['tw'] = $this->contest->shares( $this->auth_user->id, $time, 'twitter.com' );
+        $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
+        $values['rank'] = $this->auth_user->getSharingRank($this->contest, $time);
+        $values['max_rank'] = count($this->contest->sharesByDate($time));
+        
+        $stats[$formatted_date] = $values;
+        $time = date("Y-m-d", strtotime($time.'+1 day'));
+        $prev_total = $values['total'];
       }
+      $data['data'] = json_encode($stats);
+      $this->load->view('ajax-response', $data);
     }
   }
 
@@ -721,13 +718,7 @@ class Contests extends CI_Controller
       redirect();
       exit;
     }
-    if ( !$this->contest->allowEntries() )
-    {
-      $this->session->set_usermsg(9, 'The contest is not in its upload period.');
-      redirect('viral-contests/contests/brief/'.$id);
-      exit;
-    }
-    if ( $this->auth_user->hasJoined($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
+    if ( $this->contest->allowPitches() and $this->auth_user->hasJoined($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
     {
       $this->load->model('category', 'category', true);
       $this->load->model('videospec', 'spec', true);
