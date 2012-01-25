@@ -264,9 +264,9 @@ class Scripts extends CI_Controller {
     $users = $this->db->query("'select * from users where user_name = 'froozle'")->result();
     $data['recipients'] = '';
     $data['from']['email_address'] = 'evan@hiretheworld.com';
-    $data['from']['name'] = 'Sam Chan';
-    $data['reply_to']['email_address'] = 'sam@hiretheworld.com';
-    $data['reply_to']['name'] = 'Sam Chan';
+    $data['from']['name'] = 'Evan Duxbury';
+    $data['reply_to']['email_address'] = 'evan@hiretheworld.com';
+    $data['reply_to']['name'] = 'Evab Duxbury';
     $data['subject'] = 'Viral Video Contests Re-Launch';
     $data['exclude_footer'] = true;
     $br = '';
