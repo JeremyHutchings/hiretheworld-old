@@ -87,11 +87,28 @@ $(function(){
     amount = (isNaN(amount)) ? 0 : amount;
 
     validator.element($('input[name="amount"]').val(amount));
-    var tax    = (amount + unapproved) * fee_rate * tax_rate;
+    var tax = (amount + unapproved) * fee_rate * tax_rate;
     var total_charge = (amount + unapproved) + tax;
 
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
+
+    // warn if total_charge > unpaid amount
+    var unpaid_amount = $('#unpaid-warning-amount').html();
+    unpaid_amount = unpaid_amount.replace(/[^\d\.]+/g, '');
+
+    amount = parseFloat(Number(amount).toFixed(2));
+    unpaid_amount = parseFloat(Number(unpaid_amount).toFixed(2));
+
+    var ctrl = $('input[name="amount_number"]');
+
+    notsuck(ctrl);
+    if (amount > unpaid_amount)
+    {
+      var clone = $('.unpaid-warning').clone();
+      feedbackPlacement(clone, ctrl, 'reminder');
+    }
+
   }).keyup();
 
 });
