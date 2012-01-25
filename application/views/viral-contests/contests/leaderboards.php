@@ -114,6 +114,6 @@
 		</table>
 	</div>
 	<div class="span-24 prepend-top">
-		To find out how the Sharing Ranking System works, <a href="http://localhost:80/viral-contests/contests/brief/1/#sharing-ranking">click here.</a>
+		To find out how the Sharing Ranking System works, <a href="<?= site_url('viral-contests/contests/brief/1/#sharing-ranking', true) ?>">click here.</a>
 	</div>
 </div>
