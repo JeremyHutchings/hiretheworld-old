@@ -35,10 +35,8 @@ function get_assets($path)
   $assets['style_sheets_conditional'] = array();
   $assets['scripts'] = array();
   $assets['external_scripts'] = array();
-  $assets['head_code'] = '';
-  $assets['code'] = '';
   $assets['category'] = '';
-
+  $assets['path'] = $path;
 
   /* Patterns */
   $listCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
@@ -46,6 +44,7 @@ function get_assets($path)
 
   $ci = &get_instance();
   $site = $ci->config->getSite();
+  $assets['site'] = $site;
   if ($site == 2) // Design contests
   {
     switch($path)
