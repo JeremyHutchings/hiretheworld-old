@@ -28,6 +28,7 @@
     <hr class="section-divider">
     <div class="span-15" id = "sub-section">
       <?= form_hidden('section_name', 'about', 'class="about"') ?>
+      <? if($edit): ?><div class="left highlight hidden" id="body-add"></div><? endif ?>
       <? if (!$empty_about): ?>
       <div class="span-15" id = "body">
         <? if($edit): ?>
@@ -36,15 +37,8 @@
         <?= nl2br($user->_html->about) ?>
       </div>
       <? endif ?>
-
-      <? if($edit): ?>
-        <div class="left highlight hidden" id="body-edit"></div>
-      <? endif ?>
+      <? if($edit): ?><div class="left highlight hidden" id="body-edit"></div><? endif ?>
+      <? if($edit): ?><div id="add-message" <?= !$empty_about ? 'class="hidden"' : ''?> ><?= $this->load->view('profile/about-message'); ?></div><? endif ?>
     </div>
-    <? if( $edit ): ?>
-      <div id="about-message" <?= !$empty_about ? 'class="hidden"' : ''?> >
-        <?= $this->load->view('profile/about-message'); ?>
-      </div>
-    <? endif ?>
   </div>
 <? endif ?>

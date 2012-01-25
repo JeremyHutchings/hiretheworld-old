@@ -56,7 +56,7 @@
 
 <div id="checklist">
   <? if($owns and $edit)
-       $this->load->view('profile/updateChecklist') ?>
+       $this->load->view('profile/checklist') ?>
 </div>
 
 <? if ( count($portfolioObj->all($user)) > 0 ): ?>

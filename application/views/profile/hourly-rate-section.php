@@ -1,10 +1,15 @@
 <? $hourly_rate = number_format ($user->hourly_rate, 2, '.', ''); ?>
 <? if($edit): ?>
-  <div id="title">Hourly Rate: </div>
-  <div id="set-a-rate" <?= $hourly_rate != 0 ? 'class="hidden"' : ''?>><a id="set-a-rate" href="#">Set a Rate</a></div>
-  <div id="hourly-rate-edit" <?= $hourly_rate == 0 ? 'class="hidden"' : ''?>>
-    <span>$</span><form id="hourly-rate-form" action="<?= site_url('users/updateHourlyRate') ?>" method="post"><?= form_input(array('name' => 'hourly_rate', 'id' => 'hourly_rate', 'maxlength'=>20, 'class'=>'hidden currency', 'value'=>$hourly_rate)) ?></form><div class = "placeholder" id = "hourly_rate"><?= $hourly_rate ?></div><span>USD</span>
-  </div>
+<div class="hourly-rate last" id = "section-container">
+    <div id = "sub-section">
+      <h3 class="title">Hourly Rate: </h3>
+      <?= form_hidden('section_name', 'hourlyRate', 'class="about"') ?>
+      <? if($edit): ?><div class="hidden" id="body-add"></div><? endif ?>
+      <div <?= $hourly_rate == '0.00' ? 'class="hidden"' : ''?> id="body">$<?= $hourly_rate ?> USD</div>
+      <? if($edit): ?><div class="highlight hidden" id="body-edit"></div><? endif ?>
+      <? if($edit): ?><div id="add-message" <?= $hourly_rate != '0.00' ? 'class="hidden"' : ''?> ><a href="#" class="edit-info" id="edit-info">Set a Rate</a></div><? endif ?>
+    </div>
+</div>
 <? elseif(isset($user->hourly_rate) && $user->hourly_rate != 0): ?>
   Hourly Rate: $<?= $hourly_rate ?> USD
 <? endif ?>

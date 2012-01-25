@@ -57,7 +57,7 @@
       <? endforeach ?>
     <? endif ?>
     <? if ( $edit ): ?>
-    <div id="education-message" <?= !$empty_education ? 'class="hidden"' : ''?> >
+    <div id="add-message" <?= !$empty_education ? 'class="hidden"' : ''?> >
       <?= $this->load->view('profile/education-message'); ?>
     </div>
     <? endif ?>

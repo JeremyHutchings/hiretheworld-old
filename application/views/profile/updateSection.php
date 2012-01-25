@@ -1,15 +1,12 @@
 <? header("Content-Type: text/plain"); ?>
 <? if($section == 'about'): ?>
-<?= form_hidden('section_name', 'about') ?>
-<div class = "span-15" id = "body">
-  <? if(!empty($user->about)): ?>
+<? if(!empty($user->about)): ?>
+  <div class = "span-15" id = "body">
     <a href="#" class = "icon icon-profile-edit right" id = "edit-info">Edit</a>
     <?= nl2br($user->_html->about) ?>
-  <? endif ?>
-</div>
-<div class = "span-15 highlight hidden" id = "body-edit">
-</div>
-
+  </div>
+  <? if($bodyedit): ?><div class="left highlight hidden" id="body-edit"></div><? endif ?>
+<? endif ?>
 <? elseif($section == 'skills'): ?>
 <div class = "skills-container"  id = "body">
   <?= form_hidden('field_id', $id) ?>
@@ -51,6 +48,11 @@
 <div class = "span-15 highlight hidden" id = "body-edit">
 </div>
 
+<? elseif($section == 'hourly-rate'): ?>
+<? $hourly_rate = number_format ($this->auth_user->hourly_rate, 2, '.', ''); ?>
+<?= $hourly_rate == '0.00' ? '' : '<div  id="body">$'.$hourly_rate.' USD</div>' ?>
+<? elseif($section == 'keywords'): ?>
+<?= empty($keyword_description_html) ? '' : '<div itemprop="description"  class = "left" id = "body">'.$keyword_description_html.'</div>' ?>
 <? elseif($section == 'portfolio'): ?>
   <?
     $bucket = portfolio::$_FILE_BUCKET;

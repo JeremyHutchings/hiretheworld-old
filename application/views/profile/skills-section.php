@@ -25,7 +25,7 @@
       </div>
     <? endif ?>
     <hr class = "section-divider">
-    <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "skill-labels">
+    <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "labels">
       <h4 class = "span-4">Name</h4>
       <h4 class = "span-4 spacing">Level</h4>
       <h4 class = "span-4">Name</h4>
@@ -42,6 +42,7 @@
         <? foreach($skills as $skill): $skill = $skillObject->load($skill) ?>
         <? if($startRow): ?>
           <div id="skills-table-row">
+            <?= form_hidden('section_name', 'skills') ?>
         <? endif ?>
           <div class = "skills-container"  id = "body">
             <?= form_hidden('field_id', $skill->id) ?>
@@ -62,7 +63,7 @@
         <? endif ?>
       <? endif ?>
       <? if ( $edit ): ?>
-      <div id="skills-message" <?= !$empty_skills ? 'class="hidden"' : ''?> >
+      <div id="add-message" <?= !$empty_skills ? 'class="hidden"' : ''?> >
         <?= $this->load->view('profile/skills-message'); ?>
       </div>
       <? endif ?>

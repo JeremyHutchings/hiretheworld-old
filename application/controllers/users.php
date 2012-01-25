@@ -475,26 +475,25 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your profile.');
+      $this->session->set_usermsg(4, 'Please log in  before editing your profile.');
       redirect('users/login');
     }
   }
 
-  function processProfileStatus()
+  function edit_keywords()
   {
     if($this->auth_user->loggedIn())
     {
-      $this->auth_user->status = $this->input->post('status');
-      $this->auth_user->save();
-      $data['data'] = $this->auth_user->status;
-      $this->load->view('ajax-response', $data);
+      $data['view'] = 'profile/keywords-edit';
+      $data['user'] = $this->auth_user;
+      $data['keyword_description'] = remove_symbol($this->auth_user->keyword_description);
+      $this->load->view($data['view'], $data);
     }
     else
     {
       $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
     }
-    $this->auth_user->updateProfileCompleteness();
   }
 
   function processProfileKeyword()
@@ -504,40 +503,45 @@ class Users extends CI_Controller {
       $description = $this->input->post('keyword_description');
       if( !empty($description) )
       {
-        $addedSkills = $this->auth_user->processKeywords($description);
+        $this->auth_user->keyword_description = $description;
+        $this->auth_user->save();
+        $data['section'] = 'keywords';
         $data['keyword_description_html'] = add_html_tag($this->auth_user->keyword_description, '<strong>', '</strong>');
         $data['keyword_description'] = remove_symbol($this->auth_user->keyword_description);
         $data['input_keyword'] = get_keywords($this->auth_user->keyword_description);
 
-        // Render new skills to pass them back to the view
-        $data['view'] = '';
-        foreach( $addedSkills as $skill )
-        {
-          $skill['section'] = 'skills';
-          $data['view'] .= $this->load->view('profile/updateSection', $skill, true);
-        }
+        $ret = array(
+          'success' => true,
+          'view' => $this->load->view('profile/updateSection', $data, true)
+        );
       }
       else
       {
         $this->auth_user->keyword_description = '';
         $this->auth_user->save();
-        $data['keyword_description_html'] = '';
-        $data['keyword_description'] = '';
-        $data['input_keyword'] = '';
+        $ret = array(
+          'success' => true,
+          'view' => ''
+        );
       }
-      $this->load->view('ajax-response', array('data'=>json_encode($data)));
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
-      redirect('users/login');
+      $this->session->set_usermsg(4, 'Please log in to edit your description.');
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
     }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
   }
 
   function processAbout()
   {
     if($this->auth_user->loggedIn())
     {
+      $this->auth_user->about == '' ? $data['bodyedit'] = true : $data['bodyedit'] = false;
       $this->auth_user->about = '';
       $this->auth_user->populate($this->input);
 
@@ -577,7 +581,7 @@ class Users extends CI_Controller {
 
       $ret = array(
           'success' => true,
-          'count' => 0
+          'view' => ''
       );
       $this->auth_user->updateProfileCompleteness();
     }
@@ -719,7 +723,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your employment history.');
+      $this->session->set_usermsg(4, 'Please log in before editing your employment history.');
       redirect('users/login');
     }
 
@@ -740,7 +744,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your employment history.');
+      $this->session->set_usermsg(4, 'Please log in before editing your employment history.');
       redirect('users/login');
     }
   }
@@ -832,7 +836,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your skills.');
+      $this->session->set_usermsg(4, 'Please log in before editing your skills.');
       redirect('users/login');
     }
   }
@@ -863,7 +867,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your education.');
+      $this->session->set_usermsg(4, 'Please log in before editing your education.');
       redirect('users/login');
     }
   }
@@ -905,7 +909,7 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before saving your education.');
+      $this->session->set_usermsg(4, 'Please log in before saving your education.');
       $ret = array(
           'success' => false,
           'action' => 'login'
@@ -926,6 +930,48 @@ class Users extends CI_Controller {
       $ret = array(
           'success' => true,
           'count' => count($this->auth_user->education())
+      );
+      $this->auth_user->updateProfileCompleteness();
+    }
+    else
+    {
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
+    }
+    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    return;
+  }
+
+  function edit_hourlyRate()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $data['view'] = 'profile/hourly-rate-edit';
+      $data['user'] = $this->auth_user;
+      $this->load->view($data['view'], $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
+      redirect('users/login');
+    }
+  }
+
+  function processHourlyRate()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $hourly_rate = $this->input->post('hourly_rate');
+      $hourly_rate = $hourly_rate == "" ? 0 : $hourly_rate;
+      $this->auth_user->hourly_rate = $hourly_rate;
+      $this->auth_user->save();
+      $data['edit'] = true;
+      $data['section'] = 'hourly-rate';
+      $ret = array(
+        'success' => true,
+        'view' => $this->load->view('profile/updateSection', $data, true)
       );
       $this->auth_user->updateProfileCompleteness();
     }
@@ -1012,7 +1058,7 @@ class Users extends CI_Controller {
         $this->load->view('ajax-response', array('data'=>json_encode($ret)));
         return;
       }
-      
+
       // Making the record featured if necessary
       if ($this->input->post('featured')) $this->portfolio->makeFeatured();
 
@@ -1262,7 +1308,7 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $data['user'] = $this->auth_user;
-      $this->load->view('profile/updateChecklist', $data);
+      $this->load->view('profile/checklist', $data);
     }
     else
     {
@@ -1980,33 +2026,6 @@ class Users extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before updating your email.');
       redirect('users/login');
     }
-  }
-
-  public function updateHourlyRate()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $hourly_rate = $this->input->post('hourly_rate');
-      $hourly_rate = $hourly_rate == "" ? 0 : $hourly_rate;
-      $this->auth_user->hourly_rate = $hourly_rate;
-      $this->auth_user->save();
-      $data['edit'] = true;
-      $data['user'] = $this->auth_user;
-      $ret = array(
-          'success' => true,
-          'view' => $this->load->view('profile/hourly-rate-section', $data, true)
-      );
-      $this->auth_user->updateProfileCompleteness();
-    }
-    else
-    {
-      $ret = array(
-          'success' => false,
-          'action' => 'login'
-      );
-    }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-    return;
   }
 
   public function setNoStandards()

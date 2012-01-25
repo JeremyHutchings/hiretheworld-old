@@ -35,28 +35,6 @@
   max-width: 500px;
 }
 
-#profile #status-box {
-  background: white;
-  padding: 5px 12px;
-  border: solid 2px #0892C6;
-  color: #0892C6;
-  font-size: 14px;
-  font-style: italic;
-  font-weight: bold;
-  min-height: 20px;
-  margin-bottom: 8px;
-}
-
-#profile #status-placeholder {
-  position: absolute;
-  left: 12px;
-  top: 6px;
-  color: #666;
-  font-size: 13px;
-  font-style: italic;
-  font-weight: bold;
-  cursor: text;
-}
 div .divider {
   border-right: 1px solid #5c5c5c;
   margin: 2px 15px 4px 8px;
@@ -101,28 +79,17 @@ div .divider {
   z-index: 999;
 }
 
-#profile textarea#status {
-  height: 15px;
-  border: solid 2px #0892C6;
-  width: 545px;
-  padding: 5px 12px;
-  font-size: 13px;
-  font-style: italic;
-  font-weight: bold;
-  color: #0892C6;
-  z-index: 0;
-  min-height: 15px;
-  margin-bottom: 8px;
-  resize: none;
-  overflow: hidden;
-}
-
-#profile #keyword {
+#profile #section-container.keywords {
   min-height: 50px;
   height: auto;
+  padding: 2px 0;
+  width: 450px;
+  font-size: 13px;
+  color: #666;
+  font-weight: bold;
 }
 
-#profile textarea#keyword_description {
+#profile #section-container.keywords textarea#keyword_description {
   min-height: 37px;
   height: auto;
   border-width: 2px;
@@ -133,33 +100,22 @@ div .divider {
   margin-bottom: 8px;
   resize: none;
   line-height: 19px;
+  width:440px;
 }
 
-#profile #page-header .placeholder#keyword {
+#profile #section-container.keywords div {
+  border: solid 2px transparent;
+}
+
+#profile #section-container.keywords #body {
   top: 0px;
   left: 0px;
   min-height: 37px;
-  border: solid 2px transparent;
   margin-bottom: 8px;
   position: relative;
   font-weight: bold;
   z-index: 1;
-}
-
-#profile #page-header .placeholder#keyword strong {
-  color: black;
-}
-
-#profile #page-header #keyword strong {
-  color: black;
-}
-
-#profile #page-header #keyword {
-  padding: 2px 0;
-  width: 450px;
-  font-size: 13px;
-  color: #666;
-  font-weight: bold;
+  width: 440px;
 }
 
 #profile #overview hr.section-divider {
@@ -249,33 +205,90 @@ div .divider {
   padding: 0px 10px 10px 0px;
   float: left;
   margin-bottom: 12px;
-  margin-right: 40px;
+  margin-right: 20px;
   width: 270px;
   position: relative;
   z-index: 0;
   display: table-row;
 }
 
-#profile #body-edit.highlight{
+#profile #body-edit.highlight, #profile #body-add.highlight
+{
   margin: 10px 0px 10px 0px;
+  padding: 10px;
 }
 
 #profile .highlight{
   border: solid 2px #FECC34;
   background-color: #FFFC9F;
-  padding: 10px;
-  margin: 0px 0px 0px 0px;
+  padding: 0;
+  margin: 0;
   position: relative;
   z-index: 999;
 }
 
 #profile .skills-container.highlight{
-  margin-bottom: 10px;
-  margin-right: 26px;
+  margin-bottom: 12px;
+  margin-right: 20px;
 }
 
 #profile #body-add.highlight {
   margin-bottom: 10px;
+}
+
+#profile #section-container.hourly-rate #body-edit.highlight.hidden, #profile #section-container.keywords #body-edit.highlight.hidden
+{
+  display: none;
+}
+
+#profile #section-container.hourly-rate #body-edit.highlight, #profile #section-container.keywords #body-edit.highlight
+{
+  float: none;
+  display: inline-block;
+  cursor: pointer;
+  background: inherit;
+  background-color: inherit;
+  border: none;
+}
+
+#profile #section-container.hourly-rate div.highlight.hidden, #profile #section-container.keywords div.highlight.hidden
+{
+  display: none;
+}
+
+#profile #section-container.hourly-rate #body, #profile #section-container.keywords #body
+{
+  padding: 0;
+  margin: 0;
+
+}
+
+#profile #section-container.hourly-rate div.highlight, #profile #section-container.keywords div.highlight
+{
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  background: white;
+  background-color: inherit;
+  border: solid 2px #8A8A8A;
+}
+
+#profile #body
+{
+  border: solid 2px transparent;
+  padding: 5px;
+  margin-left: -5px;
+}
+
+#profile #body.highlight
+{
+  border: solid 2px #FECC34;
+}
+
+#profile section-container.hourly-rate #body, #profile #section-container.keywords #body, #profile #body.featured-skill
+{
+  padding: 0;
+  margin: 0;
 }
 
 #profile .privacy-setting {
@@ -332,7 +345,7 @@ div .divider {
   height: 190px;
 }
 
-#profile li.add-portfolio-item
+#profile li.checklist-item
 {
   color: #0978BE;
   font-weight: bold;
@@ -437,7 +450,7 @@ a.button.yellow
 #profile .country
 {
   font-size: 13px;
-  vertical-align: center;
+  vertical-align: middle;
   width: 220px;
   display: inline-block;
 }
@@ -471,52 +484,55 @@ a.button.yellow
   text-decoration: none;
 }
 
-#profile #hourly-rate
+#profile #country_span
+{
+  height: 20px;
+}
+
+#profile #section-container.hourly-rate
 {
   width: auto;
   text-align: right;
-  display: inline-block;
-  float: right;
+  float:right;
   font-weight: bold;
   font-size: 13px
 }
 
-#profile #hourly-rate-edit.hidden, #profile #set-a-rate.hidden
+#profile #section-container.hourly-rate h3
+{
+  font-weight: bold;
+  font-size: 13px;
+  display: inline-block;
+}
+
+#profile #section-container.hourly-rate div.hidden, #profile #section-container.hourly-rate input.hidden, #profile #section-container.hourly-rate a.hidden, #profile #section-container.hourly-rate form.hidden
 {
   display:none;
 }
 
-#profile #hourly-rate-edit, #profile #set-a-rate, #profile #hourly-rate #title
+#profile #section-container.hourly-rate div, #profile #section-container.hourly-rate input, #profile #section-container.hourly-rate a, #profile #section-container.hourly-rate form
 {
-  width:auto;
   display:inline-block;
+  width:auto;
 }
 
 #profile input[type="text"]#hourly_rate
 {
   width:40px;
-  height: 14px;
+  height: 12px;
 }
 
-#profile #hourly-rate-edit form.hidden, #profile #hourly-rate-edit input.hidden
+#profile #section-container.hourly-rate, #profile #section-container.hourly-rate #sub-section
 {
-  display: none;
+  height: 20px;
+  font-size: 13px;
 }
 
-#profile #hourly-rate-edit span, #profile #hourly-rate-edit div, #profile #hourly-rate-edit form, #profile #hourly-rate-edit input
+#profile #section-container.hourly-rate div#body,
 {
-  display: inline-block;
-}
-
-#profile #hourly-rate-edit div
-{
-  margin-left:0px;
-  margin-right: 3px;
-}
-#profile #hourly-rate-edit span
-{
-  margin-left: 0px;
-  margin-right: 0px;
+  height: 20px;
+  font-size: 13px;
+  border: solid 2px transparent;
 }
 
 #profile .icons
@@ -526,7 +542,7 @@ a.button.yellow
   width: 437px;
 }
 
-#profile #skill-labels h4
+#profile #labels h4
 {
   font-size: 12px;
   font-weight: bold;
@@ -534,11 +550,6 @@ a.button.yellow
   line-height: 18px;
   margin-right: 0px;
   margin-bottom: 0px;
-}
-
-#profile #skill-labels h4.spacing
-{
-  margin-right: 20px;
 }
 
 #profile .skills-container h5
@@ -604,4 +615,8 @@ a.button.yellow
 
 #profile #skills-table-row {
   display: table-row;
+}
+
+#profile .skills-container {
+  display: table-cell;
 }
