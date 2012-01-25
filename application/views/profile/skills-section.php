@@ -31,7 +31,7 @@
       <h4 class = "span-4">Name</h4>
       <h4 class = "span-4">Level</h4>
     </div>
-    <div class = "span-17 skills-section" id = "sub-section">
+    <div class = "span-15 skills-section" id = "sub-section">
     <?= form_hidden('section_name', 'skills') ?>
       <? if( $edit ): ?>
         <div class = "span-15 highlight hidden" id = "body-add"></div>

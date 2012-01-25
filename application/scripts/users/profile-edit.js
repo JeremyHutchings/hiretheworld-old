@@ -29,18 +29,23 @@ function updateSection(section, name, id) {
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
 
+    skillEditCSS(true);
+
     $('a.btn-submit-'+name).click(function(ev){
       ev.preventDefault();
+      skillEditCSS(false);
       submitForm();
     });
 
     $('a.delete-'+name).click(function(ev){
-      deleteSection(name, section, id);
       ev.preventDefault();
+      skillEditCSS(false);
+      deleteSection(name, section, id);
     });
 
     $('a.cancel-'+name).click(function(ev){
       ev.preventDefault();
+      skillEditCSS(false);
       section.html('').hide();
       section.prev('#body').show();
       section.parents('div#section-container').find('a.icon').removeClass('active');
@@ -70,8 +75,10 @@ function deleteSection(name, section, id) {
 
       section.remove();
 
-      currentForm.name = "";
-      currentForm.submit = false;
+      if(currentForm.name == name){      
+        currentForm.name = "";
+        currentForm.submit = false;
+      }
        
       updateChecklist();
 
@@ -93,7 +100,7 @@ function submitForm(cancel, forceClose) {
     
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
-currentForm.name != ''
+
   var form = $('form#'+name+'-form');
   
   if(!form.valid() && cancel && (currentForm.close || forceClose)) {
@@ -133,7 +140,9 @@ currentForm.name != ''
             section.parents('div#sub-section').show().append(data.view);
 
         section.hide().html('');
-        currentForm.name = '';
+        
+        if(currentForm.name == name)      
+          currentForm.name = "";
         
         if(name == 'skills') {        
           updateFeaturedSkills();
@@ -171,7 +180,7 @@ function loader() {
 }
 
 function closeOther(){
-  $('.cancel').click();
+  submitForm(true);
   $(this).find('div#overview').find('div.privacy-setting').each(function(){
     $(this).hide();
     $(this).next('a#privacy').removeClass('active');
@@ -269,6 +278,19 @@ function arrangeSkills() {
     if($(this).html().trim() == '')
       $(this).remove();
   });
+}
+
+function skillEditCSS(add) {
+  if(!currentForm.section.parent().is("#skills-holder")) return;
+  if(add) {
+    currentForm.section.parent().prev().css('display', 'block');
+    currentForm.section.parent().css('display', 'block');
+    currentForm.section.parent().next().css('display', 'block');
+  } else {
+    currentForm.section.parent().prev().css('display', 'table-cell');
+    currentForm.section.parent().css('display', 'table-cell');
+    currentForm.section.parent().next().css('display', 'table-cell');
+  }
 }
 
 // Update Functions

@@ -655,12 +655,16 @@ a.button.yellow
 
 #profile .skills-section {
   display: table;
+  table-layout:fixed;
 }
 
 #profile #skills-table-row {
   display: table-row;
+  max-width:600px;
 }
 
-#profile .skills-container {
+#profile #skills-holder {
   display: table-cell;
+  vertical-align: top;
+  width: 300px;
 }
