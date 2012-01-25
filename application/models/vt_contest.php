@@ -873,7 +873,7 @@ class VT_Contest extends BaseProject
                     ->join('users','users.id = vt_contests_shares.user_id')
                     ->where( array('contest_id'=>$this->id) )
                     ->not_like( 'user_agent', 'bot')
-                    ->not_like( 'user_agent', '+http')
+                    ->not_like( 'user_agent', 'http')
                     ->not_like( 'user_agent', '.com')
                     ->not_like( 'user_agent', 'Python-urllib')
                     ->group_by('user_id')
@@ -910,6 +910,9 @@ class VT_Contest extends BaseProject
     }
     else
     {
+      // t.co is the twitter shortner
+      if( $source == 't.co' ) $source = 'twitter.com';
+
       $other_type = null;
       foreach( self::$_SOURCE_TYPES as $type )
       {

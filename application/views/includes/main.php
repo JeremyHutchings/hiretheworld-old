@@ -47,7 +47,7 @@
     <? endif ?>
     <meta property="og:title" content="<?= $page_title ?>" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="<?= base_url() ?>" />
+    <meta property="og:url" content="<?= current_url() ?>" />
     <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= $page_description ?>" />
 
