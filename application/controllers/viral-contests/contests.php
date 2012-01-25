@@ -581,7 +581,7 @@ class Contests extends CI_Controller
           {
             $this->load->model('vt_user', 'user', true);
             $this->user->read( $this->input->get('code') );
-            if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id->.'_'.$this->user->id ) )
+            if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id.'_'.$this->user->id ) )
             {
               $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id.'_'.$this->user->id, 1);
               $this->contest->saveSharingPoints( $this->user );
