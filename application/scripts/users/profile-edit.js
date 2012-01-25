@@ -15,15 +15,14 @@ function updateSection(section, name, id) {
   currentForm.close = false;
   currentForm.submit = true;
   
-  addValidate($('form#'+name+'-form'));
-  
   section.parents('div#section-container').find('div#add-message').hide();
-
+  
   $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
-  {
+  {   
     section.removeClass('hidden').show().html(data);
+    addValidate($('form#'+name+'-form'));
 
-    section.find('textarea').autoResize();
+    addAutoResize();
     $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
     addAutocomplete(section.find('input[name="skill"]'), 0, false);
     
@@ -134,9 +133,6 @@ function submitForm(cancel, forceClose) {
                 
         updateFeaturedSkills();
         updateChecklist();
-
-        showPortfolioDetail();
-        portfolioAction();
       }
       else {
         if( data.action == 'login' )
@@ -234,6 +230,11 @@ function addValidate(form)
   });
 }
 
+function addAutoResize() {
+  currentForm.section.find('textarea').autoResize();
+  $('textarea#keyword_description').height($('div#section-container.keywords #body').height());
+}
+
 // Update Functions
 function updateChecklist() {
   $.get($('#base_url').val()+'users/updateChecklist', function(data) {
@@ -257,48 +258,6 @@ function convertDates() {
 function updateFeaturedSkills() {
   $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
     $('div#featured-skills-container').html(data);
-  });
-}
-// Portfolio
-
-function portfolioAction () {
-  $('a.delete-portfolio').click(function(ev){
-    ev.preventDefault();
-    var id = $(this).parent().find('input[name="field_id"]').val();
-    var parent = $(this).parent();
-    loader();
-    $.getJSON($('#base_url').val()+'users/delete_portfolioItem/'+id, function(data)
-    {
-      if(data.success)
-        parent.remove();
-      $.modal.close();
-    });
-  });
-
-  $('a.edit-portfolio').click(function(ev){
-    ev.preventDefault();
-    var id = $(this).parent().find('input[name="field_id"]').val();
-    var parent = $(this).parent();
-    var section = parent.next('div#body-edit');
-    updateSection(section, 'portfolio', id);
-  });
-}
-
-function showPortfolioDetail() {
-  $('a.portfolio-detail').click(function(ev){
-    ev.preventDefault();
-    var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
-    var parent = $(this).parents('#section-container');
-    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
-    {
-      parent.hide();
-      parent.next('#portfolio-detail').html(data.view).show();
-      $('a#show-portfolio').click(function(ev){
-        ev.preventDefault();
-        parent.show();
-        parent.next('#portfolio-detail').html('').hide();
-      });
-    });
   });
 }
 
@@ -334,6 +293,16 @@ $(function(){
     $(this).find('.icon').removeClass('active');
   });
 
+  $('.keywords div#add-message, .hourly-rate div#add-message').live('mouseover', function(){
+    $(this).addClass('highlight');
+    $(this).css('cursor', 'pointer');
+  });
+
+  $('.keywords div#add-message, .hourly-rate div#add-message').live('mouseout', function(){
+    $(this).removeClass('highlight');
+    $(this).css('cursor', 'auto');
+  });
+
   // Open the edit box when you click on an item
   $('div#sub-section #body').live('click', function(){
     closeOther();
@@ -342,7 +311,7 @@ $(function(){
   });
   
   // Open the add box
-  $('a#add-info').live('click', function(ev){
+  $('a#add-info, .add-info').live('click', function(ev){
     ev.preventDefault();
     closeOther();
     $(this).addClass('active');
@@ -350,7 +319,7 @@ $(function(){
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
 
-  $('a#edit-info').live('click', function(ev){
+  $('a#edit-info, .edit-info').live('click', function(ev){
     ev.preventDefault();
     closeOther();
     $(this).addClass('active');
@@ -486,11 +455,6 @@ $(function(){
     });
   });
 
-  // Enable the auto resizer plugin on textarea's
-  $('textarea').autoResize();
-  
-  $('div#section-container.keywords').height($('div#section-container.keywords #body').height()+16);
-  
   ///////////////////////////////////////////////////////////////
   // Checklist Links
   ///////////////////////////////////////////////////////////////
@@ -537,5 +501,59 @@ $(function(){
     ev.preventDefault();
   });
   
-    portfolioAction();
+  ///////////////////////////////////////////////////////////////
+  // Portfolio
+  //////////////////////////////////////////////////////////////
+  $('a.portfolio-detail').click(function(ev){
+    ev.preventDefault();
+    var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
+    var parent = $(this).parents('#section-container');
+    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
+    {
+      parent.hide();
+      parent.next('#portfolio-detail').html(data.view).show();
+      $('a#show-portfolio').click(function(ev){
+        ev.preventDefault();
+        parent.show();
+        parent.next('#portfolio-detail').html('').hide();
+      });
+    });
+  });
+  
+  $('a.delete-portfolio').live('click', function(ev){
+    ev.preventDefault();
+    var id = $(this).parent().find('input[name="field_id"]').val();
+    var parent = $(this).parent();
+    loader();
+    $.getJSON($('#base_url').val()+'users/delete_portfolioItem/'+id, function(data)
+    {
+      if(data.success)
+        parent.remove();
+      $.modal.close();
+    });
+  });
+
+  $('a.edit-portfolio').live('click', function(ev){
+    ev.preventDefault();
+    var id = $(this).parent().find('input[name="field_id"]').val();
+    var parent = $(this).parent();
+    var section = parent.next('div#body-edit');
+    updateSection(section, 'portfolio', id);
+  });
+  
+  $('a.portfolio-detail').live('click', function(ev){
+    ev.preventDefault();
+    var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
+    var parent = $(this).parents('#section-container');
+    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
+    {
+      parent.hide();
+      parent.next('#portfolio-detail').html(data.view).show();
+      $('a#show-portfolio').click(function(ev){
+        ev.preventDefault();
+        parent.show();
+        parent.next('#portfolio-detail').html('').hide();
+      });
+    });
+  }); 
 })

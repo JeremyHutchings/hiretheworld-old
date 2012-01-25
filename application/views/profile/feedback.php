@@ -14,8 +14,8 @@
         </div>
       <? else: ?>
         <div class ="span-7 last append-bottom">
-          <div class = "header-lg span-7">Feedback Average</div>
-          Based on 
+          <div class = "header-lg span-7">Rating Average</div>
+          Based on
           <?= $numberOfActivities ?> review<?=($numberOfActivities>1)?'s':''?>.
         </div>
         <div class='span-7 last'>
