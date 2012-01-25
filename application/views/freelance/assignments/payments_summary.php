@@ -101,26 +101,24 @@
   // convert $bar_px to an object
   $bar_px = (object)$bar_px;
 ?>
-<div class="span-18 prepend-1">
-  <div class="escrow-button-container">
-    <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
-      <? if ($this->auth_user->owns($job)): ?>
-        <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Make a Payment</a>
-      <? else: ?>
-        <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small last">Request Payment</a>
-      <? endif ?>
-    <? endif ?>
+<? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
+  <div class="span-18 prepend-1">
+    <div class="escrow-button-container">
+        <? if ($this->auth_user->owns($job)): ?>
+          <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Make a Payment</a>
+        <? else: ?>
+          <a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="span-3 action small last">Request Payment</a>
+        <? endif ?>
+    </div>
+    <div class="escrow-button-container">
+        <? if ($this->auth_user->owns($job)): ?>
+          <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Fund Escrow</a>
+        <? else: ?>
+          <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
+        <? endif ?>
+    </div>
   </div>
-  <div class="escrow-button-container">
-    <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
-      <? if ($this->auth_user->owns($job)): ?>
-        <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Fund Escrow</a>
-      <? else: ?>
-        <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
-      <? endif ?>
-    <? endif ?>
-  </div>
-</div>
+<? endif ?>
 
 <div class="span-18 prepend-1 append-bottom">
   <div class="bar-container">
