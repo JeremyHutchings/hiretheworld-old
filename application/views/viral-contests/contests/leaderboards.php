@@ -1,6 +1,6 @@
 <? 
 	$this->load->view('contests/header');
-	$start = $contest->date('ul');
+	$start =  $min_share_date;
 	$end = date('F j, Y');
 ?>
 <?= form_hidden('share-analytics-url', site_url('viral-contests/contests/shareAnalytics')) ?>
@@ -15,12 +15,14 @@
 		  <?= form_input( array('class'=>'datepicker', 'name'=>'end_date', 'value'=>$end) ) ?>
 		</div>
 	</div>
-	<div class="span-24 prepend-top">
-		<h2 class="span-11 align-left" id="virality-chart-title">Virality Statistics</h2>
+	<div class="span-22">
+		<h2 class="span-10 align-left" id="virality-chart-title">Virality Statistics</h2>
 		<h2 class="span-11 align-left" id="sharing-chart-title">Sharing Statistics</h2>
 	</div>
-	<div class="span-11 virality-chart"></div>
-	<div class="span-11 sharing-chart">	</div>
+	<div id="charts" class="span-23">
+		<div class="span-11 virality-chart"></div>
+		<div class="span-11 sharing-chart">	</div>
+	</div>
 	<div class="span-11" id="virality-board">
 		<div class="span-10 prepend-top">
 			<h2 class="align-left">Virality Leaderboard</h2>
