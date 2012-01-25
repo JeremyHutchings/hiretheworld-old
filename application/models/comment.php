@@ -241,6 +241,11 @@ class Comment extends BaseModel
     $this->db->insert( 'fr_job_comments', $values );
   }
 
+  public function approveJobComment($job)
+  {
+    $this->db->set(array('anonymous'=> self::$_ANONYMOUS_COMMENT_STATUS['approved']))->where(array('comment_id'=>$this->id, 'job_id'=> $job->id))->update('fr_job_comments');
+  }
+
   /**
    * adds a comment's data for a design contest winner into the dt_winners_comments table
    *

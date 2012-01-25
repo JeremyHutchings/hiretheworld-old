@@ -1140,17 +1140,18 @@ class Job extends BaseProject
    *
    * @return array : stdClass (comments)
    */
-  public function comments($deleted = 0)
+  public function comments($isAdmin = false)
   {
     if( !isset($this->_custom_vars['_comments']) )
     {
-      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.parent_id' => null, 'fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation']);
-      if (empty($deleted) )
+      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.parent_id' => null);
+      if (!$isAdmin)
       {
         $conditions['comments.deleted'] = 0;
+        $conditions['fr_job_comments.anonymous !='] = Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'];
       }
 
-      $this->_comments = $this->db->select('comments.*')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
+      $this->_comments = $this->db->select('comments.*, fr_job_comments.anonymous')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;

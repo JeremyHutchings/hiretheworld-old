@@ -17,7 +17,7 @@
         <?= form_hidden('user_id',$this->auth_user->id) ?>
         <div id="anonymous-checkbox" class="span-12">
           <?= form_label('Post anonymously?','anonymous') ?>
-          <?= form_checkbox('anonymous','yes', FALSE) ?>
+          <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
           <a href="#" id="filter-help" class="zenhelp" title="By checking this option, the employer will not be able to see your information. However, your post will need to be approved by a moderator first."></a>
         </div>
       <div id="discussion_rules" class="span-20">
@@ -40,11 +40,11 @@
   <? else : ?>    
     <? foreach($job_comments as $comment): ?>
       <? $job_commentObject->clear(); $commentModel = $job_commentObject->load($comment); $commentModel->id = $comment->id; ?>
-      <?= $this->load->view('jobs/comment', array('comment'=>$comment,'job'=>$job, 'reply'=> false)) ?>
+      <?= $this->load->view('jobs/comment', array('commentArray'=>$comment,'job'=>$job, 'reply'=> false)) ?>
       <? $replies = $commentModel->getChildren($this->auth_user->isAdministrator());
         if(count($replies) > 0) :
             foreach($replies as $reply) : ?>
-             <?= $this->load->view('jobs/comment', array('comment'=>$reply, 'parent'=>$comment, 'job'=>$job,'reply'=>true)) ?>
+             <?= $this->load->view('jobs/comment', array('commentArray'=>$reply, 'parent'=>$comment, 'job'=>$job,'reply'=>true)) ?>
            <? endforeach ?>
         <? endif ?>
     <? endforeach ?>

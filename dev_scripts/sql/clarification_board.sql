@@ -12,4 +12,5 @@ CREATE  TABLE `htw`.`fr_job_comments` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
   `comment_id` INT(11) NOT NULL ,
   `job_id` INT(11) NOT NULL ,
+  `anonymous` INT(2) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`) );

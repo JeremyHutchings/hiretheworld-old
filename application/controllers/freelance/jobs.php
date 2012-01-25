@@ -88,7 +88,7 @@ class Jobs extends CI_Controller {
       $data['fileObj'] = $this->file;
 
       $data['assets'] = get_assets('freelance/jobs/view');
-      $data['job_comments'] = $this->job->comments($this->auth_user->isAdministrator());
+      $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
       $data['job_commentObject'] = $this->comment;
       $data['job_parentObject'] = $this->parent;
       $data['view'] = 'jobs/view';

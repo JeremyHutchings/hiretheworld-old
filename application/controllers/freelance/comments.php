@@ -32,6 +32,44 @@ class Comments extends CI_Controller {
     }
   }
 
+  function approve($id,$job_id)
+  {
+    $this->history->exclude();
+    $this->comment->read($id);
+    if($this->auth_user->isModerator() && $this->comment->exists())
+    {
+      $this->load->model('job','job',true);
+      $this->job->read($job_id);
+
+      $this->comment->approveJobComment($this->job);
+      redirect($_SERVER['HTTP_REFERER']);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, you do not have access to this comment.');
+      redirect('users/login'); // checked message and aware of problems
+    }
+  }
+
+  function reject($id,$job_id)
+  {
+    $this->history->exclude();
+    $this->comment->read($id);
+
+    if($this->auth_user->isModerator() && $this->comment->exists())
+    {
+      //Delete the question.
+      
+      $this->comment->delete();
+      redirect($_SERVER['HTTP_REFERER']);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, you do not have access to this comment.');
+      redirect('users/login'); // checked message and aware of problems
+    }
+  }
+
   function add()
   {
     $this->load->model('job','job',true);
@@ -53,7 +91,7 @@ class Comments extends CI_Controller {
         $this->load->model('comment','parent_comment', true);
         $this->parent_comment->read($this->comment->parent_id);
 
-        $this->notification->commentReply($this->comment,$this->parent_comment, 'freelance', 'freelance/jobs/view' . $this->job->id);
+        //$this->notification->commentReply($this->comment,$this->parent_comment, 'freelance', 'freelance/jobs/view' . $this->job->id);
       }
       else
       {
