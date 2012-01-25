@@ -1,6 +1,6 @@
 <? 
 	$this->load->view('contests/header');
-	$start =  $contest->date('start');
+	$start =  $min_share_date;
 	$end = date('F j, Y');
 ?>
 <?= form_hidden('share-analytics-url', site_url('viral-contests/contests/shareAnalytics')) ?>

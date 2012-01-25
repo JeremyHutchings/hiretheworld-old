@@ -488,7 +488,6 @@ class Contests extends CI_Controller
       if($this->contest->exists())
       {
         $time = date("Y-m-d", strtotime($this->input->get('start')));
-        $start_date = $this->contest->date('ul_period', 'Y-m-d');
         $stats = array();
         $prev_total = 0;
         while( $time <= date("Y-m-d", strtotime($this->input->get('end'))) )
@@ -967,6 +966,7 @@ class Contests extends CI_Controller
     $this->load->model('vt_entry' , 'entry', true);
     $data['contest'] = $this->contest;
     $data['contestShares'] = $this->contest->sharesByDate(date('Y-m-d'), true);
+    $data['min_share_date'] = $this->contest->getMinimumShareDate();
     $data['entries'] = $this->contest->videos('approved');
     $data['entryObject'] = $this->entry;
 
