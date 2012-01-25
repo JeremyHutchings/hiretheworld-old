@@ -32,9 +32,11 @@
                   <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
                   <div class="tooltip">
                     <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
+                    <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
                     <div class="text-left font-white word-wrap">
                       <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                     </div>
+                    <? endif ?>
                   </div>
                 </div>
                 <div class="ft">
@@ -106,9 +108,11 @@
                   <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
                   <div class="tooltip">
                     <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
+                    <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
                     <div class="text-left font-white word-wrap">
                       <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                     </div>
+                    <? endif ?>
                   </div>
                 </div>
                 <div class="ft">
@@ -218,9 +222,11 @@
               <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" ><img class="image_preview" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" /></a><?= $deleted_class ?>
               <div class="tooltip gray18_tooltip_adapter">
                 <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
+                <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
                 <div class="text-left font-white word-wrap">
                   <?= $entry->description.'<br /><hr />'.nl2br($entry->disclaimer) ?>
                 </div>
+                <? endif ?>
               </div>
             </div>
             <div class="ft">

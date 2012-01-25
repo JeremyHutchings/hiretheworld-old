@@ -1,4 +1,3 @@
-<? if( $project_type->name == 'Custom' ) $project_type->name = 'Custom design'; ?>
 <div id="create-brief">
   <div class="span-24 box">
     <div class="span-18 last ribbon-img blue">
@@ -7,6 +6,7 @@
       <p>Not what what you want? <a href="<?= site_url('designtourney/projects/new/?step=1', true) ?>" id="go-back">Go back and choose a different design contest.</a></p>
       <span class="ribbon-img-right"></span>
     </div>
+    <? if( $project_type->name == 'Custom' ) $project_type->name = 'Custom design'; ?>
     <div class="boxContent">
       <div class="prepend-top span-22 best-logo append-bottom">
         <h3> Describe the best <?=_htmltransform( strtolower( $project_type->name ) )?> design for your brand. </h3>
@@ -18,11 +18,13 @@
       <div class="organization_name append-bottom span-10 append-13">
         <?= form_hidden('old_organization_name', $project->organization_name) ?>
         <?= form_label('What is the name of your organization or brand?','organization_name'); ?>
+        <a href="#" id="name-help" class="zenhelp" title="This name will appear in the title of your contest."></a>
         <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field jesusbig', 'maxlength'=>50), $project->organization_name ); ?>
       </div>
       <div class="append-bottom span-13 append-10">
         <? $org_desc = $project->question( 'organization_description' ); ?>
         <?= form_label( $org_desc->question_text, $org_desc->id ); ?>
+        <a href="#" id="organization-help" class="zenhelp" title="A thorough description will give your designers the best chance of creating something that fits your expectations."></a>
         <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question jesusbig','value'=>$project->getAnswer( $org_desc->id ), 'maxlength'=>$org_desc->max_length) ); ?>
       </div>
       <? if( strtolower( $project_type->name ) == 'web page'): ?>
@@ -35,7 +37,8 @@
       <? endif ?>
       <? if ( strtolower( $project_type->name ) == 'logo' ): ?>
       <div class="logo-style span-24 append-bottom">
-        <span class="span-24 append-bottom"><h3>What style of logo would you like?</h3></span>
+        <span class="span-24 append-bottom"><h3>What style of logo would you like?</h3>
+        <a href="#" id="style-help" class="zenhelp" title="Show your designers what design styles you’re looking for."></a></span>
         <div class="span-11">
           <?= form_radio( array('id'=>'no-pref','name'=>'pref'), '0', !$project->hasStylePrefs() ); ?>
           <?= form_label('I have no preference','no-pref'); ?>
@@ -66,8 +69,9 @@
       </div>
       <hr/>
       <? endif ?>
-      <div class="span-10 append-13 values append-bottom">
+      <div class="span-18 append-13 values append-bottom">
         <h3> What values should your <?= strtolower( $project_type->name ) ?> communicate </h3>
+        <a href="#" id="values-help" class="zenhelp" title="Click and drag the sliders to indicate what values you’d like in your design."></a>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
           <?
             $slider_val = $project->getAnswer($slider->id);
@@ -107,6 +111,7 @@
       <div class="append-bottom span-13 append-10">
         <? $targ_aud = $project->question( 'audience_description' ); ?>
         <?= form_label( $targ_aud->question_text, $targ_aud->id ); ?>
+        <a href="#" id="audience-help" class="zenhelp" title="Your target audience will determine what your design needs to communicate."></a>
         <?= form_textarea( array('name'=>'question_'.$targ_aud->id,'id'=>$targ_aud->id, 'class'=>'required contest_question jesusbig','value'=>$project->getAnswer( $targ_aud->id), 'maxlength'=>$targ_aud->max_length) ); ?>
       </div>
       <div class="show-more span-23 last"><a href="#" id ="show-more">Want to be more descriptive?</a></div>

@@ -33,7 +33,8 @@ class Notification extends BaseModel
     '3' => 'Jobs I am managing',
     '4' => 'Contests I am competing in',
     '5' => 'Contests I am managing',
-    '7' => 'Newsletters'
+    '7' => 'Newsletters',
+    '8' => 'Viral Contests'
   );
     //'6' => 'Forum',
     //'v' => 'Video Contests',
@@ -50,15 +51,16 @@ class Notification extends BaseModel
       'freelance'=>array('new_candidates', 'interviews'),
       'designtourney'=>array('contest_ends', 'comments_for_client'),
       );
-  /** @var static array */    
+  /** @var static array */
   static $_SUB_GROUPS = array (
       '1' => array(
         'label'        => 'Private messages',
         'group'         => '1',
         'user'         => 'p|c',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'Another user sends you a message'
+
       ),
       '2' => array(
         'label'        => 'Payments',
@@ -66,14 +68,15 @@ class Notification extends BaseModel
         'user'         => 'p|c',
         'default'      => true,
         'display'      => true,
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'You send or receive payments, or make changes to my payment & withdrawal methods <br/><em>This option is manditory.</em>'
       ),
       '3' => array(
         'label'        => 'Job Offer',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        
+
         'email_forced' => true
       ),
       '4' => array(
@@ -81,7 +84,7 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        
+
         'email_forced' => true
       ),
       '5' => array(
@@ -89,24 +92,27 @@ class Notification extends BaseModel
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'A posting you have applied to has been modified by the employer'
+
       ),
       '6' => array(
         'label'        => 'Application Status Change',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'Your application has been declined or restored'
+
       ),
       '7' => array(
         'label'        => 'New Message',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'The employer has commented on your application'
+
       ),
       '8' => array(
         'label'        => 'Job Started',
@@ -114,15 +120,17 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'shareable'    => 'I got hired for a job'
+        'shareable'    => 'I got hired for a job',
+        'tip'          => 'You have accepted a job offer'
       ),
       '9' => array(
         'label'        => 'Job Ended',
         'group'         => '2',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'The employer has ended the Job you were working on.'
+
       ),
       '10' => array(
         'label'        => 'Applicants Updates',
@@ -130,31 +138,35 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'You have new applicants for your job. This will be sent only once a day.<br/><em>This option is manditory.</em>'
       ),
       '11' => array(
         'label'        => 'Job Invitation Accepted',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'Your invited contractor has applied to your job'
+
       ),
       '12' => array(
         'label'        => 'New Message',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'Your contractor has commented on your job'
+
       ),
       '13' => array(
         'label'        => 'Job Offer Declined',
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'One of your invited contractors has declined your job offer'
+
       ),
       '14' => array(
         'label'        => 'Job Offer Accepted',
@@ -170,15 +182,17 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'The employer has commented on one of your entries.<br/><em>This option is manditory.</em>'
       ),
       '16' => array(
         'label'        => 'Files Confirmed',
         'group'         => '4',
         'user'         => 'p',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'The employer has approved your final files and you need to provide feedback.'
+
       ),
       '17' => array(
         'label'        => 'Winner!',
@@ -193,15 +207,16 @@ class Notification extends BaseModel
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'Your contest has received a comment.'
+
       ),
       '19' => array(
         'label'        => 'Contest Ends',
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-        
+
         'email_forced' => true
       ),
       '20' => array(
@@ -210,14 +225,15 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'email_forced' => true
+        'email_forced' => true,
+        'tip'          => 'Your winning designer has uploaded the final files for your contest.<br/><em>This option is manditory.</em>'
       ),
       '21' => array(
         'label'        => 'Files Confirmed',
         'group'         => '5',
         'user'         => 'c',
         'default'      => true,
-        
+
         'email_forced' => true
       ),
       // '22' => array(
@@ -225,22 +241,23 @@ class Notification extends BaseModel
       //   'group'         => '6',
       //   'default'      => true,
       //   'display'      => true
-        
+
       // ),
       // '23' => array(
       //   'label'        => 'My Topics',
       //   'group'        => '6',
       //   'default'      => true,
       //   'display'      => true
-        
+
       // ),
       '24' => array(
         'label'        => 'Employer Newsletter',
         'group'        => '7',
         'user'         => 'c',
         'default'      => true,
-        'display'      => true
-        
+        'display'      => true,
+        'tip'          => 'HireTheWorld sends out your monthly newsletter.'
+
       ),
       '25' => array(
         'label'        => 'Admin',
@@ -278,6 +295,10 @@ class Notification extends BaseModel
         'user'          => 'c',
         'default'       => true,
         'shareable'     => 'I picked a winner for my contest'
+      ),
+      // This one is for all VC notifications. We're forcing all VC related notifications for now
+      '31' => array(
+        'email_forced'  => true
       )
     );
   /** @var static array Notification events description */
@@ -463,62 +484,38 @@ class Notification extends BaseModel
       'parent'  => '13',
       'email' => 'emails/job-offer-rejected',
     ),
-    /*'42' => array(
-      'label' => 'Pitch Submitted',
-      'parent'  => 'v',
+    '42' => array(
+      'parent'  => '31',
       'email' => 'emails/vt-pitch-new',
-      'user'  => 'c',
-      'default' => true
     ),
     '43' => array(
-      'label' => 'Video Submitted',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-new',
-      'user'  => 'c',
-      'default' => true
     ),
     '44' => array(
-      'label' => 'Pitch Approval / Rejection',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-pitch-replied',
-      'user'  => 'p',
-      'default' => true
     ),
     '45' => array(
-      'label' => 'Video Approval',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-approved',
-      'user'  => 'p',
-      'default' => true
     ),
     '46' => array(
-      'label' => 'Video Rejected',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-entry-declined',
-      'user'  => 'p',
-      'default' => true
     ),
     '47' => array(
-      'label' => 'Weekly View Bonus',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
     ),
     '48' => array(
-      'label' => 'Weekly Social Bonus',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
     ),
     '49' => array(
-      'label' => 'Weekly Feedback Bonus',
-      'parent'  => 'v',
+      'parent'  => '31',
       'email' => 'emails/vt-weekly-bonus',
-      'user'  => 'p',
-      'default' => true
-    ),*/
+    ),
     '50' => array(
       'parent'  => '5',
       'email' => 'emails/job-criteria-change',
@@ -551,14 +548,14 @@ class Notification extends BaseModel
       'email' => 'emails/payment-method-auto',
       'link'  => 'financials/payments',
     ),
-    /*
+    
     '57' => array(
       'label' => 'Entry Upload Failed',
       'parent'  => 'v',
       'email' => 'emails/vt-entry-upload-failed',
       'user'  => 'p',
       'default' => true
-    ),*/
+    ),
     '58' => array(
       'parent' => '10',
       'email' => 'emails/job-bid-changed',
@@ -614,12 +611,12 @@ class Notification extends BaseModel
   */
   function updateSharingSetting($user_id, $sharings)
   {
-    
+
     foreach( self::$_SUB_GROUPS as $id => $val )
     {
       if( !array_key_exists('shareable', $val) ) continue;
       $this->db->update('users_settings', array('wants_sharing'=>in_array($id, $sharings)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
-    } 
+    }
   }
 
   /**
@@ -745,7 +742,7 @@ class Notification extends BaseModel
 
       $this->user_id = $userId;
       $this->body = $data['body'];
-      
+
       if( $reuseId )
       {
         $result = $this->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
@@ -768,7 +765,7 @@ class Notification extends BaseModel
         $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
         $this->tweet->logout();
       }
-      
+
       if($data['user']->isConnected('facebook'))
       {
         $attachment = array
@@ -834,7 +831,7 @@ class Notification extends BaseModel
         return site_url('freelance/jobs/view/'.$this->source_id);
       break;
       case '34': // Interview process
-      case '17':  
+      case '17':
         $index = '_link_interview_job';
         $name = $index.'_model';
         $comment = $this->db->select('job_id, provider_id')->where( array('comment_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
@@ -929,7 +926,7 @@ class Notification extends BaseModel
         $CI = &get_instance();
         $CI->load->model('project', 'project', true);
         $CI->project->read($this->source_id);
-        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/entries/' . $this->source_id );
+        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/' . $this->source_id );
       break;
       case '42':
         return site_url('viral-contests/contests/approve-pitches/'.$this->source_id);
@@ -961,7 +958,7 @@ class Notification extends BaseModel
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
-        return site_url( contest_uri($ci->project).'project/'.url_title($contest->name).'/entries/'.$contest->id );
+        return site_url( contest_uri($ci->project).'project/'.url_title($contest->name).'/'.$contest->id );
         break;
       case '52':
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
@@ -1729,10 +1726,10 @@ class Notification extends BaseModel
           $message = 'I just hired a contractor on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
         break;
       case '17':
-        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/entries/'.$data['project']->id));
+        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
         break;
       case '30':
-        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/entries/'.$data['project']->id));
+        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(site_url('designtourney/project/'.url_title($data['project']->name).'/'.$data['project']->id));
         break;
     }
     return $message;
