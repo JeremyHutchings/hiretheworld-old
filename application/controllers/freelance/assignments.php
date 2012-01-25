@@ -1232,6 +1232,7 @@ class Assignments extends CI_Controller {
         // complete all proposed transactions
         $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
         Ledger::markTransferCompleted($proposed_ids);
+        Invoice::cancelByTransactionId($proposed_ids);
 
         // create a new transaction of total amount
         $unapproved = $data['ledger']->proposed->raw + $data['ledger']->escrow_payment_nooverlap->raw;

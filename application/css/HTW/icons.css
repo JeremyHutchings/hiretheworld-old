@@ -256,6 +256,12 @@
   padding-left: 16px;
 }
 
+.icon-null-small {
+  /* place-holder for small icons */
+  padding-right: 0px;
+  padding-left: 20px;
+}
+
 .icon-ok-small {
   background: url("/application/images/icon/ok-small.png") no-repeat left;
   padding-right: 0px;

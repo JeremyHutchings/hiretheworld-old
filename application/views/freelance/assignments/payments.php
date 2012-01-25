@@ -86,6 +86,11 @@
               $action = "$action_final cancelled";
               $action_icon = 'notok';
 
+              if ($invoice->action & 0x400)
+              {
+                $action2 = '(by system)';
+              }
+
               break;
 
             case Ledger::$_STATUS['completed'] :
@@ -113,6 +118,12 @@
 
           if (!empty($action2_icon))
           {
+            $action_class = "class = \"icon-{$action2_icon}-small\"";
+            $action_field .= "<strong $action_class>$action2</strong>";
+          }
+          elseif (!empty($action2))
+          {
+            $action2_icon = 'null';
             $action_class = "class = \"icon-{$action2_icon}-small\"";
             $action_field .= "<strong $action_class>$action2</strong>";
           }

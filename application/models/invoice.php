@@ -209,6 +209,45 @@ class Invoice extends BaseModel
   }
 
   /**
+   * cancel transactions provided by transaction ids
+   *
+   * @param array
+   */
+  public static function cancelByTransactionId($transaction_ids)
+  {
+    // go through transaction ids and mark invoices as cancelled
+    $pairs = Ledger::listTransactionPairs($transaction_ids);
+    if ($pairs === false)
+    {
+      return;
+    }
+
+    $ci = &get_instance();
+    $self = new self;
+
+    $done_invoices = array();
+    foreach ($pairs as $pair)
+    {
+      $invoice_id = $pair[0]->invoice_id;
+      if (is_null($invoice_id) || isset($done_invoices[$invoice_id]))
+      {
+        continue;
+      }
+
+      if ($self->read($invoice_id))
+      {
+        $self->setStatus(Ledger::$_STATUS['cancelled']);
+        $self->action |= 0x0400;
+        $self->save();
+      }
+
+      // mark invoice as done
+      $done_invoices[$invoice_id] = $invoice_id;
+    }
+
+  }
+
+  /**
    * update invoices in pending
    *
    * Go through all invoices in the pending state and compare states
