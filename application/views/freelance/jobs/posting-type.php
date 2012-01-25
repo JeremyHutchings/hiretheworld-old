@@ -15,7 +15,6 @@
             <div class="posting-level-bottom"></div>
 
             <div class="features">
-              <p>Post a job and verify your payment method later.</p>
               <? if( $this->auth_user->loggedIn() ): ?>
                 <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
               <? else: ?>
@@ -39,11 +38,6 @@
           <div class="posting-level-bottom"></div>
 
           <div class="features">
-            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
-              <p>All employers eventually need to verify their payment method. Have it done now to accelerate the hiring process and show applicants you are committed to your job.</p>
-            <? else: ?>
-              <p>You already have a verified payment method with us. Take advantage of the verified posting type.</p>
-            <? endif ?>
             <ul>
               <li>Verified Payment</li>
               <li>Faster Process</li>
@@ -70,7 +64,6 @@
           </div>
           <div class="posting-level-bottom"></div>
           <div class="features">
-            <p>Have your job featured at the top of all HiretheWorld job searches so that contractors can't miss it. This is in addition to all the benefits that come with verifying your payment method.</p>
             <ul>
               <li>Highlighted Posting</li>
               <li>Verified Payment</li>

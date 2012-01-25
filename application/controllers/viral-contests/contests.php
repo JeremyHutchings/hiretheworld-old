@@ -15,6 +15,7 @@ class Contests extends CI_Controller
     $this->load->model('vt_prize', 'prize', true);
     $this->load->model('country', 'country', true);
     $this->load->helper(array('form'));
+    $this->_fb_img = 'https://s3.amazonaws.com/htw/static/mens-health.jpg';
   }
   
   function index()
@@ -26,6 +27,7 @@ class Contests extends CI_Controller
     $status = $this->contest->status('available');
     $data['contests'] = $this->contest->get( array('status'=>$status, 'start_date <='=>date('Y-m-d')) );
     $data['contestObj'] = $this->contest;
+    $data['fb_img'] = $this->_fb_img;
     $this->load->view('includes/main', $data);
   }
 
@@ -47,6 +49,7 @@ class Contests extends CI_Controller
       $data['assets'] = get_assets('contests/new');
       $data['page_title'] = 'Start a New Contest';
       $data['page_description'] = '';
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -104,6 +107,7 @@ class Contests extends CI_Controller
       $data['contestObj'] = $this->contest;
       $data['fileObj'] = $this->file;
       $data['countries'] = prepare_for_dropdown($this->country->all(), 'name', 'id');
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -173,6 +177,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Brief Preview';
       $data['page_description'] = '';
       $data['assets'] = get_assets('contests/brief-preview');
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -244,6 +249,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Contest Payment';
       $data['page_description'] = '';
       $data['assets'] = get_assets('contests/payment');
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -400,9 +406,9 @@ class Contests extends CI_Controller
           {
             $this->load->model('vt_user', 'user', true);
             $this->user->read( $this->input->get('code') );
-            if( !$this->session->userdata('voted_for_vc_'.$this->contest->id) )
+            if( !$this->session->userdata('voted_for_vc_'.$this->contest->id.'_'.$this->user->id) )
             {
-              $this->session->set_userdata('voted_for_vc_'.$this->contest->id, '1');
+              $this->session->set_userdata('voted_for_vc_'.$this->contest->id.'_'.$this->user->id, '1');
               $this->contest->saveSharingPoints( $this->user );
             }
             redirect('viral-contests/contests/brief/'.$this->contest->id);
@@ -418,6 +424,7 @@ class Contests extends CI_Controller
             $data['page_title'] = 'Brief for '.$this->contest->name;
             $data['page_description'] = '';
             $data['view'] = 'contests/brief';
+            $data['fb_img'] = $this->_fb_img;
             $this->load->view('includes/main', $data);
           }
         }
@@ -469,31 +476,28 @@ class Contests extends CI_Controller
   function shareAnalytics()
   {  
     $this->contest->read( $this->input->get('id') );
-    if($this->auth_user->exists())
+    if($this->contest->exists())
     {
-      if($this->contest->exists())
+      $time = date("Y-m-d", strtotime($this->input->get('start')));
+      $start_date = $this->contest->date('ul_period', 'Y-m-d');
+      $stats = array();
+      $prev_total = 0;
+      while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
       {
-        $time = date("Y-m-d", strtotime($this->input->get('start')));
-        $start_date = $this->contest->date('ul_period', 'Y-m-d');
-        $stats = array();
-        $prev_total = 0;
-        while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
-        {
-          $formatted_date = date('M j, Y', strtotime($time));
-          $values['total'] = $this->contest->shares( $this->auth_user->id , $time, 'total' ) + $prev_total;
-          $values['fb'] = $this->contest->shares( $this->auth_user->id, $time, 'facebook.com' );
-          $values['tw'] = $this->contest->shares( $this->auth_user->id, $time, 'twitter.com' );
-          $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
-          $values['rank'] = $this->auth_user->getSharingRank($this->contest, $time);
-          $values['max_rank'] = count($this->contest->sharesByDate($time));
-          
-          $stats[$formatted_date] = $values;
-          $time = date("Y-m-d", strtotime($time.'+1 day'));
-          $prev_total = $values['total'];
-        }
-        $data['data'] = json_encode($stats);
-        $this->load->view('ajax-response', $data);
+        $formatted_date = date('M j, Y', strtotime($time));
+        $values['total'] = $this->contest->shares( $this->auth_user->id , $time, 'total' ) + $prev_total;
+        $values['fb'] = $this->contest->shares( $this->auth_user->id, $time, 'facebook.com' );
+        $values['tw'] = $this->contest->shares( $this->auth_user->id, $time, 'twitter.com' );
+        $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
+        $values['rank'] = $this->auth_user->getSharingRank($this->contest, $time);
+        $values['max_rank'] = count($this->contest->sharesByDate($time));
+        
+        $stats[$formatted_date] = $values;
+        $time = date("Y-m-d", strtotime($time.'+1 day'));
+        $prev_total = $values['total'];
       }
+      $data['data'] = json_encode($stats);
+      $this->load->view('ajax-response', $data);
     }
   }
 
@@ -577,9 +581,9 @@ class Contests extends CI_Controller
           {
             $this->load->model('vt_user', 'user', true);
             $this->user->read( $this->input->get('code') );
-            if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id ) )
+            if ( !$this->session->userdata( 'voted_for_vc_'.$this->contest->id.'_'.$this->user->id ) )
             {
-              $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id, 1);
+              $this->session->set_userdata( 'voted_for_vc_'.$this->contest->id.'_'.$this->user->id, 1);
               $this->contest->saveSharingPoints( $this->user );
             }
             redirect('viral-contests/contests/entries/'.$this->contest->id);
@@ -616,6 +620,7 @@ class Contests extends CI_Controller
             $data['page_title'] = 'Video Entries for '.$this->contest->name;
             $data['page_description'] = '';
             $data['view'] = 'contests/entries';
+            $data['fb_img'] = $this->_fb_img;
             $this->load->view('includes/main', $data);
           }
         }
@@ -713,13 +718,7 @@ class Contests extends CI_Controller
       redirect();
       exit;
     }
-    if ( !$this->contest->allowEntries() )
-    {
-      $this->session->set_usermsg(9, 'The contest is not in its upload period.');
-      redirect('viral-contests/contests/brief/'.$id);
-      exit;
-    }
-    if ( $this->auth_user->hasJoined($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
+    if ( $this->contest->allowPitches() and $this->auth_user->hasJoined($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
     {
       $this->load->model('category', 'category', true);
       $this->load->model('videospec', 'spec', true);
@@ -732,6 +731,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Submit a Pitch for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/pitch-form';
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -795,6 +795,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Upload a Video for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/video-form';
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -876,6 +877,7 @@ class Contests extends CI_Controller
 			$data['page_title'] = 'Queued Pitches for '.$this->contest->name;
 			$data['page_description'] = '';
 			$data['view'] = 'contests/approve-pitches';
+      $data['fb_img'] = $this->_fb_img;
 			$this->load->view('includes/main', $data);
 		}
 		elseif ( !$this->auth_user->loggedIn() )
@@ -926,6 +928,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Queued Videos for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/approve-videos';
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     elseif ( !$this->auth_user->loggedIn() )
@@ -970,6 +973,7 @@ class Contests extends CI_Controller
     $data['page_title'] = 'Leaderboards for '.$this->contest->name;
     $data['page_description'] = '';
     $data['view'] = 'contests/leaderboards';
+    $data['fb_img'] = $this->_fb_img;
     $this->load->view('includes/main', $data);
   }
 
@@ -1004,6 +1008,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'My Entries for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/my-pitches-page';
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     else
@@ -1061,6 +1066,7 @@ class Contests extends CI_Controller
       $data['page_description'] = '';
       $data['view'] = 'contests/client-analytics';
       $data['today'] = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+      $data['fb_img'] = $this->_fb_img;
       $this->load->view('includes/main', $data);
     }
     elseif ( !$this->auth_user->loggedIn() )
