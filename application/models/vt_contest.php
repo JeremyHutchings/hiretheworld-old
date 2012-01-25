@@ -847,6 +847,10 @@ class VT_Contest extends BaseProject
 
     $result = $this->db->select('COUNT(*) as clicks, date', false)
                        ->where( array('user_id'=>$user_id, 'contest_id'=>$this->id, 'date'=>$date) )
+                       ->not_like( 'user_agent', 'bot')
+                       ->not_like( 'user_agent', 'http')
+                       ->not_like( 'user_agent', '.com')
+                       ->not_like( 'user_agent', 'Python-urllib')
                        ->group_by('date')
                        ->get('vt_contests_shares');
     if($result->num_rows > 0)
@@ -880,6 +884,27 @@ class VT_Contest extends BaseProject
                     ->order_by('clicks','desc')
                     ->get('vt_contests_shares')->result();
     
+  }
+
+  /**
+   * Returns the minimum date that sharing data is available. default is start of the contest
+   * @return date string in the format 'F j, Y'
+   */
+  public function getMinimumShareDate()
+  {
+    $result = $this->db->select('DATE_FORMAT(MIN(date), \'%M %e, %Y\') as min_date', false)
+                    ->where(array('contest_id'=> $this->id))
+                    ->limit(1)
+                    ->get('vt_contests_shares')->row();
+
+    if(!empty($result->min_date))
+    {
+      return $result->min_date;
+    }
+    else
+    {
+      return $this->date('start');
+    }
   }
 
   public function obtainablePrizes()
