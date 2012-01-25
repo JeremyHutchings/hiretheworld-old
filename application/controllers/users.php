@@ -955,7 +955,7 @@ class Users extends CI_Controller {
           $this->load->model('file');
           $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
           $data['portfolioObj'] = $this->portfolio;
-          $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0));
+          $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
           $data['assets'] = get_assets(($data['edit'])?'provider/portfolioEdit':'provider/portfolio');
           $data['users_links'] = $this->users_links->all($this->user->id);
         }
