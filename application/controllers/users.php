@@ -1102,7 +1102,7 @@ class Users extends CI_Controller {
     return;
   }
 
-  function delete_portfolioItem($id)
+  function delete_portfolio($id)
   {
     if( $this->auth_user->loggedIn() )
     {

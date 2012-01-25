@@ -3,8 +3,6 @@ $(function(){
 
   $('a.portfolio-detail').click(function(ev){
     ev.preventDefault();
-    $('div#body-add').hide();
-    $('div#body-edit').hide();
     var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
     var parent = $(this).parents('#section-container');
     $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
@@ -42,7 +40,6 @@ $(function(){
       $('div#sidebar-container.portfolio').hide();
       $('div#sidebar-container.feedback').show();
     }
-
   });
 
   $('a.view-tabs').click(function(ev){

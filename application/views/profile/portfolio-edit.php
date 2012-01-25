@@ -73,13 +73,13 @@
     </div>
     <?= form_hidden('id',$portfolio->id) ?>
     <?= form_hidden('user_id',$this->auth_user->id) ?>
+    <div class="span-14 align-right prepend-top">
+      <a href="#" class="action cancel cancel-portfolio small">Cancel</a>
+      <? if($portfolio->id): ?>
+        <a href="#" class="action delete-portfolio small">Delete</a>
+      <? endif ?>
+      <a class="btn-submit-portfolio action small" href="#">Save</a>
+    </div>
   </form>
-  <div class="span-14 align-right prepend-top">
-    <a href="#" class="action cancel-portfolio small">Cancel</a>
-    <? if(!empty($skillData)): ?>
-      <a href="#" class="action delete-portfolio small">Delete</a>
-    <? endif ?>
-    <a class="btn-submit-portfolio action small" href="#">Save</a>
-  </div>
 </div>
 

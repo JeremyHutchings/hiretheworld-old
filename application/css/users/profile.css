@@ -148,6 +148,18 @@ div .divider {
   font-weight: bold;
 }
 
+#profile #section-container.portfolio #add-message {
+  text-align: center;
+}
+
+
+#profile #section-container.portfolio a.add-info {
+  font-size: 32px;
+  color: #383838;
+  font-weight: bold;
+  font-style: normal;
+}
+
 #profile #sidebar-container {
   border: 1px solid #e5e6e6;
   -webkit-border-radius: 5px;
@@ -171,7 +183,7 @@ div .divider {
   border-top-left-radius: 5px;
 }
 
-#profile .portfolio #portfolio-box {
+#profile .portfolio .portfolio-box {
   margin-right: 10px;
   width: 198px;
   height: 225px;
@@ -263,11 +275,19 @@ div .divider {
   display: none;
 }
 
-#profile #section-container.hourly-rate #body, #profile #section-container.keywords #body
+#profile #section-container.hourly-rate #body, #profile #section-container.keywords #body, #profile #section-container.portfolio #body
 {
   padding: 0;
   margin: 0;
 
+}
+
+#profile #section-container.portfolio #body.highlight
+{
+  color: inherit;
+  background: inherit;
+  background-color: inherit;
+  border: solid 2px transparent;
 }
 
 #profile #section-container.hourly-rate div.highlight, #profile #section-container.keywords div.highlight,

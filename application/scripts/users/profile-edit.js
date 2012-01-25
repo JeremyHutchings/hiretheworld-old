@@ -13,7 +13,6 @@ function updateSection(section, name, id) {
   currentForm.name = name;
   currentForm.section = section;
   currentForm.close = false;
-  currentForm.submit = true;
   
   section.parents('div#section-container').find('div#add-message').hide();
   
@@ -21,6 +20,7 @@ function updateSection(section, name, id) {
   {   
     section.removeClass('hidden').show().html(data);
     addValidate($('form#'+name+'-form'));
+    currentForm.submit = true;
 
     addAutoResize();
     $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
@@ -89,7 +89,7 @@ function submitForm(cancel, forceClose) {
     
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
-
+currentForm.name != ''
   var form = $('form#'+name+'-form');
   
   if(!form.valid() && cancel && (currentForm.close || forceClose)) {
@@ -304,13 +304,13 @@ $(function(){
   });
 
   // Open the edit box when you click on an item
-  $('div#sub-section #body').live('click', function(){
+  $('div#section-container:not(.portfolio) div#sub-section #body').live('click', function(){
     closeOther();
     updateSection($(this).next('#body-edit'), $(this).parent().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
     $(this).hide();
   });
   
-  // Open the add box
+  // Open the aparentsdd box
   $('a#add-info, .add-info').live('click', function(ev){
     ev.preventDefault();
     closeOther();
@@ -361,7 +361,7 @@ $(function(){
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
 
     var count = target.parents('form#'+currentForm.name+'-form').length;
-    if(currentForm.name != '' && target.parents('form#'+currentForm.name+'-form').length == 0 && currentForm.submit)
+    if(currentForm.name != '' && currentForm.name != undefined && target.parents('form#'+currentForm.name+'-form').length == 0 && currentForm.submit)
         submitForm(true);
   });
 
@@ -503,34 +503,14 @@ $(function(){
   
   ///////////////////////////////////////////////////////////////
   // Portfolio
-  //////////////////////////////////////////////////////////////
-  $('a.portfolio-detail').click(function(ev){
-    ev.preventDefault();
-    var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
-    var parent = $(this).parents('#section-container');
-    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
-    {
-      parent.hide();
-      parent.next('#portfolio-detail').html(data.view).show();
-      $('a#show-portfolio').click(function(ev){
-        ev.preventDefault();
-        parent.show();
-        parent.next('#portfolio-detail').html('').hide();
-      });
-    });
-  });
-  
+  ////////////////////////////////////////////////////////////// 
   $('a.delete-portfolio').live('click', function(ev){
     ev.preventDefault();
+    closeOther();
     var id = $(this).parent().find('input[name="field_id"]').val();
-    var parent = $(this).parent();
-    loader();
-    $.getJSON($('#base_url').val()+'users/delete_portfolioItem/'+id, function(data)
-    {
-      if(data.success)
-        parent.remove();
-      $.modal.close();
-    });
+    currentForm.name = "portfolio";
+    currentForm.section = $(this).parent().next('div#body-edit');
+    deleteSection(currentForm.name, currentForm.section, id);
   });
 
   $('a.edit-portfolio').live('click', function(ev){
@@ -541,19 +521,11 @@ $(function(){
     updateSection(section, 'portfolio', id);
   });
   
-  $('a.portfolio-detail').live('click', function(ev){
-    ev.preventDefault();
-    var id = $(this).parents('#portfolio-box').find('input[name="field_id"]').val();
-    var parent = $(this).parents('#section-container');
-    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
-    {
-      parent.hide();
-      parent.next('#portfolio-detail').html(data.view).show();
-      $('a#show-portfolio').click(function(ev){
-        ev.preventDefault();
-        parent.show();
-        parent.next('#portfolio-detail').html('').hide();
-      });
-    });
-  }); 
+  $('ul#tabs li').click(function(ev){
+    closeOther();
+  });
+  
+  $('a.portfolio-detail').click(function(ev){
+    closeOther();
+  });
 })
