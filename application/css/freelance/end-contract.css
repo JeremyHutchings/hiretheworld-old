@@ -50,6 +50,10 @@
   margin-right: 10px;
 }
 
+.end-contract span.required {
+  color: red;
+}
+
 .end-contract span.required-spacer, .end-contract span.required-spacer-dollar-sign {
   color: red;
   display: inline-block;

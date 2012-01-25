@@ -47,19 +47,6 @@
 
       <div class="span-22 prepend-1 append-1 prepend-top"><hr /></div>
 
-      <div class="span-20 prepend-2 append-2 prepend-top">
-        <? if (($assignment->job()->isFixed()) && ($amount_unpaid > 0)): ?>
-          <p>You have <strong><?= money($amount_unpaid) ?></strong> remaining in your contract agreements for payment.</p>
-        <? endif ?>
-
-        <? if (($amount_unpaid > 0) && ($amount_unapproved > 0)): ?>
-          <p>In addition to your final payment, you also have <strong><?= money($amount_unapproved) ?></strong> in outstanding escrow and payment requests.  These will automatically be approved and transferred to the contractor with your final payment.</p>
-        <? elseif ($amount_unapproved > 0): ?>
-          <p>You have <strong><?= money($amount_unapproved) ?></strong> in outstanding escrow and payment requests.  These will automatically be approved with your final payment.</p>
-        <? endif ?>
-        <p>Please enter your password to give the final payment and/or enter an amount you wish to pay.</p>
-      </div>
-
       <div class="span-24 prepend-top append-bottom last">
         <?= form_label('Final Payment:', '', array('class'=>'span-4 prepend-4 last align-right required')) ?>
         <span class="required-spacer-dollar-sign">*</span>
@@ -98,6 +85,17 @@
           <? if( !$this->auth_user->isHacked() ): ?>
             <?= form_password('password','', 'class="forget required"') ?>
           <? endif ?>
+        </div>
+      </div>
+
+      <div class="span-24 append-bottom last">
+        <span class="span-4 prepend-4 last align-right required">&nbsp;</span>
+        <span class="required-spacer">&nbsp;</span>
+        <div class="span-10">
+          <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
+          <span class="required">*</span>
+          <?= form_label('I understand my account will be charged', 'agree') ?>
+          <a href="#" id="contract-help" class="zenhelp" title="For more information about how your account will be charged, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit&quot; target=&quot;_blank&quot;>here</a>."></a>
         </div>
       </div>
 
