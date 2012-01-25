@@ -218,12 +218,12 @@
     <div id="featuredPortfolioItem" class="span-7 append-bottom">
       <div class="span-7 header-lg last"><strong>Featured Portfolio Item</strong></div>
       <div class="span-7 last">
-        <a href="<?= HTW.'freelancer-profile/'.$user->_html->user_name.'/portfolio' ?>">
-        <? $image = $portfolioObject->featured($user); ?>
-        <? if(!$image): ?>
+        <a href="<?= site_url('freelancer-profile/'.$user->_html->user_name.'/portfolio') ?>">
+        <? $featured = portfolio::featuredItem($user); ?>
+        <? if( !$featured or !$featured->file()->exists() ): ?>
         <div class="portfolioPlaceholder"></div>
         <? else: ?>
-        <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
+        <img src="<?= $featured->file()->link() ?>"  class="portfolioFeatured" />
         <? endif ?>
       </div>
       <div class="span-7 last">
