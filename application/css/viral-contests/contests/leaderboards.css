@@ -10,12 +10,27 @@
 #virality-board {float: left;clear: left;}
 #virality-table img {width: 40px;height: 30px;}
 
-.sharing-chart,.virality-chart {float: left;}
+.virality-chart {
+	float: left;
+	display: none;
+}
+.sharing-chart {
+	float: right;
+	display: none;
+}
+#sharing-chart-title {
+	float: right;
+	display: none;
+}
+#virality-chart-title {
+	display: none;
+}
 #datepickers
 {
 	float: right;
+	display: none;
+	margin: 0 0 20px 0;
 }
-
 #datepickers .datepicker
 {
 	border: 1px solid lightgrey;
