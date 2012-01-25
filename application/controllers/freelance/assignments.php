@@ -34,6 +34,8 @@ class Assignments extends CI_Controller {
         return;
       }
 
+      $this->payments_data($data, $this->assignment);
+
       $data['amounts'] = $this->rawAmountParts($this->assignment, $application->terms()->bid);
       $data['show_tax'] = ($data['amounts']->tax > 0) && ($this->assignment->client()->id == $this->auth_user->id);
 
