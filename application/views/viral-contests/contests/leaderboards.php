@@ -70,6 +70,11 @@
 					<? $prev_rank = $c; ?>
 					<? endif; ?>
 				<? endforeach; ?>
+				<? if (count($sorted_entries) == 0) : ?>
+					<tr>
+						<td colspan="3">No entries have been uploaded yet. </td>
+					</tr>
+				<? endif ?>
 			</tbody>
 		</table>
 	</div>
