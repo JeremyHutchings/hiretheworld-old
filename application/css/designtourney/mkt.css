@@ -144,7 +144,7 @@ ul.links li a {
 }
 .did-you-know table a b {
   font-size: 22px;
-  background: #38302F url('/application/navbar/images/nav-bg.png') repeat-x;
+  background: #38302F url('/application/images/nav-bg.png') repeat-x;
   display: block;
   padding: 4px 0;
   color: #fff;

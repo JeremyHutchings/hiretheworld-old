@@ -976,24 +976,17 @@ class Users extends CI_Controller {
     if($this->auth_user->loggedIn())
     {
       $this->load->model('portfolio', 'portfolio', true);
-      $this->load->model('file');
 
       // Updating portfolio record
       $this->portfolio->populate($this->input);
       $this->portfolio->user_id = $this->auth_user->id;
       $this->portfolio->save();
 
-      // Uploading portfolio file
-      if ( isset($this->portfolio->file()->id) )
-      {
-        $id = $this->portfolio->file()->id;
-        $this->file->read($id);
-      }
-
-      $errors = null;
       if( !empty( $_FILES ) and !empty($_FILES['image']['name']) )
       {
-        $res = $this->file->upload('image', $this->portfolio, 'pf', 'gif|jpg|png', false);
+        $this->load->model('file');
+        $this->portfolio->file()->delete();
+        $ret = $this->file->upload('image', $this->portfolio, 'pf', 'gif|jpg|png', false);
       }
 
       if($res['success'])
@@ -1062,7 +1055,6 @@ class Users extends CI_Controller {
       $this->load->model('portfolio', 'portfolio', true);
       $this->portfolio->read($id);
       $this->portfolio->delete();
-      $this->portfolio->file()->delete(false);
       $this->auth_user->searchAcceptance();
       $ret = array(
           'success' => true
@@ -1206,7 +1198,7 @@ class Users extends CI_Controller {
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 
     $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
-    $data['portfolio'] = $this->portfolio->all($this->user->id);
+    $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
 
     $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');

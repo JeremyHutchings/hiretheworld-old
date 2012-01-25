@@ -4,8 +4,8 @@
  *
  * This class manages the table for portfolio.
  *
- * @package Application
- * @subpackage Models
+ * @package HTW
+ * @subpackage users
  */
 class Portfolio extends BaseModel
 {
@@ -29,12 +29,6 @@ class Portfolio extends BaseModel
   /** @var integer */
   var $featured;
 
-  // Any NON-DB Attribute MUST start with _
-  /** @var string table name */
-  var $_table;
-  /** @var static string */
-  public static $_FILE_BUCKET = 'porfolio-images';
-
   public static $_FILE_THUMB_BUCKET = 'portfolio-images/thumbs';
 
   /** portfolio constructor */
@@ -45,80 +39,41 @@ class Portfolio extends BaseModel
   }
 
   /**
-   * Returns a list of all portfolio items of the given user, ordered by ddate.
-   *
-   * @param {mixed} $owner : portfolio owner user object or integer id
-   *
-   * @return array : stdClass (portfolio)
-   */
-  public function all($owner)
-  {
-    if (is_object($owner))
-    {
-      if( $owner->exists() )
-        $this->db->where( 'user_id = '.$owner->id);
-      else return array();
-    }
-    else $this->db->where( 'user_id = '.$owner);
-
-    $this->db->order_by('ddate DESC, id DESC');
-
-    return $this->db->from($this->_table)->get()->result();
-  }
-
-  /**
-   * Returns a number of portfolio items of the given user
-   *
-   * @param {mixed} $owner : portfolio owner user object or integer id
-   *
-   * @return int : stdClass (portfolio)
-   */
-  public function numberOfPortfolio($owner)
-  {
-    $user_id = self::checkId($owner);
-    if(!$user_id) return 0;
-
-    $index = '_has_verified_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $this->db->where( 'user_id = '.$user_id);
-      $this->_custom_vars[$index] = $this->db->select('COUNT(*) cnt')->get($this->_table)->row()->cnt;
-    }
-    return $this->_custom_vars[$index];
-  }
-
-  /**
-   * Returns an image name for a featured portfolio item of the given user.
-   * If there is no featured item - returns the latest portfolio item id.
+   * Returns a featured portfolio item of the given user.
+   * If there is no featured item - returns the latest portfolio item.
    * If the portfolio is empty - returns false.
    *
    * @param {mixed} $owner : portfolio owner user object or integer id
    *
-   * @return integer
+   * @return {mixed} : instance of the Portfolio class or boolean false
    */
-  public function featured($owner)
+  public static function featuredItem($owner)
   {
-    $owner_id = self::checkId($owner);
-    if(!$owner_id) return false;
+    $ownerId = self::checkId($owner);
+    if( !$ownerId ) return false;
 
-    $index = '_featured_'.$owner_id;
-    if( !isset($this->_custom_vars[$index]) )
+    $ci = & get_instance();
+    $ci->load->model('portfolio');
+    
+    // Trying to find a featured item
+    $conditions = array('user_id' => $ownerId, 'deleted' => 0, 'featured' => 1);
+    $cnt = $ci->portfolio->count( $conditions );
+    if( $cnt > 0 ) $ci->portfolio->read($conditions);
+    else
     {
-      $this->db->where( 'user_id = '.$owner_id)->where('featured = 1');
-      $res = $this->db->get($this->_table)->result();
-      if (count($res) > 0) 
-        $this->$index = $res[0]->id;
-      else
+      // No featured items? Is there any item in this portfolio?
+      $conditions = array('user_id' => $ownerId, 'deleted' => 0);
+      $cnt = $ci->portfolio->count($conditions);
+      if( $cnt > 0 ) 
       {
-        $this->db->where( 'user_id = '.$owner_id)->order_by('ddate', 'DESC');
-        $res = $this->db->from($this->_table)->get()->result();
-        if (count($res) > 0) 
-          $this->$index = $res[0]->id;
-        else 
-          $this->$index = 0;
+        $ci->db->limit(1);
+        $data = $ci->portfolio->get($conditions, array('ddate' => 'DESC'));
+        $ci->portfolio->load($data[0]);
       }
+      else return false;
     }
-   return $this->$index;
+
+    return $ci->portfolio;
   }
 
   /**
@@ -139,6 +94,15 @@ class Portfolio extends BaseModel
     }
     return $this->_custom_vars[$index];
   }  
+
+  /**
+   * soft-delete current portfolio item
+   */
+  public function delete()
+  {
+    $this->deleted = 1;
+    return $this->save();
+  }
   
   /**
    * Makes current portfolio item featured.

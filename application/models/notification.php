@@ -34,7 +34,7 @@ class Notification extends BaseModel
     '4' => 'Contests I am competing in',
     '5' => 'Contests I am managing',
     '7' => 'Newsletters',
-    '8' => 'Viral Contests'
+    '9' => 'Viral Contests'
   );
     //'6' => 'Forum',
     //'v' => 'Video Contests',
