@@ -110,7 +110,10 @@
     </div>
 
     <div class="block span-24 prepend-top last">
-      <div class="header header-xlg">Feedback for Contractor</div>
+      <div class="header header-xlg">
+        <img class="avatar" itemprop="image" src="<?= $assignment->provider()->avatar() ?>" alt="<?= $assignment->provider()->_html->displayName() ?>" />
+        Feedback for <?= $assignment->provider()->_html->displayName() ?>
+      </div>
 
       <div class="content">
         <div class="span-10 last">
@@ -138,6 +141,7 @@
     </div>
 
     <div class="block span-24 last prepend-top">
+      <div class="htw avatar">&nbsp;</div>
       <div class="header header-xlg">Feedback for HiretheWorld</div>
 
       <div class="content">
