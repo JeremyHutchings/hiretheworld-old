@@ -200,5 +200,5 @@ RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L
 RewriteRule nanaimo-logo-contest /nanaimo-logo-design-contest [R=301,L]
 
 #Redirect old contest pages to new ones
-RewriteRule designtourney/project/(.*)/entries/(.*) /designtourney/project/$1/$2 [R=301,L]
-RewriteRule designtourney/project/(.*)/brief/(.*) /designtourney/project/$1/$2 [R=301,L]
+RewriteRule designtourney/project/([^/]*)/entries/(\d+) /designtourney/project/$1/$2 [R=301,L]
+RewriteRule designtourney/project/([^/]*)/brief/(\d+) /designtourney/project/$1/$2 [R=301,L]
