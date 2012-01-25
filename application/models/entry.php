@@ -328,6 +328,13 @@ class Entry extends BaseModel
     $this->portfolio->save();
     $this->file->type = $this->file->type('pf')->id;
     $this->file->source_id = $this->portfolio->id;
+    $this->file->owner_id = $this->entry->designer_id;
+    $this->file->date = date('Y-m-d H:i:s');
+    $this->file->name = $this->name();
+    $this->file->hashed_name = $this->name();
+    $this->temp_path = '';
+    $this->in_bucket = '';
+
     $this->file->save($file_data, true);
   }
   /**
