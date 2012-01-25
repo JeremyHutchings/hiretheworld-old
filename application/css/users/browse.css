@@ -143,3 +143,11 @@
   min-width: 80px;
   max-width: 80px;
 }
+
+.badge
+{
+  position: relative;
+  z-index: 10;
+  left: 65px;
+  top: -25px;
+}

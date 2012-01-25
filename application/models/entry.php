@@ -268,7 +268,7 @@ class Entry extends BaseModel
     $CI->image_lib->image_overlay();
 
     $contents = file_get_contents($wmthumb);
-    if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
+    if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_info($thumb), null, true) )
     {
       unlink($thumb);
     }
@@ -287,7 +287,7 @@ class Entry extends BaseModel
 
     // Final tmp file cleanup
     $contents = file_get_contents($thumb);
-    if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_extension($thumb), null, true) )
+    if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_info($thumb), null, true) )
     {
       unlink($thumb);
       unlink($wmthumb);
@@ -314,7 +314,7 @@ class Entry extends BaseModel
     $file_data['file_name'] = $this->name();
     $file_data['orig_name'] = $this->name();
     $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
-    $file_data['file_type'] = get_mime_by_extension('./application/tmp/'.$this->name());
+    $file_data['file_type'] = get_mime_by_info('./application/tmp/'.$this->name());
 
     $this->portfolio->clear();
     /* TODO: If possible, save the portfolio item only if image file save succeeds.
@@ -323,12 +323,20 @@ class Entry extends BaseModel
     $this->portfolio->title = $this->project()->name;
     $this->portfolio->category = $CI->category->id; // the 'Design' category
     $this->portfolio->description = 'The winning entry of the contest \''.$this->project()->name.'\', automatically added to portfolio upon winning.';
-    $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/entries/'.$this->project()->id);
+    $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/'.$this->project()->id);
     $this->portfolio->ddate = date('Y-m-d');
     $this->portfolio->save();
     $this->file->type = $this->file->type('pf')->id;
     $this->file->source_id = $this->portfolio->id;
-    $this->file->save($file_data, true);
+    $this->file->owner_id = $this->entry->designer_id;
+    $this->file->date = date('Y-m-d H:i:s');
+    $this->file->name = $this->name();
+    $this->file->hashed_name = $this->name();
+    $this->file->temp_path = $file_data['full_path'];
+    $this->file->in_bucket = 0;
+
+    $this->file->save();
+    $this->file->saveToS3(true);
   }
   /**
    * Adds a watermark to the big image and small image files of this entry.
@@ -362,7 +370,7 @@ class Entry extends BaseModel
     $CI->image_lib->watermark();
 
     $contents = file_get_contents('./application/tmp/'.$this->name());
-    $filetype = get_mime_by_extension('./application/tmp/'.$this->name());
+    $filetype = get_mime_by_info('./application/tmp/'.$this->name());
     $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
     unlink('./application/tmp/'.$this->name());
 

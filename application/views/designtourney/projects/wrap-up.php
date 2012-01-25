@@ -109,7 +109,7 @@
                         </div>
                       </form>
                     <? elseif( $this->auth_user->owns($project) ): ?>
-                      <p>Contractor has not uploaded any files yet.</p>
+                      <p>Contractor has not uploaded any files yet.<a href="#" id="upload-help" class="zenhelp" title='When the designer uploads your winning design files, they will appear here.'></a></p>
                     <? elseif( $this->auth_user->owns($projectWinner->entry()) ): ?>
                       <div class="span-11">
                         <form class="upload-form" method="post" action="<?= site_url('designtourney/projects/processUpload') ?>" enctype="multipart/form-data">
@@ -320,9 +320,9 @@
                       <div class="comment-avatar">
                         <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
                         <? $badge = $comment->author()->htwApproved(); ?>
-                        <? if ($badge): ?>
-                          <img src="<?= $badge->small_url(); ?>" class="approval_badge"/>
-                          <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+                        <? if( $badge ): ?>
+                          <img src="<?= $badge->small_url(); ?>" class="badge">
+                          <div class="help-content hidden"><?= $badge->_html->description ?></div>
                         <? endif ?>
                       </div>
                       <div class="span-19 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">

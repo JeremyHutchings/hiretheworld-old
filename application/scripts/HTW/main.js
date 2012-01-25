@@ -137,6 +137,12 @@ function displayNotificationMessage() {
         var dashboard_container = $('#dashboard');
         content_container = $('#content');
 
+        // This is a hack just to make sure that the notifications show up
+        // Please clean up this file and get rid of this mess
+
+        if( typeof content_container.attr('class') === 'undefined' )
+          content_container.attr('class', '');
+
         if (dashboard_container.length === 1) {
           content_container = dashboard_container;
         } else if (content_container.length === 1) {
@@ -391,11 +397,19 @@ $(function() {
     $(this).find('img.normal').removeClass('hide');
   });
 
-  $('.approval_badge').hover(function() {
-    $(this).siblings('.approval_badge_tooltip').css('display','inline');
-  },
-  function() {
-    $(this).siblings('.approval_badge_tooltip').css('display','none');
+  $("img.badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
   });
 
 });

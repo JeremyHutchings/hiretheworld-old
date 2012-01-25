@@ -19,9 +19,9 @@
           <? endif ?>
           <img src="<?= $user->avatar() ?>" alt="<?= $user->_html->displayName() ?>" />
           <? $badge = $user->htwApproved(); ?>
-          <? if ($badge): ?>
-            <img src="<?= $badge->url(); ?>" class="approval_badge"/>
-            <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+          <? if( $badge ): ?>
+            <img src="<?= $badge->url(); ?>" class="badge">
+            <div class="help-content hidden"><?= $badge->_html->description ?></div>
           <? endif ?>
           <? if( $edit ): ?>
             </a>
@@ -226,10 +226,10 @@
             }
             elseif ($activityObject->type == 'p')
             {
-              $activityObject->type = 'Per Unit';  
+              $activityObject->type = 'Per Unit';
               $budget = "perunit";
             }
-            else 
+            else
             {
               $activityObject->type = 'Unspecified';
               $budget = '';
@@ -262,12 +262,12 @@
               case category::$_TYPES['dt_project']:
                 $class = 'design';
                 $contest_type = 'Design Contest';
-                $url = "/designtourney/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+                $url = "/designtourney/project/".url_title($activityObject->name)."/".$activityObject->id;
               break;
               case category::$_TYPES['idea_contest']:
                 $class = 'idea';
                 $contest_type = 'Idea Contest';
-                $url = "/idea-contests/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+                $url = "/idea-contests/project/".url_title($activityObject->name)."/".$activityObject->id;
               break;
             }
           break;

@@ -14,7 +14,6 @@ class Api extends CI_Controller
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->model( 'htw_user', 'user', true );
   }
 
 /* DO NOT REFORMAT text output of this function
@@ -48,6 +47,7 @@ Email='.$this->auth_user->email_address;
 
   function avatar($username)
   {
+    $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
     echo $this->user->avatar();
   }
@@ -57,7 +57,7 @@ Email='.$this->auth_user->email_address;
     $this->load->library('s3');
     $this->load->helper('file');
     $contents = file_get_contents(HTW.'forum/uploads/'.$file);
-    $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_extension(HTW.'forum/'.$file), null, true);
+    $this->s3->putObject($file, $contents, $bucket, 'authenticated-read', get_mime_by_info(HTW.'forum/'.$file), null, true);
     $link = $this->get_link($bucket, $file);
     echo $link;
   }*/

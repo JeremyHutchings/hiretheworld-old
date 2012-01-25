@@ -59,7 +59,7 @@
             <p class="fee">
               Listing fee is 20% of the total prize amount.
             </p>
-            <a href="<?= site_url('viral-contests/contests/create/viral') ?>" class="action large right"><span class="direction">Start a Viral Video Contest</span></a>
+            <a href="<?= site_url('viral-contests/contests/create/viral') ?>" class="action right"><span class="direction">Start a Viral Video Contest</span></a>
           </div>
         </div>
       </div>
