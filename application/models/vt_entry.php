@@ -970,6 +970,9 @@ class VT_Entry extends BaseModel
     }
     else
     {
+      // t.co is the twitter shortner
+      if( $source == 't.co' ) $source = 'twitter.com';
+
       $other_type = null;
       foreach( self::$_SOURCE_TYPES as $type )
       {
