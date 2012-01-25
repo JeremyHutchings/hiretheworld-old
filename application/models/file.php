@@ -111,7 +111,7 @@ class File extends BaseModel
   );
 
   static $_LOG_TYPES = array(
-    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
+    'wrapup_files_uploaded' => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
   );
 
   var $_table;
