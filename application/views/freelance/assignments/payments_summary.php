@@ -103,7 +103,7 @@
 ?>
 <div class="span-18 prepend-1">
   <div class="escrow-button-container">
-    <? if (isset($show_escrow_buttons) && $show_escrow_buttons): ?>
+    <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
       <? if ($this->auth_user->owns($job)): ?>
         <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Make a Payment</a>
       <? else: ?>

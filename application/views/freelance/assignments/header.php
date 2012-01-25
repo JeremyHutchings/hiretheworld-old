@@ -54,18 +54,20 @@
     <li><a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id) ?>" class="icon-messages">Send a Message</a></li>
 
     <? if ($this->auth_user->owns($job)): ?>
-      <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
       <? if ($assignment->isActive()): ?>
-        <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-delete">End Contract</a>
-        <a href="#" id="contract-help" class="zenhelp" title="Ending the contract allows you to make a final payment and end the job. You will also be asked to provide feedback on your contractor’s performance."></a></li>
+        <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
+        <li>
+          <a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-delete">End Contract</a>
+          <a href="#" id="contract-help" class="zenhelp" title="Ending the contract allows you to make a final payment and end the job. You will also be asked to provide feedback on your contractor’s performance."></a>
+        </li>
       <? endif ?>
     <? else: ?>
       <? if ($application->is('completed')): ?>
         <li><a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
       <? else: ?>
         <li><a href="<?= site_url('freelance/assignments/requestEscrow/'.$assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
+        <li><a href="<?= site_url('freelance/assignments/requestPayment/'.$assignment->id) ?>" class="icon-payments">Request Payment</a></li>
       <? endif ?>
-      <li><a href="<?= site_url('freelance/assignments/requestPayment/'.$assignment->id) ?>" class="icon-payments">Request Payment</a></li>
     <? endif ?>
   </ul>
 
