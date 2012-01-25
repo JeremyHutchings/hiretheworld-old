@@ -17,7 +17,8 @@
     <? $user = $candidate; ?>
       <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
       <? if( $assignment->isActive() ): ?>
-      <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-delete">End Contract</a></li>
+      <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-delete">End Contract</a>
+      <a href="#" id="contract-help" class="zenhelp" title="Ending the contract allows you to make a final payment and end the job. You will also be asked to provide feedback on your contractor’s performance."></a></li>
       <? endif ?>
   <? else: ?>
     <? $user = $job->owner(); ?>

@@ -40,10 +40,10 @@
       switch ($proj_type_string)
       {
         case 'Design Contest' :
-          $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/entries/' . $proj->obj->id);
+          $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/' . $proj->obj->id);
           break;
         case 'Idea Contest' :
-          $proj_url = site_url('idea-contests/project/' . url_title($proj->project_name) . '/brief/' . $proj->obj->id);
+          $proj_url = site_url('idea-contests/project/' . url_title($proj->project_name) . '/' . $proj->obj->id);
           break;
         case 'Video Contest' :
           $proj_url = site_url('viral-contests/entries/' . url_title($proj->project_name) . '/' . $proj->obj->id);
