@@ -84,28 +84,28 @@
         <div class = "left" itemprop="dtstart"><?= dateShort($activity->date)?></div>
         <div class = "left divider"></div>
         <div class = "left" itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" itemprop="price"><?= $project->budget() ?></div>
+        <? if(isset($rating) && !empty($rating->score)): ?>
           <div class = "left divider"></div>
-        <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
-          <? if(isset($rating) && !empty($rating->score)): ?>
+          <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
             <div class = "span-7 hidden" id = "star-ratings">
-              <? $star = 0 ?>
-              <? foreach ($rating->score as $cur): ?>
-                <? $star += $cur->value ?>
-                <div class = "span-3"><?=$cur->name?></div>
-                <div class = "span-3"><?=starRating($cur->value)?></div>
-              <? endforeach ?>
-            </div>
-            <span id = "detail-star-rating"><?= starRating($star/5)?><img src="/application/images/icon/help.png" alt="Details"/></span>
-            <div class = "span-7 hidden" id = "star-ratings">
-              <? $star = 0 ?>
-              <? foreach ($rating->score as $cur): ?>
-                <? $star += $cur->value ?>
-                <div class = "span-3"><?=$cur->name?></div>
-                <div class = "span-3"><?=starRating($cur->value)?></div>
-              <? endforeach ?>
-            </div>
-          <? endif ?>
-        </div>
+               <? $star = 0 ?>
+               <? foreach ($rating->score as $cur): ?>
+                 <? $star += $cur->value ?>
+                 <div class = "span-3"><?=$cur->name?></div>
+                 <div class = "span-3"><?=starRating($cur->value)?></div>
+               <? endforeach ?>
+             </div>
+             <span id = "detail-star-rating"><?= starRating($star/5)?><img src="/application/images/icon/help.png" alt="Details"/></span>
+             <div class = "span-7 hidden" id = "star-ratings">
+               <? $star = 0 ?>
+               <? foreach ($rating->score as $cur): ?>
+                 <? $star += $cur->value ?>
+                 <div class = "span-3"><?=$cur->name?></div>
+                 <div class = "span-3"><?=starRating($cur->value)?></div>
+               <? endforeach ?>
+             </div>
+          </div>
+        <? endif ?>
       </div>
     </div>
     <div class="instance-details span-13">
@@ -124,10 +124,14 @@
             <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
           </div>
         <? else: ?>
+        <div id="feedback-comment">
           Not rated yet
+        </div>
         <? endif ?>
       <? else: ?>
+      <div id="feedback-comment">
         Not rated yet
+      </div>
       <? endif ?>
     </div>
   </div>
