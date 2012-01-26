@@ -37,7 +37,7 @@
         <li class="checklist-item"><a href="#" id="add-keyword">Complete your keyword box (+10%)</a></li>
         <? endif; ?>
         <? if (!$user->profileSectionComplete('hourlyRate') ): ?>
-        <li class="checklist-item"><a href="#" id="add-hourly-wage">Set a preferred hourly rate (+5%)</a></li>
+        <li class="checklist-item"><a href="#" id="add-hourly-wage">Set a minimum  hourly rate (+5%)</a></li>
         <? endif; ?>
       </ul>
     </div>
