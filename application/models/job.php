@@ -1148,7 +1148,7 @@ class Job extends BaseProject
       if (!$isAdmin)
       {
         $conditions['comments.deleted'] = 0;
-        $conditions['fr_job_comments.anonymous !='] = Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'];
+        //$conditions['fr_job_comments.anonymous !='] = Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'];
       }
 
       $this->_comments = $this->db->select('comments.*, fr_job_comments.anonymous')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();

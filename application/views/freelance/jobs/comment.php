@@ -2,10 +2,19 @@
   <? $anonymous = isset($commentArray->anonymous) ? $commentArray->anonymous : '' ?>
   <? $job_commentObject->clear(); ?>
   <? $comment = $job_commentObject->load($commentArray) ?>
+  <?
+    // Don't show the comment if it is in moderation and we dont own it
+    // But show if we are an admin 
+    if ($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'] && !$this->auth_user->owns($comment) && !$this->auth_user->isModerator())
+    {
+      return;
+    }
+  ?>
   <? if (isset($reply) && $reply == true) {
-      $comment_span = 'span-19';
+      $comment_span = 'span-22';
       $box_span = 'span-19';
       $header_span =  'span-17';
+      $reply_box_span = 'span-18';
       $parent_anonymous = isset($parent->anonymous) ? $parent->anonymous : '';
       $parent = $job_parentObject->load($parent);
     }
@@ -14,6 +23,7 @@
       $comment_span = 'span-24';
       $box_span = 'span-21';
       $header_span =  'span-19';
+      $reply_box_span = 'span-20';
     }
   ?>
 
@@ -62,6 +72,11 @@
           <? $highlight = 'anonymous-highlight' ?>
           <? $label_text = 'POSTED ANONYMOUSLY' ?>
         <? endif ?>
+        <? if (!$this->auth_user->isModerator() && $this->auth_user->owns($comment) && $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation']): ?>
+          <? $label = 'in-moderation-label' ?>
+          <? $highlight = 'in-moderation-highlight' ?>
+          <? $label_text = 'THIS COMMENT IS AWAITING ADMIN APPROVAL AND AS SHOWN ONLY TO YOU' ?>
+        <? endif ?>
         
         <? if($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved'] || $this->auth_user->isModerator()) : ?>
           <a  rel="author" href="<?= site_url('profile/' . $comment->author()->_uri->user_name . '/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
@@ -84,7 +99,7 @@
         <div class="span-2 last">
         <a href="<?= site_url('freelance/comments/delete/' . $comment->id) ?>" class="icon-delete" title="delete">Delete</a>
         </div>
-      <? elseif (!$this->auth_user->owns($comment) && $deleted == '' && ($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved'])): ?>
+      <? elseif ($this->auth_user->loggedIn() && !$this->auth_user->owns($comment) && $deleted == '' && ($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved'])): ?>
         <div class="span-2 last">
           <a href="#" class="icon-reply" title="reply">Reply</a>
         </div>
@@ -100,20 +115,24 @@
       <div class="span-21">
         <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
       </div>
-      <div class="span-19">
-        <form class="reply-form" action="<?= site_url('freelance/comments/add/') ?>" method="post">
-          <?= form_textarea('body', '', 'class="span-17 chat box"') ?>
-          <?= form_hidden('job_id',$job->id) ?>
-          <?= form_hidden('user_id',$this->auth_user->id) ?>
-          <? if($comment->parent_id != null) : ?>
-            <?= form_hidden('parent_id', $comment->parent_id) ?>
-          <? else : ?>
-            <?= form_hidden('parent_id', $comment->id) ?>
-          <? endif ?>
-          <div class="prepend-small span-3 align-right prepend-top append-bottom last">
-            <a class="btn-post-comment action" href="#">Submit</a>
-          </div>
-        </form>
-      </div>
+      <? if (($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved']) 
+              && $this->auth_user->loggedIn()) : ?>
+        <div class="<?= $box_span ?>">
+          <form class="reply-form" action="<?= site_url('freelance/comments/add/') ?>" method="post">
+            <strong>Leave a Reply</strong>
+            <?= form_textarea('body', '', 'class="' . $reply_box_span . ' chat box"') ?>
+            <?= form_hidden('job_id',$job->id) ?>
+            <?= form_hidden('user_id',$this->auth_user->id) ?>
+            <? if($comment->parent_id != null) : ?>
+              <?= form_hidden('parent_id', $comment->parent_id) ?>
+            <? else : ?>
+              <?= form_hidden('parent_id', $comment->id) ?>
+            <? endif ?>
+            <div class="post-reply-btn prepend-small span-3 align-right prepend-top append-bottom">
+              <a class="btn-post-comment action small" href="#">Submit</a>
+            </div>
+          </form>
+        </div>
+      <? endif ?>
     </div>
   </div>

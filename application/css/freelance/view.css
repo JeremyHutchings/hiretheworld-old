@@ -19,6 +19,17 @@
 	height: 100px !important;
 }
 
+.reply-form .post-reply-btn
+{
+	float: right;
+	margin-right: 20px;
+}
+.reply-form strong
+{
+	font-size: 120%;
+	margin: 10px 0 10px 0;
+	float: left;
+}
 #discussion-board {
 	float: left;
 	margin-top: 30px;

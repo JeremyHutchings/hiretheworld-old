@@ -168,7 +168,8 @@
 .comment #comment-header .holder-highlight,
 .comment #comment-header .admin-highlight,
 .comment #comment-header .commenter-highlight,
-.comment #comment-header .anonymous-highlight {
+.comment #comment-header .anonymous-highlight,
+.comment #comment-header .in-moderation-highlight {
 	border: 2px solid;
 	padding: 2px 5px;
 }
@@ -189,11 +190,16 @@
 	border-color: #00ADFF;
 }
 
+.comment #comment-header .in-moderation-highlight {
+	border-color: #FF0013;
+}
+
 /*Styles for Contest Holder, Admin, and current user label */
 .comment #comment-header #holder-label,
 .comment #comment-header #admin-label,
 .comment #comment-header #commenter-label,
-.comment #comment-header #anonymous-label {
+.comment #comment-header #anonymous-label,
+.comment #comment-header #in-moderation-label {
 	border: 2px solid;
 	font-weight: bold;
 	margin-left: -3px;
@@ -217,6 +223,13 @@
 	border-color: #00ADFF;
 	color: #FFFFFF;
 }
+
+.comment #comment-header #in-moderation-label {
+	background-color: #FF0013;
+	border-color: #FF0013;
+	color: #FFFFFF;
+}
+
 .comment #comment-header #admin-label {
 	background-color: #F5C82C;
 	border-color: #F5C82C;

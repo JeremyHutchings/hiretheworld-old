@@ -130,7 +130,15 @@ class Comments extends CI_Controller {
       }
 
       $this->comment->toJob($this->job, $anonymous);
-      $this->session->set_usermsg(2, 'Your comment has been sent.');
+
+      if($anonymous)
+      {
+        $this->session->set_usermsg(3, 'Your comment has been sent, but will not be shown until it is approved by an admin.');
+      }
+      else
+      {
+        $this->session->set_usermsg(2, 'Your comment has been sent.'); 
+      }
     }
    
     redirect('freelance/jobs/view/' . $this->job->id);

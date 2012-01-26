@@ -1600,6 +1600,13 @@ class HTW_User extends BaseModel
    */
   public function avatar($avatar_type = null)
   {
+    //Dummy image when in local
+    //remove?
+    if(ENVIRONMENT == 'local')
+    {
+      return 'http://dummyimage.com/35x35/ccc/000&text=' .$this->_html->user_name;
+    }
+
     $CI = &get_instance();
     $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
 
