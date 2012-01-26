@@ -126,6 +126,30 @@ CREATE TABLE `geonames_featureCodes` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
+--
+-- Table structure for table `geonames_pc`
+--
+
+DROP TABLE IF EXISTS `geonames_pc`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `geonames_pc` (
+  `cc2` char(2) NOT NULL COMMENT 'iso country code (2 characters)',
+  `pc` varchar(20) NOT NULL,
+  `name` varchar(180) NOT NULL,
+  `admin1_name` varchar(100) NOT NULL COMMENT 'order subdivision (state)',
+  `admin1_code` varchar(20) NOT NULL,
+  `admin2_name` varchar(100) NOT NULL COMMENT 'order subdivision (county/province)',
+  `admin2_code` varchar(20) NOT NULL,
+  `admin3_name` varchar(100) NOT NULL COMMENT 'order subdivision (community)',
+  `admin3_code` varchar(20) NOT NULL,
+  `latitude` double NOT NULL COMMENT 'estimated latitude (wgs84)',
+  `longitude` double NOT NULL COMMENT 'estimated longitude (wgs84)',
+  `accuracy` tinyint(4) NOT NULL COMMENT 'accuracy of lat/lng from 1=estimated to 6=centroid'
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COMMENT='from geonames (postal codes) allCountries.txt';
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;

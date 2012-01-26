@@ -61,14 +61,16 @@ function saveJob( next_action, force_next_action ) {
 
 function setRequired() {
   $('input.required, select.required, textarea.required').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    if (!/\*/i.test($(this).siblings('label').children('span').text())) {
+      $(this).siblings('label').append('<span style="color: red;"> *</span>');
+    }
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
 
 function unsetRequired() {
   $('input.required, select.required, textarea.required').each(function() {
-    $('span', $(this).prev('label')).remove();
+    $('span', $(this).siblings('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }

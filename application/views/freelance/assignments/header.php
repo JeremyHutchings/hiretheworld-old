@@ -12,12 +12,13 @@
   <? // Toolbar ?>
   <ul class="links">
     <li><a href="<?= site_url('freelance/assignments/discussion/'.$assignment->id) ?>" class="icon-messages">Send a Message</a></li>
-  
+
   <? if( $this->auth_user->owns($job) ): ?>
     <? $user = $candidate; ?>
       <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
       <? if( $assignment->isActive() ): ?>
-      <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-delete">End Contract</a></li>
+      <li><a href="<?= site_url('freelance/assignments/ending/'.$assignment->id) ?>" class="icon-delete">End Contract</a>
+      <a href="#" id="contract-help" class="zenhelp" title="Ending the contract allows you to make a final payment and end the job. You will also be asked to provide feedback on your contractor’s performance."></a></li>
       <? endif ?>
   <? else: ?>
     <? $user = $job->owner(); ?>
@@ -26,7 +27,7 @@
     <? endif ?>
   <? endif ?>
   </ul>
-  
+
   <? // Avatar and badges ?>
   <div id="avatar-container" class="span-2 last container align-center">
     <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>" class="font-blue">

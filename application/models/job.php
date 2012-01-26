@@ -605,7 +605,7 @@ class Job extends BaseProject
     }
     else
     {
-      if( $this->numberOfAssignments('in progress') > 0 )
+      if( $this->numberOfAssignments('in-progress') > 0 )
       {
         return 'In Progress';
       }
@@ -1176,7 +1176,7 @@ class Job extends BaseProject
     {
       // Visibility returns false on private jobs, but we only have to
       // consider private jobs if the job is otherwise visible.
-      return( !$this->private and $this->status != self::$_STATUS['closed'] ) ? 1 : 0;
+      return( !$this->private and ($this->status == self::$_STATUS['closed'] or $this->status == self::$_STATUS['open']) ) ? 1 : 0;
     }
 
     return 0;

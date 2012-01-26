@@ -266,6 +266,29 @@
                   <div class="black span-8 last">Criteria</div>
                   <div class="black span-5">Importance</div>
                 </div>
+                <? /* HACK FOR MENSHEALTH */ ?>
+                <? if( $contest->id == 1 ): ?>
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Delivers key messages</div>
+                    <div class="white span-5">25%</div>
+                  </div> 
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Targets right audience</div>
+                    <div class="white span-5">25%</div>
+                  </div>
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Popularity / Virality</div>
+                    <div class="white span-5">25%</div>
+                  </div>
+                  <div class="prize span-14">
+                    <div class="total">&nbsp;</div>
+                    <div class="white span-8 last">Likelihood to motivate People to take a desired action</div>
+                    <div class="white span-5">25%</div>
+                  </div>
+                <? else: ?>
                 <? $c=0 ?>
                 <? foreach ( $contest->criterias() as $crit ): $c++ ?>
                   <div class="prize span-14">
@@ -274,6 +297,7 @@
                     <div class="white span-5"><?= ordinal($c) ?></div>
                   </div>
                 <? endforeach ?>
+                <? endif ?>
               </div>
             </div>
           </div>
@@ -406,7 +430,7 @@
                     </table>
                     <div class="append-bottom">
                       Each week the video with the most "View Points," the video with the most "Social Points," and the video with the most "Feedback Points" will earn a bonus for that category of points.
-                      The bonus will increase in magnitude with each passing week by <?= $contest->bonusPerWeek() ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
+                      The bonus will increase in magnitude with each passing week by <?= number_format( $contest->bonusPerWeek(), 2 )  ?>% until week <?= $contest->numberOfBonusWeeks() ?> where the bonus is 100%.
                     </div>
                     <div>
                       <div class="bold">
@@ -433,7 +457,7 @@
         <? endif ?>
         <? if ( $contest->prizeAmount('sharing') ): ?>
           <div class="portalBlock span-24">
-            <div class="portalHeader">Sharing Ranking</div>
+            <div id="sharing-ranking" class="portalHeader">Sharing Ranking</div>
             <div class="portalContent">
               <div class="small">
                 The Sharing Ranking prizes are broken down as the following:

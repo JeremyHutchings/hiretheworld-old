@@ -31,6 +31,11 @@
   padding-left: 7px;
 }
 
+#contact-us #content
+{
+	padding-top: 1em;
+}
+
 .contact-box {
   background-color: #fcfcfc;
   border: 1px #cecece solid;
