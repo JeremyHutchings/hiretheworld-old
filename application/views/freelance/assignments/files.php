@@ -1,28 +1,19 @@
-<!--   <a href="<?= site_url('freelance/jobs/view/').$job->id ?>" class="action small right span-3">Upload Files</a>-->
-<div id="uploads" class="span-17 prepend-1 append-1">
+<a href="#" class="btn-upload action small right span-3">Upload Files</a>
+<div id="uploads" class="hidden span-17 prepend-1 append-1">
   <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/contractCommentSubmit').$assignment->id ?>" method="post" enctype="multipart/form-data">
   <?= form_hidden('assignment_id', $assignment->id) ?>
   <?= form_hidden('application_id', $application->id) ?>
   <?= form_hidden('job_id', $job->id) ?>
-
-  <div class="bg-dark-grey message-box">
-    <div class = "red bold" id = "error-box">&nbsp</div>
+  <div class="message-box">
+    <?= form_label('Message','body') ?>
     <div><?= form_textarea('body', set_value('body'), 'class="body" id="file-upload"') ?></div>
 
     <div class="span-12 last fileinputs">
-      <input name = "attachment" type="file" class="file" />
-      <div class="fakefile span-12 last">
-        <span class = "freelancer-attachment icon-attachment span-3 last">
-          <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
-        </span>
-        <span class = "span-1 last hidden" id = "delete-file-icon">
-          <img src = "/application/images/icon/list-item-delete.png">
-        </span>
-        <span class = "span-5 last" id = "upload-file-name"></span>
-      </div>
+      <div id="file"><input name = "attachment[]" type="file" class="file" /></div>
     </div>
 
     <a class="btn-submit action small right" href="#" >Upload</a>
+    <div class = "red bold" id = "error-box">&nbsp</div>
   </div>
 </form>
 </div>

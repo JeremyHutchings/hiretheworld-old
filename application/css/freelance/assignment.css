@@ -137,42 +137,6 @@ img.badge {
   height: 588px;
 }
 
-.workroom .message-box textarea#file-upload {
-  width: 590px;
-  float: left;
-  height: 80px;
-  padding: 0 22px 0 0;
-  margin-bottom: 3px;
-}
-
-div.fileinputs {
-  position: relative;
-}
-
-div.fakefile {
-  padding-top: 6px;
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  z-index: 1;
-  white-space: nowrap;
-}
-
-.message-box input.file {
-  position: relative;
-  text-align: right;
-  -moz-opacity:0 ;
-  filter: alpha(opacity: 0);
-  opacity: 0;
-  z-index: 2;
-  width: 80px;
-}
-
-span.freelancer-attachment {
-  width: 205px;
-  float: left;
-}
-
 /*----------------------------------------
  *
  * Payments history layout
@@ -339,5 +303,5 @@ span.freelancer-attachment {
 }
 
 .workroom .t-file {
-  width: 300px;
+  width: 305px;
 }

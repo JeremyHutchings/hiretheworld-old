@@ -212,7 +212,7 @@ class Assignments extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['fileObject'] = $this->file;
 
-      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['assets'] = get_assets('freelance/assignments/files');
       $data['section'] = 'files';
       $data['page'] = 'files';
       $data['view'] = 'assignments/view';
@@ -378,7 +378,7 @@ class Assignments extends CI_Controller {
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
         else
           $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
-      
+
         $this->assignment->application()->end();
       }
       else

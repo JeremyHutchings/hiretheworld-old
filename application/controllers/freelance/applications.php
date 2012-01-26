@@ -477,8 +477,15 @@ class Applications extends CI_Controller {
 
   public function contractCommentSubmit($id)
   {
-    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' )
+    $empty_array= true;
+    foreach ($_FILES['attachment']['name'] as $key => $value) {
+      if(trim($value) != '')
+        $empty_array= false;
+    }
+
+    if( trim($this->input->post('body')) != '' or !empty($_FILES['attachment']['name']))
     {
+      echo '<script type="text/javascript">console.log("'.$empty_array.'");</script>';
       $ret = $this->saveComment();
 
       if( $ret['success'] === true )
