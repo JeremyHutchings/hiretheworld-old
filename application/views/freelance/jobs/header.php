@@ -91,7 +91,7 @@
           <th><span class="icon-prize">terms
           </span></th>
           <th><span class="icon-entries">applicants</span></th>
-          <th class = "last-child"><span class="icon-time">application deadline</span></th>
+          <th class = "last-child"><span class="icon-time">publich date</span></th>
         </tr>
       </thead>
       <tbody>
@@ -99,7 +99,7 @@
           <td><?= $job->terms() ?></td>
           <td><?= $job->numberOfCandidates() ?></td>
           <td class = "last-child">
-          <?= date('M d, Y', strtotime($job->expiry_date)) ?>
+          <?= date('M d, Y', strtotime($job->publish_date)) ?>
           </td>
         </tr>
       </tbody>
