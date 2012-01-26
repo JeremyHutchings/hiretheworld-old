@@ -383,7 +383,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
 
-    if( $this->auth_user->id == $this->assignment->provider_id )
+    if ($this->auth_user->id == $this->assignment->provider_id)
     {
       $this->payments_data($data, $this->assignment);
 
@@ -414,7 +414,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
 
-    if( $this->auth_user->id == $this->assignment->provider_id )
+    if ($this->auth_user->id == $this->assignment->provider_id)
     {
       if (!$this->assignment->isActive())
       {
@@ -854,7 +854,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($this->input->post('source_id'));
 
-    if( $this->auth_user->id == $this->assignment->provider_id )
+    if ($this->auth_user->id == $this->assignment->provider_id)
     {
       // sanitize payment amount
       $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,1000000]');
@@ -905,7 +905,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($this->input->post('source_id'));
 
-    if( $this->auth_user->id == $this->assignment->provider_id )
+    if ($this->auth_user->id == $this->assignment->provider_id)
     {
       // sanitize payment amount
       $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]|clamp_range[1,1000000]');
@@ -959,7 +959,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($source_id);
 
-    if( $this->auth_user->id == $this->assignment->provider_id )
+    if (($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job()))
     {
       $ledger = $this->load->model_temp('ledger');
       $ledger->readTransaction($transaction_id);
@@ -973,12 +973,39 @@ class Assignments extends CI_Controller {
       }
       else
       {
-        $this->invoice->read($ledger->invoice_id);
-        $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
-        $this->invoice->save();
+        if ($this->invoice->read($ledger->invoice_id))
+        {
+          $employer_id = $this->assignment->client()->id;
+          $project_id = $this->assignment->project_get_project_id();
+          $summary = Ledger::summary($employer_id, $project_id);
 
-        Ledger::rejectTransfer($transaction_id);
-        $this->session->set_usermsg(2, 'You have successfully cancelled this request.');
+          if ($this->invoice->isAction('fr_escrow') || ($summary->balance < $this->invoice->amt_total))
+          {
+            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+
+            if ($this->auth_user->owns($this->assignment->job()))
+            {
+              $this->invoice->action |= Invoice::$_ACTION['rel_employer'];
+            }
+
+            $this->invoice->save();
+
+            Ledger::rejectTransfer($transaction_id);
+            $this->session->set_usermsg(2, 'You have successfully cancelled this request.');
+          }
+          else
+          {
+            // may not decline this invoice
+            $this->session->set_usermsg(4, 'You may not decline this invoice.');
+          }
+
+        }
+        else
+        {
+          // bad invoice id
+          $this->session->set_usermsg(4, 'Invoice does not exist.');
+        }
+
       }
 
     }

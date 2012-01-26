@@ -31,23 +31,23 @@
           $paid_amount = 0;
 
           $action_type = 'undefined';
-          if ($invoice->action & 0x0001)
+          if ($invoice->isAction('fr_escrow'))
           {
             $action_type = 'Escrow deposit';
             $action_approve = 'Fund Escrow';
             $action_cancel = 'Cancel Funding Request';
             $action_final = 'Escrow deposit';
           }
-          elseif ($invoice->action & 0x0002)
+          elseif ($invoice->isAction('fr_payment'))
           {
             $action_type = 'Payment';
             $action_approve = 'Release Payment';
             $action_cancel = 'Cancel Payment Request';
             $action_final = 'Payment';
-            $action_final .= ($invoice->action & 0x0100) ? ' request' : '';
+            $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
           }
 
-          $action_type .= ($invoice->action & 0x0100) ? ' request' : '';
+          $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
           $description_action = $action_type . ' of ' . money($invoice->rawTotal());
 
           $description = '<div class="description-action">' . $description_action . '</div>';
@@ -58,23 +58,33 @@
             case Ledger::$_STATUS['proposed'] :
               $transaction_id = $invoice->proposedTransactionId();
               $action_class = 'class="action yellow tiny last"';
+              $action_href_cancel = 'href="' . site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
+
               if ($this->auth_user->owns($job))
               {
                 $action_href = 'href="' . site_url("freelance/assignments/approveEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
                 $action_field = "<a $action_class $action_href>$action_approve</a>";
-                $action_field .= " <a $action_class href=\"#\">Dispute</a>";
+
+                if ($invoice->isAction('fr_escrow') || ($invoice->amt_total > $ledger->summary->total))
+                {
+                  $action_field .= " <a $action_class $action_href_cancel>Decline</a>";
+                }
+                else
+                {
+                  $action_field .= " <a $action_class href=\"#\">Dispute</a>";
+                }
+
               }
               else
               {
-                $action_href = 'href="' . site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
-                $action_field = "<a $action_class $action_href>$action_cancel</a>";
+                $action_field = "<a $action_class $action_href_cancel>$action_cancel</a>";
               }
 
               break;
 
             case Ledger::$_STATUS['pending'] :
               $action = $action_final . ' ';
-              $action .= ($invoice->action & 0x0100) ? 'approved' : 'successful';
+              $action .= ($invoice->isAction('rel_freelancer')) ? 'approved' : 'successful';
               $action_icon = 'ok';
 
               $action2 = "Waiting for system";
@@ -83,26 +93,47 @@
               break;
 
             case Ledger::$_STATUS['cancelled'] :
-              $action = "$action_final cancelled";
+              $action = $action_final . ' ';
               $action_icon = 'notok';
 
-              if ($invoice->action & 0x400)
+              if ($invoice->isAction('rel_system'))
               {
+                $action .= 'cancelled';
                 $action2 = '(by system)';
+              }
+              elseif ($invoice->isAction('rel_employer'))
+              {
+                $action .= 'declined';
+
+                if (($invoice->amt_total > $ledger->summary->total) || $invoice->isAction('fr_escrow') || $this->auth_user->owns($job))
+                {
+                  $action2 = '(by employer)';
+                }
+                else
+                {
+                  $action_class = 'class="action yellow tiny last"';
+                  $action2 = "<a $action_class href=\"#\">Dispute</a>";
+                }
+
+              }
+              else
+              {
+                $action .= 'cancelled';
+                $action2 = '(by freelancer)';
               }
 
               break;
 
             case Ledger::$_STATUS['completed'] :
               $action = $action_final . ' ';
-              $action .= ($invoice->action & 0x0100) ? 'approved' : 'successful';
+              $action .= ($invoice->isAction('rel_freelancer')) ? 'approved' : 'successful';
               $action_icon = 'ok';
 
-              if ($invoice->action & 0x0001)
+              if ($invoice->isAction('fr_escrow'))
               {
                 $escrow_amount = $invoice->rawTotal();
               }
-              elseif ($invoice->action & 0x0002)
+              elseif ($invoice->isAction('fr_payment'))
               {
                 $paid_amount = $invoice->rawTotal();
               }

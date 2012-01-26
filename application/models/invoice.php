@@ -56,18 +56,50 @@ class Invoice extends BaseModel
   //        - 1: contest
   //        - 2: freelance
   static $_ACTION = array(
-    'undefined'     => 0x0000,  // unknown reason for the invoice
-    'fr_f_escrow'   => 0x2101,  // freelancer created escrow request
-    'fr_f_payment'  => 0x2102,  // freelancer created payment request
-    'fr_e_escrow'   => 0x2201,  // employer initiated escrow funding
-    'fr_e payment'  => 0x2202,  // employer initiated payment
-    'fr_final'      => 0x2282,  // final payment
+    'undefined'       => 0x0000,  // unknown reason for the invoice
+
+    // subsystem constants
+    'subsystem_dc'    => 0x1000,  // design contests
+    'subsystem_fr'    => 0x2000,  // freelance
+
+    // relationship constants
+    'rel_freelancer'  => 0x0100,  // freelancer
+    'rel_employer'    => 0x0200,  // employer
+    'rel_system'      => 0x0400,  // system
+
+    // freelance separated constants
+    'fr_escrow'       => 0x0001,  // escrow
+    'fr_payment'      => 0x0002,  // payment
+    'fr_final'        => 0x0080,  // final - should be used with payment
+
+    // freelance combined constants
+    'fr_f_escrow'     => 0x2101,  // freelancer created escrow request
+    'fr_f_payment'    => 0x2102,  // freelancer created payment request
+    'fr_e_escrow'     => 0x2201,  // employer initiated escrow funding
+    'fr_e payment'    => 0x2202,  // employer initiated payment
+    'fr_final'        => 0x2282,  // final payment
   );
 
   public function __construct()
   {
     parent::__construct();
     $this->_table = 'invoices';
+  }
+
+  /**
+   * returns true if action is a constant
+   *
+   * @param string
+   * @return bool
+   */
+  public function isAction($type)
+  {
+    if (isset(self::$_ACTION[$type]))
+    {
+      return (($this->action & self::$_ACTION[$type]) == self::$_ACTION[$type]);
+    }
+
+    return false;
   }
 
   /**
@@ -237,7 +269,7 @@ class Invoice extends BaseModel
       if ($self->read($invoice_id))
       {
         $self->setStatus(Ledger::$_STATUS['cancelled']);
-        $self->action |= 0x0400;
+        $self->action |= self::$_ACTION['rel_system'];
         $self->save();
       }
 
