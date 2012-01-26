@@ -851,6 +851,7 @@ class VT_Contest extends BaseProject
                        ->not_like( 'user_agent', 'http')
                        ->not_like( 'user_agent', '.com')
                        ->not_like( 'user_agent', 'Python-urllib')
+                       ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
     if($result->num_rows > 0)
@@ -880,6 +881,7 @@ class VT_Contest extends BaseProject
                     ->not_like( 'user_agent', 'http')
                     ->not_like( 'user_agent', '.com')
                     ->not_like( 'user_agent', 'Python-urllib')
+                    ->where('user_agent is not null', NULL)
                     ->group_by('user_id')
                     ->order_by('clicks','desc')
                     ->get('vt_contests_shares')->result();
