@@ -72,7 +72,7 @@
       </div>
 
       <div class="span-24 last append-bottom<?= ($amount_unapproved > 0) ? '' : ' hidden' ?>">
-        <span class="span-6-5 prepend-3 last align-right">+ Previous Payment Requests:</span>
+        <span class="span-6-5 prepend-3 last align-right">+ Outstanding Payment Requests:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_unapproved) ?></span>
         <?= form_hidden('amount_unapproved', $amount_unapproved) ?>
       </div>
