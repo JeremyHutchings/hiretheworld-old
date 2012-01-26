@@ -538,8 +538,9 @@ class Assignments extends CI_Controller {
         $data['amount_unpaid'] = round($unpaid, 2);
         $data['amount_warn'] = round($warn, 2);
 
-        $data['tax_amount'] = round($data['amount_unpaid'] * $this->assignment->taxRate(), 2);
-        $data['total'] = round($data['amount_unpaid'] * (1 + $this->assignment->taxRate()), 2);
+        $data['tax_amount'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) * $this->assignment->feeRate() * $this->assignment->taxRate(), 2);
+        $data['total'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) + $data['tax_amount'], 2);
+        $data['initial_unpaid'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) - $data['amount_warn'], 2);
 
         $data['reasons'] = $this->reason->assignmentTermination();
         $data['provider_ratings'] = $this->rating->provider();

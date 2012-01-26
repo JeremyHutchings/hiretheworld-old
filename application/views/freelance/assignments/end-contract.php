@@ -17,6 +17,7 @@
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
     <?= form_hidden('initial-remaining', $amount_unpaid) ?>
     <?= form_hidden('amount-unpaid-warn', $amount_unpaid_warn) ?>
+    <?= form_hidden('initial-unpaid', $initial_unpaid) ?>
 
     <div id="payment" class="block span-24 last frame grey">
 
@@ -40,8 +41,8 @@
         <span class="span-6-5 prepend-3 last header-lg align-right">Reason for closing the contract:</span>
         <span class="required-spacer">*</span>
         <div class="span-10">
-          <? foreach( $reasons as $reason ): ?>
-            <? if( $reason->id != 4 ): // 4 stands for rejected by freelancer ?>
+          <? foreach ($reasons as $reason): ?>
+            <? if ($reason->id != 4): // 4 stands for rejected by freelancer ?>
             <div class="span-10 last">
               <div class="span-1 last ">
                 <? // reason_id 1 (completed) is checked by default ?>
@@ -67,9 +68,7 @@
           <?= form_hidden('amount', $amount_unpaid) ?>
           <a href="#" id="final-payment-help" class="zenhelp" title="The amount suggested in the 'Final Payment' field will pay out everything left in the contract terms."></a>
           <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span></span></div>
-          <? if ($amount_warn > 0): ?>
-            <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
-          <? endif ?>
+          <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
         </div>
       </div>
 
@@ -89,7 +88,7 @@
 
       <div class="span-24 last append-bottom<?= ($assignment->feeRate() * $assignment->taxRate() > 0) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">+ Tax:</span>
-        <span class="span-2-5 align-right bold" id="tax"><?= money(($amount_unpaid + $amount_unapproved * $amount_inescrow) * $assignment->feeRate() * $assignment->taxRate()) ?></span>
+        <span class="span-2-5 align-right bold" id="tax"><?= money($tax_amount) ?></span>
       </div>
 
       <div class="span-17 prepend-7 append-bottom last">
@@ -98,7 +97,7 @@
 
       <div class="span-24 last append-bottom<?= (($amount_unapproved > 0) || ($amount_inescrow > 0) || ($assignment->feeRate() * $assignment->taxRate() > 0)) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">Total Charged:</span>
-        <span class="span-2-5 align-right bold" id="total-charge"><?= money(($amount_unpaid + $amount_unapproved + $amount_inescrow) * (1 + ($assignment->feeRate() * $assignment->taxRate()))) ?></span>
+        <span class="span-2-5 align-right bold" id="total-charge"><?= money($total) ?></span>
       </div>
 
       <div class="span-24 prepend-top append-bottom last">

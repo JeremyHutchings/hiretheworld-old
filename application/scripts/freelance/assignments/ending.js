@@ -95,6 +95,8 @@ $(function(){
   });
 
   $('input[name="amount_number"]').keyup(function(ev) {
+    var initial_unpaid = parseFloat($('input[name="initial-unpaid"]').val());
+
     var tax_rate = parseFloat($('input[name="tax-rate"]').val());
     var fee_rate = parseFloat($('input[name="fee-rate"]').val());
     var unapproved = parseFloat($('input[name="amount_unapproved"]').val());
@@ -110,20 +112,25 @@ $(function(){
     }
 
     validator.element($('input[name="amount"]').val(amount));
-    var tax = (amount + unapproved + inescrow) * fee_rate * tax_rate;
-    var total_charge = amount + unapproved + inescrow + tax;
+    var subtotal = amount + unapproved + inescrow;
+    var tax = subtotal * fee_rate * tax_rate;
+    var total_charge = subtotal + tax;
 
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
 
     // warn if total_charge > unpaid amount
     var unpaid_amount = $('input[name="amount-unpaid-warn"]').val();
+    var overpaid_amount = subtotal - initial_unpaid;
+    if (unpaid_amount >= 0)
+    {
+      $('#overpaid-warning-amount').html('$' + overpaid_amount.toFixed(2));
+    }
 
     amount = parseFloat(Number(amount).toFixed(2));
     unpaid_amount = parseFloat(Number(unpaid_amount).toFixed(2));
 
     var ctrl = $('input[name="amount_number"]');
-
     notsuck(ctrl);
     if ((amount > unpaid_amount) && (unpaid_amount >= 0))
     {
@@ -131,12 +138,14 @@ $(function(){
       feedbackPlacement(clone, ctrl, 'reminder');
     }
 
-  }).keyup();
+    var ctrl = $('#total-charge');
+    notsuck(ctrl);
+    if (overpaid_amount > 0)
+    {
+      var clone = $('#overpaid-warning-amount').closest('div').clone();
+      feedbackPlacement(clone, ctrl, 'reminder');
+    }
 
-  var overpaid_warning = $('#overpaid-warning-amount');
-  if (overpaid_warning.length)
-  {
-    feedbackPlacement(overpaid_warning.closest('div'), $('#total-charge'), 'reminder');
-  }
+  }).keyup();
 
 });
