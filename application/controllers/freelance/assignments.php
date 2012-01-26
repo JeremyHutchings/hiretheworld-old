@@ -1044,7 +1044,12 @@ class Assignments extends CI_Controller {
           $project_id = $this->assignment->project_get_project_id();
           $summary = Ledger::summary($employer_id, $project_id);
 
-          if ($this->invoice->isAction('fr_escrow') || ($summary->balance < $this->invoice->amt_total))
+          if
+            (
+              ($this->auth_user->id == $this->assignment->provider_id) ||
+              ($summary->balance < $this->invoice->amt_total) ||
+              $this->invoice->isAction('fr_escrow')
+            )
           {
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
 
@@ -1310,6 +1315,7 @@ class Assignments extends CI_Controller {
     {
       // sanitize payment amount
       $this->form_validation->set_rules('amount', 'Final Payment', 'required|abs|round[2]|clamp_range[0,1000000]');
+      $this->form_validation->set_rules('reason_id', 'Reason', 'required');
 
       if ($this->form_validation->run())
       {
