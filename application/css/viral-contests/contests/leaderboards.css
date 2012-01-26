@@ -10,11 +10,11 @@
 #virality-board {float: left;clear: left;}
 #virality-table img {width: 40px;height: 30px;}
 
-.virality-chart {
+#charts .virality-chart {
 	float: left;
 	display: none;
 }
-.sharing-chart {
+#charts .sharing-chart {
 	float: right;
 	display: none;
 }
