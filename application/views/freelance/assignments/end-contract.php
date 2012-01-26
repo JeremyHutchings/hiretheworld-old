@@ -76,7 +76,7 @@
         <span class="span-6-5 prepend-3 last align-right">+ Outstanding Payment Requests:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_unapproved) ?></span>
         <?= form_hidden('amount_unapproved', $amount_unapproved) ?>
-        <a href="#" id="contract-help" class="zenhelp" title="You have <?= money($amount_unapproved) ?> in unapproved payment requests.  If you end the contract now, <?= money($amount_unapproved) ?> will be paid out to the freelancer.  Please <a href=&quot;<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>&quot;>go back to the workroom</a> to decline any payment requests you do not wish to pay.  Remember that you may only decline payment requests that cannot be funded from the escrow amount."></a>
+        <a href="#" id="contract-help" class="zenhelp" title="You have <?= money($amount_unapproved) ?> in unapproved payment requests.  If you end the contract now, <?= money($amount_unapproved) ?> will be paid out to the freelancer.  You may <a href=&quot;<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>&quot;>go back to the workroom</a> to decline payment requests.  Remember that you may only decline payment requests that cannot be funded from escrow."></a>
       </div>
 
       <div class="span-24 last append-bottom<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>">
