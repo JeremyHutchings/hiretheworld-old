@@ -64,6 +64,7 @@
         <div class="span-10">
           <?= form_input('amount_number', ($amount_unpaid > 0) ? str_replace('$', '', money($amount_unpaid)) : 0, 'class="forget required"') ?>
           <?= form_hidden('amount', $amount_unpaid) ?>
+          <a href="#" id="contract-help" class="zenhelp" title="The amount suggested in the 'Final Payment' field will pay out everything left in the contract terms."></a>
           <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span></span></div>
           <? if ($amount_warn > 0): ?>
             <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
@@ -75,12 +76,14 @@
         <span class="span-6-5 prepend-3 last align-right">+ Outstanding Payment Requests:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_unapproved) ?></span>
         <?= form_hidden('amount_unapproved', $amount_unapproved) ?>
+        <a href="#" id="contract-help" class="zenhelp" title="You have <?= money($amount_unapproved) ?> in unapproved payment requests.  If you end the contract now, <?= money($amount_unapproved) ?> will be paid out to the freelancer.  Please <a href=&quot;<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>&quot;>go back to the workroom</a> to decline any payment requests you do not wish to pay.  Remember that you may only decline payment requests that cannot be funded from the escrow amount."></a>
       </div>
 
       <div class="span-24 last append-bottom<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">+ Already in Escrow:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_inescrow) ?></span>
         <?= form_hidden('amount_inescrow', $amount_inescrow) ?>
+        <a href="#" id="contract-help" class="zenhelp" title="The full amount currently in escrow will be paid out when you end the contract."></a>
       </div>
 
       <div class="span-24 last append-bottom<?= ($assignment->feeRate() * $assignment->taxRate() > 0) ? '' : ' hidden' ?>">
