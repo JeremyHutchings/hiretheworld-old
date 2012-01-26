@@ -27,9 +27,7 @@
     }
   ?>
 
-  <? if ($comment->author()->owns($job, true)): ?>
-    <div class="<?= $comment_span ?> comment owner">
-  <? elseif (isset($reply) && $reply == true) : ?>
+  <? if (isset($reply) && $reply == true) : ?>
     <div class="<?= $comment_span ?> comment reply">
   <? else : ?>
     <div class="<?= $comment_span ?> comment">
@@ -99,7 +97,7 @@
         <div class="span-2 last">
         <a href="<?= site_url('freelance/comments/delete/' . $comment->id) ?>" class="icon-delete" title="delete">Delete</a>
         </div>
-      <? elseif ($this->auth_user->loggedIn() && !$this->auth_user->owns($comment) && $deleted == '' && ($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved'])): ?>
+      <? elseif ($job->is('open') && $this->auth_user->loggedIn() && !$this->auth_user->owns($comment) && $deleted == '' && ($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved'])): ?>
         <div class="span-2 last">
           <a href="#" class="icon-reply" title="reply">Reply</a>
         </div>

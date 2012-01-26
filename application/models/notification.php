@@ -306,7 +306,8 @@ class Notification extends BaseModel
         'group'         => '3',
         'default'       => true,
         'display'       => true,
-        'email_forced'  => true
+        'email_forced'  => true,
+        'tip'          => 'Somone asks a question on your job posting'
       ),
       '33' => array(
         'label'        => 'Job Clarifiction Posted',
@@ -317,9 +318,12 @@ class Notification extends BaseModel
         'tip'          => 'A posting you have applied to has a new clarification posted by the employer'
       ),
       '34' => array(
-        'label'        => 'New Comment Reply',
-        'group'        => '1',
-        'user'         => 'p'
+        'label'        => 'Question Reply or Answer',
+        'group'        => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'A new reply is available for your question on a job posting'
       )
     );
   /** @var static array Notification events description */
@@ -600,6 +604,10 @@ class Notification extends BaseModel
       'parent'  => '33',
       //'email' => 'emails/job-clarification-posted',
     ),
+    '64' => array(
+      'parent' => '34',
+      //'email' => 'emails/answered-question'
+    )
  );
   /** @var static array */
   static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3, 'idea_contests'=>4, 'viral_contests'=>5);
@@ -856,6 +864,7 @@ class Notification extends BaseModel
     // Special cases
     switch($this->type)
     {
+      case '64': //question reply
       case '62': //question posted
       case '2':
         return site_url('freelance/jobs/view/'.$this->source_id);
@@ -1476,7 +1485,7 @@ class Notification extends BaseModel
     $this->event('36', $entry->project()->site(), $data);
   }
 
-  public function questionForEmployer($job, $comment)
+  public function questionForEmployer($job, $comment, $isAnonymous)
   {
     $data['user'] = $job->owner();
     $data['job'] = $job;
@@ -1484,6 +1493,7 @@ class Notification extends BaseModel
     $data['sender'] = $comment->author();
     $data['body'] = 'New question for your "' . $job->title . '" Job';
     $data['subject'] = 'New question for your "' . $job->title . '" Job';
+    $data['isAnonymous'] = $isAnonymous;
     $data['source_id'] = $job->id;
     $comment->logClassMessage(Comment::$_LOG_TYPES['question_posted'], json_encode(array('job_id' => $data['job']->id)));
     $this->event('62', 'freelance', $data);
@@ -1501,16 +1511,20 @@ class Notification extends BaseModel
     $this->event('63', 'freelance', $data);
   }
 
-  public function commentReply($comment, $parent_comment, $site, $link = 'user/login')
+
+  public function jobCommentReply($comment, $parent_comment, $job)
   {
     $data['user'] = $parent_comment->author();
+    $data['sender'] = $comment->author();
     $data['comment'] = $comment;
     $data['parent_comment'] = $parent_comment;
-    $data['link'] = $link;
-    $data['body'] =  $comment->author()->_html->user_name . ' has replied to your comment';
-    $data['subject'] = $comment->author()->_html->user_name . ' has replied to your comment';
+    $data['job'] = $job;
+    $data['source_id'] = $job->id;
+    $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
+    $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
+
     $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode(array('comment_id' => $comment->id)));
-    $this->event('64', $site, $data);
+    $this->event('64', 'freelance', $data);
   }
 
   public function filesUploaded($file)

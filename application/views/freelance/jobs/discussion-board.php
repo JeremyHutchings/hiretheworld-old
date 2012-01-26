@@ -3,13 +3,13 @@
     <div class="span-24">
       <div class="span-16">
         <strong class="font-dark board-title">Clarification Board</strong>
-        <a href="#" id="filter-help" class="zenhelp" title='Feel free to clarify any information from the contest brief and ask questions that might help you meet the contest holder’s expectations.'></a>
+        <a href="#" id="filter-help" class="zenhelp" title='Feel free to clarify any information from the job posting and ask questions that might help you meet the employer’s expectations.'></a>
       </div>
       <!--<div class="span-7 prepend-small align-right last font-dark padding-dropDown">
         Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
       </div>-->
       </div>
-  <? if( $this->auth_user->loggedIn() ): ?>
+  <? if( $this->auth_user->loggedIn() && $job->isVisible($this->auth_user) && $job->is('open') ): ?>
     <div class="span-24">
       <form id="formcomment-form" action="<?= site_url('freelance/comments/add') ?>" method="post">
         <?= form_textarea('body', '', 'class="span-23 chat box"') ?>

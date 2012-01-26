@@ -39,9 +39,14 @@ class Comments extends CI_Controller {
     if($this->auth_user->isModerator() && $this->comment->exists())
     {
       $this->load->model('job','job',true);
-      $this->job->read($job_id);
+      $this->load->model('notification', 'notification', true);
 
+      $this->job->read($job_id);
       $this->comment->approveJobComment($this->job);
+
+      // Notify the employer that there is a new question
+      $this->notification->questionForEmployer($this->job, $this->comment, true);
+
       redirect($_SERVER['HTTP_REFERER']);
     }
     else
@@ -84,23 +89,29 @@ class Comments extends CI_Controller {
     {
       //Add the notifications
       $this->load->model('notification', 'notification', true);
+      $anonymous = ($this->input->post('anonymous') == 'yes');
 
       if(isset($this->comment->parent_id) and !empty($this->comment->parent_id))
       {
-        //This is a reply to a comment notify the poster
+        // This is a reply to a comment notify the poster
         $this->load->model('comment','parent_comment', true);
         $this->parent_comment->read($this->comment->parent_id);
+        $this->notification->jobCommentReply($this->comment,$this->parent_comment, $this->job);
 
-        //$this->notification->commentReply($this->comment,$this->parent_comment, 'freelance', 'freelance/jobs/view' . $this->job->id);
+        // If job onwer replies queue for email
+        if($this->comment->user_id == $this->job->owner()->id)
+        {
+          
+        }
       }
       else
       {
         // New question notification for the employer
-        if( $this->job->owner()->id != $this->comment->user_id)
+        if( $this->job->owner()->id != $this->comment->user_id && !$anonymous)
         {
           $this->notification->questionForEmployer($this->job, $this->comment);
         }
-        else if($this->job->owner()->id == $this->comment->user_id)
+        else if($this->job->owner()->id == $this->comment->user_id && !$anonymous)
         {
           $this->load->model('candidate', 'candidate', true);
           $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
@@ -116,11 +127,10 @@ class Comments extends CI_Controller {
         }
       }
 
-      
-      $anonymous = ($this->input->post('anonymous') == 'yes');
       if($anonymous)
       {
         //Send the email
+        $this->load->helper('email');
         $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
         $data['subject'] = 'Anonymous Comment';
         $data['view'] = 'emails/admin/anonymous-comment';
