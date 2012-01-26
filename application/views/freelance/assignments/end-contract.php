@@ -1,10 +1,11 @@
 <?
-  if ($assignment->job()->isHourly())
+  $amount_unpaid_warn = $amount_unpaid;
+
+  if (!$assignment->job()->isFixed())
   {
     $amount_unpaid = 0;
+    $amount_unpaid_warn = -1;
   }
-
-  $amount_unpaid = ($amount_unpaid > 0) ? $amount_unpaid : 0;
 ?>
 <div id="content" class="container end-contract">
   <div id="page-title" class="span-24 last prepend-top">
@@ -15,6 +16,7 @@
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
     <?= form_hidden('initial-remaining', $amount_unpaid) ?>
+    <?= form_hidden('amount-unpaid-warn', $amount_unpaid_warn) ?>
 
     <div id="payment" class="block span-24 last frame grey">
 
@@ -62,7 +64,7 @@
         <div class="span-10">
           <?= form_input('amount_number', ($amount_unpaid > 0) ? str_replace('$', '', money($amount_unpaid)) : 0, 'class="forget required"') ?>
           <?= form_hidden('amount', $amount_unpaid) ?>
-          <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($amount_unpaid) ?></span></span></div>
+          <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span></span></div>
           <? if ($amount_warn > 0): ?>
             <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
           <? endif ?>

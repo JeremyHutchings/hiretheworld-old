@@ -475,7 +475,7 @@ class Assignments extends CI_Controller {
         $unpaid = (is_null($data['fixed_bid'])) ? 0 : $data['fixed_bid']->raw;
         $unpaid -= ($inescrow + $unapproved);
 
-        $warn = (($unpaid < 0) && ($unapproved > 0)) ? -1 * $unpaid : 0;
+        $warn = (($unpaid < 0) && ($unapproved > 0) && $this->assignment->job()->isFixed()) ? -1 * $unpaid : 0;
         $unpaid = ($unpaid < 0) ? 0 : $unpaid; // clamp to 0
 
         $data['assignment'] = $this->assignment;

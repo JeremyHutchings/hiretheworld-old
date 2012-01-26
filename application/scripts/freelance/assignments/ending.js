@@ -95,8 +95,7 @@ $(function(){
     $('#total-charge').html('$' + total_charge.toFixed(2));
 
     // warn if total_charge > unpaid amount
-    var unpaid_amount = $('#unpaid-warning-amount').html();
-    unpaid_amount = unpaid_amount.replace(/[^\d\.]+/g, '');
+    var unpaid_amount = $('input[name="amount-unpaid-warn"]').val();
 
     amount = parseFloat(Number(amount).toFixed(2));
     unpaid_amount = parseFloat(Number(unpaid_amount).toFixed(2));
@@ -104,7 +103,7 @@ $(function(){
     var ctrl = $('input[name="amount_number"]');
 
     notsuck(ctrl);
-    if (amount > unpaid_amount)
+    if ((amount > unpaid_amount) && (unpaid_amount >= 0))
     {
       var clone = $('.unpaid-warning').clone();
       feedbackPlacement(clone, ctrl, 'reminder');
