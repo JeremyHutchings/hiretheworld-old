@@ -18,7 +18,7 @@
   $bar_labels->eproposed->source = 'escrow_payment_overlap';
 
   $bar_labels->nproposed->label = 'Payment/Deposit Requested';
-  $bar_labels->nproposed->source = 'payment_escrow_nooverlap';
+  $bar_labels->nproposed->source = 'total_escrow_nooverlap';
 
   $bar_labels->remaining->label = 'Remaining';
   $bar_labels->remaining->source = 'diff_total';
@@ -27,7 +27,7 @@
   $bar->escrow = $ledger->escrow_payment_nooverlap->raw;
   $bar->pending = $ledger->pending->raw;
   $bar->eproposed = $ledger->escrow_payment_overlap->raw;
-  $bar->nproposed = $ledger->payment_escrow_nooverlap->raw;
+  $bar->nproposed = $ledger->total_escrow_nooverlap->raw;
 
   $bar_total = 0;
   $bar->remaining = 0;

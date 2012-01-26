@@ -83,12 +83,13 @@ $(function(){
     var tax_rate = parseFloat($('input[name="tax-rate"]').val());
     var fee_rate = parseFloat($('input[name="fee-rate"]').val());
     var unapproved = parseFloat($('input[name="amount_unapproved"]').val());
+    var inescrow = parseFloat($('input[name="amount_inescrow"]').val());
     var amount = parseFloat($(this).val().replace(/[,$]/g, ''));
     amount = (isNaN(amount)) ? 0 : amount;
 
     validator.element($('input[name="amount"]').val(amount));
-    var tax = (amount + unapproved) * fee_rate * tax_rate;
-    var total_charge = (amount + unapproved) + tax;
+    var tax = (amount + unapproved + inescrow) * fee_rate * tax_rate;
+    var total_charge = amount + unapproved + inescrow + tax;
 
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
@@ -110,5 +111,11 @@ $(function(){
     }
 
   }).keyup();
+
+  var overpaid_warning = $('#overpaid-warning-amount');
+  if (overpaid_warning.length)
+  {
+    feedbackPlacement(overpaid_warning.closest('div'), $('#total-charge'), 'reminder');
+  }
 
 });

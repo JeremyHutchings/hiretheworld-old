@@ -100,11 +100,13 @@ class Assignments extends CI_Controller {
 
     $escrow_payment_overlap = ($summary->balance < $proposed_freelancer->credit) ? $summary->balance : $proposed_freelancer->credit;
     $escrow_payment_nooverlap = $summary->balance - $escrow_payment_overlap;
-    $payment_escrow_nooverlap = $proposed_employer->credit + ($proposed_freelancer->credit - $escrow_payment_overlap);
+    $payment_escrow_nooverlap = $proposed_freelancer->credit - $escrow_payment_overlap;
+    $total_escrow_nooverlap = $proposed_employer->credit + $payment_escrow_nooverlap;
 
     $escrow_payment_overlap = $this->totalAmountParts($assignment, $escrow_payment_overlap);
     $escrow_payment_nooverlap = $this->totalAmountParts($assignment, $escrow_payment_nooverlap);
     $payment_escrow_nooverlap = $this->totalAmountParts($assignment, $payment_escrow_nooverlap);
+    $total_escrow_nooverlap = $this->totalAmountParts($assignment, $total_escrow_nooverlap);
 
     $proposed = $this->totalAmountParts($assignment, $proposed_employer->credit + $proposed_freelancer->credit);
     $proposed_employer = $this->totalAmountParts($assignment, $proposed_employer->credit);
@@ -147,6 +149,7 @@ class Assignments extends CI_Controller {
     $ledger->escrow_payment_overlap = $escrow_payment_overlap;
     $ledger->escrow_payment_nooverlap = $escrow_payment_nooverlap;
     $ledger->payment_escrow_nooverlap = $payment_escrow_nooverlap;
+    $ledger->total_escrow_nooverlap = $total_escrow_nooverlap;
     $ledger->proposed = $proposed;
     $ledger->proposed_employer = $proposed_employer;
     $ledger->proposed_freelancer = $proposed_freelancer;
@@ -463,16 +466,25 @@ class Assignments extends CI_Controller {
 
         $this->payments_data($data, $this->assignment);
 
-        $unapproved = $data['ledger']->proposed->raw + $data['ledger']->escrow_payment_nooverlap->raw + $data['ledger']->pending->raw;
+        $inescrow = $data['ledger']->summary->raw;
+        $inescrow = ($inescrow < 0) ? 0 : $inescrow; // clamp to 0
+
+        $unapproved = $data['ledger']->payment_escrow_nooverlap->raw;
         $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
 
-        $unpaid = $data['ledger']->diff_total->raw + $data['ledger']->escrow_payment_overlap->raw;
+        $unpaid = (is_null($data['fixed_bid'])) ? 0 : $data['fixed_bid']->raw;
+        $unpaid -= ($inescrow + $unapproved);
+
+        $warn = (($unpaid < 0) && ($unapproved > 0)) ? -1 * $unpaid : 0;
         $unpaid = ($unpaid < 0) ? 0 : $unpaid; // clamp to 0
 
         $data['assignment'] = $this->assignment;
         $data['application'] = $application;
-        $data['amount_unpaid'] = round($unpaid, 2);
+        $data['amount_inescrow'] = round($inescrow, 2);
         $data['amount_unapproved'] = round($unapproved, 2);
+        $data['amount_unpaid'] = round($unpaid, 2);
+        $data['amount_warn'] = round($warn, 2);
+
         $data['tax_amount'] = round($data['amount_unpaid'] * $this->assignment->taxRate(), 2);
         $data['total'] = round($data['amount_unpaid'] * (1 + $this->assignment->taxRate()), 2);
 
