@@ -72,10 +72,25 @@ $(function(){
     if ($(this).val() != 1) //Assignment not completed or cancelled
     {
       t.val(0.00).keyup();
+
+      $('#section-unapproved, #section-escrow').hide();
     }
     else
     {
       t.val($('input[name=initial-remaining]').val()).keyup();
+
+      var unapproved = parseFloat($('input[name="amount_unapproved"]').val());
+      if (unapproved > 0)
+      {
+        $('#section-unapproved').show();
+      }
+
+      var inescrow = parseFloat($('input[name="amount_inescrow"]').val());
+      if (inescrow > 0)
+      {
+        $('#section-escrow').show();
+      }
+
     }
   });
 
@@ -86,6 +101,13 @@ $(function(){
     var inescrow = parseFloat($('input[name="amount_inescrow"]').val());
     var amount = parseFloat($(this).val().replace(/[,$]/g, ''));
     amount = (isNaN(amount)) ? 0 : amount;
+
+    var reason_id = $('input[name="reason_id"]:checked').val();
+    if (reason_id != 1)
+    {
+      unapproved = 0;
+      inescrow = 0;
+    }
 
     validator.element($('input[name="amount"]').val(amount));
     var tax = (amount + unapproved + inescrow) * fee_rate * tax_rate;

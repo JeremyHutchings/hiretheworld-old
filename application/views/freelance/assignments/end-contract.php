@@ -44,10 +44,11 @@
             <? if( $reason->id != 4 ): // 4 stands for rejected by freelancer ?>
             <div class="span-10 last">
               <div class="span-1 last ">
-                <?= form_radio(array('name'=>'reason_id', 'id'=>$reason->id, 'value'=>$reason->id,'checked'=>false, 'class'=>'required')) ?>
+                <? // reason_id 1 (completed) is checked by default ?>
+                <?= form_radio(array('name' => 'reason_id', 'id' => $reason->id, 'value' => $reason->id, 'checked' => ($reason->id == 1), 'class' => 'required')) ?>
               </div>
               <div class="span-9 last">
-                <label for="<?=$reason->id ?>" style="font-weight:normal"><?= _htmltransform($reason->name) ?></label>
+                <label for="<?= $reason->id ?>" style="font-weight:normal"><?= _htmltransform($reason->name) ?></label>
               </div>
             </div>
             <? endif ?>
@@ -58,13 +59,13 @@
       <div class="span-22 prepend-1 append-1 prepend-top"><hr /></div>
 
       <div class="span-24 prepend-top append-bottom last">
-        <?= form_label('Final Payment:', '', array('class'=>'span-6-5 prepend-3 last align-right required')) ?>
+        <?= form_label('Final Payment:', '', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
         <span class="required-spacer-dollar-sign">*</span>
         <span class="dollar-sign">$</span>
         <div class="span-10">
           <?= form_input('amount_number', ($amount_unpaid > 0) ? str_replace('$', '', money($amount_unpaid)) : 0, 'class="forget required"') ?>
           <?= form_hidden('amount', $amount_unpaid) ?>
-          <a href="#" id="contract-help" class="zenhelp" title="The amount suggested in the 'Final Payment' field will pay out everything left in the contract terms."></a>
+          <a href="#" id="final-payment-help" class="zenhelp" title="The amount suggested in the 'Final Payment' field will pay out everything left in the contract terms."></a>
           <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span></span></div>
           <? if ($amount_warn > 0): ?>
             <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
@@ -72,18 +73,18 @@
         </div>
       </div>
 
-      <div class="span-24 last append-bottom<?= ($amount_unapproved > 0) ? '' : ' hidden' ?>">
+      <div class="span-24 last append-bottom<?= ($amount_unapproved > 0) ? '' : ' hidden' ?>" id="section-unapproved">
         <span class="span-6-5 prepend-3 last align-right">+ Outstanding Payment Requests:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_unapproved) ?></span>
         <?= form_hidden('amount_unapproved', $amount_unapproved) ?>
-        <a href="#" id="contract-help" class="zenhelp" title="You have <?= money($amount_unapproved) ?> in unapproved payment requests.  If you end the contract now, <?= money($amount_unapproved) ?> will be paid out to the freelancer.  You may <a href=&quot;<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>&quot;>go back to the workroom</a> to decline payment requests.  Remember that you may only decline payment requests that cannot be funded from escrow."></a>
+        <a href="#" id="unapproved-help" class="zenhelp" title="You have <?= money($amount_unapproved) ?> in unapproved payment requests.  If you end the contract now, <?= money($amount_unapproved) ?> will be paid out to the freelancer.  You may <a href=&quot;<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>&quot;>go back to the workroom</a> to decline payment requests.  Remember that you may only decline payment requests that cannot be funded from escrow."></a>
       </div>
 
-      <div class="span-24 last append-bottom<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>">
+      <div class="span-24 last append-bottom<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>" id="section-escrow">
         <span class="span-6-5 prepend-3 last align-right">+ Already in Escrow:</span>
         <span class="span-2-5 align-right bold"><?= money($amount_inescrow) ?></span>
         <?= form_hidden('amount_inescrow', $amount_inescrow) ?>
-        <a href="#" id="contract-help" class="zenhelp" title="The full amount currently in escrow will be paid out when you end the contract."></a>
+        <a href="#" id="inescrow-help" class="zenhelp" title="The full amount currently in escrow will be paid out when you end the contract."></a>
       </div>
 
       <div class="span-24 last append-bottom<?= ($assignment->feeRate() * $assignment->taxRate() > 0) ? '' : ' hidden' ?>">
@@ -101,7 +102,7 @@
       </div>
 
       <div class="span-24 prepend-top append-bottom last">
-        <?= form_label('Your Password:', '', array('class'=>'span-6-5 prepend-3 last align-right required')) ?>
+        <?= form_label('Your Password:', '', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
         <span class="required-spacer">*</span>
         <div class="span-10">
           <? if( !$this->auth_user->isHacked() ): ?>
