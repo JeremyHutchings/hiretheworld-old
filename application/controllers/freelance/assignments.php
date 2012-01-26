@@ -516,10 +516,10 @@ class Assignments extends CI_Controller {
         $paid = $data['ledger']->to_date->raw;
         $paid = ($paid < 0) ? 0 : $paid; // clamp to 0
 
-        $pending = $data['ledger']->pending->raw;
+        $pending = $data['ledger']->pending->raw - $data['ledger']->pending_escrow->raw;
         $pending = ($pending < 0) ? 0 : $pending; // clamp to 0
 
-        $inescrow = $data['ledger']->summary->raw;
+        $inescrow = $data['ledger']->summary->raw + $data['ledger']->pending_escrow->raw;
         $inescrow = ($inescrow < 0) ? 0 : $inescrow; // clamp to 0
 
         $unapproved = $data['ledger']->payment_escrow_nooverlap->raw;
@@ -1395,6 +1395,9 @@ class Assignments extends CI_Controller {
         }
 
         // add transfers onto pending escrow funding transactions
+        // - these ONLY cover pending escrow funding, and NOT pending
+        //   payments (because pending payments are already transferred
+        //   to the freelancer when batch processing runs)
         if (Ledger::gt($data['ledger']->pending_escrow->total, 0))
         {
           // cancel out pending escrow deposits first
