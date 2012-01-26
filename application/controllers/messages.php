@@ -81,15 +81,26 @@ class Messages extends CI_Controller {
   public function send()
   {
     $errors = false;
+    $receiver_ids = array();
     if( $this->input->post('receiver_id') )
       $receiver_ids = array( $this->input->post('receiver_id') );
     elseif( $this->input->post('receiver_ids') )
       $receiver_ids = $this->input->post('receiver_ids');
+    
+    if( empty($receiver_ids) )
+    {
+      $this->session->set_usermsg(9, 'Your message was not sent.');
+      redirect('messages');
+      exit;
+    }
+    
     if( ! $this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before sending a message.');
       redirect('users/login');
+      exit;
     }
+
     if( trim($_FILES['attachment']['name']) !='' )
     {
       $config['upload_path'] = './application/tmp/';
@@ -105,6 +116,7 @@ class Messages extends CI_Controller {
       else
         $data = $this->upload->data();
     }
+
     if( !$errors )
     {
       $this->load->model('notification', 'notification', true);
@@ -126,8 +138,13 @@ class Messages extends CI_Controller {
         if(! isset($this->message->thread_id) )
           $this->message->thread_id = $this->message->thread_id();
         
-        $this->message->save();
-
+        if( !$this->message->save() )
+        {
+          $this->session->set_usermsg(9, 'Your message was not sent.');
+          redirect('messages');
+          exit;
+        }
+        
         if ( isset($data) )
         {
           $this->file->type = $this->file->type('mf')->id;
@@ -139,16 +156,14 @@ class Messages extends CI_Controller {
         }
         $this->notification->privateMessage($this->message);
       }
-
-      $data['response'] = true;
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
     }
     else
     {
-      $data['data'] = false;
-      $this->load->view('ajax-response', $data);
+      $this->session->set_usermsg(9, 'Your message was not sent.');
+      redirect();
     }
+
+    redirect('messages/view/'.$this->message->id);
   }
 
   public function delete($id)
@@ -169,7 +184,7 @@ class Messages extends CI_Controller {
         $this->message->save();
       }
     }
-    elseif($this->auth_user->received($this->message))
+    elseif( $this->auth_user->id == $this->message->receiver_id )
     {
       foreach( $messages as $message )
       {
@@ -186,10 +201,11 @@ class Messages extends CI_Controller {
   public function view($id, $errors = null)
   {
     $this->message->read( $id );
-    if( !$this->auth_user->id == $this->message->sender_id and !$this->auth_user->id == $this->message->receiver_id )
+    if( $this->auth_user->id != $this->message->sender_id and $this->auth_user->id != $this->message->receiver_id )
     {
       $this->session->set_usermsg(4, 'Sorry, you have to be logged in as the sender or receiver of this message to read it.');
       redirect('users/login');
+      exit;
     }
 
     $subject = trim( str_ireplace('RE:', '', $this->message->subject) );
@@ -201,7 +217,7 @@ class Messages extends CI_Controller {
 
     // If we're not accessing the user's account through
     // the admin panel, mark the notification as read 
-    if( $this->auth_user->received($this->message) and !$this->auth_user->isHacked() )
+    if( ($this->auth_user->id == $this->message->receiver_id) and !$this->auth_user->isHacked() )
     {
       $this->message->markRead();
     }
