@@ -65,7 +65,7 @@
       <div class = "prepend-half">Portfolio</div>
     </div>
     <div class="span-7 align-center last">
-      <? $portfolio_id = $portfolioObj->featured($user); ?>
+      <? $featuredItem = portfolio::featuredItem($user); ?>
       <!-- <ul>
         <li class="portfolioPlaceholder"></li>
         <li class="portfolioPlaceholder"></li>
@@ -74,8 +74,8 @@
       </ul> -->
 
       <div class = "portfolioFrame center prepend-top">
-        <? if($portfolio_id): ?>
-          <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_THUMB_BUCKET.'/'.$portfolio_id.'.png') ?>"  class="portfolioFeatured" />
+        <? if( $featuredItem->exists() ): ?>
+          <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_THUMB_BUCKET.'/'.$featuredItem->id.'.png') ?>"  class="portfolioFeatured" />
         <? endif ?>
       </div>
     </div>

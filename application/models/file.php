@@ -105,12 +105,13 @@ class File extends BaseModel
       'id'=>1,
       'contest_type'=>2,
       'name'=>'htw_logo.ai',
-      'type'=>3
+      'type'=>3,
+      'in_bucket'=>true
     )
   );
 
   static $_LOG_TYPES = array(
-    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
+    'wrapup_files_uploaded' => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
   );
 
   var $_table;
@@ -172,6 +173,7 @@ class File extends BaseModel
 
     if( !$ci->upload->do_upload($field) )
     {
+      error_log('ads');
       $response = array(
         'success' => false,
         'error'   => 'file-upload',
@@ -204,6 +206,9 @@ class File extends BaseModel
       $this->temp_path = $file_data['full_path'];
       $this->save();
 
+      // @todo: remove when two-step-file-upload goes live
+      if( $autoRelease ) $this->saveToS3();
+
       $response = array(
         'success' => true,
         'file'    => array(
@@ -224,6 +229,7 @@ class File extends BaseModel
   {
     $this->in_bucket = 0;
     $this->save();
+    $this->saveToS3();
   }
 
   /**
@@ -285,11 +291,14 @@ class File extends BaseModel
     if( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
 
-    return ( $user_id != $this->owner_id );
+    return ( $user_id == $this->owner_id );
   }
 
   public function delete($deleteFromS3 = false)
   {
+    // We can not delete a non-existing record
+    if( !$this->exists() ) return false;
+
     $this->deleted = 1;
 
     if ( $deleteFromS3 == true )

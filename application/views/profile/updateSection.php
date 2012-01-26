@@ -53,7 +53,6 @@
 
 <? elseif($section == 'portfolio'): ?>
   <?
-    $bucket = portfolio::$_FILE_BUCKET;
     $thumbBucket = portfolio::$_FILE_THUMB_BUCKET;
     $container = $this->config->item('container_bucket');
   ?>
