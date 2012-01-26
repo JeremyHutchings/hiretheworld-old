@@ -1995,6 +1995,7 @@ class HTW_User extends BaseModel
       SELECT count(id) as number
       FROM messages
       WHERE `receiver_id` = ?
+      AND sender_id is not null AND sender_id != 0
       AND `read` = ?
       AND `receiver_deleted` = ?';
 

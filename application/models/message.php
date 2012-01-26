@@ -227,6 +227,27 @@ class Message extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  /**
+   * Extra security checks
+   *
+   * @return boolean
+   */
+  public function save()
+  {
+    $ci = & get_instance();
+    $user = $ci->load->model_temp('htw_user');
+
+    // Check if the sender exists
+    $user->read($this->sender_id);
+    if( !$user->exists() ) return false;
+
+    // Check if the receiver exists
+    $user->read($this->receiver_id);
+    if( !$user->exists() ) return false;
+
+    return parent::save();
+  }
+
   public function validateChild()
   {
     $valid = true;
