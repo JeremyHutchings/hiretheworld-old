@@ -244,7 +244,7 @@
       <div class="span-4 last">Completed Assignments</div>
       <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('completed') ?></div>    
       <div class="span-4 last">Active Assignments</div>
-      <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('in progress') ?></div>    
+      <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('in-progress') ?></div>    
       <div class="span-4 last">Total Earned</div>
       <div class="span-3 last">&nbsp;<?= money($user->totalEarned()) ?></div>    
       <div class="span-4 last">Hours Paid</div>
