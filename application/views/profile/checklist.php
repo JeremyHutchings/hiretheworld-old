@@ -13,7 +13,7 @@
         <li class="checklist-item"><a href="<?= site_url('users/contactInformation') ?>" id="add-contact-infomation">Add your Contact Information (+10%)</a></li>
         <? endif; ?>
         <? if ( !$user->confirmed ): ?>
-        <li class="checklist-item"><a href="<?= site_url('') ?>" id="confirm-email">Confirm your email address (+5%)</a></li>
+        <li class="checklist-item"><a href="#" id="confirm-email">Confirm your email address (+5%)</a></li>
         <? endif; ?>
         <? if ( !$user->profileSectionComplete('about') ): ?>
         <li class="checklist-item"><a href="#" id="about" class = "add">Add a description of yourself (+10%)</a></li>
