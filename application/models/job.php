@@ -605,7 +605,7 @@ class Job extends BaseProject
     }
     else
     {
-      if( $this->numberOfAssignments('in progress') > 0 )
+      if( $this->numberOfAssignments('in-progress') > 0 )
       {
         return 'In Progress';
       }

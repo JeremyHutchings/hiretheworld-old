@@ -498,7 +498,7 @@ class Contests extends CI_Controller
           $values['tw'] = $this->contest->shares( $this->auth_user->id, $time, 'twitter.com' );
           $values['lin'] = $this->contest->shares( $this->auth_user->id, $time, 'linkedin.com' );
           $values['rank'] = $this->auth_user->getSharingRank($this->contest, $time);
-          $values['max_rank'] = count($this->contest->sharesByDate($time));
+          $values['max_rank'] = count($this->contest->sharesByDate($time, true));
           
           $stats[$formatted_date] = $values;
           $time = date("Y-m-d", strtotime($time.'+1 day'));

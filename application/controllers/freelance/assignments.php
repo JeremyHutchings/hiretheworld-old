@@ -21,6 +21,53 @@ class Assignments extends CI_Controller {
     $this->load->model_only('Ledger');
   }
 
+  /**
+   * generates a list of current user's contracts
+   *
+   * @param {string} $tab : optional filter by the application status
+   */
+  public function mine($tab = '')
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      if( empty($tab) )
+      {
+        if( $this->auth_user->numberOfAssignments('in-progress') > 0 or $this->auth_user->numberOfAssignments('completed') == 0)
+          $tab = 'in-progress';
+        else
+          $tab = 'completed';
+      }
+
+      $data['assignmentObject'] = $this->assignment;
+      $data['assignments'] = $this->auth_user->assignments($tab);
+
+      $data['page'] = 'assignments';
+      $data['view'] = 'assignments/list';
+      $data['filter_tab'] = $tab;
+
+      $data['page_title'] = 'My Work';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/list');
+      $data['assets']['category'] = 'browse';
+      $data['sidebar'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  /**
+   * default controller function
+   */
+  public function index()
+  {
+    $this->mine();
+  }
+
   public function view($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -1526,7 +1573,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($this->input->post('source_id'));
 
-    if( $this->auth_user->isAssignedTo($this->assignment) )
+    if( $this->auth_user->id == $this->assignment->provider_id )
     {
       $this->load->model('payment', 'payment', true);
       $this->payment->populate($this->input);
