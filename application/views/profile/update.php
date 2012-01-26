@@ -43,6 +43,7 @@
     $budget = '';
     $project = systemproject::factory($activity->project_type, $activity->project_id);
     $ratings = $project->feedback($activity->user_id, $activity->project_id);
+    $rating = $ratings[0];
     switch($project->project_get_type())
     {
       case 3: // jobs
@@ -75,7 +76,7 @@
       <? if($project->project_get_type() == 2 and $activity->user_type == 'pr'): ?>
         <?= form_hidden('img_link', $link) ?>
       <? endif ?>
-      <div class="span-13">
+      <div class="span-15">
         <div class = "left">
           <?= $project->name()?>
         </div>
@@ -83,41 +84,51 @@
         <div class = "left" itemprop="dtstart"><?= dateShort($activity->date)?></div>
         <div class = "left divider"></div>
         <div class = "left" itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" itemprop="price"><?= $project->budget() ?></div>
+          <div class = "left divider"></div>
+        <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
+          <? if(isset($rating) && !empty($rating->score)): ?>
+            <div class = "span-7 hidden" id = "star-ratings">
+              <? $star = 0 ?>
+              <? foreach ($rating->score as $cur): ?>
+                <? $star += $cur->value ?>
+                <div class = "span-3"><?=$cur->name?></div>
+                <div class = "span-3"><?=starRating($cur->value)?></div>
+              <? endforeach ?>
+            </div>
+            <span id = "detail-star-rating"><?= starRating($star/5)?><img src="/application/images/icon/help.png" alt="Details"/></span>
+            <div class = "span-7 hidden" id = "star-ratings">
+              <? $star = 0 ?>
+              <? foreach ($rating->score as $cur): ?>
+                <? $star += $cur->value ?>
+                <div class = "span-3"><?=$cur->name?></div>
+                <div class = "span-3"><?=starRating($cur->value)?></div>
+              <? endforeach ?>
+            </div>
+          <? endif ?>
+        </div>
       </div>
     </div>
     <div class="instance-details span-13">
-    <? if(!empty($ratings)): ?>
-      <? foreach ($ratings as $rating): ?>
-      <?
+      <? if(isset($rating)): ?>
+        <?
           if($activity->user_type == 'pr')
             echo '<strong>Employer:</strong> '. $project->owner()->user_name;
           else
             if($project->project_get_type() == 2 and $activity->status == 4)
               echo '<strong>Winner:</strong> '. $rating->user_name;
-            elseif($project->project_get_type() == 3 or $project->project_get_type() == 101)
-              echo '<strong>Contractor:</strong> '. $rating->user_name;
-
+            else if($project->project_get_type() == 3 or $project->project_get_type() == 101)
+                echo '<strong>Contractor:</strong> '. $rating->user_name;
         ?>
-    </div>
-    <div class = "span-13" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
         <? if(!empty($rating->score)): ?>
-          <div class = "span-7 hidden" id = "star-ratings">
-          <? $star = 0 ?>
-          <? foreach ($rating->score as $cur): ?>
-            <? $star += $cur->value ?>
-            <div class = "span-3"><?=$cur->name?></div>
-            <div class = "span-3"><?=starRating($cur->value)?></div>
-          <? endforeach ?>
+          <div id="feedback-comment">
+            <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
           </div>
-          <span id = "detail-star-rating"><?= starRating($star/5)?><a>(?)</a></span>
-          <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
         <? else: ?>
-            Not rated yet
+          Not rated yet
         <? endif ?>
-      <? endforeach ?>
-    <? else: ?>
-      Not rated yet
-    <? endif ?>
+      <? else: ?>
+        Not rated yet
+      <? endif ?>
     </div>
   </div>
   <? $counter++ ?>
