@@ -55,7 +55,6 @@
 <?= empty($keyword_description_html) ? '' : '<div itemprop="description"  class = "left" id = "body">'.$keyword_description_html.'</div>' ?>
 <? elseif($section == 'portfolio'): ?>
   <?
-    $bucket = portfolio::$_FILE_BUCKET;
     $thumbBucket = portfolio::$_FILE_THUMB_BUCKET;
     $container = $this->config->item('container_bucket');
   ?>
