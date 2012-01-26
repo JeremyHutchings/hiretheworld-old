@@ -818,7 +818,7 @@ class Assignments extends CI_Controller {
 
           }
 
-          if ($this->invoice->read($transaction_pair[0]->invoice_id))
+          if ($this->invoice->read($invoice_id))
           {
             $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
             $this->invoice->setStatus($status);
