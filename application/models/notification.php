@@ -1000,8 +1000,13 @@ class Notification extends BaseModel
 
   public function privateMessage($message)
   {
-    $data['user'] = $message->receiver();
-    $data['sender'] = $message->sender();
+    // Extra security check to prevent spam
+    $receiver = $message->receiver();
+    $sender = $message->sender();
+    if( !$receiver->exists() or !$sender->exists() ) return;
+
+    $data['user'] = $receiver;
+    $data['sender'] = $sender;
     $data['message'] = $message;
     $data['body'] = 'You have '.$data['user']->newMessages().' new messages';
     $data['subject'] = 'You Have Received a New Private Message';
