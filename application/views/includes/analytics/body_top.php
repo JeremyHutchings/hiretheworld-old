@@ -10,25 +10,35 @@
   ///////////////////////////////////////////////////////////
 
   if ($output_analytics) {
-    // Output the default body top code which is output on every page
+    // Output any conversion codes set by controllers
+    if ($assets['body_top_code']) {
+      echo $assets['body_top_code'];
+    }
 
-    // Currently, none
+    // Output the default body top code which is output on every page
 
     // Output any site/page specific body top analytics code
     switch ($assets['site']) {
       case 1:
         # HiretheWorld
-        switch ($assets['path']) {
-          case 'users/register':
-            echo 'Hello body top';
-            break;
-        }
         break;
       case 2:
         # Design Contests
         break;
       case 3:
         # Freelance
+        switch ($assets['path']) {
+          case 'freelance/jobs/create':
+            // Output Clicktale top part
+            ?>
+              <!-- ClickTale Top part -->
+              <script type="text/javascript">
+              var WRInitTime=(new Date()).getTime();
+              </script>
+              <!-- ClickTale end of Top part -->
+            <?
+            break;
+        }
         break;
       case 4:
         # Idea Contests

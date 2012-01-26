@@ -259,7 +259,7 @@ class Projects extends CI_Controller {
             else $data['file'] = $ret['file'];
           }
         }
-      
+
         $data['project']['subtotal'] = money( $this->project->amount( false ) );
 
         $data['step'] = 2;
@@ -722,7 +722,7 @@ class Projects extends CI_Controller {
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['code'] .= self::getConversionCode();
+        $data['assets']['body_bottom_code'] .= self::getConversionCode();
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
 

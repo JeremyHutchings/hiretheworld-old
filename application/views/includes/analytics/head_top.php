@@ -14,14 +14,17 @@
   $output_analytics = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
   // debug
   $output_analytics = true;
-
-  echo $assets['site'];
-  echo $assets['path'];
+  // echo $assets['site'];
+  // echo $assets['path'];
 
   if ($output_analytics) {
-    // Outputs the default head top code which is output on every page
+    // Output any conversion codes set by controllers
+    if ($assets['head_top_code']) {
+      echo $assets['head_top_code'];
+    }
 
-    // Default KISSMetrics
+    // Output the default head top code which is output on every page
+    // Output default KISSMetrics
     ?>
       <script type="text/javascript">
       //<![CDATA[
@@ -44,11 +47,6 @@
     switch ($assets['site']) {
       case 1:
         # HiretheWorld
-        switch ($assets['path']) {
-          case 'users/register':
-            echo 'Hello head top';
-            break;
-        }
         break;
       case 2:
         # Design Contests

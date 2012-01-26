@@ -10,8 +10,12 @@
   ///////////////////////////////////////////////////////////
 
   if ($output_analytics) {
-    // Output the default body bottom code which is output on every page
+    // Output any conversion codes set by controllers
+    if ($assets['body_bottom_code']) {
+      echo $assets['body_bottom_code'];
+    }
 
+    // Output the default body bottom code which is output on every page
     // Default Google Analytics
     ?>
       <script type="text/javascript">
@@ -32,17 +36,36 @@
     switch ($assets['site']) {
       case 1:
         # HiretheWorld
-        switch ($assets['path']) {
-          case 'users/register':
-            echo 'Hello body bottom';
-            break;
-        }
         break;
       case 2:
         # Design Contests
         break;
       case 3:
         # Freelance
+        switch ($assets['path']) {
+          case 'freelance/jobs/create':
+            // Output Clicktale bottom part
+            ?>
+              <!-- ClickTale Bottom part -->
+              <div id="ClickTaleDiv" style="display: none;"></div>
+              <script type='text/javascript'>
+              document.write(unescape("%3Cscript%20src='"+
+               (document.location.protocol=='https:'?
+                'https://clicktale.pantherssl.com/':
+                'http://s.clicktale.net/')+
+               "WRc9.js'%20type='text/javascript'%3E%3C/script%3E"));
+              </script>
+              <script type="text/javascript">
+              ClickTaleFetchFromWithCookies.setFromCookie(/^ci_session.*/);
+              ClickTaleFetchFromWithCookies.setFromCookie(/^htw_.*/);
+              ClickTaleFetchFrom = ClickTaleFetchFromWithCookies.constructFetchFromUrl();
+              var ClickTaleSSL=1;
+              if(typeof ClickTale=='function') ClickTale(4252,1,"www09");
+              </script>
+              <!-- ClickTale end of Bottom part -->
+            <?
+            break;
+        }
         break;
       case 4:
         # Idea Contests

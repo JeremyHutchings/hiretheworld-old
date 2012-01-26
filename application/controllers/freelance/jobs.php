@@ -318,7 +318,7 @@ class Jobs extends CI_Controller {
     // If we are on step 1, then put the
     // google conversion code in
     if( $step == 1 )
-      $data['assets']['head_code'] .= self::getConversionCode('home-to-post-a-job');
+      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-post-a-job');
     $this->load->view('includes/main', $data);
   }
 
@@ -680,7 +680,7 @@ class Jobs extends CI_Controller {
         $this->job->publish_date = $date;
         $this->job->status = job::$_STATUS['pending'];
         $this->job->save();
-        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) 
+        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 )
         or !$paymentConfident )
           $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
 

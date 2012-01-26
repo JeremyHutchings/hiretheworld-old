@@ -10,19 +10,17 @@
   ///////////////////////////////////////////////////////////
 
   if ($output_analytics) {
-    // Output the default head bottom code which is output on every page
+    // Output any conversion codes set by controllers
+    if ($assets['head_bottom_code']) {
+      echo $assets['head_bottom_code'];
+    }
 
-    // Currently, none
+    // Output the default head bottom code which is output on every page
 
     // Output any site/page specific head bottom analytics code
     switch ($assets['site']) {
       case 1:
         # HiretheWorld
-        switch ($assets['path']) {
-          case 'users/register':
-            echo 'Hello head bottom';
-            break;
-        }
         break;
       case 2:
         # Design Contests
