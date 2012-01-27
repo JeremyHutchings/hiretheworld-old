@@ -32,15 +32,14 @@
       </div>
     <? endif ?>
     <? if( $educations ): ?>
-      <? $prepend = '' ?>
       <? foreach($educations as $education): $education = $educationObject->load($education) ?>
-        <?= $prepend ?>
         <div class="span-15" id = "body">
           <?= form_hidden('field_id', $education->id) ?>
           <h4 class="span-9" id = "school"><?= $education->_html->school ?></h4>
           <div class="span-6 align-right last">
               <?= dateShort($education->start_date) ?>
               &nbsp;-&nbsp;
+              <? echo $education->end_date; ?>
               <?= ($education->end_date)?dateShort($education->end_date):'Present' ?>
               <? if($edit): ?>
               <a href = "#" class = "icon icon-profile-edit">Edit</a>
@@ -53,7 +52,6 @@
         <div class = "span-15 highlight hidden" id = "body-edit">
         </div>
         <? endif ?>
-        <? $prepend = '<div class="span-15 breaker">&nbsp</div>' ?>
       <? endforeach ?>
     <? endif ?>
     <? if ( $edit ): ?>

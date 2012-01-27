@@ -32,9 +32,7 @@
       </div>
     <? endif ?>
     <? if( !empty($employments) ): ?>
-      <? $prepend = '' ?>
       <? foreach($employments as $employment): $employment = $employmentObject->load($employment) ?>
-        <?= $prepend ?>
         <div class="span-15" id = "body">
           <?= form_hidden('field_id', $employment->id) ?>
           <h4 class="span-9" id = "position"><?= $employment->_html->position ?></h4>
@@ -53,7 +51,6 @@
         <div class = "span-15 highlight hidden" id = "body-edit">
         </div>
         <? endif ?>
-        <? $prepend = '<div class="span-15 breaker">&nbsp</div>' ?>
       <? endforeach ?>
      <? endif ?>
     <? if ( $edit ): ?>

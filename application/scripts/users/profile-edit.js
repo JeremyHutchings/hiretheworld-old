@@ -64,7 +64,6 @@ function deleteSection(name, section, id) {
       if(name == 'skills')
         updateFeaturedSkills();
 
-      section.prev('#body').prev('.breaker').remove();
       section.prev('#body').remove();
 
       if(section.parents('#sub-section').find('#body').length == 0) {

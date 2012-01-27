@@ -780,6 +780,8 @@ class Users extends CI_Controller {
         $this->auth_user->searchAcceptance();
         $data['section'] = 'employment';
         $data['employment'] = $this->employment;
+        if($data['employment']->end_date == "(null)")
+          $data['employment']->end_date = null;
         $ret = array(
           'success' => true,
           'view' => $this->load->view('profile/updateSection', $data, true)
@@ -901,6 +903,8 @@ class Users extends CI_Controller {
         $this->auth_user->searchAcceptance();
         $data['section'] = 'education';
         $data['education'] = $this->education;
+        if($data['education']->end_date == "(null)")
+          $data['education']->end_date = null;
         $ret = array(
           'success' => true,
           'view' => $this->load->view('profile/updateSection', $data, true)
