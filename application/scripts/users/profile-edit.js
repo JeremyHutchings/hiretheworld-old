@@ -267,10 +267,7 @@ function addAutoResize() {
   $('textarea#keyword_description').height($('div#section-container.keywords #body').height());
 }
 
-function arrangeSkills() {$('input[type=file]').change(function(e){
-  $in=$(this);
-  $in.next().html($in.val());
-});
+function arrangeSkills() {
   $('.skills-section').find('div#skills-table-row').each(function(){
     if($(this).find('#skills-holder').length == 1)
       $(this).append('<div id="skills-holder"></div>');
@@ -280,23 +277,23 @@ function arrangeSkills() {$('input[type=file]').change(function(e){
 
   var prev = null;
   $('.skills-section').find('div#skills-holder').each(function(){
-    if(prev == null) return;
-    if($(prev).html() == null) return;
-    if($(prev).html().trim() == '') {
+    if(prev == null) { prev = this; return; }
+    if($.trim($(prev).html()) == '') {
       $(prev).html($(this).html());
       $(this).html('');
     }
     prev = this;
   });
-    
+  
   $('.skills-section').find('div#skills-table-row').each(function(){
     if($(this).find('#skills-holder').length == 0)
       $(this).remove();
   });
+  
   $('.skills-section').find('div#skills-holder').each(function(){
     if(prev == null) return;
-    if($(prev).html() == null) return;
-    if($(this).html().trim() == '')
+    if(!$(prev) instanceof jQuery) return;
+    if($.trim($(this).html()) == '')
       $(this).remove();
   });
 }
