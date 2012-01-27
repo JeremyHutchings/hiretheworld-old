@@ -2456,7 +2456,7 @@ class Ledger extends BaseModel
 
     // Transaction has moved out of the proposed state, and into the
     // cancelled state.  Balance the cancelled state to 0.
-    $last_transaction_id = self::transferHelperPrimitive($target->credit, $target->user_id, $target->project_id, $target->type, $target->attr, $source->user_id, $source->project_id, $source->type, $source->attr, $source->currency, $note);
+    $last_transaction_id = self::transferHelperPrimitive($target->credit, $target->user_id, $target->project_id, $target->type, $target->attr, $source->user_id, $source->project_id, $source->type, $source->attr, $source->currency, $note, $source->invoice_id, $source->transaction_id);
     if (self::pushTransactions($transaction_ids, $last_transaction_id) === false)
     {
       return false;
