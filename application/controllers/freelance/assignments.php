@@ -1345,75 +1345,63 @@ class Assignments extends CI_Controller {
         {
           // reason was 'completed'
 
-          // create an array of invoice id => amount
+          $amount_acc = 0;
 
           // complete all proposed transactions
           $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-          Ledger::markTransferCompleted($proposed_ids);
-          Invoice::completeByTransactionId($proposed_ids);
-
-          // create a new transaction of total amount
-          $unapproved = $data['ledger']->proposed->raw + $data['ledger']->escrow_payment_nooverlap->raw;
-          $unapproved = ($unapproved < 0) ? 0 : $unapproved; // clamp to 0
-
-          $unpaid = 0;
-          if( $this->input->post('amount') > 0 )
+          $transaction_pairs = Ledger::listTransactionPairs($proposed_ids);
+          foreach ($transaction_pairs as $transaction_pair)
           {
-            $unpaid = $this->input->post('amount');
-            $unpaid = ($unpaid < 0) ? 0 : $unpaid; // clamp to 0
+            if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+            {
+              continue;
+            }
+
+            if ($this->invoice->read($transaction_pair[0]->invoice_id))
+            {
+              $transaction_id = $transaction_pair[0]->id;
+              $amount = $transaction_pair[0]->debit;
+              $note = $transaction_pair[0]->note;
+              $parent_id = $transaction_pair[0]->parent_id;
+
+              $amounts = $this->totalAmountParts($this->assignment, $amount);
+
+              $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
+              Ledger::markTransferCompleted($transaction_id);
+
+              $amount_acc += $amounts->total;
+
+              $this->notification->acceptPayment($this->assignment, $amounts->raw);
+            }
+
           }
 
-          $amount = $unapproved + $unpaid;
-          $note = 'final payment ending contract';
-
-          $this->invoice->clear();
-          $this->invoice->setRawAmount($this->assignment, $amount);
-          $this->invoice->action = Invoice::$_ACTION['fr_final'];
-          $this->invoice->note = $note;
-          $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->save();
-
-          $invoice_id = $this->invoice->id;
-          $parent_id = null;
-
-          // See if there are enough funds in escrow.  If there are not
-          // enough funds, we need to fund the project account.
-          $balance = Ledger::balance($employer_id, $project_id);
-          $amounts = $this->rawAmountParts($this->assignment, $amount);
-          if (Ledger::gt($amounts->total, 0))
+          // create a new transaction of post amount
+          $amount = 0;
+          if( $this->input->post('amount') > 0 )
           {
-            if (Ledger::ge($balance, $amounts->total))
-            {
-              // enough funds in escrow: do a direct transfer
-              $this->transferEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id);
-              Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-            }
-            else
-            {
-              // not enough funds in escrow: transfer into escrow first
-              $amount_diff = $amounts->total - $balance;
-              $amounts_diff = $this->totalAmountParts($this->assignment, $amount_diff);
+            $amount = $this->input->post('amount');
+            $amount = ($amount < 0) ? 0 : $amount; // clamp to 0
+          }
 
-              if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', $invoice_id, $parent_id, true))
-              {
-                // project account is fully funded: do a direct transfer
-                Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-              }
-              else
-              {
-                // project account has a pending amount: queue up the rest
-                // and transfer the balance.
-                if (Ledger::gt($balance, 0))
-                {
-                  $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
-                  $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id);
-                  Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-                }
+          if ($amount > 0)
+          {
+            $note = 'final payment ending contract';
+            $parent_id = null;
 
-              }
+            $this->invoice->clear();
+            $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->action = Invoice::$_ACTION['fr_final'];
+            $this->invoice->note = $note;
+            $this->invoice->status = Ledger::$_STATUS['pending'];
+            $this->invoice->save();
 
-            }
+            $amounts = $this->rawAmountParts($this->assignment, $amount);
+            $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
 
+            $amount_acc += $amounts->total;
+
+            $this->notification->acceptPayment($this->assignment, $amounts->raw);
           }
 
         }
@@ -1435,12 +1423,14 @@ class Assignments extends CI_Controller {
           $amount += $data['ledger']->pending_escrow->raw;
           $this->invoice->setRawAmount($this->assignment, $amount);
           $this->invoice->save();
+
+          $amount_acc += $data['ledger']->pending_escrow->total;
         }
 
         // feedback messages
-        if ($amount > 0)
+        if ($amounts_acc > 0)
         {
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total) . ' and ended the assignment "' . $this->assignment->application()->provider_title . '".');
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts_acc) . ' and ended the assignment "' . $this->assignment->application()->provider_title . '".');
         }
         else
         {

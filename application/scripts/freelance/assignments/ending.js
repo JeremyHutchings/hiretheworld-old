@@ -114,7 +114,8 @@ $(function(){
     var overpaid_amount = subtotal - initial_unpaid;
     if (unpaid_amount >= 0)
     {
-      $('#overpaid-warning-amount').html('$' + overpaid_amount.toFixed(2));
+      overpaid_amount = overpaid_amount.toFixed(2);
+      $('#overpaid-warning-amount').html('$' + overpaid_amount);
     }
 
     amount = parseFloat(Number(amount).toFixed(2));
@@ -130,7 +131,7 @@ $(function(){
 
     var ctrl = $('#total-charge');
     notsuck(ctrl);
-    if (overpaid_amount > 0)
+    if ((unpaid_amount > 0) && (overpaid_amount > 0))
     {
       var clone = $('#overpaid-warning-amount').closest('div').clone();
       feedbackPlacement(clone, ctrl, 'reminder');
