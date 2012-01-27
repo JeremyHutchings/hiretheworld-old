@@ -343,6 +343,11 @@ div .divider {
   margin-left: -5px;
 }
 
+#profile #section-container.employment #body, #profile #section-container.education #body
+{
+  margin-bottom: 10px;
+}
+
 #profile #body.highlight
 {
   border: solid 2px #FECC34;
