@@ -241,31 +241,73 @@ class Invoice extends BaseModel
   }
 
   /**
+   * get list of invoice ids from transaction ids
+   *
+   * @param array
+   * @return array
+   */
+  public static function transactionInvoices($transaction_ids)
+  {
+    // get list of transaction ids
+    $pairs = Ledger::listTransactionPairs($transaction_ids);
+    if ($pairs === false)
+    {
+      return array();
+    }
+
+    // pull out list of invoice ids, ignoring null
+    $invoice_ids = array();
+    foreach ($pairs as $pair)
+    {
+      $invoice_id = $pair[0]->invoice_id;
+      if (is_null($invoice_id))
+      {
+        continue;
+      }
+
+      $invoice_ids[$invoice_id] = $invoice_id;
+    }
+
+    return $invoice_ids;
+  }
+
+  /**
+   * complete transactions provided by transaction ids
+   *
+   * @param array
+   */
+  public static function completeByTransactionId($transaction_ids)
+  {
+    $ci = &get_instance();
+    $self = new self;
+
+    $invoice_ids = self::transactionInvoices($transaction_ids);
+    foreach ($invoice_ids as $invoice_id)
+    {
+      if ($self->read($invoice_id))
+      {
+        $self->setStatus(Ledger::$_STATUS['completed']);
+        $self->action |= self::$_ACTION['rel_system'];
+        $self->save();
+      }
+
+    }
+
+  }
+
+  /**
    * cancel transactions provided by transaction ids
    *
    * @param array
    */
   public static function cancelByTransactionId($transaction_ids)
   {
-    // go through transaction ids and mark invoices as cancelled
-    $pairs = Ledger::listTransactionPairs($transaction_ids);
-    if ($pairs === false)
-    {
-      return;
-    }
-
     $ci = &get_instance();
     $self = new self;
 
-    $done_invoices = array();
-    foreach ($pairs as $pair)
+    $invoice_ids = self::transactionInvoices($transaction_ids);
+    foreach ($invoice_ids as $invoice_id)
     {
-      $invoice_id = $pair[0]->invoice_id;
-      if (is_null($invoice_id) || isset($done_invoices[$invoice_id]))
-      {
-        continue;
-      }
-
       if ($self->read($invoice_id))
       {
         $self->setStatus(Ledger::$_STATUS['cancelled']);
@@ -273,8 +315,6 @@ class Invoice extends BaseModel
         $self->save();
       }
 
-      // mark invoice as done
-      $done_invoices[$invoice_id] = $invoice_id;
     }
 
   }

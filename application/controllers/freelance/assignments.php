@@ -1354,20 +1354,24 @@ class Assignments extends CI_Controller {
 
           // force pay out of the entire escrow amount
           $amount = $data['ledger']->summary->raw;
-          $note = 'escrow payout at end of contract';
+          if ($amount > 0)
+          {
+            $note = 'escrow payout at end of contract';
 
-          $this->invoice->clear();
-          $this->invoice->setRawAmount($this->assignment, $amount);
-          $this->invoice->action = Invoice::$_ACTION['fr_final'];
-          $this->invoice->note = $note;
-          $this->invoice->status = Ledger::$_STATUS['pending'];
-          $this->invoice->save();
+            $this->invoice->clear();
+            $this->invoice->setRawAmount($this->assignment, $amount);
+            $this->invoice->action = Invoice::$_ACTION['fr_final'];
+            $this->invoice->note = $note;
+            $this->invoice->status = Ledger::$_STATUS['pending'];
+            $this->invoice->save();
 
-          $invoice_id = $this->invoice->id;
+            $invoice_id = $this->invoice->id;
 
-          // enough funds in escrow: do a direct transfer
-          $this->transferEscrowFunds($this->assignment, $amount, $note, $invoice_id, $parent_id);
-          Ledger::withdrawProject($data['ledger']->summary->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+            // enough funds in escrow: do a direct transfer
+            $this->transferEscrowFunds($this->assignment, $amount, $note, $invoice_id, $parent_id);
+            Ledger::withdrawProject($data['ledger']->summary->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+          }
+
         }
         else
         {
