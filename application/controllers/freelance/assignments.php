@@ -352,7 +352,7 @@ class Assignments extends CI_Controller {
         {
           $a = '<a href="' . site_url('/financials/payments/'). '">';
           $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before paying the contractor.');
-          redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+          redirect('freelance/assignments/payments/'.$this->assignment->id);
         }
       }
       else
