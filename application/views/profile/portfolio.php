@@ -6,11 +6,9 @@
 <div class = "span-16 last portfolio" id = "section-container">
   <? if($edit): ?>
     <div class="align-right span-15">
-      <a href ="#" class="portfolio-upload action small last append-bottom" id = "add-info">Upload Items</a>
+      <a href ="#" class="portfolio-upload action small last append-bottom hidden" id = "add-info">Upload Items</a>
     </div>
   <? endif ?>
-
-
   <div class = "span-16" id="sub-section">
     <?= form_hidden('section_name', 'portfolio') ?>
     <? if( $edit ): ?><div class = "span-15 highlight hidden" id = "body-add"></div><? endif ?>

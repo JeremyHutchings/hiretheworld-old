@@ -19,6 +19,23 @@
   min-height: 200px;
 }
 
+#profile .statusbar {
+  padding-right: 0px;
+}
+
+#profile #left-header {
+  vertical-align: top;
+  margin-right: 0px;
+  display: inline-block;
+  height: 100%;
+}
+
+#profile #right-header {
+  vertical-align: top;
+  display: inline-block;
+  height: 100%;
+}
+
 #profile .invited-message-box {
   background-color: #DBFFB5;
   border: 1px solid #40B740;
@@ -198,6 +215,14 @@ div .divider {
 
 #profile ul#tabs {
   margin-right: 0px;
+}
+
+#profile div#tabs-container {
+  height:43px;
+}
+
+#profile #feedback-list {
+  margin-bottom: 5px;
 }
 
 #profile .icon.hidden {
@@ -387,8 +412,12 @@ div .divider {
 {
   color: #0978BE;
   font-weight: bold;
-  text-decoration: underline;
   list-style-image: url("/application/images/icon/icon-add-blue.png");
+}
+
+#profile li.checklist-item a
+{
+  text-decoration: none;
 }
 
 #profile div.instance-title a
@@ -501,6 +530,12 @@ a.button.yellow
 #profile .header-xlg
 {
   font-size: 32px;
+}
+
+#profile #feedback-header.header-lg
+{
+  padding: 0;
+  margin-bottom: 10px;
 }
 
 #profile .header-lg
@@ -667,4 +702,47 @@ a.button.yellow
   display: table-cell;
   vertical-align: top;
   width: 300px;
+}
+
+#profile #add-info.portfolio-upload.hidden {
+  display: none;
+}
+
+#profile #preview-link {
+  float:right;
+  margin-bottom: 10px;
+}
+
+#profile #preview-link a {
+  text-decoration: none;
+}
+
+#profile a#feedback.view-tabs {
+  text-decoration: none;
+  font-weight: bold;
+}
+
+#profile .table {
+  display: table;
+}
+
+#profile .table-row {
+  display: table-row;
+}
+
+#profile .table-cell {
+  display: table-cell;
+}
+
+#profile .header-cell.table-cell {
+  vertical-align:top;
+  border-right: 1px solid #999;
+}
+
+#profile .header-cell.table-cell.last {
+  border-right: none;
+}
+
+#profile  #sidebar .action-tab {
+  padding-right:0;
 }

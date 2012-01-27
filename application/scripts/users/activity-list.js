@@ -48,7 +48,7 @@ $(function()
       });
     });
 
-    $('span#detail-star-rating').each(function(){
+    $('#detail-star-rating').each(function(){
       var self = $(this);
       self.qtip({
         content: self.prev('div#star-ratings'),

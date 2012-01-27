@@ -1,34 +1,30 @@
-<!-- <a href="#" class="icon-facebook">Share on Facebook</a>
-<a href="#" class="icon-twitter">Share On Twitter</a> -->
 <? if($owns and $edit): ?>
-  <a href="<?= site_url('profile/'.$user->user_name.'/true') ?>" class="action span-6 append-bottom">Preview Your Profile</a>
+  <a href="#" class="action-tab span-7 append-bottom portfolio-upload">Upload Items</a>
 <? elseif( $owns and !$edit): ?>
-  <a href="<?= site_url('profile/'.$user->user_name) ?>" class="action span-6 append-bottom">Edit Your Profile</a>
+  <a href="#" class="action-tab span-7 append-bottom">Invite This Contractor</a>
 <? else: ?>
-
   <?
-  // manually create the dropdown list here because we want to exclude users who have withdrawn
-  $filteredJobs = array();
-  foreach ($openJobs as $k => $v)
-    if ( !isset($openRestrictedJobs[$k]) )
-    {
-      $filteredJobs[$k] = $v;
-    }
-    elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
-    {
+    // manually create the dropdown list here because we want to exclude users who have withdrawn
+    $filteredJobs = array();
+    foreach ($openJobs as $k => $v)
       if ( !isset($openRestrictedJobs[$k]) )
       {
         $filteredJobs[$k] = $v;
       }
       elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
       {
-        $filteredJobs[$k] = $v;
+        if ( !isset($openRestrictedJobs[$k]) )
+        {
+          $filteredJobs[$k] = $v;
+        }
+        elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
+        {
+          $filteredJobs[$k] = $v;
+        }
       }
-    }
   ?>
-
   <? if(count($filteredJobs) > 1): ?>
-    <a href="#" class="action span-6 append-bottom invite-button">Invite This Contractor</a>
+    <a href="#" class="action-tab span-7 append-bottom invite-button">Invite This Contractor</a>
     <div class="invited-message-box span-7 hidden">
       <a id="invited-x-text" class="invited-x" href="#">X</a>
     </div>
@@ -50,7 +46,7 @@
       <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the job is approved.</div>
     </div>
   <? else: ?>
-  <a href="<?=site_url('freelance/jobs/create')?>" class="action span-6 append-bottom">Post a Job and Invite</a>
+  <a href="<?=site_url('freelance/jobs/create')?>" class="action-tab span-7 append-bottom">Post a Job and Invite</a>
   <? endif ?>
 <? endif ?>
 
@@ -85,62 +81,4 @@
       </a>
     </div>
   </div>
-<? endif ?>
-<? $feedback = $user->feedbackFull() ?>
-<? if ( $edit or ( !empty($feedback) ) ): ?>
-  <div class ="span-7 prepend-top feedback" id = "sidebar-container">
-    <div class = "span-7 header-lg header">
-      <div class = "left15">Feedback &#38; History</div>
-    </div>
-
-      <? if(empty($feedback)): ?>
-      <div class="span-7 last left15 prepend-top append-bottom">
-        <div class='span-7 last'>
-          This user has not received any feedback
-        </div>
-      </div>
-      <? else: ?>
-      <div class="span-7 last left15 prepend-top">
-        <div class='span-7 last'>
-          <? $feedback = $user->feedbackFull() ?>
-          <? foreach ($feedback as $cur): ?>
-            <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
-              <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
-              <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
-              <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
-              <meta itemprop="bestRating" content="5" />
-              <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
-            </div>
-          <? endforeach ?>
-        </div>
-      </div>
-      <div class="span-6 align-right last prepend-small append-bottom">
-        <a href="#"  class = "view-tabs" id = "feedback">
-        <b>View All Feedback &#38; History</b>
-        </a>
-      </div>
-      <? endif ?>
-
-
-
-    <div class="span-7 last left15">
-        <div class="span-3 last bold">Contests Won</div>
-        <div class="span-3 last align-right bold"><?= $dt_user->numberOfTourneysWon() ?></div>
-        <hr>
-        <div class="span-3 last bold">Jobs Completed</div>
-        <div class="span-3 last align-right bold"><?= $fr_user->numberOfAssignments('completed') ?></div>
-        <hr>
-        <div class="span-3 last">Member Since</div>
-        <div class="span-3 last align-right"><?= dateShort($user->registration_date) ?></div>
-        <hr>
-        <div class="span-3 last">Last Worked</div>
-        <div class="span-3 last align-right"><?= dateShort($user->last_active) ?></div>
-        <hr>
-        <div class="span-3 last">Active Assignments</div>
-        <div class="span-3 last align-right"><?= $fr_user->numberOfAssignments('in progress') ?></div>
-        <hr>
-        <div class="span-3 last">Total Earned</div>
-        <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>
-      </div>
-    </div>
 <? endif ?>

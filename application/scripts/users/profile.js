@@ -29,17 +29,7 @@ $(function(){
     $('div.page-container').hide();
     var name = $(this).attr('id');
     window.location.hash = name;
-    $(this).parents('div#page-header').nextAll('div.page-container#'+name).show();
-    if(name == 'overview')
-      $('div#sidebar-container').show();
-    else if(name == 'feedback'){
-      $('div#sidebar-container.portfolio').show();
-      $('div#sidebar-container.feedback').hide();
-    }
-    else {
-      $('div#sidebar-container.portfolio').hide();
-      $('div#sidebar-container.feedback').show();
-    }
+    $(this).parents('div#tabs-container').nextAll('div.page-container#'+name).show();
   });
 
   $('a.view-tabs').click(function(ev){

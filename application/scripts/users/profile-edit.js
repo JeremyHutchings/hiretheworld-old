@@ -326,6 +326,14 @@ function updateFeaturedSkills() {
 $(function(){
   $.ajaxSetup({ cache: false }); // Fix IE Bug
   
+  $('ul#tabs li').click(function(ev){
+    var name = $(this).attr('id');
+    if(name == "portfolio")
+      $('#sidebar .portfolio-upload').show();
+    else
+      $('#sidebar .portfolio-upload').hide();
+  });
+  
   $('input[name="present"]').live('click', function(ev)
   {
     $('select[name="end_month"],select[name="end_year"]').parent().toggle();
@@ -562,6 +570,11 @@ $(function(){
   ///////////////////////////////////////////////////////////////
   // Portfolio
   ////////////////////////////////////////////////////////////// 
+  $('a.portfolio-upload.action-tab').live('click', function(ev){
+    ev.preventDefault();
+    $('a#add-info.portfolio-upload').click();
+  });
+  
   $('a.delete-portfolio').live('click', function(ev){
     ev.preventDefault();
     closeOther();
