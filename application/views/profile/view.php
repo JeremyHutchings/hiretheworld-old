@@ -5,17 +5,17 @@
       <? $this->load->view('profile/tabBar') ?>
       <? if(!$edit): ?>
         <? if(!$user->overviewEmpty()): ?>
-          <div class = "span-16 page-container" id = "overview">
+          <div class = "span-16 page-container <?= $user->overviewEmpty() ? 'hidden' :''  ?>" id = "overview">
             <? $this->load->view('profile/overview') ?>
           </div>
         <? endif ?>
         <? if($numberOfActivities > 0): ?>
-          <div class = "span-16 hidden page-container" id = "feedback">
+          <div class = "span-16 page-container <?= $numberOfActivities == 0 ? 'hidden' :''  ?>" id = "feedback">
             <? $this->load->view('profile/feedback') ?>
           </div>
         <? endif ?>
-        <? if(count($portfolioObj->all($user)) > 0): ?>
-          <div class = "span-16 hidden page-container" id = "portfolio">
+        <? if(!empty($portfolio)): ?>
+          <div class = "span-16 page-container <?= empty($portfolio) ? 'hidden' :''  ?>" id = "portfolio">
             <? $this->load->view('profile/portfolio') ?>
           </div>
         <? endif ?>
@@ -23,10 +23,10 @@
         <div class = "span-16 page-container" id = "overview">
           <? $this->load->view('profile/overview') ?>
         </div>
-        <div class = "span-16 hidden page-container" id = "feedback">
+        <div class = "span-16 page-container hidden" id = "feedback">
           <? $this->load->view('profile/feedback') ?>
         </div>
-        <div class = "span-16 hidden page-container" id = "portfolio">
+        <div class = "span-16 page-container hidden" id = "portfolio">
           <? $this->load->view('profile/portfolio') ?>
         </div>
       <? endif ?>
