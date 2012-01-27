@@ -71,8 +71,7 @@
     <a href = "#" class = "action small edit-portfolio">Edit</a>
     <a href = "#" class = "action small delete-portfolio">Delete</a>
   </div>
-
-
+  <div class = "span-15 highlight hidden" id = "body-edit"></div>
 
 <? elseif($section == 'featuredSkills'): ?>
   <? if(empty($featuredSkills)): ?>

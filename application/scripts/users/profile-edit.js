@@ -624,6 +624,7 @@ $(function(){
 
   $('a.edit-portfolio').live('click', function(ev){
     ev.preventDefault();
+    $(this).parent().hide();
     var id = $(this).parent().find('input[name="field_id"]').val();
     var parent = $(this).parent();
     var section = parent.next('div#body-edit');
