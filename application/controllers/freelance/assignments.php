@@ -1428,9 +1428,9 @@ class Assignments extends CI_Controller {
         }
 
         // feedback messages
-        if ($amounts_acc > 0)
+        if ($amount_acc > 0)
         {
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts_acc) . ' and ended the assignment "' . $this->assignment->application()->provider_title . '".');
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount_acc) . ' and ended the assignment "' . $this->assignment->application()->provider_title . '".');
         }
         else
         {
