@@ -32,10 +32,11 @@
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
       <?
         $proposed_freelancer = $ledger->proposed_freelancer->total - $amounts->total;
+        $diff_todate = (is_null($ledger->diff_todate)) ? 0 : $ledger->diff_todate->total;
         $escrow_payment_overlap = ($ledger->summary->total < $proposed_freelancer) ? $ledger->summary->total : $proposed_freelancer;
-        $unpaid = $ledger->diff_todate->total - $ledger->pending->total - $escrow_payment_overlap - $ledger->proposed_employer->total;
+        $unpaid = $diff_todate - $ledger->pending->total - $escrow_payment_overlap - $ledger->proposed_employer->total;
       ?>
-      <? if ($unpaid < $amounts->total): ?>
+      <? if (($unpaid < $amounts->total) && $assignment->job()->isFixed()): ?>
         <span class="unpaid-warning">warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($unpaid) ?></span></span>
       <? endif ?>
     </div>

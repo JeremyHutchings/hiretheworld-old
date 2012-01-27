@@ -30,8 +30,12 @@
     <div class="span-15 append-bottom last">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
-      <? if ($ledger->diff_total->total < 0): ?>
-        <span class="unpaid-warning">warning: unfunded amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->total + $ledger->escrow_payment_overlap->total + $amounts->total) ?></span></span>
+      <?
+        $diff_total = (is_null($ledger->diff_total)) ? 0 : $ledger->diff_total->total;
+      ?>
+
+      <? if (($diff_total < 0) && $assignment->job()->isFixed()): ?>
+        <span class="unpaid-warning">warning: unfunded amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($diff_total + $ledger->escrow_payment_overlap->total + $amounts->total) ?></span></span>
       <? endif ?>
     </div>
 
