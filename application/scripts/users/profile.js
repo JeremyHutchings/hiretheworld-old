@@ -22,8 +22,8 @@ $(function(){
 
   $('ul#tabs li').click(function(ev){
     ev.preventDefault();
-    $('a.add-info').show();
-    $('div#body').show();
+    $('a.add-info:not(.hidden)').show();
+    $('div#body:not(.hidden)').show();
     $(this).parent().find('li').removeClass('current');
     $(this).addClass('current');
     $('div.page-container').hide();
