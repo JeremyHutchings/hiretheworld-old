@@ -1873,7 +1873,7 @@ class HTW_User extends BaseModel
     $rate += !empty($this->about) ? 0.10 : 0;
 
     $rate += !empty($this->keyword_description) ? 0.10 : 0;
-    $rate += !empty($this->hourly_rate) ? 0.05 : 0;
+    $rate += !empty($this->hourly_rate) && $this->hourly_rate > 0 ? 0.05 : 0;
     $rate += $this->hasCompleted('avatar') ? 0.2 : 0;
 
     return $rate > 1 ? 1 : $rate;
@@ -1917,7 +1917,7 @@ class HTW_User extends BaseModel
     case 'about':
       return !empty($this->about);
     case 'hourlyRate':
-      return !empty($this->hourly_rate);
+      return !empty($this->hourly_rate) && $this->hourly_rate > 0;
     case 'english':
       return !empty($this->english_lvl);
     case 'portfolio':

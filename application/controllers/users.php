@@ -1020,6 +1020,8 @@ class Users extends CI_Controller {
 
   function processPortfolio()
   {
+    echo "Here";
+    die();
     if($this->auth_user->loggedIn())
     {
       $this->load->model('portfolio', 'portfolio', true);

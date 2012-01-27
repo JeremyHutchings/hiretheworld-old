@@ -11,7 +11,6 @@ $(function(){
       parent.next('#portfolio-detail').html(data.view).show();
 
       var image = $('div#image-container').find('img');
-      console.log(image.width());
       $('a#show-portfolio').click(function(ev){
         ev.preventDefault();
         parent.show();
@@ -65,7 +64,6 @@ $(function(){
     var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id;
     var job_name = $('select[name="job_id"] option:selected').text();
     var self = $(this);
-    console.log('ahshss');
     $.getJSON(url, {msg: invMsg}, function(data){
         if( data === true )
         {

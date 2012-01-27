@@ -2,10 +2,11 @@
 <div class="append-bottom" id="tabs-container">
   <ul id="tabs" class="buttons dark-grey">
     <? $tabs = array();
-      if(!$user->overviewEmpty() or $edit)
+      if(!$user->overviewEmpty() || $edit)
         $tabs[] = "overview";
-      $tabs[] = "feedback";
-      if((count($portfolioObj->all($user)) > 0) or $edit)
+      if($numberOfActivities > 0 || $edit)
+        $tabs[] = "feedback";
+      if((count($portfolioObj->all($user)) > 0) || $edit)
         $tabs[] = "portfolio";
 
       for($i=0, $size = sizeof($tabs); $i < $size; ++$i)
