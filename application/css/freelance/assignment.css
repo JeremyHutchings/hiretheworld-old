@@ -490,8 +490,8 @@ img.badge {
 }
 
 .workroom .t-description {
-  width: 240px;
-  max-width: 240px;
+  width: 220px;
+  max-width: 220px;
 }
 
 .workroom .t-action
@@ -515,6 +515,14 @@ img.badge {
 
 .workroom .t-file {
   width: 300px;
+}
+
+.workroom .t-expand {
+  width: 10px;
+}
+
+.workroom .t-expand img {
+  width: 10px;
 }
 
 .workroom .t-filler {

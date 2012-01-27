@@ -8,6 +8,7 @@
         <th class="t-action">Action</th>
         <th class="t-money">Escrow In</th>
         <th class="t-money">Paid Out</th>
+        <th class="t-expand">&nbsp;</th>
         <th class="t-filler">&nbsp;</th>
       </tr>';
     ?>
@@ -159,17 +160,47 @@
             $action_field .= "<strong $action_class>$action2</strong>";
           }
 
-          $escrow_amount = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
-          $paid_amount = (empty($paid_amount)) ? '&nbsp;' : money($paid_amount);
+          $escrow_amount_field = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
+          $paid_amount_field = (empty($paid_amount)) ? '&nbsp;' : money($paid_amount);
       ?>
         <tr>
           <td class="t-date"><?= date_format(new DateTime($modified), 'M d, Y, h:ia') ?></td>
           <td class="t-description"><?= $description ?></td>
           <td class="t-action"><?= $action_field ?></td>
-          <td class="t-money"><?= $escrow_amount ?></td>
-          <td class="t-money"><?= $paid_amount ?></td>
+          <td class="t-money"><?= $escrow_amount_field ?></td>
+          <td class="t-money"><?= $paid_amount_field ?></td>
+          <td class="t-expand"><img src="<?= site_url("application/images/icon/expand.png") ?>"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="hidden"></td>
         </tr>
       <?
+          //$detail_in = (empty($escrow_amount)) ?
+
+          // show detail lines
+          $details[] = array('Payment to Freelancer', 0, 1);
+          $details[] = array('HiretheWorld fee', 0, 1);
+          $details[] = array('Taxes', 0, 1);
+
+          foreach ($details as $detail)
+          {
+            $detail_description = $detail[0];
+            $detail_in = $detail[1];
+            $detail_out = $detail[2];
+
+            if (($detail_in > 0) || ($detail_out > 0))
+            {
+      ?>
+        <tr>
+          <td class="t-date">&nbsp;</td>
+          <td class="t-description"><?= $detail_description ?></td>
+          <td class="t-action">&nbsp;</td>
+          <td class="t-money"><?= ($detail_in > 0) ? money($detail_in) : '&nbsp;' ?></td>
+          <td class="t-money"><?= ($detail_out > 0) ? money($detail_out) : '&nbsp;' ?></td>
+          <td class="t-expand"><img src="<?= site_url("application/images/icon/expand.png") ?>"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="hidden"></td>
+        </tr>
+      <?
+            } // if (detail values > 0)
+
+          } // foreach ($details)
+
         } // foreach ($transaction_pairs)
       ?>
     </tbody>
