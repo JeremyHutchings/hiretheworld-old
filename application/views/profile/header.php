@@ -6,7 +6,7 @@
         <div class = "span-16 append-bottom" id="left-header" itemscope="itemscope" itemtype="http://schema.org/Person">
           <div class = "span-2 relative" id = "avatar-container">
             <? if($edit): ?>
-              <a href = "<?= site_url('settings')?>"><img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt =""/></a>
+              <a href = "#"><img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt =""/></a>
             <? else: ?>
               <img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt ="" />
             <? endif ?>

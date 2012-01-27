@@ -168,6 +168,23 @@ function submitForm(cancel, forceClose) {
   currentForm.submit = false;
 }
 
+function submitAvatar() {
+  loader();
+  $('div#overlay').show();
+  $('#avatar-form').ajaxSubmit({
+    success: function(data) {
+      $.modal.close();
+      $('div#overlay').hide();
+      $.fallr('hide');
+      $('#avatar-container img').attr("src", $('#avatar-container img').attr("src") + new Date().getTime());
+    },
+    error:function (xhr, textStatus, thrownError){
+      $.modal.close();
+      $('div#overlay').hide();
+    }
+  });
+}
+
 // Display Functions
 
 function loader() {
@@ -250,7 +267,10 @@ function addAutoResize() {
   $('textarea#keyword_description').height($('div#section-container.keywords #body').height());
 }
 
-function arrangeSkills() {
+function arrangeSkills() {$('input[type=file]').change(function(e){
+  $in=$(this);
+  $in.next().html($in.val());
+});
   $('.skills-section').find('div#skills-table-row').each(function(){
     if($(this).find('#skills-holder').length == 1)
       $(this).append('<div id="skills-holder"></div>');
@@ -342,6 +362,23 @@ $(function(){
       $('input[name="end_date"]').val('(NULL)');
   });
   
+  // Avatar
+  $('#avatar-container a').live('click', function(ev){
+    ev.preventDefault();
+    $.get('/users/avatarUpload', function(data) {
+      $.fallr('show', {
+        icon    : 'none',
+        position: 'center',
+        width   : '350px',
+        content : data,
+        buttons : {
+          'avatar-upload' : { text : 'Upload', onclick : submitAvatar },
+          'avatar-cancel' : { text : 'Close' }
+        }
+      });
+    });
+  });
+
   // Checklist
   $('li.checklist-item').slice(4).hide();
   var w = $(".progressFill").parent().width()*$("#completeness").val()/100.0;
@@ -407,7 +444,7 @@ $(function(){
     $(this).addClass('active');
   });
 
-  $('a.icon').live('mouseout', function(){
+  $('a.icon').live('mouseout', function(){ "prevent this page from creating"
     if($(this).hasClass('icon-profile-lock'))
       if($(this).parent().find('.privacy-setting').is(':visible'))
         return;
@@ -582,9 +619,7 @@ $(function(){
     var id = $(this).parent().find('input[name="field_id"]').val();
     currentForm.name = "portfolio";
     currentForm.section = $(this).parent().next('div#body-edit');
-    if (confirm("Are you sure you want to delete this portfolio item?")) {
-      deleteSection(currentForm.name, currentForm.section, id);
-    }
+    deleteSection(currentForm.name, currentForm.section, id);
   });
 
   $('a.edit-portfolio').live('click', function(ev){

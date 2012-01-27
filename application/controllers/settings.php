@@ -320,6 +320,12 @@ class Settings extends CI_Controller {
 
   }
 
+  public function saveAvatar()
+  {
+    if( trim($_FILES['image']['name']) != '' )
+      $this->changeAvatar();
+  }
+
   private function changeAvatar()
   {
     $this->load->library('upload');

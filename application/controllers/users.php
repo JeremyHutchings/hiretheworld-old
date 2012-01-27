@@ -1121,6 +1121,24 @@ class Users extends CI_Controller {
     return;
   }
 
+  function avatarUpload()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $data['user'] = $this->auth_user;
+      $this->load->view('profile/avatar-upload', $data);
+    }
+    else
+    {
+      $ret = array(
+          'success' => false,
+          'action' => 'login'
+      );
+      $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+    }
+    return;
+  }
+
   function changeSectionOrder($origin, $next)
   {
     if($this->auth_user->loggedIn())
