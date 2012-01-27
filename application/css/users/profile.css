@@ -746,3 +746,7 @@ a.button.yellow
 #profile  #sidebar .action-tab {
   padding-right:0;
 }
+
+#profile  #sidebar .action-tab.hidden {
+  display: none;
+}

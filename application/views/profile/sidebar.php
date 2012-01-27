@@ -1,5 +1,5 @@
 <? if($owns and $edit): ?>
-  <a href="#" class="action-tab span-7 append-bottom portfolio-upload">Upload Items</a>
+  <a href="#" class="hidden action-tab span-7 append-bottom portfolio-upload">Upload Items</a>
 <? elseif( $owns and !$edit): ?>
   <a href="#" class="action-tab span-7 append-bottom">Invite This Contractor</a>
 <? else: ?>

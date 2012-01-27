@@ -261,9 +261,9 @@ function arrangeSkills() {
 
   var prev = null;
   $('.skills-section').find('div#skills-holder').each(function(){
-    if(prev != null && $(prev).html() != null)
-      var html = $(prev).html().trim();
-    if(prev != null && $(prev).html().trim() == '') {
+    if(prev == null) return;
+    if($(prev).html() == null) return;
+    if($(prev).html().trim() == '') {
       $(prev).html($(this).html());
       $(this).html('');
     }
@@ -275,6 +275,8 @@ function arrangeSkills() {
       $(this).remove();
   });
   $('.skills-section').find('div#skills-holder').each(function(){
+    if(prev == null) return;
+    if($(prev).html() == null) return;
     if($(this).html().trim() == '')
       $(this).remove();
   });
