@@ -1020,8 +1020,6 @@ class Users extends CI_Controller {
 
   function processPortfolio()
   {
-    echo "Here";
-    die();
     if($this->auth_user->loggedIn())
     {
       $this->load->model('portfolio', 'portfolio', true);
@@ -1064,8 +1062,7 @@ class Users extends CI_Controller {
       $data['portfolio'] = $this->portfolio;
       $ret = array(
         'success' => true,
-        'view' => $this->load->view('profile/updateSection', $data, true),
-        'newfile' => $newFile
+        'view' => $this->load->view('profile/updateSection', $data, true)
       );
       $this->auth_user->updateProfileCompleteness();
     }
@@ -1078,7 +1075,6 @@ class Users extends CI_Controller {
     }
 
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-    return;
   }
 
   function openPortfolioItem($id)

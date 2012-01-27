@@ -52,9 +52,11 @@
     <div class="span-3 last">Total Earned</div>
     <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>
   </div>
-  <div class="span-6 align-right last">
-    <a href="#"  class = "view-tabs" id = "feedback">
-      View All Feedback &#38; History
-    </a>
-  </div>
+  <? if($numberOfActivities > 0 || $edit): ?>
+    <div class="span-6 align-right last">
+      <a href="#"  class = "view-tabs" id = "feedback">
+        View All Feedback &#38; History
+      </a>
+    </div>
+  <? endif ?>
 </div>

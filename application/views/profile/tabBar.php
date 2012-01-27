@@ -6,7 +6,7 @@
         $tabs[] = "overview";
       if($numberOfActivities > 0 || $edit)
         $tabs[] = "feedback";
-      if((count($portfolioObj->all($user)) > 0) || $edit)
+      if(!empty($portfolio) || $edit)
         $tabs[] = "portfolio";
 
       for($i=0, $size = sizeof($tabs); $i < $size; ++$i)

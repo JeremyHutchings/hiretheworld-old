@@ -64,7 +64,7 @@ function deleteSection(name, section, id) {
       if(name == 'skills')
         updateFeaturedSkills();
 
-
+      section.prev('#body').prev('.breaker').remove();
       section.prev('#body').remove();
 
       if(section.parents('#sub-section').find('#body').length == 0) {
@@ -118,7 +118,7 @@ function submitForm(cancel, forceClose) {
   form.ajaxSubmit({
     dataType: 'json',
     success: function(data) {
-      if(data.success == true) {
+       if(data.success == true) {
         
         section.parents('#sub-section').find('#add-message').addClass('hidden');
         
@@ -583,7 +583,9 @@ $(function(){
     var id = $(this).parent().find('input[name="field_id"]').val();
     currentForm.name = "portfolio";
     currentForm.section = $(this).parent().next('div#body-edit');
-    deleteSection(currentForm.name, currentForm.section, id);
+    if (confirm("Are you sure you want to delete this portfolio item?")) {
+      deleteSection(currentForm.name, currentForm.section, id);
+    }
   });
 
   $('a.edit-portfolio').live('click', function(ev){
