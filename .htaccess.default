@@ -6,16 +6,29 @@ RewriteEngine on
 RewriteRule ^blog$ mkt/blog/ [L]
 RewriteRule ^blog/(.*)$ mkt/blog/$1 [L]
 
-#Force WWW in URL
+# urls to ignore for http --> https
+RewriteCond %{REQUEST_URI} ^/projects/feed/
+RewriteRule ^(.*?)/?$ index.php/$1 [L,QSA]
+
+# Force WWW in URL
 RewriteCond %{HTTP_HOST} ^hiretheworld\.com
 RewriteCond %{HTTPS} =on
-RewriteRule .* https://www.%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
-RewriteCond %{HTTP_HOST} ^hiretheworld\.com
+RewriteRule .* https://www.hiretheworld.com%{REQUEST_URI} [R=301,L]
+
+RewriteCond %{REQUEST_URI} !^/index.php/
+RewriteCond %{HTTP_HOST} ^(www\.)?hiretheworld\.com
 RewriteCond %{HTTPS} !=on
-RewriteRule .* https://www.%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
-RewriteCond %{HTTP_HOST} ^www.hiretheworld\.com
-RewriteCond %{HTTPS} !=on
-RewriteRule .* https://%{SERVER_NAME}%{REQUEST_URI} [R=301,L]
+RewriteRule .* https://www.hiretheworld.com%{REQUEST_URI} [R=301,L]
+
+# force trailing slashes, except on real files
+# - exclude admin because it does funny things with the query string
+RewriteCond %{REQUEST_URI} !=/server-status
+RewriteCond %{REQUEST_URI} ![^/]/$
+RewriteCond %{REQUEST_URI} !^/admin/
+RewriteCond %{REQUEST_METHOD} !=POST
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ /$1/ [R=301,L]
 
 #Place an index.php in between the domain and the rest
 RewriteCond %{REQUEST_URI} !=/server-status
@@ -165,6 +178,8 @@ RewriteRule ^index.php/project/([^/]*)/entries/(\d+) /designtourney/project/$1/e
 RewriteRule ^index.php/designtou/?$ /designtourney/project/Winnipeg-Jets-Logo/entries/539/ [R=301,L]
 # 15. Viraltourney doesn't exist yet
 RewriteRule ^index.php/viraltourney/? / [R=301,L]
+# Redirect any links to old homepage A/B test variants
+RewriteRule mkthome2.php / [R=301,L]
 
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
 # 1. index.html in profile urls is a baddie
@@ -183,3 +198,7 @@ RewriteRule how-it-works/design/stationery-contests /stationery-design [R=301,L]
 RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L]
 
 RewriteRule nanaimo-logo-contest /nanaimo-logo-design-contest [R=301,L]
+
+#Redirect old contest pages to new ones
+RewriteRule designtourney/project/([^/]*)/entries/(\d+) /designtourney/project/$1/$2 [R=301,L]
+RewriteRule designtourney/project/([^/]*)/brief/(\d+) /designtourney/project/$1/$2 [R=301,L]

@@ -285,11 +285,11 @@ class Projects extends CI_Controller
     {
       $username = 'OPEN';
     }
-    elseif(($username == 'jobs') && is_null($filter))
+    elseif(($username == 'freelance-jobs' || $username == 'jobs') && is_null($filter))
     {
       $username = 'Freelance-Jobs~(FREELANCE)';
     }
-    elseif(($username == 'design-contests') && is_null($filter))
+    elseif(($username == 'design-contests' || $username == 'contests') && is_null($filter))
     {
       $username = 'Design-Contests~(DESIGN)';
     }
@@ -300,10 +300,12 @@ class Projects extends CI_Controller
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter);
 
     $feed_name = "HiretheWorld.com feed for $username";
-    $feed_name = (empty($filter)) ? '' : "/$filter";
+    $feed_name .= (empty($filter)) ? '' : "/$filter";
 
     $data['feed_name'] = $feed_name;
-    $data['feed_url'] = site_url("projects/browse/$username/$filter");
+    // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
+    $data['feed_url'] = current_url();
+    $data['site_url'] = site_url("projects/browse/$username/$filter");
     $data['page_description'] = 'Active contests and freelance jobs on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';

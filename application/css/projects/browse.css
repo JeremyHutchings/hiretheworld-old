@@ -203,6 +203,12 @@ div#filters-sidebar.save-open {
 {
   display: block;
 }
+
+#filter-help img
+{
+  padding-left: 130px;
+}
+
 #browse label[for="filter_name"]
 {
   float: left;

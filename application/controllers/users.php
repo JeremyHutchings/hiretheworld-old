@@ -126,7 +126,7 @@ class Users extends CI_Controller {
 
     $this->load->library('facebook');
     $this->load->library('tweet');
-    $this->load->helper('campaign_tracking_helper');
+    $this->load->helper('user_helper');
 
     // disallow user_type_id = 3 during registration
     $this->form_validation->set_rules('user_type_id', 'User Type', 'in[1, 2]');
@@ -802,35 +802,18 @@ class Users extends CI_Controller {
     if($this->auth_user->loggedIn())
     {
       $this->load->model('portfolio', 'portfolio', true);
-      $this->load->model('file');
       $this->portfolio->populate($this->input);
       $this->portfolio->user_id = $this->auth_user->id;
       $this->portfolio->save();
       if ($this->input->post('featured')) $this->portfolio->makeFeatured();
 
-      if( $_FILES['image']['name'] != '' )
+      if( !empty( $_FILES ) and !empty($_FILES['image']['name']) )
       {
-        $config['upload_path'] = './application/tmp/';
-        $config['max_size'] = 51200; // 50 MB
-        $config['encrypt_name'] = true;
-        $config['allowed_types'] = '*';
-        $this->load->library('upload', $config);
-        if( !$this->upload->do_upload('image') )
-          $errors = $this->upload->display_errors();
-        else
-        {
-          $data = $this->upload->data();
-          if ( isset($this->portfolio->file()->id) )
-          {
-            $id = $this->portfolio->file()->id;
-            $this->file->read($id);
-          }
-          $this->file->type = $this->file->type('pf')->id;
-          $this->file->source_id = $this->portfolio->id;
-          if( !$this->file->save($data, true) )
-            $errors = 'Error uploading file. Please try again.';
-        }
+        $this->load->model('file');
+        $this->portfolio->file()->delete();
+        $ret = $this->file->upload('image', $this->portfolio, 'pf');
       }
+
       $data['data'] = true;
       $this->session->set_usermsg(2, 'Success! Your portfolio has been saved.');
       $this->auth_user->searchAcceptance();
@@ -848,10 +831,8 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('portfolio', 'portfolio', true);
-      $this->load->model('file');
       $this->portfolio->read($id);
       $this->portfolio->delete();
-      $this->portfolio->file()->delete(false);
       $data['data'] = true;
       $this->session->set_usermsg(2, 'You have successfully deleted your portfolio item.');
       $this->auth_user->searchAcceptance();
@@ -972,10 +953,9 @@ class Users extends CI_Controller {
           $this->load->model('category', 'category', true);
           $this->load->model('users_links', 'users_links', true);
           $this->load->model('file');
-          $data['fileObj'] = $this->file;
-          $data['portfolioObj'] = $this->portfolio;
           $data['categories'] = prepare_for_dropdown($this->category->all(1, false), 'name', 'id');
-          $data['portfolio'] = $this->portfolio->all($this->user->id);
+          $data['portfolioObj'] = $this->portfolio;
+          $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
           $data['assets'] = get_assets(($data['edit'])?'provider/portfolioEdit':'provider/portfolio');
           $data['users_links'] = $this->users_links->all($this->user->id);
         }
@@ -1376,6 +1356,9 @@ class Users extends CI_Controller {
         elseif( $paymentMethod->is('inProgress') )
           $this->session->set_usermsg(3, 'Your payment method has been saved, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('settings'). '">email address and the phone number</a> listed in your profile are correct.');
 
+        //Update User profile if there is no address
+        $this->auth_user->saveAddressFromPayment();
+        
         // Let moderation know there is a new paymentmethod
         if( ENVIRONMENT == 'production' )
         {

@@ -197,7 +197,8 @@ class Settings extends CI_Controller {
         $this->mcapi->listUnsubscribe( $listID, $emailAddr );
       }
     }
-    foreach ($this->auth_user->filters() as $filter){
+    foreach ($this->auth_user->filters() as $filter)
+    {
       $filter = $this->userfilter->load($filter);
       if( in_array($filter->id, $this->input->post('filters')) and !$this->auth_user->hasSubscribed($filter, 50004) )
         $this->subscription->add($this->auth_user->id, 'UserFilter', '50004', $filter->id);
@@ -208,11 +209,16 @@ class Settings extends CI_Controller {
       } 
     }
 
+    $notifications = $this->input->post('notifications');
+
     if( $this->input->post('notification_days') )
+    {
       foreach( $this->input->post('notification_days') as $key => $value)
         $this->htw_user->notifications .= $value.'|';
+      $notifications[] = '26';
+    }
    
-    $this->auth_user->updateSetting($this->input->post('notifications'), 'wants_email');
+    $this->auth_user->updateSetting($notifications, 'wants_email');
 
     $this->htw_user->saveNotifications();
     $this->session->set_usermsg(2, 'Your notifications settings have been saved.');
@@ -226,8 +232,8 @@ class Settings extends CI_Controller {
       $this->auth_user->set_usermsg(4, "Unexpected input parameter");
       redirect();
     }
+    
     $this->load->model('address', 'address', true);
-    $this->input->set_post('date', date('Y-m-d H:i:s'));
     $this->address->populate($this->input);
     if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
     {
@@ -277,6 +283,8 @@ class Settings extends CI_Controller {
       return;
     }
 
+    // validation is handled by the javascript, and if any of the above validation failed, it is the user trying to break things, we don't need to handle those cases
+
     // temporarily store the posted email into the auth_user object so
     // that sendEmail can use it
     // this email will not be saved
@@ -309,9 +317,6 @@ class Settings extends CI_Controller {
       $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
     }
 
-    $this->session->set_usermsg(2, 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.');
-
-    redirect('settings/');
   }
 
   private function changeAvatar()

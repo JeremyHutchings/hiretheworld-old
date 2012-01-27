@@ -18,14 +18,16 @@ function ordinal(n) {
 
 function setRequired() {
   $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    if (!/\*/i.test($(this).siblings('label').children('span').text())) {
+      $(this).siblings('label').append('<span style="color: red;"> *</span>');
+    }
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
 
 function unsetRequired() {
   $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function() {
-    $('span', $(this).prev('label')).remove();
+    $('span', $(this).siblings('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
@@ -50,7 +52,6 @@ function registerUser( new_location ) {
     var company = $('input[name="organization_name"]','#brief-form').clone(true);
     registration_form.append(company);
     $('body').append($(registration_form).hide());
-
     registration_form.ajaxSubmit({
       dataType: 'json',
       success: function(data) {
@@ -62,6 +63,9 @@ function registerUser( new_location ) {
         else {
           validator.showErrors({'email_address' : data.message});
         }
+      },
+      error: function(err) {
+        $.modal.close();
       }
     });
   }
@@ -243,7 +247,7 @@ function setup()
     if( $('input[name="email_address"]').length ) {
       $('input[name="email_address"]').rules('add', {
         email: true,
-        remote: $('#base_url').val()+'validate/unique/email_address',
+        remote: $('#base_url').val()+'validate/unique/email_address'
       });
     }
   }
@@ -315,7 +319,49 @@ function setup()
     if( $('input[name="budget_type_id"]:checked').length === 0 ) {
       $('#standard').attr('checked','checked').change();
     }
+
+    //Add the warnings too all prize text boxes
+    setupPrizes();
   }
+}
+
+/* Setup Prize warnings on any additional prizes on the page */
+function setupPrizes()
+{
+
+  var prize_count = $('input[type="text"]','.prizes').length + 1;
+
+  //Loop through all the prize boxes except the first one.
+  for(var i=2; i<prize_count;i++)
+  {
+    //If the input box exists
+    if($('#prize_' + i).length)
+    {
+      addMinPrizeWarning('#prize_' + i);
+    }
+  }
+}
+
+function addMinPrizeWarning(elemName)
+{
+  $(elemName).keyup(function(ev)
+  {
+    var my_val = parseFloat($(this).val());
+    var prize_amount = parseFloat($('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val());
+
+    if(my_val < prize_amount && my_val > 0 && my_val != '' )
+    {
+      if(typeof $(this).data('qtip') == 'undefined')
+      {
+        var amount = moneyFormat(prize_amount);
+        feedbackPlacement($('<span for="prize_' + i + '" ><p><strong>Reminder:</strong> Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p></span>'),$(this), 'reminder');
+      }
+    }
+    else
+    {
+      $(this).qtip('destroy');
+    }
+  });
 }
 
 function changeBudgetType(type)
@@ -586,6 +632,9 @@ $(function()
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
     $('label[for^=prize_]:last', '.prizes').after('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
+
+    addMinPrizeWarning('#prize_' + prize_count);
+
   });
 
   $('a[class^="continue-"]').click(function() {
@@ -792,24 +841,6 @@ $(function()
 
   }
 
-  // initialize qtip
-  $('span.tip[title]').qtip({
-    style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-budget-level',
-    },
-    position: {
-      my: 'bottom left',
-      at: 'right top',
-      adjust: {
-        x: 12,
-        y: 18,
-      },
-    },
-    hide: {
-      fixed: true,
-      delay: 100,
-    },
-  });
 
   $('#countryCode').change(function(ev) {
     ev.preventDefault();
@@ -819,39 +850,39 @@ $(function()
   $('.satisfaction-guarantee-ribbon').qtip({
     content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },
     position: {
       my: 'bottom left',
       at: 'top right',
       adjust: {
         x: -14,
-        y: -1,
-      },
+        y: -1
+      }
     },
     hide: {
       fixed: true,
-      delay: 100,
-    },
+      delay: 100
+    }
   });
 
   $('.satisfaction-guaranteed-banner img').qtip({
     content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
     style: {
-      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction',
+      classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },
     position: {
       my: 'bottom left',
       at: 'top right',
       adjust: {
         x: 0,
-        y: -1,
-      },
+        y: -1
+      }
     },
     hide: {
       fixed: true,
-      delay: 100,
-    },
+      delay: 100
+    }
   });
 
 });

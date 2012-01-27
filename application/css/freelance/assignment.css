@@ -1,172 +1,307 @@
-td, th
-{
-  border: 1px solid; 
-  padding:5px;
-  font-size: 11px;
-}
-table th
-{
-  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent;  
-  color: #000000;
-  font-weight: bold;
-}
-table
-{
-  border-collapse:collapse; 
-}
-a#viewProfile
-{
-  display: block;
-  margin: 0;
-  padding: 4px;
+/*----------------------------------------
+ *
+ * Freelance Workroom pages
+ *
+ ----------------------------------------*/
+.container.workroom {
+  width: 968px;
+  min-height: 700px;
 }
 
-#payment_log_table .hidden-cell
-{
-  background: none;
-  border: 0px;
-}
-a.reject-offer {
-  background: url("/application/images/button-silver-bg.png") repeat-x scroll 0 0 #eee;
-  color: #0978BE !important;
-  border: #c9c9c9 1px solid;
-}
-a.reject-offer:hover {
-  color: #0978BE !important;
-  text-decoration: underline;
-}
-.excerpt, .date {
-  color: #808080;
-}
-.sender {
-  font-weight: bold;
-  color: #0987BE;
-}
-.filler {
-  display:none;
+.workroom .sidebar {
+  margin-top: 1px;
+  min-height: 400px;
 }
 
-#cover_letter {
-  height: 200px;
-  width: 300px;
+.workroom .divider {
+  border-right: 1px solid #5c5c5c;
+  margin: 4px 8px -4px 8px;
+  padding: 0;
+  height: 14px;
+  width: 10px;
+  content: ' ';
 }
 
-#content hr {
-  margin: 6px;
+#status-bar {
+  height: 65px;
 }
 
-#content #form-header
-{
-  font-weight: bold;  
-  background: #FECC34;
-  font-size: 20px;
-  border: 1px solid #FECC34;
-  border-top-left-radius: 6px;
-  border-top-right-radius: 6px;
-  -moz-border-radius-topleft: 6px;
-  -moz-border-radius-topright: 6px;
+#status-bar li {
+  margin: 2px;
 }
 
-#content #form
-{
-  border-bottom-left-radius: 6px;
-  border-bottom-right-radius: 6px;
-  -moz-border-radius-bottomleft: 6px;
-  -moz-border-radius-bottomright: 6px; 
-  background-color: #FEF99C;
-  border: 1px solid #FCDF3A;
-  color: #222222 !important;
+#status-bar .row {
+  line-height: 20px;
 }
 
-/** For the approval badge that appears beside all approved users' profile image */
+#status-bar a,
+#status-bar a:visited {
+  text-decoration: none;
+  color: #06C;
+  cursor: pointer;
+}
 
-.approval_badge
-{
+.workroom a:hover {
+  text-decoration: underline !important;
+}
+
+img.badge {
   position: relative;
   z-index: 10;
-  left: -5px;
-  top: -10px;
+  left: 25px;
+  top: -25px;
 }
 
-#assignment.approval_badge
-{
-  left: 80px;
-}
-
-#view_applications .comment-profile-box
-{
-  max-height: 116px;
-}
-
-#discussion.comment-profile-box
-{
-  max-height: 140px;
-}
-
-.approval_badge_tooltip
-{
+/* Black header */
+.workroom .section-header {
+  background: #363535 url('/application/images/sidebar/sidebar-bg.png') repeat-x 50% 0;
+  padding: 0px;
+  border: 1px solid #2E2727;
+  width: 958px;
   float: left;
-  display: none;
-  z-index: 20;
-  left: 80px;
-  top: -75px;
-  white-space: nowrap;
-  position: relative;
-  overflow: visible;
-  background: #383230;
-  color: white;
-  font-size: 11pt;
-  padding: 3px 5px 3px 5px;
 }
 
-#assignment.approval_badge_tooltip
-{
-  left: 100px;
-}
-.excerpt, .date {
-  color: #808080;
-}
-.sender {
+/* Header */
+.workroom .section-header h4 {
+  color: #FFFFFF;
+  font-size: 16px;
   font-weight: bold;
-}
-.filler {
-  display:none;
-}
-
-img.flag
-{
-  height:10px !important;
+  margin: 10px;
+  line-height: 15px;
+  display: block;
+  float: left;
+  width: 750px;
 }
 
-#original-posting
-{
+/* Sub-caption */
+.workroom .section-header span {
+  color: #FFFFFF;
+  font-size: 12px;
+  float: right;
+  margin-top: 8px;
+  margin-right: 10px;
+}
+
+.workroom #tab-header a {
+  text-decoration: none;
+  height: 15px;
+  display: inline-block;
+  text-align: right;
+  padding-top: 6px;
+}
+
+.workroom hr {
+  margin-top: 8px;
+}
+
+.workroom .section-header div {
+  float: left;
+}
+
+.workroom #workroom-content {
+  min-height: 453px;
+  width: 768px;
+  border: 1px solid #dedede;
+  -moz-box-shadow: 3px 3px 3px #ccc;
+  -webkit-box-shadow: 3px 3px 3px #ccc;
+  box-shadow: 3px 3px 3px #ccc;
+}
+
+/*----------------------------------------
+ *
+ * Messages layout
+ *
+ ----------------------------------------*/
+.workroom .message-box {
+  padding: 10px 10px 10px 40px;
+  height: 150px;
+}
+
+.workroom .message-box textarea {
+  width: 680px;
+  float: left;
+  height: 80px;
+  padding: 0 22px 0 0;
+  margin-bottom: 3px;
+}
+
+.workroom .interview {
+  padding: 20px 40px 0px 40px;
+}
+
+.workroom .interview.tall {
+  height: 453px;
+}
+
+.workroom .interview.full {
+  height: 588px;
+}
+
+/*----------------------------------------
+ *
+ * Payments history layout
+ *
+ ----------------------------------------*/
+.workroom .top-box,
+.workroom .top-box div {
+  display: block;
+  float: left;
+  width: 250px;
+}
+
+.workroom .top-box.first {
+  border-right: 1px solid #d5d5d5;
+  padding-right: 25px;
+  margin-right: 25px;
+}
+
+.workroom .top-box .action {
+  width: 120px;
+  margin-top: 10px;
+}
+
+.workroom #new-card label,
+.workroom #new-card .label,
+.workroom #paypal-section label {
+  float: left;
+  display: block;
+  width: 150px;
+  text-align: right;
+}
+
+.workroom label {
+  margin-top: 5px; 
+  margin-right: 10px;
+}
+
+.workroom .label {
+  margin-right: 16px;
+}
+
+.workroom textarea {
+  float: left;
+  height: 80px;
   margin-top: 5px;
 }
 
-#note a.action, #facts a.action, #actions a.action
-{
-  display: block;
-  margin: 0;
-  padding: 4px;
+.workroom select#countryCode,
+.workroom select[name='paypal-country']{
+  width: 210px;
 }
 
-.hired-notice
-{
-  border: 1px solid #609ED0;
-  background-color: #B0E0FF;
-  color: #222222 !important;
-  min-height: 30px;
-  width: 918px !important;
-  padding: 10px 0 0 30px;
+.workroom #new-card .hint {
+  width: 77px;
+  margin-left: 0px;
+  margin-right: 0px;
 }
-#feedback-notice
-{
-  width: 916px !important;
+
+.workroom #payment-form input[type="radio"] {
+  margin-left: 0px;
 }
-textarea {
-  height: 100px; 
+
+.workroom #payment-form .agree {
+  margin-top: 10px;
+  margin-left: 170px;
 }
-#content hr
-{
-  margin:0;
+
+.notification-message-container {
+  margin-top: 0px;
+}
+
+
+/*----------------------------------------
+ *
+ * Contract terms layout
+ *
+ ----------------------------------------*/
+#feedback-box .header-lg,
+#feedback-box .header-xlg {
+  margin-bottom: 6px;
+}
+
+#contract-terms .header-normal {
+  line-height: 21px;
+}
+
+#contract-terms .header-lg a,
+#contract-terms .header-lg a:visited {
+  text-decoration: none;
+  color: #0978BE;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/*----------------------------------------
+ *
+ * Tables
+ *
+ ----------------------------------------*/
+.workroom table {
+  width: 700px;
+}
+
+.workroom tbody {
+  display: block;
+  height: 320px;
+  width: 700px;
+  overflow: auto;
+}
+
+.workroom thead tr,
+.workroom tfoot tr {
+  display: block;
+}
+
+.workroom thead th {
+  background-color: #CEF;
+  border-bottom: 1px solid #aaa;
+  font-size: 12px;
+  font-weight: normal;
+  font-style: normal;
+}
+
+.workroom tbody td {
+  background-color: #FFF;
+  vertical-align: top;
+  overflow: hidden;
+}
+
+.workroom tbody td strong {
+  font-size: 11px;
+  font-weight: bold;
+  font-style: normal;
+  display: block;
+}
+
+.workroom tbody td em {
+  font-size: 11px;
+  font-weight: normal;
+  font-style: italic;
+}
+
+.workroom .t-date {
+  width: 120px;
+}
+.workroom .t-date.date {
+  font-size: 11px;
+}
+
+.workroom .t-description {
+  width: 250px;
+}
+
+.workroom .t-description-long {
+  width: 400px;
+}
+
+.workroom .t-money {
+  min-width: 70px;
+}
+
+.workroom .t-user {
+  width: 200px;
+}
+
+.workroom .t-file {
+  width: 300px;
 }

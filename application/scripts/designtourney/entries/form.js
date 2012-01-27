@@ -1,24 +1,24 @@
 function addURLField() {
   var url_field = $('div.source:last').clone();
   var count = $('div.source').length;
-  
+
   //The must_purchase field needs to be incremented based on the number of sources present.
   //This is so that the labels match the checkboxes
   var new_name = 'must_purchase[' + count + ']';
   $('div.source:last input[type=checkbox]').attr('id', new_name).attr('name', new_name).val(count);
   $('div.source:last label').attr('for', new_name );
-  
+
   url_field.removeClass('hidden');
   $('div#add-more-div').before(url_field);
-  
+
   //When the "Must Purchase" checkbox is ticked, show the price field. Otherwise it should be hidden.
   $('div.source input[type=checkbox]').change(function()
   {
     if($(this).is(':checked')){
       $(this).parent().parent().find('div.price').show();
-    } 
+    }
     else {
-      $(this).parent().parent().find('div.price').hide(); 
+      $(this).parent().parent().find('div.price').hide();
     }
   });
 }
@@ -26,7 +26,7 @@ function addURLField() {
 $(function() {
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
   $('form#entry-form').validate(formValidator);
-  
+
 	var source = $('div.source:first');
 
 	$('input[type="radio"]').click(function(ev)

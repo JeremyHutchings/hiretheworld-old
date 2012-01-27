@@ -1,14 +1,14 @@
 module PathToHiredFormHelper
   def form_fill_first_page type = 'good'
     sendKeys $driver[:id => 'title'], 'Magic/More Magic Job'
-    
+
     category = $driver[:name => 'category_id']
-    click category 
+    click category
     category.find_elements( :tag_name => 'option' ).find do |option|
       option.text == 'Design'
-    end.click 
+    end.click
     sleep 1
-    
+
     subcategory = $driver[:name => 'subcategory_id']
     click subcategory
     subcategory.find_elements( :tag_name => 'option' ).find do |option|
@@ -27,15 +27,15 @@ module PathToHiredFormHelper
       job_type.find_elements( :tag_name => 'option' ).find do |option|
         option.text == 'Hourly'
       end.click
-      
+
       duration = $driver[:id => 'duration']
       click duration
       duration.find_elements(:tag_name => 'option').find do |option|
         option.text == '1 to 3 months'
       end.click
-      
+
       workload = $driver[:id => 'workload']
-      click workload 
+      click workload
       workload.find_elements(:tag_name => 'option').find do |option|
         option.text == '10 to 30 hours a week'
       end.click
@@ -50,7 +50,7 @@ module PathToHiredFormHelper
         option.text == 'Fixed Budget'
       end.click
     end
-      
+
     sendKeys $driver[:id => 'budget_general'], '300.00'
     click $driver[:id => 'copyright']
 
@@ -78,15 +78,15 @@ module PathToHiredFormHelper
     if( !logged_in )
       sendKeys $driver[:id => 'user_name'], 'han_solo1'
     end
-    
+
     if( !logged_in )
       sendKeys $driver[:id => 'password'], '1234'
     end
-    
+
     if( !logged_in )
       sendKeys $driver[:id => 'confirm_password'], '1234'
     end
-    
+
     countryCode = $driver[:name => 'countryCode']
 
       if type.include? 'Canada'
@@ -130,7 +130,7 @@ module PathToHiredFormHelper
       expMonth.find_elements( :tag_name => 'option' ).find do |option|
         option.text == '07'
       end.click
-      
+
       expYear = $driver[:name => 'expYear']
       click expYear
       expYear.find_elements( :tag_name => 'option' ).find do |option|
@@ -140,7 +140,7 @@ module PathToHiredFormHelper
       sendKeys $driver[:id => 'address1'], '123 Fake St.'
 
       sendKeys $driver[:id => 'city'], 'Vancouver'
-      
+
       sendKeys $driver[:id => 'postalCode'], 'V1V 2V2'
     end
   end
