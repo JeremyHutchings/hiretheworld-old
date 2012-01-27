@@ -424,7 +424,10 @@ class Applications extends CI_Controller {
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $this->load->model('file');
-        $ret = $this->file->upload('attachment', $this->comment, 'cf');
+        if(is_array($_FILES['attachment']['name']))
+          $ret = file::bulkUpload('attachment', $this->comment, 'cf');
+        else
+          $ret = $this->file->upload('attachment', $this->comment, 'cf');
         $success = $ret['success'];
       }
 
@@ -477,15 +480,22 @@ class Applications extends CI_Controller {
 
   public function contractCommentSubmit($id)
   {
-    $empty_array= true;
-    foreach ($_FILES['attachment']['name'] as $key => $value) {
-      if(trim($value) != '')
-        $empty_array= false;
+    //if array, trim array
+    if(is_array($_FILES['attachment']['name']))
+    {
+      $empty_array= true;
+      foreach ($_FILES['attachment'] as $key => $value) {
+        foreach ($value as $key2 => $value2) {
+          if(trim($value2) == ''){
+            unset($_FILES['attachment'][$key][$key2]);
+            $_FILES['attachment'][$key] = array_values($_FILES['attachment'][$key]);
+          }
+        }
+      }
     }
 
     if( trim($this->input->post('body')) != '' or !empty($_FILES['attachment']['name']))
     {
-      echo '<script type="text/javascript">console.log("'.$empty_array.'");</script>';
       $ret = $this->saveComment();
 
       if( $ret['success'] === true )

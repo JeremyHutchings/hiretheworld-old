@@ -162,6 +162,30 @@ class Comment extends BaseModel
     return $this->_custom_vars[$index];
   }
 
+  // /**
+  //  * Returns the file corresponding to the job.
+  //  * @param takes id of record in files table as parameter in order to delete a file, intially set to null @todo unverified
+  //  *
+  //  * @return $this->_custom_vars[$index] @todo unverified
+  //  */
+  // public function files()
+  // {
+  //   // if this job is not a populated object
+  //   // return an empty array
+  //   if( !$this->exists() )
+  //     return array();
+  //   $index = '_file_'.$this->id;
+  //   if( !isset($this->_custom_vars[$index]) )
+  //   {
+  //     $ci = & get_instance();
+  //     $file = $ci->load->model_temp('file');
+  //     $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
+  //     $this->_custom_vars[$index] = $files;
+  //   }
+  //   return $this->_custom_vars[$index];
+  // }
+
+
    /**
    * adds a comment's data for a design contest designer into the dt_designs_comments table
    *
