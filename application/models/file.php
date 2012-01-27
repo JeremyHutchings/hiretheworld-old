@@ -104,8 +104,9 @@ class File extends BaseModel
     array(
       'id'=>1,
       'contest_type'=>2,
-      'name'=>'certified-freelancer.jpg',
-      'type'=>3
+      'name'=>'htw_logo.ai',
+      'type'=>3,
+      'in_bucket'=>true
     )
   );
 
@@ -268,14 +269,17 @@ class File extends BaseModel
     if( is_object($user) ) $user_id = $user->id;
     else $user_id = $user;
 
-    return ( $user_id != $this->owner_id );
+    return ( $user_id == $this->owner_id );
   }
 
   public function delete($deleteFromS3 = false)
   {
+    // We can not delete a non-existing record
+    if( !$this->exists() ) return false;
+
     $this->deleted = 1;
-    
-    if ( $deleteFromS3 == true ) 
+
+    if ( $deleteFromS3 == true )
     {
       $ci = &get_instance();
       $ci->load->library('s3');
