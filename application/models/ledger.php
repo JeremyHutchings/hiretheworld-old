@@ -2411,12 +2411,26 @@ class Ledger extends BaseModel
    * See method transitionHelper for documentation on how the proposed
    * transfer transitions to the cancelled state, and for return values.
    *
-   * @param integer
+   * @param integer|array
    * @param string
    * @return mixed array|false
    */
   public static function rejectTransfer($transaction_id, $note = null)
   {
+    // array adapter for function
+    if (is_array($transaction_id))
+    {
+      $transaction_ids = array();
+
+      krsort($transaction_id);
+      foreach ($transaction_id as $tx_id)
+      {
+        $transaction_ids += self::rejectTransfer($tx_id, $note);
+      }
+
+      return $transaction_ids;
+    }
+
     // list of transaction ids to return
     $transaction_ids = array();
 
