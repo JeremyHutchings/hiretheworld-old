@@ -13,15 +13,11 @@
     <?= form_hidden('section_name', 'portfolio') ?>
     <? if( $edit ): ?><div class = "span-15 highlight hidden" id = "body-add"></div><? endif ?>
 
-    <div class = "span-16" id = "portfolio-item-container">
-    <? if(empty($portfolio)): ?>
-
-    <? else: ?>
+    <? if(!empty($portfolio)): ?>
       <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
         <div class = "center align-center portfolio-box" id = "body">
           <?= form_hidden('field_id', $cur->id) ?>
-          <? $thumbnail = get_link($container, $thumbBucket.'/'.$cur->id.'.png');
-          ?>
+          <? $thumbnail = get_link($container, $thumbBucket.'/'.$cur->id.'.png'); ?>
           <?= form_hidden('link', $cur->file()->exists()?$cur->file()->link():'') ?>
           <a href="#" class = "portfolio-detail">
             <div class = "align-center portfolioFrame">
@@ -36,9 +32,7 @@
         <? if( $edit ): ?><div class = "span-15 highlight hidden" id = "body-edit"></div><? endif ?>
       <? endforeach ?>
     <? endif ?>
-
-      <div id="add-message" <?= !empty($portfolio) ? 'class="hidden"' : '' ?>><?= $this->load->view('profile/portfolio-message'); ?></div>
-    </div>
+  <div id="add-message" <?= !empty($portfolio) ? 'class="hidden"' : '' ?>><?= $this->load->view('profile/portfolio-message'); ?></div>
   </div>
 </div>
 
