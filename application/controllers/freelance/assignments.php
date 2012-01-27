@@ -730,6 +730,79 @@ class Assignments extends CI_Controller {
   }
 
   /**
+   * handle payment process
+   *
+   * $amount is a raw amount (total before taxes).  Updates the status
+   * of $invoice when done.
+   *
+   * @param object
+   * @param object
+   * @param double
+   * @param string
+   * @param integer
+   */
+  protected function handlePayment($assignment, $invoice, $amount, $note = null, $parent_id = null)
+  {
+    $employer_id = $assignment->job()->owner_id;
+    $freelancer_id = $assignment->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $balance = Ledger::balance($employer_id, $project_id);
+    $amounts = $this->rawAmountParts($assignment, $amount);
+    $invoice_id = $invoice->id;
+
+    $escrow_ok = true;
+    if (Ledger::ge($balance, $amounts->total))
+    {
+      // enough funds in escrow: do a direct transfer
+      $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
+      Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+    }
+    else
+    {
+      // not enough funds in escrow: transfer into escrow first
+      // - ignore differences of $0.01 or less
+      $amount_diff = $amounts->total - $balance;
+      if (Ledger::le($amount_diff, 0.01))
+      {
+        // try direct transfer with raw amount - $0.01
+        $amounts = $this->rawAmountParts($assignment, $amount - 0.01);
+        $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
+        Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+      }
+      else
+      {
+        $amounts_diff = $this->totalAmountParts($assignment, $amount_diff);
+
+        if ($this->addEscrowFunds($assignment, $amounts_diff->raw, $note . ' (funding)', $invoice_id, $parent_id, true))
+        {
+          // project account is fully funded: do a direct transfer
+          Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+        }
+        else
+        {
+          // project account has a pending amount: queue up the rest
+          // and transfer the balance.
+          if (Ledger::gt($balance, 0))
+          {
+            $amounts_balance = $this->totalAmountParts($assignment, $balance);
+            $this->transferEscrowFunds($assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id);
+            Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+          }
+
+          $escrow_ok = false;
+        }
+
+      }
+
+    }
+
+    $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+    $invoice->setStatus($status);
+    $invoice->save();
+  }
+
+  /**
    * payments come from the escrow account first, and then from a
    * addEscrowFunds operation if there are not enough funds
    */
@@ -761,69 +834,7 @@ class Assignments extends CI_Controller {
           $this->invoice->status = Ledger::$_STATUS['pending'];
           $this->invoice->save();
 
-          // See if there are enough funds in escrow.  If there are not
-          // enough funds, we need to fund the project account.
-          $employer_id = $this->assignment->job()->owner_id;
-          $freelancer_id = $this->assignment->provider_id;
-          $project_id = $this->assignment->project_get_project_id();
-
-          $balance = Ledger::balance($employer_id, $project_id);
-          $amounts = $this->rawAmountParts($this->assignment, $amount);
-          $invoice_id = $this->invoice->id;
-          $parent_id = null;
-
-          $escrow_ok = true;
-          if (Ledger::ge($balance, $amounts->total))
-          {
-            // enough funds in escrow: do a direct transfer
-            $this->transferEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id);
-            Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-          }
-          else
-          {
-            // not enough funds in escrow: transfer into escrow first
-            // - ignore differences of $0.01 or less
-            $amount_diff = $amounts->total - $balance;
-            if (Ledger::le($amount_diff, 0.01))
-            {
-              // try direct transfer with raw amount - $0.01
-              $amounts = $this->rawAmountParts($this->assignment, $amount - 0.01);
-              $this->transferEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id);
-              Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-            }
-            else
-            {
-              $amounts_diff = $this->totalAmountParts($this->assignment, $amount_diff);
-
-              if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', $invoice_id, $parent_id, true))
-              {
-                // project account is fully funded: do a direct transfer
-                Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-              }
-              else
-              {
-                // project account has a pending amount: queue up the rest
-                // and transfer the balance.
-                if (Ledger::gt($balance, 0))
-                {
-                  $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
-                  $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id);
-                  Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-                }
-
-                $escrow_ok = false;
-              }
-
-            }
-
-          }
-
-          if ($this->invoice->read($invoice_id))
-          {
-            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-            $this->invoice->setStatus($status);
-            $this->invoice->save();
-          }
+          $this->handlePayment($this->assignment, $this->invoice, $amount, $note);
 
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
 
@@ -1229,66 +1240,23 @@ class Assignments extends CI_Controller {
           return;
         }
 
-        Ledger::markTransferCompleted($transaction_id);
-
-        // get values
-        $amount = $transaction_pair[0]->debit;
-        $note = $transaction_pair[0]->note;
-        $invoice_id = $transaction_pair[0]->invoice_id;
-        $parent_id = $transaction_pair[0]->parent_id;
-
-        // See if there are enough funds in escrow.  If there are not
-        // enough funds, we need to fund the project account.
-        $employer_id = $this->assignment->job()->owner_id;
-        $freelancer_id = $this->assignment->provider_id;
-        $project_id = $this->assignment->project_get_project_id();
-
-        $balance = Ledger::balance($employer_id, $project_id);
-        $amounts = $this->totalAmountParts($this->assignment, $amount);
-        $escrow_ok = true;
-        if (Ledger::ge($balance, $amounts->total))
-        {
-          // enough funds in escrow: do a direct transfer
-          $this->transferEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id);
-          Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-        }
-        else
-        {
-          // not enough funds in escrow: transfer into escrow first
-          $amount_diff = $amounts->total - $balance;
-          $amounts_diff = $this->totalAmountParts($this->assignment, $amount_diff);
-          if ($this->addEscrowFunds($this->assignment, $amounts_diff->raw, $note . ' (funding)', $invoice_id, $parent_id, true))
-          {
-            // project account is fully funded: do a direct transfer
-            Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-          }
-          else
-          {
-            // project account has a pending amount: queue up the rest
-            // and transfer the balance.
-            if (Ledger::gt($balance, 0))
-            {
-              $amounts_balance = $this->totalAmountParts($this->assignment, $balance);
-              $this->transferEscrowFunds($this->assignment, $amounts_balance->raw, $note, $invoice_id, $parent_id);
-              Ledger::withdrawProject($amounts_balance->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
-            }
-
-            $escrow_ok = false;
-          }
-
-        }
-
         if ($this->invoice->read($transaction_pair[0]->invoice_id))
         {
-          $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-          $this->invoice->setStatus($status);
-          $this->invoice->save();
+          $amount = $transaction_pair[0]->debit;
+          $note = $transaction_pair[0]->note;
+          $parent_id = $transaction_pair[0]->parent_id;
+
+          $amounts = $this->totalAmountParts($this->assignment, $amount);
+
+          $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
+          Ledger::markTransferCompleted($transaction_id);
+
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+
+          $this->load->model('notification', 'notification', true);
+          $this->notification->acceptPayment($this->assignment, $amounts->raw);
         }
 
-        $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->acceptPayment($this->assignment, $amounts->raw);
       }
       else
       {
@@ -1377,10 +1345,12 @@ class Assignments extends CI_Controller {
         {
           // reason was 'completed'
 
+          // create an array of invoice id => amount
+
           // complete all proposed transactions
           $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
           Ledger::markTransferCompleted($proposed_ids);
-          Invoice::cancelByTransactionId($proposed_ids);
+          Invoice::completeByTransactionId($proposed_ids);
 
           // create a new transaction of total amount
           $unapproved = $data['ledger']->proposed->raw + $data['ledger']->escrow_payment_nooverlap->raw;
