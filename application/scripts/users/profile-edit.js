@@ -121,7 +121,7 @@ function submitForm(cancel, forceClose) {
        if(data.success == true) {
         
         section.parents('#sub-section').find('#add-message').addClass('hidden');
-        var new_skill = data.new_skill || 0;
+        var new_skill = data.new_skill || true;
         
         if(data.empty == true)
           section.find('a.icon-profile-add#edit-info').show();
