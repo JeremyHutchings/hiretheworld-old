@@ -1326,7 +1326,21 @@ class Users extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as a contractor before editing your employment history.');
+      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
+      redirect('users/login');
+    }
+  }
+
+  public function updateFeaturedPortfolio()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $data['user'] = $this->auth_user;
+      $this->load->view('profile/featuredPortfolio', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
     }
   }

@@ -79,6 +79,8 @@ function deleteSection(name, section, id) {
       }
        
       updateChecklist();
+      if(name == 'portfolio')
+          updateFeaturedPortfolio();
 
       if(name == 'skills')
         arrangeSkills()
@@ -148,6 +150,9 @@ function submitForm(cancel, forceClose) {
           skillEditCSS(false);
           arrangeSkills()
         }
+        if(name == 'portfolio')
+          updateFeaturedPortfolio();
+
         updateChecklist();
       }
       else {
@@ -328,6 +333,12 @@ function updateChecklist() {
     $('li.checklist-item').slice(4).hide();
     var w = $(".progressFill").parent().width()*$("#completeness").val()/100.0;
     $(".progressFill").width(w).show();
+  });
+}
+
+function updateFeaturedPortfolio() {
+  $.get($('#base_url').val()+'users/updateFeaturedPortfolio', function(data) {
+    $('div#portfolio-sidebar-container').html(data);
   });
 }
 

@@ -55,30 +55,6 @@
        $this->load->view('profile/checklist') ?>
 </div>
 
-<? if (!empty($portfolio)): ?>
-  <div class ="span-7 portfolio" id = "sidebar-container">
-    <div class = "span-7 header-lg header">
-      <div class = "prepend-half">Portfolio</div>
-    </div>
-    <div class="span-7 align-center last">
-      <? $featuredItem = portfolio::featuredItem($user); ?>
-      <!-- <ul>
-        <li class="portfolioPlaceholder"></li>
-        <li class="portfolioPlaceholder"></li>
-        <li class="portfolioPlaceholder"></li>
-        <li class="portfolioPlaceholder"></li>
-      </ul> -->
-
-      <div class = "portfolioFrame center prepend-top">
-        <? if( $featuredItem->exists() ): ?>
-          <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_THUMB_BUCKET.'/'.$featuredItem->id.'.png') ?>"  class="portfolioFeatured" />
-        <? endif ?>
-      </div>
-    </div>
-    <div class="span-6 align-right last prepend-third">
-      <a href="#" class = "view-tabs" id = "portfolio">
-      <b>View entire Portfolio</b>
-      </a>
-    </div>
-  </div>
-<? endif ?>
+<div class ="span-7" id = "portfolio-sidebar-container">
+  <? $this->load->view('profile/featuredPortfolio') ?>
+</div>
