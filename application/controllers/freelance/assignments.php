@@ -1350,6 +1350,7 @@ class Assignments extends CI_Controller {
           // complete all proposed transactions
           $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
           $transaction_pairs = Ledger::listTransactionPairs($proposed_ids);
+          $transaction_pairs = ($transaction_pairs === false) ? array() : $transaction_pairs;
           foreach ($transaction_pairs as $transaction_pair)
           {
             if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))

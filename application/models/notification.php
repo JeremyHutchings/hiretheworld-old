@@ -853,7 +853,7 @@ class Notification extends BaseModel
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);
         if( $this->user()->owns( $ci->$name ) )
-          return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread', true);
+          return site_url('freelance/jobs/applicants/'.$comment->job_id, true);
         else
           return site_url('freelance/applications/view/'.$comment->job_id.'/#interview-thread', true);
       break;
@@ -1250,12 +1250,12 @@ class Notification extends BaseModel
     if( $author->owns($job) )
     {
       $data['user'] = $application->provider();
-      $data['redirect_link'] = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
+      $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
     else
     {
       $data['user'] = $job->owner();
-      $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
+      $data['redirect_link'] = 'freelance/jobs/applicants/'.$job->id;
     }
     $comment->logClassMessage(Comment::$_LOG_TYPES['chat_message'], json_encode(array('job_id' => $data['job']->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $data['sender']->id)));
     $this->event('17', 'freelance', $data);

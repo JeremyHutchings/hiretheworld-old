@@ -615,7 +615,7 @@ class Applications extends CI_Controller {
       {
         $a = '<a href="' . site_url('/financials/payments/'). '">';
         $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
-        redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+        redirect('freelance/jobs/applicants/'.$job_id);
       }
 
     }
