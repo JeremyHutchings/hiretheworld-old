@@ -244,7 +244,7 @@ class Scripts extends CI_Controller {
   function saveContest($contestId)
   {
     $this->load->model('project');
-    $this->project->read($projectId);
+    $this->project->read($contestId);
     $this->project->save();
   }
 
