@@ -119,6 +119,7 @@ function submitForm(cancel, forceClose) {
        if(data.success == true) {
         
         section.parents('#sub-section').find('#add-message').addClass('hidden');
+        var new_skill = data.new_skill || 0;
         
         if(data.empty == true)
           section.find('a.icon-profile-add#edit-info').show();
@@ -134,7 +135,7 @@ function submitForm(cancel, forceClose) {
         }
         else if(section.attr('id') == 'body-edit')
             section.prev('#body').show().replaceWith(data.view);
-        else if(section.attr('id') == 'body-add')
+        else if(section.attr('id') == 'body-add' && new_skill)
             section.parents('div#sub-section').show().append(data.view);
 
         section.hide().html('');

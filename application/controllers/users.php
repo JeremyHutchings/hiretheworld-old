@@ -621,7 +621,6 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
-      $data['currentSkill'] = $this->db->select('count(*) cnt')->where(array('skill_id' => $this->input->post('skill_id'), 'user_id' => $this->auth_user->id))->get('users_skills')->row()->cnt;
       $skill_status = $this->auth_user->saveSkill(
         $this->input->post('skill'),
         array(
@@ -635,6 +634,7 @@ class Users extends CI_Controller {
       $data['level'] = $this->input->post('level');
       $data['id'] = $skill_status['skill_id'];
       $data['skill'] = $this->input->post('skill');
+      $data['new_skill'] = $skill_status['new_skill'];
       $ret = array(
         'success'   => true,
         'new_skill' => $skill_status['new_skill'],

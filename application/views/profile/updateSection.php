@@ -8,7 +8,7 @@
   <? if($bodyedit): ?><div class="left highlight hidden" id="body-edit"></div><? endif ?>
 <? endif ?>
 <? elseif($section == 'skills'): ?>
-<? if($currentSkill == 0): ?>
+<? if($new_skill): ?>
 <div id="skills-table-row">
   <div id="skills-holder">
 <? endif ?>
@@ -17,7 +17,7 @@
       <h5 class = "span-4 last"><?= $skill ?></h5>
       <div><?= skillRating(round($level)) ?></div>
     </div>
-<? if($currentSkill == 0): ?>
+<? if($new_skill): ?>
     <div class = "span-15 highlight hidden" id = "body-edit"></div>
   </div>
 </div>
