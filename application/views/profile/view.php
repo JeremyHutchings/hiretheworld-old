@@ -10,12 +10,12 @@
           </div>
         <? endif ?>
         <? if($numberOfActivities > 0): ?>
-          <div class = "span-16 page-container <?= $numberOfActivities == 0 ? 'hidden' :''  ?>" id = "feedback">
+          <div class = "span-16 page-container <?= !$user->overviewEmpty() || $numberOfActivities == 0 ? 'hidden' :''  ?>" id = "feedback">
             <? $this->load->view('profile/feedback') ?>
           </div>
         <? endif ?>
         <? if(!empty($portfolio)): ?>
-          <div class = "span-16 page-container <?= empty($portfolio) ? 'hidden' :''  ?>" id = "portfolio">
+          <div class = "span-16 page-container <?= !$user->overviewEmpty() || $numberOfActivities != 0 || empty($portfolio) ? 'hidden' :''  ?>" id = "portfolio">
             <? $this->load->view('profile/portfolio') ?>
           </div>
         <? endif ?>
