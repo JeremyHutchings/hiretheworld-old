@@ -33,7 +33,6 @@ function updateSection(section, name, id) {
 
     $('a.btn-submit-'+name).click(function(ev){
       ev.preventDefault();
-      skillEditCSS(false);
       submitForm();
     });
 
@@ -145,6 +144,7 @@ function submitForm(cancel, forceClose) {
         
         if(name == 'skills') {        
           updateFeaturedSkills();
+          skillEditCSS(false);
           arrangeSkills()
         }
         updateChecklist();
@@ -278,6 +278,7 @@ function arrangeSkills() {
   var prev = null;
   $('.skills-section').find('div#skills-holder').each(function(){
     if(prev == null) { prev = this; return; }
+    var temp = $.trim($(prev).html());
     if($.trim($(prev).html()) == '') {
       $(prev).html($(this).html());
       $(this).html('');
@@ -302,12 +303,20 @@ function skillEditCSS(add) {
   if(!currentForm.section.parent().is("#skills-holder")) return;
   if(add) {
     currentForm.section.parent().prev().css('display', 'block');
+    currentForm.section.parent().prev().css('width', '300px')
     currentForm.section.parent().css('display', 'block');
+    currentForm.section.parent().css('width', '600px');
     currentForm.section.parent().next().css('display', 'block');
+    currentForm.section.parent().next().css('width', '300px');
+    currentForm.section.parent().parent().css('display', 'block');
   } else {
     currentForm.section.parent().prev().css('display', 'table-cell');
+    currentForm.section.parent().prev().css('width', '300px');
     currentForm.section.parent().css('display', 'table-cell');
+    currentForm.section.parent().css('width', '300px');
     currentForm.section.parent().next().css('display', 'table-cell');
+    currentForm.section.parent().next().css('width', '300px');
+    currentForm.section.parent().parent().css('display', 'table-row');
   }
 }
 

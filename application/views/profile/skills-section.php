@@ -47,7 +47,7 @@
             <div class = "skills-container"  id = "body">
               <?= form_hidden('field_id', $skill->id) ?>
               <h5 class = "span-4 last"><?= $skill->_html->name ?></h5>
-              <div class="left"><?= skillRating(round($skill->level)) ?></div>
+              <div><?= skillRating(round($skill->level)) ?></div>
             </div>
             <? if( $edit ): ?>
             <div class = "span-15 highlight hidden" id = "body-edit"></div>

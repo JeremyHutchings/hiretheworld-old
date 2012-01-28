@@ -253,7 +253,6 @@ div .divider {
   width: 270px;
   position: relative;
   z-index: 0;
-  display: table-row;
 }
 
 #profile #body-edit.highlight, #profile #body-add.highlight
@@ -347,6 +346,12 @@ div .divider {
 {
   margin-bottom: 10px;
 }
+
+#profile #section-container.skills #body
+{
+  float:none;
+}
+
 
 #profile #body.highlight
 {
@@ -706,7 +711,7 @@ a.button.yellow
 #profile #skills-holder {
   display: table-cell;
   vertical-align: top;
-  width: 300px;
+  min-width: 300px;
 }
 
 #profile #add-info.portfolio-upload.hidden {
@@ -754,4 +759,8 @@ a.button.yellow
 
 #profile  #sidebar .action-tab.hidden {
   display: none;
+}
+
+#profile #section-container.skills #skills-table-row {
+  width:601px;
 }

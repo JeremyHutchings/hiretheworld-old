@@ -8,16 +8,20 @@
   <? if($bodyedit): ?><div class="left highlight hidden" id="body-edit"></div><? endif ?>
 <? endif ?>
 <? elseif($section == 'skills'): ?>
+<? if($currentSkill == 0): ?>
 <div id="skills-table-row">
   <div id="skills-holder">
+<? endif ?>
     <div class = "skills-container"  id = "body">
       <?= form_hidden('field_id', $id) ?>
       <h5 class = "span-4 last"><?= $skill ?></h5>
-      <div class="left"><?= skillRating(round($level)) ?></div>
+      <div><?= skillRating(round($level)) ?></div>
     </div>
+<? if($currentSkill == 0): ?>
     <div class = "span-15 highlight hidden" id = "body-edit"></div>
   </div>
 </div>
+<? endif ?>
 
 <? elseif($section == 'employment'): ?>
 <div class="span-15" id = "body">

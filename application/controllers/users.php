@@ -621,6 +621,7 @@ class Users extends CI_Controller {
   {
     if($this->auth_user->loggedIn())
     {
+      $data['currentSkill'] = $this->db->select('count(*) cnt')->where(array('skill_id' => $this->input->post('skill_id'), 'user_id' => $this->auth_user->id))->get('users_skills')->row()->cnt;
       $skill_status = $this->auth_user->saveSkill(
         $this->input->post('skill'),
         array(
@@ -639,7 +640,7 @@ class Users extends CI_Controller {
         'new_skill' => $skill_status['new_skill'],
         'id'        => $data['id'],
         'view'      => $this->load->view('profile/updateSection', $data, true)
-      );
+        );
       $this->auth_user->updateProfileCompleteness();
     }
     else
