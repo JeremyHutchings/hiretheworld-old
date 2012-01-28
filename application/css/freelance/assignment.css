@@ -529,6 +529,23 @@ img.badge {
   width: 10px;
 }
 
+/* sub-description */
+.detail-hr
+{
+  margin: 4px 0px 4px 0px;
+
+  height: 1px;
+  border: 1px solid #dddddd;
+  border-width: 1px 0px 0px 0px;
+}
+
+.detail-description {
+}
+
+.detail-amount {
+  float: right;
+}
+
 /*----------------------------------------
  *
  * escrow pages layout

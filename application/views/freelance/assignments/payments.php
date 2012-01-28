@@ -165,42 +165,42 @@
       ?>
         <tr>
           <td class="t-date"><?= date_format(new DateTime($modified), 'M d, Y, h:ia') ?></td>
-          <td class="t-description"><?= $description ?></td>
+          <td class="t-description">
+            <?= $description ?>
+            <div class="detail-subsection hidden">
+              <div class="detail-hr">&nbsp;</div>
+              <?
+                $details = array();
+
+                // show detail lines
+                $details[] = array('Payment to Freelancer', $invoice->amt_freelancer);
+                $details[] = array('HiretheWorld fee', $invoice->amt_htw);
+                $details[] = array('Taxes', $invoice->amt_tax);
+
+                foreach ($details as $detail)
+                {
+                  $detail_description = $detail[0];
+                  $detail_amount = $detail[1];
+
+                  if ($detail_amount > 0)
+                  {
+              ?>
+                    <div class="detail-description"><?= $detail_description ?>
+                      <div class="detail-amount"><?= money($detail_amount) ?></div>
+                    </div>
+              <?
+                  } // if (detail values > 0)
+
+                } // foreach ($details)
+              ?>
+            </div>
+          </td>
           <td class="t-action"><?= $action_field ?></td>
           <td class="t-money"><?= $escrow_amount_field ?></td>
           <td class="t-money"><?= $paid_amount_field ?></td>
-          <td class="t-expand"><img src="<?= site_url("application/images/icon/expand.png") ?>"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="hidden"></td>
+          <td class="t-expand"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
         </tr>
       <?
-          //$detail_in = (empty($escrow_amount)) ?
-
-          // show detail lines
-          $details[] = array('Payment to Freelancer', 0, 1);
-          $details[] = array('HiretheWorld fee', 0, 1);
-          $details[] = array('Taxes', 0, 1);
-
-          foreach ($details as $detail)
-          {
-            $detail_description = $detail[0];
-            $detail_in = $detail[1];
-            $detail_out = $detail[2];
-
-            if (($detail_in > 0) || ($detail_out > 0))
-            {
-      ?>
-        <tr>
-          <td class="t-date">&nbsp;</td>
-          <td class="t-description"><?= $detail_description ?></td>
-          <td class="t-action">&nbsp;</td>
-          <td class="t-money"><?= ($detail_in > 0) ? money($detail_in) : '&nbsp;' ?></td>
-          <td class="t-money"><?= ($detail_out > 0) ? money($detail_out) : '&nbsp;' ?></td>
-          <td class="t-expand"><img src="<?= site_url("application/images/icon/expand.png") ?>"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="hidden"></td>
-        </tr>
-      <?
-            } // if (detail values > 0)
-
-          } // foreach ($details)
-
         } // foreach ($transaction_pairs)
       ?>
     </tbody>

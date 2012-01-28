@@ -123,4 +123,19 @@ $(function()
   // initialize memo counters
   $('textarea.payment-memo').keyup(countChars).keyup();
 
+  // expand and collapse buttons
+  $('.workroom .t-expand .expand-button').click(function() {
+    var tr = $(this).closest('tr');
+    $('.expand-button', tr).hide();
+    $('.collapse-button', tr).show();
+    $('.t-description .detail-subsection', tr).show();
+  });
+
+  $('.workroom .t-expand .collapse-button').click(function() {
+    var tr = $(this).closest('tr');
+    $('.expand-button', tr).show();
+    $('.collapse-button', tr).hide();
+    $('.t-description .detail-subsection', tr).hide();
+  });
+
 });
