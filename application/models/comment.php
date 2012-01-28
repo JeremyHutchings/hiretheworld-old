@@ -285,6 +285,7 @@ class Comment extends BaseModel
   {
     $this->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
     $this->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
+    $this->db->select('users.avatar_type, MD5(LOWER(users.email_address)) as gravatar_identifier, (users.user_type_id=3) as isAdmin');
     return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 
