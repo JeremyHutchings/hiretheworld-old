@@ -122,6 +122,7 @@ class Applications extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
+      $data['fileObject'] = $this->file;
 
       $this->load->view('freelance/chat/comment-thread', $data);
     }
@@ -431,6 +432,19 @@ class Applications extends CI_Controller {
         $success = $ret['success'];
       }
 
+      if(is_array($success))
+      {
+        $is_success=true;
+        $file_list = 's:';
+        foreach ($success as $key => $value) {
+          if(!$value){
+            $is_success=false;
+            $file_list=$file_list.' '.$ret['file']['name'][$key];
+          }
+        }
+        $success=$is_success;
+      }
+
       if( $success )
       {
         return array('success' => true);
@@ -440,7 +454,7 @@ class Applications extends CI_Controller {
         return array(
           'success' => false,
           'action' => 'error',
-          'message' => 'There was a problem uploading the file.'
+          'message' => 'There was a problem uploading the file'.$file_list
         );
       }
     }
@@ -483,7 +497,6 @@ class Applications extends CI_Controller {
     //if array, trim array
     if(is_array($_FILES['attachment']['name']))
     {
-      $empty_array= true;
       foreach ($_FILES['attachment'] as $key => $value) {
         foreach ($value as $key2 => $value2) {
           if(trim($value2) == ''){
@@ -492,9 +505,13 @@ class Applications extends CI_Controller {
           }
         }
       }
+      $empty_files=!empty($_FILES['attachment']['name']);
+    }
+    else{
+      $empty_files= trim($_FILES['attachment']['name']) != '';
     }
 
-    if( trim($this->input->post('body')) != '' or !empty($_FILES['attachment']['name']))
+    if( trim($this->input->post('body')) != '' or $empty_files)
     {
       $ret = $this->saveComment();
 

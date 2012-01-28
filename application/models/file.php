@@ -215,7 +215,14 @@ class File extends BaseModel
   public static function bulkUpload($field, $source, $purpose, $allowedTypes = '*')
   {
       $file_array = $_FILES[$field];
-      $response_list = array();
+      $response_list = array(
+        'success' => array(),
+        'file'    => array(
+          'link'    => array(),
+          'id'      => array(),
+          'name'    => array()
+        )
+      );
       for ($i = 0; $i < count($file_array['tmp_name']); $i++)
          {
             // Give it a name not likely to already exist!
@@ -230,11 +237,15 @@ class File extends BaseModel
             );
             $ci = & get_instance();
             $ci->load->model('file');
-            $response_list[] = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
+
+            $response = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
+            $response_list['success'][] = $response['success'];
+            $response_list['file']['link'][] = $response['file']['link'];
+            $response_list['file']['id'][] = $response['file']['id'];
+            $response_list['file']['name'][] = $response['file']['name'];
 
          }
-         var_dump($response_list);
-         return $response_list[0];
+         return $response_list;
   }
 
   /**

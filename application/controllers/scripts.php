@@ -65,18 +65,18 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function copyFilesComments()
-  {
-    set_time_limit( 300 );
-    ini_set('memory_limit', '128M');
+  // function copyFilesComments()
+  // {
+  //   set_time_limit( 300 );
+  //   ini_set('memory_limit', '128M');
 
-    $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('comments')->result();
+  //   $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('comments')->result();
 
-    foreach ( $result as $comment )
-    {
-      $this->db->insert('files', array('name'=>$comment->file, 'hashed_name'=>$comment->file, 'source_id'=>$comment->id, 'date'=>$comment->date, 'type'=>9, 'deleted'=>0));
-    }
-  }
+  //   foreach ( $result as $comment )
+  //   {
+  //     $this->db->insert('files', array('name'=>$comment->file, 'hashed_name'=>$comment->file, 'source_id'=>$comment->id, 'date'=>$comment->date, 'type'=>9, 'deleted'=>0));
+  //   }
+  // }
 
   function copyFilesPortfolio()
   {
@@ -250,7 +250,7 @@ class Scripts extends CI_Controller {
       $this->htw_user->read($user->id);
       $this->htw_user->recordSystemMessageAction('complete_subscription', 'close');
       echo $user->id;
-    }   
+    }
   }
 
   function sendMail()

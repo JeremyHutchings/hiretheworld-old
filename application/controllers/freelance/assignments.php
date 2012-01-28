@@ -163,6 +163,7 @@ class Assignments extends CI_Controller {
       }
 
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
 
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
@@ -170,6 +171,7 @@ class Assignments extends CI_Controller {
       $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
+      $data['fileObject'] = $this->file;
 
       $data['assets'] = get_assets('freelance/assignments/discussion');
       $data['section'] = 'discussion';

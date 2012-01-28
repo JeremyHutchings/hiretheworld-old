@@ -1,21 +1,9 @@
 <a href="#" class="btn-upload action small right span-3">Upload Files</a>
 <div id="uploads" class="hidden span-17 prepend-1 append-1">
-  <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/contractCommentSubmit').$assignment->id ?>" method="post" enctype="multipart/form-data">
-  <?= form_hidden('assignment_id', $assignment->id) ?>
-  <?= form_hidden('application_id', $application->id) ?>
-  <?= form_hidden('job_id', $job->id) ?>
-  <div class="message-box">
-    <?= form_label('Message','body') ?>
-    <div><?= form_textarea('body', set_value('body'), 'class="body" id="file-upload"') ?></div>
-
-    <div class="span-12 last fileinputs">
-      <div id="file"><input name = "attachment[]" type="file" class="file" /></div>
-    </div>
-
-    <a class="btn-submit action small right" href="#" >Upload</a>
-    <div class = "red bold" id = "error-box">&nbsp</div>
+  <div id="ajax-loader-local" class="noprint hidden">
+    <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
   </div>
-</form>
+  <? $this->load->view('chat/message-box'); ?>
 </div>
 <div id="files" class="span-17 prepend-1 append-1">
   <? $files = $this->comment->application( $application ) ?>
@@ -58,19 +46,19 @@
     <? endforeach ?>
 
     <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
-      <? if( $comment->file()->exists() ): ?>
-      <tr>
-        <td class="t-user">
-          <?= $comment->author()->_html->displayName(false) ?>
-        </td>
-        <td class="t-date date">
-          <?= date_format(new DateTime($comment->date), 'M d, Y, h:ia') ?>
-        </td>
-        <td class="t-file">
-          <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "<?= $comment->file()->iconClass() ?>" target = "_blank"><?= $comment->file()->name ?></a>
-        </td>
-      </tr>
-      <? endif ?>
+      <? foreach( $comment->files() as $file ): $file = $fileObject->load( $file ) ?>
+        <tr>
+          <td class="t-user">
+            <?= $comment->author()->_html->displayName(false) ?>
+          </td>
+          <td class="t-date date">
+            <?= date_format(new DateTime($comment->date), 'M d, Y, h:ia') ?>
+          </td>
+          <td class="t-file">
+            <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" id = "comment-file" class = "<?= $file->iconClass() ?>" target = "_blank"><?= $file->name ?></a>
+          </td>
+        </tr>
+      <? endforeach ?>
     <? endforeach ?>
     </tbody>
   </table>
