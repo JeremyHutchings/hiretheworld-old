@@ -10,7 +10,7 @@
           <div class="span-3 bold last">Average Rating</div>
           <? $feedback = $user->feedbackFull() ?>
           <? $stars = 0 ?>
-          <div class = "span-7 hidden" id = "star-ratings">
+          <div class = "span-7 hidden star-ratings">
             <? foreach ($feedback as $cur): ?>
               <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
                 <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
@@ -23,9 +23,9 @@
             <? endforeach ?>
           </div>
           <? if(count($feedback) > 0): ?>
-            <div id="detail-star-rating" class="span-3 align-right"><?= starRating(round($stars/count($feedback))) ?></div>
+            <div class="span-3 align-right detail-star-rating"><?= starRating(round($stars/count($feedback))) ?></div>
           <? else: ?>
-            <div id="detail-star-rating" class="span-3 align-right"><?= starRating(0) ?></div>
+            <div class="span-3 align-right detail-star-rating"><?= starRating(0) ?></div>
           <? endif ?>
         </div>
       </div>
