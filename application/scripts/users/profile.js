@@ -1,7 +1,7 @@
 $(function(){
   $('ul#tabs li#overview').addClass('current');
 
-  $('a.portfolio-detail').click(function(ev){
+  $('a.portfolio-detail').live('click', function(ev){
     ev.preventDefault();
     var id = $(this).parents('.portfolio-box').find('input[name="field_id"]').val();
     var parent = $(this).parents('#section-container');

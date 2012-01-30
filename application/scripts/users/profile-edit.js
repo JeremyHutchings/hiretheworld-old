@@ -365,7 +365,7 @@ function updateFeaturedSkills() {
 $(function(){
   $.ajaxSetup({ cache: false }); // Fix IE Bug
   
-  $('ul#tabs li').click(function(ev){
+  $('ul#tabs li').live('click', function(ev){
     var name = $(this).attr('id');
     if(name == "portfolio")
       $('#sidebar .portfolio-upload').show();
@@ -653,7 +653,7 @@ $(function(){
     closeOther();
   });
   
-  $('a.portfolio-detail').click(function(ev){
+  $('a.portfolio-detail').live('click', function(ev){
     closeOther();
   });
 })
