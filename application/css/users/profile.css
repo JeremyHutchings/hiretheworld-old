@@ -269,6 +269,10 @@ div .divider {
   height: 80px;
 }
 
+#profile .highlight.append-bottom{
+  margin-bottom: 1.5em;
+}
+
 #profile .highlight{
   border: solid 2px #0978BE;
   background-color: #B0E0FF;
