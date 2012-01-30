@@ -1067,8 +1067,7 @@ class Users extends CI_Controller {
       $data['portfolio'] = $this->portfolio;
       $ret = array(
         'success' => true,
-        'view' => htmlentities("<div> HERE </div>")
-        //'view' => $this->load->view('profile/updateSection', $data, true)
+        'view' => $this->load->view('profile/updateSection', $data, true)
       );
       $this->auth_user->updateProfileCompleteness();
     }
@@ -1079,8 +1078,6 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    error_log("here");
-    //error_log(json_encode($ret));
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
   }
 

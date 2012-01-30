@@ -84,8 +84,8 @@ class Portfolio extends BaseModel
    */
   public function file()
   {
-    $index = '_file_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    $index = '_file_portfolio_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
       $ci = & get_instance();
       $file = $ci->load->model_temp('file');

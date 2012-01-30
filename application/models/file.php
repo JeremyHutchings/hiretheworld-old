@@ -169,11 +169,9 @@ class File extends BaseModel
 
     $ci = &get_instance();
     $ci->load->library('upload', $config);
-    $ci->load->model('file');
 
     if( !$ci->upload->do_upload($field) )
     {
-      error_log('ads');
       $response = array(
         'success' => false,
         'error'   => 'file-upload',

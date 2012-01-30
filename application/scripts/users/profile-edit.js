@@ -118,7 +118,6 @@ function submitForm(cancel, forceClose) {
   form.ajaxSubmit({
     dataType: 'json',
     success: function(data) {
-        alert(data);
        if(data.success == true) {        
         section.parents('#sub-section').find('#add-message').addClass('hidden');
         var new_skill = data.new_skill || true;
@@ -136,9 +135,9 @@ function submitForm(cancel, forceClose) {
           section.parents('#sub-section').find('#add-message').show();
         }
         else if(section.attr('id') == 'body-edit')
-            section.prev('#body').show().replaceWith(data.view);
+          section.prev('#body').show().replaceWith(data.view);
         else if(section.attr('id') == 'body-add' && new_skill)
-            section.parents('div#sub-section').show().append(data.view);
+          section.parents('div#sub-section').show().append(data.view);
 
         section.hide().html('');
         
@@ -654,7 +653,7 @@ $(function(){
     closeOther();
   });
   
-  $('a.portfolio-detail').click(function(ev){
+  $('a.portfolio-detail').live('click', function(ev){
     closeOther();
   });
 })

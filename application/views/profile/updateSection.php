@@ -58,6 +58,7 @@
 <?= $hourly_rate == '0.00' ? '' : '<div  id="body">$'.$hourly_rate.' USD</div>' ?>
 <? elseif($section == 'keywords'): ?>
 <?= empty($keyword_description_html) ? '' : '<div itemprop="description"  class = "left" id = "body">'.$keyword_description_html.'</div>' ?>
+
 <? elseif($section == 'portfolio'): ?>
   <?
     $thumbBucket = portfolio::$_FILE_THUMB_BUCKET;
@@ -66,7 +67,7 @@
   <div class = "center align-center portfolio-box" id = "body">
     <?= form_hidden('field_id', $portfolio->id) ?>
     <? $thumbnail = get_link($container, $thumbBucket.'/'.$portfolio->id.'.png'); ?>
-    <?= form_hidden('link', $portfolio->file()->exists()?$portfolio->file()->link():'') ?>
+    <?= form_hidden('link', $portfolio->file()->exists() ? $portfolio->file()->link() : '') ?>
     <a href="#" class = "portfolio-detail">
       <div class = "align-center portfolioFrame">
         <img src = "<?=$thumbnail?>" />
