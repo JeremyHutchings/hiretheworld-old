@@ -118,8 +118,8 @@ function submitForm(cancel, forceClose) {
   form.ajaxSubmit({
     dataType: 'json',
     success: function(data) {
-       if(data.success == true) {
-        
+        alert(data);
+       if(data.success == true) {        
         section.parents('#sub-section').find('#add-message').addClass('hidden');
         var new_skill = data.new_skill || true;
         
@@ -169,6 +169,7 @@ function submitForm(cancel, forceClose) {
     error:function (xhr, textStatus, thrownError){
       $.modal.close();
       $('div#overlay').hide();
+      alert(thrownError);
     }
   });
   currentForm.submit = false;
