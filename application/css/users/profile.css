@@ -350,11 +350,6 @@ div .divider {
   margin-left: -5px;
 }
 
-#profile #section-container.employment #body, #profile #section-container.education #body
-{
-  margin-bottom: 10px;
-}
-
 #profile #section-container.skills #body
 {
   float:none;
