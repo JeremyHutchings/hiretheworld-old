@@ -33,7 +33,7 @@
     <? endif ?>
     <? if( $educations ): ?>
       <? foreach($educations as $education): $education = $educationObject->load($education) ?>
-        <div class="span-15" id = "body">
+        <div class="span-15 append-bottom" id = "body">
           <?= form_hidden('field_id', $education->id) ?>
           <h4 class="span-9" id = "school"><?= $education->_html->school ?></h4>
           <div class="span-6 align-right last">

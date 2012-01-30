@@ -218,7 +218,7 @@ div .divider {
 }
 
 #profile div#tabs-container {
-  height:43px;
+  height:41px;
 }
 
 #profile #feedback-list {
@@ -245,14 +245,15 @@ div .divider {
   margin-left: 20px;
 }
 
-#profile .skills-container {
-  padding: 0px 10px 10px 0px;
+#profile #body.skills-container {
+  padding: 10px 10px 10px 10px;
   float: left;
   margin-bottom: 12px;
   margin-right: 20px;
   width: 270px;
   position: relative;
   z-index: 0;
+  height: 20px;
 }
 
 #profile #body-edit.highlight, #profile #body-add.highlight
