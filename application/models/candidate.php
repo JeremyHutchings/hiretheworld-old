@@ -683,6 +683,15 @@ class Candidate extends BaseModel
       $ci->notification->invitationAccepted($this);
     else
       $ci->notification->newCandidate($this);
+
+    //subscribe the user to periodic job update
+    $ci->load->model('Subscription', 'Subscription', true);
+    $ci->load->model('htw_user', 'user', true);
+
+    $ci->Subscription->add($this->provider_id, 'Job', Job::$_SUBSCRIPTION_TYPES['periodic_update'], $this->job_id, 2);
+    $ci->user->read($this->provider_id);
+    $ci->user->subscribe('62'); //New clarification is posted
+    $ci->user->subscribe('63'); //New question is posted
   }
 
   /**
@@ -693,6 +702,7 @@ class Candidate extends BaseModel
     $this->status = self::$_STATUS['withdrawn'];
     $this->save();
 
+    //TODO:: Remove subscriptions to the job
   }
 
   /**

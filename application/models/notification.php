@@ -598,7 +598,7 @@ class Notification extends BaseModel
     ),
     '62' => array(
       'parent'  => '32',
-      'email'   => 'emails/question-posted'
+      //'email'   => 'emails/question-posted'
     ),
     '63' => array(
       'parent'  => '33',
@@ -1491,12 +1491,13 @@ class Notification extends BaseModel
     $data['job'] = $job;
     $data['comment'] = $comment;
     $data['sender'] = $comment->author();
-    $data['body'] = 'New question for your "' . $job->title . '" Job';
-    $data['subject'] = 'New question for your "' . $job->title . '" Job';
+    $num_questions = $job->numberOfQuestions();
+    $data['body'] = $num_questions . ' question(s) for your "' . $job->title . '" Job';
+    $data['subject'] = $num_questions . ' question(s) for your "' . $job->title . '" Job';
     $data['isAnonymous'] = $isAnonymous;
     $data['source_id'] = $job->id;
-    $comment->logClassMessage(Comment::$_LOG_TYPES['question_posted'], json_encode(array('job_id' => $data['job']->id)));
-    $this->event('62', 'freelance', $data);
+    $job->logClassMessage(Job::$_LOG_TYPES['job_clarification_activity'], json_encode( array('job_id' => $data['job']->id, 'sender_id' => $comment->author()->id, 'comment_id'=> $comment->id, 'is_anonymous'=> $isAnonymous) ) );
+    $this->event('62', 'freelance', $data, true);
   }
 
   public function jobClarificationPosted($job, $application)
@@ -1507,7 +1508,7 @@ class Notification extends BaseModel
     $data['source_id'] = $job->id;
     $data['body'] = 'A new clarification for job '.$job->title.' has been posted';
     $data['subject'] = 'Job Clarification';
-
+    //Log is done outside, before the call, to prevent logs per number of candidates
     $this->event('63', 'freelance', $data);
   }
 
@@ -1523,8 +1524,8 @@ class Notification extends BaseModel
     $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
     $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
 
-    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode(array('comment_id' => $comment->id)));
-    $this->event('64', 'freelance', $data);
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode(array('comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )));
+    $this->event('64', 'freelance', $data, true);
   }
 
   public function filesUploaded($file)

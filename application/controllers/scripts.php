@@ -278,6 +278,14 @@ class Scripts extends CI_Controller {
     sendMassEmail('emails/tips', $data);
   }
 
+  public function subscribe($user_id, $job)
+  {
+    $this->load->model(array('Subscription', 'SystemLog', 'job', 'Comment'));
+    $this->job->read($job);
+    $this->Subscription->add($user_id, 'Job', Job::$_SUBSCRIPTION_TYPES['periodic_update'], $this->job->id, 2);
+
+   //var_dump(SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
+  }
   /*function fixNotifications()
   {
     $this->load->model('htw_user', 'user', true);

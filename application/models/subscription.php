@@ -416,7 +416,6 @@ class Subscription extends BaseModel
     // TODO: we should write sql to only pull in subscriptions that
     // haven't been run yet, but for now, we'll run through every
     // subscription record and test with function shouldRun
-
     $obj = new self();
     $table = $obj->_table;
 
@@ -486,11 +485,12 @@ class Subscription extends BaseModel
 
     $list = array();
     $subscriptions = self::getPendingSubscriptions($user_id, $object_type, $message_type);
+
     foreach ($subscriptions as $subscription)
     {
       $obj->load($subscription);
       $logEntries = $obj->getLogEntries($options);
-      $obj->setProcessed(true);  // there's a race condition here when setting the processed time
+      //$obj->setProcessed(true);  // there's a race condition here when setting the processed time
 
       // remove duplicates in return array
       // - keep a list of identities that are associated with each log
@@ -541,7 +541,7 @@ class Subscription extends BaseModel
    * @param int
    * @return bool (true if record created or modified)
    */
-  public function add($user_id, $objectClass, $messageType = 0, $objectKey = null)
+  public function add($user_id, $objectClass, $messageType = 0, $objectKey = null, $delivery_options = 0)
   {
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
@@ -569,6 +569,7 @@ class Subscription extends BaseModel
         $this->setFromObj($obj, true);
         $this->user_id = $user_id;
         $this->message_type = $messageType;
+        $this->delivery_options = $delivery_options;
       }
 
     }

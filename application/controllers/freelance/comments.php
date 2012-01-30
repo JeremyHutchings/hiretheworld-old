@@ -44,8 +44,11 @@ class Comments extends CI_Controller {
       $this->job->read($job_id);
       $this->comment->approveJobComment($this->job);
 
-      // Notify the employer that there is a new question
-      $this->notification->questionForEmployer($this->job, $this->comment, true);
+      if($this->comment->user_id != $this->job->owner()->id)
+      {
+        // Notify the employer that there is a new question
+        $this->notification->questionForEmployer($this->job, $this->comment, true);
+      }
 
       redirect($_SERVER['HTTP_REFERER']);
     }
@@ -87,6 +90,16 @@ class Comments extends CI_Controller {
     $this->comment->populate( $this->input );
     if($this->job->exists() && $this->job->isVisible())
     {
+      //Save the comment!
+      $this->comment->toJob($this->job, $anonymous);
+
+      //subscribe to this comment thread
+      $this->load->model(array('Subscription','SystemLog'));
+      //subscribe to the parent if there is any.
+      $object_key = ($this->comment->parent_id != null) ? $this->comment->parent_id : $this->comment->id;
+      $this->Subscription->add($this->comment->user_id, 'Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $object_key, 1);
+
+
       //Add the notifications
       $this->load->model('notification', 'notification', true);
       $anonymous = ($this->input->post('anonymous') == 'yes');
@@ -97,12 +110,6 @@ class Comments extends CI_Controller {
         $this->load->model('comment','parent_comment', true);
         $this->parent_comment->read($this->comment->parent_id);
         $this->notification->jobCommentReply($this->comment,$this->parent_comment, $this->job);
-
-        // If job onwer replies queue for email
-        if($this->comment->user_id == $this->job->owner()->id)
-        {
-          
-        }
       }
       else
       {
@@ -117,8 +124,12 @@ class Comments extends CI_Controller {
           $candidates = $this->candidate->get( array('job_id' => $this->job, 'status' => 'active') );
 
           //Log should be here and not in notification model, so that it is only processed once per job edit
-          $this->job->logClassMessage(Job::$_LOG_TYPES['job_clarification_posted']);
-
+          $this->job->logClassMessage(Job::$_LOG_TYPES['job_clarification_activity'], json_encode( array(
+              'job_id' => $this->job->id, 
+              'sender_id' => $this->comment->author()->id, 
+              'comment_id'=> $this->comment->id, 
+              'is_anonymous'=> $anonymous)));
+        
           foreach( $candidates as $candidate )
           {
             $this->candidate->load($candidate);
@@ -138,8 +149,6 @@ class Comments extends CI_Controller {
         $data['job'] = $this->job;
         sendEmail($data);
       }
-
-      $this->comment->toJob($this->job, $anonymous);
 
       if($anonymous)
       {

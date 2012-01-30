@@ -106,13 +106,18 @@ class Job extends BaseProject
   // All log types for this model
   /** @var static array **/
     static $_LOG_TYPES = array(
-    'expiry_date_changed'     => 10,    //Type for when the expiry date has changed
-    'pending_expiry_message'  => 11,    //Type for when the expiry date message is needing to be sent out
-    'job_has_expired'         => 12,    //Type for when job has expired
-    'admin_delete'            => 25,    //Admin deleted this job
-    'job_criteria_changed'    => 101,   //The job has been edited
-    'job_clarification_posted'=> 102,   //Job Clarification Posted
-    'new_invitee'             => 110,   //Someone has been invited to the job. Invitee id in message text
+    'expiry_date_changed'         => 10,    //Type for when the expiry date has changed
+    'pending_expiry_message'      => 11,    //Type for when the expiry date message is needing to be sent out
+    'job_has_expired'             => 12,    //Type for when job has expired
+    'admin_delete'                => 25,    //Admin deleted this job
+    'job_criteria_changed'        => 101,   //The job has been edited
+    'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
+    'new_invitee'                 => 110,   //Someone has been invited to the job. Invitee id in message text
+  );
+
+  //Subscription types
+  static $_SUBSCRIPTION_TYPES = array(
+    'periodic_update'   => 3103,    //To get an update email every 12 hours
   );
 
   /** fr_job constructor */
@@ -1072,6 +1077,12 @@ class Job extends BaseProject
 
       if( $this->save() )
       {
+        // Set owner subscription for job activity
+        $this->load->model(array('Subscription', 'SystemLog'));
+        
+        $this->Subscription->add($this->owner()->id, 'Job', SystemLog::getMessageOffset(3, slef::$_LOG_TYPES['job_clarification_activity']), $this->id, 2);
+
+        // Approve Payment Method
         $ci = & get_instance();
         $ci->load->model_only('ProjectsPaymentMethod');
 
@@ -1148,13 +1159,24 @@ class Job extends BaseProject
       if (!$isAdmin)
       {
         $conditions['comments.deleted'] = 0;
-        //$conditions['fr_job_comments.anonymous !='] = Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'];
       }
 
       $this->_comments = $this->db->select('comments.*, fr_job_comments.anonymous')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;
+  }
+
+  /**
+   * Returns number of comments on a project (Does not include replies)
+   * @return Integer
+   */
+  public function numberOfQuestions()
+  {
+    // make sure we don't count non-approved anonymous comments
+    // make sure we don't count owner's posts as "questions"
+    $this->db->where(array('fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'], 'comments.user_id !=' => $this->owner()->id ));
+    return count($this->comments());
   }
 
   /**
