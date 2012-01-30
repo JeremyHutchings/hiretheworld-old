@@ -181,7 +181,7 @@ function submitAvatar() {
       $.modal.close();
       $('div#overlay').hide();
       $.fallr('hide');
-      $('#avatar-container img').attr("src", $('#avatar-container img').attr("src") + new Date().getTime());
+      $('#avatar-container a img').attr("src", $('#avatar-container img').attr("src") + new Date().getTime());
     },
     error:function (xhr, textStatus, thrownError){
       $.modal.close();
