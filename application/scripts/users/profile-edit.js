@@ -48,7 +48,7 @@ function updateSection(section, name, id) {
       section.html('').hide();
       section.prev('#body').show();
       section.parents('div#section-container').find('a.icon').removeClass('active');
-      section.parents('div#section-container').find('div#add-message:not(.hidden)').show()
+      section.parents('div#section-container').find('div#add-message:not(.hidden)').show();
       currentForm.name = '';
       currentForm.submit = false;
     });
@@ -69,6 +69,7 @@ function deleteSection(name, section, id) {
         section.parents('#sub-section').find('#labels').hide();
         section.parents('#sub-section').find('#add-message').removeClass('hidden');
         section.parents('#sub-section').find('#add-message').show();
+        section.parents('#section-container').find('.icon-profile-add').show();
       }
 
       section.remove();
