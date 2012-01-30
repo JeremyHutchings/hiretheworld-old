@@ -46,7 +46,7 @@ class Invoice extends BaseModel
   //   3  -
   //   4  -
   //   5  -
-  //   6  -
+  //   6  - disputed
   //   7  - final payment
   //   8  - freelancer initiated
   //   9  - employer initiated
@@ -70,6 +70,7 @@ class Invoice extends BaseModel
     // freelance separated constants
     'fr_escrow'       => 0x0001,  // escrow
     'fr_payment'      => 0x0002,  // payment
+    'fr_disputed'     => 0x0040,  // disputed payment requests
     'fr_final'        => 0x0080,  // final - should be used with payment
 
     // freelance combined constants

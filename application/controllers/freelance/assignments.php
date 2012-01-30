@@ -568,6 +568,49 @@ class Assignments extends CI_Controller {
   }
 
   /**
+    * dispute a payment request
+   *
+   * A dispute is opened against a transaction id in the proposed state.
+   *
+   * $id is the id of the project
+   * $transaction_id is the transaction id under dispute
+   *
+   * @param integer
+   * @param integer
+   */
+  public function dispute($id, $transaction_id)
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($id);
+
+    if ($this->auth_user->owns($this->assignment->job()) || ($this->auth_user->id == $this->assignment->provider_id))
+    {
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/dispute');
+      $data['section'] = 'payments';
+      $data['page'] = 'dispute';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Dispute';
+      $data['page_title'] = 'Open dispute with '.$this->assignment->provider()->displayName(false);
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before opening a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
    * break down a raw amount into escrow, fee, and taxes
    *
    * Return an object with members: htw amount, escrow amount, tax,
