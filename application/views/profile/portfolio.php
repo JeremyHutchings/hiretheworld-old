@@ -39,4 +39,4 @@
 <div class = "span-16 hidden" id = "portfolio-detail">
 </div>
 
-<div id="overlay" class="overlay" style="background: black; opacity: 0.5; height: 100%; width: 100%; position: fixed; display: none; left: 0px; top: 0px; z-index: 2000; "></div>
+<div id="overlay" class="overlay"></div>

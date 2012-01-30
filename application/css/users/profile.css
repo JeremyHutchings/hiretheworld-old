@@ -764,3 +764,19 @@ a.button.yellow
 #profile #section-container.skills #skills-table-row {
   width:601px;
 }
+
+#profile #overlay {
+  background: black;
+  -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=50)";
+  filter: alpha(opacity=50);
+  -khtml-opacity: 0.5;
+  -moz-opacity: 0.5;
+  opacity: 0.5;
+  height: 100%;
+  width: 100%;
+  position: fixed;
+  display: none;
+  left: 0px;
+  top: 0px;
+  z-index: 2000;
+}
