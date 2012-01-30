@@ -84,7 +84,7 @@
         <div class = "left" itemprop="dtstart"><?= dateShort($activity->date)?></div>
         <div class = "left divider"></div>
         <div class = "left" itemprop="offers" itemscope="itemscope" itemtype="http://schema.org/Offer" itemprop="price"><?= $project->budget() ?></div>
-        <? if(isset($rating) && !empty($rating->score)): ?>
+        <? if(!empty($rating->score)): ?>
           <div class = "left divider"></div>
           <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
             <div class = "span-7 hidden" id = "star-ratings">
@@ -109,25 +109,19 @@
       </div>
     </div>
     <div class="instance-details span-13">
-      <? if(isset($rating)): ?>
-        <?
-          if($activity->user_type == 'pr')
-            echo '<strong>Employer:</strong> '. $project->owner()->user_name;
-          else
-            if($project->project_get_type() == 2 and $activity->status == 4)
-              echo '<strong>Winner:</strong> '. $rating->user_name;
-            else if($project->project_get_type() == 3 or $project->project_get_type() == 101)
-                echo '<strong>Contractor:</strong> '. $rating->user_name;
-        ?>
-        <? if(!empty($rating->score)): ?>
-          <div id="feedback-comment">
-            <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
-          </div>
-        <? else: ?>
+      <?
+        if($activity->user_type == 'pr')
+          echo '<strong>Employer:</strong> '. $project->owner()->user_name;
+        else
+          if($project->project_get_type() == 2 and $activity->status == 4)
+            echo '<strong>Winner:</strong> '. $rating->user_name;
+          else if($project->project_get_type() == 3 or $project->project_get_type() == 101)
+              echo '<strong>Contractor:</strong> '. $rating->user_name;
+      ?>
+      <? if(!empty($rating->score)): ?>
         <div id="feedback-comment">
-          Not rated yet
+          <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
         </div>
-        <? endif ?>
       <? else: ?>
       <div id="feedback-comment">
         Not rated yet

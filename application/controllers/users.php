@@ -535,14 +535,13 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-    return;
   }
 
   function processAbout()
   {
     if($this->auth_user->loggedIn())
     {
-      $this->auth_user->about == '' ? $data['bodyedit'] = true : $data['bodyedit'] = false;
+      $data['bodyedit'] = ($this->auth_user->about == '');
       $this->auth_user->about = '';
       $this->auth_user->populate($this->input);
 

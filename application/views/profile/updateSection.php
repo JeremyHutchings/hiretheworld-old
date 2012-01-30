@@ -45,7 +45,6 @@
   <div class="span-6 align-right last">
       <?= dateShort($education->start_date) ?>
       &nbsp;-&nbsp;
-      <? echo $education->end_date; ?>
       <?= ($education->end_date)?dateShort($education->end_date):'Present' ?>
       <a href = "#" class = "icon icon-profile-edit">Edit</a>
     </div>

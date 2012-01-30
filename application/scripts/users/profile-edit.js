@@ -121,9 +121,8 @@ function submitForm(cancel, forceClose) {
     success: function(data) {
        if(data.success == true) {        
         section.parents('#sub-section').find('#add-message').addClass('hidden');
-        var new_skill = data.new_skill || true;
         
-        if(data.empty == true)
+        if(data.empty)
           section.find('a.icon-profile-add#edit-info').show();
         else
           section.find('a.icon-profile-add#edit-info').hide();
@@ -137,7 +136,7 @@ function submitForm(cancel, forceClose) {
         }
         else if(section.attr('id') == 'body-edit')
           section.prev('#body').show().replaceWith(data.view);
-        else if(section.attr('id') == 'body-add' && new_skill)
+        else if(section.attr('id') == 'body-add')
           section.parents('div#sub-section').show().append(data.view);
 
         section.hide().html('');
@@ -169,7 +168,6 @@ function submitForm(cancel, forceClose) {
     error:function (xhr, textStatus, thrownError){
       $.modal.close();
       $('div#overlay').hide();
-      alert(thrownError);
     }
   });
   currentForm.submit = false;
@@ -463,7 +461,7 @@ $(function(){
     $(this).addClass('active');
   });
 
-  $('a.icon').live('mouseout', function(){ "prevent this page from creating"
+  $('a.icon').live('mouseout', function(){ 
     if($(this).hasClass('icon-profile-lock'))
       if($(this).parent().find('.privacy-setting').is(':visible'))
         return;
@@ -483,7 +481,6 @@ $(function(){
 
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
 
-    var count = target.parents('form#'+currentForm.name+'-form').length;
     if(currentForm.name != '' && currentForm.name != undefined && target.parents('form#'+currentForm.name+'-form').length == 0 && currentForm.submit)
         submitForm(true);
   });

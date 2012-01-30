@@ -4,24 +4,24 @@
   <a href="#" class="action-tab span-7 append-bottom">Invite This Contractor</a>
 <? else: ?>
   <?
-    // manually create the dropdown list here because we want to exclude users who have withdrawn
-    $filteredJobs = array();
-    foreach ($openJobs as $k => $v)
+  // manually create the dropdown list here because we want to exclude users who have withdrawn
+  $filteredJobs = array();
+  foreach ($openJobs as $k => $v)
+    if ( !isset($openRestrictedJobs[$k]) )
+    {
+      $filteredJobs[$k] = $v;
+    }
+    elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
+    {
       if ( !isset($openRestrictedJobs[$k]) )
       {
         $filteredJobs[$k] = $v;
       }
       elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
       {
-        if ( !isset($openRestrictedJobs[$k]) )
-        {
-          $filteredJobs[$k] = $v;
-        }
-        elseif ( !in_array($user->id, $openRestrictedJobs[$k]) )
-        {
-          $filteredJobs[$k] = $v;
-        }
+        $filteredJobs[$k] = $v;
       }
+    }
   ?>
   <? if(count($filteredJobs) > 1): ?>
     <a href="#" class="action-tab span-7 append-bottom invite-button">Invite This Contractor</a>

@@ -339,7 +339,7 @@ class HTW_User extends BaseModel
    */
   public function save()
   {
-    if( isset($this->first_name) && $this->show_name == 0  && !isset($this->db->select('first_name')->where(array('id' => $this->id))->get('users')->row()->first_name))
+    if( isset($this->first_name) && ($this->show_name == 0)  && !isset($this->db->select('first_name')->where(array('id' => $this->id))->get('users')->row()->first_name))
     {
       $this->show_name = 1;
     }

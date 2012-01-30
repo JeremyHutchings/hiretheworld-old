@@ -37,8 +37,8 @@
         <?= nl2br($user->_html->about) ?>
       </div>
       <? endif ?>
-      <? if($edit): ?><div class="left highlight hidden" id="body-edit"></div><? endif ?>
-      <? if($edit): ?><div id="add-message" <?= !$empty_about ? 'class="hidden"' : ''?> ><?= $this->load->view('profile/about-message'); ?></div><? endif ?>
+      <? if($edit): ?><div class="left highlight hidden" id="body-edit"></div>
+      <div id="add-message" <?= !$empty_about ? 'class="hidden"' : ''?> ><?= $this->load->view('profile/about-message'); ?></div><? endif ?>
     </div>
   </div>
 <? endif ?>
