@@ -254,7 +254,7 @@ div .divider {
   width: 270px;
   position: relative;
   z-index: 0;
-  height: 20px;
+  min-height: 20px;
 }
 
 #profile #body-edit.highlight, #profile #body-add.highlight
@@ -660,6 +660,16 @@ a.button.yellow
   font-size: 100%;
   font-weight: normal;
   margin: 0;
+  float: none;
+  display: inline-block;
+  vertical-align: top;
+}
+
+#profile .skills-container div
+{
+  float: none;
+  display: inline-block;
+  vertical-align: top;
 }
 
 #profile #body #position
