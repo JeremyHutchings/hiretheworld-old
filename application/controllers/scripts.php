@@ -244,6 +244,13 @@ class Scripts extends CI_Controller {
     $this->job->save();
   }
 
+  function saveContest($contestId)
+  {
+    $this->load->model('project');
+    $this->project->read($contestId);
+    $this->project->save();
+  }
+
   public function correctSubscription()
   {
     $this->load->model('htw_user');
