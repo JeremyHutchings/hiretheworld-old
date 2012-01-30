@@ -887,7 +887,7 @@ class Assignments extends CI_Controller {
 
           $this->handlePayment($this->assignment, $this->invoice, $amount, $note);
 
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount));
 
           $this->load->model('notification', 'notification', true);
           $this->notification->fundPayment($this->assignment, $amounts->raw);
@@ -1435,6 +1435,9 @@ class Assignments extends CI_Controller {
             $amount = $this->input->post('amount');
             $amount = ($amount < 0) ? 0 : $amount; // clamp to 0
           }
+
+          // add any escrow funds into $amount
+          $amount += $data['ledger']->escrow_payment_nooverlap->raw;
 
           if ($amount > 0)
           {
