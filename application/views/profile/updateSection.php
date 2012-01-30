@@ -24,7 +24,7 @@
 <? endif ?>
 
 <? elseif($section == 'employment'): ?>
-<div class="span-15" id = "body">
+<div class="span-15 append-bottom" id = "body">
   <?= form_hidden('field_id', $employment->id) ?>
   <h4 class="span-9" id = "position"><?= $employment->_html->position ?></h4>
   <div class="span-6 align-right last">
@@ -39,7 +39,7 @@
 <div class = "span-15 highlight hidden" id = "body-edit"></div>
 
 <? elseif($section == 'education'): ?>
-<div class="span-15" id = "body">
+<div class="span-15 append-bottom" id = "body">
   <?= form_hidden('field_id', $education->id) ?>
   <h4 class="span-9" id = "school"><?= $education->_html->school ?></h4>
   <div class="span-6 align-right last">

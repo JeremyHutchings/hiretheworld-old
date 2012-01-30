@@ -48,10 +48,10 @@ $(function()
       });
     });
 
-    $('#detail-star-rating').each(function(){
+    $('.detail-star-rating').each(function(){
       var self = $(this);
       self.qtip({
-        content: self.prev('div#star-ratings'),
+        content: self.prev('div.star-ratings'),
         position: {
             my: 'bottom center',
             at: 'top center'

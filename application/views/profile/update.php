@@ -87,23 +87,18 @@
         <? if(!empty($rating->score)): ?>
           <div class = "left divider"></div>
           <div class = "left" itemscope="itemscope" itemtype="http://schema.org/AggregateRating" >
-            <div class = "span-7 hidden" id = "star-ratings">
-               <? $star = 0 ?>
-               <? foreach ($rating->score as $cur): ?>
-                 <? $star += $cur->value ?>
-                 <div class = "span-3"><?=$cur->name?></div>
-                 <div class = "span-3"><?=starRating($cur->value)?></div>
-               <? endforeach ?>
-             </div>
-             <span id = "detail-star-rating"><?= starRating($star/5)?><img src="/application/images/icon/help.png" alt="Details"/></span>
-             <div class = "span-7 hidden" id = "star-ratings">
-               <? $star = 0 ?>
-               <? foreach ($rating->score as $cur): ?>
-                 <? $star += $cur->value ?>
-                 <div class = "span-3"><?=$cur->name?></div>
-                 <div class = "span-3"><?=starRating($cur->value)?></div>
-               <? endforeach ?>
-             </div>
+            <? $stars = 0 ?>
+            <div class = "span-7 hidden star-ratings" >
+              <? foreach ($rating->score as $cur): ?>
+                <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+                <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
+                <? $stars += $cur->value ?>
+                <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
+                <meta itemprop="bestRating" content="5" />
+                <meta itemprop="reviewCount" content="<?= round($cur->rating_count) ?>" />
+              <? endforeach ?>
+            </div>
+            <div class = "detail-star-rating"><?= starRating($stars/5)?><img src="/application/images/icon/help.png" alt="Details"/></div>
           </div>
         <? endif ?>
       </div>
