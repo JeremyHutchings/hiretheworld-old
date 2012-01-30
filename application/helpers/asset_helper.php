@@ -799,7 +799,7 @@ function get_assets($path)
       }
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css', 'freelance/interview.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css', 'freelance/interview.css', 'freelance/message-box.css'));
       $assets['scripts'] = array('freelance/applications/view.js', 'HTW/zenhelp.js');
       break;
 
@@ -829,7 +829,7 @@ function get_assets($path)
       $assets['scripts'] = array('freelance/jobs/view.js', 'HTW/zenhelp.js');
       break;
     case 'freelance/jobs/applicants':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/candidates.css', 'freelance/interview.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/candidates.css', 'freelance/interview.css', 'freelance/message-box.css'));
       $assets['scripts'] = array('freelance/jobs/view.js', 'HTW/zenhelp.js');
       break;
 

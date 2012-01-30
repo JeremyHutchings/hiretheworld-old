@@ -45,7 +45,7 @@
       <?= nl2br($comment->_html->body) ?>
     </div>
 
-    <? foreach( $comment->files() as $file ): $file = $fileObject->load( $file ) ?>
+    <? foreach( $comment->files() as $file ): $file = $fileObj->load( $file ) ?>
       <div class="">
         <td class="t-file">
           <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $file->name ?></a>

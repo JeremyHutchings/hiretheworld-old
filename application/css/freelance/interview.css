@@ -57,3 +57,13 @@ div#message-box-area {
 .message-box textarea{
   width: 680px;
 }
+
+div.fakefile {
+  padding-top: 6px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  z-index: 1;
+  white-space: nowrap;
+}
+

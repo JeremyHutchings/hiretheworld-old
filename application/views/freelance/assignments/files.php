@@ -17,7 +17,7 @@
     ?>
     <thead><?= $header ?></thead>
     <tbody>
-    <? foreach( $job->files() as $file ): $file = $fileObject->load( $file ) ?>
+    <? foreach( $job->files() as $file ): $file = $fileObj->load( $file ) ?>
       <tr>
         <td class="t-user">
           <?= $job->owner()->_html->displayName(false) ?>
@@ -31,7 +31,7 @@
       </tr>
     <? endforeach ?>
 
-    <? foreach( $application->files() as $file ): $file = $fileObject->load( $file ) ?>
+    <? foreach( $application->files() as $file ): $file = $fileObj->load( $file ) ?>
       <tr>
         <td class="t-user">
           <?= $candidate->_html->displayName(false) ?>
@@ -46,7 +46,7 @@
     <? endforeach ?>
 
     <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
-      <? foreach( $comment->files() as $file ): $file = $fileObject->load( $file ) ?>
+      <? foreach( $comment->files() as $file ): $file = $fileObj->load( $file ) ?>
         <tr>
           <td class="t-user">
             <?= $comment->author()->_html->displayName(false) ?>

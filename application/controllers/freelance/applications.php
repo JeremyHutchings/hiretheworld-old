@@ -128,7 +128,7 @@ class Applications extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
-      $data['fileObject'] = $this->file;
+      $data['fileObj'] = $this->file;
 
       $this->load->view('freelance/chat/comment-thread', $data);
     }
