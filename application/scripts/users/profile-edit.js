@@ -649,7 +649,7 @@ $(function(){
     updateSection(section, 'portfolio', id);
   });
   
-  $('ul#tabs li').click(function(ev){
+  $('ul#tabs li').live('click', function(ev){
     closeOther();
   });
   

@@ -90,7 +90,7 @@ div .divider {
   left: -12px;
   border-top: 12px solid transparent;
   border-bottom: 12px solid transparent;
-  border-left: 12px solid #FECC34;
+  border-left: 12px solid #0978BE;
   position: absolute;
   display: none;
   z-index: 999;
@@ -262,8 +262,8 @@ div .divider {
 }
 
 #profile .highlight{
-  border: solid 2px #FECC34;
-  background-color: #FFFC9F;
+  border: solid 2px #0978BE;
+  background-color: #B0E0FF;
   padding: 0;
   margin: 0;
   position: relative;
@@ -355,7 +355,7 @@ div .divider {
 
 #profile #body.highlight
 {
-  border: solid 2px #FECC34;
+  border: solid 2px #0978BE;
 }
 
 #profile section-container.hourly-rate #body, #profile #section-container.keywords #body, #profile #body.featured-skill
@@ -365,8 +365,8 @@ div .divider {
 }
 
 #profile .privacy-setting {
-  border: solid 1px #FECC34;
-  background-color: #FFFC9F;
+  border: solid 1px #0978BE;
+  background-color: #B0E0FF;
   line-height: 24px;
   position: absolute;
   left: -164px;
@@ -376,7 +376,7 @@ div .divider {
 }
 
 #profile .privacy-setting .not-last {
-  border-bottom: solid 1px #FECC34;
+  border-bottom: solid 1px #0978BE;
 }
 
 #profile .privacy-setting div.span-4 {
