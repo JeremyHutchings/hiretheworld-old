@@ -105,7 +105,8 @@ class File extends BaseModel
       'id'=>1,
       'contest_type'=>2,
       'name'=>'htw_logo.ai',
-      'type'=>3
+      'type'=>3,
+      'in_bucket'=>true
     )
   );
 

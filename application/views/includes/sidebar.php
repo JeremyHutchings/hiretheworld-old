@@ -46,16 +46,16 @@
   <? if( $this->auth_user->hasRole('provider') ): ?>
     <? $myContests = $auth_dt_user->numberOfContests('provider', 'all'); ?>
     <? $myApplications = $auth_fr_user->numberOfJobsApplied('open'); ?>
-    <? $myJobs = $auth_fr_user->numberOfJobsApplied('hired'); ?>
+    <? $myJobs = $auth_fr_user->numberOfAssignments('in-progress'); ?>
     <div class="section">
       <div class="header">
         <h4>Contractor Account</h4>
         <span>I am working on:</span>
       </div>
       <div class="list">
-        <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/open') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'applications/list' && $filter_tab == 'open')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/') ?>">Job Applications<?= ( $myApplications > 0 ) ? ' ('.$myApplications.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'provider')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/provider') ?>">Contest Entries<? $myContests = $auth_dt_user->numberOfContests('provider', 'active'); ?><?=($myContests > 0)? ' ('.$myContests.')':'' ?></a></h5>
-        <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/applications/mine/hired') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
+        <h5 <?= ($view == 'applications/list' && $filter_tab == 'hired')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/assignments/mine/') ?>">My Work<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
       </div>
     </div>
   <? endif ?>

@@ -26,11 +26,17 @@ class Applications extends CI_Controller {
    *
    * @param {string} $tab : optional filter by the application status
    */
-  public function mine($tab = 'open')
+  public function mine($tab = '')
   {
     if( $this->auth_user->loggedIn() )
     {
-      $this->history->push('freelance/applications/mine/'.$tab.'/');
+      if( empty($tab) )
+      {
+        if( $this->auth_user->numberOfJobsApplied('open') > 0 or $this->auth_user->numberOfJobsApplied('archive') == 0)
+          $tab = 'open';
+        else
+          $tab = 'archive';
+      }
 
       $data['jobObject'] = $this->job;
       $data['jobs'] = $this->auth_user->jobsApplied($tab);
@@ -39,7 +45,7 @@ class Applications extends CI_Controller {
       $data['view'] = 'applications/list';
       $data['filter_tab'] = $tab;
 
-      $data['page_title'] = 'My Work';
+      $data['page_title'] = 'My Applications';
       $data['page_description'] = '';
       $data['assets'] = get_assets('freelance/list');
       $data['assets']['category'] = 'browse';
@@ -59,7 +65,7 @@ class Applications extends CI_Controller {
    */
   public function index()
   {
-    $this->mine('open');
+    $this->mine();
   }
 
   public function view($job_id)
@@ -643,7 +649,7 @@ class Applications extends CI_Controller {
       {
         $a = '<a href="' . site_url('/financials/payments/'). '">';
         $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
-        redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+        redirect('freelance/jobs/applicants/'.$job_id);
       }
 
     }
