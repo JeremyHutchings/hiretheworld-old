@@ -71,7 +71,7 @@
 
     <div class="span-24 align-right last append-bottom prepend-top">
       <a class="action silver" href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">Cancel</a>
-      <a class="btn-submit action" href="#">Submit Feedback</a>
+      <a class="btn-submit action" id="btn-submit" href="#">Submit Feedback</a>
     </div>
   </form>
 </div>

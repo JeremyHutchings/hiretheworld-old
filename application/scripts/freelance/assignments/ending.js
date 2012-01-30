@@ -60,12 +60,6 @@ $(function(){
     }
   });
 
-  $('a.btn-submit').live('click',function(ev)
-  {
-    ev.preventDefault();
-    $('form#form').submit();
-  });
-
   $('input[name="reason_id"]').change(function(ev)
   {
     var t = $('input[name="amount_number"]');
@@ -138,5 +132,10 @@ $(function(){
     }
 
   }).keyup();
+
+  $('a#btn-submit').live('click',function(ev) {
+    ev.preventDefault();
+    $(this).closest('form').submit();
+  });
 
 });

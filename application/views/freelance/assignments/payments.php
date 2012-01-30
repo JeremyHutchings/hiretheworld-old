@@ -72,7 +72,8 @@
                 }
                 else
                 {
-                  $action_field .= " <a $action_class href=\"#\">Dispute</a>";
+                  $action_href = 'href="' . site_url("freelance/assignments/dispute/{$assignment->id}/{$transaction_id}") . '"';
+                  $action_field .= " <a $action_class $action_href>Dispute</a>";
                 }
 
               }

@@ -138,4 +138,9 @@ $(function()
     $('.t-description .detail-subsection', tr).hide();
   });
 
+  $('a#btn-submit').live('click',function(ev) {
+    ev.preventDefault();
+    $(this).closest('form').submit();
+  });
+
 });
