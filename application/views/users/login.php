@@ -25,6 +25,9 @@
         <div class="login-submit span-10 prepend-third last">
           <a class="btn-login action-right medium right" href="#">Login</a>
         </div>
+        <div class="login-submit span-10 prepend-third last">
+          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a><br />
+        </div>
 
         <div class="span-10 prepend-third align-right">
           <a href="<?= site_url('users/forgot') ?>" class="font-blue">Forgot your password?</a>
