@@ -8,7 +8,9 @@
 
       <div class = "portfolioFrame center prepend-top">
         <? if( $featuredItem->exists() ): ?>
-          <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_THUMB_BUCKET.'/'.$featuredItem->id.'.png') ?>"  class="portfolioFeatured" />
+          <div class = "portfolio-cell">
+            <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_THUMB_BUCKET.'/'.$featuredItem->id.'.png') ?>"  class="portfolioFeatured" />
+          </div>
         <? endif ?>
       </div>
     </div>

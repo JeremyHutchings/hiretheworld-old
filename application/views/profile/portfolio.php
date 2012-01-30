@@ -21,7 +21,9 @@
           <?= form_hidden('link', $cur->file()->exists()?$cur->file()->link():'') ?>
           <a href="#" class = "portfolio-detail">
             <div class = "align-center portfolioFrame">
-              <img src = "<?=$thumbnail?>" />
+              <div class = "portfolio-cell">
+                <img src = "<?=$thumbnail?>" />
+              </div>
             </div>
           </a>
           <? if( $edit ): ?>

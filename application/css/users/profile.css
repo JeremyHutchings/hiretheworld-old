@@ -208,11 +208,6 @@ div .divider {
   vertical-align: middle;
 }
 
-#profile .portfolio .portfolio-box .portfolioFrame {
-  display: table-cell;
-  vertical-align: middle;
-}
-
 #profile #sidebar-container ul {
   margin: 0px;
   padding: 0px;
@@ -419,6 +414,13 @@ div .divider {
 {
   background: white;
   border: 1px solid #DDD;
+  width: 190px;
+  height: 190px;
+}
+
+#profile .portfolio .portfolio-cell {
+  display: table-cell;
+  vertical-align: middle;
   width: 190px;
   height: 190px;
 }

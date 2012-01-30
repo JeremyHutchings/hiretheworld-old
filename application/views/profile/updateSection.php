@@ -70,7 +70,9 @@
     <?= form_hidden('link', $portfolio->file()->exists() ? $portfolio->file()->link() : '') ?>
     <a href="#" class = "portfolio-detail">
       <div class = "align-center portfolioFrame">
-        <img src = "<?=$thumbnail?>" />
+        <div class = "portfolio-cell">
+          <img src = "<?=$thumbnail?>" />
+        </div>
       </div>
     </a>
     <a href = "#" class = "action small edit-portfolio">Edit</a>
