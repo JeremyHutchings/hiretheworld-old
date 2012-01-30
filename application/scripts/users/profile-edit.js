@@ -608,7 +608,11 @@ $(function(){
   });
 
   $('li.checklist-item a#add-keyword').live('click', function(ev){
-    $('div.placeholder#keyword').click();
+    $('#section-container.keywords #edit-info').click();
+  });
+
+  $('li.checklist-item a#add-hourly-wage').live('click', function(ev){
+    $('#section-container.hourly-rate #edit-info').click();
   });
 
   $('li.checklist-item a#featured-skills').live('click', function(ev){
