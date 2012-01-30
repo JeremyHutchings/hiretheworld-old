@@ -751,7 +751,7 @@ a.button.yellow
   padding-right:0;
 }
 
-#profile  #sidebar .action-tab.hidden {
+#profile  #sidebar .action-tab.hidden, #profile a.portfolio-upload.hidden {
   display: none;
 }
 
