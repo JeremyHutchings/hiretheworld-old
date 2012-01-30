@@ -11,7 +11,7 @@
 
 (function($){
 
-	var uid = 'ar' + +new Date,
+	var uid = new Date().getTime(),
 
 		defaults = autoResize.defaults = {
 			onResize: function(){},
