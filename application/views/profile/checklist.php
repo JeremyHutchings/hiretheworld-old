@@ -19,7 +19,7 @@
         <li class="checklist-item"><a href="#" id="about" class = "add">Add a description of yourself (+10%)</a></li>
         <? endif; ?>
         <? if (!$user->profileSectionComplete('avatar') ): ?>
-        <li class="checklist-item"><a href="<?= site_url('settings') ?>" id="add-avatar">Upload an avatar (+20%)</a></li>
+        <li class="checklist-item"><a href="#" id="add-avatar">Upload an avatar (+20%)</a></li>
         <? endif; ?>
         <? if ( !$user->profileSectionComplete('skills') ): ?>
         <li class="checklist-item"><a href="#" id="skills" class = "add">Add <?= 2 - count($user->skills()) ?> skill<? if(2 - count($user->skills()) != 1): ?>s<? endif ?> (+<?= count($user->skills()) == 0 ? '15' : '5' ?>%)</a></li>

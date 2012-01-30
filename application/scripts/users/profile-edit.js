@@ -615,6 +615,10 @@ $(function(){
     $('#section-container.hourly-rate #edit-info').click();
   });
 
+  $('li.checklist-item a#add-avatar').live('click', function(ev){
+    $('#avatar-container a').click();
+  });
+
   $('li.checklist-item a#featured-skills').live('click', function(ev){
     $('ul#tabs li#overview').click();
   });
