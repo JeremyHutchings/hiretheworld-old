@@ -1039,6 +1039,19 @@ class Users extends CI_Controller {
         $this->load->model('file');
         $ret = $this->file->upload('image', $this->portfolio, 'pf', 'gif|jpg|png', false);
       }
+      else
+      {
+        $data['section'] = 'portfolio';
+        $data['portfolio'] = $this->portfolio;
+        $ret = array(
+          'success' => true,
+          'view' => $this->load->view('profile/updateSection', $data, true)
+        );
+        $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+        return;
+      }
+
+      error_log("2");
 
       if($ret['success'])
       {
