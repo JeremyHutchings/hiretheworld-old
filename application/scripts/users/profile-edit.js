@@ -144,12 +144,14 @@ function submitForm(cancel, forceClose) {
         if(currentForm.name == name)      
           currentForm.name = "";
         
-        if(name == 'skills') {        
+        if(name == 'about' && data.view != '')
+           section.parents('#section-container').find('.icon-profile-add').hide();
+        else if(name == 'skills') {        
           updateFeaturedSkills();
           skillEditCSS(false);
           arrangeSkills()
         }
-        if(name == 'portfolio')
+        else if(name == 'portfolio')
           updateFeaturedPortfolio();
 
         updateChecklist();
