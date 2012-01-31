@@ -4212,7 +4212,7 @@ class LedgerTest extends CIUnit_TestCase
    */
   public function test_x_01()
   {
-    ///* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
     $this->dbfixt(array(
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',

@@ -8,11 +8,8 @@
  * @package Application
  * @subpackage Models
  */
-class LedgerTP extends BaseModel
+class Ledger_TP extends Ledger
 {
-  // cache of payment method ids
-  private static $_PAYMENT_METHOD_ID_CACHE = array();
-
   /**
    * complete pending transfers
    *
@@ -61,7 +58,7 @@ class LedgerTP extends BaseModel
    * @param bool
    * @return mixed integer|false
    */
-  protected static function completeTransferByCurrency($user_id = false, $project_id = false, $currency = null, $use_credits = true)
+  private static function completeTransferByCurrency($user_id = false, $project_id = false, $currency = null, $use_credits = true)
   {
     // pending will contain a record of all transactions to run after
     // charges are all processed
@@ -129,7 +126,7 @@ class LedgerTP extends BaseModel
    * - charges: user, payment method => amount
    * target project id => balance
    */
-  protected static function pendingTransferRoutes($user_id = false, $project_id = false, $currency = null)
+  private static function pendingTransferRoutes($user_id = false, $project_id = false, $currency = null)
   {
     $exclude_attr = self::$_ATTR['completed'] | self::$_ATTR['reversed'];
     $transaction_ids = self::listTransactionIds($user_id, $project_id, false, self::$_STATUS['pending'], $currency, false, false, false, $exclude_attr);
@@ -245,7 +242,7 @@ class LedgerTP extends BaseModel
    * @param double
    * @return void
    */
-  protected static function completeTransferProcessTransfer(&$source, &$target, &$diff1, &$diff2)
+  private static function completeTransferProcessTransfer(&$source, &$target, &$diff1, &$diff2)
   {
     self::roundToTolerance($source);
     self::roundToTolerance($target);
@@ -285,7 +282,7 @@ class LedgerTP extends BaseModel
    * @param array
    * @return void
    */
-  protected static function completeTransferProcessProjects(&$pending, &$balances)
+  private static function completeTransferProcessProjects(&$pending, &$balances)
   {
     $xroute = &$pending->route;
     $charges = &$pending->charges;
@@ -369,7 +366,7 @@ class LedgerTP extends BaseModel
    * @param array
    * @return void
    */
-  protected static function completeTransferProcessGlobal($type, &$pending, &$balances)
+  private static function completeTransferProcessGlobal($type, &$pending, &$balances)
   {
     if (($type != 1) && ($type != 2))
     {
@@ -460,7 +457,7 @@ class LedgerTP extends BaseModel
    * @param object
    * @return void
    */
-  protected static function completeTransferProcessCharges(&$pending)
+  private static function completeTransferProcessCharges(&$pending)
   {
     // keep a copy of the original charge values so that we can take the
     // difference at the end
@@ -555,7 +552,7 @@ class LedgerTP extends BaseModel
    * @param array
    * @return void
    */
-  protected static function completeTransferProcessOverages(&$pending, &$balances)
+  private static function completeTransferProcessOverages(&$pending, &$balances)
   {
     $charges = &$pending->charges;
 
@@ -595,7 +592,7 @@ class LedgerTP extends BaseModel
    * @param array
    * @return array
    */
-  protected function completeTransferRunCharges(&$pending, $currency = null)
+  private function completeTransferRunCharges(&$pending, $currency = null)
   {
     $transaction_ids = array();
 
@@ -655,7 +652,7 @@ class LedgerTP extends BaseModel
    * @param string
    * @return array
    */
-  protected function completeTransferRunPending(&$pending, &$balances, $currency = null)
+  private function completeTransferRunPending(&$pending, &$balances, $currency = null)
   {
     $xroute = &$pending->route;
     if (is_null($xroute) || empty($xroute))
@@ -987,7 +984,7 @@ class LedgerTP extends BaseModel
    * @param object
    * @return array
    */
-  protected function completeTransferPendingRouteTransactionIds($pending)
+  private function completeTransferPendingRouteTransactionIds($pending)
   {
     $failed = (property_exists($pending, 'failed')) ? $pending->failed : array();
 
@@ -1037,6 +1034,123 @@ class LedgerTP extends BaseModel
     }
 
     return $transaction_ids;
+  }
+
+  /**
+   * re-order payment method ids
+   *
+   * Reorder payment method ids so that the default payment method is
+   * first, followed by values ascending or descending.  Sort ascending
+   * if $order == true.
+   *
+   * @param integer
+   * @param array
+   * @param bool
+   * @return array
+   */
+  private static function reorderPaymentMethods($user_id, $payment_amounts, $order = true)
+  {
+    $default_payment_method_id = self::paymentMethodId($user_id);
+
+    // take out non-numeric elements and replace them after sorting
+    $temp_elements = array();
+    foreach ($payment_amounts as $key => $value)
+    {
+      if (!is_numeric($key))
+      {
+        $temp_elements[$key] = $value;
+        unset($payment_amounts[$key]);
+      }
+
+    }
+
+    if (array_key_exists($default_payment_method_id, $payment_amounts))
+    {
+      $temp = $payment_amounts[$default_payment_method_id];
+      unset($payment_amounts[$default_payment_method_id]);
+
+      if ($order)
+      {
+        arsort($payment_amounts);
+      }
+      else
+      {
+        asort($payment_amounts);
+      }
+
+      $payment_amounts[$default_payment_method_id] = $temp;
+      $payment_amounts = array_reverse($payment_amounts, true);
+    }
+    else
+    {
+      if ($order)
+      {
+        asort($payment_amounts);
+      }
+      else
+      {
+        arsort($payment_amounts);
+      }
+
+    }
+
+    // replace non-numeric elements
+    foreach ($temp_elements as $key => $value)
+    {
+      $payment_amounts[$key] = $value;
+    }
+
+    return $payment_amounts;
+  }
+
+  /**
+   * re-order payment methods in an xroutes array
+   *
+   * Sort payment methods in $xroutes so that the default payment method
+   * is first.
+   *
+   * @param array
+   * @return array
+   */
+  private static function reorderXRoutePaymentMethods($xroute)
+  {
+    foreach ($xroute as $source_user_id => $source_projects)
+    {
+      foreach ($source_projects as $source_project_id => $target_users)
+      {
+        foreach ($target_users as $target_user_id => $target_projects)
+        {
+          foreach ($target_projects as $target_project_id => $payment_methods)
+          {
+            $xroute[$source_user_id][$source_project_id][$target_user_id][$target_project_id] = self::reorderPaymentMethods($source_user_id, $payment_methods);
+          }
+
+        }
+
+      }
+
+    }
+
+    return $xroute;
+  }
+
+  /**
+   * re-order payment methods in a charges array
+   *
+   * Sort payment methods in $xroutes so that the default payment method
+   * is first.
+   *
+   * @param array
+   * @return array
+   */
+  private static function reorderChargesPaymentMethods($charges)
+  {
+    foreach ($charges as $user_id => $payment_methods)
+    {
+      $charges[$user_id] = self::reorderPaymentMethods($user_id, $charges[$user_id]);
+    }
+
+    return $charges;
   }
 
 }
