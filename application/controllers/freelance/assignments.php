@@ -1420,7 +1420,7 @@ class Assignments extends CI_Controller {
       $user = new stdClass();
       $user->email_address = 'support@hiretheworld.com';
       $data['user'] = $user;
-      $data['subject'] = 'Dispute for assignment &quot;' . $this->assignment->application()->_html->title() . '&quot;';
+      $data['subject'] = 'Dispute for assignment: ' . $this->assignment->application()->_html->title();
       $data['message'] = _htmltransform($note);
 
       $data['transaction_id'] = $transaction_id;
@@ -1490,7 +1490,7 @@ class Assignments extends CI_Controller {
       $user = new stdClass();
       $user->email_address = 'support@hiretheworld.com';
       $data['user'] = $user;
-      $data['subject'] = 'Dispute for assignment &quot;' . $this->assignment->application()->_html->title() . '&quot;';
+      $data['subject'] = 'Dispute for assignment: ' . $this->assignment->application()->_html->title();
       $data['message'] = _htmltransform($note);
 
       $data['date'] = $this->invoice->modified;
