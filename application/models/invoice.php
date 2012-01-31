@@ -125,6 +125,10 @@ class Invoice extends BaseModel
 
         $payment->save();
 
+        // force funded
+        $payment->funded = 1;
+        $payment->save();
+
         $this->payment_id = $payment->id;
         $assignment = null;
       }
