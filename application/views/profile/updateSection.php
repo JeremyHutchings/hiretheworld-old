@@ -6,9 +6,9 @@
 <? elseif($section == 'education'): ?>
   <?= $this->load->view('profile/education-item', array('education' => $education, 'edit' => true)) ?>
 <? elseif($section == 'hourly-rate'): ?>
-  <?= $this->load->view('profile/hourly-rate-item', array('user' => $this->auth_user, 'edit' => false, 'update' => true)) ?>
+  <?= $this->load->view('profile/hourly-rate-item', array('user' => $this->auth_user, 'edit' => true)) ?>
 <? elseif($section == 'keywords'): ?>
-  <?= $this->load->view('profile/keywords-item', array('keyword_description_html' => $keyword_description_html, 'edit' => false)) ?>
+  <?= $this->load->view('profile/keywords-item', array('keyword_description_html' => $keyword_description_html, 'edit' => true)) ?>
 <? elseif($section == 'portfolio'): ?>
   <?= $this->load->view('profile/portfolio-item', array('portfolio' => $portfolio, 'edit' => true)) ?>
 <? elseif($section == 'skills'): ?>

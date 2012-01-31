@@ -6,9 +6,9 @@
       <? if($edit): ?>
         <?= form_hidden('section_name', 'hourlyRate', 'class="about"') ?>
         <div class="hidden" id="body-add"></div>
-        <div id="add-message" <?= $hourly_rate != '0.00' ? 'class="hidden"' : ''?> ><a href="#" class="edit-info" id="edit-info">Set a Rate</a></div>
+        <div id="add-message" <?= $hourly_rate != '0.00' ? 'class="hidden"' : ''?> ><a href="#" class="add-info" id="add-info">Set a Rate</a></div>
       <? endif ?>
-      <?= $this->load->view('profile/hourly-rate-item', array('user' => $this->auth_user, 'edit' => $edit, 'update' => false)) ?>
+      <?= $this->load->view('profile/hourly-rate-item', array('user' => $this->auth_user, 'edit' => $edit)) ?>
     </div>
 </div>
 

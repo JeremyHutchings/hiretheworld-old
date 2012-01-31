@@ -134,7 +134,8 @@ function submitForm(close, callback) {
           section.parents('#sub-section').find('#labels').hide();
           section.parents('#sub-section').find('#add-message').removeClass('hidden');
           section.parents('#sub-section').find('#add-message').show();
-          section.prev('#body').html('');
+          section.prev('#body').remove();
+          section.remove();
         }
         else if(section.attr('id') == 'body-edit')
           section.prev('#body').show().replaceWith(data.view);

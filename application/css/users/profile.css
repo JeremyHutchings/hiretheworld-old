@@ -121,7 +121,7 @@ div .divider {
   width:440px;
 }
 
-#profile #section-container.keywords a.edit-info, #profile #section-container.hourly-rate a.edit-info {
+#profile #section-container.keywords a.add-info, #profile #section-container.hourly-rate a.add-info {
   font-style: italic;
   text-decoration: none;
   color: #666;
