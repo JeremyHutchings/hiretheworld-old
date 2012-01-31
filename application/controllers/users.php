@@ -1348,7 +1348,7 @@ class Users extends CI_Controller {
     {
       $data['user'] = $this->auth_user;
       $this->load->model('portfolio', 'portfolio', true);
-      $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
+      $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->auth_user->id, 'deleted' => 0), array('ddate' => 'DESC'));
       $this->load->view('profile/featuredPortfolio', $data);
     }
     else
