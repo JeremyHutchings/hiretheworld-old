@@ -16,8 +16,8 @@
               <span class = "approval_badge_tooltip hidden">HiretheWorld Approvided Freelancer</span>
             <? endif ?>
           </div>
-          <div class ="span-12 prepend-quarter last">
-            <h1 class = "span-12 last header-xlg" itemprop="name">
+          <div class ="span-13 prepend-quarter last">
+            <h1 class = "span-13 last header-xlg" itemprop="name">
               <?= $user->displayName(false) ?>
             </h1>
             <div class="span-13" id="country_span">
