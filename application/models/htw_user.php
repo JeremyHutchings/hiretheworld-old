@@ -636,15 +636,15 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * 
-   * 
+   *
+   *
    */
   function saveAddressFromPayment()
   {
-	if(!$this->exists())
-	{
-		return false;
-	}
+  if(!$this->exists())
+  {
+    return false;
+  }
 
     $name = explode( ' ', $this->input->post('cardOwner'), 2 );
     if( empty( $this->first_name ) )
@@ -664,22 +664,22 @@ class HTW_User extends BaseModel
     }
     if (empty( $this->address()->city ))
     {
-      $this->address()->city = $this->input->post('city'); 
+      $this->address()->city = $this->input->post('city');
     }
     if (empty( $this->address()->zip_code ))
     {
-      $this->address()->zip_code = $this->input->post('postalCode'); 
+      $this->address()->zip_code = $this->input->post('postalCode');
     }
     if (empty( $this->address()->phone_number))
     {
-      $this->address()->phone_number = $this->input->post('phone'); 
+      $this->address()->phone_number = $this->input->post('phone');
     }
 
     if (empty( $this->address()->street))
     {
-      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2'); 
+      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2');
     }
-    
+
     if( !$this->address()->country()->exists() )
     {
       $this->address()->country_id = $this->country->id;
@@ -1070,6 +1070,10 @@ class HTW_User extends BaseModel
    */
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
+    // pre-process the date so that it's something we expect
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-d', strtotime($end_date));
+
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
     $index = '_debits_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;

@@ -14,6 +14,7 @@ CREATE TABLE `invoices` (
   `amt_tax` DECIMAL(9,2)  NOT NULL DEFAULT 0 COMMENT 'amount charged as tax',
   `amt_total` DECIMAL(9,2)  NOT NULL DEFAULT 0 COMMENT 'total amount',
   `status` INTEGER  NOT NULL DEFAULT 0 COMMENT 'transaction status of invoice',
+  `payment_id` INTEGER DEFAULT NULL COMMENT 'corresponding id in payments table',
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
   KEY `project_id` (`project_id`),

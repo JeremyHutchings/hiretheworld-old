@@ -3591,8 +3591,30 @@ class Ledger extends BaseModel
       }
 
       // charge profile
-      $status = true;
-      //$status = $payment_method->chargeProfile($amount);
+      $status = true; // debugging on development
+      $status = $payment_method->chargeProfile($amount);
+
+      // for now, we also need to record the payment in the payments
+      // table
+      if ($status)
+      {
+        $ci = &get_instance();
+        $payment = $ci->load->model_temp('payment', true);
+
+        // charging payment method for queued payments
+        $payment->source_id = $payment_method_id;
+        $payment->site = config_item('sites')->freelance;
+        $payment->amount = $amount;
+        $payment->date = date('Y-m-d H:i:s');
+        $payment->type = payment::$_TYPES['payment method'];
+        $payment->note = 'charging queued payments';
+        $payment->funded = 1;
+        $payment->save();
+
+        // free memory for payment because we're running in a loop
+        $payment = null;
+      }
+
     }
 
     return ($status) ? $payment_method->id : false;

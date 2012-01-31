@@ -36,6 +36,8 @@ class Invoice extends BaseModel
   var $amt_total;
   /** @var integer status of invoice (follows ledger transaction status) */
   var $status;
+  /** @var integer id of corresponding payment record */
+  var $payment_id;
 
   // Any NON-DB Attribute MUST start with _
   var $_table;
@@ -83,10 +85,56 @@ class Invoice extends BaseModel
     'fr_final_payment'  => 0x2282,  // final payment
   );
 
+  /**
+   * standard constructor
+   */
   public function __construct()
   {
     parent::__construct();
     $this->_table = 'invoices';
+  }
+
+  /**
+   * override save method
+   *
+   * If there the status is complete, and the payment_id field is null,
+   * create a new payment record
+   */
+  public function save()
+  {
+    if (($this->status == Ledger::$_STATUS['completed']) && is_null($this->payment_id))
+    {
+      $ci = &get_instance();
+
+      $payment = $ci->load->model_temp('payment', true);
+      $systemProject = $ci->load->model_temp('SystemProject');
+
+      if ($this->isAction('fr_payment'))
+      {
+        // per-invoice payments
+        $assignment = $systemProject->project_factory($this->project_id);
+
+        $payment->clear();
+        $payment->source_id = $assignment->id;
+        $payment->site = config_item('sites')->freelance;
+        $payment->amount = $this->rawTotal();
+        $payment->date = $this->created;
+        $payment->type = payment::$_TYPES['assignment'];
+        $payment->note = 'freelance released payments';
+        $payment->funded = 1;
+
+        $payment->save();
+
+        $this->payment_id = $payment->id;
+        $assignment = null;
+      }
+
+      // free memory because we're running in a loop
+      $systemProject = null;
+      $payment = null;
+    }
+
+    return parent::save();
   }
 
   /**
