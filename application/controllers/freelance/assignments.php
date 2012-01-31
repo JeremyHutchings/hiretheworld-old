@@ -77,7 +77,7 @@ class Assignments extends CI_Controller {
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/' . $this->job->id);
         return;
       }
 
@@ -106,7 +106,7 @@ class Assignments extends CI_Controller {
       $data['page'] = 'terms';
       $data['view'] = 'assignments/view';
       $data['tab_header'] = 'Contract Terms';
-      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_title'] = 'Contract &raquo; ' . $this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
@@ -241,7 +241,7 @@ class Assignments extends CI_Controller {
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/' . $this->job->id);
         return;
       }
 
@@ -282,7 +282,7 @@ class Assignments extends CI_Controller {
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/' . $this->job->id);
         return;
       }
 
@@ -321,7 +321,7 @@ class Assignments extends CI_Controller {
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/'.$this->job->id);
+        redirect('freelance/jobs/view/' . $this->job->id);
         return;
       }
 
@@ -355,7 +355,6 @@ class Assignments extends CI_Controller {
 
   public function makePayment($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
 
     if ($this->auth_user->owns($this->assignment->job()))
@@ -391,7 +390,6 @@ class Assignments extends CI_Controller {
 
   public function fundEscrow($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
 
     if ($this->auth_user->owns($this->assignment->job()))
@@ -430,7 +428,6 @@ class Assignments extends CI_Controller {
 
   public function requestPayment($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
 
     if ($this->auth_user->id == $this->assignment->provider_id)
@@ -469,7 +466,6 @@ class Assignments extends CI_Controller {
 
   public function requestEscrow($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
 
     if ($this->auth_user->id == $this->assignment->provider_id)
@@ -510,7 +506,6 @@ class Assignments extends CI_Controller {
   {
     if ( $this->auth_user->loggedIn() ) // check for logged in
     {
-      $this->load->model('assignment', 'assignment', true);
       $this->assignment->read($id);
 
       if ($this->auth_user->owns($this->assignment->job()))
@@ -588,12 +583,23 @@ class Assignments extends CI_Controller {
    */
   public function dispute($id, $transaction_id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
 
-    if ($this->auth_user->owns($this->assignment->job()) || ($this->auth_user->id == $this->assignment->provider_id))
+    if ((($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job())) && is_array($transaction_pairs))
     {
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
       $this->payments_data($data, $this->assignment);
+
+      $data['transaction_id'] = (int)$transaction_id;
 
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
@@ -850,6 +856,7 @@ class Assignments extends CI_Controller {
 
     $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
     $invoice->setStatus($status);
+    $invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
     $invoice->save();
   }
 
@@ -859,7 +866,6 @@ class Assignments extends CI_Controller {
    */
   public function processPayment()
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($this->input->post('source_id'));
 
     if ($this->auth_user->owns( $this->assignment->job()))
@@ -872,7 +878,7 @@ class Assignments extends CI_Controller {
 /// *************************** ESCROW GOES HERE ***********************
 
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->auth_user->hasVerifiedPaymentMethod())
+        if ($this->assignment->client()->hasVerifiedPaymentMethod())
         {
           // get post values
           $amount = $this->input->post('amount');
@@ -883,6 +889,7 @@ class Assignments extends CI_Controller {
           $this->invoice->action = Invoice::$_ACTION['fr_e payment'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           $this->handlePayment($this->assignment, $this->invoice, $amount, $note);
@@ -920,7 +927,6 @@ class Assignments extends CI_Controller {
    */
   public function processEscrow()
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($this->input->post('source_id'));
 
     if ($this->auth_user->owns( $this->assignment->job()))
@@ -933,7 +939,7 @@ class Assignments extends CI_Controller {
 /// *************************** ESCROW GOES HERE ***********************
 
         // Allow the client to pay only if he has a verified payment method or has enough money on his account
-        if ($this->auth_user->hasVerifiedPaymentMethod())
+        if ($this->assignment->client()->hasVerifiedPaymentMethod())
         {
           // get post values
           $amount = $this->input->post('amount');
@@ -944,6 +950,7 @@ class Assignments extends CI_Controller {
           $this->invoice->action = Invoice::$_ACTION['fr_e_escrow'];
           $this->invoice->note = $note;
           $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           $this->addEscrowFunds($this->assignment, $amount, $note, $this->invoice->id, null, false);
@@ -979,7 +986,6 @@ class Assignments extends CI_Controller {
 
   public function processPaymentRequest()
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($this->input->post('source_id'));
 
     if ($this->auth_user->id == $this->assignment->provider_id)
@@ -999,6 +1005,7 @@ class Assignments extends CI_Controller {
         $this->invoice->action = Invoice::$_ACTION['fr_f_payment'];
         $this->invoice->note = $note;
         $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
 
         $employer_id = $this->assignment->client()->id;
@@ -1030,7 +1037,6 @@ class Assignments extends CI_Controller {
 
   public function processEscrowRequest()
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($this->input->post('source_id'));
 
     if ($this->auth_user->id == $this->assignment->provider_id)
@@ -1050,6 +1056,7 @@ class Assignments extends CI_Controller {
         $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
         $this->invoice->note = $note;
         $this->invoice->status = Ledger::$_STATUS['proposed'];
+        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
 
         $employer_id = $this->assignment->client()->id;
@@ -1084,10 +1091,8 @@ class Assignments extends CI_Controller {
    */
   public function cancelEscrowRequest($source_id, $transaction_id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($source_id);
-
-    if (($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job()))
+    if (($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job()) || $this->auth_user->isAdministrator())
     {
       $ledger = $this->load->model_temp('ledger');
       $ledger->readTransaction($transaction_id);
@@ -1111,7 +1116,8 @@ class Assignments extends CI_Controller {
             (
               ($this->auth_user->id == $this->assignment->provider_id) ||
               ($summary->balance < $this->invoice->amt_total) ||
-              $this->invoice->isAction('fr_escrow')
+              $this->invoice->isAction('fr_escrow') ||
+              $this->auth_user->isAdministrator()
             )
           {
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
@@ -1121,6 +1127,7 @@ class Assignments extends CI_Controller {
               $this->invoice->action |= Invoice::$_ACTION['rel_employer'];
             }
 
+            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
             $this->invoice->save();
 
             Ledger::rejectTransfer($transaction_id);
@@ -1155,7 +1162,6 @@ class Assignments extends CI_Controller {
    */
   public function approveEscrowRequest($source_id, $transaction_id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($source_id);
     $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
 
@@ -1207,7 +1213,6 @@ class Assignments extends CI_Controller {
    */
   public function processEscrowApproval($source_id, $transaction_id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($source_id);
     $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
 
@@ -1216,7 +1221,7 @@ class Assignments extends CI_Controller {
 /// *************************** ESCROW GOES HERE ***********************
 
       // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->auth_user->hasVerifiedPaymentMethod())
+      if ($this->assignment->client()->hasVerifiedPaymentMethod())
       {
         $transaction_pair = $transaction_pairs[$transaction_id];
         if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
@@ -1242,6 +1247,7 @@ class Assignments extends CI_Controller {
         {
           $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
           $this->invoice->setStatus($status);
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
         }
 
@@ -1271,7 +1277,6 @@ class Assignments extends CI_Controller {
    */
   public function processPaymentApproval($source_id, $transaction_id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($source_id);
     $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
 
@@ -1280,7 +1285,7 @@ class Assignments extends CI_Controller {
 /// *************************** ESCROW GOES HERE ***********************
 
       // Allow the client to pay only if he has a verified payment method or has enough money on his account
-      if ($this->auth_user->hasVerifiedPaymentMethod())
+      if ($this->assignment->client()->hasVerifiedPaymentMethod())
       {
         $transaction_pair = $transaction_pairs[$transaction_id];
         if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
@@ -1323,6 +1328,71 @@ class Assignments extends CI_Controller {
     }
 
     redirect('freelance/assignments/payments/' . $this->assignment->id);
+  }
+
+  /**
+   * process dispute with $transaction_id
+   */
+  public function processDispute($source_id, $transaction_id)
+  {
+    $this->assignment->read($source_id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ((($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job())) && is_array($transaction_pairs))
+    {
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      // mark invoice as disputed
+      $invoice_id = $transaction_pair[0]->invoice_id;
+      if ((!is_null($invoice_id)) && $this->invoice->read($invoice_id))
+      {
+        $this->invoice->action |= Invoice::$_ACTION['fr_disputed'];
+        $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+        $this->invoice->save();
+      }
+
+      $note = $this->input->post('note');
+
+      $this->load->helper('email');
+      $user = new stdClass();
+      $user->email_address = 'support@hiretheworld.com';
+      $data['user'] = $user;
+      $data['subject'] = 'Dispute for assignment &quot;' . $this->assignment->application()->_html->title() . '&quot;';
+      $data['message'] = _htmltransform($note);
+
+      $data['transaction_id'] = $transaction_id;
+      $data['date'] = $this->invoice->modified;
+      $data['amount'] = $transaction_pair[0]->debit;
+      $data['note'] = _htmltransform($this->invoice->note);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['from'] = $this->auth_user->email_address;
+      $data['reply_to'] = $data['from'];
+      $data['view'] = 'emails/freelance-dispute-payment-request';
+      $data['exclude_footer'] = true;
+
+      sendEmail($data, false);
+      $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
+
+      redirect('freelance/assignments/view/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before opening a dispute.');
+      redirect('users/login');
+    }
+
   }
 
   public function endAssignment($id)
@@ -1382,6 +1452,7 @@ class Assignments extends CI_Controller {
             $this->invoice->action = Invoice::$_ACTION['fr_final'];
             $this->invoice->note = $note;
             $this->invoice->status = Ledger::$_STATUS['pending'];
+            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
             $this->invoice->save();
 
             $invoice_id = $this->invoice->id;
@@ -1449,6 +1520,7 @@ class Assignments extends CI_Controller {
             $this->invoice->action = Invoice::$_ACTION['fr_final'];
             $this->invoice->note = $note;
             $this->invoice->status = Ledger::$_STATUS['pending'];
+            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
             $this->invoice->save();
 
             $amounts = $this->rawAmountParts($this->assignment, $amount);
@@ -1477,6 +1549,7 @@ class Assignments extends CI_Controller {
           // update invoice amount with pending escrow transfer
           $amount += $data['ledger']->pending_escrow->raw;
           $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
           $amount_acc += $data['ledger']->pending_escrow->total;
@@ -1536,12 +1609,11 @@ class Assignments extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, you cannot leave feedback because you are not the contractor hired for this assignment.');
     }
 
-    redirect('freelance/assignments/view/'.$this->assignment->id);
+    redirect('freelance/assignments/view/' . $this->assignment->id);
   }
 
   public function feedback($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($id);
     if( $this->auth_user->loggedIn() ) // check for log in
     {
@@ -1568,7 +1640,7 @@ class Assignments extends CI_Controller {
         else
         {
           $this->session->set_usermsg(4, 'You have already provided your feedback for this assignment.');
-          redirect('freelance/assignments/view/'.$this->assignment->id);
+          redirect('freelance/assignments/view/' . $this->assignment->id);
         }
       }
       else
@@ -1586,7 +1658,6 @@ class Assignments extends CI_Controller {
 
   public function processFeedback($id)
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
     $this->assignment->read($id);
@@ -1638,7 +1709,7 @@ class Assignments extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'You have already provided your feedback for this assignment.');
-        redirect('freelance/assignments/view/'.$this->assignment->id);
+        redirect('freelance/assignments/view/' . $this->assignment->id);
       }
     }
 
@@ -1647,7 +1718,6 @@ class Assignments extends CI_Controller {
 
   public function refund()
   {
-    $this->load->model('assignment', 'assignment', true);
     $this->assignment->read($this->input->post('source_id'));
 
     if( $this->auth_user->id == $this->assignment->provider_id )

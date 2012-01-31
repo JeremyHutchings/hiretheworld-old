@@ -70,6 +70,12 @@
                 {
                   $action_field .= " <a $action_class $action_href_cancel>Decline</a>";
                 }
+                elseif ($invoice->isAction('fr_disputed'))
+                {
+                  $action_field = '';
+                  $action = 'Disputed';
+                  $action_icon = 'pending';
+                }
                 else
                 {
                   $action_href = 'href="' . site_url("freelance/assignments/dispute/{$assignment->id}/{$transaction_id}") . '"';
@@ -80,6 +86,13 @@
               else
               {
                 $action_field = "<a $action_class $action_href_cancel>$action_cancel</a>";
+
+                if ($invoice->isAction('fr_disputed'))
+                {
+                  $action2 = 'Disputed';
+                  $action2_icon = 'pending';
+                }
+
               }
 
               break;
@@ -138,6 +151,11 @@
               elseif ($invoice->isAction('fr_payment'))
               {
                 $paid_amount = $invoice->rawTotal();
+              }
+
+              if ($invoice->isAction('rel_system'))
+              {
+                $action2 = '(by system)';
               }
 
               break;

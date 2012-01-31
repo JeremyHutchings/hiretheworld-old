@@ -1,5 +1,5 @@
 <div id="contract-terms" class="span-18 prepend-1 append-bottom">
-  <form id="escrow-form" action="<?= site_url('freelance/assignments/processDispute') ?>" method="post">
+  <form id="dispute-form" action="<?= site_url("freelance/assignments/processDispute/{$assignment->id}/$transaction_id") ?>" method="post">
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
 
     <span class="span-12 last header-lg">
@@ -11,7 +11,7 @@
     </span>
 
     <div class="span-12 last">
-      <?= form_textarea('note', '', 'class="dispute-note"') ?>
+      <?= form_textarea('note', '', 'class="dispute-note required"') ?>
     </div>
 
     <div class="span-10 prepend-top append-bottom">
