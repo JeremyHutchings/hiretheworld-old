@@ -46,7 +46,8 @@ function updateSection(section, name, id) {
       ev.preventDefault();
       skillEditCSS(false);
       section.html('').hide();
-      section.prev('#body').show();
+      if(section.prev('#body').html() != '')
+        section.prev('#body').show();
       section.parents('div#section-container').find('a.icon').removeClass('active');
       section.parents('div#section-container').find('div#add-message:not(.hidden)').show();
       currentForm.name = '';
@@ -91,26 +92,24 @@ function deleteSection(name, section, id) {
   currentForm.submit = false;
 }
 
-function submitForm(cancel, forceClose) {
+function submitForm(close, callback) {
   var name = currentForm.name;
   var section = currentForm.section;
-  cancel = cancel || false;
-  forceClose = forceClose || false;
   
-  if(name == '' || name == 'undefined') return;
+  if(name == '' || name == 'undefined') return true;
     
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
 
   var form = $('form#'+name+'-form');
   
-  if(!form.valid() && cancel && (currentForm.close || forceClose)) {
+  if(!form.valid() && (close == 'cancel' || close == 'force') && (currentForm.close || close == 'force')) {
     section.find('.cancel').click();
-    return;
+    return true;
   }
   else if (!form.valid()) {
     currentForm.close = true;
-    return;
+    return false;
   }
   
   loader();
@@ -133,6 +132,7 @@ function submitForm(cancel, forceClose) {
           section.parents('#sub-section').find('#labels').hide();
           section.parents('#sub-section').find('#add-message').removeClass('hidden');
           section.parents('#sub-section').find('#add-message').show();
+          section.prev('#body').html('');
         }
         else if(section.attr('id') == 'body-edit')
           section.prev('#body').show().replaceWith(data.view);
@@ -166,6 +166,9 @@ function submitForm(cancel, forceClose) {
       }
       $.modal.close();
       $('div#overlay').hide();
+      
+      if(callback && typeof(callback) === "function")
+        callback();
     },
     error:function (xhr, textStatus, thrownError){
       $.modal.close();
@@ -173,6 +176,7 @@ function submitForm(cancel, forceClose) {
     }
   });
   currentForm.submit = false;
+  return false;
 }
 
 function submitAvatar() {
@@ -202,13 +206,13 @@ function loader() {
   });
 }
 
-function closeOther(){
-  submitForm(true);
+function closeOther(submitCallback){
   $(this).find('div#overview').find('div.privacy-setting').each(function(){
     $(this).hide();
     $(this).next('a#privacy').removeClass('active');
     $(this).prev('div.arrow-right').hide();
   });
+  return submitForm('cancel', submitCallback);
 }
 
 function addAutocomplete(section, minChars, multiple){
@@ -236,6 +240,7 @@ function addAutocomplete(section, minChars, multiple){
 function addValidate(form)
 {
   form.validate({
+    ignore: "form:visible :not(:visible)",
     rules: {
       school: { maxlength: 150 },
       area_of_study: { maxlength: 250 },
@@ -428,26 +433,42 @@ $(function(){
   });
 
   // Open the edit box when you click on an item
-  $('div#section-container:not(.portfolio) div#sub-section #body').live('click', function(){
-    closeOther();
-    updateSection($(this).next('#body-edit'), $(this).parents().find('input[name="section_name"]').val(), $(this).find('input[name="field_id"]').val());
-    $(this).hide();
+  $('div#section-container:not(.portfolio) div#sub-section #body').live('click', function(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+    var item = $(this);
+    if(!closeOther( function() {
+      updateSection($(item).next('#body-edit'), $(item).parents().find('input[name="section_name"]').val(), $(item).find('input[name="field_id"]').val());
+      $(item).hide();
+    })) { return };
+    updateSection($(item).next('#body-edit'), $(item).parents().find('input[name="section_name"]').val(), $(item).find('input[name="field_id"]').val());
+    $(item).hide();
   });
   
   // Open the add box
   $('a#add-info, .add-info').live('click', function(ev){
     ev.preventDefault();
-    closeOther();
-    $(this).addClass('active');
+    ev.stopPropagation();
+    var item = $(this);
     var parent = $(this).parents('div#section-container');
+    if(!closeOther( function() {
+      $(item).addClass('active');   
+      updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
+    })) { return };
+    $(this).addClass('active');   
     updateSection(parent.find('#body-add'), parent.find('input[name="section_name"]').val());
   });
 
   $('a#edit-info, .edit-info').live('click', function(ev){
     ev.preventDefault();
-    closeOther();
-    $(this).addClass('active');
+    ev.stopPropagation();
+    var item = $(this);
     var parent = $(this).parents('div#section-container');
+    if(!closeOther( function() {
+      $(item).addClass('active');
+      updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());
+    })) { return };
+    $(this).addClass('active');
     updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());
   });
 
@@ -485,7 +506,7 @@ $(function(){
     $('div.privacy-setting:visible').hide().prev('div.arrow-right').hide().nextAll('a.icon-profile-lock').removeClass('active');
 
     if(currentForm.name != '' && currentForm.name != undefined && target.parents('form#'+currentForm.name+'-form').length == 0 && currentForm.submit)
-        submitForm(true);
+        submitForm('cancel');
   });
 
   // Show privacy menu
@@ -583,27 +604,20 @@ $(function(){
   ///////////////////////////////////////////////////////////////
   $('li.checklist-item a.add').live('click', function(ev){
     ev.preventDefault();
-    closeOther();
+    ev.stopPropagation();
     var section_name = $(this).attr('id');
     var section = $('div#section-container.'+section_name);
-    var tab = section.parents('div.page-container');
-
-    // hide other tabs, and show this tab
-    $('div.page-container').hide();
-    tab.show();
-
-    $('ul#tabs li').removeClass('current');
-    $('ul#tabs li#'+tab.attr('id')).addClass('current');
-
-    if(tab.attr('id') != 'overview')
-      $('div#sidebar-container').hide();
-    else
-      $('div#sidebar-container').show();
-
     var body = section.find('div#body-add');
-    if(section_name == 'about')
-      body = section.find('div#body-edit');
     var top = section.offset().top;
+    var tab = section.parents('div.page-container').attr('id');
+    
+    $('#tabs-container li#'+tab).click();
+    
+    if(!closeOther( function() {
+      $('html,body').scrollTop(top);
+      updateSection(body, section_name);
+    })) { return };
+    
     $('html,body').scrollTop(top);
     updateSection(body, section_name);
   });
@@ -659,7 +673,7 @@ $(function(){
   });
   
   $('ul#tabs li').live('click', function(ev){
-    closeOther();
+    submitForm('force');
   });
   
   $('a.portfolio-detail').live('click', function(ev){
