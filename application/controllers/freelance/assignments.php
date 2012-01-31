@@ -573,7 +573,7 @@ class Assignments extends CI_Controller {
   /**
     * dispute a payment request
    *
-   * A dispute is opened against a transaction id in the proposed state.
+   * A dispute is raised against a transaction id in the proposed state.
    *
    * $id is the id of the project
    * $transaction_id is the transaction id under dispute
@@ -581,7 +581,7 @@ class Assignments extends CI_Controller {
    * @param integer
    * @param integer
    */
-  public function dispute($id, $transaction_id)
+  public function dispute_payment_request($id, $transaction_id)
   {
     $this->assignment->read($id);
     $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
@@ -589,7 +589,10 @@ class Assignments extends CI_Controller {
     if ((($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job())) && is_array($transaction_pairs))
     {
       $transaction_pair = $transaction_pairs[$transaction_id];
-      if ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      if (
+        $this->auth_user->owns($this->assignment->job()) &&
+        ($transaction_pair[0]->attr & (Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      )
       {
         $this->session->set_usermsg(4, 'This transaction has already been handled.');
 
@@ -608,17 +611,74 @@ class Assignments extends CI_Controller {
 
       $data['assets'] = get_assets('freelance/assignments/dispute');
       $data['section'] = 'payments';
-      $data['page'] = 'dispute';
+      $data['page'] = 'dispute_payment_request';
       $data['view'] = 'assignments/view';
       $data['tab_header'] = 'Dispute';
-      $data['page_title'] = 'Open dispute with '.$this->assignment->provider()->displayName(false);
+      $data['page_title'] = 'Raise dispute with '.$this->assignment->provider()->displayName(false);
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in before opening a dispute.');
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+    * dispute a payment request decline
+   *
+   * A dispute is raised against a transaction id in the proposed state.
+   *
+   * $id is the id of the project
+   * $transaction_id is the transaction id under dispute
+   *
+   * @param integer
+   * @param integer
+   */
+  public function dispute_payment_decline($id, $transaction_id)
+  {
+    $this->assignment->read($id);
+    $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
+
+    if ((($this->auth_user->id == $this->assignment->provider_id) || $this->auth_user->owns($this->assignment->job())) && is_array($transaction_pairs))
+    {
+      $transaction_pair = $transaction_pairs[$transaction_id];
+      if (
+        ($this->auth_user->id == $this->assignment->provider_id) &&
+        ($transaction_pair[0]->attr & (Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']))
+      )
+      {
+        $this->session->set_usermsg(4, 'This transaction has already been handled.');
+
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
+      $this->payments_data($data, $this->assignment);
+
+      $data['transaction_id'] = (int)$transaction_id;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/dispute');
+      $data['section'] = 'payments';
+      $data['page'] = 'dispute_payment_decline';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Dispute';
+      $data['page_title'] = 'Raise dispute with '.$this->assignment->provider()->displayName(false);
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
       redirect('users/login');
     }
 
@@ -1333,7 +1393,7 @@ class Assignments extends CI_Controller {
   /**
    * process dispute with $transaction_id
    */
-  public function processDispute($source_id, $transaction_id)
+  public function processDisputePaymentRequest($source_id, $transaction_id)
   {
     $this->assignment->read($source_id);
     $transaction_pairs = Ledger::listTransactionPairs($transaction_id);
@@ -1362,7 +1422,7 @@ class Assignments extends CI_Controller {
 
       $this->load->helper('email');
       $user = new stdClass();
-      $user->email_address = 'support@hiretheworld.com';
+      $user->email_address = 'samson@hiretheworld.com';//'support@hiretheworld.com';
       $data['user'] = $user;
       $data['subject'] = 'Dispute for assignment &quot;' . $this->assignment->application()->_html->title() . '&quot;';
       $data['message'] = _htmltransform($note);
@@ -1399,7 +1459,7 @@ class Assignments extends CI_Controller {
     }
     else
     {
-      $this->session->set_usermsg(9, 'Please log in before opening a dispute.');
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
       redirect('users/login');
     }
 

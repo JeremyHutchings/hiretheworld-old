@@ -1,5 +1,5 @@
 <div id="contract-terms" class="span-18 prepend-1 append-bottom">
-  <form id="dispute-form" action="<?= site_url("freelance/assignments/processDispute/{$assignment->id}/$transaction_id") ?>" method="post">
+  <form id="dispute-form" action="<?= site_url("freelance/assignments/processDisputePaymentRequest/{$assignment->id}/$transaction_id") ?>" method="post">
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
 
     <span class="span-12 last header-lg">
