@@ -1372,6 +1372,9 @@ class Assignments extends CI_Controller {
       $data['amount'] = $transaction_pair[0]->debit;
       $data['note'] = _htmltransform($this->invoice->note);
 
+      $data['freelancer_email'] = $this->assignment->provider()->email_address;
+      $data['employer_email'] = $this->assignment->client()->email_address;
+
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
@@ -1383,6 +1386,13 @@ class Assignments extends CI_Controller {
       $data['exclude_footer'] = true;
 
       sendEmail($data, false);
+
+      $data['user']->email_address = $this->assignment->provider()->email_address;
+      $data['from'] = 'support@hiretheworld.com';
+      $data['reply_to'] = $data['from'];
+      $data['view'] = 'emails/freelance-dispute-freelancer';
+      sendEmail($data, false);
+
       $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
 
       redirect('freelance/assignments/view/' . $this->assignment->id);
