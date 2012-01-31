@@ -1051,8 +1051,6 @@ class Users extends CI_Controller {
         return;
       }
 
-      error_log("2");
-
       if($ret['success'])
       {
         $data = $this->upload->data();
