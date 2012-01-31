@@ -655,6 +655,11 @@ a.button.yellow
   margin-bottom: 0px;
 }
 
+#profile #labels h4.spacing
+{
+  margin-right:20px;
+}
+
 #profile .skills-container h5
 {
   font-size: 100%;
@@ -726,7 +731,7 @@ a.button.yellow
 #profile #skills-holder {
   display: table-cell;
   vertical-align: top;
-  width: 300px;
+  width: 320px;
 }
 
 #profile #preview-link {
