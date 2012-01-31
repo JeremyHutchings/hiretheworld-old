@@ -1418,7 +1418,7 @@ class Assignments extends CI_Controller {
 
       $this->load->helper('email');
       $user = new stdClass();
-      $user->email_address = 'samson@hiretheworld.com';//'support@hiretheworld.com';
+      $user->email_address = 'support@hiretheworld.com';
       $data['user'] = $user;
       $data['subject'] = 'Dispute for assignment &quot;' . $this->assignment->application()->_html->title() . '&quot;';
       $data['message'] = _htmltransform($note);
@@ -1488,7 +1488,7 @@ class Assignments extends CI_Controller {
 
       $this->load->helper('email');
       $user = new stdClass();
-      $user->email_address = 'samson@hiretheworld.com';//'support@hiretheworld.com';
+      $user->email_address = 'support@hiretheworld.com';
       $data['user'] = $user;
       $data['subject'] = 'Dispute for assignment &quot;' . $this->assignment->application()->_html->title() . '&quot;';
       $data['message'] = _htmltransform($note);
