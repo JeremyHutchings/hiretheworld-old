@@ -15,6 +15,8 @@ class Invoice extends BaseModel
   /** @var integer invoice id */
   var $id;
   /** @var datetime creation time of invoice */
+  var $created;
+  /** @var datetime modification time of invoice */
   var $modified;
   /** @var integer user account this invoice applies to */
   var $user_id;
@@ -104,6 +106,19 @@ class Invoice extends BaseModel
   }
 
   /**
+   * utility method to set the 'created' field
+   *
+   * Return date string for the creation time.
+   *
+   * @return string
+   */
+  public function setCreated()
+  {
+    $this->created = (empty($this->created)) ? date('Y-m-d H:i:s') : $this->created;
+    return $this->created;
+  }
+
+  /**
    * utility method to set the 'modified' field
    *
    * Return date string for 'now'.
@@ -148,6 +163,7 @@ class Invoice extends BaseModel
 
     if ($autoset)
     {
+      $this->setCreated();
       $this->setModified();
 
       $this->user_id = $assignment->client()->id;
@@ -216,7 +232,7 @@ class Invoice extends BaseModel
 
     if ($order_by_date)
     {
-      $ci->db->order_by('modified DESC');
+      $ci->db->order_by('modified DESC, created DESC');
     }
 
     return $ci->db->get($self->_table)->result();

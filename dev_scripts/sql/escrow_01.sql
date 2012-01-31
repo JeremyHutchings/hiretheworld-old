@@ -3,6 +3,7 @@ DROP TABLE IF EXISTS `invoices`;
 
 CREATE TABLE `invoices` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'invoice row id',
+  `created` datetime NOT NULL COMMENT 'row creation time',
   `modified` datetime NOT NULL COMMENT 'row modification time',
   `user_id` int(11) NOT NULL COMMENT 'user the invoice is for',
   `project_id` bigint(20) DEFAULT NULL COMMENT 'system project id the invoice is for',
