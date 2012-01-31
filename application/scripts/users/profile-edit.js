@@ -639,7 +639,7 @@ $(function(){
     $('a#add-info.portfolio-upload').click();
   });
   
-  $('a.delete-portfolio').live('click', function(ev){
+  $('a.delete-portfolio-item').live('click', function(ev){
     ev.preventDefault();
     closeOther();
     var id = $(this).parent().find('input[name="field_id"]').val();

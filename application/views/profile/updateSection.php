@@ -75,7 +75,7 @@
       </div>
     </a>
     <a href = "#" class = "action small edit-portfolio">Edit</a>
-    <a href = "#" class = "action small delete-portfolio">Delete</a>
+    <a href = "#" class = "action small delete-portfolio-item">Delete</a>
   </div>
   <div class = "span-15 highlight hidden" id = "body-edit"></div>
 
