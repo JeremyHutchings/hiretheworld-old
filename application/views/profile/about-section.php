@@ -21,7 +21,7 @@
         <a href="#" class="icon icon-move-down <?= $sort_order == $numberOfSections?'hidden':'' ?>">Move Down</a>
         <a href="#" class="icon icon-move-up <?= $sort_order == 1?'hidden':'' ?> ">Move Up</a>
         <?= form_hidden('sort_order', $sort_order) ?>
-        <a href="#" class="icon icon-profile-add <?=empty($user->about)?'':'hidden'?>" id = "edit-info">Add</a>
+        <a href="#" class="icon icon-profile-add <?=empty($user->about)?'':'hidden'?>" id = "add-info">Add</a>
       </div>
     <? endif ?>
 

@@ -144,12 +144,14 @@ function submitForm(cancel, forceClose) {
         if(currentForm.name == name)      
           currentForm.name = "";
         
-        if(name == 'skills') {        
+        if(name == 'about' && data.view != '')
+           section.parents('#section-container').find('.icon-profile-add').hide();
+        else if(name == 'skills') {        
           updateFeaturedSkills();
           skillEditCSS(false);
           arrangeSkills()
         }
-        if(name == 'portfolio')
+        else if(name == 'portfolio')
           updateFeaturedPortfolio();
 
         updateChecklist();
@@ -219,6 +221,7 @@ function addAutocomplete(section, minChars, multiple){
     minChars: minChars,
     multipleSeparator: ' ',
     selectFirst: false,
+    max: 100000,
     formatItem: function(row)
     {
       return row.name;
@@ -613,6 +616,10 @@ $(function(){
     $('#section-container.hourly-rate #edit-info').click();
   });
 
+  $('li.checklist-item a#add-avatar').live('click', function(ev){
+    $('#avatar-container a').click();
+  });
+
   $('li.checklist-item a#featured-skills').live('click', function(ev){
     $('ul#tabs li#overview').click();
   });
@@ -633,7 +640,7 @@ $(function(){
     $('a#add-info.portfolio-upload').click();
   });
   
-  $('a.delete-portfolio').live('click', function(ev){
+  $('a.delete-portfolio-item').live('click', function(ev){
     ev.preventDefault();
     closeOther();
     var id = $(this).parent().find('input[name="field_id"]').val();
