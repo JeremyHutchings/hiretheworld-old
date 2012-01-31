@@ -2030,6 +2030,25 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  function exampleContests()
+  {
+    $this->load->library('pagination');
+    $config['per_page'] = 1;
+    $config['uri_segment'] = 4;
+    $config['total_rows'] = $this->project->count(array('status' => array('closed')));
+    $config['base_url'] = site_url('designtourney/projects/exampleContests');
+    $this->pagination->initialize($config);
+    $data['projects'] = $this->project->get(array('status' => array('closed')), null, 10, $this->uri->segment($config['uri_segment'])*10);
+    $data['projectObject'] = $this->project;
+    $data['page'] = 'view';
+    $data['view'] = 'projects/example-design-contests';
+    $data['assets'] = get_assets('projects/exampleContests');
+    $data['page_title'] = 'Example Contest Entries';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
+
+  }
+
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/

@@ -117,6 +117,11 @@ function get_assets($path)
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
+    case 'projects/exampleContests':
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/portal.css', 'designtourney/mkt.css', 'HTW/pagination.css'));
+      $assets['scripts'] = array('');
+      $assets['category'] = 'examples';
+      break;
     }
   }
   elseif ($site == 4) // Idea-contests
