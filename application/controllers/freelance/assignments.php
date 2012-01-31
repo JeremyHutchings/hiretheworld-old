@@ -1428,6 +1428,8 @@ class Assignments extends CI_Controller {
       $data['amount'] = $this->invoice->rawTotal();
       $data['note'] = _htmltransform($this->invoice->note);
 
+      $data['freelancer_username'] = $this->assignment->provider()->user_name;
+      $data['employer_username'] = $this->assignment->client()->user_name;
       $data['freelancer_email'] = $this->assignment->provider()->email_address;
       $data['employer_email'] = $this->assignment->client()->email_address;
 
@@ -1497,6 +1499,8 @@ class Assignments extends CI_Controller {
       $data['amount'] = $this->invoice->rawTotal();
       $data['note'] = _htmltransform($this->invoice->note);
 
+      $data['freelancer_username'] = $this->assignment->provider()->user_name;
+      $data['employer_username'] = $this->assignment->client()->user_name;
       $data['freelancer_email'] = $this->assignment->provider()->email_address;
       $data['employer_email'] = $this->assignment->client()->email_address;
 
