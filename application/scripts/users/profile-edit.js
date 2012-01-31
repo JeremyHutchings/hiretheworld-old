@@ -221,6 +221,7 @@ function addAutocomplete(section, minChars, multiple){
     minChars: minChars,
     multipleSeparator: ' ',
     selectFirst: false,
+    max: 100000,
     formatItem: function(row)
     {
       return row.name;
