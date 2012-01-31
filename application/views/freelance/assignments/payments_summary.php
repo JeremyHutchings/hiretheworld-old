@@ -167,7 +167,7 @@
         <span class="span-2 last">+ Fees:</span>
         <span class="span-2 last summary funds"><?= money(empty($source) ? 0 : $source->htw) ?></span>
       </div>
-      <? if ($role == 'employer'): ?>
+      <? if ($this->auth_user->isAdministrator() || ($role == 'employer')): ?>
         <div>
           <span class="span-2 last">+ Taxes:</span>
           <span class="span-2 last summary funds"><?= money(empty($source) ? 0 : $source->tax) ?></span>
