@@ -166,6 +166,12 @@
                 $action2 = '(by system)';
               }
 
+              if (!is_null($invoice->payment_id) && $this->auth_user->owns($job))
+              {
+                $action_href = 'href="' . site_url("invoice/{$invoice->payment_id}") . '"';
+                $action = "<a $action_href>$action</a>";
+              }
+
               break;
           }
 
