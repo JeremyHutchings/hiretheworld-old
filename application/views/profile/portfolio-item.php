@@ -1,37 +1,19 @@
-<div class = "span-15">
-  <a href = "#" id = "show-portfolio">&#171;Back</a>
-</div>
-<div class = "span-15 align-center" id = "image-container">
-  <a href = "<?= $link?>" target="_blank">
-    <img src = "<?= $link ?>" />
+<?
+  $thumbBucket = portfolio::$_FILE_THUMB_BUCKET;
+  $container = $this->config->item('container_bucket');
+?>
+<div class = "center align-center portfolio-box" id = "body">
+  <?= form_hidden('field_id', $portfolio->id) ?>
+  <? $thumbnail = get_link($container, $thumbBucket.'/'.$portfolio->id.'.png'); ?>
+  <?= form_hidden('link', $portfolio->file()->exists() ? $portfolio->file()->link() : '') ?>
+  <a href="#" class = "portfolio-detail">
+    <div class = "align-center portfolioFrame">
+      <div class = "portfolio-cell">
+        <img src = "<?=$thumbnail?>" />
+      </div>
+    </div>
   </a>
+  <a href = "#" class = "action small edit-portfolio">Edit</a>
+  <a href = "#" class = "action small delete-portfolio-item">Delete</a>
 </div>
-<div class = "span-15">
-  <? if(!empty($portfolio->title)): ?>
-    <h3 class = "span-15 header-lg">Title</h3>
-    <div class = "span-15">
-      <?= $portfolio->title ?>
-    </div>
-  <? endif ?>
-  <? if(!empty($portfolio->description)): ?>
-    <h3 class = "span-15 header-lg">Description</h3>
-    <div class = "span-15">
-      <?= $portfolio->description ?>
-    </div>
-  <? endif ?>
-  <? if(!empty($portfolio->category)): ?>
-    <h3 class = "span-15 header-lg">Category</h3>
-    <div class = "span-15">
-      <?
-        $category->read($portfolio->category);
-        echo $category->name;
-      ?>
-    </div>
-  <? endif ?>
-  <? if(!empty($portfolio->url)): ?>
-    <h3 class = "span-15 header-lg">URL</h3>
-    <div class = "span-15">
-      <a href = "<?= $portfolio->url ?>"><?= $portfolio->url ?></a>
-    </div>
-  <? endif ?>
-</div>
+<? if( $edit ): ?><div class = "span-16 highlight hidden" id = "body-edit"></div><? endif ?>

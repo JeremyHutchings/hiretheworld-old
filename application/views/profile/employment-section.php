@@ -4,53 +4,19 @@
 ?>
 
 <? if( $edit or (!$empty_employment and $user->sectionVisible('employment')) ): ?>
-<div class = "span-15 append-bottom employment" id = "section-container">
-    <h3 class = "span-4 header-lg">Work Experience</h3>
-    <? if( $edit ): ?>
-      <div class = "span-10 last align-right relative icons">
-        <span class = "relative">
-          <div class = "arrow-right"></div>
-          <div class="span-4 privacy-setting align-left" id="employment">
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('employment', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
-            <div class = "span-4 clickable <?= $user->privacyLevel('employment', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
-        </span>
-        <a href="#" class = "icon icon-move-down <?= $sort_order == $numberOfSections?'hidden':'' ?>">Move Down</a>
-        <a href="#" class = "icon icon-move-up <?= $sort_order == 1?'hidden':'' ?>">Move Up</a>
-        <?= form_hidden('sort_order', $sort_order) ?>
-        <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
-      </div>
-    <? endif ?>
+<div class = "span-16 append-bottom employment" id = "section-container">
+  <h3 class = "span-5 header-lg">Work Experience</h3>
+  <?= $this->load->view('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
   <hr class = "section-divider">
-  <div class = "span-15" id = "sub-section">
+  <div class = "span-16" id = "sub-section">
   <?= form_hidden('section_name', 'employment') ?>
     <? if( $edit ): ?>
-      <div class = "span-15 highlight hidden" id = "body-add">
+      <div class = "span-16 highlight hidden" id = "body-add">
       </div>
     <? endif ?>
     <? if( !empty($employments) ): ?>
       <? foreach($employments as $employment): $employment = $employmentObject->load($employment) ?>
-        <div class="span-15 append-bottom" id = "body">
-          <?= form_hidden('field_id', $employment->id) ?>
-          <h4 class="span-9" id = "position"><?= $employment->_html->position ?></h4>
-          <div class="span-6 align-right last">
-            <?= dateShort($employment->start_date) ?>
-            &nbsp;-&nbsp;
-            <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
-            <? if($edit): ?>
-            <a href = "#" class = "icon icon-profile-edit">Edit</a>
-            <? endif ?>
-          </div>
-          <h5 class="span-15 last" id = "company"><?= $employment->_html->company ?></h5>
-          <div class="span-15 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
-        </div>
-        <? if( $edit ): ?>
-        <div class = "span-15 highlight hidden" id = "body-edit">
-        </div>
-        <? endif ?>
+        <?= $this->load->view('profile/employment-item', array('employment' => $employment)) ?>
       <? endforeach ?>
      <? endif ?>
     <? if ( $edit ): ?>

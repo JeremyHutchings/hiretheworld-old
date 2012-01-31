@@ -1101,7 +1101,7 @@ class Users extends CI_Controller {
     $data['link'] = $this->portfolio->file()->link();
     $ret = array(
         'success' => true,
-        'view' => $this->load->view('profile/portfolio-item', $data, true)
+        'view' => $this->load->view('profile/portfolio-item-detail', $data, true)
       );
     $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
     return;

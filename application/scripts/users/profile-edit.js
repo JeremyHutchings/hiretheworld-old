@@ -121,6 +121,8 @@ function submitForm(close, callback) {
        if(data.success == true) {        
         section.parents('#sub-section').find('#add-message').addClass('hidden');
         
+        data.view = $.trim(data.view);
+        
         if(data.empty)
           section.find('a.icon-profile-add#edit-info').show();
         else

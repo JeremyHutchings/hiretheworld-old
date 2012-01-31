@@ -45,7 +45,7 @@
 }
 
 #profile ul.buttons li {
-  min-width: 207px;
+  min-width: 214px;
 }
 
 #profile .ui-tooltip, .qtip{
@@ -753,6 +753,12 @@ a.button.yellow
 
 #profile .table-cell {
   display: table-cell;
+  margin: 0px;
+}
+
+#profile .header-cell.first {
+  padding-left: 15px;
+  padding-right: 15px;
 }
 
 #profile .header-cell.table-cell {
@@ -764,8 +770,8 @@ a.button.yellow
   border-right: none;
 }
 
-#profile  #sidebar .action-tab {
-  padding-right:0;
+#profile  #sidebar a.action-tab, #profile  #sidebar a.action-tab:visited {
+  padding: 0;
 }
 
 #profile  #sidebar .action-tab.hidden, #profile a.portfolio-upload.hidden {
@@ -790,4 +796,27 @@ a.button.yellow
   left: 0px;
   top: 0px;
   z-index: 2000;
+}
+
+#profile .progress.span-7 {
+  width:268px;
+}
+
+#profile a.action-tab.span-7 {
+  width:268px;
+}
+
+#profile .portfolio #sub-section.span-16 {
+  width: 670px;
+}
+
+#profile #section-container.portfolio #body
+{
+  margin-right: 19px;
+}
+
+#profile .frame
+{
+  padding-right: 0;
+  padding-left: 0;
 }

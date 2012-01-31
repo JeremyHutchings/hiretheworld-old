@@ -1,9 +1,9 @@
 <? // PAGE HEADER ?>
-<div id="page-header">
-  <div class = "span-23 frame grey last table">
+<div id="page-header" class="span-24">
+  <div class = "frame grey table span-24">
     <div class="table-row">
-      <div class="table-cell header-cell">
-        <div class = "span-16 append-bottom" id="left-header" itemscope="itemscope" itemtype="http://schema.org/Person">
+      <div class="table-cell first header-cell span-16">
+        <div class = "append-bottom" id="left-header" itemscope="itemscope" itemtype="http://schema.org/Person">
           <div class = "span-2 relative" id = "avatar-container">
             <? if($edit): ?>
               <a href = "#"><img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt =""/></a>

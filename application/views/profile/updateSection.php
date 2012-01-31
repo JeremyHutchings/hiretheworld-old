@@ -1,84 +1,31 @@
 <? header("Content-Type: text/plain"); ?>
 <? if($section == 'about'): ?>
-<? if(!empty($user->about)): ?>
-  <div class = "span-15" id = "body">
-    <a href="#" class = "icon icon-profile-edit right" id = "edit-info">Edit</a>
-    <?= nl2br($user->_html->about) ?>
-  </div>
-  <? if($bodyedit): ?><div class="left highlight hidden" id="body-edit"></div><? endif ?>
-<? endif ?>
-<? elseif($section == 'skills'): ?>
-<? if($new_skill): ?>
-<div id="skills-table-row">
-  <div id="skills-holder">
-<? endif ?>
-    <div class = "skills-container"  id = "body">
-      <?= form_hidden('field_id', $id) ?>
-      <h5 class = "span-4 last"><?= $skill ?></h5>
-      <div><?= skillRating(round($level)) ?></div>
-    </div>
-<? if($new_skill): ?>
-    <div class = "span-15 highlight hidden" id = "body-edit"></div>
-  </div>
-</div>
-<? endif ?>
-
+  <?= $this->load->view('profile/about-item', array('user' => $user, 'bodyedit' => $bodyedit, 'edit' => true)) ?>
 <? elseif($section == 'employment'): ?>
-<div class="span-15 append-bottom" id = "body">
-  <?= form_hidden('field_id', $employment->id) ?>
-  <h4 class="span-9" id = "position"><?= $employment->_html->position ?></h4>
-  <div class="span-6 align-right last">
-    <?= dateShort($employment->start_date) ?>
-    &nbsp;-&nbsp;
-    <?= ($employment->end_date)?dateShort($employment->end_date):'Present' ?>
-    <a href = "#" class = "icon icon-profile-edit">Edit</a>
-  </div>
-  <h5 class="span-15 last" id = "company"><?= $employment->_html->company ?></h5>
-  <div class="span-15 last prepend-top1"><?= nl2br($employment->_html->description) ?></div>
-</div>
-<div class = "span-15 highlight hidden" id = "body-edit"></div>
-
+  <?= $this->load->view('profile/employment-item', array('employment' => $employment, 'edit' => true)) ?>
 <? elseif($section == 'education'): ?>
-<div class="span-15 append-bottom" id = "body">
-  <?= form_hidden('field_id', $education->id) ?>
-  <h4 class="span-9" id = "school"><?= $education->_html->school ?></h4>
-  <div class="span-6 align-right last">
-      <?= dateShort($education->start_date) ?>
-      &nbsp;-&nbsp;
-      <?= ($education->end_date)?dateShort($education->end_date):'Present' ?>
-      <a href = "#" class = "icon icon-profile-edit">Edit</a>
-    </div>
-  <h5 class="span-15 last" id = "area-of-study"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></h5>
-  <div class="span-15 last prepend-top1"><?= nl2br($education->_html->description) ?></div></div>
-<div class = "span-15 highlight hidden" id = "body-edit"></div>
-
+  <?= $this->load->view('profile/education-item', array('education' => $education, 'edit' => true)) ?>
 <? elseif($section == 'hourly-rate'): ?>
-<? $hourly_rate = number_format ($this->auth_user->hourly_rate, 2, '.', ''); ?>
-<?= $hourly_rate == '0.00' ? '' : '<div  id="body">$'.$hourly_rate.' USD</div>' ?>
+  <?= $this->load->view('profile/hourly-rate-item', array('user' => $this->auth_user, 'edit' => false, 'update' => true)) ?>
 <? elseif($section == 'keywords'): ?>
-<?= empty($keyword_description_html) ? '' : '<div itemprop="description"  class = "left" id = "body">'.$keyword_description_html.'</div>' ?>
-
+  <?= $this->load->view('profile/keywords-item', array('keyword_description_html' => $keyword_description_html, 'edit' => false)) ?>
 <? elseif($section == 'portfolio'): ?>
-  <?
-    $thumbBucket = portfolio::$_FILE_THUMB_BUCKET;
-    $container = $this->config->item('container_bucket');
-  ?>
-  <div class = "center align-center portfolio-box" id = "body">
-    <?= form_hidden('field_id', $portfolio->id) ?>
-    <? $thumbnail = get_link($container, $thumbBucket.'/'.$portfolio->id.'.png'); ?>
-    <?= form_hidden('link', $portfolio->file()->exists() ? $portfolio->file()->link() : '') ?>
-    <a href="#" class = "portfolio-detail">
-      <div class = "align-center portfolioFrame">
-        <div class = "portfolio-cell">
-          <img src = "<?=$thumbnail?>" />
-        </div>
+  <?= $this->load->view('profile/portfolio-item', array('portfolio' => $portfolio, 'edit' => true)) ?>
+<? elseif($section == 'skills'): ?>
+  <? if($new_skill): ?>
+  <div id="skills-table-row">
+    <div id="skills-holder">
+  <? endif ?>
+      <div class = "skills-container"  id = "body">
+        <?= form_hidden('field_id', $id) ?>
+        <h5 class = "span-4 last"><?= $skill ?></h5>
+        <div><?= skillRating(round($level)) ?></div>
       </div>
-    </a>
-    <a href = "#" class = "action small edit-portfolio">Edit</a>
-    <a href = "#" class = "action small delete-portfolio-item">Delete</a>
+  <? if($new_skill): ?>
+      <div class = "span-15 highlight hidden" id = "body-edit"></div>
+    </div>
   </div>
-  <div class = "span-15 highlight hidden" id = "body-edit"></div>
-
+  <? endif ?>
 <? elseif($section == 'featuredSkills'): ?>
   <? if(empty($featuredSkills)): ?>
     <a href = "#add-new-featured-skill" class = "add-info">+Highlight your top skills by featuring them in Skills section</a>
