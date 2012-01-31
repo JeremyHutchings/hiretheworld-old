@@ -59,26 +59,26 @@ class Invoice extends BaseModel
     'undefined'       => 0x0000,  // unknown reason for the invoice
 
     // subsystem constants
-    'subsystem_dc'    => 0x1000,  // design contests
-    'subsystem_fr'    => 0x2000,  // freelance
+    'subsystem_dc'      => 0x1000,  // design contests
+    'subsystem_fr'      => 0x2000,  // freelance
 
     // relationship constants
-    'rel_freelancer'  => 0x0100,  // freelancer
-    'rel_employer'    => 0x0200,  // employer
-    'rel_system'      => 0x0400,  // system
+    'rel_freelancer'    => 0x0100,  // freelancer
+    'rel_employer'      => 0x0200,  // employer
+    'rel_system'        => 0x0400,  // system
 
     // freelance separated constants
-    'fr_escrow'       => 0x0001,  // escrow
-    'fr_payment'      => 0x0002,  // payment
-    'fr_disputed'     => 0x0040,  // disputed payment requests
-    'fr_final'        => 0x0080,  // final - should be used with payment
+    'fr_escrow'         => 0x0001,  // escrow
+    'fr_payment'        => 0x0002,  // payment
+    'fr_disputed'       => 0x0040,  // disputed payment requests
+    'fr_final'          => 0x0080,  // final - should be used with payment
 
     // freelance combined constants
-    'fr_f_escrow'     => 0x2101,  // freelancer created escrow request
-    'fr_f_payment'    => 0x2102,  // freelancer created payment request
-    'fr_e_escrow'     => 0x2201,  // employer initiated escrow funding
-    'fr_e payment'    => 0x2202,  // employer initiated payment
-    'fr_final'        => 0x2282,  // final payment
+    'fr_f_escrow'       => 0x2101,  // freelancer created escrow request
+    'fr_f_payment'      => 0x2102,  // freelancer created payment request
+    'fr_e_escrow'       => 0x2201,  // employer initiated escrow funding
+    'fr_e payment'      => 0x2202,  // employer initiated payment
+    'fr_final_payment'  => 0x2282,  // final payment
   );
 
   public function __construct()
@@ -242,6 +242,32 @@ class Invoice extends BaseModel
   }
 
   /**
+   * get final invoice for project_id
+   *
+   * Return final invoice object or null if the final invoice doesn't
+   * exist.
+   *
+   * @param integer
+   * @return object|null
+   */
+  public static function finalInvoice($project_id)
+  {
+    $ci = &get_instance();
+    $self = $ci->load->model_temp('Invoice', true);
+
+    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['fr_final'] . ') > 0');
+
+    $result = $ci->db->get($self->_table)->result();
+    if (count($result))
+    {
+      $self->load($result[0]);
+      return $self;
+    }
+
+    return null;
+  }
+
+  /**
    * get list of invoice ids from transaction ids
    *
    * @param array
@@ -279,7 +305,6 @@ class Invoice extends BaseModel
    */
   public static function completeByTransactionId($transaction_ids)
   {
-    $ci = &get_instance();
     $self = new self;
 
     $invoice_ids = self::transactionInvoices($transaction_ids);
@@ -303,7 +328,6 @@ class Invoice extends BaseModel
    */
   public static function cancelByTransactionId($transaction_ids)
   {
-    $ci = &get_instance();
     $self = new self;
 
     $invoice_ids = self::transactionInvoices($transaction_ids);

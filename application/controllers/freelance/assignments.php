@@ -230,6 +230,8 @@ class Assignments extends CI_Controller {
 
     $data['invoice'] = $this->invoice;
     $data['invoices'] = Invoice::projectInvoices($project_id);
+    $data['final_invoice'] = Invoice::finalInvoice($project_id);
+    $data['final_payment'] = (is_null($data['final_invoice'])) ? 0 : $data['final_invoice']->rawTotal();
   }
 
   public function payments($id)
@@ -917,6 +919,52 @@ class Assignments extends CI_Controller {
   }
 
   /**
+   * release all escrow funds to the freelancer
+   *
+   * @param object
+   */
+  protected function releaseFinalPayment($assignment)
+  {
+    $employer_id = $assignment->client()->id;
+    $freelancer_id = $assignment->application()->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $summary = Ledger::summary($employer_id, $project_id);
+    $amounts = $this->totalAmountParts($assignment, $summary->balance);
+
+    $invoice = Invoice::finalInvoice($assignment->project_get_project_id());
+
+    $note = $invoice->note . ' (payment release on feedback)';
+    $invoice_id = $invoice->id;
+    $parent_id = null;
+
+    // directly transfer any funds currently in escrow
+    if (Ledger::gt($amounts->raw, 0))
+    {
+      $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
+      Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+    }
+
+    // reroute any funds that are currently transferring into escrow
+    // - these ONLY cover pending escrow funding, and NOT pending
+    //   payments (because pending payments are already transferred
+    //   to the freelancer when batch processing runs)
+    $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+    $pending_escrow = $this->totalAmountParts($assignment, $pending_escrow->credit);
+
+    if (Ledger::gt($pending_escrow->raw, 0))
+    {
+      // cancel out pending escrow deposits first
+      $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+      Ledger::reverseTransactionIds($tx_ids);
+
+      $this->addEscrowFunds($this->assignment, $pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true);
+      Ledger::withdrawProject($pending_escrow->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+    }
+
+  }
+
+  /**
    * payments come from the escrow account first, and then from a
    * addEscrowFunds operation if there are not enough funds
    */
@@ -1588,17 +1636,15 @@ class Assignments extends CI_Controller {
 
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
-            $this->invoice->action = Invoice::$_ACTION['fr_final'];
+            $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
             $this->invoice->note = $note;
-            $this->invoice->status = Ledger::$_STATUS['pending'];
+            $this->invoice->status = Ledger::$_STATUS['completed'];
             $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
             $this->invoice->save();
 
             $invoice_id = $this->invoice->id;
 
-            // enough funds in escrow: do a direct transfer
-            $this->transferEscrowFunds($this->assignment, $amount, $note, $invoice_id, $parent_id);
-            Ledger::withdrawProject($data['ledger']->summary->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+            // leave funds in escrow until freelancer leaves feedback
           }
 
         }
@@ -1656,15 +1702,19 @@ class Assignments extends CI_Controller {
 
             $this->invoice->clear();
             $this->invoice->setRawAmount($this->assignment, $amount);
-            $this->invoice->action = Invoice::$_ACTION['fr_final'];
+            $this->invoice->action = Invoice::$_ACTION['fr_final_payment'];
             $this->invoice->note = $note;
             $this->invoice->status = Ledger::$_STATUS['pending'];
             $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
             $this->invoice->save();
 
-            $amounts = $this->rawAmountParts($this->assignment, $amount);
-            $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
+            // Do not consider escrow funds in amount to process at this
+            // time because we will not be paying out escrow funds yet.
+            // This amount is transferred into escrow pending payout.
+            $payment_amounts = $this->rawAmountParts($this->assignment, $amount - $data['ledger']->escrow_payment_nooverlap->raw);
+            $this->addEscrowFunds($this->assignment, $payment_amounts->raw, $note, $this->invoice->id, $parent_id, false);
 
+            $amounts = $this->rawAmountParts($this->assignment, $amount);
             $amount_acc += $amounts->total;
 
             $this->notification->acceptPayment($this->assignment, $amounts->raw);
@@ -1682,8 +1732,9 @@ class Assignments extends CI_Controller {
           $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
           Ledger::reverseTransactionIds($tx_ids);
 
-          $this->addEscrowFunds($this->assignment, $data['ledger']->pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true);
-          Ledger::withdrawProject($data['ledger']->pending_escrow->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+          // do not transfer funds to freelancer: leave in escrow until
+          // feedback is provided by the freelancer
+          $this->addEscrowFunds($this->assignment, $data['ledger']->pending_escrow->raw, 'consolidating pending escrow funding', $invoice_id, $parent_id, false);
 
           // update invoice amount with pending escrow transfer
           $amount += $data['ledger']->pending_escrow->raw;
@@ -1842,6 +1893,9 @@ class Assignments extends CI_Controller {
         }
 
         $this->assignment->application()->finalize();
+
+        // transfer any remaining funds out of this project
+        $this->releaseFinalPayment($this->assignment);
 
         $this->session->set_usermsg(2, 'Your message has been sent to '.$this->assignment->job()->owner()->displayName().'.');
       }

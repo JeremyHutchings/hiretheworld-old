@@ -2,7 +2,7 @@
   <div class="notification-message-container notification-class-general">
     <div class="notification-message-content">
       <strong>Your contract is completed!</strong>
-      The final payment of <?= money($assignment->withheldPayment()) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>">feedback</a>.
+      The final payment of <?= money($final_payment) ?> will be transferred to your account after giving the employer <a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>">feedback</a>.
     </div>
   </div>
 <? endif ?>
@@ -67,11 +67,11 @@
         </li>
       <? endif ?>
     <? else: ?>
-      <? if ($application->is('completed')): ?>
-        <li><a href="<?= site_url('freelance/assignments/feedback/'.$assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
-      <? else: ?>
-        <li><a href="<?= site_url('freelance/assignments/requestEscrow/'.$assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
-        <li><a href="<?= site_url('freelance/assignments/requestPayment/'.$assignment->id) ?>" class="icon-payments">Request Payment</a></li>
+      <? if ($assignment->isActive()): ?>
+        <li><a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
+        <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Payment</a></li>
+      <? elseif ($application->is('completed')): ?>
+        <li><a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
       <? endif ?>
     <? endif ?>
   </ul>
