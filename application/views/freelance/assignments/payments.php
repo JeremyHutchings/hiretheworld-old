@@ -124,10 +124,18 @@
                 {
                   $action2 = '(by employer)';
                 }
+                elseif ($invoice->isAction('fr_disputed'))
+                {
+                  $action2_icon = 'pending';
+                  $action2 = 'Disputed';
+                }
                 else
                 {
+                  $invoice_id = $invoice->id;
+
                   $action_class = 'class="action yellow tiny last"';
-                  $action2 = "<a $action_class href=\"#\">Dispute</a>";
+                  $action_href = 'href="' . site_url("freelance/assignments/dispute_payment_decline/{$assignment->id}/{$invoice_id}") . '"';
+                  $action2 = "<a $action_class $action_href>Dispute</a>";
                 }
 
               }
