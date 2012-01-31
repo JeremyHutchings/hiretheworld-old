@@ -46,7 +46,8 @@ function updateSection(section, name, id) {
       ev.preventDefault();
       skillEditCSS(false);
       section.html('').hide();
-      section.prev('#body').show();
+      if(section.prev('#body').html() != '')
+        section.prev('#body').show();
       section.parents('div#section-container').find('a.icon').removeClass('active');
       section.parents('div#section-container').find('div#add-message:not(.hidden)').show();
       currentForm.name = '';
@@ -131,6 +132,7 @@ function submitForm(close, callback) {
           section.parents('#sub-section').find('#labels').hide();
           section.parents('#sub-section').find('#add-message').removeClass('hidden');
           section.parents('#sub-section').find('#add-message').show();
+          section.prev('#body').html('');
         }
         else if(section.attr('id') == 'body-edit')
           section.prev('#body').show().replaceWith(data.view);
@@ -240,13 +242,13 @@ function addValidate(form)
   form.validate({
     ignore: "form:visible :not(:visible)",
     rules: {
-      school: { maxlength: 150, required: true, minlength: 1 },
-      area_of_study: { maxlength: 250, required: true, minlength: 1  },
-      degree: { maxlength: 30, required: true, minlength: 1  },
-      position: { maxlength: 50, required: true, minlength: 1  },
-      company: { maxlength: 150, required: true, minlength: 1  },
-      description: { maxlength: 500, required: true, minlength: 1  },
-      keyword_description: { maxlength: 400, required: true, minlength: 1  }
+      school: { maxlength: 150 },
+      area_of_study: { maxlength: 250 },
+      degree: { maxlength: 30 },
+      position: { maxlength: 50 },
+      company: { maxlength: 150 },
+      description: { maxlength: 500 },
+      keyword_description: { maxlength: 400 }
     },
     messages: {
       image: { required: 'Please select an image to upload' },
@@ -607,6 +609,9 @@ $(function(){
     var section = $('div#section-container.'+section_name);
     var body = section.find('div#body-add');
     var top = section.offset().top;
+    var tab = section.parents('div.page-container').attr('id');
+    
+    $('#tabs-container li#'+tab).click();
     
     if(!closeOther( function() {
       $('html,body').scrollTop(top);
