@@ -827,3 +827,8 @@ a.button.yellow
   padding-right: 0;
   padding-left: 0;
 }
+
+#profile label[for=degree]
+{
+  margin-left: 5px;
+}
