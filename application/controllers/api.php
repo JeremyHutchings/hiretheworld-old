@@ -81,8 +81,14 @@ Email='.$this->auth_user->email_address;
    * 
    * @return JSON
    */
-  public get_all($className)
+  public function get_all($className)
   {
     
+  }
+
+  public function test()
+  {
+    echo 'zhopa';
+    exit;
   }
 }
