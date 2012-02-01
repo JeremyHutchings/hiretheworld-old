@@ -5,7 +5,6 @@
     </div>
     <div class="span-7 align-center last">
       <? $featuredItem = portfolio::featuredItem($user); ?>
-
       <div class = "portfolioFrame center prepend-top">
         <? if( $featuredItem->exists() ): ?>
           <div class = "portfolio-cell">

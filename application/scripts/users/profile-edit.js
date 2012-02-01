@@ -97,7 +97,8 @@ function submitForm(close, callback) {
   var section = currentForm.section;
   
   if(name == '' || name == 'undefined') return true;
-    
+  if(!currentForm.submit) return false;
+  
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
 

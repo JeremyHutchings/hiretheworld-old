@@ -54,17 +54,21 @@ class Portfolio extends BaseModel
 
     $ci = & get_instance();
     $ci->load->model('portfolio');
-    
+
     // Trying to find a featured item
     $conditions = array('user_id' => $ownerId, 'deleted' => 0, 'featured' => 1);
     $cnt = $ci->portfolio->count( $conditions );
-    if( $cnt > 0 ) $ci->portfolio->read($conditions);
+    if( $cnt > 0 )
+    {
+      $data = $ci->portfolio->get($conditions, array('ddate' => 'DESC'));
+      $ci->portfolio->load($data[rand(0, $cnt-1)]);
+    }
     else
     {
       // No featured items? Is there any item in this portfolio?
       $conditions = array('user_id' => $ownerId, 'deleted' => 0);
       $cnt = $ci->portfolio->count($conditions);
-      if( $cnt > 0 ) 
+      if( $cnt > 0 )
       {
         $ci->db->limit(1);
         $data = $ci->portfolio->get($conditions, array('ddate' => 'DESC'));
@@ -93,7 +97,7 @@ class Portfolio extends BaseModel
       $this->_custom_vars[$index] = $file;
     }
     return $this->_custom_vars[$index];
-  }  
+  }
 
   /**
    * soft-delete current portfolio item
@@ -103,7 +107,7 @@ class Portfolio extends BaseModel
     $this->deleted = 1;
     return $this->save();
   }
-  
+
   /**
    * Makes current portfolio item featured.
    * All the other items of the same portfolio will become not featured.
@@ -120,7 +124,7 @@ class Portfolio extends BaseModel
     $CI = &get_instance();
     $CI->load->helper('file');
     $folder_path = pathinfo($original);
-    
+
     $config['image_library'] = 'gd2';
     $config['quality'] = 100;
     $config['source_image'] = $original;
@@ -143,8 +147,8 @@ class Portfolio extends BaseModel
     // @todo: create a small thumbnail for sidebar portfolio section
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -188,5 +192,5 @@ class Portfolio extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
