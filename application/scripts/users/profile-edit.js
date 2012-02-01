@@ -418,7 +418,7 @@ $(function(){
     ev.preventDefault();
     ev.stopPropagation();
   
-    //$('ul#tabs li#overview').click();
+    $('ul#tabs li#overview').click();
   
     var count = $('#sub-section.skills-section').find('#body').length;
     var section = $('div#section-container.skills');
