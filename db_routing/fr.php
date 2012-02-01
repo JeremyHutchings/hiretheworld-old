@@ -31,11 +31,11 @@
         $job_title = $row['title'];
         $category_name = $row['name'];
 
-        $job_title = preg_replace('/\W+/', '-', $job_title);
-        $category_name = preg_replace('/\W+/', '-', $category_name);
+        $job_title = pre_ci_run_db_routing_helper_url_segment($job_title);
+        $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
 
         $url = "$category_name/projects/$job_title/view/$job_id";
-        return strtolower($url);
+        return $url;
       }
 
     }

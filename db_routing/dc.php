@@ -22,7 +22,7 @@
     if (preg_match($key, $request_uri, $matches))
     {
       $entry_id = (int)$matches[1];
-      $sql = "SELECT d.name, u.user_name FROM dt_projects AS d INNER JOIN dt_entries AS e ON d.id=e.project_id INNER JOIN users AS u ON e.designer_id=u.id WHERE e.id=$entry_id LIMIT 1";
+      $sql = "SELECT d.name, u.user_name, t.name AS tname FROM dt_projects AS d INNER JOIN dt_entries AS e ON d.id=e.project_id INNER JOIN users AS u ON e.designer_id=u.id INNER JOIN dt_project_types AS t ON d.project_type_id=t.id WHERE e.id=$entry_id LIMIT 1";
       $result = mysql_query($sql);
       if ($result)
       {
@@ -30,10 +30,13 @@
 
         $contest_name = $row['name'];
         $designer_name = $row['user_name'];
+        $type_name = $row['tname'] . ' design';
 
-        $contest_name = preg_replace('/\W+/', '-', $contest_name);
+        $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+        $designer_name = pre_ci_run_db_routing_helper_url_segment($designer_name);
+        $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
 
-        $url = "logo-design/contests/$contest_name/$designer_name/entry/$entry_id";
+        $url = "$type_name/contests/$contest_name/$designer_name/entry/$entry_id";
         return $url;
       }
 

@@ -573,6 +573,27 @@
   }
 
   /**
+   * create url-friendly link segment
+   *
+   * - replace ' & ' with 'and'
+   * - replace all \W+ with '-'
+   * - optionally convert to lowercase
+   *
+   * @access  private
+   * @param   string
+   * @param   boolean
+   * @return  string
+   */
+  function pre_ci_run_db_routing_helper_url_segment($str, $convert_lc = true)
+  {
+    $str = preg_replace('/\s&\s/', ' and ', $str);
+    $str = preg_replace('/\W+/', '-', $str);
+    $str = ($convert_lc) ? strtolower($str) : $str;
+
+    return $str;
+  }
+
+  /**
    * db routing helper
    *
    * Keep stats in the access_* fields of the routes table.
