@@ -53,7 +53,7 @@ class Users extends CI_Controller {
     {
       redirect('users/register');
     }
-
+    
     $data['user_name'] = '';
     $data['email_address'] = '';
     //$this->load->library('facebook');
@@ -155,6 +155,86 @@ class Users extends CI_Controller {
 
     redirect();
   }
+
+  /** 
+  * fbLogin
+  * This function is only here to serve as a redirect to 
+  * the proper facebook url
+  *
+  */
+  public function fbLogin()
+  {
+    redirect( $this->facebook->getLoginUrl() );
+    exit; 
+  }
+
+  /**
+  * addFacebook
+  *
+  * This function creates a user for HTW based on
+  * The facebook settings returned from facebook
+  *
+  */
+  public function addFacebook()
+  {
+    if( $this->facebook->logged_in() )
+    {
+      $fb_user = $this->session->userdata('fb_data');
+      $fb_user = (object) $fb_user['me']; 
+      $info = array( 'fb_id'=>$fb_user->id, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
+      
+      if( !empty( $fb_user->username ) )
+        $info['user_name'] = $fb_user->username;
+      
+      // If there is already an account here with the same email address, then set the fb_id, first and last name.
+      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) )
+      {
+        $this->auth_user->fb_id = $fb_user->id;
+        if( empty($this->auth_user->first_name) )
+          $this->auth_user->first_name = $fb_user->first_name;
+        if( empty($this->auth_user->last_name) )
+          $this->auth_user->last_name = $fb_user->last_name;
+        $this->auth_user->save(); 
+
+        // If the user doesn't have an address, then make sure 
+        // we get their address from facebook and save it 
+        if( !$this->auth_user->address()->exists() )
+          $this->addressFromFB( $fb_user ); 
+        $this->session->set_userdata('auth_user_id', $this->auth_user->id);
+      }
+      // If the username already exists, then make one from their other information
+      elseif( !empty($fb_user->username) and $this->auth_user->read(array('user_name'=>$fb_user->username)) )
+      {
+        if( $this->auth_user->fb_id == $fb_user->id )
+          $this->session->set_userdata('auth_user_id', $this->auth_user->id);
+        else
+        {
+          $this->auth_user->clear();
+          $this->auth_user->load( $info );
+          $info['user_name'] = $this->auth_user->generateUsername();
+        }
+      }
+      if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
+      {
+        $this->addressFromFB( $fb_user ); 
+        $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_fb']);
+        redirect('home/blank?fb_login=true', true);
+      }
+      elseif( $this->auth_user->exists() )
+        redirect('home/blank?fb_login=true', true);
+      else
+      {
+        $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
+        redirect('home/blank?fb_login=true', true);
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
+      redirect('home/blank?fb_login=true', true);
+    }
+  }
+
 
   public function subscribe()
   {
@@ -2209,7 +2289,8 @@ class Users extends CI_Controller {
       $begin_page = 0;
       $data['activities'] = $user->activities(5, $begin_page * 5, $order_by, $conditions);
     }
-    $data['numberOfActivities'] = $user->numberOfActivities();
+    $this->load->model_only('rating');
+    $data['numberOfActivities'] = rating::numberOfReviews($user);
     $data['filteredActivities'] = $user->numberOfActivities($conditions);
     $this->load->library('pagination');
     $config['base_url'] = is_null($base_url)?site_url('users/updateFeedback/'.$user->user_name):site_url($base_url);
@@ -2223,5 +2304,43 @@ class Users extends CI_Controller {
 
     return $data;
   }
+
+  /**
+  * addressFromFB
+  * This function creates an address for a user
+  * based on fb information
+  *
+  */
+  private function addressFromFB( $fb_user )
+  {
+    $this->load->model('address');
+    $this->load->model('country');
+    $this->load->model('province');
+
+    $fb_address = $this->facebook->fql('SELECT current_location FROM user WHERE uid='.$fb_user->id, true)->data;
+    $fb_address = $fb_address[0]->current_location;
+    if( !empty( $fb_address ) )
+    {
+      if( !empty($fb_address->city) )
+        $this->address->city = $fb_address->city;
+      if( !empty($fb_address->country) )
+      {
+        $this->country->read( array('name'=>$fb_address->country) );
+        $this->address->country_id = $this->country->id;
+      }
+      if( !empty($fb_address->state) )
+        $this->address->state = $fb_address->state;
+      if( $this->country->code == 'CA' or $this->country->code == 'US' and !empty($fb_address->state) )
+      {
+        $this->province->read( array('name'=>$fb_address->state, 'country_id'=>$this->country->id) );
+        if( $this->province->exists() )
+          $this->address->state = $this->province->code;
+      }
+      $this->address->user_id = $this->auth_user->id;
+      if( $this->country->exists() )
+        return $this->address->save(); 
+    }
+  }
 }
 ?>
+
