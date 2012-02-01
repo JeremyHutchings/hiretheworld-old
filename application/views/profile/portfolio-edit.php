@@ -8,7 +8,7 @@
         <?= form_label('Date:','ddate') ?>
       </div>
       <div class="span-11 last">
-        <?= form_input('ddate',set_value('estimated_end_date',format($portfolio->ddate,'Y-m-d')),'class="required dateISO"') ?>
+        <?= form_input('ddate',set_value('estimated_end_date',format($portfolio->ddate,'Y-m-d')),'class="required dateISO date"') ?>
       </div>
     </div>
     <div class="span-14 append-bottom">
