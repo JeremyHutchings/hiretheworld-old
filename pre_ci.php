@@ -312,8 +312,13 @@
   function pre_ci_run_db_routing($dbconfig, $request_uri)
   {
     // don't handle GET parameters for now, so remove them
-    $request_uri = explode('?', $request_uri);
-    $request_uri = $request_uri[0];
+    $qs_pos = strpos($request_uri, '?');
+    $request_qs = '';
+    if ($qs_pos !== false)
+    {
+      $request_qs = trim(substr($request_uri, $qs_pos + 1));
+      $request_uri = substr($request_uri, 0, $qs_pos);
+    }
 
     // split uri into segments
     $temp = preg_split('/\//', $request_uri, 0, PREG_SPLIT_NO_EMPTY);
@@ -353,7 +358,7 @@
       {
         while ($row = mysql_fetch_assoc($result, MYSQL_ASSOC))
         {
-          $status = pre_ci_run_db_routing_helper($link, $row, $request_uri);
+          $status = pre_ci_run_db_routing_helper($link, $row, $request_uri, $request_qs);
           if ($status !== false)
           {
             $subsystem = $status;
@@ -389,7 +394,7 @@
    * @param   array
    * @return  mixed integer|false
    */
-  function pre_ci_run_db_routing_helper($link, $row, $request_uri)
+  function pre_ci_run_db_routing_helper($link, $row, $request_uri, $request_qs = null)
   {
     $row = (object)$row;
     $request_uri = preg_replace('/^\/?(.+?)\/?$/', '$1', $request_uri);
@@ -414,11 +419,6 @@
     else
     {
       // http status code mode
-      $key_match = pre_ci_run_db_routing_helper_regex($key, true, $request_uri);
-      if ($key_match === false)
-      {
-        return false;
-      }
 
       // support target modules
       $target = pre_ci_run_db_routing_helper_modules($row->mode, $key, $target, $request_uri);
@@ -432,6 +432,9 @@
         case 301 :
         case 302 :
         {
+          // run in QSA mode
+          $target = (empty($request_qs)) ? $target : "$target?$request_qs";
+
           pre_ci_run_db_routing_helper_update_stats($link, $row->id);
           header("Location: /$target", true, $row->mode);
           exit;
