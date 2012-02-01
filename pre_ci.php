@@ -342,7 +342,7 @@
       }
 
       $uri_list = join(', ', $segments);
-      $sql = "SELECT * FROM routes WHERE uri IN ($uri_list) ORDER BY uri_length DESC, priority DESC, id ASC";
+      $sql = "SELECT * FROM routes WHERE (uri IN ($uri_list)) OR (uri='' AND uri_length=0) ORDER BY uri_length DESC, priority DESC, id ASC";
 
       $result = mysql_query($sql);
       if ($result)
