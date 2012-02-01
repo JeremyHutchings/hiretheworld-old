@@ -258,7 +258,7 @@ class FR_User extends HTW_User
     {
       if( $filter == 'completed' )
         $this->db->where('fr_assignments.end_date IS NOT null');
-      elseif( $filter == 'in progress' )
+      elseif( $filter == 'in-progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
       $this->_custom_vars[$index] = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->count_all_results('fr_assignments');

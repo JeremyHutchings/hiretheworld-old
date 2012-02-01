@@ -46,7 +46,7 @@
     <div class="span-3 last align-right"><?= dateShort($user->last_active) ?></div>
     <hr>
     <div class="span-3 last">Active Assignments</div>
-    <div class="span-3 last align-right"><?= $fr_user->numberOfAssignments('in progress') ?></div>
+    <div class="span-3 last align-right"><?= $fr_user->numberOfAssignments('in-progress') + $fr_user->numberOfContracts('in-progress') ?></div>
     <hr>
     <div class="span-3 last">Total Earned</div>
     <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>
