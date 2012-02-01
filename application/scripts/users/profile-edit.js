@@ -19,6 +19,7 @@ function updateSection(section, name, id) {
   $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
   {   
     section.removeClass('hidden').show().html(data);
+
     addValidate($('form#'+name+'-form'));
     currentForm.submit = true;
 
@@ -259,7 +260,7 @@ function addValidate(form)
       position: { maxlength: 50 },
       company: { maxlength: 150 },
       description: { maxlength: 500 },
-      keyword_description: { maxlength: 400 }
+      keyword_description: { maxlength: 200 }
     },
     messages: {
       image: { required: 'Please select an image to upload' },
@@ -269,7 +270,7 @@ function addValidate(form)
       position: { maxlength: 'Please keep your job position under 50 characters' },
       company: { maxlength: 'Please keep your company name under 150 characters' },
       description: { maxlength: 'Please keep your description under 500 characters' },
-      keyword_description: { maxlength: 'Please keep your keyword description under 400 characters' }
+      keyword_description: { maxlength: 'Please keep your keyword description under 200 characters' }
     },
     errorPlacement: function(error, element) {
       switch (element.attr('name')) {
@@ -381,6 +382,9 @@ function updateFeaturedSkills() {
 ////////////////////////////////////////////////////////////////
 
 $(function(){
+ 
+  // Setup character counting
+  $('.char-limit').live('keyup', countChars);
   $.ajaxSetup({ cache: false }); // Fix IE Bug
   
   $('ul#tabs li').live('click', function(ev){

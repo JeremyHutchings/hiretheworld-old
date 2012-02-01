@@ -825,3 +825,7 @@ a.button.yellow
   padding-right: 0;
   padding-left: 0;
 }
+#profile .chars {
+  font-style: italic;
+  font-size: 12px;
+}
