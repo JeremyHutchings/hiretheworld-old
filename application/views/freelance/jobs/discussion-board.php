@@ -3,7 +3,11 @@
     <div class="span-24">
       <div class="span-16">
         <strong class="font-dark board-title">Clarification Board</strong>
-        <a href="#" id="filter-help" class="zenhelp" title='Feel free to clarify any information from the job posting and ask questions that might help you meet the employer’s expectations.'></a>
+      <? if(!$this->auth_user->owns($job)) : ?>
+        <a href="#" id="filter-help" class="zenhelp" title="<strong>Do:</strong> Ask questions about the details of the job <br /><strong>Don't:</strong> Post bids or Contact Information.<br/>Any account posting messages that break these guidelines will face suspension and/or deactivation."></a>
+      <? else : ?>
+        <a href="#" id="filter-help" class="zenhelp" title="The Clarification Board is for prospective applicants to ask questions about your job before applying."></a>
+      <? endif ?>
       </div>
       <!--<div class="span-7 prepend-small align-right last font-dark padding-dropDown">
         Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
@@ -15,25 +19,29 @@
         <?= form_textarea('body', '', 'class="span-23 chat box"') ?>
         <?= form_hidden('job_id',$job->id) ?>
         <?= form_hidden('user_id',$this->auth_user->id) ?>
+      <? if(!$this->auth_user->owns($job)) : ?>
         <div id="anonymous-checkbox" class="span-12">
           <?= form_label('Post anonymously?','anonymous') ?>
           <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
-          <a href="#" id="filter-help" class="zenhelp" title="By checking this option, no one will not be able to see your information. However, your post will need to be approved by a moderator first."></a>
+          <a href="#" id="filter-help" class="zenhelp" title="Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow HiretheWorld guidelines."></a>
         </div>
+      <? endif ?>
       <div id="discussion_rules" class="span-20">
-        <? if( $this->auth_user->owns($job) ): ?>
-          <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a designer, or about a specific design, click on an entry to find a private chat box.</p>
-        <? else: ?>
-          <p>This discussion is to communicate professionally and positively with the employer and other applicants. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
+        <p>This discussion is to communicate professionally and positively with the employer and other applicants. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
           title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
-        <? endif ?>
       </div>
       <div class="prepend-small span-3 align-right prepend-top append-bottom last">
         <a class="btn-post-comment action" href="#">Submit</a>
       </div>
       </form>
     </div>
+  <? elseif ( $this->auth_user->loggedIn() and $job->isVisible($this->auth_user) and !$job->is('open') ) : ?>
+    <div class="span-24">
+     The Clarification Board will open when this posting has been approved.
+    </div>
   <? endif ?>
+
+<? if( !$job->is('pending') ) : ?>
   <!-- COMMENTS -->
   <div class="span-24 comments">
   <? if(count($job_comments) <= 0) : ?>
@@ -52,4 +60,5 @@
   <? endif ?>
   </div>
   <!-- END COMMENTS -->
+<? endif ?>
 </div>

@@ -847,6 +847,11 @@ class VT_Contest extends BaseProject
 
     $result = $this->db->select('COUNT(*) as clicks, date', false)
                        ->where( array('user_id'=>$user_id, 'contest_id'=>$this->id, 'date'=>$date) )
+                       ->not_like( 'user_agent', 'bot')
+                       ->not_like( 'user_agent', 'http')
+                       ->not_like( 'user_agent', '.com')
+                       ->not_like( 'user_agent', 'Python-urllib')
+                       ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
     if($result->num_rows > 0)
@@ -871,11 +876,37 @@ class VT_Contest extends BaseProject
     }
     return $this->db->select('COUNT(*) as clicks, user_id, user_name', false)
                     ->join('users','users.id = vt_contests_shares.user_id')
-                    ->where( array('contest_id'=>$this->id, 'user_agent !='=>'bitlybot') )
+                    ->where( array('contest_id'=>$this->id) )
+                    ->not_like( 'user_agent', 'bot')
+                    ->not_like( 'user_agent', 'http')
+                    ->not_like( 'user_agent', '.com')
+                    ->not_like( 'user_agent', 'Python-urllib')
+                    ->where('user_agent is not null', NULL)
                     ->group_by('user_id')
                     ->order_by('clicks','desc')
                     ->get('vt_contests_shares')->result();
     
+  }
+
+  /**
+   * Returns the minimum date that sharing data is available. default is start of the contest
+   * @return date string in the format 'F j, Y'
+   */
+  public function getMinimumShareDate()
+  {
+    $result = $this->db->select('DATE_FORMAT(MIN(date), \'%M %e, %Y\') as min_date', false)
+                    ->where(array('contest_id'=> $this->id))
+                    ->limit(1)
+                    ->get('vt_contests_shares')->row();
+
+    if(!empty($result->min_date))
+    {
+      return $result->min_date;
+    }
+    else
+    {
+      return $this->date('start');
+    }
   }
 
   public function obtainablePrizes()
@@ -906,6 +937,9 @@ class VT_Contest extends BaseProject
     }
     else
     {
+      // t.co is the twitter shortner
+      if( $source == 't.co' ) $source = 'twitter.com';
+
       $other_type = null;
       foreach( self::$_SOURCE_TYPES as $type )
       {
@@ -923,10 +957,11 @@ class VT_Contest extends BaseProject
   {
     $ci = &get_instance();
     $ip = $ci->session->userdata('ip_address');
-    $source_type = $this->sourceType(url_cleanup($_SERVER['HTTP_REFERER']));
+    $referer = url_cleanup($_SERVER['HTTP_REFERER']);
+    $source_type = $this->sourceType($referer);
     $referer_id = $source_type->id;
     $user_agent = $ci->session->userdata('user_agent');
-    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d')) );
+    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d'), 'raw_referrer'=>$referer) );
   }
 
   public function clientBonuses()

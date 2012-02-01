@@ -112,12 +112,8 @@ class Job extends BaseProject
     'admin_delete'                => 25,    //Admin deleted this job
     'job_criteria_changed'        => 101,   //The job has been edited
     'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
+    'job_first_comment'           => 104,
     'new_invitee'                 => 110,   //Someone has been invited to the job. Invitee id in message text
-  );
-
-  //Subscription types
-  static $_SUBSCRIPTION_TYPES = array(
-    'periodic_update'   => 3103,    //To get an update email every 12 hours
   );
 
   /** fr_job constructor */
@@ -611,7 +607,7 @@ class Job extends BaseProject
     }
     else
     {
-      if( $this->numberOfAssignments('in progress') > 0 )
+      if( $this->numberOfAssignments('in-progress') > 0 )
       {
         return 'In Progress';
       }
@@ -871,12 +867,12 @@ class Job extends BaseProject
   public function numberOfCandidates($status = 'active')
   {
     $index = '_number_of_applications_'.$this->id.'_'.$status;
-    if( !isset($this->_custom_vars[$index]) )
-    {
+    //if( !isset($this->_custom_vars[$index]) )
+    //{
       $ci = &get_instance();
       $ci->load->model('candidate', 'application', true);
       $this->_custom_vars[$index] = $ci->application->count( array('job_id' => $this->id, 'status' => $status) );
-    }
+    //}
     return $this->_custom_vars[$index];
   }
 
@@ -1077,13 +1073,16 @@ class Job extends BaseProject
 
       if( $this->save() )
       {
+        $ci = & get_instance();
+
         // Set owner subscription for job activity
-        $this->load->model(array('Subscription', 'SystemLog'));
-        
-        $this->Subscription->add($this->owner()->id, 'Job', SystemLog::getMessageOffset(3, slef::$_LOG_TYPES['job_clarification_activity']), $this->id, 2);
+        $ci->load->model(array('Subscription', 'SystemLog'));
+
+        // Subscire to activity and first comment emails
+        $ci->Subscription->add($this->owner()->id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+        $ci->Subscription->add($this->owner()->id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id, 1);
 
         // Approve Payment Method
-        $ci = & get_instance();
         $ci->load->model_only('ProjectsPaymentMethod');
 
         return ProjectsPaymentMethod::setConfidences($this->project_get_project_id());
@@ -1125,6 +1124,12 @@ class Job extends BaseProject
 
     $this->status = self::$_STATUS['closed'];
     $this->close_date = date('Y-m-d H:i:s');
+
+    //Remove all the subscriptions to this job
+    $this->load->model(array('Subscription', 'SystemLog'));
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id);
+    $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id);
+
     return $this->save();
   }
 
@@ -1175,6 +1180,7 @@ class Job extends BaseProject
   {
     // make sure we don't count non-approved anonymous comments
     // make sure we don't count owner's posts as "questions"
+    $this->load->model_temp('comment', true);
     $this->db->where(array('fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'], 'comments.user_id !=' => $this->owner()->id ));
     return count($this->comments());
   }

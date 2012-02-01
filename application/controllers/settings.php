@@ -167,6 +167,7 @@ class Settings extends CI_Controller {
     $this->load->model('htw_user', 'htw_user', true);
     $this->load->model('userfilter', 'userfilter', true);
     $this->load->model('subscription', 'subscription', true);
+    $this->load->model('systemlog', 'systemlog', true);
 
     // @todo: if any of the filters is checked to be emailed,
     // need to make sure one of the days is checked as well
@@ -217,7 +218,30 @@ class Settings extends CI_Controller {
         $this->htw_user->notifications .= $value.'|';
       $notifications[] = '26';
     }
+
+    //Reset all the subscription processed times to now,
+    //so that the user will only get updates from now on
+    // -New Question available
+    // -New Clarification made
+    if(in_array('33', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('33') )
+      {
+        $this->load->model_only('job');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']));
+      }
+    }
+
+    if(in_array('34', $this->input->post('notifications')))
+    {
+      if( !$this->auth_user->prefers('34') )
+      {
+        $this->load->model_only('comment');
+        Subscription::setProcessedAll($this->auth_user->id, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
+      }
+    }
    
+
     $this->auth_user->updateSetting($notifications, 'wants_email');
 
     $this->htw_user->saveNotifications();

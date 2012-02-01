@@ -328,7 +328,15 @@ class Entry extends BaseModel
     $this->portfolio->save();
     $this->file->type = $this->file->type('pf')->id;
     $this->file->source_id = $this->portfolio->id;
-    $this->file->save($file_data, true);
+    $this->file->owner_id = $this->entry->designer_id;
+    $this->file->date = date('Y-m-d H:i:s');
+    $this->file->name = $this->name();
+    $this->file->hashed_name = $this->name();
+    $this->file->temp_path = $file_data['full_path'];
+    $this->file->in_bucket = 0;
+
+    $this->file->save();
+    $this->file->saveToS3(true);
   }
   /**
    * Adds a watermark to the big image and small image files of this entry.

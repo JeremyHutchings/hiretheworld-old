@@ -858,7 +858,13 @@ class Jobs extends CI_Controller {
     $this->job->read($id);
     if( $this->auth_user->isAdministrator())
     {
+      //Remove all the subscriptions to this job
+      $this->load->model(array('Subscription', 'SystemLog'));
+      $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->job->id);
+      $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->job->id);
+
       $this->job->delete();
+
       $this->session->set_usermsg(2, "You have successfully deleted ".$this->job->title.".");
       $this->load->model('notification', 'notification', true);
       $this->notification->adminDelete($this->job, $this->job->owner());

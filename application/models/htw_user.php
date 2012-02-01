@@ -1600,13 +1600,6 @@ class HTW_User extends BaseModel
    */
   public function avatar($avatar_type = null)
   {
-    //Dummy image when in local
-    //remove?
-    if(ENVIRONMENT == 'local')
-    {
-      return 'http://dummyimage.com/35x35/ccc/000&text=' .$this->_html->user_name;
-    }
-
     $CI = &get_instance();
     $pic = 'https://s3.amazonaws.com/'.$CI->config->item('container_bucket').'/avatars/'.$this->id.'.png?'.time();
 
@@ -2000,6 +1993,7 @@ class HTW_User extends BaseModel
       SELECT count(id) as number
       FROM messages
       WHERE `receiver_id` = ?
+      AND sender_id is not null AND sender_id != 0
       AND `read` = ?
       AND `receiver_deleted` = ?';
 
@@ -2919,6 +2913,35 @@ class HTW_User extends BaseModel
       $conditions['object_key'] = $userFilter->id;
       $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
 
+      $subscription->read( $conditions );
+      $this->_custom_vars[$index] = $subscription->exists();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Checks to see if the user is subscribed to a specific 
+   * subscription type of a specific object
+   * 
+   * @param  string  $objectType
+   * @param  int  $objectKey
+   * @param  int  $messageType
+   * 
+   * @return boolean
+   */
+  public function hasSubscription($objectType, $objectKey, $messageType)
+  {
+    $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $ci = & get_instance();
+      $subscription = $ci->load->model_temp('subscription', true);
+      $systemLog = $ci->load->model_temp('systemlog', true);
+      $conditions['user_id'] = $this->id;
+      $conditions['object_key'] = $objectKey;
+      $conditions['object_type'] = SystemLog::getObjectType( $objectType );
+      $conditions['message_type'] = $messageType;
+      
       $subscription->read( $conditions );
       $this->_custom_vars[$index] = $subscription->exists();
     }

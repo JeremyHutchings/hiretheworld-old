@@ -34,7 +34,7 @@ class Notification extends BaseModel
     '4' => 'Contests I am competing in',
     '5' => 'Contests I am managing',
     '7' => 'Newsletters',
-    '8' => 'Viral Contests'
+    '9' => 'Viral Contests'
   );
     //'6' => 'Forum',
     //'v' => 'Video Contests',
@@ -307,7 +307,7 @@ class Notification extends BaseModel
         'default'       => true,
         'display'       => true,
         'email_forced'  => true,
-        'tip'          => 'Somone asks a question on your job posting'
+        'tip'          => 'A question is posted in the clarification board.'
       ),
       '33' => array(
         'label'        => 'Job Clarifiction Posted',
@@ -315,7 +315,7 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'A posting you have applied to has a new clarification posted by the employer'
+        'tip'          => 'A question is posted in the clarification board.'
       ),
       '34' => array(
         'label'        => 'Question Reply or Answer',
@@ -323,7 +323,7 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'A new reply is available for your question on a job posting'
+        'tip'          => 'A question receives a response.'
       )
     );
   /** @var static array Notification events description */
@@ -878,7 +878,7 @@ class Notification extends BaseModel
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);
         if( $this->user()->owns( $ci->$name ) )
-          return site_url('freelance/jobs/view/'.$comment->job_id.'/#interview-thread', true);
+          return site_url('freelance/jobs/applicants/'.$comment->job_id, true);
         else
           return site_url('freelance/applications/view/'.$comment->job_id.'/#interview-thread', true);
       break;
@@ -1040,8 +1040,13 @@ class Notification extends BaseModel
 
   public function privateMessage($message)
   {
-    $data['user'] = $message->receiver();
-    $data['sender'] = $message->sender();
+    // Extra security check to prevent spam
+    $receiver = $message->receiver();
+    $sender = $message->sender();
+    if( !$receiver->exists() or !$sender->exists() ) return;
+
+    $data['user'] = $receiver;
+    $data['sender'] = $sender;
     $data['message'] = $message;
     $data['body'] = 'You have '.$data['user']->newMessages().' new messages';
     $data['subject'] = 'You Have Received a New Private Message';
@@ -1241,6 +1246,9 @@ class Notification extends BaseModel
     $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
     $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';
+     echo $job->db->last_query();
+      exit();
+      
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
     $application->logClassMessage(Candidate::$_LOG_TYPES['new_candidate'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('2', 'freelance', $data, true);
@@ -1271,12 +1279,12 @@ class Notification extends BaseModel
     if( $author->owns($job) )
     {
       $data['user'] = $application->provider();
-      $data['redirect_link'] = 'freelance/jobs/view/'.$job->id.'/#interview-thread';
+      $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
     }
     else
     {
       $data['user'] = $job->owner();
-      $data['redirect_link'] = 'freelance/applications/view/'.$job->id.'/#interview-thread';
+      $data['redirect_link'] = 'freelance/jobs/applicants/'.$job->id;
     }
     $comment->logClassMessage(Comment::$_LOG_TYPES['chat_message'], json_encode(array('job_id' => $data['job']->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $data['sender']->id)));
     $this->event('17', 'freelance', $data);
@@ -1497,6 +1505,13 @@ class Notification extends BaseModel
     $data['isAnonymous'] = $isAnonymous;
     $data['source_id'] = $job->id;
     $job->logClassMessage(Job::$_LOG_TYPES['job_clarification_activity'], json_encode( array('job_id' => $data['job']->id, 'sender_id' => $comment->author()->id, 'comment_id'=> $comment->id, 'is_anonymous'=> $isAnonymous) ) );
+
+    //Log the first comment
+    if($num_questions == 1)
+    {
+      $job->logClassMessage(Job::$_LOG_TYPES['job_first_comment'], json_encode( array('job_id' => $data['job']->id, 'sender_id' => $comment->author()->id, 'comment_id'=> $comment->id, 'is_anonymous'=> $isAnonymous) ) );
+    }
+
     $this->event('62', 'freelance', $data, true);
   }
 
@@ -1524,7 +1539,7 @@ class Notification extends BaseModel
     $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
     $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
 
-    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode(array('comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )));
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode(array('job_id'=>$job->id, 'comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )));
     $this->event('64', 'freelance', $data, true);
   }
 

@@ -125,14 +125,17 @@ $(function()
     }
     , function(data)
     {
-      if(data.length === 0)
+      if(data.length === 0 || data == null)
       {
-        $("#sharing-chart-title").hide();
-        $("#datepickers").css('float','left');
+
       }
       else
       {
         drawChart(data, $("div.sharing-chart"));
+
+        $(".sharing-chart").show();
+        $("#sharing-chart-title").show();
+        $("#datepickers").show();
       }
     });
 
@@ -143,14 +146,17 @@ $(function()
         end: $('input[name="end_date"]').val()
       }, function(data)
       {
-        if(data.length === 0)
+        if(data.length === 0 || data == null)
         {
-          $("#virality-chart-title").hide();
-          $("#datepickers").css('float','left');
+
         }
         else
         {
           drawViralityChart(data, $("div.virality-chart"));
+
+          $(".virality-chart").show();
+          $("#virality-chart-title").show();
+          $("#datepickers").show();
         }
       });
   });

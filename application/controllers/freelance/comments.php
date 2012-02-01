@@ -15,12 +15,20 @@ class Comments extends CI_Controller {
     $this->load->model('comment', 'comment', true);
   }
 
+  /**
+   * Called to delete a comment
+   */
   function delete($id)
   {
     $this->history->exclude();
     $this->comment->read( $id );
     if($this->auth_user->isModerator() or $this->auth_user->id == $this->comment->user_id)
     {
+      //Remove all the subscriptions to this comment
+      $this->load->model(array('Subscription','SystemLog'));
+      $this->Subscription->removeAll('Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $this->comment->id);
+
+      //remove the comment
       $this->comment->delete();
       $this->session->set_usermsg(2, 'Your comment has been removed.');
       redirect($_SERVER['HTTP_REFERER']);
@@ -32,6 +40,9 @@ class Comments extends CI_Controller {
     }
   }
 
+  /**
+   * When an admin approves an anonymous comment
+   */
   function approve($id,$job_id)
   {
     $this->history->exclude();
@@ -59,7 +70,10 @@ class Comments extends CI_Controller {
     }
   }
 
-  function reject($id,$job_id)
+  /**
+   * When an admin rejects an anonymous comment
+   */
+  function reject($id, $job_id)
   {
     $this->history->exclude();
     $this->comment->read($id);
@@ -78,6 +92,14 @@ class Comments extends CI_Controller {
     }
   }
 
+  /**
+   * Adds the comment to the table
+   *   if it is anonymous sends it for moderation
+   *   
+   * Subscribes the user for the job activity emails (if not subscribed)
+   * 
+   * Sends the notifications
+   */
   function add()
   {
     $this->load->model('job','job',true);
@@ -91,18 +113,26 @@ class Comments extends CI_Controller {
     if($this->job->exists() && $this->job->isVisible())
     {
       //Save the comment!
+      $anonymous = ($this->input->post('anonymous') == 'yes');
       $this->comment->toJob($this->job, $anonymous);
 
       //subscribe to this comment thread
       $this->load->model(array('Subscription','SystemLog'));
+
       //subscribe to the parent if there is any.
       $object_key = ($this->comment->parent_id != null) ? $this->comment->parent_id : $this->comment->id;
       $this->Subscription->add($this->comment->user_id, 'Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $object_key, 1);
 
+      //subscribe to the job to get the activity emails
+      //if not already subscribed
+      if(!$this->auth_user->hasSubscription('Job', $this->job->id, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity'])))
+      {
+        $this->Subscription->add($this->comment->user_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']), $this->job->id, 1, true);
+      }
 
       //Add the notifications
       $this->load->model('notification', 'notification', true);
-      $anonymous = ($this->input->post('anonymous') == 'yes');
+      
 
       if(isset($this->comment->parent_id) and !empty($this->comment->parent_id))
       {
