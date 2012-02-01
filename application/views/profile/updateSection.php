@@ -33,7 +33,7 @@
         <? foreach($featuredSkills as $skill): ?>
           <div class="featured-skill" id = "body">
             <?= form_hidden('skill_id', $skill->id) ?>
-            <a class = "action yellow narrow small append-bottom1"><?= $skill->name ?></a>
+            <a class = "action yellow narrow small append-bottom1"><?= $skill->_html->name ?></a>
           </div>
         <div class = "span-15 highlight hidden" id = "body-edit"></div>
       <? endforeach ?>

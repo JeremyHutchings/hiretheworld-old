@@ -173,6 +173,7 @@ function submitForm(close, callback) {
         else {
           section.find('div.red.align-right').remove();
           section.append('<div class = "red align-right">'+data.message+'</div>');
+          currentForm.submit = true;
         }
       }
       $.modal.close();
@@ -184,6 +185,7 @@ function submitForm(close, callback) {
     error:function (xhr, textStatus, thrownError){
       $.modal.close();
       $('div#overlay').hide();
+      currentForm.submit = true;
     }
   });
   currentForm.submit = false;
@@ -481,6 +483,7 @@ $(function(){
     ev.stopPropagation();
     var item = $(this);
     var parent = $(this).parents('div#section-container');
+    $(this).parents('#body').hide();
     if(!closeOther( function() {
       $(item).addClass('active');
       updateSection(parent.find('#body-edit'), parent.find('input[name="section_name"]').val());

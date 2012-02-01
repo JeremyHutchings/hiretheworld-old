@@ -200,8 +200,9 @@ div .divider {
   border-top-left-radius: 5px;
 }
 
-#profile .portfolio .portfolio-box {
+#profile #section-container.portfolio #body.portfolio-box {
   margin-right: 10px;
+  margin-top: 10px;
   width: 198px;
   height: 225px;
   display: inline-block;
@@ -423,6 +424,7 @@ div .divider {
   border: 1px solid #DDD;
   width: 190px;
   height: 190px;
+  margin-bottom: 5px;
 }
 
 #profile .portfolio .portfolio-cell {
