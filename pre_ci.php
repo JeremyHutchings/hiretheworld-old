@@ -577,6 +577,7 @@
    *
    * - replace ' & ' with 'and'
    * - replace all \W+ with '-'
+   * - trim \W charactres
    * - optionally convert to lowercase
    *
    * @access  private
@@ -588,6 +589,8 @@
   {
     $str = preg_replace('/\s&\s/', ' and ', $str);
     $str = preg_replace('/\W+/', '-', $str);
+    $str = preg_replace('/^\W/', '', $str);
+    $str = preg_replace('/\W$/', '', $str);
     $str = ($convert_lc) ? strtolower($str) : $str;
 
     return $str;

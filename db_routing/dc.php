@@ -6,6 +6,46 @@
   /**
    * design contest entries
    */
+  function db_routing_handler_brief($mode, $key, $target, $request_uri)
+  {
+    // only handle 301 and 302 redirects
+    switch ($mode)
+    {
+      case 301 :
+      case 302 :
+        break;
+      default :
+        return null;
+    }
+
+    // look up the entry number
+    if (preg_match($key, $request_uri, $matches))
+    {
+      $project_id = (int)$matches[1];
+      $sql = "SELECT d.name AS dname, t.name AS tname FROM dt_projects AS d INNER JOIN dt_project_types AS t ON d.project_type_id=t.id WHERE d.id=$project_id LIMIT 1";
+      $result = mysql_query($sql);
+      if ($result)
+      {
+        $row = mysql_fetch_assoc($result, MYSQL_ASSOC);
+
+        $contest_name = $row['dname'];
+        $type_name = $row['tname'] . ' design';
+
+        $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+        $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+
+        $url = "$type_name/contests/$contest_name/$project_id";
+        return $url;
+      }
+
+    }
+
+    return false;
+  }
+
+  /**
+   * design contest entries
+   */
   function db_routing_handler_entries($mode, $key, $target, $request_uri)
   {
     // only handle 301 and 302 redirects
