@@ -322,8 +322,16 @@ class Settings extends CI_Controller {
 
   public function saveAvatar()
   {
-    if( trim($_FILES['image']['name']) != '' )
+    if(!isset($_FILES['image']))
+      $data['avatarlink'] = '';
+    else if(trim($_FILES['image']['name']) != '')
+    {
       $this->changeAvatar();
+      $data['avatarlink'] = $this->auth_user->avatar();
+    }
+    else
+      $data['avatarlink'] = '';
+    $this->load->view('ajax-response', array('data'=>json_encode($data)));
   }
 
   private function changeAvatar()

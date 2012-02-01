@@ -194,11 +194,17 @@ function submitAvatar() {
   loader();
   $('div#overlay').show();
   $('#avatar-form').ajaxSubmit({
+    dataType: 'json',
     success: function(data) {
       $.modal.close();
       $('div#overlay').hide();
       $.fallr('hide');
-      $('#avatar-container a img').attr("src", $('#avatar-container img').attr("src") + new Date().getTime());
+      var time = new Date();
+      time = time.getTime().toString();
+      if(data.avatarlink != "")
+        $('#avatar-container a img').attr("src", data.avatarlink + "?" + time);
+      else
+        $('#avatar-container a img').attr("src", $('#avatar-container img').attr("src") + "?" + time);
     },
     error:function (xhr, textStatus, thrownError){
       $.modal.close();
