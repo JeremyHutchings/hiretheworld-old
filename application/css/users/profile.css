@@ -751,7 +751,7 @@ a.button.yellow
   text-decoration: none;
 }
 
-#profile a#feedback.view-tabs {
+#profile a#feedback.view-tabs, #profile a#portfolio.view-tabs {
   text-decoration: none;
   font-weight: bold;
 }
