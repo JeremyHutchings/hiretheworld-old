@@ -647,7 +647,7 @@ class Assignments extends CI_Controller {
 
     if (($this->auth_user->id == $this->assignment->provider_id) && $this->invoice->exists())
     {
-      if ($this->invoice->isAction('fr_disputed'))
+      if ($this->invoice->isAction('flag_disputed'))
       {
         $this->session->set_usermsg(4, 'This transaction has already been handled.');
 
@@ -1457,7 +1457,7 @@ class Assignments extends CI_Controller {
       $invoice_id = $transaction_pair[0]->invoice_id;
       if ((!is_null($invoice_id)) && $this->invoice->read($invoice_id))
       {
-        $this->invoice->action |= Invoice::$_ACTION['fr_disputed'];
+        $this->invoice->action |= Invoice::$_ACTION['flag_disputed'];
         $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
         $this->invoice->save();
       }
@@ -1521,7 +1521,7 @@ class Assignments extends CI_Controller {
 
     if (($this->auth_user->id == $this->assignment->provider_id) && $this->invoice->exists())
     {
-      if ($this->invoice->isAction('fr_disputed'))
+      if ($this->invoice->isAction('flag_disputed'))
       {
         $this->session->set_usermsg(4, 'This transaction has already been handled.');
 
@@ -1530,7 +1530,7 @@ class Assignments extends CI_Controller {
       }
 
       // mark invoice as disputed
-      $this->invoice->action |= Invoice::$_ACTION['fr_disputed'];
+      $this->invoice->action |= Invoice::$_ACTION['flag_disputed'];
       $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
       $this->invoice->save();
 

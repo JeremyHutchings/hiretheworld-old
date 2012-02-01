@@ -70,7 +70,7 @@
                 {
                   $action_field .= " <a $action_class $action_href_cancel>Decline</a>";
                 }
-                elseif ($invoice->isAction('fr_disputed'))
+                elseif ($invoice->isAction('flag_disputed'))
                 {
                   $action_field = '';
                   $action = 'Disputed';
@@ -87,7 +87,7 @@
               {
                 $action_field = "<a $action_class $action_href_cancel>$action_cancel</a>";
 
-                if ($invoice->isAction('fr_disputed'))
+                if ($invoice->isAction('flag_disputed'))
                 {
                   $action2 = 'Disputed';
                   $action2_icon = 'pending';
@@ -124,7 +124,7 @@
                 {
                   $action2 = '(by employer)';
                 }
-                elseif ($invoice->isAction('fr_disputed'))
+                elseif ($invoice->isAction('flag_disputed'))
                 {
                   $action2_icon = 'pending';
                   $action2 = 'Disputed';

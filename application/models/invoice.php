@@ -50,39 +50,59 @@ class Invoice extends BaseModel
   //   3  -
   //   4  -
   //   5  -
-  //   6  - disputed
-  //   7  - final payment
-  //   8  - freelancer initiated
-  //   9  - employer initiated
-  //   A  - system initiated
+  //   6  -
+  //   7  -
+  //   8  -
+  //   9  -
+  //   A  -
   //   B  -
-  //   CF - subsystem enumeration:
+  //   C  -
+  //   D  -
+  //   E  -
+  //   F  -
+  //   0  - disputed
+  //   1  -
+  //   2  - final payment released
+  //   3  - final payment
+  //   4  - freelancer initiated
+  //   5  - employer initiated
+  //   6  - system initiated
+  //   7  -
+  //   8E - subsystem enumeration:
   //        - 1: contest
   //        - 2: freelance
+  //        - f: withdrawals
   static $_ACTION = array(
-    'undefined'       => 0x0000,  // unknown reason for the invoice
+    'undefined'             => 0x00000000,  // unknown reason for the invoice
+
+    'enumeration_mask'      => 0x7f000000,  // enumeration mask
 
     // subsystem constants
-    'subsystem_dc'      => 0x1000,  // design contests
-    'subsystem_fr'      => 0x2000,  // freelance
+    'subsystem_dc'          => 0x01000000,  // design contests
+    'subsystem_fr'          => 0x02000000,  // freelance
+    'subsystem_withdrawal'  => 0x0f000000,  // withdrawals
 
     // relationship constants
-    'rel_freelancer'    => 0x0100,  // freelancer
-    'rel_employer'      => 0x0200,  // employer
-    'rel_system'        => 0x0400,  // system
+    'rel_freelancer'        => 0x00100000,  // freelancer
+    'rel_employer'          => 0x00200000,  // employer
+    'rel_system'            => 0x00400000,  // system
+
+    // flags
+    'flag_disputed'         => 0x00010000,  // disputed payment requests
+    'flag_resolved'         => 0x00020000,  // dispute resolved
+    'flag_final'            => 0x00040000,  // final payment
+    'flag_final_release'    => 0x00080000,  // final payment released
 
     // freelance separated constants
-    'fr_escrow'         => 0x0001,  // escrow
-    'fr_payment'        => 0x0002,  // payment
-    'fr_disputed'       => 0x0040,  // disputed payment requests
-    'fr_final'          => 0x0080,  // final - should be used with payment
+    'fr_escrow'             => 0x00000001,  // escrow
+    'fr_payment'            => 0x00000002,  // payment
 
     // freelance combined constants
-    'fr_f_escrow'       => 0x2101,  // freelancer created escrow request
-    'fr_f_payment'      => 0x2102,  // freelancer created payment request
-    'fr_e_escrow'       => 0x2201,  // employer initiated escrow funding
-    'fr_e payment'      => 0x2202,  // employer initiated payment
-    'fr_final_payment'  => 0x2282,  // final payment
+    'fr_f_escrow'           => 0x02100001,  // freelancer created escrow request
+    'fr_f_payment'          => 0x02100002,  // freelancer created payment request
+    'fr_e_escrow'           => 0x02200001,  // employer initiated escrow funding
+    'fr_e payment'          => 0x02200002,  // employer initiated payment
+    'fr_final_payment'      => 0x02240002,  // final payment
   );
 
   /**
@@ -151,7 +171,13 @@ class Invoice extends BaseModel
   {
     if (isset(self::$_ACTION[$type]))
     {
-      return (($this->action & self::$_ACTION[$type]) == self::$_ACTION[$type]);
+      $action = $this->action & ~self::$_ACTION['enumeration_mask'];
+      $enumeration = $this->action & self::$_ACTION['enumeration_mask'];
+
+      $action_bits = self::$_ACTION[$type] & ~self::$_ACTION['enumeration_mask'];
+      $action_enum = self::$_ACTION[$type] & self::$_ACTION['enumeration_mask'];
+
+      return (($action & $action_bits) == $action_bits) || ($enumeration == $action_enum);
     }
 
     return false;
@@ -323,7 +349,7 @@ class Invoice extends BaseModel
     $ci = &get_instance();
     $self = $ci->load->model_temp('Invoice', true);
 
-    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['fr_final'] . ') > 0');
+    $ci->db->where('project_id', $project_id)->where('(action & ' . self::$_ACTION['flag_final'] . ') > 0');
 
     $result = $ci->db->get($self->_table)->result();
     if (count($result))
