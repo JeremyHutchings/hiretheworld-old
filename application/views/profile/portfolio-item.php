@@ -13,7 +13,9 @@
       </div>
     </div>
   </a>
-  <a href = "#" class = "action small edit-portfolio">Edit</a>
-  <a href = "#" class = "action small delete-portfolio-item">Delete</a>
+  <? if($edit): ?>
+    <a href = "#" class = "action small edit-portfolio">Edit</a>
+    <a href = "#" class = "action small delete-portfolio-item">Delete</a>
+  <? endif ?>
 </div>
 <? if( $edit ): ?><div class = "span-16 highlight hidden" id = "body-edit"></div><? endif ?>

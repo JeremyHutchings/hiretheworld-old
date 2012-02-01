@@ -121,7 +121,7 @@ div .divider {
   width:440px;
 }
 
-#profile #section-container.keywords a.add-info, #profile #section-container.hourly-rate a.add-info {
+#profile #section-container.keywords a.add-info, #profile #section-container.hourly-rate a.add-info  {
   font-style: italic;
   text-decoration: none;
   color: #666;
@@ -158,7 +158,7 @@ div .divider {
   margin-bottom: 5px;
 }
 
-#profile .add-info {
+#profile .add-info, #profile #add-featured-skill, #profile #add-featured-skill:visited {
   text-decoration: none;
   font-style: italic;
   color: #0892C6;

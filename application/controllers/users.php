@@ -503,10 +503,10 @@ class Users extends CI_Controller {
       $description = $this->input->post('keyword_description');
       if( !empty($description) )
       {
-        $this->auth_user->keyword_description = $description;
+        $this->auth_user->populate($this->input);
         $this->auth_user->save();
         $data['section'] = 'keywords';
-        $data['keyword_description_html'] = add_html_tag($this->auth_user->keyword_description, '<strong>', '</strong>');
+        $data['keyword_description_html'] = add_html_tag($this->auth_user->_html->keyword_description, '<strong>', '</strong>');
         $data['keyword_description'] = remove_symbol($this->auth_user->keyword_description);
         $data['input_keyword'] = get_keywords($this->auth_user->keyword_description);
 
@@ -1268,7 +1268,7 @@ class Users extends CI_Controller {
     $data['page_title'] = 'Profile of '.$this->user->user_name;
     $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
 
-    $data['keyword_description_html'] = add_html_tag($this->user->keyword_description, '<strong>', '</strong>');
+    $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
     $data['input_keyword'] = get_keywords($this->user->keyword_description);
 

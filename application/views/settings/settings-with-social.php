@@ -73,7 +73,7 @@
   <div class = "span-19 last">
     <?= form_label('Show Real Name:', 'show_name') ?>
     <?= form_checkbox(array( 'id' => 'show_name', 'name' => 'show_name', 'checked' => (bool)$this->auth_user->show_name, 'value' => '1' )) ?>
-    <span id="private-profile">Display my real name when people view my profile</span>
+    <span id="show-name">Display my real name when people view my profile</span>
   </div>
   <? endif ?>
 

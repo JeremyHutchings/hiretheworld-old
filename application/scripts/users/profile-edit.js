@@ -38,7 +38,6 @@ function updateSection(section, name, id) {
 
     $('a.delete-'+name).click(function(ev){
       ev.preventDefault();
-      skillEditCSS(false);
       deleteSection(name, section, id);
     });
 
@@ -73,6 +72,8 @@ function deleteSection(name, section, id) {
         section.parents('#section-container').find('.icon-profile-add').show();
       }
 
+      section.hide();
+      skillEditCSS(false);
       section.remove();
 
       if(currentForm.name == name){      
@@ -84,8 +85,9 @@ function deleteSection(name, section, id) {
       if(name == 'portfolio')
           updateFeaturedPortfolio();
 
-      if(name == 'skills')
-        arrangeSkills()
+      if(name == 'skills') {
+        arrangeSkills();
+      }
     }
     $.modal.close();
   });
@@ -109,7 +111,6 @@ function submitForm(close, callback) {
     return true;
   }
   else if (!form.valid()) {
-    currentForm.close = true;
     return false;
   }
   
@@ -130,17 +131,23 @@ function submitForm(close, callback) {
           section.find('a.icon-profile-add#edit-info').hide();
 
         $('div#labels').show();
+        
+        if(name == 'skills')
+          var new_skill = data.new_skill
+        else
+          var new_skill = 'true';
 
         if(data.view == '') {
           section.parents('#sub-section').find('#labels').hide();
           section.parents('#sub-section').find('#add-message').removeClass('hidden');
           section.parents('#sub-section').find('#add-message').show();
           section.prev('#body').remove();
-          section.remove();
+          if(section.attr('id') != 'body-add')
+            section.remove();
         }
         else if(section.attr('id') == 'body-edit')
           section.prev('#body').show().replaceWith(data.view);
-        else if(section.attr('id') == 'body-add')
+        else if(section.attr('id') == 'body-add' && new_skill == 'true')
           section.parents('div#sub-section').show().append(data.view);
 
         section.hide().html('');
