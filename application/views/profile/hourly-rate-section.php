@@ -1,4 +1,4 @@
-<? $hourly_rate = number_format ($user->hourly_rate, 2, '.', '');
+<? $hourly_rate = number_format ($user->hourly_rate, 2, '.', ''); ?>
 <div class="hourly-rate last" id = "section-container">
     <div id = "sub-section">
       <h3 class="title">Minimum Hourly Rate: </h3>
