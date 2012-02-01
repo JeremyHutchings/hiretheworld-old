@@ -1110,6 +1110,12 @@ class Users extends CI_Controller {
 
       // Updating portfolio record
       $this->portfolio->populate($this->input);
+
+      if($this->portfolio->url == '')
+        $this->portfolio->url = '(null)';
+      if($this->portfolio->description == '')
+        $this->portfolio->description = '(null)';
+
       $this->portfolio->user_id = $this->auth_user->id;
       if ($this->input->post('featured')) $this->portfolio->makeFeatured();
       $this->portfolio->save();

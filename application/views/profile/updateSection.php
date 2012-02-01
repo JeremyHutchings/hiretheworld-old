@@ -1,4 +1,3 @@
-<? header("Content-Type: text/plain"); ?>
 <? if($section == 'about'): ?>
   <?= $this->load->view('profile/about-item', array('user' => $user, 'bodyedit' => $bodyedit, 'edit' => true)) ?>
 <? elseif($section == 'employment'): ?>
