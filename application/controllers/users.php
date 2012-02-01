@@ -1031,6 +1031,7 @@ class Users extends CI_Controller {
       // Updating portfolio record
       $this->portfolio->populate($this->input);
       $this->portfolio->user_id = $this->auth_user->id;
+      if ($this->input->post('featured')) $this->portfolio->makeFeatured();
       $this->portfolio->save();
 
       if( !empty( $_FILES ) and !empty($_FILES['image']['name']) )
@@ -1067,9 +1068,6 @@ class Users extends CI_Controller {
         $this->load->view('ajax-response', array('data'=>json_encode($ret)));
         return;
       }
-
-      // Making the record featured if necessary
-      if ($this->input->post('featured')) $this->portfolio->makeFeatured();
 
       $this->auth_user->searchAcceptance();
 
