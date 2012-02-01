@@ -24,7 +24,7 @@ function updateSection(section, name, id) {
     currentForm.submit = true;
 
     addAutoResize();
-    $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
+    $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
     addAutocomplete(section.find('input[name="skill"]'), 0, false);
     
     if( $('input[name="present"]').is(':checked') )
