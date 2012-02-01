@@ -30,6 +30,8 @@ function updateSection(section, name, id) {
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
 
+    zenhelp();
+
     skillEditCSS(true);
 
     $('a.btn-submit-'+name).click(function(ev){
