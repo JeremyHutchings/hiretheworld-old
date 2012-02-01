@@ -377,6 +377,9 @@
    *
    * Handle modes: 301, 302, 403, 404
    *
+   * In http mode, if key is not null, it is a regex.  If the key
+   * doesn't match, return false.
+   *
    * @access  private
    * @param   resource
    * @param   array
@@ -407,6 +410,19 @@
     else
     {
       // http status code mode
+      $key_match = pre_ci_run_db_routing_helper_regex($key, true, $request_uri);
+      if ($key_match === false)
+      {
+        return false;
+      }
+
+      // support target modules
+      $target = pre_ci_run_db_routing_helper_modules($row->mode, $key, $target, $request_uri);
+      if ($target === false)
+      {
+        return false;
+      }
+
       switch ($row->mode)
       {
         case 301 :
@@ -449,7 +465,9 @@
    * $request_uri as the subject.  Expand to $target if successful and
    * return the result.  Return false if not matched.
    *
-   * If $key is null, return $target.
+   * - if $key is null, return $target.
+   * - if $key matches, return true if $target is true, else return the
+   *   substituion as described above.
    *
    * @access  private
    * @param   string
@@ -464,10 +482,72 @@
       return $target;
     }
 
+    $key = pre_ci_run_db_routing_helper_regex_create_key($key);
+    if (preg_match($key, $request_uri))
+    {
+      return ($target === true) ? true : preg_replace($key, $target, $request_uri);
+    }
+
+    return false;
+  }
+
+  /**
+   * if $target has the form :\w+:\w+, load a module to help with
+   * rewriting
+   *
+   * The first \w+ is the filename to load, and the second \w+ is the
+   * function to call.  Every function will be called with all the
+   * parameters this function is called with.  The file is expected to
+   * be in the 'db_routing' directory.  Every function is expected to
+   * be prefixed with the string 'db_routing_handler_'.
+   *
+   * $key is transformed with the ...create_key function.
+   *
+   * Return a new $target string, or pass through the $target parameter.
+   *
+   * @access  private
+   * @param   integer
+   * @param   string
+   * @param   string
+   * @param   string
+   */
+  function pre_ci_run_db_routing_helper_modules($mode, $key, $target, $request_uri)
+  {
+    if (preg_match('/^:(\w+):(\w+)/', $target, $matches))
+    {
+      $filename = "db_routing/{$matches[1]}.php";
+      $function = "db_routing_handler_{$matches[2]}";
+
+      if (file_exists($filename))
+      {
+        require_once($filename);
+        if (function_exists($function))
+        {
+          $target = $function($mode, pre_ci_run_db_routing_helper_regex_create_key($key), $target, $request_uri);
+          $target = (is_string($target)) ? preg_replace('/([^\/])$/', '$1/', $target) : $target;
+        }
+
+      }
+
+    }
+
+    return $target;
+  }
+
+  /**
+   * create regex key pattern suitable for using with preg_* functions
+   *
+   * - escape $key if not already in regex mode
+   * - expand (:any) and (:num)
+   * - include ^ and $ anchors (even) if in regex mode
+   *
+   * @access  private
+   * @param   string
+   * @return  string
+   */
+  function pre_ci_run_db_routing_helper_regex_create_key($key)
+  {
     // create regex pattern
-    // - escape $key if not already in regex mode
-    // - expand (:any) and (:num)
-    // - include ^ and $ anchors (even) if in regex mode
     if (preg_match('/^\/(.+)\/$/', $key, $matches))
     {
       $key = $matches[1];
@@ -489,7 +569,7 @@
 
     $key = '/^' . $key . '$/';
 
-    return (preg_match($key, $request_uri)) ? preg_replace($key, $target, $request_uri) : false;
+    return $key;
   }
 
   /**
