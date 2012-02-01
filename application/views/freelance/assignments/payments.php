@@ -166,6 +166,12 @@
                 $action2 = '(by system)';
               }
 
+              if ($invoice->isAction('flag_final') && (!$invoice->isAction('flag_final_released')))
+              {
+                $action2 = 'waiting for feedback';
+                $action2_icon = 'pending';
+              }
+
               if (!is_null($invoice->payment_id) && $this->auth_user->owns($job))
               {
                 $action_href = 'href="' . site_url("invoice/{$invoice->payment_id}") . '"';

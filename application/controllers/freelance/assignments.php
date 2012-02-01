@@ -962,6 +962,9 @@ class Assignments extends CI_Controller {
       Ledger::withdrawProject($pending_escrow->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
     }
 
+    // release final payment in invoice
+    $invoice->action |= Invoice::$_ACTION['flag_final_released'];
+    $invoice->save();
   }
 
   /**

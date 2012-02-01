@@ -91,7 +91,7 @@ class Invoice extends BaseModel
     'flag_disputed'         => 0x00010000,  // disputed payment requests
     'flag_resolved'         => 0x00020000,  // dispute resolved
     'flag_final'            => 0x00040000,  // final payment
-    'flag_final_release'    => 0x00080000,  // final payment released
+    'flag_final_released'   => 0x00080000,  // final payment released
 
     // freelance separated constants
     'fr_escrow'             => 0x00000001,  // escrow
@@ -122,7 +122,12 @@ class Invoice extends BaseModel
    */
   public function save()
   {
-    if (($this->status == Ledger::$_STATUS['completed']) && is_null($this->payment_id))
+    if
+    (
+      ($this->status == Ledger::$_STATUS['completed']) &&
+      is_null($this->payment_id) &&
+      ((!$this->isAction('flag_final')) || $this->isAction('flag_final_released'))
+    )
     {
       $ci = &get_instance();
 
