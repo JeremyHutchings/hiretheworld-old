@@ -169,14 +169,6 @@ div .divider {
   text-align: center;
 }
 
-
-#profile #section-container.portfolio a.add-info {
-  font-size: 32px;
-  color: #383838;
-  font-weight: bold;
-  font-style: normal;
-}
-
 #profile #sidebar-container {
   border: 1px solid #e5e6e6;
   -webkit-border-radius: 5px;
