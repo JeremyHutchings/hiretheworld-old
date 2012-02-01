@@ -35,7 +35,7 @@ $(document).ready(function() {
       window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
     });
   }
-  
+
   $('a[href="#"]','div.bd').live('click', function(ev) {
     ev.preventDefault();
   });
@@ -89,8 +89,8 @@ $(document).ready(function() {
         $('#winner_selection').dialog('close');
         $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
         form.submit();
-      } 
-    });  
+      }
+    });
     $('#winner_selection').dialog(
     {
       autoOpen: false,
@@ -100,7 +100,7 @@ $(document).ready(function() {
       draggable: true,
       hide: 'slide',
       title: 'Select a winner',
-      buttons: 
+      buttons:
       {
         'Award this entry': function()
         {
@@ -108,7 +108,7 @@ $(document).ready(function() {
         }
       }
     });
-    $('a.winner').click(function(ev) 
+    $('a.winner').click(function(ev)
     {
       ev.preventDefault();
       if( $(this).hasClass('non-guaranteed') )
@@ -120,7 +120,7 @@ $(document).ready(function() {
         $('#winner_selection').dialog('open').find('input[name="id"]').val($(this).siblings('input[name="entry_id"]').val());
       }
     });
-    
+
     $('a.thumb-up').click(function(ev)
     {
       ev.preventDefault();
@@ -134,7 +134,7 @@ $(document).ready(function() {
         $.post(base_url+'designtourney/entries/voteUp', { "id": entry_id, "name": name}, function(response){
           if(response === '')
           {
-            voteUp(element);  
+            voteUp(element);
           }
         });
       }
@@ -151,10 +151,32 @@ $(document).ready(function() {
     url = $('#base_url').val()+'/application/scripts/designtourney/entries/rate.js';
     $.getScript(url+='?'+token);
   });
-  if( $('.tooltip-left').length >= 1 ) {  
+  if( $('.tooltip-left').length >= 1 ) {
     $('.tooltip-left').tooltip({
       position: 'center left',
       offset: [-25,-20]
     }).dynamic();
   }
+
+  $('.design-contests .desc').hide();
+  $('.design-contests table tr').hover(function() {
+    $(this).find('.desc').show();
+  }, function() {
+    $('.design-contests .desc').hide();
+  })
+
+  $('.design-contests table tr').find('.thumb').qtip({
+    content: {
+      /*In implementation, the img src would contain php so its dynamically generated */
+      text: '<img src="elements/example-contests/img/winnipeg_jets.png" width="300px" height="300px"/>'
+    },
+    position: {
+      my: 'left bottom',
+      at: 'right top'
+    },
+    style: {
+      classes: 'ui-tooltip-blue ui-tooltip-rounded'
+    }
+  });
+
 });

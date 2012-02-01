@@ -2030,16 +2030,23 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function exampleContests()
+  function exampleContests( $page_number = 1 )
   {
+    $this->load->model('entry', 'entry', true);
     $this->load->library('pagination');
+
+    $projectTypes= array('web page');
+    $projPerPage = 5;
+
     $config['per_page'] = 1;
     $config['uri_segment'] = 4;
-    $config['total_rows'] = $this->project->count(array('status' => array('closed')));
+    $config['total_rows'] = count($this->project->exampleProjects($projectTypes))/$projPerPage;
     $config['base_url'] = site_url('designtourney/projects/exampleContests');
     $this->pagination->initialize($config);
-    $data['projects'] = $this->project->get(array('status' => array('closed')), null, 10, $this->uri->segment($config['uri_segment'])*10);
+    $data['projects'] = $this->project->exampleProjects($projectTypes, $projPerPage, ($page_number) * $projPerPage);
+    echo $this->project->db->last_query();exit;
     $data['projectObject'] = $this->project;
+    $data['entryObject'] = $this->entry;
     $data['page'] = 'view';
     $data['view'] = 'projects/example-design-contests';
     $data['assets'] = get_assets('projects/exampleContests');

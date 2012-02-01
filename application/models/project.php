@@ -684,6 +684,19 @@ class Project extends BaseProject
         ->get('dt_projects')
         ->result();
     }
+    /*
+    $query = "SELECT `dt_projects`.* FROM (`dt_projects`)
+ JOIN `dt_projects_winners` ON `dt_projects_winners`.`project_id`=`dt_projects`.`id`
+  WHERE `dt_projects`.`status` = 4 AND `dt_projects`.`deleted` = 0
+  AND `dt_projects`.`refunded` = 0
+   AND `dt_projects`.`project_type_id` = 33
+  AND `dt_projects`.`id` NOT IN (
+  SELECT projects_features.source_id
+  FROM projects_features
+  JOIN features_available ON features_available.id = projects_features.feature_id
+  WHERE projects_features.site = 2 AND features_available.code IN( 'see', 'nda') )
+
+ GROUP BY dt_projects.id ORDER BY `start_date`";*/
 
     return $this->db->select('dt_projects.id, dt_projects.name, dt_projects.owner_id, dt_projects.project_type_id')
       ->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')
@@ -694,6 +707,13 @@ class Project extends BaseProject
       ->limit($limit)
       ->get('dt_projects')
       ->result();
+  }
+
+  public function exampleProjects( $projectTypes = null, $limit = null, $offset = 0 )
+  {
+    if( !empty($projectTypes) )
+      $this->db->join('dt_project_types', 'dt_projects.project_type_id = dt_project_types.id', 'inner')->where_in('dt_project_types.name',$projectTypes);
+    return $this->db->select('dt_projects.*')->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id')->where('dt_projects.status',self::$_STATUS['Complete'])->where('dt_projects.deleted', 0)->where('dt_projects.refunded', 0)->where('dt_projects.id NOT IN( SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')->limit( $limit, $offset )->order_by('start_date', 'DESC')->get('dt_projects')->result();
   }
 
   /**
