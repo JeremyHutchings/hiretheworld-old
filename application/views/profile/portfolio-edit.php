@@ -32,7 +32,7 @@
         <?= form_label('Featured','featured') ?>
       </div>
       <div class="span-11 last">
-      <input type="checkbox" name="featured" id="featured" value="1" <?= $portfolio->featured == 1 ? 'checked' : ''?> />
+      <input type="checkbox" name="featured" id="featured" value="1" <?= $portfolio->featured == 1 ? 'checked="checked"' : ''?> />
       <label for="featured">I want to show this on my profile page as my featured portfolio item.</label>
       </div>
     </div>
