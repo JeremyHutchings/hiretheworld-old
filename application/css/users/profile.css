@@ -597,6 +597,7 @@ a.button.yellow
 #profile #section-container.hourly-rate
 {
   width: auto;
+  max-width: 245px;
   text-align: right;
   float:right;
   font-weight: bold;
