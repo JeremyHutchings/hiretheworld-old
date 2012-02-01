@@ -8,7 +8,6 @@
       <div class="span-6 last left15">
         <div class='span-6 last'>
           <div class="span-3 bold last">Average Rating</div>
-          <? $feedback = $user->feedbackFull() ?>
           <? $stars = 0 ?>
           <div class = "span-7 hidden star-ratings">
             <? foreach ($feedback as $cur): ?>

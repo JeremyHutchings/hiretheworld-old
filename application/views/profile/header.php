@@ -66,7 +66,7 @@
             <a href="<?= site_url('profile/'.$user->user_name) ?>">Edit Your Profile</a>
           </div>
         <? endif ?>
-        <?= $this->load->view('profile/feedback-header') ?>
+        <?= $this->load->view('profile/feedback-header', array("user" => $user)) ?>
       </div>
     </div>
   </div>
