@@ -43,6 +43,19 @@
       // want st and/or state
       $this->input->want(array('st', 'state'));
 
+      // remove '--' from st and state
+      if (!is_null($this->input->st))
+      {
+        $this->input->st = trim($this->input->st);
+        $this->input->st = (preg_match('/^\W+$/', $this->input->st)) ? null : $this->input->st;
+      }
+
+      if (!is_null($this->input->state))
+      {
+        $this->input->state = trim($this->input->state);
+        $this->input->state = (preg_match('/^\W+$/', $this->input->state)) ? null : $this->input->state;
+      }
+
       // service function
       switch ($this->input->cc)
       {
@@ -180,7 +193,7 @@
 
       // switch to the next mode if the current query fails
       $status = $this->genericQuery($query, $params);
-      if (($status === false) && is_null($this->input->st) && ($this->input->state))
+      if (($status === false) && is_null($this->input->st) && is_null($this->input->state))
       {
         $status = $this->geonames($pMode + 1);
       }
