@@ -43,19 +43,6 @@
       // want st and/or state
       $this->input->want(array('st', 'state'));
 
-      // remove '--' from st and state
-      if (!is_null($this->input->st))
-      {
-        $this->input->st = trim($this->input->st);
-        $this->input->st = (preg_match('/^\W+$/', $this->input->st)) ? null : $this->input->st;
-      }
-
-      if (!is_null($this->input->state))
-      {
-        $this->input->state = trim($this->input->state);
-        $this->input->state = (preg_match('/^\W+$/', $this->input->state)) ? null : $this->input->state;
-      }
-
       // service function
       switch ($this->input->cc)
       {
@@ -129,6 +116,9 @@
 
       // success
       $this->obj->response = 1;
+
+      // also should unset any previous failure reason
+      unset($this->obj->reason);
 
       return true;
     } // function
