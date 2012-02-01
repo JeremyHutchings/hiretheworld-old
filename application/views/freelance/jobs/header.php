@@ -91,7 +91,7 @@
           <th><span class="icon-prize">terms
           </span></th>
           <th><span class="icon-entries">applicants</span></th>
-          <th class = "last-child"><span class="icon-time">publich date</span></th>
+          <th class = "last-child"><span class="icon-time">publish date</span></th>
         </tr>
       </thead>
       <tbody>
