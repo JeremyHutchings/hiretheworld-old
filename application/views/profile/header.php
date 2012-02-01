@@ -13,7 +13,7 @@
             <? $badge = $user->htwApproved(); ?>
             <? if( $badge ): ?>
               <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
-              <span class = "approval_badge_tooltip hidden">HiretheWorld Approvided Freelancer</span>
+              <span class = "approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
             <? endif ?>
           </div>
           <div class ="span-13 prepend-quarter last">
@@ -48,7 +48,7 @@
                 <? foreach($featuredSkills as $skill): ?>
                   <div class="featured-skill" id = "body">
                     <?= form_hidden('skill_id', $skill->id) ?>
-                    <a <? if (!$edit): ?>href="<?= site_url('contractors/browse-by-category/featured_skill/'.$skill->id) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= $skill->_html->name ?></a>
+                    <a <? if (!$edit): ?>href="<?= site_url('contractors/browse-by-category/featured_skill/'.$skill->id) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></a>
                   </div>
                 <? endforeach ?>
               <? endif ?>
