@@ -644,7 +644,7 @@ $(function(){
   });
 
   $('li.checklist-item a#add-hourly-wage').live('click', function(ev){
-    $('#section-container.hourly-rate #edit-info').click();
+    $('#section-container.hourly-rate #add-info').click();
   });
 
   $('li.checklist-item a#add-avatar').live('click', function(ev){
