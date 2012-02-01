@@ -424,7 +424,8 @@
      */
     protected function transform($value)
     {
-      return ($this->raw) ? rawurlencode($value) : urlencode($value);
+      ($this->raw) ? $value = rawurlencode($value) : $value = urlencode($value);
+      return preg_replace('/%3A%2F%2F/', '://', $value, 1);
     }
 
   } // class Readonly_uri

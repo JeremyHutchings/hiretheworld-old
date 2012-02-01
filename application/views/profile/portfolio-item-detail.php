@@ -16,14 +16,14 @@
   <? if(!empty($portfolio->description)): ?>
     <h3 class = "span-15 header-lg">Description</h3>
     <div class = "span-15">
-      <?= $portfolio->description ?>
+      <?= nl2br($portfolio->_html->description) ?>
     </div>
   <? endif ?>
   <? if(!empty($portfolio->category)): ?>
     <h3 class = "span-15 header-lg">Category</h3>
     <div class = "span-15">
       <?
-        $category->read($portfolio->category);
+        $category->read($portfolio->_html->category);
         echo $category->name;
       ?>
     </div>
@@ -31,7 +31,7 @@
   <? if(!empty($portfolio->url)): ?>
     <h3 class = "span-15 header-lg">URL</h3>
     <div class = "span-15">
-      <a href = "<?= $portfolio->url ?>"><?= $portfolio->url ?></a>
+      <a href = "<?= $portfolio->_uri->url ?>"><?= $portfolio->_uri->url ?></a>
     </div>
   <? endif ?>
 </div>
