@@ -135,7 +135,7 @@ function submitForm(close, callback) {
         if(name == 'skills')
           var new_skill = data.new_skill
         else
-          var new_skill = 'true';
+          var new_skill = true;
 
         if(data.view == '') {
           section.parents('#sub-section').find('#labels').hide();
@@ -147,7 +147,7 @@ function submitForm(close, callback) {
         }
         else if(section.attr('id') == 'body-edit')
           section.prev('#body').show().replaceWith(data.view);
-        else if(section.attr('id') == 'body-add' && new_skill == 'true')
+        else if(section.attr('id') == 'body-add' && new_skill)
           section.parents('div#sub-section').show().append(data.view);
 
         section.hide().html('');
