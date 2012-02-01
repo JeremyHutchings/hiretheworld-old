@@ -97,7 +97,8 @@ function submitForm(close, callback) {
   var section = currentForm.section;
   
   if(name == '' || name == 'undefined') return true;
-    
+  if(!currentForm.submit) return false;
+  
   convertDates();
   section.parents('div#section-container').find('a.icon').removeClass('active');
 
@@ -121,6 +122,8 @@ function submitForm(close, callback) {
        if(data.success == true) {        
         section.parents('#sub-section').find('#add-message').addClass('hidden');
         
+        data.view = $.trim(data.view);
+        
         if(data.empty)
           section.find('a.icon-profile-add#edit-info').show();
         else
@@ -132,7 +135,8 @@ function submitForm(close, callback) {
           section.parents('#sub-section').find('#labels').hide();
           section.parents('#sub-section').find('#add-message').removeClass('hidden');
           section.parents('#sub-section').find('#add-message').show();
-          section.prev('#body').html('');
+          section.prev('#body').remove();
+          section.remove();
         }
         else if(section.attr('id') == 'body-edit')
           section.prev('#body').show().replaceWith(data.view);

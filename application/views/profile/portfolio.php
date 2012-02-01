@@ -5,33 +5,17 @@
 
 <div class = "span-16 last portfolio" id = "section-container">
   <? if($edit): ?>
-    <div class="align-right span-15">
+    <div class="align-right span-16">
       <a href ="#" class="portfolio-upload action small last append-bottom hidden" id = "add-info">Upload Items</a>
     </div>
   <? endif ?>
-  <div class = "span-16" id="sub-section">
+  <div class = "span-16 last" id="sub-section">
     <?= form_hidden('section_name', 'portfolio') ?>
     <? if( $edit ): ?><div class = "span-15 highlight hidden" id = "body-add"></div><? endif ?>
 
     <? if(!empty($portfolio)): ?>
       <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
-        <div class = "center align-center portfolio-box" id = "body">
-          <?= form_hidden('field_id', $cur->id) ?>
-          <? $thumbnail = get_link($container, $thumbBucket.'/'.$cur->id.'.png'); ?>
-          <?= form_hidden('link', $cur->file()->exists()?$cur->file()->link():'') ?>
-          <a href="#" class = "portfolio-detail">
-            <div class = "align-center portfolioFrame">
-              <div class = "portfolio-cell">
-                <img src = "<?=$thumbnail?>" />
-              </div>
-            </div>
-          </a>
-          <? if( $edit ): ?>
-            <a href = "#" class = "action small edit-portfolio">Edit</a>
-            <a href = "#" class = "action small delete-portfolio-item">Delete</a>
-          <? endif ?>
-        </div>
-        <? if( $edit ): ?><div class = "span-15 highlight hidden" id = "body-edit"></div><? endif ?>
+        <?= $this->load->view('profile/portfolio-item', array('portfolio' => $cur, 'edit' => $edit)) ?>
       <? endforeach ?>
     <? endif ?>
   <div id="add-message" <?= !empty($portfolio) ? 'class="hidden"' : '' ?>><?= $this->load->view('profile/portfolio-message'); ?></div>

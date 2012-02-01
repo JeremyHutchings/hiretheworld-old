@@ -45,7 +45,7 @@
 }
 
 #profile ul.buttons li {
-  min-width: 207px;
+  min-width: 214px;
 }
 
 #profile .ui-tooltip, .qtip{
@@ -121,7 +121,7 @@ div .divider {
   width:440px;
 }
 
-#profile #section-container.keywords a.edit-info, #profile #section-container.hourly-rate a.edit-info {
+#profile #section-container.keywords a.add-info, #profile #section-container.hourly-rate a.add-info {
   font-style: italic;
   text-decoration: none;
   color: #666;
@@ -655,6 +655,11 @@ a.button.yellow
   margin-bottom: 0px;
 }
 
+#profile #labels h4.spacing
+{
+  margin-right:20px;
+}
+
 #profile .skills-container h5
 {
   font-size: 100%;
@@ -726,7 +731,7 @@ a.button.yellow
 #profile #skills-holder {
   display: table-cell;
   vertical-align: top;
-  width: 300px;
+  width: 320px;
 }
 
 #profile #preview-link {
@@ -753,6 +758,12 @@ a.button.yellow
 
 #profile .table-cell {
   display: table-cell;
+  margin: 0px;
+}
+
+#profile .header-cell.first {
+  padding-left: 20px;
+  padding-right: 10px;
 }
 
 #profile .header-cell.table-cell {
@@ -764,8 +775,8 @@ a.button.yellow
   border-right: none;
 }
 
-#profile  #sidebar .action-tab {
-  padding-right:0;
+#profile  #sidebar a.action-tab, #profile  #sidebar a.action-tab:visited {
+  padding: 0;
 }
 
 #profile  #sidebar .action-tab.hidden, #profile a.portfolio-upload.hidden {
@@ -790,4 +801,27 @@ a.button.yellow
   left: 0px;
   top: 0px;
   z-index: 2000;
+}
+
+#profile .progress.span-7 {
+  width:268px;
+}
+
+#profile a.action-tab.span-7 {
+  width:268px;
+}
+
+#profile .portfolio #sub-section.span-16 {
+  width: 670px;
+}
+
+#profile #section-container.portfolio #body
+{
+  margin-right: 19px;
+}
+
+#profile .frame
+{
+  padding-right: 0;
+  padding-left: 0;
 }

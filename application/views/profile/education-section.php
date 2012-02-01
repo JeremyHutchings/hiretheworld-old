@@ -4,53 +4,19 @@
 ?>
 
 <? if( $edit or (!$empty_education and $user->sectionVisible('education')) ): ?>
-<div class = "span-15 append-bottom education" id = "section-container">
-    <h3 class = "span-4 header-lg">Education</h3>
-    <? if( $edit ): ?>
-      <div class = "span-10 last align-right relative icons">
-        <span class = "relative">
-          <div class = "arrow-right"></div>
-          <div class="span-4 privacy-setting align-left" id="education">
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 1 ? 'black':'' ?>" value = "1">Only Me</div>
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 2 ? 'black':'' ?>" value = "2">People I Work With</div>
-            <div class = "span-4 not-last clickable <?= $user->privacyLevel('education', $user) == 3 ? 'black':'' ?>" value = "3">HiretheWorld Members</div>
-            <div class = "span-4 clickable <?= $user->privacyLevel('education', $user) == 4 ? 'black':'' ?>" value = "4">Everyone</div>
-          </div>
-          <a href="#" class = "icon icon-profile-lock" id="privacy">Privacy</a>
-        </span>
-        <a href="#" class = "icon icon-move-down <?= $sort_order == $numberOfSections?'hidden':'' ?>">Move Down</a>
-        <a href="#" class = "icon icon-move-up <?= $sort_order == 1?'hidden':'' ?>">Move Up</a>
-        <?= form_hidden('sort_order', $sort_order) ?>
-        <a href="#" class = "icon icon-profile-add" id = "add-info">Add</a>
-      </div>
-    <? endif ?>
+<div class = "span-16 append-bottom education" id = "section-container">
+    <h3 class = "span-5 header-lg">Education</h3>
+    <?= $this->load->view('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
   <hr class = "section-divider">
-  <div class = "span-15" id = "sub-section">
+  <div class = "span-16" id = "sub-section">
   <?= form_hidden('section_name', 'education') ?>
     <? if( $edit ): ?>
-      <div class = "span-15 highlight hidden" id = "body-add">
+      <div class = "span-16 highlight hidden" id = "body-add">
       </div>
     <? endif ?>
     <? if( $educations ): ?>
       <? foreach($educations as $education): $education = $educationObject->load($education) ?>
-        <div class="span-15 append-bottom" id = "body">
-          <?= form_hidden('field_id', $education->id) ?>
-          <h4 class="span-9" id = "school"><?= $education->_html->school ?></h4>
-          <div class="span-6 align-right last">
-              <?= dateShort($education->start_date) ?>
-              &nbsp;-&nbsp;
-              <?= ($education->end_date)?dateShort($education->end_date):'Present' ?>
-              <? if($edit): ?>
-              <a href = "#" class = "icon icon-profile-edit">Edit</a>
-              <? endif ?>
-          </div>
-          <h5 class="span-15 last" id = "area-of-study"><?= $education->_html->area_of_study ?>,&nbsp;<?= $education->_html->degree ?></h5>
-          <div class="span-15 last prepend-top1"><?= nl2br($education->_html->description) ?></div>
-        </div>
-        <? if( $edit ): ?>
-        <div class = "span-15 highlight hidden" id = "body-edit">
-        </div>
-        <? endif ?>
+        <?= $this->load->view('profile/education-item', array('education' => $education)) ?>
       <? endforeach ?>
     <? endif ?>
     <? if ( $edit ): ?>
