@@ -50,6 +50,9 @@
     <hr>
     <div class="span-3 last">Total Earned</div>
     <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>
+    <hr>
+    <div class="span-3 last">Total Spent</div>
+    <div class="span-3 last align-right"><?= money($user->totalSpent()) ?></div>
   </div>
   <? if($numberOfActivities > 0 || $edit): ?>
     <div class="span-6 align-right last">
