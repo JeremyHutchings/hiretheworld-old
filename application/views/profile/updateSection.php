@@ -27,7 +27,7 @@
   <? endif ?>
 <? elseif($section == 'featuredSkills'): ?>
   <? if(empty($featuredSkills)): ?>
-    <a href = "#add-new-featured-skill" id="add-featured-skill">+Highlight your top skills by featuring them in Skills section</a>
+    <a href = "#" id="add-featured-skill">+Highlight your top skills by featuring them in Skills section</a>
       <? else: ?>
         <? foreach($featuredSkills as $skill): ?>
           <div class="featured-skill" id = "body">

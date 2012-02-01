@@ -411,6 +411,26 @@ $(function(){
       $('input[name="end_date"]').val('(NULL)');
   });
   
+  // Featured Skill Link
+  $('#add-featured-skill').live('click', function(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+  
+    //$('ul#tabs li#overview').click();
+  
+    var count = $('#sub-section.skills-section').find('#body').length;
+    var section = $('div#section-container.skills');
+    var top = section.offset().top;
+
+    if(count > 0)
+      var body = $('#sub-section.skills-section').find('#body')[0];
+    else
+      var body = section.find('#add-info');      
+
+    $('html,body').scrollTop(top);
+    $(body).click();
+  });
+  
   // Avatar
   $('#avatar-container a').live('click', function(ev){
     ev.preventDefault();
