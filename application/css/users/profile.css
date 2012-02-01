@@ -280,7 +280,7 @@ div .divider {
   padding: 0;
   margin: 0;
   position: relative;
-  z-index: 999;
+  z-index: 998;
 }
 
 #profile .skills-container.highlight{

@@ -26,7 +26,7 @@
         <?= form_dropdown('end_month',$months,$education->end('month'),'class="required span-3"') ?>
         <?= form_dropdown('end_year',$years,$education->end('year'),'class="required span-3"') ?>
       </div>
-      <div class="span-2 last dependancy">
+      <div class="last dependancy">
         <?= form_checkbox(array('name'=>'present','id'=>'present_education_'.$education->id,'value'=>1,'checked'=>is_null($education->end_date))) ?>
         <?= form_label('Present','present_education_'.$education->id, array('class = "prepend-top1"')) ?>
       </div>
