@@ -1,5 +1,3 @@
-<? $hourly_rate = number_format ($user->hourly_rate, 2, '.', ''); ?>
-
 <div class="hourly-rate last" id = "section-container">
     <div id = "sub-section">
       <h3 class="title">Minimum Hourly Rate: </h3>
@@ -8,7 +6,7 @@
         <div class="hidden" id="body-add"></div>
         <div id="add-message" <?= $hourly_rate != '0.00' ? 'class="hidden"' : ''?> ><a href="#" class="add-info" id="add-info">Set a Rate</a></div>
       <? endif ?>
-      <?= $this->load->view('profile/hourly-rate-item', array('user' => $this->auth_user, 'edit' => $edit)) ?>
+      <?= $this->load->view('profile/hourly-rate-item', array('user' => $user, 'edit' => $edit)) ?>
     </div>
 </div>
 
