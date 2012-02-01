@@ -69,9 +69,9 @@ class Invoice extends BaseModel
   //   6  - system initiated
   //   7  -
   //   8E - subsystem enumeration:
-  //        - 1: contest
-  //        - 2: freelance
-  //        - f: withdrawals
+  //        - 1 : contest
+  //        - 2 : freelance
+  //        - 7f: withdrawals
   static $_ACTION = array(
     'undefined'             => 0x00000000,  // unknown reason for the invoice
 
@@ -80,7 +80,7 @@ class Invoice extends BaseModel
     // subsystem constants
     'subsystem_dc'          => 0x01000000,  // design contests
     'subsystem_fr'          => 0x02000000,  // freelance
-    'subsystem_withdrawal'  => 0x0f000000,  // withdrawals
+    'subsystem_withdrawal'  => 0x7f000000,  // withdrawals
 
     // relationship constants
     'rel_freelancer'        => 0x00100000,  // freelancer
@@ -126,6 +126,7 @@ class Invoice extends BaseModel
     (
       ($this->status == Ledger::$_STATUS['completed']) &&
       is_null($this->payment_id) &&
+      (!$this->isAction('subsystem_withdrawal')) &&
       ((!$this->isAction('flag_final')) || $this->isAction('flag_final_released'))
     )
     {
@@ -182,7 +183,7 @@ class Invoice extends BaseModel
       $action_bits = self::$_ACTION[$type] & ~self::$_ACTION['enumeration_mask'];
       $action_enum = self::$_ACTION[$type] & self::$_ACTION['enumeration_mask'];
 
-      return (($action & $action_bits) == $action_bits) || ($enumeration == $action_enum);
+      return ((($action & $action_bits) == $action_bits) && $action_bits) || ($enumeration == $action_enum);
     }
 
     return false;
@@ -297,6 +298,29 @@ class Invoice extends BaseModel
       return $this->amt_total - $this->amt_tax;
     }
 
+  }
+
+  /**
+   * populate with withdrawal
+   * (doesn't save)
+   */
+  public function withdrawal($user_id, $amt_user, $amt_htw = 0, $withdrawal_method_id = null)
+  {
+    $this->setCreated();
+    $this->setModified();
+
+    $this->user_id = $user_id;
+    $this->project_id = null;
+    $this->action = self::$_ACTION['subsystem_withdrawal'];
+    $this->note = 'withdrawal';
+
+    $this->amt_freelancer = $amt_user;
+    $this->amt_htw = $amt_htw;
+    $this->amt_tax = 0;
+    $this->amt_total = $amt_user + $amt_htw;
+
+    $this->status = Ledger::$_STATUS['external'];
+    $this->payment_id = $withdrawal_method_id;
   }
 
   /**
