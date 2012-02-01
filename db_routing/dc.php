@@ -22,7 +22,7 @@
     if (preg_match($key, $request_uri, $matches))
     {
       $entry_id = (int)$matches[1];
-      $sql = "SELECT d.name, u.user_name FROM dt_projects AS d INNER JOIN dt_entries AS e ON d.id=e.project_id INNER JOIN users AS u ON e.designer_id=u.id WHERE e.id=$entry_id";
+      $sql = "SELECT d.name, u.user_name FROM dt_projects AS d INNER JOIN dt_entries AS e ON d.id=e.project_id INNER JOIN users AS u ON e.designer_id=u.id WHERE e.id=$entry_id LIMIT 1";
       $result = mysql_query($sql);
       if ($result)
       {
