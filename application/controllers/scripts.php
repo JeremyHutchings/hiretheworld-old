@@ -236,6 +236,7 @@ class Scripts extends CI_Controller {
 
   function createPortfolioThumb()
   {
+    echo "start\n";
     set_time_limit( 30000000000000 );
     $this->load->model('portfolio');
     $this->load->library('s3');
@@ -243,7 +244,8 @@ class Scripts extends CI_Controller {
 
     $portfolios = $this->db->get('portfolio_item')->result();
 
-    $bucket = portfolio::$_FILE_BUCKET;
+    $bucket = "porfolio-images";
+    echo $bucket +"\n";
     foreach($portfolios as $portfolio)
     {
       $this->portfolio->read($portfolio->id);
