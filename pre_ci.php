@@ -311,6 +311,10 @@
    */
   function pre_ci_run_db_routing($dbconfig, $request_uri)
   {
+    // don't handle GET parameters for now, so remove them
+    $request_uri = explode('?', $request_uri);
+    $request_uri = $request_uri[0];
+
     // split uri into segments
     $temp = preg_split('/\//', $request_uri, 0, PREG_SPLIT_NO_EMPTY);
     if (empty($temp))
