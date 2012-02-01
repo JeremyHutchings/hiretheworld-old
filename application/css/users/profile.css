@@ -588,16 +588,21 @@ a.button.yellow
   text-decoration: none;
 }
 
+#profile #country_span, #profile #country_span_spacer
+{
+  width: 480px;
+}
+
 #profile #country_span
 {
   height: 20px;
   padding-bottom: 2px;
 }
 
+
 #profile #section-container.hourly-rate
 {
   width: auto;
-  max-width: 245px;
   text-align: right;
   float:right;
   font-weight: bold;

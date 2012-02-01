@@ -35,7 +35,7 @@
               </div>
               <?= $this->load->view('profile/hourly-rate-section'); ?>
             </div>
-            <hr>
+            <hr id="country_span_spacer">
             <?= $this->load->view('profile/keywords-section'); ?>
           </div>
           <? if($edit or !empty($featuredSkills)): ?>
