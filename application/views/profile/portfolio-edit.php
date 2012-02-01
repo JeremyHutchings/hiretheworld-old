@@ -60,7 +60,7 @@
         <?= form_label('Project URL:','url') ?>
       </div>
       <div class="span-11 last">
-        <?= form_input('url',$portfolio->url,'class="span-11"') ?>
+        <?= form_input(array('name' => 'url', 'id' => 'url', 'maxlength'=>250, 'value' => $portfolio->url, 'class' => 'span-11')) ?>
       </div>
     </div>
     <div class="span-14">
@@ -68,7 +68,7 @@
         <?= form_label('Description:','url') ?>
       </div>
       <div class="span-11 last">
-        <?= form_textarea('description',$portfolio->description,'class="span-11"') ?>
+        <?= form_textarea(array('name' => 'description', 'value' => $portfolio->description, 'class' => 'span-11')) ?>
       </div>
     </div>
     <?= form_hidden('id',$portfolio->id) ?>

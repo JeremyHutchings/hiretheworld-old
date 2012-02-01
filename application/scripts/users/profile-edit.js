@@ -267,7 +267,8 @@ function addValidate(form)
       position: { maxlength: 50 },
       company: { maxlength: 150 },
       description: { maxlength: 500 },
-      keyword_description: { maxlength: 400 }
+      keyword_description: { maxlength: 400 },
+      url: { maxlength: 250 }
     },
     messages: {
       image: { required: 'Please select an image to upload' },
