@@ -694,7 +694,7 @@ function get_assets($path)
       break;
     case 'users/profileEdit':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/autocomplete.css', 'HTW/portal.css', 'HTW/pagination.css', 'users/profile.css', 'users/profile-approval.css'));
-      $assets['scripts'] = array('jquery/autocomplete.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js');
+      $assets['scripts'] = array('jquery/autocomplete.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js');
       $assets['category'] = 'settings';
       break;
 

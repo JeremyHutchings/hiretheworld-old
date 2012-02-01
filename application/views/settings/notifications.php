@@ -5,7 +5,7 @@
   <? // EVENT GROUPS ?>
   <? foreach($notifications as $groupCode => $group): ?>
     <? // Don't display the label if there are no options ?>
-    <? if( count($group['content']) > 0 ): ?>
+    <? if( count($group['content']) > 0 or $groupCode == 8 ): ?>
       <div class="span-19 last groupHeader">
         <strong class="settings-category span-7 clickable header-lg">
           <span class="expandToggle"></span> <?= ucfirst( $group['name'] ) ?>

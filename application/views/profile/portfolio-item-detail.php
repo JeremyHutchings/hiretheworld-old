@@ -31,7 +31,7 @@
   <? if(!empty($portfolio->url)): ?>
     <h3 class = "span-15 header-lg">URL</h3>
     <div class = "span-15">
-      <a href = "<?= $portfolio->_uri->url ?>"><?= $portfolio->_uri->url ?></a>
+      <?= auto_link( $portfolio->url) ?>
     </div>
   <? endif ?>
 </div>

@@ -832,3 +832,8 @@ a.button.yellow
 {
   margin-left: 5px;
 }
+
+#profile .chars {
+  font-style: italic;
+  font-size: 12px;
+}
