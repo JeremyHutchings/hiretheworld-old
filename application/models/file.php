@@ -219,7 +219,7 @@ class File extends BaseModel
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
       $this->temp_path = $file_data['full_path'];
-      $this->mime_type = get_mime_by_extension( $this->temp_path );
+      $this->mime_type = get_mime_by_info( $this->temp_path );
       if( $this->mime_type === false )
         unset( $this->mime_type );
       $this->save();
@@ -278,7 +278,7 @@ class File extends BaseModel
 
     // buffer file in memory to pass into the s3 library
     $contents = file_get_contents($this->temp_path);
-    $file_type = get_mime_by_extension($this->temp_path);
+    $file_type = get_mime_by_info($this->temp_path);
     $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
 
     if( $ret )
@@ -379,7 +379,9 @@ class File extends BaseModel
       unlink($thumb);
       if( $this->in_bucket == 1 )
         unlink( $location );
+      return true;
     }
+    return false;
     // @todo: create a small thumbnail for sidebar portfolio section
   }
 

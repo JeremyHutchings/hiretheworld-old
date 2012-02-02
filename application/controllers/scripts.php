@@ -247,8 +247,11 @@ class Scripts extends CI_Controller {
     echo $bucket.'<br />';
     foreach($portfolios as $portfolio)
     {
-      $this->portfolio->read($portfolio->id);
-      $this->portfolio->file()->createThumb();
+      $this->portfolio->load( $portfolio );
+      if( $this->portfolio->file()->exists() and !$this->portfolio->file()->createThumb() )
+      {
+        echo ' For file id '. $this->portfolio->file()->id.' and name '.$this->portfolio->file()->hashed_name.' we have this error: '.$this->image_lib->display_errors().'<br />';
+      }
     }
     echo 'done';
   }
@@ -268,7 +271,7 @@ class Scripts extends CI_Controller {
         $file = file::$_UPLOAD_PATH.$this->file->hashed_name;
         $content = $this->s3->getObject( $this->file->hashed_name, $this->file->type()->bucket );
         file_put_contents($file, $content);
-        $this->file->mime_type = get_mime_by_extension( $file );
+        $this->file->mime_type = get_mime_by_info( $file );
         if( $this->file->mime_type === false )
           unset( $this->file->mime_type );
         $this->file->save();
