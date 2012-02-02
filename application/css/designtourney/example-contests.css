@@ -1,7 +1,6 @@
 .winner,
 .runner-up {
   display: inline-block;
-  position: relative;
   padding: 5px 5px 5px 5px;
 }
 
@@ -52,10 +51,13 @@
 
 .tooltip {
   position: absolute;
-  left:-100px;
-  top:176px;
 }
 
 label {
   padding-right:100px;
+}
+#ajax-loader {
+  position:absolute;
+  left:50%;
+  top:30%;
 }

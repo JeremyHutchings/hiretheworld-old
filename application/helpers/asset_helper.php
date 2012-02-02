@@ -119,7 +119,7 @@ function get_assets($path)
       break;
     case 'projects/exampleContests':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/example-contests.css', 'HTW/portal.css', 'HTW/pagination.css'));
-      $assets['scripts'] = array('designtourney/projects/example-contests.js');
+      $assets['scripts'] = array('designtourney/projects/example-contests.js','jquery/tooltip.js');
       $assets['category'] = 'examples';
       break;
     }

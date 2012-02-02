@@ -1,3 +1,8 @@
+<input type="hidden" id="base_url" value="<?= base_url() ?>" />
+<input type="hidden" id="page_num" value="<?= $page_num ?>"/>
+<div id="ajax-loader" class="noprint hidden">
+      <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+  </div>
 <div id="content" class="container">
 
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
@@ -7,24 +12,24 @@
       <a class="action append-bottom medium" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
     </div>
     <div class="portalContent">
-      <?= form_checkbox('all','', TRUE) ?>
+      <?= form_checkbox('all','', empty($filter)) ?>
       <?= form_label('All', 'all') ?>
       <br/>
-      <?= form_checkbox('logos','', TRUE) ?>
-      <?= form_label('Logo Design', 'logos') ?>
-      <?= form_checkbox('websites','', TRUE) ?>
-      <?= form_label('Web Page Design', 'websites') ?>
-      <?= form_checkbox('stationery','', TRUE) ?>
-      <?= form_label('Stationery Design', 'stationery') ?>
-      <?= form_checkbox('other','', TRUE) ?>
-      <?= form_label('Other', 'other') ?>
+      <?= form_checkbox('designs[]','logo', in_array('1', $filter)) ?>
+      <label>Logo Design</label>
+      <?= form_checkbox('designs[]','webpage', in_array('33', $filter)) ?>
+       <label>Web Page Design</label>
+      <?= form_checkbox('designs[]','stationery', in_array('13', $filter)) ?>
+       <label>Stationery Design</label>
+      <?= form_checkbox('designs[]','other', in_array('17', $filter)) ?>
+       <label>Other</label>
     </div>
   </div>
 </div>
+<div id='projects'>
   <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
   <? foreach($projects as $project): $project = $projectObject->load($project) ?>
     <? $numEntries = $project->numberOfEntries()?>
-      <? if($numEntries>0): ?>
       <div class="span-24">
       <?$entries=$project->entries();
         for($i=0;$i<4;$i++){
@@ -56,9 +61,9 @@
           <a class="action silver small" href="<?= site_url('designtourney/project').url_title($this->project->name).'/'.$project->id ?>">View Contest</a>
         </div>
       </div>
-    <? endif ?>
   <? endforeach ?>
   <div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links(); ?></div>
+ </div>
 
   <div class="align-center clear">
   </div>

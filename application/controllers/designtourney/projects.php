@@ -2030,21 +2030,44 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function exampleContests( $page_number = 1 )
+  function exampleContests( $type = 'all', $page_number = 1 )
   {
     $this->load->model('entry', 'entry', true);
     $this->load->library('pagination');
 
-    $projectTypes= array('web page');
+    $filter = array();
+    $types=explode('-',$type);
+    foreach ($types as $name) {
+      switch ($name) {
+        case 'logo':
+          $filter[]='1';
+          break;
+        case 'webpage':
+          $filter[]='33';
+          break;
+        case 'stationery':
+          $filter[]='13';
+          break;
+        case 'other':
+          $filter = array_merge($filter, array('17','18','9','11','34','7','15','35'));
+          break;
+      }
+    }
+    $data['filter']=$filter;
+
     $projPerPage = 5;
 
     $config['per_page'] = 1;
-    $config['uri_segment'] = 4;
-    $config['total_rows'] = count($this->project->exampleProjects($projectTypes))/$projPerPage;
-    $config['base_url'] = site_url('designtourney/projects/exampleContests');
+    $config['uri_segment'] = 5;
+    $config['total_rows'] = ceil(count($this->project->exampleProjects($data['filter']))/$projPerPage);
+    $config['base_url'] = site_url('designtourney/projects/exampleContests/'.$type);
     $this->pagination->initialize($config);
-    $data['projects'] = $this->project->exampleProjects($projectTypes, $projPerPage, ($page_number) * $projPerPage);
-    echo $this->project->db->last_query();exit;
+
+    if($page_number>$config['total_rows'])
+      $page_number=$config['total_rows'];
+
+    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage);
+    $data['page_num']=$page_number;
     $data['projectObject'] = $this->project;
     $data['entryObject'] = $this->entry;
     $data['page'] = 'view';

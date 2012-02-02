@@ -1,11 +1,48 @@
 $('document').ready(function() {
-  $('.image_preview').hover(function(){
-    $(this).next('.tooltip').show();
-  },
-  function(){
-    $(this).next('.tooltip').hide();
-  });
+  var url = $('#base_url').val()+'designtourney/projects/exampleContests/';
+  var page = $('#page_num').val();
+
+  $('.image_preview img').tooltip({
+      position: 'top',
+      offset: [0,-260]
+    }).dynamic();
+
   $('input:checkbox').change(function() {
-    console.log($(this).attr('name'));
+
+    if($(this).attr('name')=='all'){
+      if($(this).is(':checked')){
+        values='all/';
+        $.each($("input[name='designs[]']:checked"), function() {
+            $(this).prop("checked", false);
+        });
+      }else{
+        values='logo-webpage-stationery-other/'
+        $.each($("input[name='designs[]']"), function() {
+            $(this).prop("checked", true);
+        });
+      }
+    }else{
+      $("input[name='all']:checked").prop("checked", false);
+      var values ='';
+      $.each($("input[name='designs[]']:checked"), function() {
+          values+=$(this).val()+'-';
+      });
+      if(values!=''){
+        values=values.substring(0,values.length -1);
+        values+='/';
+      }
+    }
+
+    $('#ajax-loader').show();
+    $('#projects').hide();
+    $('#projects').load(url+values+page+' #projects', function(){
+      $('.image_preview img').tooltip({
+        position: 'top',
+        offset: [0,-260]
+      }).dynamic();
+      $('#projects').show();
+      $('#ajax-loader').hide();
+    });
   });
+
 })
