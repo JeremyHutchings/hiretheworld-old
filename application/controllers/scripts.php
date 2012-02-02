@@ -242,7 +242,7 @@ class Scripts extends CI_Controller {
     $this->load->library('s3');
     $this->load->helper('s3_auth');
 
-    $portfolios = $this->db->where('id', 10)->get('portfolio_item')->result();
+    $portfolios = $this->db->get('portfolio_item')->result();
     $bucket = "porfolio-images";
     echo $bucket.'<br />';
     foreach($portfolios as $portfolio)
