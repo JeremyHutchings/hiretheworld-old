@@ -4,10 +4,10 @@
 ?>
 
 <? if( $edit or (!$empty_skills and $user->sectionVisible('skills')) ): ?>
-  <div class = "span-16 append-bottom skills" id = "section-container">
+  <div class = "span-17 append-bottom skills" id = "section-container">
     <h3 class = "span-5 header-lg" id = "add-new-featured-skill">Skills</h3>
     <?= $this->load->view('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
-    <hr class = "section-divider">
+    <hr class = "section-divider span-16">
     <div class = "span-17 bold <?= ($empty_skills)?'hidden':''?>" id = "labels">
       <h4 class = "span-4">Name</h4>
       <h4 class = "span-4 spacing">Level</h4>
