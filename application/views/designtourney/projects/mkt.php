@@ -83,7 +83,7 @@
             </div>
           </a>
         </div>
-        <a href="<?= site_url('logo-design') ?>" class="curve-arrow span-16 align-center">see more sample design contests</a>
+        <a href="<?= site_url('designtourney/projects/exampleContests/all') ?>" class="curve-arrow span-16 align-center">see more sample design contests</a>
       </div>
     </div>
   <? endif ?>
