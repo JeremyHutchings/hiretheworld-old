@@ -24,11 +24,13 @@ function updateSection(section, name, id) {
     currentForm.submit = true;
 
     addAutoResize();
-    $('input.date').datepicker({dateFormat: 'yy-mm-dd'});
+    $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd'});
     addAutocomplete(section.find('input[name="skill"]'), 0, false);
     
     if( $('input[name="present"]').is(':checked') )
       $('select[name="end_month"],select[name="end_year"]').parent().hide();
+
+    zenhelp();
 
     skillEditCSS(true);
 
@@ -409,6 +411,26 @@ $(function(){
     $('select[name="end_month"],select[name="end_year"]').parent().toggle();
     if( $(this).is(':checked') )
       $('input[name="end_date"]').val('(NULL)');
+  });
+  
+  // Featured Skill Link
+  $('#add-featured-skill').live('click', function(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+  
+    $('ul#tabs li#overview').click();
+  
+    var count = $('#sub-section.skills-section').find('#body').length;
+    var section = $('div#section-container.skills');
+    var top = section.offset().top;
+
+    if(count > 0)
+      var body = $('#sub-section.skills-section').find('#body')[0];
+    else
+      var body = section.find('#add-info');      
+
+    $('html,body').scrollTop(top);
+    $(body).click();
   });
   
   // Avatar

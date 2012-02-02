@@ -165,18 +165,6 @@ div .divider {
   font-weight: bold;
 }
 
-#profile #section-container.portfolio #add-message {
-  text-align: center;
-}
-
-
-#profile #section-container.portfolio a.add-info {
-  font-size: 32px;
-  color: #383838;
-  font-weight: bold;
-  font-style: normal;
-}
-
 #profile #sidebar-container {
   border: 1px solid #e5e6e6;
   -webkit-border-radius: 5px;
@@ -751,7 +739,7 @@ a.button.yellow
   text-decoration: none;
 }
 
-#profile a#feedback.view-tabs {
+#profile a#feedback.view-tabs, #profile a#portfolio.view-tabs {
   text-decoration: none;
   font-weight: bold;
 }

@@ -31,7 +31,8 @@
         <?= form_label('Present','present_education_'.$education->id, array('class = "prepend-top1"')) ?>
       </div>
     </div>
-    <?= form_label('Description','description', array('class'=>'span-16 prepend-top')) ?>
+    <? $tooltip = '<a href="#" class="zenhelp" title="Talk about any accomplishments or awards you received during this time." ></a>' ?>
+    <?= form_label('Description '.$tooltip,'description', array('class'=>'span-6 prepend-top')) ?>
     <div class="span-16 append-bottom last">
       <?= form_textarea('description',$education->description,'class="span-16" maxlength=500 id="description"') ?>
     </div>
