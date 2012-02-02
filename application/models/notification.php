@@ -1245,10 +1245,7 @@ class Notification extends BaseModel
     $data['job'] = $job;
     $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
-    $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';
-     echo $job->db->last_query();
-      exit();
-      
+    $data['body'] = 'You have '.$job->numberOfCandidates().' candidates for "'.$job->title.'"';      
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
     $application->logClassMessage(Candidate::$_LOG_TYPES['new_candidate'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('2', 'freelance', $data, true);
