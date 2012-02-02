@@ -29,28 +29,32 @@
 <div id='projects'>
   <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
   <? foreach($projects as $project): $project = $projectObject->load($project) ?>
-    <? $numEntries = $project->numberOfEntries()?>
       <div class="span-24">
-      <?$entries=$project->entries();
+      <?$entries=$project->getUniqueEntries();
+        echo $this->db->last_query();
+        exit;
+        $numEntries = count($entries);
         for($i=0;$i<4;$i++){
            if($numEntries>$i){
              $entry=$entryObject->load($entries[$i]);
              if($i==0){
               $place='winner';
               $winner=$entry->designer()->user_name;
-             }else
+             }else{
               $place='runner-up';
+            }
              $container = $this->config->item('container_bucket');
              $image = get_link($container, $entry->project()->thumbsBucket().'/'.$entry->name());
-             echo '<div class="'.$place.'">
-                    <a class="image_preview" href="'.site_url('designtourney/entries/view').$entry->id.'"><img src="'.$image.'" alt="#'.$i.'" /></a>'.
-                    '<div class="tooltip">
-                      <img src="'.$image.'" alt="#'.$entry->number.'" />
-                      <div class="text-left font-white word-wrap">
-                        '.$entry->description."<br /><hr />".nl2br($entry->disclaimer).'
-                      </div>
+             echo '<div id="thumbnail" class="'.$place.'">
+                    <a class="image_preview" href="'.site_url('designtourney/entries/view').$entry->id.'"><img src="'.$image.'" alt="#'.$i.'" /></a>
+                  </div>'.
+                  '<div class="tooltip">
+                    <img src="'.$image.'" alt="#'.$entry->number.'" />
+                    <div class="text-left font-white word-wrap">
+                      '.$entry->description."<br /><hr />".nl2br($entry->disclaimer).'
                     </div>
-                  </div>';
+                  </div>
+                ';
            }
         } ?>
         <div class="span-5 right info-box">

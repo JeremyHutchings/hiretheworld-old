@@ -2,9 +2,9 @@ $('document').ready(function() {
   var url = $('#base_url').val()+'designtourney/projects/exampleContests/';
   var page = $('#page_num').val();
 
-  $('.image_preview img').tooltip({
-      position: 'top',
-      offset: [0,-260]
+  $('#thumbnail .image_preview').tooltip({
+      position: 'center',
+      offset: [200,-260]
     }).dynamic();
 
   $('input:checkbox').change(function() {

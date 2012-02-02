@@ -711,7 +711,7 @@ class Project extends BaseProject
 
     return $this->db->select('dt_projects.*')
     ->join('dt_projects_winners','dt_projects_winners.project_id = dt_projects.id')
-        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0))
+        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
         ->where_in('dt_projects.project_type_id',$typeIds)
     ->where('dt_projects.id NOT IN (
         SELECT projects_features.source_id
@@ -2256,7 +2256,25 @@ class Project extends BaseProject
     return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
 
+  /**
+   * Retrieves all entries (that haven't been deleted) for a given contest, regardless of query result size
+   * This is used in Idea Contests as pagination there is done via jquery
+   *
+   * @access public
+   * @param void
+   * @return array : stdClass (dt_entries)
+   */
+  public function getUniqueEntries()
+  {
+    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc');
+    $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
+    $this->db->select('dt_entries.*, users.user_name as designer');
+    $this->db->where('dt_entries.project_id', $this->id);
+    $this->db->where('dt_entries.deleted', 0);
+
+    return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.designer_id')->get('dt_entries')->result();
+  }
 
   public function site()
   {

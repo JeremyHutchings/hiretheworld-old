@@ -1,6 +1,7 @@
 .winner,
 .runner-up {
   display: inline-block;
+  position: relative;
   padding: 5px 5px 5px 5px;
 }
 
