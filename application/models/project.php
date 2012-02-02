@@ -700,7 +700,7 @@ class Project extends BaseProject
    * Returns the example completed projects of the types given
    *
    * @param array $typeIDs contest type ids
-   * @param int $limit the number of featured contest objects in the array
+   * @param int $limit the number of contest objects in the array
    * @param int $offset for pagination
    * @return array :stdClass
    */
@@ -720,6 +720,32 @@ class Project extends BaseProject
         WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
     ->limit( $limit, $offset )->group_by('dt_projects.id')
     ->order_by('start_date', 'DESC')->get('dt_projects')->result();
+
+  }
+
+  /**
+   * Returns the example completed projects of the types given
+   *
+   * @param array $typeIDs contest type ids
+   * @param int $limit the number of featured contest objects in the array
+   * @param int $offset for pagination
+   * @return array :stdClass
+   */
+  public function countExampleProjects( $typeIds = null)
+  {
+    if(is_null($typeIds) or empty($typeIds))
+      $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
+
+    return $this->db->select('count(*) cnt')
+    ->join('dt_projects_winners','dt_projects_winners.project_id = dt_projects.id')
+        ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
+        ->where_in('dt_projects.project_type_id',$typeIds)
+    ->where('dt_projects.id NOT IN (
+        SELECT projects_features.source_id
+        FROM projects_features
+        JOIN features_available ON features_available.id = projects_features.feature_id
+        WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN( \'see\', \'nda\'))')
+    ->get('dt_projects')->row()->cnt;
 
   }
 
@@ -2257,8 +2283,7 @@ class Project extends BaseProject
   }
 
   /**
-   * Retrieves all entries (that haven't been deleted) for a given contest, regardless of query result size
-   * This is used in Idea Contests as pagination there is done via jquery
+   * Retrieves all entries ordered by top rated/winner first with max 1 entry per user
    *
    * @access public
    * @param void
@@ -2266,14 +2291,23 @@ class Project extends BaseProject
    */
   public function getUniqueEntries()
   {
-    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc');
-    $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
-    $this->db->select('dt_entries.*, users.user_name as designer');
-    $this->db->where('dt_entries.project_id', $this->id);
-    $this->db->where('dt_entries.deleted', 0);
+    $query = 'SELECT u.user_name, e1.rating+IF(w1.id IS NULL, 0, 5/w1.prize_rank) integrated_rating, MAX(e1.id), e1.*
+      FROM users u, dt_entries e1
+      LEFT JOIN dt_projects_winners w1 ON w1.entry_id = e1.id AND w1.project_id = e1.project_id
+      WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0
 
-    return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.designer_id')->get('dt_entries')->result();
+      AND e1.rating+IF(w1.id IS NULL, 0, 5/w1.prize_rank) IN
+      (SELECT MAX(e2.rating+IF(w2.id IS NULL, 0, 5/w2.prize_rank))
+      FROM dt_entries e2
+      LEFT JOIN dt_projects_winners w2 ON w2.entry_id = e2.id AND w2.project_id = e2.project_id
+      WHERE e1.project_id = e2.project_id AND e1.designer_id = e2.designer_id)
+
+      GROUP BY u.user_name, e1.rating+IF(w1.id IS NULL, 0, 5/w1.prize_rank)
+
+      ORDER BY integrated_rating DESC';
+
+      return $this->db->query($query)->result();
   }
 
   public function site()

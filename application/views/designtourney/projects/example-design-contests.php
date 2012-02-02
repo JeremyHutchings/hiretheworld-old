@@ -30,41 +30,43 @@
   <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
   <? foreach($projects as $project): $project = $projectObject->load($project) ?>
       <div class="span-24">
-      <?$entries=$project->getUniqueEntries();
-        echo $this->db->last_query();
-        exit;
-        $numEntries = count($entries);
-        for($i=0;$i<4;$i++){
-           if($numEntries>$i){
-             $entry=$entryObject->load($entries[$i]);
-             if($i==0){
-              $place='winner';
-              $winner=$entry->designer()->user_name;
-             }else{
-              $place='runner-up';
-            }
-             $container = $this->config->item('container_bucket');
-             $image = get_link($container, $entry->project()->thumbsBucket().'/'.$entry->name());
-             echo '<div id="thumbnail" class="'.$place.'">
-                    <a class="image_preview" href="'.site_url('designtourney/entries/view').$entry->id.'"><img src="'.$image.'" alt="#'.$i.'" /></a>
-                  </div>'.
-                  '<div class="tooltip">
-                    <img src="'.$image.'" alt="#'.$entry->number.'" />
-                    <div class="text-left font-white word-wrap">
-                      '.$entry->description."<br /><hr />".nl2br($entry->disclaimer).'
-                    </div>
-                  </div>
-                ';
-           }
-        } ?>
-        <div class="span-5 right info-box">
-          Contest Type: <?= $project->projectType()->name ?><br/>
-          Cost: <?= money($project->combinedPrizeAmounts(), true) ?><br/>
-          Entries: <?= $numEntries ?><br/>
-          Winner: <a href="<?= site_url('profile').$winner ?>"><?=$winner ?></a><br/>
-          <a class="action silver small" href="<?= site_url('designtourney/project').url_title($this->project->name).'/'.$project->id ?>">View Contest</a>
+      <? $entries = $project->getUniqueEntries();
+        $numEntries = count($entries); ?>
+      <? for( $i=0; $i<4; $i++ ): ?>
+      <?  if( $numEntries > $i )
+            $entry = $entryObject->load($entries[$i]);
+          if($i==0)
+          {
+            $place='winner';
+            $winner = $entries[$i]->user_name;
+          }
+          else
+            $place='runner-up';
+      ?>
+      <? $container = $this->config->item('container_bucket'); ?>
+      <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
+      <div id="thumbnail" class="<?= $place ?>">
+        <a class="image_preview" href="<?= site_url('designtourney/entries/view').$entry->id ?>">
+          <img src="<?= $image ?>" alt="#<?= $i ?>" />
+        </a>
+      </div>
+      <div class="tooltip">
+        <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
+        <div class="text-left font-white word-wrap">
+          <?= $entry->description ?><br />
+          <hr />
+          <?= nl2br($entry->disclaimer) ?>
         </div>
       </div>
+      <? endfor ?>
+      <div class="span-5 right info-box">
+        Contest Type: <?= $project->projectType()->name ?><br/>
+        Cost: <?= money($project->combinedPrizeAmounts(), true) ?><br/>
+        Entries: <?= $numEntries ?><br/>
+        Winner: <a href="<?= site_url('profile').$winner ?>"><?=$winner ?></a><br/>
+        <a class="action silver small" href="<?= site_url('designtourney/project').url_title($project->name).'/'.$project->id ?>">View Contest</a>
+      </div>
+    </div>
   <? endforeach ?>
   <div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links(); ?></div>
  </div>

@@ -2055,11 +2055,11 @@ class Projects extends CI_Controller {
     }
     $data['filter']=$filter;
 
-    $projPerPage = 5;
+    $projPerPage = 10;
 
     $config['per_page'] = 1;
     $config['uri_segment'] = 5;
-    $config['total_rows'] = ceil(count($this->project->exampleProjects($data['filter']))/$projPerPage);
+    $config['total_rows'] = ceil($this->project->countExampleProjects($data['filter'])/$projPerPage);
     $config['base_url'] = site_url('designtourney/projects/exampleContests/'.$type);
     $this->pagination->initialize($config);
 
