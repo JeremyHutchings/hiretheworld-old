@@ -36,9 +36,9 @@ $('document').ready(function() {
     $('#ajax-loader').show();
     $('#projects').hide();
     $('#projects').load(url+values+page+' #projects', function(){
-      $('.image_preview img').tooltip({
-        position: 'top',
-        offset: [0,-260]
+      $('#thumbnail .image_preview').tooltip({
+        position: 'center',
+        offset: [200,-260]
       }).dynamic();
       $('#projects').show();
       $('#ajax-loader').hide();
