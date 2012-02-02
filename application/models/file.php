@@ -435,10 +435,10 @@ class File extends BaseModel
   public function iconImage()
   {
     if( strstr( $this->mime_type, 'postscript') !== false )
-	  if(strstr( $this->link(), '.ai' ) !== false)
-		return 'ai.png';
-	  else
-		return 'eps.png';
+    if(strstr( $this->link(), '.ai' ) !== false)
+    return 'ai.png';
+    else
+    return 'eps.png';
     elseif( strstr( $this->mime_type, 'photoshop' ) !== false )
       return 'psd.png';
     elseif( strstr( $this->mime_type, 'pdf' ) !== false )
@@ -490,13 +490,13 @@ class File extends BaseModel
     elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
       return 'doc.png';
     elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false ) {
-	  if(strstr( $this->link(), '.xlsx' ) !== false)
-		return 'xlsx.png';
-	  else
-		return 'xls.png';
+      if(strstr( $this->link(), '.xlsx' ) !== false)
+        return 'xlsx.png';
+      else
+        return 'xls.png';
+    }
     elseif( strstr( $this->mime_type, 'powerpoint' ) !== false )
       return 'ppt.png';
-    }
     else
       return '_blank.png';
   }
