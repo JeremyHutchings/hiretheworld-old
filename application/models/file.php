@@ -222,6 +222,13 @@ class File extends BaseModel
       $this->mime_type = get_mime_by_info( $this->temp_path );
       if( $this->mime_type === false )
         unset( $this->mime_type );
+
+      if( $this->isImage() and $this->hashed_name !== $file_data['raw_name'].'.png' )
+      {
+        convert_to_png($file_data['full_path']);
+        $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
+        $this->hashed_name = $file_data['raw_name'].'.png';
+      }
       $this->save();
 
       // @todo: remove when two-step-file-upload goes live
@@ -391,7 +398,7 @@ class File extends BaseModel
   */
   public function isImage()
   {
-    return ( $this->mime_type == 'image/png' );
+    return ( strstr( $this->mime_type, 'image' ) !== false  );
   }
   /**
    * returns a CSS icon class associated with this file's type
