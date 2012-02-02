@@ -10,4 +10,6 @@ Your project: "<?= $job->_html->title ?>" has received a message via its clarifi
 	Click <a href="<?= site_url('freelance/jobs/view/' . $job->id) ?>" alt="<?= $job->_html->title ?>">here</a> to return to your job posting.
 </p>
 
+<p>
 Thanks!
+</p>

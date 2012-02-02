@@ -139,7 +139,12 @@ class Comments extends CI_Controller {
         // This is a reply to a comment notify the poster
         $this->load->model('comment','parent_comment', true);
         $this->parent_comment->read($this->comment->parent_id);
-        $this->notification->jobCommentReply($this->comment,$this->parent_comment, $this->job);
+
+        // You are replying to yourself!
+        if($this->comment->user_id != $this->parent_comment->user_id)
+        {
+          $this->notification->jobCommentReply($this->comment,$this->parent_comment, $this->job);
+        }
       }
       else
       {

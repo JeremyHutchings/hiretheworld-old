@@ -376,9 +376,18 @@ class Subscription extends BaseModel
     $ci = & get_instance();
     $ci->load->model_only('SystemLog');
 
-    // load object of class mapped to object_type
-    $objClass = SystemLog::getObjectClass($this->object_type);
-    $obj = $ci->load->model_temp($objClass, true);
+    if( is_array($options) && array_key_exists('object_type', $options) )
+    {
+      // load object of class mapped to object_type
+      $objClass = SystemLog::getObjectClass($options['object_type']);
+      $obj = $ci->load->model_temp($objClass, true);
+    }
+    else
+    {
+      // load object of class mapped to object_type
+      $objClass = SystemLog::getObjectClass($this->object_type);
+      $obj = $ci->load->model_temp($objClass, true);
+    }
 
     // if object_key is not empty, then try to read() into the linked
     // object_type's object.
@@ -387,9 +396,28 @@ class Subscription extends BaseModel
       $obj->read($this->object_key);
     }
 
+    if(is_array($options) && array_key_exists('message_type', $options))
+    {
+      $message_type = $options['message_type'];
+    }
+    else
+    {
+      $message_type = $this->message_type;
+    }
+
+
+    if(is_array($options) && array_key_exists('processed', $options))
+    {
+      $processed = $options['processed'];
+    }
+    else
+    {
+      $processed = $this->processed;
+    }
+
     // call the logMessageList function and return the results
-    $data->identity  = $obj->subscriptionIdentifyClass($this->message_type, $options);
-    $data->data = $obj->logMessageList($this->message_type, $this->processed);
+    $data->identity  = $obj->subscriptionIdentifyClass($message_type, $options);
+    $data->data = $obj->logMessageList($message_type, $processed, $options);
 
     return $data;
   }
@@ -463,6 +491,8 @@ class Subscription extends BaseModel
         $ci->db->where('message_type', $message_type);
       }
     }
+
+    $ci->db->order_by('processed', 'asc');
 
     $list = array();
     $results = $ci->db->get($table)->result();

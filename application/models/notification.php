@@ -1539,7 +1539,7 @@ class Notification extends BaseModel
     $data['body'] =  $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
     $data['subject'] = $comment->author()->_html->user_name . ' has replied to your question on job "' . $job->title . '"';
 
-    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode(array('job_id'=>$job->id, 'comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )));
+    $comment->logClassMessage(Comment::$_LOG_TYPES['comment_reply'], json_encode( array('job_id'=>$job->id, 'parent_id' => $parent_comment->id, 'comment_id' => $comment->id, 'sender_id'=> $comment->author()->id, 'comment_class' => 'job', 'link'=> site_url('freelance/jobs/view/' . $job->id) )) );
     $this->event('64', 'freelance', $data, true);
   }
 

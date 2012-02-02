@@ -218,102 +218,84 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processJobActivity($verification = null, $user_id = null)
+  function processJobActivity($verification = null)
   {
     if($verification != '6810006839')
       return;
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
-    
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers( SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']) ) : array((int)$user_id);
-    
+       
+    $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']));
 
-    $number_of_processed_users = 0;
-
-    foreach ($user_ids as $user_id)
+    foreach( $subscriptions as $subscription )
     {
-      $subscriptions = Subscription::getPendingSubscriptions($user_id, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']));
+      $this->Subscription->load($subscription);
 
-      // If the user wants emails for a new question posted or a new clarification posted.
-      if($this->notification->userWantsEmail($user_id, '32') || $this->notification->userWantsEmail($user_id, '33'))
+      // Check to see whether we need to process the log entries or not ...
+      $this->job->read( $this->Subscription->object_key );
+      if( 
+          ( $this->job->owner_id == $this->Subscription->user_id and $this->notification->userWantsEmail( $this->Subscription->user_id, 32 ) and $this->job->numberOfQuestions() > 1 )
+          or
+          ( $this->job->owner_id != $this->Subscription->user_id and $this->notification->userWantsEmail( $this->Subscription->user_id, 33 ) )
+        )
       {
-        foreach($subscriptions as $subscription)
-        {
-          $this->Subscription->load($subscription);
-          $logEntries = $this->Subscription->getLogEntries();
-          $num_messages = array();
-        
-          if(count($logEntries))
-          {
-            foreach($logEntries->data as $logEntry)
-            {
-              $this->SystemLog->load($logEntry);
-              if($this->SystemLog->object_key == $subscription->object_key)
-              {
-                if(strtotime($this->SystemLog->modified) >= strtotime($this->Subscription->processed))
-                {
-                  $logdata = json_decode($this->SystemLog->message_text);
-                  
-                  if(!array_key_exists($this->SystemLog->object_key, $num_messages))
-                  {
-                    $num_messages[$this->SystemLog->object_key] = 0;  
-                  }
+        $logEntries = $this->Subscription->getLogEntries( array('object_key'=>$this->Subscription->object_key) );
+        $num_messages = array();
 
-                  // Only count others replies. Not our own.
-                  if($logdata->sender_id != $user_id)
-                  {
-                    $num_messages[$this->SystemLog->object_key]++;
-                  }
-                }
-              }
+        if(count($logEntries))
+        {
+          foreach($logEntries->data as $logEntry)
+          {
+            $this->SystemLog->load($logEntry);
+            $logdata = json_decode($this->SystemLog->message_text);
+            
+            if(!array_key_exists($this->Subscription->object_key, $num_messages))
+            {
+              $num_messages[$this->Subscription->object_key] = 0;  
             }
 
-            // Make sure there has been an activity
-            if(count($num_messages) > 0)
+            // Only count others replies. Not our own.
+            if($logdata->sender_id != $this->Subscription->user_id)
             {
-              foreach($num_messages as $job_id => $new_messages)
+              $num_messages[$this->Subscription->object_key]++;
+            }
+          }
+
+          // Make sure there has been an activity
+          if(count($num_messages) > 0)
+          {
+            foreach($num_messages as $job_id => $new_messages)
+            {
+              // make sure there are new messages to go out
+              if( $new_messages > 0 )
               {
-                $this->job->clear();
-                $this->job->read($job_id);
+                $this->HTW_User->read($this->Subscription->user_id);
 
-                // If we are the owner make sure there is more than 1 question (so we dont duplication first comment email)
-                $shouldSendEmail = ($this->job->owner()->id == $user_id) ? ($this->job->numberOfQuestions() > 1) : true;
+                $data['recipients'] = $this->HTW_User->email_address;
+                $data['pending'] = true;
+                $data['new_messages'] = $new_messages;
+                $data['user'] = $this->HTW_User;
+                $data['job'] = $this->job;
 
-                // make sure the job is still active
-                if($this->job->exists() and $this->job->is('active') and $new_messages > 0 and $shouldSendEmail)
+                if( $this->job->owner_id == $this->Subscription->user_id )
                 {
-                  $this->HTW_User->read($user_id);
-
-                  $data['recipients'] = $this->HTW_User->email_address;
-                  $data['pending'] = true;
-                  $data['new_messages'] = $new_messages;
-                  $data['user'] = $this->HTW_User;
-                  $data['job'] = $this->job;
-
-                  if($user_id == $this->job->owner()->id)
-                  {
-                    $data['subject'] = 'Update for "' . $this->job->title . '"';
-                    sendMassEmail('emails/batch-job-activity-owner', $data);
-                  }
-                  else
-                  {
-                    $data['subject'] = 'New Comments on "' . $this->job->title . '"';
-                    sendMassEmail('emails/batch-job-activity', $data);
-                  }
+                  $data['subject'] = 'Update for "' . $this->job->title . '"';
+                  sendMassEmail('emails/batch-job-activity-owner', $data);
+                }
+                else
+                {
+                  $data['subject'] = 'New Comments on "' . $this->job->title . '"';
+                  sendMassEmail('emails/batch-job-activity', $data);
                 }
               }
             }
           }
-
-          $this->Subscription->setProcessed(true);
         }
       }
-      $number_of_processed_users++;
+      $this->Subscription->setProcessed(true);
     }
 
-
-    //$data['processed_objects'] = $number_of_processed_users;
     //$data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
     //$data['view'] = 'emails/admin/cron-completed';
     //$data['subject'] = 'Job activity Cron Complete';
@@ -342,87 +324,69 @@ class Tasks extends CI_Controller {
     
     $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply'])) : array((int)$user_id);
     
-    $number_of_processed_users = 0;
+    $subscriptions = Subscription::getPendingSubscriptions(null, 70, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
+    
+    // We get the first subscription because the subscriptions are ordered by processed time
+    $logEntries = $this->Subscription->load($subscriptions[0])->getLogEntries();
+    $logs_array = array();
 
-    foreach ($user_ids as $user_id)
+    //Sort all the logs based on the comment's parent_id
+    foreach($logEntries->data as $logEntry)
     {
-      // Make sure the user wants emails for comment replies
-      if($this->notification->userWantsEmail($user_id, '34'))
-      {
-        $subscriptions = Subscription::getPendingSubscriptions($user_id, 70, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
-
-        foreach($subscriptions as $subscription)
-        {
-          $this->Subscription->load($subscription);
-          $logEntries = $this->Subscription->getLogEntries();
-
-          $replies = array();
-          $logdata = array();
-
-          if(count($logEntries))
-          {
-            foreach($logEntries->data as $logEntry)
-            {
-
-              $this->SystemLog->load($logEntry);
-
-              // Make sure we only process the logs that have been created after the subscription's last process time
-              if(strtotime($this->SystemLog->modified) >= strtotime($this->Subscription->processed))
-              {
-                // Don't count our own reply
-                $this->comment->read($this->SystemLog->object_key);
-                $key = ($this->comment->parent_id != null) ? $this->comment->parent_id : $this->SystemLog->object_key;
-                $logdata[$key] = json_decode($this->SystemLog->message_text);
-
-                // Make sure we are subscribed to this thread
-                if($key == $subscription->object_key && $logdata[$key]->sender_id != $user_id)
-                {
-                  if(!array_key_exists($key, $replies))
-                  {
-                    $replies[$key] = 0;  
-                  }
-
-                  $replies[$key]++;
-                }
-              }         
-            }
-          }
-
-          // Make sure there has been an activity
-          if(count($replies) > 0)
-          {
-            foreach($replies as $comment_id => $num_replies)
-            {
-              $this->comment->clear();
-              $this->comment->read($comment_id);
-
-              $this->job->clear();
-              $this->job->read($logdata[$comment_id]->job_id);
-
-              // Make sure the comment is not deleted!
-              if($this->comment->exists() and $this->comment->deleted == 0 and $num_replies > 0)
-              {
-                $this->HTW_User->read($user_id);
-                $data['recipients'] = $this->HTW_User->email_address;
-                $data['pending'] = true;
-                $data['num_replies'] = $num_replies;
-                $data['user'] = $this->HTW_User;
-                $data['comment'] = $this->comment;
-                $data['log_data'] = $logdata[$comment_id];
-                $data['job'] = $this->job;
-                $data['subject'] = 'Reply to comment for: ' . $this->job->_html->title;
-
-                sendMassEmail('emails/batch-comment-reply', $data);
-              }
-            }
-          }
-
-          $this->Subscription->setProcessed(true);
-        }
-      }
-      $number_of_processed_users++;
+      $log_data = json_decode($logEntry->message_text);
+      $logs_array[$log_data->parent_id][] = $logEntry;
     }
 
+    foreach($subscriptions as $subscription)
+    {
+      $this->Subscription->load($subscription);
+      if($this->notification->userWantsEmail($this->Subscription->user_id, 34) && array_key_exists($this->Subscription->object_key, $logs_array))
+      {
+        $logs = $logs_array[$this->Subscription->object_key];
+
+        $job_id = -1;
+        $num_replies = 0;
+
+        // If there are any logs for this comment thread
+        if(count($logs))
+        {
+          foreach($logs as $log)
+          {
+            $this->SystemLog->load($log);
+            $log_data = json_decode($this->SystemLog->message_text);
+            
+            //set the job id for this thread if not set
+            if($job_id == -1)
+            {
+              $job_id = $log_data->job_id;
+            }
+
+            // Double check the process time and sender id ....
+            if(strtotime($this->SystemLog->modified) >= strtotime($this->Subscription->processed) && $log_data->sender_id != $this->Subscription->user_id)
+            {
+              $num_replies++;
+            }
+          }
+
+          if($num_replies > 0)
+          {
+            $this->job->read($job_id);
+
+            $this->HTW_User->read($this->Subscription->user_id);
+            $data['recipients'] = $this->HTW_User->email_address;
+            $data['pending'] = true;
+            $data['num_replies'] = $num_replies;
+            $data['user'] = $this->HTW_User;
+            $data['job'] = $this->job;
+            $data['subject'] = 'Reply to comment for: ' . $this->job->_html->title;
+
+            sendMassEmail('emails/batch-comment-reply', $data);
+          }
+        }
+      }
+
+      $this->Subscription->setProcessed(true);
+    }
 
     //$data['processed_objects'] = $number_of_processed_users;
     //$data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
@@ -455,8 +419,7 @@ class Tasks extends CI_Controller {
 
     foreach ($user_ids as $user_id)
     {
-      // Make sure the user wants emails for comment replies
-      if($this->notification->userWantsEmail($user_id, '34'))
+      if($this->notification->userWantsEmail($user_id, '32'))
       {
         $subscriptions = Subscription::getPendingSubscriptions($user_id, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
         $sent_emails = array();
