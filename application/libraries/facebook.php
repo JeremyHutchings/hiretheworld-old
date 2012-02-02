@@ -171,4 +171,9 @@ class Facebook extends BaseFacebook
     }
     return true;
   }
+
+  public function fql( $url )
+  {
+    return json_decode( file_get_contents( self::$DOMAIN_MAP['graph'].'fql?q='.urlencode( $url ) ) ); 
+  }
 }

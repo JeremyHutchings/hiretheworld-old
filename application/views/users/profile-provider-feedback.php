@@ -13,11 +13,11 @@
       <div id="featuredPortfolioItem" class="span-7 append-bottom">
         <div class="span-7 header-lg last"><strong>Featured Portfolio Item</strong></div>
         <div class="span-7 last">
-          <? $image = $portfolioObject->featured($user); ?>
-          <? if(!$image): ?>
-          <div class="portfolioPlaceholder"></div>
+          <? $featured = portfolio::featuredItem($user); ?>
+          <? if( !$featured or !$featured->file()->exists() ): ?>
+            <div class="portfolioPlaceholder"></div>
           <? else: ?>
-          <img src="<?= get_link($this->config->item('container_bucket'),portfolio::$_FILE_BUCKET.'/'.$image) ?>"  class="portfolioFeatured" />
+            <img src="<?= $featured->file()->link() ?>"  class="portfolioFeatured" />
           <? endif ?>
         </div>
         <div class="span-7 last">
@@ -38,7 +38,7 @@
         <div class="span-4 last">Completed Assignments</div>
         <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('completed') ?></div>
         <div class="span-4 last">Active Assignments</div>
-        <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('in progress') ?></div>
+        <div class="span-3 last">&nbsp;<?= $fr_user->numberOfAssignments('in-progress') ?></div>
         <div class="span-4 last">Total Earned</div>
         <div class="span-3 last">&nbsp;<?= money($user->totalEarned()) ?></div>
         <div class="span-4 last">Hours Paid</div>
@@ -107,10 +107,10 @@
             }
             elseif ($activityObject->type == 'p')
             {
-              $activityObject->type = 'Per Unit';  
+              $activityObject->type = 'Per Unit';
               $budget = "perunit";
             }
-            else 
+            else
             {
               $activityObject->type = 'Unspecified';
               $budget = '';
@@ -133,12 +133,12 @@
               case category::$_TYPES['dt_project']:
                 $class = 'design';
                 $contest_type = 'Design Contest';
-                $url = "/designtourney/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+                $url = "/designtourney/project/".url_title($activityObject->name)."/".$activityObject->id;
               break;
               case category::$_TYPES['idea_contest']:
                 $class = 'idea';
                 $contest_type = 'Idea Contest';
-                $url = "/idea-contests/project/".url_title($activityObject->name)."/entries/".$activityObject->id;
+                $url = "/idea-contests/project/".url_title($activityObject->name)."/".$activityObject->id;
               break;
             }
           break;

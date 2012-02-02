@@ -19,46 +19,255 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
+  /**
+   * generates a list of current user's contracts
+   *
+   * @param {string} $tab : optional filter by the application status
+   */
+  public function mine($tab = '')
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      if( empty($tab) )
+      {
+        if( $this->auth_user->numberOfAssignments('in-progress') > 0 or $this->auth_user->numberOfAssignments('completed') == 0)
+          $tab = 'in-progress';
+        else
+          $tab = 'completed';
+      }
+
+      $data['assignmentObject'] = $this->assignment;
+      $data['assignments'] = $this->auth_user->assignments($tab);
+
+      $data['page'] = 'assignments';
+      $data['view'] = 'assignments/list';
+      $data['filter_tab'] = $tab;
+
+      $data['page_title'] = 'My Work';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/list');
+      $data['assets']['category'] = 'browse';
+      $data['sidebar'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  /**
+   * default controller function
+   */
+  public function index()
+  {
+    $this->mine();
+  }
+
   public function view($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
-      $this->load->model('payment', 'payment', true);
-      $this->load->model('candidate', 'candidate', true);
-      $this->load->model('rating', 'rating', true);
-      $this->load->model('reason', 'reason', true);
-      $this->load->model('comment', 'comment', true);
-
       $this->assignment->read($id);
-      $this->job->read($this->assignment->job_id);
-      $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
+      $application = $this->assignment->application();
 
-      if( $this->candidate->is('pending') )
+      if( $application->is('pending') )
       {
         redirect('freelance/jobs/view/'.$this->job->id);
+        return;
       }
-      else 
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+
+      if( $this->assignment->isEnded() )
       {
+        $this->load->model('reason');
         $data['reasons'] = prepare_for_dropdown( $this->reason->assignmentTermination(), 'name', 'id' );
         $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
         $data['client_ratings'] = $this->assignment->feedbackRatings('client');
         $data['provider_comments'] = $this->assignment->feedbackCommentsProvider();
         $data['client_comments'] = $this->assignment->feedbackCommentsClient();
-        $data['assignment'] = $this->assignment;
-        $data['job'] = $this->job;
-        $data['candidate'] = $this->candidate;
-        $data['application'] = $this->assignment->application();
-        $data['comments'] = $this->comment->application( $this->candidate );
-        $data['commentObject'] = $this->comment;
-        $data['paymentObject'] = $this->payment;
-
-        $data['view'] = 'assignments/view';
-        $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
-        $data['page_description'] = '';
-        $data['assets'] = get_assets('freelance/assignments/view');
-
-        $this->load->view('includes/main', $data);
       }
+
+      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['section'] = 'terms';
+      $data['page'] = 'terms';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Contract Terms';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function payments($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/'.$this->job->id);
+        return;
+      }
+
+      $this->load->model('payment', 'payment', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['paymentObject'] = $this->payment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+
+      $data['assets'] = get_assets('freelance/assignments/payments');
+      $data['section'] = 'payments';
+      $data['page'] = 'payments';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Payments';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function makePayment($id)
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read($id);
+
+    if( $this->auth_user->owns($this->assignment->job()) )
+    {
+      $this->load->model('payment', 'payment', true);
+      $this->load->model('paymentMethod', 'paymentMethod', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['paymentObject'] = $this->payment;
+      $data['paymentMethodObject'] = $this->paymentMethod;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
+      $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
+      $data['years'] = array();
+      $data['years'][''] = 'Select One ...';
+      for( $i = 0; $i <= 10; $i++ )
+      {
+        $year = date('y') + $i;
+        $data['years'][$year] = date('Y') + $i;
+      }
+
+      $this->load->model_only('candidate');
+      $this->load->model('country');
+      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+      $data['assets'] = get_assets('freelance/assignments/payment-form');
+      $data['section'] = 'payments';
+      $data['page'] = 'payment-form';
+      $data['tab_header'] = 'Make a Payment';
+      $data['view'] = 'assignments/view';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before making a payment.');
+      redirect('users/login');
+    }
+  }
+
+  public function discussion($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/'.$this->job->id);
+        return;
+      }
+
+      $this->load->model('comment', 'comment', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $application;
+      $data['comments'] = $this->comment->application( $application );
+      $data['commentObject'] = $this->comment;
+
+      $data['assets'] = get_assets('freelance/assignments/discussion');
+      $data['section'] = 'discussion';
+      $data['page'] = 'discussion';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Messages';
+      $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function files($id)
+  {
+    if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
+    {
+      $this->assignment->read($id);
+      $application = $this->assignment->application();
+
+      if( $application->is('pending') )
+      {
+        redirect('freelance/jobs/view/'.$this->job->id);
+        return;
+      }
+
+      $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
+
+      $data['assignment'] = $this->assignment;
+      $data['application'] = $application;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['comments'] = $this->comment->application( $application );
+      $data['commentObject'] = $this->comment;
+      $data['fileObject'] = $this->file;
+
+      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['section'] = 'files';
+      $data['page'] = 'files';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Files';
+      $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
     }
     else
     {
@@ -78,22 +287,22 @@ class Assignments extends CI_Controller {
       {
         $this->load->model('reason', 'reason', true);
         $this->load->model('rating', 'rating', true);
-        $this->load->model('htw_user', 'provider', true);
-
-        $data['assets']     = get_assets('freelance/assignments/ending');
-        $data['view']       = 'assignments/end-contract';
-        $data['page_title'] = 'Ending Contract with '.$this->assignment->provider()->displayName(false);
-        $data['page_description'] = '';
+        $application = $this->assignment->application();
 
         $data['assignment'] = $this->assignment;
-        $data['application'] = $this->assignment->application();
-        $data['paid'] = round($data['application']->terms()->bid - $this->assignment->paidToDate(), 2);
+        $data['application'] = $application;
+        $data['paid'] = round($application->terms()->bid - $this->assignment->paidToDate(), 2);
         $data['tax_amount'] = round($data['paid']*$this->assignment->taxRate(), 2);
         $data['total'] = round($data['paid']*(1+$this->assignment->taxRate()), 2);
 
         $data['reasons'] = $this->reason->assignmentTermination();
         $data['provider_ratings'] = $this->rating->provider();
         $data['site_ratings'] = $this->rating->site();
+
+        $data['assets']     = get_assets('freelance/assignments/ending');
+        $data['view']       = 'assignments/end-contract';
+        $data['page_title'] = 'Ending Contract with '.$this->assignment->provider()->displayName(false);
+        $data['page_description'] = '';
 
         $this->load->view('includes/main', $data);
       }
@@ -109,6 +318,55 @@ class Assignments extends CI_Controller {
       redirect('users/login');
     }
 
+  }
+
+  public function processPayment()
+  {
+    $this->load->model('assignment', 'assignment', true);
+    $this->assignment->read( $this->input->post('source_id') );
+
+    if( $this->auth_user->owns( $this->assignment->job() ) )
+    {
+      // sanitize payment amount
+      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
+
+      if( $this->form_validation->run() )
+      {
+        // Allow the client to pay only if he has a verified payment method or has enough money on his account
+        if( $this->auth_user->hasVerifiedPaymentMethod() or $this->auth_user->hasEnoughMoney($this->input->post('amount')) )
+        {
+          $this->load->model('payment', 'payment', true);
+          $this->payment->populate($this->input);
+          $this->payment->date = date('Y-m-d H:i:s');
+          $this->payment->site = payment::$_SITES['freelance'];
+          $this->payment->type = payment::$_TYPES['assignment'];
+          $this->payment->save();
+
+          $this->load->model('notification', 'notification', true);
+          $this->notification->creditReceived($this->payment);
+          $this->notification->creditSent($this->payment);
+
+          $this->session->set_usermsg(2, 'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
+        }
+        else
+        {
+          $a = '<a href="' . site_url('/financials/payments/'). '">';
+          $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before paying the contractor.');
+          redirect('freelance/assignments/payments/'.$this->assignment->id);
+        }
+      }
+      else
+      {
+        // shouldn't get to here
+        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'You may not make a payment for this job.');
+    }
+
+    redirect('freelance/assignments/payments/'.$this->assignment->id);
   }
 
   public function endAssignment($id)
@@ -186,25 +444,6 @@ class Assignments extends CI_Controller {
     redirect('freelance/assignments/view/'.$this->assignment->id);
   }
 
-  public function makePayment($id)
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read($id);
-
-    if( $this->auth_user->owns($this->assignment->job()) )
-    {
-      $this->load->model('payment', 'payment', true);
-      $data['subtypes'] = prepare_for_dropdown(payment::$_SUBTYPES, 'caption', 'id');
-      $data['assignment'] = $this->assignment;
-      $this->load->view('assignments/form-pay', $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as this job\'s employer before making a payment.');
-      redirect('users/login');  // checked message and aware of problems
-    }
-  }
-
   public function feedback($id)
   {
     $this->load->model('assignment', 'assignment', true);
@@ -250,15 +489,15 @@ class Assignments extends CI_Controller {
     }
   }
 
-  public function feedbackSubmit($id)
+  public function processFeedback($id)
   {
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('candidate', 'candidate', true);
     $this->load->model('comment', 'comment', true);
     $this->assignment->read($id);
-    $this->candidate->read( array('provider_id' => $this->assignment->provider_id, 'job_id' => $this->assignment->job_id) );
+    $this->candidate = $this->assignment->application();
 
-    if( $this->candidate->is('hired') || $this->candidate->is('completed') )
+    if( $this->candidate->is('completed') )
     {
       if(!$this->auth_user->rated($this->assignment))
       {
@@ -306,54 +545,9 @@ class Assignments extends CI_Controller {
         $this->session->set_usermsg(4, 'You have already provided your feedback for this assignment.');
         redirect('freelance/assignments/view/'.$this->assignment->id);
       }
-
-    }
-    else
-    {
-      $data['data'] = false;
     }
 
     redirect('home/dashboard');
-  }
-
-  public function pay()
-  {
-    $this->load->model('assignment', 'assignment', true);
-    $this->assignment->read( $this->input->post('source_id') );
-
-    if( $this->auth_user->owns( $this->assignment->job() ) )
-    {
-      // sanitize payment amount
-      $this->form_validation->set_rules('amount', 'Amount Paid', 'required|abs|round[2]');
-
-      if ($this->form_validation->run())
-      {
-        $this->load->model('payment', 'payment', true);
-        $this->payment->populate($this->input);
-        $this->payment->date = date('Y-m-d H:i:s');
-        $this->payment->site = payment::$_SITES['freelance'];
-        $this->payment->type = payment::$_TYPES['assignment'];
-        $this->payment->save();
-
-        $this->load->model('notification', 'notification', true);
-        $this->notification->creditReceived($this->payment);
-        $this->notification->creditSent($this->payment);
-
-        $this->session->set_usermsg(2, 'You have successfully made a payment of '.money( $this->payment->amount( $this->auth_user ) ) );
-      }
-      else
-      {
-        // shouldn't get to here
-        $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
-      }
-
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'You may not make a payment for this job.');
-    }
-
-    redirect('freelance/assignments/view/'.$this->assignment->id);
   }
 
   public function refund()
@@ -361,7 +555,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read( $this->input->post('source_id') );
 
-    if( $this->auth_user->isAssignedTo($this->assignment) )
+    if( $this->auth_user->id == $this->assignment->provider_id )
     {
       $this->load->model('payment', 'payment', true);
       $this->payment->populate($this->input);
