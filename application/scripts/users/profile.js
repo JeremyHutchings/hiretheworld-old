@@ -19,7 +19,7 @@ $(function(){
     }).error(function(){alert('Sorry, the image you are trying to view does not exist.');})
   });
 
-  $('ul#tabs li').click(function(ev){
+  $('ul#tabs li').live('click', function(ev){
     ev.preventDefault();
     $('a.add-info:not(.hidden)').show();
     $('div#body:not(.hidden)').show();
@@ -31,29 +31,29 @@ $(function(){
     $(this).parents('div#tabs-container').nextAll('div.page-container#'+name).show();
   });
 
-  $('a.view-tabs').click(function(ev){
+  $('a.view-tabs').live('click', function(ev){
     ev.preventDefault();
     $('ul#tabs li#'+$(this).attr('id')).click();
   });
 
-  $('a.invite-button').click(function(ev){
+  $('a.invite-button').live('click', function(ev){
     ev.preventDefault();
     $(this).hide();
     $('div#invite-box').show();
   });
 
-  $('a.cancel-invitation').click(function(ev){
+  $('a.cancel-invitation').live('click', function(ev){
     ev.preventDefault();
     $('a.invite-button').show();
     $('div#invite-box').hide();
   });
 
-  $('a.invited-x').click(function(ev){
+  $('a.invited-x').live('click', function(ev){
     ev.preventDefault();
     $(this).parent().hide();
   });
 
-  $('a.send-invitation').click(function(ev){
+  $('a.send-invitation').live('click', function(ev){
     ev.preventDefault();
     if($(this).hasClass('disabled'))
       return;

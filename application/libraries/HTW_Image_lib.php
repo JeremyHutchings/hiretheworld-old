@@ -20,6 +20,47 @@
 class HTW_Image_lib extends CI_Image_lib
 {
     /**
+     * ** PROBABLY ONLY RUNS ON LINUX! **
+     *
+     * image magick command line convert
+     * - same semantics as the convert function except that it only
+     *   writes converted images to disk
+     * - return false if image magick is not installed
+     *
+     *
+     * @param   string
+     * @param   bool
+     * @return  bool
+     */
+    function convert_im($type = 'png', $delete_orig = false)
+    {
+      $im_path = "/usr/bin/convert";
+      if (!file_exists($im_path))
+      {
+        return false;
+      }
+
+      $this->full_dst_path = $this->dest_folder . end($this->explode_name($this->dest_image)) . '.' . $type;
+      $cmd = "$im_path {$this->full_src_path} {$this->full_dst_path}";
+      exec(escapeshellcmd($cmd));
+
+      // check success if output file exists
+      if (!file_exists($this->full_dst_path))
+      {
+        return false;
+      }
+
+      if ($delete_orig)
+      {
+        unlink($this->full_src_path);
+      }
+
+      @chmod($this->full_dst_path, DIR_WRITE_MODE);
+
+      return true;
+    }
+
+    /**
      * converts images
      *
      * @access    public
@@ -27,8 +68,13 @@ class HTW_Image_lib extends CI_Image_lib
      * @param    bool
      * @return    bool
      */
-    function convert($type = 'jpg', $delete_orig = FALSE)
+    function convert($type = 'png', $delete_orig = FALSE)
     {
+        if ($this->convert_im($type, $delete_orig))
+        {
+            return true;
+        }
+
         $this->full_dst_path = $this->dest_folder . end($this->explode_name($this->dest_image)) . '.' . $type;
 
         if (!($src_img = $this->image_create_gd()))

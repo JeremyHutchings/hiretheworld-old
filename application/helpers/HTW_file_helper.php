@@ -15,8 +15,8 @@ function delete_directory($directory)
  * overwriting the CI function to use PHP's native finfo
  * stuff.
  */
-	function get_mime_by_info($file)
-	{
+  function get_mime_by_info($file)
+  {
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime_type = finfo_file($finfo, realpath($file));
     finfo_close($finfo);
@@ -46,5 +46,18 @@ function delete_directory($directory)
     }
 
     return $CI->s3->putObject($objectname, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true);
+  }
+
+  function convert_to_png($file)
+  {
+    $ci = & get_instance();
+    $ci->load->library('image_lib');
+    $ci->image_lib->clear();
+    $config['quality'] = 100;
+    $config['source_image'] = $file;
+
+    $ci->image_lib->initialize($config);
+    $ci->image_lib->convert();
+    unlink( $file );
   }
 

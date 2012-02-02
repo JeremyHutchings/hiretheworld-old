@@ -1124,7 +1124,7 @@ class Users extends CI_Controller {
       {
         $this->portfolio->file()->delete();
         $this->load->model('file');
-        $ret = $this->file->upload('image', $this->portfolio, 'pf', 'gif|jpg|png', false);
+        $ret = $this->file->upload('image', $this->portfolio, 'pf', '*', false);
       }
       else
       {
@@ -1141,7 +1141,10 @@ class Users extends CI_Controller {
       if($ret['success'])
       {
         $data = $this->upload->data();
-        $this->portfolio->file()->createThumb();
+        if($this->portfolio->file()->isImage())
+        {
+          $this->portfolio->file()->createThumb();
+        }
         $this->file->release();
       }
       else

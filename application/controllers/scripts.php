@@ -277,7 +277,7 @@ class Scripts extends CI_Controller {
         $this->file->save();
         unlink( $file );
       }
-    } 
+    }
   }
 
   function saveJob($jobId)

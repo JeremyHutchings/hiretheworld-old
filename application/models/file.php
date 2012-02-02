@@ -202,16 +202,16 @@ class File extends BaseModel
 
       if( is_object($source) ) $sourceId = $source->getPK();
       else $sourceId = $source;
-      
+
       // Sometimes we need a temporary file to stay on the HTW server
       // a bit longer so that the application could perform an extra operation on it
       // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
-      // we cannot guarantee that the file will stay in the temporary folder for a certain 
+      // we cannot guarantee that the file will stay in the temporary folder for a certain
       // time unless we explicitly tell it to stay: in_bucket = 2
       // If we do that, we must release the file after we done with it by using 'release()' method.
       if( $autoRelease ) $this->in_bucket = 0;
       else $this->in_bucket = 2;
-      
+
       $this->type = $this->type($purpose)->id;
       $this->source_id = $sourceId;
       $this->owner_id = $this->auth_user->id;
@@ -222,6 +222,13 @@ class File extends BaseModel
       $this->mime_type = get_mime_by_info( $this->temp_path );
       if( $this->mime_type === false )
         unset( $this->mime_type );
+
+      if( $this->isImage() and $this->hashed_name !== $file_data['raw_name'].'.png' )
+      {
+        convert_to_png($file_data['full_path']);
+        $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
+        $this->hashed_name = $file_data['raw_name'].'.png';
+      }
       $this->save();
 
       // @todo: remove when two-step-file-upload goes live
@@ -363,7 +370,7 @@ class File extends BaseModel
     }
     else
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
-    
+
     $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
     // Resizes image to 190px max on height or width while maintaining aspect ratio
     unset($config);
@@ -393,7 +400,7 @@ class File extends BaseModel
   */
   public function isImage()
   {
-    return ( strstr( $this->mime_type, 'image' ) !== false );  
+    return ( strstr( $this->mime_type, 'image' ) !== false  );
   }
   /**
    * returns a CSS icon class associated with this file's type
@@ -437,22 +444,69 @@ class File extends BaseModel
   public function iconImage()
   {
     if( strstr( $this->mime_type, 'postscript') !== false )
-      return 'icon-file-illustrator';
-    elseif( strstr( $this->mime_type, 'photoshop' ) !== false )
-      return 'icon-file-photoshop';  
-    elseif( strstr( $this->mime_type, 'pdf' ) !== false )
-      return 'icon-file-pdf';  
-    elseif( strstr( $this->mime_type, 'text' ) !== false )
-      return 'icon-file-text';  
-    elseif( strstr( $this->mime_type, 'zip' ) !== false )
-      return 'icon-file-zip';  
-    elseif( strstr( $this->mime_type, 'mp3' ) !== false )
-      return 'icon-file-mp3';  
-    elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
-      return 'icon-file-word';  
-    elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false )
-      return 'icon-file-excel';  
+    if(strstr( $this->link(), '.ai' ) !== false)
+    return 'ai.png';
     else
-      return 'icon-file-generic';  
+    return 'eps.png';
+    elseif( strstr( $this->mime_type, 'photoshop' ) !== false )
+      return 'psd.png';
+    elseif( strstr( $this->mime_type, 'pdf' ) !== false )
+      return 'pdf.png';
+    elseif( strstr( $this->mime_type, 'dxf' ) !== false)
+      return 'dxf.png';
+    elseif( strstr( $this->mime_type, 'dwg' ) !== false)
+      return 'dwg.png';
+    elseif( strstr( $this->mime_type, 'tga' ) !== false )
+      return 'tga.png';
+    elseif( strstr( $this->mime_type, 'bmp' ) !== false )
+      return 'bmp.png';
+    elseif( strstr( $this->mime_type, 'tiff' ) !== false )
+      return 'tiff.png';
+    elseif( strstr( $this->mime_type, 'rtf' ) !== false )
+      return 'rtf.png';
+    elseif( strstr( $this->mime_type, 'css' ) !== false )
+      return 'css.png';
+    elseif( strstr( $this->mime_type, 'text' ) !== false )
+      return 'txt.png';
+    elseif( strstr( $this->mime_type, 'xml' ) !== false )
+      return 'xml.png';
+    elseif( strstr( $this->mime_type, 'java' ) !== false )
+      return 'java.png';
+    elseif( strstr( $this->mime_type, 'zip' ) !== false )
+      return 'zip.png';
+    elseif( strstr( $this->mime_type, 'tgz' ) !== false )
+      return 'tgz.png';
+    elseif( strstr( $this->mime_type, 'apple-diskimage' ) !== false )
+      return 'dmg.png';
+    elseif( strstr( $this->mime_type, 'x-rar-compressed' ) !== false )
+      return 'rar.png';
+    elseif( strstr( $this->mime_type, 'mp3' ) !== false )
+      return 'mp3.png';
+    elseif( strstr( $this->mime_type, 'mp4' ) !== false )
+      return 'mp4.png';
+    elseif( strstr( $this->mime_type, 'mpeg' ) !== false )
+      return 'mpg.png';
+    elseif( strstr( $this->mime_type, 'avi' ) !== false )
+      return 'avi.png';
+    elseif( strstr( $this->mime_type, 'flv' ) !== false )
+      return 'flv.png';
+     elseif( strstr( $this->mime_type, 'wav' ) !== false )
+      return 'wav.png';
+    elseif( strstr( $this->mime_type, 'aac' ) !== false )
+      return 'aac.png';
+    elseif( strstr( $this->mime_type, 'aiff' ) !== false )
+      return 'aiff.png';
+    elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
+      return 'doc.png';
+    elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false ) {
+      if(strstr( $this->link(), '.xlsx' ) !== false)
+        return 'xlsx.png';
+      else
+        return 'xls.png';
+    }
+    elseif( strstr( $this->mime_type, 'powerpoint' ) !== false )
+      return 'ppt.png';
+    else
+      return '_blank.png';
   }
 }
