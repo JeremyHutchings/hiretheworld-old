@@ -4,10 +4,10 @@
 <div class = "span-15 align-center" id = "image-container">
   <a href = "<?= $link?>" target="_blank">
     <? if($portfolio->file()->isImage()): ?>
-		<img src = "<?= $link ?>" />
-	<? else ?>
-		<img src = "images/file-formats/<?= $portfolio->file()->iconImage() ?>.gif" />
-	<? endif ?>
+    <img src = "<?= $link ?>" />
+  <? else: ?>
+    <img src = "images/file-formats/<?= $portfolio->file()->iconImage() ?>.gif" />
+  <? endif ?>
   </a>
 </div>
 <div class = "span-15">

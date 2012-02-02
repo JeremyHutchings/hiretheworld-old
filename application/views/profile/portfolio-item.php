@@ -4,11 +4,11 @@
   <a href="#" class = "portfolio-detail">
     <div class = "align-center portfolioFrame">
       <div class = "portfolio-cell">
-		<? if($portfolio->file()->isImage()): ?>
-			<img src = "<?= $portfolio->file()->thumb() ?>" />
-        <? else ?>
-			<img src = "images/file-formats/<?= $portfolio->file()->iconImage() ?>.gif" />
-		<? endif ?>
+        <? if($portfolio->file()->isImage()): ?>
+          <img src = "<?= $portfolio->file()->thumb() ?>" />
+        <? else: ?>
+          <img src = "<?= site_url('/application/images/file-formats/'.$portfolio->file()->iconImage().'.gif') ?>" />
+        <? endif ?>
       </div>
     </div>
   </a>
