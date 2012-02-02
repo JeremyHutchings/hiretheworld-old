@@ -8,14 +8,14 @@ $(function()
         required: true,
         number: true,
         min: 10,
-        max: 1000000
+        max: 50000
       }
     },
     messages: {
       'password': {remote: 'Invalid password'},
       'amount':{
         min: 'Escrow amount request must be at least $10',
-        max: 'Escrow amount request must not exceed $1,000,000'
+        max: 'Escrow amount request must not exceed $50,000'
       }
     }
   });
@@ -28,14 +28,14 @@ $(function()
         required: true,
         number: true,
         min: 1,
-        max: 1000000
+        max: 50000
       }
     },
     messages: {
       'password': {remote: 'Invalid password'},
       'amount':{
         min: 'Amount paid must be at least $1',
-        max: 'Amount paid must not exceed $1,000,000'
+        max: 'Amount paid must not exceed $50,000'
       }
     }
   });

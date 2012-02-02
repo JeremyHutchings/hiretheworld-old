@@ -20,7 +20,7 @@ $(function(){
         required: true,
         number: true,
         min: 0,
-        max: 1000000
+        max: 50000
       }
 
     },
@@ -33,7 +33,7 @@ $(function(){
       'amount':
       {
         min: 'Amount paid must be at least $0',
-        max: 'Amount paid must not exceed $1,000,000'
+        max: 'Amount paid must not exceed $50,000'
       }
     },
     errorPlacement: function(error, element) {
