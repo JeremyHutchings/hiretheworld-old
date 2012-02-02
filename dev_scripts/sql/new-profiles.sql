@@ -347,7 +347,7 @@ DELIMITER ;
 call `create_featured_skills`;
 DROP PROCEDURE IF EXISTS `create_featured_skills`;
 
-
+ALTER TABLE `fr_users_employments`     CHANGE `description` `description` VARCHAR(500) NULL ;
 /*****************************************************
 
     Migrate the existing portfolio items from categories to skills_and_categories
