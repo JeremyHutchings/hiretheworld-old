@@ -44,5 +44,6 @@
     <?= form_input('utm_campaign',$campaign->utm_campaign) ?>
     <br /><br />
     <a href="#" class="action">Save</a>
+    <?= form_hidden('route_id',$campaign->route_id) ?>
   </form>
 </div>
