@@ -234,6 +234,45 @@ class Scripts extends CI_Controller {
     unlink($link);
   }
 
+  function toPNG()
+  {
+    set_time_limit( 30000000000000 );
+    $this->load->model('portfolio');
+    $this->load->library('s3');
+    $this->load->helper('s3_auth');
+    $this->load->helper('file');
+    $portfolios = $this->db->get('portfolio_item')->result();
+    foreach( $portfolios as $portfolio )
+    {
+      $this->portfolio->load( $portfolio ); 
+      if( $this->portfolio->file()->exists() )
+      {
+        $file = file::$_UPLOAD_PATH.$this->portfolio->file()->hashed_name;
+        $content = $this->s3->getObject( $this->portfolio->file()->hashed_name, $this->portfolio->file()->type()->bucket );
+        file_put_contents($file, $content);
+        $mime = get_mime_by_info( $file );
+        if( strstr( $mime, 'image' ) !== false and strstr($mime, 'png') === false )
+        {
+          convert_to_png($file);
+          $file_info = explode('.', $this->portfolio->file()->hashed_name);
+          $file_info[ count( $file_info ) - 1 ] = 'png';
+          $hash_name = implode('.', $file_info);
+
+          $name = $this->portfolio->file()->name;
+          $name = explode('.', $name);
+          $name[ count($name) -1 ] = 'png';
+          $name = implode('.', $name);
+          $this->portfolio->file()->name = $name;
+          $this->portfolio->file()->temp_path = file::$_UPLOAD_PATH.$hash_name;
+          $this->portfolio->file()->hashed_name = $hash_name;
+          $this->portfolio->file()->mime_type = $mime;
+          $this->portfolio->file()->in_bucket = 0;
+          $this->portfolio->file()->save();
+        }
+      }
+    }
+  }
+
   function createPortfolioThumb()
   {
     echo "start<br />";
