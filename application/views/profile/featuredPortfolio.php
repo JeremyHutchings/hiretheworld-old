@@ -9,7 +9,11 @@
         <div class = "portfolioFrame center prepend-top">
           <? if( $featuredItem->exists() ): ?>
             <div class = "portfolio-cell">
-              <img src="<?= $featuredItem->file()->thumb() ?>"  class="portfolioFeatured" />
+              <? if($portfolio->file()->isImage()): ?>
+                <img src = "<?= $portfolio->file()->thumb() ?>" />
+              <? else: ?>
+                <img src = "<?= site_url('/application/images/file-formats/'.$portfolio->file()->iconImage()) ?>" />
+              <? endif ?>
             </div>
           <? endif ?>
         </div>

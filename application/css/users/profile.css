@@ -400,6 +400,7 @@ div .divider {
 #profile #portfolio-detail #image-container {
   padding: 5px;
   border: 1px solid #DDD;
+  width: 630px;
 }
 
 #profile #portfolio-detail #image-container img {
@@ -830,4 +831,14 @@ a.button.yellow
 #profile .chars {
   font-style: italic;
   font-size: 12px;
+}
+
+#profile .portfolioFrame img {
+  max-width:175px;
+  max-height:175px;
+}
+
+#profile img.default-image {
+  max-width:175px;
+  max-height:175px;
 }
