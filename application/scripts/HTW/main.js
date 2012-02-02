@@ -94,7 +94,9 @@ function getTopNotifications(ev) {
   }
 }
 
-
+/*
+ * Displays the system/sticky notifications at the top of the page
+ */
 function displaySystemMessage() {
   // hide the grey border on the last-child
   // this is done in JS because stuff doesn't work properly in IE8, as always
@@ -132,35 +134,29 @@ function displayNotificationMessage() {
         content_container = $('<div class="container"></div>');
         header_yellow_container.after(content_container);
       } else {
-        var header_container = $('#header');
-        if (header_container.length === 1) {
-          content_container = $('<div class="container"></div>');
-          header_container.after(content_container);
-        }
-        else {
-          var header_mkt_container = $('#mkt-in-app');
-          if (header_mkt_container.length === 1) {
-            content_container = $('<div class="container"></div>');
-            header_mkt_container.after(content_container);
-          }
-        }
-        // var dashboard_container = $('#dashboard');
-        // content_container = $('#content');
+        var dashboard_container = $('#dashboard');
+        content_container = $('#content');
 
-        // if (dashboard_container.length === 1) {
-        //   content_container = dashboard_container;
-        // } else if (content_container.length === 1) {
-        //   if ($.inArray('container', content_container.attr('class').split(/\s+/)) === -1) {
-        //     content_container = $('.container', content_container).first();
-        //   }
-        // } else {
-        //   $('.container').each(function() {
-        //     if ( $(this).attr('id') === 'header-nav' ) {
-        //       content_container = $(this);
-        //       return false;
-        //     }
-        //   });
-        // }
+        // This is a hack just to make sure that the notifications show up
+        // Please clean up this file and get rid of this mess
+
+        if( typeof content_container.attr('class') === 'undefined' )
+          content_container.attr('class', '');
+
+        if (dashboard_container.length === 1) {
+          content_container = dashboard_container;
+        } else if (content_container.length === 1) {
+          if ($.inArray('container', content_container.attr('class').split(/\s+/)) === -1) {
+            content_container = $('.container', content_container).first();
+          }
+        } else {
+          $('.container').each(function() {
+            if ( $(this).attr('id') === 'header-nav' ) {
+              content_container = $(this);
+              return false;
+            }
+          });
+        }
       }
 
       content_container.prepend('<div id="notification-messages" class="span-24"></div>');
