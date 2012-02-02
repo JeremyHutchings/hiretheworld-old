@@ -253,6 +253,30 @@ class Scripts extends CI_Controller {
     echo 'done';
   }
 
+  function addMimeTypes()
+  {
+    set_time_limit( 30000000000000 );
+    $this->load->model('file');
+    $this->load->helper('file');
+    $this->load->library('s3');
+    $files = $this->file->all();
+    foreach ($files as $file)
+    {
+      if( !empty( $file->hashed_name ) and empty( $file->mime_type ) )
+      {
+        $this->file->load( $file );
+        $file = file::$_UPLOAD_PATH.$this->file->hashed_name;
+        $content = $this->s3->getObject( $this->file->hashed_name, $this->file->type()->bucket );
+        file_put_contents($file, $content);
+        $this->file->mime_type = get_mime_by_extension( $file );
+        if( $this->file->mime_type === false )
+          unset( $this->file->mime_type );
+        $this->file->save();
+        unlink( $file );
+      }
+    } 
+  }
+
   function saveJob($jobId)
   {
     $this->load->model('job');

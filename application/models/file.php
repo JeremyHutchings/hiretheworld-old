@@ -20,6 +20,7 @@ class File extends BaseModel
   public $in_bucket;
   public $temp_path;
   public $owner_id;
+  public $mime_type;
 
   static $_SIZE_LIMIT = 51200; // 50 MB
   static $_UPLOAD_PATH = './application/tmp/';
@@ -184,6 +185,7 @@ class File extends BaseModel
 
     $ci = &get_instance();
     $ci->load->library('upload', $config);
+    $ci->load->helper('file');
 
     if( !$ci->upload->do_upload($field) )
     {
@@ -217,6 +219,9 @@ class File extends BaseModel
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
       $this->temp_path = $file_data['full_path'];
+      $this->mime_type = get_mime_by_extension( $this->temp_path );
+      if( $this->mime_type === false )
+        unset( $this->mime_type );
       $this->save();
 
       // @todo: remove when two-step-file-upload goes live
@@ -379,6 +384,14 @@ class File extends BaseModel
   }
 
   /**
+  * returns true if the mime_type of this file is image
+  *
+  */
+  public function isImage()
+  {
+    return ( strstr( $this->mime_type, 'image' ) !== false );  
+  }
+  /**
    * returns a CSS icon class associated with this file's type
    */
   public function iconClass()
@@ -411,5 +424,31 @@ class File extends BaseModel
       default:
         return 'icon-file-generic';
     }
+  }
+
+  /**
+  * returns the icon image for the file's mime type
+  *
+  */
+  public function iconImage()
+  {
+    if( strstr( $this->mime_type, 'postscript') !== false )
+      return 'icon-file-illustrator';
+    elseif( strstr( $this->mime_type, 'photoshop' ) !== false )
+      return 'icon-file-photoshop';  
+    elseif( strstr( $this->mime_type, 'pdf' ) !== false )
+      return 'icon-file-pdf';  
+    elseif( strstr( $this->mime_type, 'text' ) !== false )
+      return 'icon-file-text';  
+    elseif( strstr( $this->mime_type, 'zip' ) !== false )
+      return 'icon-file-zip';  
+    elseif( strstr( $this->mime_type, 'mp3' ) !== false )
+      return 'icon-file-mp3';  
+    elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
+      return 'icon-file-word';  
+    elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false )
+      return 'icon-file-excel';  
+    else
+      return 'icon-file-generic';  
   }
 }
