@@ -4,10 +4,10 @@
 ?>
 
 <? if( $edit or (!$empty_employment and $user->sectionVisible('employment')) ): ?>
-<div class = "span-16 append-bottom employment" id = "section-container">
+<div class = "span-17 append-bottom employment" id = "section-container">
   <h3 class = "span-5 header-lg">Work Experience</h3>
   <?= $this->load->view('profile/icon-row', array('sort_order' => $order['sort_order'], 'section_name' => $section_name, 'addicon' => true)); ?>
-  <hr class = "section-divider">
+  <hr class = "section-divider span-16">
   <div class = "span-16" id = "sub-section">
   <?= form_hidden('section_name', 'employment') ?>
     <? if( $edit ): ?>
