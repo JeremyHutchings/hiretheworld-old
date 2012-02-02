@@ -417,20 +417,19 @@ $(function(){
   $('#add-featured-skill').live('click', function(ev){
     ev.preventDefault();
     ev.stopPropagation();
-  
-    $('ul#tabs li#overview').click();
-  
+
     var count = $('#sub-section.skills-section').find('#body').length;
-    var section = $('div#section-container.skills');
-    var top = section.offset().top;
+    var top = $('div#section-container.skills').offset().top;
 
     if(count > 0)
       var body = $('#sub-section.skills-section').find('#body')[0];
     else
-      var body = section.find('#add-info');      
+      var body = $('div#section-container.skills').find('#add-info')[0];
 
     $('html,body').scrollTop(top);
     $(body).click();
+    
+    $('ul#tabs li#overview').click();
   });
   
   // Avatar
