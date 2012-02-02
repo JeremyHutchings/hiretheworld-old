@@ -35,7 +35,7 @@
       </div>
       </form>
     </div>
-  <? elseif ( $this->auth_user->loggedIn() and $job->isVisible($this->auth_user) and !$job->is('open') ) : ?>
+  <? elseif ( $this->auth_user->loggedIn() and $job->isVisible($this->auth_user) and $job->is('pending') ) : ?>
     <div class="span-24">
      The Clarification Board will open when this posting has been approved.
     </div>
