@@ -227,6 +227,7 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
        
     $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_clarification_activity']));
+    $processed_subscriptions = 0;
 
     foreach( $subscriptions as $subscription )
     {
@@ -294,12 +295,14 @@ class Tasks extends CI_Controller {
         }
       }
       $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
     }
 
-    //$data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
-    //$data['view'] = 'emails/admin/cron-completed';
-    //$data['subject'] = 'Job activity Cron Complete';
-    //sendEmail($data, false);
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Job activity Cron Complete';
+    sendEmail($data, false);
   }
 
   /**
@@ -314,16 +317,14 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processDirectReply($verification = null, $user_id = null)
+  function processDirectReply($verification = null)
   {
     if($verification != '6810006839')
       return;
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'comment', 'notification', 'job'));
-    
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply'])) : array((int)$user_id);
-    
+       
     $subscriptions = Subscription::getPendingSubscriptions(null, 70, SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']));
     
     // We get the first subscription because the subscriptions are ordered by processed time
@@ -336,6 +337,8 @@ class Tasks extends CI_Controller {
       $log_data = json_decode($logEntry->message_text);
       $logs_array[$log_data->parent_id][] = $logEntry;
     }
+
+    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
@@ -386,12 +389,14 @@ class Tasks extends CI_Controller {
       }
 
       $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
     }
 
-    //$data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
-    //$data['view'] = 'emails/admin/cron-completed';
-    //$data['subject'] = 'Job activity Cron Complete';
-    //sendEmail($data, false);
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Job activity Cron Complete';
+    sendEmail($data, false);
   }
 
   /**
@@ -404,7 +409,7 @@ class Tasks extends CI_Controller {
    * @param  int $verification
    * @param  int $user_id
    */
-  function processFirstComment($verification = null, $user_id = null)
+  function processFirstComment($verification = null)
   {
     if($verification != '6810006839')
       return;
@@ -412,12 +417,9 @@ class Tasks extends CI_Controller {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification', 'comment'));
     
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment'])) : array((int)$user_id);
-    
-
     $subscriptions = Subscription::getPendingSubscriptions($user_id, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
-
     $send_emails = array();
+    $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
     {
@@ -452,12 +454,14 @@ class Tasks extends CI_Controller {
       }
 
       $this->Subscription->setProcessed(true);
+      $processed_subscriptions++;
     }
 
-   // $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
-   // $data['view'] = 'emails/admin/cron-completed';
-   // $data['subject'] = 'Job activity Cron Complete';
-   // sendEmail($data, false); 
+    $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
+    $data['view'] = 'emails/admin/cron-completed';
+    $data['subject'] = 'Job activity Cron Complete';
+    sendEmail($data, false); 
   }
 
   /*
