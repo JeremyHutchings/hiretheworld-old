@@ -33,7 +33,7 @@
     </div>
     <?= form_label('Description','description', array('class'=>'span-16 prepend-top')) ?>
     <div class="span-16 append-bottom last">
-      <?= form_textarea('description',$education->description,'class="required span-16" maxlength=500 id="description"') ?>
+      <?= form_textarea('description',$education->description,'class="span-16" maxlength=500 id="description"') ?>
     </div>
   </div>
   <div class="span-16 align-right">
