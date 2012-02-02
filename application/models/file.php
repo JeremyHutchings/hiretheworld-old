@@ -125,10 +125,10 @@ class File extends BaseModel
   {
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
-    
+
     if( $this->hashed_name ) $name = $this->hashed_name;
     else $name = $this->name;
-      
+
     if( $this->in_bucket )
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
     else
@@ -211,6 +211,45 @@ class File extends BaseModel
   }
 
   /**
+   * uploads the file passed along with the form data
+   */
+  public static function bulkUpload($field, $source, $purpose, $allowedTypes = '*')
+  {
+      $file_array = $_FILES[$field];
+      $response_list = array(
+        'success' => array(),
+        'file'    => array(
+          'link'    => array(),
+          'id'      => array(),
+          'name'    => array()
+        )
+      );
+      for ($i = 0; $i < count($file_array['tmp_name']); $i++)
+         {
+            // Give it a name not likely to already exist!
+            $pseudo_field_name = '_psuedo_'. $field .'_'. $i;
+            // Mimick the file
+            $_FILES[$pseudo_field_name] = array(
+               'name' => $file_array['name'][$i],
+               'size' => $file_array['size'][$i],
+               'type' => $file_array['type'][$i],
+               'tmp_name' => $file_array['tmp_name'][$i],
+               'error' => $file_array['error'][$i]
+            );
+            $ci = & get_instance();
+            $ci->load->model('file');
+
+            $response = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
+            $response_list['success'][] = $response['success'];
+            $response_list['file']['link'][] = $response['file']['link'];
+            $response_list['file']['id'][] = $response['file']['id'];
+            $response_list['file']['name'][] = $response['file']['name'];
+
+         }
+         return $response_list;
+  }
+
+  /**
    * saves the file to S3
    */
   public function saveToS3( $authenticated = true )
@@ -240,7 +279,7 @@ class File extends BaseModel
     $contents = file_get_contents($this->temp_path);
     $file_type = get_mime_by_extension($this->temp_path);
     $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
-    
+
     if( $ret )
     {
       unlink($this->temp_path);
@@ -263,7 +302,7 @@ class File extends BaseModel
       break;
     }
   }
-  
+
   public function ownedBy($user)
   {
     if( is_object($user) ) $user_id = $user->id;

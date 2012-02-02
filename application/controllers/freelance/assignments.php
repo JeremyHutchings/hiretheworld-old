@@ -210,6 +210,7 @@ class Assignments extends CI_Controller {
       }
 
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
 
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
@@ -217,6 +218,7 @@ class Assignments extends CI_Controller {
       $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
+      $data['fileObj'] = $this->file;
 
       $data['assets'] = get_assets('freelance/assignments/discussion');
       $data['section'] = 'discussion';
@@ -257,9 +259,9 @@ class Assignments extends CI_Controller {
       $data['candidate'] = $this->assignment->provider();
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
-      $data['fileObject'] = $this->file;
+      $data['fileObj'] = $this->file;
 
-      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['assets'] = get_assets('freelance/assignments/files');
       $data['section'] = 'files';
       $data['page'] = 'files';
       $data['view'] = 'assignments/view';
@@ -425,7 +427,7 @@ class Assignments extends CI_Controller {
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
         else
           $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
-      
+
         $this->assignment->application()->end();
       }
       else
