@@ -202,16 +202,16 @@ class File extends BaseModel
 
       if( is_object($source) ) $sourceId = $source->getPK();
       else $sourceId = $source;
-      
+
       // Sometimes we need a temporary file to stay on the HTW server
       // a bit longer so that the application could perform an extra operation on it
       // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
-      // we cannot guarantee that the file will stay in the temporary folder for a certain 
+      // we cannot guarantee that the file will stay in the temporary folder for a certain
       // time unless we explicitly tell it to stay: in_bucket = 2
       // If we do that, we must release the file after we done with it by using 'release()' method.
       if( $autoRelease ) $this->in_bucket = 0;
       else $this->in_bucket = 2;
-      
+
       $this->type = $this->type($purpose)->id;
       $this->source_id = $sourceId;
       $this->owner_id = $this->auth_user->id;
@@ -219,7 +219,7 @@ class File extends BaseModel
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
       $this->temp_path = $file_data['full_path'];
-      $this->mime_type = get_mime_by_extension( $this->temp_path );
+      $this->mime_type = get_mime_by_info( $this->temp_path );
       if( $this->mime_type === false )
         unset( $this->mime_type );
       $this->save();
@@ -278,7 +278,7 @@ class File extends BaseModel
 
     // buffer file in memory to pass into the s3 library
     $contents = file_get_contents($this->temp_path);
-    $file_type = get_mime_by_extension($this->temp_path);
+    $file_type = get_mime_by_info($this->temp_path);
     $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
 
     if( $ret )
@@ -363,7 +363,7 @@ class File extends BaseModel
     }
     else
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
-    
+
     $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
     // Resizes image to 190px max on height or width while maintaining aspect ratio
     unset($config);
@@ -389,7 +389,7 @@ class File extends BaseModel
   */
   public function isImage()
   {
-    return ( strstr( $this->mime_type, 'image' ) !== false );  
+    return ( strstr( $this->mime_type, 'image' ) !== false );
   }
   /**
    * returns a CSS icon class associated with this file's type
@@ -435,20 +435,20 @@ class File extends BaseModel
     if( strstr( $this->mime_type, 'postscript') !== false )
       return 'icon-file-illustrator';
     elseif( strstr( $this->mime_type, 'photoshop' ) !== false )
-      return 'icon-file-photoshop';  
+      return 'icon-file-photoshop';
     elseif( strstr( $this->mime_type, 'pdf' ) !== false )
-      return 'icon-file-pdf';  
+      return 'icon-file-pdf';
     elseif( strstr( $this->mime_type, 'text' ) !== false )
-      return 'icon-file-text';  
+      return 'icon-file-text';
     elseif( strstr( $this->mime_type, 'zip' ) !== false )
-      return 'icon-file-zip';  
+      return 'icon-file-zip';
     elseif( strstr( $this->mime_type, 'mp3' ) !== false )
-      return 'icon-file-mp3';  
+      return 'icon-file-mp3';
     elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
-      return 'icon-file-word';  
+      return 'icon-file-word';
     elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false )
-      return 'icon-file-excel';  
+      return 'icon-file-excel';
     else
-      return 'icon-file-generic';  
+      return 'icon-file-generic';
   }
 }

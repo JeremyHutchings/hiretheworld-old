@@ -268,13 +268,13 @@ class Scripts extends CI_Controller {
         $file = file::$_UPLOAD_PATH.$this->file->hashed_name;
         $content = $this->s3->getObject( $this->file->hashed_name, $this->file->type()->bucket );
         file_put_contents($file, $content);
-        $this->file->mime_type = get_mime_by_extension( $file );
+        $this->file->mime_type = get_mime_by_info( $file );
         if( $this->file->mime_type === false )
           unset( $this->file->mime_type );
         $this->file->save();
         unlink( $file );
       }
-    } 
+    }
   }
 
   function saveJob($jobId)

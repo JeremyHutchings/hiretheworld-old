@@ -697,6 +697,7 @@ $(function(){
   ////////////////////////////////////////////////////////////// 
   $('a.portfolio-upload.action-tab').live('click', function(ev){
     ev.preventDefault();
+    $('a#show-portfolio').click();
     $('a#add-info.portfolio-upload').click();
   });
   
