@@ -6,7 +6,7 @@
     <? if($portfolio->file()->isImage()): ?>
     <img src = "<?= $link ?>" />
   <? else: ?>
-    <img src = "images/file-formats/<?= $portfolio->file()->iconImage() ?>.gif" />
+    <img src = "images/file-formats/<?= $portfolio->file()->iconImage() ?>" />
   <? endif ?>
   </a>
 </div>

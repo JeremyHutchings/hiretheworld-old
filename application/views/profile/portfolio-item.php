@@ -7,7 +7,7 @@
         <? if($portfolio->file()->isImage()): ?>
           <img src = "<?= $portfolio->file()->thumb() ?>" />
         <? else: ?>
-          <img src = "<?= site_url('/application/images/file-formats/'.$portfolio->file()->iconImage().'.gif') ?>" />
+          <img src = "<?= site_url('/application/images/file-formats/'.$portfolio->file()->iconImage()) ?>" />
         <? endif ?>
       </div>
     </div>

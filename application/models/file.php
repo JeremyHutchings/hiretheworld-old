@@ -435,22 +435,22 @@ class File extends BaseModel
   public function iconImage()
   {
     if( strstr( $this->mime_type, 'postscript') !== false )
-      return 'icon-file-illustrator';
+      return 'ai.png';
     elseif( strstr( $this->mime_type, 'photoshop' ) !== false )
-      return 'icon-file-photoshop';
+      return 'psd.png';
     elseif( strstr( $this->mime_type, 'pdf' ) !== false )
-      return 'icon-file-pdf';
+      return 'pdf.png';
     elseif( strstr( $this->mime_type, 'text' ) !== false )
-      return 'icon-file-text';
+      return 'txt.png';
     elseif( strstr( $this->mime_type, 'zip' ) !== false )
-      return 'icon-file-zip';
+      return 'zip.png';
     elseif( strstr( $this->mime_type, 'mp3' ) !== false )
-      return 'icon-file-mp3';
+      return 'mp3.png';
     elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
-      return 'icon-file-word';
+      return 'doc.png';
     elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false )
-      return 'icon-file-excel';
+      return 'xls.png';
     else
-      return 'icon-file-generic';
+      return '_blank.png';
   }
 }
