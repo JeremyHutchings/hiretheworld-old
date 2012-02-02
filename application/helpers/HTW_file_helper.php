@@ -33,9 +33,10 @@ function delete_directory($directory)
 
     $CI->image_lib->clear();
     $CI->image_lib->initialize($image_config);
-    $CI->image_lib->resize();
+    if( !$CI->image_lib->resize() )
+      return false;
     $objectdata = file_get_contents($image_config['new_image']);
-    $content_type = get_mime_by_extension($image_config['new_image']);
+    $content_type = get_mime_by_info($image_config['new_image']);
     if( $watermark_config )
     {
       $CI->image_lib->clear();

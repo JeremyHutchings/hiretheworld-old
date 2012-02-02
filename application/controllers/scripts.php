@@ -247,8 +247,11 @@ class Scripts extends CI_Controller {
     echo $bucket.'<br />';
     foreach($portfolios as $portfolio)
     {
-      $this->portfolio->read($portfolio->id);
-      $this->portfolio->file()->createThumb();
+      $this->portfolio->load( $portfolio );
+      if( $this->portfolio->file()->exists() and !$this->portfolio->file()->createThumb() )
+      {
+        echo ' For file id '. $this->portfolio->file()->id.' and name '.$this->portfolio->file()->hashed_name.' we have this error: '.$this->image_lib->display_errors().'<br />';
+      }
     }
     echo 'done';
   }

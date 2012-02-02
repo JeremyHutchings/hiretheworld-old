@@ -379,7 +379,9 @@ class File extends BaseModel
       unlink($thumb);
       if( $this->in_bucket == 1 )
         unlink( $location );
+      return true;
     }
+    return false;
     // @todo: create a small thumbnail for sidebar portfolio section
   }
 
