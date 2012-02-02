@@ -389,7 +389,7 @@ class File extends BaseModel
   */
   public function isImage()
   {
-    return ( strstr( $this->mime_type, 'image' ) !== false );
+    return ( $this->mime_type == 'image/png' || $this->mime_type == 'image/jpeg' || $this->mime_type == 'image/gif');
   }
   /**
    * returns a CSS icon class associated with this file's type
