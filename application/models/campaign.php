@@ -67,6 +67,17 @@ class Campaign extends BaseModel
    */
   public function save()
   {
+    // allow fields to be set to null
+    $fields = $this->fields();
+    foreach ($fields as $field)
+    {
+      if (property_exists($this, $field) && empty($this->$field))
+      {
+        $this->$field = '(null)';
+      }
+
+    }
+
     $this->updateDBRoutes();
     return parent::save();
   }
@@ -80,18 +91,18 @@ class Campaign extends BaseModel
     $route = $ci->load->model_temp('routes', true);
 
     // delete route id if the uri goes away
-    if (empty($this->uri) && (!empty($this->route_id)))
+    if (($this->uri == '(null)') && ($this->route_id != '(null)'))
     {
       $route->read($this->route_id);
       $route->delete();
 
-      $this->route_id = null;
+      $this->route_id = '(null)';
 
       return;
     }
 
     // insert or update the existing route
-    if (empty($this->route_id) || $route->read($this->route_id))
+    if (($this->route_id == '(null)') || $route->read($this->route_id))
     {
       $target = $this->redirect;
       $joiner = '?';
