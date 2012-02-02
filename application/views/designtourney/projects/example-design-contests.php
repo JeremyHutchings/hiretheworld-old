@@ -52,11 +52,6 @@
       </div>
       <div class="tooltip">
         <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
-        <div class="text-left font-white word-wrap">
-          <?= $entry->description ?><br />
-          <hr />
-          <?= nl2br($entry->disclaimer) ?>
-        </div>
       </div>
       <? endfor ?>
       <div class="span-5 right info-box">
