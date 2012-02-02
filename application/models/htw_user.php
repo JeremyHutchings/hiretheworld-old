@@ -349,7 +349,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns user's display name, optionally including username in paratheses
+   * Returns user's display name, optionally including username in parentheses
    *
    * @param boolean $showUsername
    * @access public
@@ -371,6 +371,25 @@ class HTW_User extends BaseModel
     else
     {
       return $this->user_name;
+    }
+  }
+
+  /**
+   * Returns user's legal name, optionally including username in parentheses
+   *
+   * @param boolean $showUsername
+   * @access public
+   * @return string
+   */
+  public function displayLegalName($showUsername = true)
+  {
+    if ($showUsername)
+    {
+      return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
+    }
+    else
+    {
+      return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
     }
   }
 
@@ -634,15 +653,15 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * 
-   * 
+   *
+   *
    */
   function saveAddressFromPayment()
   {
-	if(!$this->exists())
-	{
-		return false;
-	}
+  if(!$this->exists())
+  {
+    return false;
+  }
 
     $name = explode( ' ', $this->input->post('cardOwner'), 2 );
     if( empty( $this->first_name ) )
@@ -662,22 +681,22 @@ class HTW_User extends BaseModel
     }
     if (empty( $this->address()->city ))
     {
-      $this->address()->city = $this->input->post('city'); 
+      $this->address()->city = $this->input->post('city');
     }
     if (empty( $this->address()->zip_code ))
     {
-      $this->address()->zip_code = $this->input->post('postalCode'); 
+      $this->address()->zip_code = $this->input->post('postalCode');
     }
     if (empty( $this->address()->phone_number))
     {
-      $this->address()->phone_number = $this->input->post('phone'); 
+      $this->address()->phone_number = $this->input->post('phone');
     }
 
     if (empty( $this->address()->street))
     {
-      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2'); 
+      $this->address()->street = $this->input->post('address1') . ' ' . $this->input->post('address2');
     }
-    
+
     if( !$this->address()->country()->exists() )
     {
       $this->address()->country_id = $this->country->id;
