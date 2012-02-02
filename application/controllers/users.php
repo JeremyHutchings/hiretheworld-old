@@ -1124,7 +1124,7 @@ class Users extends CI_Controller {
       {
         $this->portfolio->file()->delete();
         $this->load->model('file');
-        $ret = $this->file->upload('image', $this->portfolio, 'pf', 'gif|jpg|png', false);
+        $ret = $this->file->upload('image', $this->portfolio, 'pf', '*', false);
       }
       else
       {
