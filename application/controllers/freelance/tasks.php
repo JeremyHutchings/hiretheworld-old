@@ -343,7 +343,7 @@ class Tasks extends CI_Controller {
     foreach($subscriptions as $subscription)
     {
       $this->Subscription->load($subscription);
-      if($this->notification->userWantsEmail($this->Subscription->user_id, 34) && array_key_exists($this->Subscription->object_key, $logs_array))
+      if($this->notification->userWantsEmail($this->Subscription->user_id, 34) and array_key_exists($this->Subscription->object_key, $logs_array))
       {
         $logs = $logs_array[$this->Subscription->object_key];
 
@@ -365,7 +365,7 @@ class Tasks extends CI_Controller {
             }
 
             // Double check the process time and sender id ....
-            if(strtotime($this->SystemLog->modified) >= strtotime($this->Subscription->processed) && $log_data->sender_id != $this->Subscription->user_id)
+            if(strtotime($this->SystemLog->modified) >= strtotime($this->Subscription->processed) and $log_data->sender_id != $this->Subscription->user_id)
             {
               $num_replies++;
             }
@@ -417,7 +417,7 @@ class Tasks extends CI_Controller {
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification', 'comment'));
     
-    $subscriptions = Subscription::getPendingSubscriptions($user_id, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
+    $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
     $send_emails = array();
     $processed_subscriptions = 0;
 
