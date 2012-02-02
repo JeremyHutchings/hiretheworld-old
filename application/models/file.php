@@ -90,7 +90,8 @@ class File extends BaseModel
       'id'=>11,
       'purpose'=>'portfolio_files',
       'code'=>'pf',
-      'bucket'=>'porfolio-images'
+      'bucket'=>'porfolio-images',
+      'thumb_bucket'=>'portfolio-images/thumbs'
     ),
     array(
       'id'=>12,
@@ -133,6 +134,20 @@ class File extends BaseModel
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
     else
       return site_url('/application/tmp/').$name;
+  }
+
+  public function thumb()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('s3_auth');
+
+    if( $this->hashed_name ) $name = $this->hashed_name;
+    else $name = $this->name;
+
+    if( $this->in_bucket )
+      return get_link(config_item('container_bucket'), $this->type()->thumb_bucket.'/'.$name);
+    else
+      return site_url('/application/tmp/thumb_').$name;
   }
 
   /**
@@ -327,6 +342,40 @@ class File extends BaseModel
   public function belongsTo( $contest )
   {
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
+  }
+
+  public function createThumb()
+  {
+    $CI = &get_instance();
+    $CI->load->helper('file');
+    $CI->load->library('s3');
+
+    if( $this->in_bucket == 1 )
+    {
+      $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+      file_put_contents($location, $content);
+    }
+    else
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+    
+    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+    // Resizes image to 190px max on height or width while maintaining aspect ratio
+    unset($config);
+    $config['image_library'] = 'gd2';
+    $config['quality'] = 100;
+    $config['source_image'] = $location;
+    $config['maintain_ratio'] = true;
+    $config['new_image'] = $thumb;
+    $config['width'] = 190;
+    $config['height'] = 190;
+    if( create_thumb($config, $this->hashed_name, $this->type()->thumb_bucket) )
+    {
+      unlink($thumb);
+      if( $this->in_bucket == 1 )
+        unlink( $location );
+    }
+    // @todo: create a small thumbnail for sidebar portfolio section
   }
 
   /**

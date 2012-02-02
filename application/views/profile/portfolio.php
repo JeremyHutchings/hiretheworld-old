@@ -1,8 +1,3 @@
-<?
-  $thumbBucket = $portfolioObj::$_FILE_THUMB_BUCKET;
-  $container = $this->config->item('container_bucket');
-?>
-
 <div class = "span-16 last portfolio" id = "section-container">
   <? if($edit): ?>
     <div class="align-right span-16">

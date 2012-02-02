@@ -236,24 +236,19 @@ class Scripts extends CI_Controller {
 
   function createPortfolioThumb()
   {
-    echo "start\n";
+    echo "start<br />";
     set_time_limit( 30000000000000 );
     $this->load->model('portfolio');
     $this->load->library('s3');
     $this->load->helper('s3_auth');
 
-    $portfolios = $this->db->get('portfolio_item')->result();
-
+    $portfolios = $this->db->where('id', 10)->get('portfolio_item')->result();
     $bucket = "porfolio-images";
-    echo $bucket +"\n";
+    echo $bucket.'<br />';
     foreach($portfolios as $portfolio)
     {
       $this->portfolio->read($portfolio->id);
-      $image = $this->s3->getObject($this->portfolio->file()->hashed_name, $bucket);
-      $link = './application/tmp/'.$portfolio->id.'.png';
-      file_put_contents($link, $image);
-      $this->portfolio->createThumb($link);
-      echo $link;
+      $this->portfolio->file()->createThumb();
     }
     echo 'done';
   }
