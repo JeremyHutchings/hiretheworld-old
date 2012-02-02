@@ -90,7 +90,7 @@ class File extends BaseModel
       'id'=>11,
       'purpose'=>'portfolio_files',
       'code'=>'pf',
-      'bucket'=>'porfolio-images'
+      'bucket'=>'portfolio-images'
     ),
     array(
       'id'=>12,
