@@ -8,7 +8,7 @@
     <? if( $page == 'login' ): ?>
       <h1>Login to your Account</h1>
     <? elseif( $page == 'register' ): ?>
-      <h1>Sign Up an Account!</h1>
+      <h1>Sign Up for an Account!</h1>
     <? endif ?>
     <div id="sub-tabs">
       <ul>

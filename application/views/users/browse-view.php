@@ -2,9 +2,6 @@
   <div id="header-yellow">
     <div class="container">
       <h1><a href="<?= site_url('contractors/browse-by-category') ?>"><?= $page_title ?></a></h1>
-      <? if( !$this->auth_user->loggedIn() ): ?>
-        <a href="<?= site_url('users/signup/?register_action=post-a-job') ?>" class="action-right right">Sign up and Post Your Job Now!</a>
-      <? endif ?>
     </div>
   </div>
   <div id="content" class="container">

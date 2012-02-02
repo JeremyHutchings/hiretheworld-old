@@ -3,7 +3,7 @@
   <? if( $this->auth_user->loggedIn() ): ?>
     <p>Your job posting has been saved. You can continue editing it, at any time, by accessing your HiretheWorld account.</p>
   <? else: ?>
-    <p> Your job posting has been saved. Remember that without a <a href="<?= site_url('users/signup') ?>">username</a> you can only retrieve your posting by using the same computer and the same browser. You can always <a href="<?= site_url('users/signup') ?>">create an account here</a>.</p>
+    <p>Your job posting has been saved. Remember that without a <a href="<?= site_url('users/signup') ?>">username</a> you can only retrieve your posting by using the same computer and the same browser. You can always <a href="<?= site_url('users/signup') ?>">create an account here</a>.</p>
   <? endif ?>
 </div>
 <div id="post-a-job">
