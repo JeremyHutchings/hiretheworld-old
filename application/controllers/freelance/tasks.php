@@ -388,7 +388,6 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
     }
 
-    //$data['processed_objects'] = $number_of_processed_users;
     //$data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
     //$data['view'] = 'emails/admin/cron-completed';
     //$data['subject'] = 'Job activity Cron Complete';
@@ -415,69 +414,46 @@ class Tasks extends CI_Controller {
     
     $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment'])) : array((int)$user_id);
     
-    $number_of_processed_users = 0;
 
-    foreach ($user_ids as $user_id)
+    $subscriptions = Subscription::getPendingSubscriptions($user_id, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
+
+    $send_emails = array();
+
+    foreach($subscriptions as $subscription)
     {
-      if($this->notification->userWantsEmail($user_id, '32'))
+      $this->Subscription->load($subscription);
+      $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
+
+      if( count($logEntries) && !in_array($this->Subscription->object_key, $send_emails) )
       {
-        $subscriptions = Subscription::getPendingSubscriptions($user_id, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
-        $sent_emails = array();
+        //Load the first log entry to the get the first comment
+        $logEntries = $logEntries->data;
+        $this->SystemLog->load($logEntries[0]);
 
-        foreach($subscriptions as $subscription)
-        {
-          $this->Subscription->load($subscription);
-          $logEntries = $this->Subscription->getLogEntries();
+        $logdata = json_decode($this->SystemLog->message_text);
 
-          $replies = array();
+        $this->job->read($this->Subscription->object_key);
+        $this->comment->read($logdata->comment_id);
+        $this->HTW_User->read($this->Subscription->user_id);
 
-          if(count($logEntries))
-          {
-            foreach($logEntries->data as $logEntry)
-            {
+        $data['recipients'] = $this->HTW_User->email_address;
+        $data['pending'] = true;
+        $data['user'] = $this->HTW_User;
+        $data['job'] = $this->job;
+        $data['log_data'] = $logdata;
+        $data['comment'] = $this->comment;
+        $data['subject'] = 'New message in your clarification board for "' . $this->job->_html->title . '"';
 
-              $this->SystemLog->load($logEntry);
+        sendMassEmail('emails/batch-job-first-comment', $data);
 
-              // Make sure we only process the logs that have been created after the subscription's last process time
-              if(strtotime($this->SystemLog->modified) >= strtotime($this->Subscription->processed) 
-                  && $this->SystemLog->object_key == $subscription->object_key
-                  && !in_array($this->SystemLog->object_key, $sent_emails))
-              {
-                //Keep track of which jobs we've sent the email for.
-                $sent_emails[] = $this->SystemLog->object_key;
-                
-                $logdata = json_decode($this->SystemLog->message_text);
-                
-                $this->job->clear();
-                $this->job->read($this->SystemLog->object_key);
-                $this->comment->clear();
-                $this->comment->read($logdata->comment_id);
-
-                $this->HTW_User->read($user_id);
-                $data['recipients'] = $this->HTW_User->email_address;
-                $data['pending'] = true;
-                $data['user'] = $this->HTW_User;
-                $data['job'] = $this->job;
-                $data['log_data'] = $logdata;
-                $data['comment'] = $this->comment;
-                $data['subject'] = 'New message in your clarification board for "' . $this->job->_html->title . '"';
-
-                sendMassEmail('emails/batch-job-first-comment', $data);
- 
-                //remove the subscription after we send the email.
-                $this->Subscription->remove($this->Subscription->id);                   
-              }         
-            }
-          }
-
-          $this->Subscription->setProcessed(true);
-        }
+        //remove the subscription after we send the email.
+        $this->Subscription->remove($this->Subscription->id);
+        $sent_emails[] = $this->Subscription->object_key;
       }
-      $number_of_processed_users++;
+
+      $this->Subscription->setProcessed(true);
     }
 
-
-   // $data['processed_objects'] = $number_of_processed_users;
    // $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
    // $data['view'] = 'emails/admin/cron-completed';
    // $data['subject'] = 'Job activity Cron Complete';

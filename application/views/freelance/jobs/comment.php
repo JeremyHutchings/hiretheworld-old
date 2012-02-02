@@ -53,7 +53,7 @@
         <? if ($comment->author()->owns($job, true)): ?>
           <? $label = 'holder-label' ?>
           <? $highlight = 'holder-highlight' ?>
-          <? $label_text = 'CONTEST HOLDER' ?>
+          <? $label_text = 'EMPLOYER' ?>
         <? endif ?>
         <? if ($comment->author()->isAdministrator()): ?>
           <? $label = 'admin-label' ?>
@@ -126,6 +126,13 @@
             <? else : ?>
               <?= form_hidden('parent_id', $comment->id) ?>
             <? endif ?>
+          <? if( !$this->auth_user->owns($job) ) : ?>
+            <!--<div id="anonymous-checkbox" class="span-12">
+              <?= form_label('Post anonymously?', $comment->id . '_anonymous') ?>
+              <?= form_checkbox('anonymous','yes', FALSE, 'id="' . $comment->id . '_anonymous"') ?>
+              <a href="#" id="filter-help" class="zenhelp" title="Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow HiretheWorld guidelines."></a>
+            </div>-->
+          <? endif ?>
             <div class="post-reply-btn prepend-small span-3 align-right prepend-top append-bottom">
               <a class="btn-post-comment action small" href="#">Submit</a>
             </div>
