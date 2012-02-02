@@ -724,11 +724,9 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns the example completed projects of the types given
+   * Returns the number of example completed projects of the types given
    *
    * @param array $typeIDs contest type ids
-   * @param int $limit the number of featured contest objects in the array
-   * @param int $offset for pagination
    * @return array :stdClass
    */
   public function countExampleProjects( $typeIds = null)
