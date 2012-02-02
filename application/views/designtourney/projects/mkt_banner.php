@@ -2,6 +2,8 @@
   <?
     $projectTypeName = $project->projectType()->name;
     $button_label = $project->projectType()->_html->name;
+    if($button_label=='Package Graphics')
+      $button_label='Packaging';
 
   ?>
   <? $winning_entry = $project->winners(1)->entry() ?>
