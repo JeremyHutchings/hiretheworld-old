@@ -117,6 +117,9 @@
       // success
       $this->obj->response = 1;
 
+      // also should unset any previous failure reason
+      unset($this->obj->reason);
+
       return true;
     } // function
 
@@ -180,7 +183,7 @@
 
       // switch to the next mode if the current query fails
       $status = $this->genericQuery($query, $params);
-      if (($status === false) && is_null($this->input->st) && ($this->input->state))
+      if (($status === false) && is_null($this->input->st) && is_null($this->input->state))
       {
         $status = $this->geonames($pMode + 1);
       }
