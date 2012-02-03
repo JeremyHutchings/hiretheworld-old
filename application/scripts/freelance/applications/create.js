@@ -64,6 +64,11 @@ $(function(){
 
   $('a#save-for-later').click(function(ev){
     ev.preventDefault();
+    var value = '';
+    $('input.currency').each(function(index, element) {
+      value = $(element).val().replace(/\,/g,'');
+      $(element).val( value );
+    });
     $('input[name="draft"]').val(1);
     $('form#application').ajaxSubmit({
       url: baseURL+'freelance/applications/ajaxSave',
@@ -78,6 +83,11 @@ $(function(){
 
   $('input[name="attachment"]').live('change', function(ev){
     ev.preventDefault();
+    var value = '';
+    $('input.currency').each(function(index, element) {
+      value = $(element).val().replace(/\,/g,'');
+      $(element).val( value );
+    });
     $('input[name="draft"]').val(1);
     $('form#application').ajaxSubmit({
       url: baseURL+'freelance/applications/ajaxSave',

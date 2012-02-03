@@ -300,7 +300,6 @@ class BaseModel extends CI_Model
     );
   }
 
-
   /**
    * counts records in model's table
    *
@@ -313,10 +312,7 @@ class BaseModel extends CI_Model
   {
     $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
-    //var_dump($filter);
-
     $index = 'count'.$filter['key'];
-
     if ( !isset($this->_custom_vars[$index]) )
     {
       foreach ( $filter['filter'] as $name => $value )
@@ -328,7 +324,6 @@ class BaseModel extends CI_Model
         ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
         ->get( $this->_table )->row()->cnt;
     }
-
     // Descendant classes could've set some extra joins and/or where conditions
     // before caling this function, so we need to remove them if we don't perform
     // the actual database request

@@ -592,9 +592,13 @@ class Candidate extends BaseModel
     // so we don't check here if this applicant has been rejected before.
     // Following functions will save the model so we don't need to call 'save' explicitly
     if( $draft )
+    {
       $this->saveDraft();
+    }
     else
+    {
       $this->apply();
+    }
 
     // If any contract terms were proposed - save them. This will also save current record once again.
     if( count($terms) > 0 ) $this->changeTerms($terms);
@@ -784,8 +788,11 @@ class Candidate extends BaseModel
     // Last activity date is now
     $this->activity_date = date('Y-m-d H:i:s');
 
+    //$entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
+
     // Save the record
     $ret = parent::save();
+    //echo $this->db->last_query();
 
     // update SystemProject model whenever the candidate model changes
     $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );

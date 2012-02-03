@@ -1,5 +1,13 @@
   <? $deleted = ($commentArray->deleted) ? 'deleted' : '' ?>
-  <? $anonymous = isset($commentArray->anonymous) ? $commentArray->anonymous : '' ?>
+  <? $anonymous = '';
+    if( isset($commentArray->anonymous) )
+    {
+       $anonymous = $commentArray->anonymous;
+    }
+    else
+    {
+      $anonymous = $job->isCommentAnonymous($commentArray->id);
+    } ?>
   <? $job_commentObject->clear(); ?>
   <? $comment = $job_commentObject->load($commentArray) ?>
   <?
@@ -127,11 +135,11 @@
               <?= form_hidden('parent_id', $comment->id) ?>
             <? endif ?>
           <? if( !$this->auth_user->owns($job) ) : ?>
-            <!--<div id="anonymous-checkbox" class="span-12">
+            <div id="anonymous-checkbox" class="span-12">
               <?= form_label('Post anonymously?', $comment->id . '_anonymous') ?>
               <?= form_checkbox('anonymous','yes', FALSE, 'id="' . $comment->id . '_anonymous"') ?>
               <a href="#" id="filter-help" class="zenhelp" title="Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow HiretheWorld guidelines."></a>
-            </div>-->
+            </div>
           <? endif ?>
             <div class="post-reply-btn prepend-small span-3 align-right prepend-top append-bottom">
               <a class="btn-post-comment action small" href="#">Submit</a>

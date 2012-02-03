@@ -244,7 +244,7 @@ class Tasks extends CI_Controller {
         $logEntries = $this->Subscription->getLogEntries( array('object_key'=>$this->Subscription->object_key) );
         $num_messages = array();
 
-        if(count($logEntries))
+        if(count($logEntries->data))
         {
           foreach($logEntries->data as $logEntry)
           {
@@ -297,12 +297,13 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-
+/*
     $data['processed_objects'] = $processed_subscriptions;
     $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Job activity Cron Complete';
     sendEmail($data, false);
+    */
   }
 
   /**
@@ -337,6 +338,10 @@ class Tasks extends CI_Controller {
       $log_data = json_decode($logEntry->message_text);
       $logs_array[$log_data->parent_id][] = $logEntry;
     }
+
+    echo '<pre>';
+    print_r($logs_array);
+    echo '</pre>';
 
     $processed_subscriptions = 0;
 
@@ -391,12 +396,13 @@ class Tasks extends CI_Controller {
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
-
+/*
     $data['processed_objects'] = $processed_subscriptions;
     $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Job activity Cron Complete';
     sendEmail($data, false);
+    */
   }
 
   /**
@@ -418,7 +424,6 @@ class Tasks extends CI_Controller {
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification', 'comment'));
     
     $subscriptions = Subscription::getPendingSubscriptions(null, 3, SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_first_comment']));
-    $send_emails = array();
     $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)
@@ -426,7 +431,7 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $logEntries = $this->Subscription->getLogEntries( array('object_key'=> $this->Subscription->object_key) );
 
-      if( count($logEntries) && !in_array($this->Subscription->object_key, $send_emails) )
+      if( count($logEntries->data) )
       {
         //Load the first log entry to the get the first comment
         $logEntries = $logEntries->data;
@@ -450,18 +455,18 @@ class Tasks extends CI_Controller {
 
         //remove the subscription after we send the email.
         $this->Subscription->remove($this->Subscription->id);
-        $sent_emails[] = $this->Subscription->object_key;
       }
 
       $this->Subscription->setProcessed(true);
       $processed_subscriptions++;
     }
 
-    $data['processed_objects'] = $processed_subscriptions;
+   /* $data['processed_objects'] = $processed_subscriptions;
     $data['user']->email_address = 'sasan.hezarkhani@hiretheworld.com';
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = 'Job activity Cron Complete';
     sendEmail($data, false); 
+    */
   }
 
   /*

@@ -461,6 +461,7 @@ class Subscription extends BaseModel
     // TODO: we should write sql to only pull in subscriptions that
     // haven't been run yet, but for now, we'll run through every
     // subscription record and test with function shouldRun
+
     $obj = new self();
     $table = $obj->_table;
 

@@ -867,12 +867,12 @@ class Job extends BaseProject
   public function numberOfCandidates($status = 'active')
   {
     $index = '_number_of_applications_'.$this->id.'_'.$status;
-    //if( !isset($this->_custom_vars[$index]) )
-    //{
+    if( !isset($this->_custom_vars[$index]) )
+    {
       $ci = &get_instance();
       $ci->load->model('candidate', 'application', true);
       $this->_custom_vars[$index] = $ci->application->count( array('job_id' => $this->id, 'status' => $status) );
-    //}
+    }
     return $this->_custom_vars[$index];
   }
 
@@ -1079,8 +1079,8 @@ class Job extends BaseProject
         $ci->load->model(array('Subscription', 'SystemLog'));
 
         // Subscire to activity and first comment emails
-        $ci->Subscription->add($this->owner()->id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
-        $ci->Subscription->add($this->owner()->id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id, 1);
+        $ci->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
+        $ci->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id, 1);
 
         // Approve Payment Method
         $ci->load->model_only('ProjectsPaymentMethod');
@@ -1170,6 +1170,13 @@ class Job extends BaseProject
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;
+  }
+
+
+  public function isCommentAnonymous($comment_id)
+  {
+  
+    return $this->db->select('anonymous')->where( array('job_id' => $this->id, 'comment_id'=> $comment_id) )->get('fr_job_comments')->row()->anonymous;
   }
 
   /**

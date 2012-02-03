@@ -221,7 +221,7 @@ class Applications extends CI_Controller {
    * @access protected
    * @return void
    */
-  protected function saveDraft()
+  protected function saveDraft( $isDraft = true )
   {
     $this->job->read($this->input->post('job_id'));
 
@@ -246,8 +246,10 @@ class Applications extends CI_Controller {
         $terms['delivery'] = $this->input->post('delivery');
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
+
       // Save draft application. If the file upload fails, the application will remain draft
-      $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, true );
+      $this->application->createNew( $this->job->id, $this->auth_user->id, $coverLetter, $terms, $isDraft );
+
 
       $ret = array(
         'success' => true,
@@ -329,7 +331,9 @@ class Applications extends CI_Controller {
     //$this->auth_user->addType('Provider');
 
     // Saving the application
-    $ret = $this->saveDraft();
+    $ret = $this->saveDraft( false );
+
+
     if( $ret['success'] )
     {
       // If there were no errors, release the application

@@ -1,9 +1,11 @@
 /**
- * Add Parent_id to comments, to keep track of replies
+ * Add Parent_id and thread_id to comments, to keep track of replies and comment threads
  * @integer
  * @default NULL
  */
-ALTER TABLE `comments` ADD COLUMN `parent_id` INT(11) NULL DEFAULT NULL  AFTER `id`;
+ALTER TABLE `comments` add column `thread_id` INT(11) NULL DEFAULT NULL AFTER `id` ;
+ALTER TABLE `comments` ADD COLUMN `parent_id` INT(11) NULL DEFAULT NULL  AFTER `thread_id`;
+
 
 /**
  * Comments table for job postings

@@ -41,8 +41,7 @@ class Comment extends BaseModel
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'chat_message'                => 140,   //A chat message has been sent. Check message text for job id, application id and sender id.
     'assignment_comment'          => 170,   //A comment has been left on a contract. Job id, Assignment id and sender id in message text
-    'question_posted'             => 180,   //A new question has been posted on a job. Job id is in the message text
-  );
+    );
 
   static $_ANONYMOUS_COMMENT_STATUS = array(
       'not_anonymous'     => 0,

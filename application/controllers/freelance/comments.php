@@ -134,7 +134,7 @@ class Comments extends CI_Controller {
       $this->load->model('notification', 'notification', true);
       
 
-      if(isset($this->comment->parent_id) and !empty($this->comment->parent_id))
+      if( isset($this->comment->parent_id) and !empty($this->comment->parent_id) )
       {
         if(!$anonymous)
         {
@@ -142,11 +142,7 @@ class Comments extends CI_Controller {
           $this->load->model('comment','parent_comment', true);
           $this->parent_comment->read($this->comment->parent_id);
 
-          // You are replying to yourself!
-          if($this->comment->user_id != $this->parent_comment->user_id)
-          {
-            $this->notification->jobCommentReply($this->comment,$this->parent_comment, $this->job);
-          }
+          $this->notification->jobCommentReply($this->comment,$this->parent_comment, $this->job);
         }
       }
       else
