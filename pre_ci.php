@@ -432,6 +432,9 @@
         case 301 :
         case 302 :
         {
+          // force a trailing slash onto all target urls
+          $target = preg_replace('/([^\/])$/', '$1/', $target);
+
           // run in QSA mode
           $target = (empty($request_qs)) ? $target : "$target?$request_qs";
 
@@ -518,7 +521,7 @@
    * @param   string
    * @param   string
    */
-  function pre_ci_run_db_routing_helper_modules($mode, $key, $target, $request_uri)
+  function pre_ci_run_db_routing_helper_modules(&$mode, $key, $target, $request_uri)
   {
     if (preg_match('/^:(\w+):(\w+)/', $target, $matches))
     {
