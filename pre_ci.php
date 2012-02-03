@@ -521,7 +521,7 @@
    * @param   string
    * @param   string
    */
-  function pre_ci_run_db_routing_helper_modules($mode, $key, $target, $request_uri)
+  function pre_ci_run_db_routing_helper_modules(&$mode, $key, $target, $request_uri)
   {
     if (preg_match('/^:(\w+):(\w+)/', $target, $matches))
     {
