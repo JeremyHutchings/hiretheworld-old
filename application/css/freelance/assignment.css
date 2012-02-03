@@ -116,18 +116,6 @@ img.badge {
  * Messages layout
  *
  ----------------------------------------*/
-.workroom .message-box {
-  padding: 10px 10px 10px 40px;
-  height: 150px;
-}
-
-.workroom .message-box textarea {
-  width: 680px;
-  float: left;
-  height: 80px;
-  padding: 0 22px 0 0;
-  margin-bottom: 3px;
-}
 
 .workroom .interview {
   padding: 20px 40px 0px 40px;
@@ -514,7 +502,7 @@ img.badge {
 }
 
 .workroom .t-file {
-  width: 300px;
+  width: 305px;
 }
 
 .workroom .t-expand {

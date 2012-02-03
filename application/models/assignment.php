@@ -100,6 +100,14 @@ class Assignment extends BaseProject
   }
 
   /**
+   * @return {string} the provider title of the assignment
+   */
+  public function project_get_name()
+  {
+    return $this->job()->project_get_name();
+  }
+
+  /**
    * returns a list of all assignments filtered by given parameters
    *
    * @param {array} $conditions : filters
@@ -358,6 +366,11 @@ class Assignment extends BaseProject
       return false;
   }
 
+  public function type()
+  {
+    return $this->job()->type();
+  }
+
   /**
    * Returns the amount of the final payment withhelf from the freelancer.
    *
@@ -478,7 +491,7 @@ class Assignment extends BaseProject
    * @param string $type 'short' by default
    * @return string
    */
-  public function terms($user, $type = 'short')
+  public function terms($user=null, $type = 'short')
   {
     switch( $type )
     {
@@ -505,6 +518,25 @@ class Assignment extends BaseProject
     }
   }
 
+  public function budget()
+  {
+    return $this->application()->bid('short');
+  }
+
+  public function name()
+  {
+    return empty($this->provider_title)?$this->job()->name():$this->provider_title;
+  }
+
+  public function getTypeIcon()
+  {
+    return $this->job()->getTypeIcon();
+  }
+
+  public function feedback($user_id, $source_id)
+  {
+    return $this->job()->feedback($user_id, $source_id);
+  }
   /**
    * returns the number of hours worked for a particular assignment
    *
@@ -684,7 +716,11 @@ class Assignment extends BaseProject
       $ret = $this->feedbackComments('client_comments');
     }
     return $ret;
+  }
 
+  public function owner()
+  {
+    return $this->getRelatedModel('job', 'job_id')->owner();
   }
 
   /**
@@ -716,8 +752,8 @@ class Assignment extends BaseProject
    */
   public function project_get_date()
   {
-    // date is not used
-    return null;
+    $date = (empty($this->end_date)) ? $this->start_date : $this->end_date;
+    return (empty($date)) ? $this->job()->project_get_date() : $date;
   }
 
   /**

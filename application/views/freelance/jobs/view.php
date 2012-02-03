@@ -28,7 +28,7 @@
         </ol>
         <hr/>
       <? endif ?>
-      
+
       <h3>Employer Facts</h3>
       <div class="span-6 last prepend-top">
         <? $country = $job->owner()->address()->country(); ?>
@@ -57,7 +57,7 @@
           </strong>
         </div>
         <div class="span-6 last prepend-top">
-          <a href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
         </div>
       </div>
     </div>
