@@ -667,7 +667,7 @@ class HTW_User extends BaseModel
   function defaultProfileOrder()
   {
     for($i=1;$i<=5;$i++){
-      $this->db->insert('users_profile_sections', array('user_id'=>$this->id, 'profile_section_id'=>$i, 'privacy_level_id'=>4, 'sort_order'=>$i));var_dump($this->db->last_query());
+      $this->db->insert('users_profile_sections', array('user_id'=>$this->id, 'profile_section_id'=>$i, 'privacy_level_id'=>4, 'sort_order'=>$i));
     }
   }
 
