@@ -55,7 +55,7 @@
         </div>
       </div>
       <? endfor ?>
-      <div class="span-5 right info-box">
+      <div class="right info-box">
         Contest Type: <?= $project->projectType()->name ?><br/>
         Cost: <?= money($project->combinedPrizeAmounts(), true) ?><br/>
         Entries: <?= $numEntries ?><br/>

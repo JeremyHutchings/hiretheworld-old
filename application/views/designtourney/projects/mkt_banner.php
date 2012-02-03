@@ -2,8 +2,6 @@
   <?
     $projectTypeName = $project->projectType()->name;
     $button_label = $project->projectType()->_html->name;
-    if($button_label=='Package Graphics')
-      $button_label='Packaging';
 
   ?>
   <? $winning_entry = $project->winners(1)->entry() ?>
@@ -46,7 +44,7 @@
         <? else: ?>
           <? $name_plural = $name.'s'; ?>
         <? endif ?>
-        <? if( $name == 'package graphics' ): ?>
+        <? if( $name == 'packaging' ): ?>
           <a href="<?= site_url('packaging-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>
         <? elseif( $name == 'web page'): ?>
           <a href="<?= site_url('website-design') ?>">see more <?= $name_plural ?> designed for happy customers</a>

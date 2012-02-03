@@ -22,7 +22,7 @@
         $example_contest_runner_1 = "/mkt/images/how-it-works/contests/samples/205-3.png";
         $example_contest_runner_2 = "/mkt/images/how-it-works/contests/samples/205-4.png";
         break;
-      case 'Package Graphics' :
+      case 'Packaging' :
       case 'Print' :
       case 'Stationery' :
         $mkt_designs = $this->project->mktProjects($projectTypeName);
