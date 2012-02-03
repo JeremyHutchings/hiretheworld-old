@@ -86,7 +86,7 @@
 
       if ($bar_px[$key] < $bar_minlength)
       {
-        $bar_borrowed += ($bar_minlength - $value);
+        $bar_borrowed += ($bar_minlength - $bar_px[$key]);
         $bar_px[$key] = $bar_minlength;
       }
 
