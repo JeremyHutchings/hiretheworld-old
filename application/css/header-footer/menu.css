@@ -129,6 +129,9 @@
   border-bottom: none;
 }
 
+/* Make sure the login text is white */
+a#login {color: #fff;}
+
 /* Specific properties on the profile menu arrow image */
 .navbar .menu img.nav-arrow {
   padding-right: 11px;

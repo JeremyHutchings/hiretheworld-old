@@ -107,4 +107,16 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
+
+  /**
+   * process files pending S3 upload
+   */
+  function sendFilesToS3($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+    
+    redirect('files/sendToS3');
+  }
 }

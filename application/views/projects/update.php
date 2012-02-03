@@ -4,8 +4,8 @@
   </head>
 <body>
 <? endif ?>
-<?= form_hidden('expand-img', site_url('application/images/expand.png')) ?>
-<?= form_hidden('collapse-img', site_url('application/images/collapse.png')) ?>
+<?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
+<?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
 <!-- BEGIN CONTENT -->
 <div id="post-data" class="hidden"><?= $postdata ?></div>
 <div id="this-page" class="hidden"><?= $thispage ?></div>
@@ -52,7 +52,7 @@
           case 'Design Contest' :
             $icon_src = site_url('application/images/icon-contests-design.png');
             $icon_alt = $contest_type_string;
-            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/entries/' . $proj->obj->id);
+            $proj_url = site_url('designtourney/project/' . url_title($proj->project_name) . '/' . $proj->obj->id);
             $submit_url = site_url('designtourney/entries/add/' . $proj->obj->id);
             break;
           case 'Idea Contest' :
@@ -182,7 +182,7 @@
           <div class="prepend-top span-13 last hidden public-description">
             <?= nl2br($proj->obj->_html->public_description) ?>
           </div>
-          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" alt="" />
+          <img src="<?= site_url('application/images/icon/expand.png') ?>" class="description-toggler" alt="" />
         </div>
       <? else: ?>
         <div class="span-13">
@@ -234,7 +234,7 @@
           <div class="prepend-top span-13 last hidden public-description">
             <?= nl2br($proj->obj->_html->description) ?>
           </div>
-          <img src="<?= site_url('application/images/expand.png') ?>" class="description-toggler" alt="" />
+          <img src="<?= site_url('application/images/icon/expand.png') ?>" class="description-toggler" alt="" />
         </div>
       <? endif ?>
     </div>

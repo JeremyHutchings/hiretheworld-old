@@ -26,7 +26,7 @@ class Entries extends CI_Controller {
       if( $this->auth_user->entriesPerProject( $this->project, true ) >= 10 )
       {
         $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
-        redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+        redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/');
         exit;
       }
     }
@@ -44,27 +44,29 @@ class Entries extends CI_Controller {
     if( $this->project->ended() )
     {
       $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
-      redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/');
       return;
     }
-    elseif( $this->project->has('nda') )
+    elseif( !$this->auth_user->canView($this->project) )
     {
       if( !$this->auth_user->loggedIn() )
       {
         $this->session->set_usermsg(3, 'This contest is Private. You must be logged in to submit an entry');
         redirect('users/login');
+        return;
       }
       elseif( !$this->auth_user->signedNDA($this->project) )
       {
         $this->session->set_usermsg(3, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
         redirect('designtourney/projects/nda/'.$this->project->id);
+        return;
       }
-      return;
+     // return;
     }
     elseif( $this->auth_user->owns($this->project) )
     {
       $this->session->set_usermsg(4, 'Sorry, you can not submit entries to your own project.');
-      redirect('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+      redirect('designtourney/project/'.url_title($this->project->name).'/'.$this->project->id.'/');
       return;
     }
 
@@ -251,11 +253,11 @@ class Entries extends CI_Controller {
       ini_set('memory_limit', $memory_limit);
       $contents = file_get_contents($original);
 
-      if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_extension($original)) )
+      if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_info($original)) )
       {
         unlink($original);
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
-        $this->history->push('designtourney/project/'.url_title($this->project->name).'/entries/'.$this->entry->project_id);
+        $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
       }
       // restore old memory limit to make sure we don't leak
       ini_set('memory_limit', $old_memory_limit);
@@ -279,7 +281,7 @@ class Entries extends CI_Controller {
       $this->load->model('project', 'project', true);
       $this->project->read($this->entry->project_id);
 
-      redirect('designtourney/project/' . url_title($this->project->name) . '/entries/' . $this->project->id . '/');
+      redirect('designtourney/project/' . url_title($this->project->name) . '/' . $this->project->id . '/');
       return;
     }
 
@@ -430,7 +432,7 @@ class Entries extends CI_Controller {
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
       $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
       $this->load->library('s3');
-      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_extension($original)) )
+      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_info($original)) )
         unlink($original);
 
       $this->load->model('notification', 'notification', true);
@@ -477,7 +479,7 @@ class Entries extends CI_Controller {
       $this->entry->save();
 
       $this->session->set_usermsg(2, "You have successfully $action your entry.");
-      redirect('designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project_id);
+      redirect('designtourney/project/'.url_title($this->entry->project()->name).'/'.$this->entry->project_id);
     }
 
   }

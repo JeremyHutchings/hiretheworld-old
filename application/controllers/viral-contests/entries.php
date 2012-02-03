@@ -29,11 +29,12 @@ class Entries extends CI_Controller
       $source = 'total';
     else
       $source = vt_entry::sourceType($this->input->get('source'));
+    $type = $this->input->get('type');
     while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
     {
       $formatted_date = date('M j, Y', strtotime($time));
       $values['points'] = $this->entry->points($this->input->get('type'), $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source);
-      $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), null, $source);
+      $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), $type, $source);
       $values['max_rank'] = $this->entry->contest()->numberOfVideos('approved');
       $stats[$formatted_date] = $values;
       $time = date("Y-m-d", strtotime($time.'+1 day'));
@@ -214,12 +215,43 @@ class Entries extends CI_Controller
   {
     if ( $this->auth_user->exists() )
     {
+      if($this->input->post('body'))
+      {
+        $this->load->model('comment', 'comment', true);
+        $this->entry->read( $this->input->post('entry_id') );
+        $this->comment->body = $this->input->post('body');
+        $this->comment->user_id = $this->auth_user->id;
+        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->toVideo( $this->entry );
+
+        //Youtube
+        $this->load->library('youtube');
+        $this->youtube->addComment($this->entry->identifier,
+                                    'Comment from HiretheWorld by ' . $this->auth_user->user_name . ': ' . "\r\n" . $this->input->post('body'));
+      }
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before commenting.');
+      redirect('users/login/');
+    }
+  }
+
+  function deleteComment()
+  {
+    if ( $this->auth_user->exists() )
+    {
       $this->load->model('comment', 'comment', true);
-      $this->entry->read( $this->input->post('entry_id') );
-      $this->comment->body = $this->input->post('body');
-      $this->comment->user_id = $this->auth_user->id;
-      $this->comment->date = date('Y-m-d H:i:s');
-      $this->comment->toVideo( $this->entry );
+      $this->comment->read( $this->input->post('comment_id') );
+      if($this->auth_user->isModerator() or $this->auth_user->id == $this->comment->user_id)
+      {
+        $this->comment->delete();
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Sorry, you cannot delete this comment.');
+        redirect('users/login'); // checked message and aware of problems
+      }
     }
     else
     {
@@ -230,10 +262,16 @@ class Entries extends CI_Controller
 
   function comments($id)
   {
+    $CI = &get_instance();
     $this->entry->read($id);
     $this->load->model('comment', 'comment', true);
     $data['comments'] = $this->comment->videos($this->entry);
-    $data['data'] = json_encode($data['comments']);
+    $data['data'] = json_encode(array('comments'  => $data['comments'],
+                                      'user_id'   => $this->auth_user->id,
+                                      'owner'     => $this->entry->contest()->user_id,
+                                      'bucket'    => $CI->config->item('container_bucket'),
+                                      'time'      => time()
+                                      ));
     $this->load->view('ajax-response', $data);
   }
 

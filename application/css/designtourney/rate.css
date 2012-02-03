@@ -44,35 +44,35 @@
 #entries .stars5-big {
     margin: 4px 0 0 0;
     width:139px;
-    background-image: url("/application/images/projects/5stars-big.png"); height:24px; background-repeat: no-repeat;
+    background-image: url("/application/images/stars/stars-5.png"); height:24px; background-repeat: no-repeat;
     float:left;
 }
 
 #entries .stars4-big {
     margin: 4px 0 0 0;
     width:139px;
-    background-image: url("/application/images/projects/4stars-big.png"); height:24px; background-repeat: no-repeat;
+    background-image: url("/application/images/stars/stars-4.png"); height:24px; background-repeat: no-repeat;
     float:left;
 }
 
 #entries .stars3-big {
     margin: 4px 0 0 0;
     width:139px;
-    background-image: url("/application/images/projects/3stars-big.png"); height:24px; background-repeat: no-repeat;
+    background-image: url("/application/images/stars/stars-3.png"); height:24px; background-repeat: no-repeat;
     float:left;
 }
 
 #entries .stars2-big {
     margin: 4px 0 0 0;
     width:139px;
-    background-image: url("/application/images/projects/2stars-big.png"); height:24px; background-repeat: no-repeat;
+    background-image: url("/application/images/stars/stars-2.png"); height:24px; background-repeat: no-repeat;
     float:left;
 }
 
 #entries .stars1-big {
     margin: 4px 0 0 0;
     width:139px;
-    background-image: url("/application/images/projects/1stars-big.png"); height:24px; background-repeat: no-repeat;
+    background-image: url("/application/images/stars/stars-1.png"); height:24px; background-repeat: no-repeat;
     float:left;
 }
 

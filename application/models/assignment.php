@@ -43,6 +43,7 @@ class Assignment extends BaseProject
     'assignment_comment'      => 170,   //A comment has been left on the contract
     'assignment_ended'        => 180    //An assignment related to this job has ended. Check message text for job id.
   );
+
   /**
    * calls parent constructor to construct a table named fr_assignments
    */
@@ -97,6 +98,14 @@ class Assignment extends BaseProject
     }
 
     return $conditions;
+  }
+
+  /**
+   * @return {string} the provider title of the assignment
+   */
+  public function project_get_name()
+  {
+    return $this->job()->project_get_name();
   }
 
   /**
@@ -358,6 +367,11 @@ class Assignment extends BaseProject
       return false;
   }
 
+  public function type()
+  {
+    return $this->job()->type();
+  }
+
   /**
    * Returns the amount of the final payment withhelf from the freelancer.
    *
@@ -478,7 +492,7 @@ class Assignment extends BaseProject
    * @param string $type 'short' by default
    * @return string
    */
-  public function terms($user, $type = 'short')
+  public function terms($user=null, $type = 'short')
   {
     switch( $type )
     {
@@ -505,6 +519,25 @@ class Assignment extends BaseProject
     }
   }
 
+  public function budget()
+  {
+    return $this->application()->bid('short');
+  }
+
+  public function name()
+  {
+    return empty($this->provider_title)?$this->job()->name():$this->provider_title;
+  }
+
+  public function getTypeIcon()
+  {
+    return $this->job()->getTypeIcon();
+  }
+
+  public function feedback($user_id, $source_id)
+  {
+    return $this->job()->feedback($user_id, $source_id);
+  }
   /**
    * returns the number of hours worked for a particular assignment
    *
@@ -684,7 +717,11 @@ class Assignment extends BaseProject
       $ret = $this->feedbackComments('client_comments');
     }
     return $ret;
+  }
 
+  public function owner()
+  {
+    return $this->getRelatedModel('job', 'job_id')->owner();
   }
 
   /**
@@ -716,8 +753,10 @@ class Assignment extends BaseProject
    */
   public function project_get_date()
   {
-    // date is not used
-    return null;
+    $date = empty($this->end_date)? $this->start_date : $this->end_date;
+    if(empty($date)) 
+      return $this->job()->project_get_date();
+    return $date;
   }
 
   /**
