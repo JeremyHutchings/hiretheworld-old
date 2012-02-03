@@ -6,7 +6,7 @@
   /**
    * design contest entries
    */
-  function db_routing_handler_brief($mode, $key, $target, $request_uri)
+  function db_routing_handler_brief(&$mode, $key, $target, $request_uri)
   {
     // only handle 301 and 302 redirects
     switch ($mode)
@@ -27,17 +27,22 @@
       if ($result)
       {
         $row = mysql_fetch_assoc($result, MYSQL_ASSOC);
+        if ($row)
+        {
+          $contest_name = $row['dname'];
+          $type_name = $row['tname'] . ' design';
 
-        $contest_name = $row['dname'];
-        $type_name = $row['tname'] . ' design';
+          $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+          $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
 
-        $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
-        $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+          $url = "$type_name/contests/$contest_name/$project_id";
+          return $url;
+        }
 
-        $url = "$type_name/contests/$contest_name/$project_id";
-        return $url;
       }
 
+      $mode = 302;
+      return 'browse/Design-Contests~(DESIGN)';
     }
 
     return false;
@@ -46,7 +51,7 @@
   /**
    * design contest entries
    */
-  function db_routing_handler_entries($mode, $key, $target, $request_uri)
+  function db_routing_handler_entries(&$mode, $key, $target, $request_uri)
   {
     // only handle 301 and 302 redirects
     switch ($mode)
@@ -67,19 +72,24 @@
       if ($result)
       {
         $row = mysql_fetch_assoc($result, MYSQL_ASSOC);
+        if ($row)
+        {
+          $contest_name = $row['name'];
+          $designer_name = $row['user_name'];
+          $type_name = $row['tname'] . ' design';
 
-        $contest_name = $row['name'];
-        $designer_name = $row['user_name'];
-        $type_name = $row['tname'] . ' design';
+          $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
+          $designer_name = pre_ci_run_db_routing_helper_url_segment($designer_name);
+          $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
 
-        $contest_name = pre_ci_run_db_routing_helper_url_segment($contest_name);
-        $designer_name = pre_ci_run_db_routing_helper_url_segment($designer_name);
-        $type_name = pre_ci_run_db_routing_helper_url_segment($type_name);
+          $url = "$type_name/contests/$contest_name/$designer_name/entry/$entry_id";
+          return $url;
+        }
 
-        $url = "$type_name/contests/$contest_name/$designer_name/entry/$entry_id";
-        return $url;
       }
 
+      $mode = 302;
+      return 'browse/Design-Contests~(DESIGN)';
     }
 
     return false;
