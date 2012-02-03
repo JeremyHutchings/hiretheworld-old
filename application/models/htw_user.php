@@ -1423,7 +1423,7 @@ class HTW_User extends BaseModel
         ->join('skills', 'skills.id=users_skills.skill_id', 'left')
         ->join('users_badges', 'users_badges.user_id=users.id', 'left')
         ->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
-        ->where('users.private', 1)
+        ->where('users.private', 0)
         ->group_by('users.id')
         ->order_by('users_badges.badge_id', 'desc')
         ->order_by('users.rating_weight_provider', 'desc')
@@ -1433,7 +1433,7 @@ class HTW_User extends BaseModel
       // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
     }
-echo $this->db->last_query();
+
     return $this->$index;
   }
 
@@ -1462,7 +1462,7 @@ echo $this->db->last_query();
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('users_types', 'users_types.user_id=users.id')
         ->join('skills', 'skills.id=users_skills.skill_id', 'left')
-        ->where('users.private', 1)
+        ->where('users.private', 0)
         ->get()->row()->num;
 
       $this->_custom_vars[$index] = true;
