@@ -990,6 +990,7 @@ class Assignments extends CI_Controller {
           // get post values
           $amount = $this->input->post('amount');
           $note = $this->input->post('note');
+          $note = strip_tags($note);
 
           $this->invoice->clear();
           $this->invoice->setRawAmount($this->assignment, $amount);
@@ -1051,6 +1052,7 @@ class Assignments extends CI_Controller {
           // get post values
           $amount = $this->input->post('amount');
           $note = $this->input->post('note');
+          $note = strip_tags($note);
 
           $this->invoice->clear();
           $this->invoice->setRawAmount($this->assignment, $amount);
@@ -1104,8 +1106,9 @@ class Assignments extends CI_Controller {
       {
 /// *************************** PAYMENT REQUEST GOES HERE ***********************
 
-        $note = $this->input->post('note');
         $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
 
         $this->invoice->clear();
         $this->invoice->setRawAmount($this->assignment, $amount);
@@ -1155,8 +1158,9 @@ class Assignments extends CI_Controller {
       {
 /// *************************** ESCROW REQUEST GOES HERE ***********************
 
-        $note = $this->input->post('note');
         $amount = $this->input->post('amount');
+        $note = $this->input->post('note');
+        $note = strip_tags($note);
 
         $this->invoice->clear();
         $this->invoice->setRawAmount($this->assignment, $amount);
@@ -1283,13 +1287,15 @@ class Assignments extends CI_Controller {
         return;
       }
 
+      $this->load->helper('encoding');
+
       $amount = $transaction_pair[0]->debit;
       $amounts = $this->totalAmountParts($this->assignment, $amount);
 
       $this->payments_data($data, $this->assignment);
 
       $data['amounts'] = $amounts;
-      $data['note'] = $transaction_pair[0]->note;
+      $data['note'] = _htmltransform($transaction_pair[0]->note);
       $data['transaction_id'] = $transaction_id;
 
       $data['assignment'] = $this->assignment;
@@ -1466,6 +1472,7 @@ class Assignments extends CI_Controller {
       }
 
       $note = $this->input->post('note');
+      $note = strip_tags($note);
 
       $this->load->helper('email');
       $user = new stdClass();
@@ -1538,6 +1545,7 @@ class Assignments extends CI_Controller {
       $this->invoice->save();
 
       $note = $this->input->post('note');
+      $note = strip_tags($note);
 
       $this->load->helper('email');
       $user = new stdClass();

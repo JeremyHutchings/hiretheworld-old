@@ -20,7 +20,7 @@
           $invoice->load($invoice_data);
 
           $modified = $invoice->modified;
-          $note = $invoice->note;
+          $note = $invoice->_html->note;
 
           $action_field = '';
           $action = '';
