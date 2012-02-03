@@ -339,10 +339,6 @@ class Tasks extends CI_Controller {
       $logs_array[$log_data->parent_id][] = $logEntry;
     }
 
-    echo '<pre>';
-    print_r($logs_array);
-    echo '</pre>';
-
     $processed_subscriptions = 0;
 
     foreach($subscriptions as $subscription)

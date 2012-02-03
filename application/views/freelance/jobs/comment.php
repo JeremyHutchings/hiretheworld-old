@@ -24,7 +24,7 @@
       $header_span =  'span-17';
       $reply_box_span = 'span-18';
       $parent_anonymous = isset($parent->anonymous) ? $parent->anonymous : '';
-      $parent = $job_parentObject->load($parent);
+      $parent = $job_parentObject->read($comment->parent_id);
     }
     else
     {
@@ -129,11 +129,8 @@
             <?= form_textarea('body', '', 'class="' . $reply_box_span . ' chat box"') ?>
             <?= form_hidden('job_id',$job->id) ?>
             <?= form_hidden('user_id',$this->auth_user->id) ?>
-            <? if($comment->parent_id != null) : ?>
-              <?= form_hidden('parent_id', $comment->parent_id) ?>
-            <? else : ?>
-              <?= form_hidden('parent_id', $comment->id) ?>
-            <? endif ?>
+            <?= form_hidden('thread_id', $thread_id) ?>
+            <?= form_hidden('parent_id', $comment->id) ?>
           <? if( !$this->auth_user->owns($job) ) : ?>
             <div id="anonymous-checkbox" class="span-12">
               <?= form_label('Post anonymously?', $comment->id . '_anonymous') ?>

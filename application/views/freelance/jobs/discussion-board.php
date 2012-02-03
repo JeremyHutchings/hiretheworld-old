@@ -1,4 +1,4 @@
-<div class="content" id="discussion-board">
+<div id="discussion-board">
   <hr />
     <div class="span-24">
       <div class="span-16">
@@ -49,11 +49,11 @@
   <? else : ?>    
     <? foreach($job_comments as $comment): ?>
       <? $job_commentObject->clear(); $commentModel = $job_commentObject->load($comment); $commentModel->id = $comment->id; ?>
-      <?= $this->load->view('jobs/comment', array('commentArray'=>$comment,'job'=>$job, 'reply'=> false)) ?>
+      <?= $this->load->view('jobs/comment', array('commentArray'=>$comment,'job'=>$job, 'reply'=> false, 'thread_id' => $comment->id)) ?>
       <? $replies = $commentModel->getChildren($this->auth_user->isAdministrator());
         if(count($replies) > 0) :
             foreach($replies as $reply) : ?>
-             <?= $this->load->view('jobs/comment', array('commentArray'=>$reply, 'parent'=>$comment, 'job'=>$job,'reply'=>true)) ?>
+             <?= $this->load->view('jobs/comment', array('commentArray'=>$reply, 'parent'=>$comment, 'job'=>$job,'reply'=>true, 'thread_id' => $comment->id)) ?>
            <? endforeach ?>
         <? endif ?>
     <? endforeach ?>

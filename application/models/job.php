@@ -1219,7 +1219,7 @@ class Job extends BaseProject
   {
     if( !isset($this->_custom_vars['_comments']) )
     {
-      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.parent_id' => null);
+      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.thread_id' => null);
       if (!$isAdmin)
       {
         $conditions['comments.deleted'] = 0;

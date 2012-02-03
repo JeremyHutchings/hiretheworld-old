@@ -14,6 +14,8 @@ class Comment extends BaseModel
   /** @var integer comment id */
   var $id;
   /** @var integer */
+  var $thread_id;
+  /** @var integer */
   var $parent_id;
   /** @var integer */
   var $user_id;
@@ -186,7 +188,7 @@ class Comment extends BaseModel
     {
       $this->db->where(array('comments.deleted'=> 0));
     }
-    return $this->db->where(array('parent_id'=>$this->id))->order_by('date','asc')->get('comments')->result();
+    return $this->db->where( array('thread_id'=>$this->id) )->order_by('date','asc')->get('comments')->result();
   }
 
    /**

@@ -110,7 +110,7 @@ class Comments extends CI_Controller {
     }
 
     $this->comment->populate( $this->input );
-    if($this->job->exists() && $this->job->isVisible())
+    if( $this->job->exists() and $this->job->isVisible() )
     {
       //Save the comment!
       $anonymous = ($this->input->post('anonymous') == 'yes');
@@ -118,10 +118,7 @@ class Comments extends CI_Controller {
 
       //subscribe to this comment thread
       $this->load->model(array('Subscription','SystemLog'));
-
-      //subscribe to the parent if there is any.
-      $object_key = ($this->comment->parent_id != null) ? $this->comment->parent_id : $this->comment->id;
-      $this->Subscription->add($this->comment->user_id, 'Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $object_key, 1);
+      $this->Subscription->add($this->comment->user_id, 'Comment', SystemLog::getMessageOffset('Comment', Comment::$_LOG_TYPES['comment_reply']), $this->comment->id, 1, true);
 
       //subscribe to the job to get the activity emails
       //if not already subscribed
