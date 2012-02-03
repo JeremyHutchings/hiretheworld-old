@@ -31,31 +31,31 @@
 }
 
 #setting-form label,
-#password-form label { 
+#password-form label {
   width: 194px;
   float: left;
   text-align: right;
-  margin-right: 10px; 
-  padding-top: 5px; 
+  margin-right: 10px;
+  padding-top: 5px;
   padding-bottom: 5px;
 }
 
-#preferences-form label.days { 
+#preferences-form label.days {
   width: 248px;
 }
 
-#preferences-form a.filter-label { 
+#preferences-form a.filter-label {
   display: block;
   float: left;
   width: 258px;
 }
 
-#preferences-form label { 
+#preferences-form label {
   display: block;
   width: 259px;
   float: left;
-  margin-left: 10px; 
-  padding-top: 5px; 
+  margin-left: 10px;
+  padding-top: 5px;
   padding-bottom: 5px;
 }
 
@@ -90,13 +90,13 @@
   padding-top: 5px;
 }
 
-#setting-form #private-profile {
+#setting-form #private-profile, #setting-form #show-name {
   margin-top: 5px;
   display: inline-block;
   vertical-align: top;
   cursor: default;
 }
 
-#preferences-form .days strong {  
+#preferences-form .days strong {
   padding-bottom: 5px;
 }

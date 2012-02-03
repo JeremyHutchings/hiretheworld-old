@@ -27,7 +27,7 @@ class SystemMessage extends BaseModel
     'complete_profile' => array(
       'id' => 3,
       'sticky' => false,
-      'message' => 'Increase the chance of getting an interview by <a href = "/freelancer-profile">Completing your profile</a>'
+      'message' => 'Increase the chance of getting an interview by <a href = "/profile">Completing your profile</a>'
     ),
     // check if user has completed the path to freelance on dashboard
     // 4 is a bad number, skip it!

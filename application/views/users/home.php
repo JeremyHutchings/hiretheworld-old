@@ -233,7 +233,7 @@
               <div class="contract">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    <img src="<?= $person->avatar() ?>" class="avatar" alt="" />
+                    <img src="<?= $person->avatar(40) ?>" class="avatar" alt="" />
 
                     <? $badge = $person->htwApproved(); ?>
                     <? if( $badge ): ?>

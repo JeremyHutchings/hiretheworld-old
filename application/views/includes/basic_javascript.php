@@ -13,7 +13,7 @@
     'jquery/dropdown.js',
     'jquery/fallr.js',
     'jquery/form.js',
-    'jquery/autoresize.js',
+    'jquery/jquery.autoresize.js',
     'HTW/login-dropdown.js',
     'HTW/main.js',
     'HTW/navbar.js',

@@ -238,7 +238,7 @@ $(function() {
     var rank = image.nextAll('input[name="rank"]').val();
     $(".video-interact .rank").html("Rank: " + rank);
     var username = image.nextAll('input[name="user"]').val();
-    $(".video-interact .user").html('<a href="' + $("#base_url").val() + "freelancer-profile/" + username + '/">' + username + "</a>");
+    $(".video-interact .user").html('<a href="' + $("#base_url").val() + "profile/" + username + '/">' + username + "</a>");
     var date = image.nextAll('input[name="date"]').val();
     $(".video-interact .date").html(date);
     var rating = image.nextAll('input[name="rating"]').val();

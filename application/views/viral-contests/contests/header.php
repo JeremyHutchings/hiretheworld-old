@@ -6,7 +6,7 @@
       <div class="span-16">
         Held by:
         <span itemprop="performers" itemscope="itemscope" itemty;e="http://schema.org/Person">
-          <a itemprop="url" rel="author" href="<?= site_url( 'employer-profile/'.$contest->owner()->user_name ) ?>">
+          <a itemprop="url" rel="author" href="<?= site_url( 'profile/'.$contest->owner()->user_name ) ?>">
             <span itemprop="name"><?= $contest->owner()->displayName() ?></span>
           </a>
         </span>
@@ -15,24 +15,24 @@
       <div class="span-24">
         <ul id="tabs" class="buttons dark-grey">
           <li class="<?= $page == 'entries' ? 'current' : '' ?> first">
-            <a href="<?= HTW.'viral-contests/contests/entries/'.$contest->id ?>">Entries</a>
+            <a href="<?= site_url('viral-contests/contests/entries/'.$contest->id) ?>">Entries</a>
           </li>
           <li class="<?= $page == 'brief' ? 'current' : '' ?>">
-            <a href="<?= HTW.'viral-contests/contests/brief/'.$contest->id ?>">Brief</a>
+            <a href="<?= site_url('viral-contests/contests/brief/'.$contest->id) ?>">Brief</a>
           </li>
           <? if ( $this->auth_user->owns($contest) ): ?>
             <li class="<?= ( $page == 'approve-pitches' or $page == 'approve-videos' or $page == 'client-analytics' ) ? 'current' : '' ?>">
-              <a href="<?= HTW.'viral-contests/contests/approve-videos/'.$contest->id ?>">Admin</a>
+              <a href="<?= site_url('viral-contests/contests/approve-videos/'.$contest->id) ?>">Admin</a>
             </li>
           <? else: ?>
             <? if ( $this->auth_user->hasJoined($contest) ): ?>
               <li class="<?= $page == 'my-pitches' ? 'current' : '' ?>">
-                <a href="<?= HTW.'viral-contests/contests/my-pitches/'.$contest->id ?>">My Entries</a>
+                <a href="<?= site_url('viral-contests/contests/my-pitches/'.$contest->id) ?>">My Entries</a>
               </li>
             <? endif ?>
           <? endif ?>
           <li class="<?= $page == 'leaderboards' ? 'current' : '' ?> last">
-              <a href="<?= HTW.'viral-contests/contests/leaderboards/'.$contest->id ?>">Leaderboards</a>
+              <a href="<?= site_url('viral-contests/contests/leaderboards/'.$contest->id) ?>">Leaderboards</a>
           </li>
         </ul>
         <div class="social-links right">

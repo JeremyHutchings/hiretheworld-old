@@ -29,17 +29,19 @@ class Portfolio extends BaseModel
   /** @var integer */
   var $featured;
 
+  public static $_FILE_THUMB_BUCKET = 'portfolio-images/thumbs';
+
   /** portfolio constructor */
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'portfolio';
+    $this->_table = 'portfolio_item';
   }
 
   /**
    * Returns a featured portfolio item of the given user.
    * If there is no featured item - returns the latest portfolio item.
-   * If the portfolio is empty - returns false.
+   * If the portfolio is empty - returns an empty item.
    *
    * @param {mixed} $owner : portfolio owner user object or integer id
    *
@@ -52,37 +54,42 @@ class Portfolio extends BaseModel
 
     $ci = & get_instance();
     $ci->load->model('portfolio');
-    
+
     // Trying to find a featured item
     $conditions = array('user_id' => $ownerId, 'deleted' => 0, 'featured' => 1);
     $cnt = $ci->portfolio->count( $conditions );
-    if( $cnt > 0 ) $ci->portfolio->read($conditions);
+    if( $cnt > 0 )
+    {
+      $data = $ci->portfolio->get($conditions, array('ddate' => 'DESC'));
+      $ci->portfolio->load($data[rand(0, $cnt-1)]);
+    }
     else
     {
       // No featured items? Is there any item in this portfolio?
       $conditions = array('user_id' => $ownerId, 'deleted' => 0);
       $cnt = $ci->portfolio->count($conditions);
-      if( $cnt > 0 ) 
+      if( $cnt > 0 )
       {
         $ci->db->limit(1);
         $data = $ci->portfolio->get($conditions, array('ddate' => 'DESC'));
         $ci->portfolio->load($data[0]);
       }
-      else return false;
+      else $ci->portfolio->clear();
     }
 
     return $ci->portfolio;
   }
 
   /**
-   * Returns the file corresponding to the job. @todo unverified
+   * Returns the file corresponding to the current portfolio item.
+   * Ignores all the previous (deleted) files
    *
-   * @return $this->_custom_vars[$index] @todo unverified
+   * @return {object} file model object
    */
   public function file()
   {
-    $index = '_file_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    $index = '_file_portfolio_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
       $ci = & get_instance();
       $file = $ci->load->model_temp('file');
@@ -90,7 +97,7 @@ class Portfolio extends BaseModel
       $this->_custom_vars[$index] = $file;
     }
     return $this->_custom_vars[$index];
-  }  
+  }
 
   /**
    * soft-delete current portfolio item
@@ -100,7 +107,7 @@ class Portfolio extends BaseModel
     $this->deleted = 1;
     return $this->save();
   }
-  
+
   /**
    * Makes current portfolio item featured.
    * All the other items of the same portfolio will become not featured.
@@ -112,8 +119,8 @@ class Portfolio extends BaseModel
     $this->save();
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -157,5 +164,5 @@ class Portfolio extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
