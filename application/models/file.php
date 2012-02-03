@@ -249,6 +249,45 @@ class File extends BaseModel
   }
 
   /**
+   * uploads the file passed along with the form data
+   */
+  public static function bulkUpload($field, $source, $purpose, $allowedTypes = '*')
+  {
+      $file_array = $_FILES[$field];
+      $response_list = array(
+        'success' => array(),
+        'file'    => array(
+          'link'    => array(),
+          'id'      => array(),
+          'name'    => array()
+        )
+      );
+      for ($i = 0; $i < count($file_array['tmp_name']); $i++)
+         {
+            // Give it a name not likely to already exist!
+            $pseudo_field_name = '_psuedo_'. $field .'_'. $i;
+            // Mimick the file
+            $_FILES[$pseudo_field_name] = array(
+               'name' => $file_array['name'][$i],
+               'size' => $file_array['size'][$i],
+               'type' => $file_array['type'][$i],
+               'tmp_name' => $file_array['tmp_name'][$i],
+               'error' => $file_array['error'][$i]
+            );
+            $ci = & get_instance();
+            $ci->load->model('file');
+
+            $response = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
+            $response_list['success'][] = $response['success'];
+            $response_list['file']['link'][] = $response['file']['link'];
+            $response_list['file']['id'][] = $response['file']['id'];
+            $response_list['file']['name'][] = $response['file']['name'];
+
+         }
+         return $response_list;
+  }
+
+  /**
    * releases the file maknig it available for the S3 sending process
    */
   public function release()

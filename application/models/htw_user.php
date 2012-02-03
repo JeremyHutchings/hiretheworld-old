@@ -383,7 +383,7 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns user's display name, optionally including username in paratheses
+   * Returns user's display name, optionally including username in parentheses
    *
    * @param boolean $showUsername
    * @access public
@@ -405,6 +405,25 @@ class HTW_User extends BaseModel
     else
     {
       return $this->user_name;
+    }
+  }
+
+  /**
+   * Returns user's legal name, optionally including username in parentheses
+   *
+   * @param boolean $showUsername
+   * @access public
+   * @return string
+   */
+  public function displayLegalName($showUsername = true)
+  {
+    if ($showUsername)
+    {
+      return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
+    }
+    else
+    {
+      return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
     }
   }
 

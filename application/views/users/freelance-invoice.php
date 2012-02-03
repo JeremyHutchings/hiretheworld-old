@@ -9,10 +9,10 @@
   </tr>
   <tr>
     <td width="150" style="padding-top:20px; padding-right: 250px">
-      81000 Nelson Way, MTF Room #230<br />
-      Burnaby BC Canada V5A 1S6<br />
-      Phone 1-888-771-9675<br />
-      Fax 778-782-3477
+      HiretheWorld Suite 320<br />
+      887 Great Northern Way<br />
+      Vancouver BC Canada V5T 4T5<br />
+      Phone 1-888-771-9675
     </td>
     <td width="150">
       <strong>Date: </strong><?= format( $financial->date ) ?><br />
@@ -124,7 +124,7 @@ table.invoice-list td.c5
   </tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>
-    <td class="content" colspan="2">Payment to <?=$assignment->provider()->_html->displayName() ?></td>
+    <td class="content" colspan="2">Payment to <?=$assignment->provider()->_html->displayLegalName() ?></td>
     <td class="content"><?= money( $financial->amount - $assignment->fee($financial) ) ?></td>
   </tr>
   <tr>
