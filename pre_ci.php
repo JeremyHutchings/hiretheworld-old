@@ -432,6 +432,9 @@
         case 301 :
         case 302 :
         {
+          // force a trailing slash onto all target urls
+          $target = preg_replace('/([^\/])$/', '$1/', $target);
+
           // run in QSA mode
           $target = (empty($request_qs)) ? $target : "$target?$request_qs";
 
