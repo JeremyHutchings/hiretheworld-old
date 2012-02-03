@@ -179,6 +179,7 @@ class Users extends CI_Controller {
   {
     if( $this->facebook->logged_in() )
     {
+      $changed_array = array();
       $fb_user = $this->session->userdata('fb_data');
       $fb_user = (object) $fb_user['me']; 
       $info = array( 'fb_id'=>$fb_user->id, 'first_name'=>$fb_user->first_name, 'last_name'=>$fb_user->last_name );
@@ -186,14 +187,21 @@ class Users extends CI_Controller {
       if( !empty( $fb_user->username ) )
         $info['user_name'] = $fb_user->username;
       
-      // If there is already an account here with the same email address, then set the fb_id, first and last name.
-      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) )
+      // If there is already an account here with the same email address or facebook id, then continue.
+      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
         $this->auth_user->fb_id = $fb_user->id;
         if( empty($this->auth_user->first_name) )
           $this->auth_user->first_name = $fb_user->first_name;
         if( empty($this->auth_user->last_name) )
           $this->auth_user->last_name = $fb_user->last_name;
+        
+        // If their facebook email is different than their HTW email, change it and add it to the change array
+        if( $this->auth_user->email_address != $fb_user->email )
+        {
+          $this->auth_user->email_address = $fb_user->email;
+          $changed_array[] = 'email_address';
+        }
         $this->auth_user->save(); 
 
         // If the user doesn't have an address, then make sure 
