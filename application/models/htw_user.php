@@ -1908,7 +1908,6 @@ class HTW_User extends BaseModel
    */
   public function updateProfileCompleteness()
   {
-    //$this->isPrivate()!!
     $this->profile_completeness = $this->profileCompleteness() * 100;
     $this->save();
   }
