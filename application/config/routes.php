@@ -78,7 +78,7 @@ $route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Client';
 $route['employer-profile/(:any)'] = 'users/profile/$1/overview/Client';
 
 // FOR NOW WE ARE GOING TO SEND PEOPLE DIRECTLY TO THE BROWSE PAGE
-// WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE 
+// WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE
 // LSIT OF CATEGORIES AND SUBCATEGORIES, THEN WE NEED TO UNCOMMENT
 // /THE LINE BELOW
 //$route['contractors/browse-by-category'] = 'users/browseCategories';
@@ -127,6 +127,7 @@ $route['designtourney/projects/add-ons/(:num)'] = "designtourney/projects/addOns
 $route['designtourney/projects/new'] = "designtourney/projects/newProject";
 $route['designtourney/projects/wrap-up/(:num)'] = "designtourney/projects/wrapUp/$1";
 $route['designtourney/projects/new/(:any)'] = "designtourney/projects/newProject/$1";
+$route['designtourney/projects/example-design-contests/(:any)'] = "designtourney/projects/exampleContests/$1";
 $route['designtourney/project/add/comment'] = "designtourney/projects/addComment";
 $route['designtourney/project/add/winnerComment'] = "designtourney/projects/addWinnerComment";
 $route['designtourney/project/upload/winner/(:num)'] = "designtourney/projects/uploadZIP/$1";

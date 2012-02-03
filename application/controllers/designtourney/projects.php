@@ -2060,7 +2060,7 @@ class Projects extends CI_Controller {
     $config['per_page'] = 1;
     $config['uri_segment'] = 5;
     $config['total_rows'] = ceil($this->project->countExampleProjects($data['filter'])/$projPerPage);
-    $config['base_url'] = site_url('designtourney/projects/exampleContests/'.$type);
+    $config['base_url'] = site_url('designtourney/projects/example-design-contests/'.$type);
     $this->pagination->initialize($config);
 
     if($page_number>$config['total_rows'])

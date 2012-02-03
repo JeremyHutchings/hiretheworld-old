@@ -1,10 +1,18 @@
 $('document').ready(function() {
-  var url = $('#base_url').val()+'designtourney/projects/exampleContests/';
+  var url = $('#base_url').val()+'designtourney/projects/example-design-contests/';
   var page = $('#page_num').val();
+  var position = 'center';
+  var xOff= -260;
+  var yOff= 200;
+
+  if ($.browser.msie){
+    position = 'top';
+    yOff= 250;
+  }
 
   $('#thumbnail .image_preview').tooltip({
-      position: 'center',
-      offset: [200,-260]
+      position: position,
+        offset: [yOff,xOff]
     }).dynamic();
 
   $('input:checkbox').change(function() {
@@ -37,8 +45,8 @@ $('document').ready(function() {
     $('#projects').hide();
     $('#projects').load(url+values+page+' #projects', function(){
       $('#thumbnail .image_preview').tooltip({
-        position: 'center',
-        offset: [200,-260]
+        position: position,
+          offset: [yOff,xOff]
       }).dynamic();
       $('#projects').show();
       $('#ajax-loader').hide();

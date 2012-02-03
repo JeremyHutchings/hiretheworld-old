@@ -45,10 +45,12 @@
       ?>
       <? $container = $this->config->item('container_bucket'); ?>
       <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
-      <div id="thumbnail" class="<?= $place ?>">
+      <div id="thumbnail" >
         <a class="image_preview" href="<?= site_url('designtourney/entries/view').$entry->id ?>">
           <img src="<?= $image ?>" alt="#<?= $i ?>" />
+          <div class="<?= $place ?>"></div>
         </a>
+
       </div>
       <div class="tooltip">
         <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
