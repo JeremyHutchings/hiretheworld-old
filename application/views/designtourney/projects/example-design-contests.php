@@ -9,7 +9,7 @@
   <div class="span-24 portalBlock ">
     <div class="portalHeaderEdit">
       <h3>Example Design Contests</h3>
-      <a class="action append-bottom medium" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
+      <a class="action small" id="start-button" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
     </div>
     <div class="portalContent">
       <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
@@ -46,7 +46,7 @@
       <? $container = $this->config->item('container_bucket'); ?>
       <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
       <div id="thumbnail" class="thumb">
-        <a class="image_preview" href="<?= site_url('designtourney/entries/view').$entry->id ?>">
+        <a class="image_preview" href="<?= site_url('designtourney/project').url_title($project->name).'/'.$project->id ?>">
           <img src="<?= $image ?>" alt="#<?= $i ?>"/>
           <div class="<?= $place ?>"></div>
         </a>
