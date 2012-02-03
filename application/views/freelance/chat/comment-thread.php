@@ -5,14 +5,14 @@
 
   <div class="comment append-bottom">
     <? // User's name colour and text ?>
-		<? 
+		<?
       $author = $comment->author();
       $ownMessage = ( $author->id == $this->auth_user->id );
 
       if( $this->auth_user->isAdministrator() )
       {
         $authorText = $author->_html->user_name;
-        
+
         if( $job->owner()->id == $author->id )
           $colourClass = 'employer';
         elseif( $author->id == $application->provider_id )
@@ -45,10 +45,12 @@
       <?= nl2br($comment->_html->body) ?>
     </div>
 
-    <? if( $comment->file()->exists() ): ?>
+    <? foreach( $comment->files() as $file ): $file = $fileObj->load( $file ) ?>
       <div class="">
-        <a href="<?= $comment->file()->link() ?>" title="Download <?=$comment->file()->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $comment->file()->name ?></a>
+        <td class="t-file">
+          <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $file->name ?></a>
+        </td>
       </div>
-    <? endif ?>
+    <? endforeach ?>
   </div>
 <? endforeach ?>

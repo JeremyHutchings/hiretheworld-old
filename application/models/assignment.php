@@ -11,7 +11,12 @@
  * @subpackage Contract
  * @todo verification of documentation
  */
-class Assignment extends BaseModel
+
+// project model depends on the BaseProject model
+$CI = & get_instance();
+$CI->load->model_only('BaseProject');
+
+class Assignment extends BaseProject
 {
   // db attributes
   /** @var integer assignment id */
@@ -46,6 +51,32 @@ class Assignment extends BaseModel
   {
     parent::__construct();
     $this->_table = 'fr_assignments';
+
+    $this->_project_type = 101; // arbitary number
+    $this->_project_field_status = '';
+    $this->_project_field_deleted = '';
+    $this->_project_field_name = '';
+  }
+
+  /**
+   * checks if a given user object exists and return it's id.
+   * If the user doesn't exist - return 0
+   *
+   * @param {mixed} $user
+   */
+  protected static function checkUser( $user )
+  {
+    if( $user instanceof BaseModel )
+    {
+      if( $user->exists() )
+        return $user->getPK();
+      else
+        return 0;
+    }
+    elseif( !empty($user) )
+      return (int)$user;
+    else
+      return 0;
   }
 
   /**
@@ -67,6 +98,14 @@ class Assignment extends BaseModel
     }
 
     return $conditions;
+  }
+
+  /**
+   * @return {string} the provider title of the assignment
+   */
+  public function project_get_name()
+  {
+    return $this->job()->project_get_name();
   }
 
   /**
@@ -328,6 +367,11 @@ class Assignment extends BaseModel
       return false;
   }
 
+  public function type()
+  {
+    return $this->job()->type();
+  }
+
   /**
    * Returns the amount of the final payment withhelf from the freelancer.
    *
@@ -448,7 +492,7 @@ class Assignment extends BaseModel
    * @param string $type 'short' by default
    * @return string
    */
-  public function terms($user, $type = 'short')
+  public function terms($user=null, $type = 'short')
   {
     switch( $type )
     {
@@ -475,6 +519,25 @@ class Assignment extends BaseModel
     }
   }
 
+  public function budget()
+  {
+    return $this->application()->bid('short');
+  }
+
+  public function name()
+  {
+    return empty($this->provider_title)?$this->job()->name():$this->provider_title;
+  }
+
+  public function getTypeIcon()
+  {
+    return $this->job()->getTypeIcon();
+  }
+
+  public function feedback($user_id, $source_id)
+  {
+    return $this->job()->feedback($user_id, $source_id);
+  }
   /**
    * returns the number of hours worked for a particular assignment
    *
@@ -655,6 +718,79 @@ class Assignment extends BaseModel
     }
     return $ret;
 
+  }
+
+  public function owner()
+  {
+    return $this->getRelatedModel('job', 'job_id')->owner();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // assignments should never be visible in browse
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    $date = empty($this->end_date)? $this->start_date : $this->end_date;
+    if(empty($date)) 
+      return $this->job()->project_get_date();
+    return $date;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // number of entries is always 1
+    return 1;
   }
 
   public function validateChild()

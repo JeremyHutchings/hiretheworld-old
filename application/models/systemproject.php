@@ -70,13 +70,15 @@ class SystemProject extends BaseModel
   //  'freelance'       => 3,
   //  'idea_contests'   => 4,
   //  'viral_contests'  => 5,
+  //  'assignment'      => 101,
   static $_PROJECT_MODEL =
     array
     (
-      2 => 'project',
-      3 => 'job',
-      4 => 'project',
-      5 => 'vt_contest'
+      2   => 'project',
+      3   => 'job',
+      4   => 'project',
+      5   => 'vt_contest',
+      101 => 'assignment',
     );
 
   // display bitfield values
