@@ -12,17 +12,17 @@
       <a class="action append-bottom medium" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
     </div>
     <div class="portalContent">
-      <?= form_checkbox('all','', empty($filter)) ?>
+      <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
       <?= form_label('All', 'all') ?>
       <br/>
-      <?= form_checkbox('designs[]','logo', in_array('1', $filter)) ?>
-      <label>Logo Design</label>
-      <?= form_checkbox('designs[]','webpage', in_array('33', $filter)) ?>
-       <label>Web Page Design</label>
-      <?= form_checkbox('designs[]','stationery', in_array('13', $filter)) ?>
-       <label>Stationery Design</label>
-      <?= form_checkbox('designs[]','other', in_array('17', $filter)) ?>
-       <label>Other</label>
+      <?= form_checkbox(array('name' => 'designs[]','id' => 'logo-design','value' => 'logo', 'checked' => in_array('1', $filter))) ?>
+      <?= form_label('Logo Design', 'logo-design') ?>
+      <?= form_checkbox(array('name' => 'designs[]','id' => 'webpage','value' => 'webpage', 'checked' => in_array('33', $filter))) ?>
+      <?= form_label('Web Page Design', 'webpage') ?>
+      <?= form_checkbox(array('name' => 'designs[]','id' => 'stationery','value' => 'stationery', 'checked' => in_array('13', $filter))) ?>
+      <?= form_label('Stationery Design', 'stationery') ?>
+      <?= form_checkbox(array('name' => 'designs[]','id' => 'other','value' => 'other', 'checked' => in_array('17', $filter))) ?>
+      <?= form_label('Other', 'other') ?>
     </div>
   </div>
 </div>
@@ -45,15 +45,14 @@
       ?>
       <? $container = $this->config->item('container_bucket'); ?>
       <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
-      <div id="thumbnail" >
+      <div id="thumbnail" class="thumb">
         <a class="image_preview" href="<?= site_url('designtourney/entries/view').$entry->id ?>">
-          <img src="<?= $image ?>" alt="#<?= $i ?>" />
+          <img src="<?= $image ?>" alt="#<?= $i ?>"/>
           <div class="<?= $place ?>"></div>
         </a>
-
-      </div>
-      <div class="tooltip">
-        <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
+        <div class="image-tip hidden">
+          <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
+        </div>
       </div>
       <? endfor ?>
       <div class="span-5 right info-box">

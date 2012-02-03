@@ -48,10 +48,6 @@
   bottom:5px;
 }
 
-.tooltip {
-  position: absolute;
-}
-
 label {
   padding-right:100px;
 }
@@ -62,4 +58,8 @@ label {
 }
 #page-header {
   margin-top: 40px;
+}
+
+.ui-tooltip-content {
+  width:350px;
 }

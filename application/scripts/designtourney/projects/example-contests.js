@@ -1,19 +1,23 @@
 $('document').ready(function() {
   var url = $('#base_url').val()+'designtourney/projects/example-design-contests/';
   var page = $('#page_num').val();
-  var position = 'center';
-  var xOff= -260;
-  var yOff= 200;
 
-  if ($.browser.msie){
-    position = 'top';
-    yOff= 250;
-  }
-
-  $('#thumbnail .image_preview').tooltip({
-      position: position,
-        offset: [yOff,xOff]
-    }).dynamic();
+  $('.thumb').each(function() {
+       $(this).qtip({
+          content: $(this).children('.image-tip'),
+          position: {
+            my: 'top center',
+            at: 'bottom center',
+            adjust: {
+              method: "flip flip"
+            },
+            viewport: $(window)
+          },
+         style: {
+            classes: 'ui-tooltip-light'
+         }
+      });
+    });
 
   $('input:checkbox').change(function() {
 
@@ -44,10 +48,22 @@ $('document').ready(function() {
     $('#ajax-loader').show();
     $('#projects').hide();
     $('#projects').load(url+values+page+' #projects', function(){
-      $('#thumbnail .image_preview').tooltip({
-        position: position,
-          offset: [yOff,xOff]
-      }).dynamic();
+        $('.thumb').each(function() {
+         $(this).qtip({
+            content: $(this).children('.image-tip'),
+            position: {
+              my: 'top center',
+              at: 'bottom center',
+              adjust: {
+                method: "flip flip"
+              },
+              viewport: $(window)
+            },
+           style: {
+              classes: 'ui-tooltip-light'
+           }
+        });
+      });
       $('#projects').show();
       $('#ajax-loader').hide();
     });
