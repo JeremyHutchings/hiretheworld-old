@@ -1771,6 +1771,61 @@ class Project extends BaseProject
   }
 
   /**
+   * returns the detailed feedback score for the given user on the current project
+   *
+   * @param {id} $user_id : the owner id of this project or the project winner's user id
+   *
+   * @return array
+   */
+  public function feedback( $user_id, $source_id )
+  {
+    if( !$this->exists() ) 
+      return false;
+    $ratings = array();
+    if( $this->owner_id == $user_id )
+      $user_type = 'client';
+    else
+      $user_type = 'provider';
+    $CI = &get_instance();
+    $this->load->model('projectwinner', 'projectwinner');
+    $CI->load->model('comment', 'comment', true);
+    $CI->load->model('htw_user', 'user', true);
+    foreach($this->winners() as $winner)
+    {
+      $CI->projectwinner->read($winner->id);
+      if ( $user_type == 'client' or $user_id == $this->projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
+      {
+        $rating->designer_id = $CI->projectwinner->entry()->designer_id;
+        $CI->user->read($rating->designer_id);
+        $rating->user_name = $CI->user->user_name;
+        $rating->score = rating::average(false, $user_id, null, $this->projectwinner->id, $this->id);
+        $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, $user_type);
+        if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
+        else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
+        /*
+           if the current stdClass object $rating..
+           1. has a score bigger than 0 and the designer is already in the array, this means that a previous feedback entry has been added for this designer. Since the designer can only have one rating, the previous $rating in the array must have a score of 0, so replace it.
+           2. if the score is bigger than 0 and the designer is not in the array, it should be added to the $ratings array.
+           3. if the score is 0, but the designer is not in the array, then $rating should be added to the $ratings array as a placeholder for this designer.
+        */
+        $designer_pos = self::designer_array_search($rating->designer_id, $ratings);
+        if ( !empty($rating->score) and ($designer_pos !== false) ) // case 1
+          $ratings[$designer_pos] = $rating;
+        else if ($designer_pos === false) // case 2 and 3
+          $ratings[] = $rating;
+        unset($rating);
+      }
+    }
+    if ( count($ratings) < 1) // If winners have not been chosen
+    {
+      $rating->score = 0; // Sets a 0-scored rating
+      $ratings[] = $rating; // Set one feedback display for each prize
+      unset($rating);
+    }
+    return $ratings;
+  }
+
+  /**
    * Returns a string which indicates the feedback score for the project.
    *
    * @param user object $user
@@ -2197,6 +2252,20 @@ class Project extends BaseProject
     }
   }
 
+  public function type()
+  {
+    return $this->projectType()->name;
+  }
+
+  public function name()
+  {
+    return $this->projectType()->name.' '.$this->getContestTypeString();
+  }
+
+  public function budget()
+  {
+    return money($this->combinedPrizeAmounts());
+  }
 
   /**
    * If $status is set, return 'true' if $status matches this project's status.
@@ -2577,6 +2646,25 @@ class Project extends BaseProject
     if( $date->days == 0 && $date->hours < 24)
     {
       return true;
+    }
+    return false;
+  }
+
+  /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
+   *
+   * @param integer $designer_id
+   * @param array $ratings
+   *
+   * @return integer | boolean
+   */
+  private function designer_array_search($designer_id, $ratings)
+  {
+    if (!empty($designer_id))
+    {
+      for ($i=0; $i<count($ratings); $i++)
+      {
+        if ($designer_id == $ratings[$i]->designer_id) return $i;
+      }
     }
     return false;
   }

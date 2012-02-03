@@ -34,7 +34,7 @@ class Settings extends CI_Controller {
   public function settings()
   {
     $this->checkLogged('Please log in to change your settings');
-    
+
     $this->load->model('country', 'country', true);
     $this->load->library( array('facebook', 'twitter') );
     if( $this->input->get('twitter_logout') )
@@ -123,7 +123,7 @@ class Settings extends CI_Controller {
       if (!key_exists('display', $cur)) continue;
       $data['notifications'][$cur['group']]['content'][$group] = $cur;
     }
-    
+
     $data['filter_tab'] = 'notifications';
     $data['assets'] = get_assets('settings/notifications');
     $data['view'] = 'settings/view';
@@ -155,7 +155,7 @@ class Settings extends CI_Controller {
       $this->changeAvatar();
 
     if($this->input->post('sharings'))
-      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');    
+      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');
 
     redirect('settings');
   }
@@ -172,7 +172,7 @@ class Settings extends CI_Controller {
     // need to make sure one of the days is checked as well
     // $filters = $this->input->post('filters');
     // $notifications = $this->input->post('notifications');
-    
+
     $this->htw_user->read( $this->auth_user->id );
     $this->htw_user->notifications = '';
 
@@ -206,7 +206,7 @@ class Settings extends CI_Controller {
       {
         $this->subscription->readByObjectClass($this->auth_user->id, 'UserFilter', 50004, $filter->id);
         $this->subscription->delete();
-      } 
+      }
     }
 
     $notifications = $this->input->post('notifications');
@@ -217,7 +217,7 @@ class Settings extends CI_Controller {
         $this->htw_user->notifications .= $value.'|';
       $notifications[] = '26';
     }
-   
+
     $this->auth_user->updateSetting($notifications, 'wants_email');
 
     $this->htw_user->saveNotifications();
@@ -232,7 +232,7 @@ class Settings extends CI_Controller {
       $this->auth_user->set_usermsg(4, "Unexpected input parameter");
       redirect();
     }
-    
+
     $this->load->model('address', 'address', true);
     $this->address->populate($this->input);
     if ( !$this->auth_user->owns($this->address) ) // guy manually puts in user_id
@@ -242,8 +242,9 @@ class Settings extends CI_Controller {
     }
 
     $this->address->save();
-    $this->auth_user->populate($this->input);
     $this->auth_user->changePrivacy($this->input->post('private'));
+    $this->auth_user->changeShowName($this->input->post('show_name'));
+    $this->auth_user->populate($this->input);
     $this->auth_user->save();
     $this->auth_user->searchAcceptance();
     $this->session->set_usermsg(2, 'Your personal settings has been saved.');
@@ -270,7 +271,7 @@ class Settings extends CI_Controller {
     if( $new_email == $old_email_addr ) return;
 
     // Check if the new email address valid
-    if( !$this->form_validation->email($new_email) ) 
+    if( !$this->form_validation->email($new_email) )
     {
       $this->session->set_usermsg(4, 'Invalid email address.');
       return;
@@ -317,6 +318,20 @@ class Settings extends CI_Controller {
       $this->mcapi->listUpdateMember($listID, $emailAddr, $mergevars, 'html', false);
     }
 
+  }
+
+  public function saveAvatar()
+  {
+    if(!isset($_FILES['image']))
+      $data['avatarlink'] = '';
+    else if(trim($_FILES['image']['name']) != '')
+    {
+      $this->changeAvatar();
+      $data['avatarlink'] = $this->auth_user->avatar();
+    }
+    else
+      $data['avatarlink'] = '';
+    $this->load->view('ajax-response', array('data'=>json_encode($data)));
   }
 
   private function changeAvatar()

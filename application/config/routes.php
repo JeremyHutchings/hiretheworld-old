@@ -71,11 +71,12 @@ $route['users/contact-information/(:any)'] = 'settings';
 $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
-$route['freelancer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Provider';
-$route['freelancer-profile/(:any)'] = 'users/profile/$1/overview/Provider';
-$route['freelancer-profile'] = 'users/profile//overview/Provider';
-$route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Client';
-$route['employer-profile/(:any)'] = 'users/profile/$1/overview/Client';
+$route['freelancer-profile/(:any)/(:any)'] = 'users/profile/$1/$2';
+$route['freelancer-profile/(:any)'] = 'users/profile/$1';
+$route['freelancer-profile'] = 'users/profile';
+$route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2';
+$route['employer-profile/(:any)'] = 'users/profile/$1';
+$route['employer-profile'] = 'users/profile';
 
 // FOR NOW WE ARE GOING TO SEND PEOPLE DIRECTLY TO THE BROWSE PAGE
 // WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE

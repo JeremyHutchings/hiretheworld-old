@@ -17,13 +17,7 @@ class Skill extends BaseModel
   /** @var integer */
   var $level;
   /** @var integer */
-  var $experience;
-  /** @var integer */
   var $category_id;
-  /** @var string */
-  var $description;
-  /** @var string */
-  var $last_used;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -35,7 +29,7 @@ class Skill extends BaseModel
   function __construct()
   {
     parent::__construct();
-    $this->_table = 'skills';
+    $this->_table = 'skills_and_subcategories';
   }
 
   /**
