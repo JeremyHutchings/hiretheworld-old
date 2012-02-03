@@ -404,6 +404,15 @@ class Assignments extends CI_Controller {
         return;
       }
 
+      // attempt to accept any outstanding escrow requests first
+      $transaction_id = $this->getEarliestFundEscrowTransactionId($this->assignment);
+      if ($transaction_id)
+      {
+        $this->approveEscrowRequest($id, $transaction_id);
+        return;
+      }
+
+      // employer is funding escrow
       $this->payments_data($data, $this->assignment);
 
       $data['assignment'] = $this->assignment;
@@ -965,6 +974,32 @@ class Assignments extends CI_Controller {
     // release final payment in invoice
     $invoice->action |= Invoice::$_ACTION['flag_final_released'];
     $invoice->save();
+  }
+
+  /**
+   * return the transaction id of the earliest proposed fund escrow
+   * transaction
+   *
+   * Return false if there are no proposed escrow funding transactions.
+   *
+   * @param   object
+   * @return  integer|false
+   */
+  protected function getEarliestFundEscrowTransactionId($assignment)
+  {
+    $employer_id = $assignment->client()->id;
+    $freelancer_id = $assignment->application()->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $transaction_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
+    if ($transaction_ids === false)
+    {
+      return false;
+    }
+
+    ksort($transaction_ids);
+    return current($transaction_ids);
   }
 
   /**
