@@ -65,18 +65,18 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function copyFilesComments()
-  {
-    set_time_limit( 300 );
-    ini_set('memory_limit', '128M');
+  // function copyFilesComments()
+  // {
+  //   set_time_limit( 300 );
+  //   ini_set('memory_limit', '128M');
 
-    $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('comments')->result();
+  //   $result = $this->db->where('file IS NOT NULL', NULL)->where('file !=', '')->get('comments')->result();
 
-    foreach ( $result as $comment )
-    {
-      $this->db->insert('files', array('name'=>$comment->file, 'hashed_name'=>$comment->file, 'source_id'=>$comment->id, 'date'=>$comment->date, 'type'=>9, 'deleted'=>0));
-    }
-  }
+  //   foreach ( $result as $comment )
+  //   {
+  //     $this->db->insert('files', array('name'=>$comment->file, 'hashed_name'=>$comment->file, 'source_id'=>$comment->id, 'date'=>$comment->date, 'type'=>9, 'deleted'=>0));
+  //   }
+  // }
 
   function copyFilesPortfolio()
   {
@@ -215,7 +215,7 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function creatreEntryThumb($entryId)
+  function createEntryThumb($entryId)
   {
     $this->load->model('entry');
     $this->load->library('s3');
@@ -232,6 +232,91 @@ class Scripts extends CI_Controller {
 
     $this->entry->createThumb($link);
     unlink($link);
+  }
+
+  function toPNG()
+  {
+    set_time_limit( 30000000000000 );
+    $this->load->model('portfolio');
+    $this->load->library('s3');
+    $this->load->helper('s3_auth');
+    $this->load->helper('file');
+    $portfolios = $this->db->get('portfolio_item')->result();
+    foreach( $portfolios as $portfolio )
+    {
+      $this->portfolio->load( $portfolio ); 
+      if( $this->portfolio->file()->exists() )
+      {
+        $file = file::$_UPLOAD_PATH.$this->portfolio->file()->hashed_name;
+        $content = $this->s3->getObject( $this->portfolio->file()->hashed_name, $this->portfolio->file()->type()->bucket );
+        file_put_contents($file, $content);
+        $mime = get_mime_by_info( $file );
+        if( strstr( $mime, 'image' ) !== false and strstr($mime, 'png') === false )
+        {
+          convert_to_png($file);
+          $file_info = explode('.', $this->portfolio->file()->hashed_name);
+          $file_info[ count( $file_info ) - 1 ] = 'png';
+          $hash_name = implode('.', $file_info);
+
+          $name = $this->portfolio->file()->name;
+          $name = explode('.', $name);
+          $name[ count($name) -1 ] = 'png';
+          $name = implode('.', $name);
+          $this->portfolio->file()->name = $name;
+          $this->portfolio->file()->temp_path = file::$_UPLOAD_PATH.$hash_name;
+          $this->portfolio->file()->hashed_name = $hash_name;
+          $this->portfolio->file()->mime_type = $mime;
+          $this->portfolio->file()->in_bucket = 0;
+          $this->portfolio->file()->save();
+        }
+      }
+    }
+  }
+
+  function createPortfolioThumb()
+  {
+    echo "start<br />";
+    set_time_limit( 30000000000000 );
+    $this->load->model('portfolio');
+    $this->load->library('s3');
+    $this->load->helper('s3_auth');
+
+    $portfolios = $this->db->get('portfolio_item')->result();
+    $bucket = "porfolio-images";
+    echo $bucket.'<br />';
+    foreach($portfolios as $portfolio)
+    {
+      $this->portfolio->load( $portfolio );
+      if( $this->portfolio->file()->exists() and !$this->portfolio->file()->createThumb() )
+      {
+        echo ' For file id '. $this->portfolio->file()->id.' and name '.$this->portfolio->file()->hashed_name.' we have this error: '.$this->image_lib->display_errors().'<br />';
+      }
+    }
+    echo 'done';
+  }
+
+  function addMimeTypes()
+  {
+    set_time_limit( 30000000000000 );
+    $this->load->model('file');
+    $this->load->helper('file');
+    $this->load->library('s3');
+    $files = $this->file->all();
+    foreach ($files as $file)
+    {
+      if( !empty( $file->hashed_name ) and empty( $file->mime_type ) )
+      {
+        $this->file->load( $file );
+        $file = file::$_UPLOAD_PATH.$this->file->hashed_name;
+        $content = $this->s3->getObject( $this->file->hashed_name, $this->file->type()->bucket );
+        file_put_contents($file, $content);
+        $this->file->mime_type = get_mime_by_info( $file );
+        if( $this->file->mime_type === false )
+          unset( $this->file->mime_type );
+        $this->file->save();
+        unlink( $file );
+      }
+    }
   }
 
   function saveJob($jobId)
@@ -257,7 +342,19 @@ class Scripts extends CI_Controller {
       $this->htw_user->read($user->id);
       $this->htw_user->recordSystemMessageAction('complete_subscription', 'close');
       echo $user->id;
-    }   
+    }
+  }
+
+  public function updateUserProfileCompleteness()
+  {
+    $this->load->model('htw_user');
+    $users = $this->htw_user->get('users');
+    foreach($users as $user)
+    {
+      $this->htw_user->read($user->id);
+      $this->htw_user->updateProfileCompleteness();
+    }
+    echo "Done";
   }
 
   function sendMail()
