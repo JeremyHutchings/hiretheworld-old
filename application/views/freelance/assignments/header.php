@@ -57,7 +57,7 @@
       <? if ($assignment->isActive()): ?>
         <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
         <li>
-          <? if ($ledger->pending_escrow->total > 0): ?>
+          <? if (isset($ledger->pending_escrow) && ($ledger->pending_escrow->total > 0)): ?>
             Pending Escrow Deposit
             <a href="#" id="contract-help" class="zenhelp" title="A contract may not end while an escrow deposit is pending."></a>
           <? else: ?>
