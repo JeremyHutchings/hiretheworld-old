@@ -31,7 +31,7 @@
   <? // Avatar and badges ?>
   <div id="avatar-container" class="span-2 last container align-center">
     <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>" class="font-blue">
-      <img src="<?= $user->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
+      <img src="<?= $user->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
     </a>
     <? $badge = $user->htwApproved(); ?>
     <? if ($badge): ?>
@@ -57,7 +57,7 @@
 
     <? if( $this->auth_user->owns($job) ): ?>
       <span class="divider">&nbsp;</span>
-      <a href = "<?= site_url('profile/'.$user->_uri->user_name.'/portfolio') ?>">View Portfolio</a>
+      <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
       <? if($application->invited ): ?>
         <span class="divider">&nbsp;</span>
         <span class = "icon-invitation-applied">Invited contractor</span>
