@@ -361,6 +361,23 @@ class Assignments extends CI_Controller {
 
     if ($this->auth_user->owns($this->assignment->job()))
     {
+      if (!$this->assignment->isActive())
+      {
+        $this->session->set_usermsg(4, 'This assignment has already ended.');
+
+        redirect('freelance/assignments/view/' . $this->assignment->id);
+        return;
+      }
+
+      // attempt to accept any outstanding escrow requests first
+      $transaction_id = $this->getEarliestPaymentRequestTransactionId($this->assignment);
+      if ($transaction_id)
+      {
+        $this->approveEscrowRequest($id, $transaction_id);
+        return;
+      }
+
+      // employer is making payment
       $this->load->model('payment', 'payment', true);
 
       $this->payments_data($data, $this->assignment);
@@ -992,6 +1009,32 @@ class Assignments extends CI_Controller {
     $project_id = $assignment->project_get_project_id();
 
     $transaction_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+
+    if ($transaction_ids === false)
+    {
+      return false;
+    }
+
+    ksort($transaction_ids);
+    return current($transaction_ids);
+  }
+
+  /**
+   * return the transaction id of the earliest proposed payment request
+   * transaction
+   *
+   * Return false if there are no proposed payment request transactions.
+   *
+   * @param   object
+   * @return  integer|false
+   */
+  protected function getEarliestPaymentRequestTransactionId($assignment)
+  {
+    $employer_id = $assignment->client()->id;
+    $freelancer_id = $assignment->application()->provider_id;
+    $project_id = $assignment->project_get_project_id();
+
+    $transaction_ids = Ledger::x_listTransactionIds($employer_id, $project_id, $freelancer_id, $project_id, false, false, Ledger::$_STATUS['proposed'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
 
     if ($transaction_ids === false)
     {
