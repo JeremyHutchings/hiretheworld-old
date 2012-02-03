@@ -224,7 +224,7 @@ jQuery.validator.addMethod('currencyMin', function(value, element, param) {
 });
 
 jQuery.validator.addMethod("currency", function(value, element) {
-  return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{2})?$/.test(value);
+  return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{1,2})?$/.test(value);
 }, "Please enter a valid amount"
 );
 
