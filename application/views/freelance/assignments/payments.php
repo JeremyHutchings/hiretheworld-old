@@ -111,7 +111,12 @@
               $action = $action_final . ' ';
               $action_icon = 'notok';
 
-              if ($invoice->isAction('rel_system'))
+              if ($invoice->isAction('flag_fail'))
+              {
+                $action .= 'failed';
+                $action2 = '(cancelled by system)';
+              }
+              elseif ($invoice->isAction('rel_system'))
               {
                 $action .= 'cancelled';
                 $action2 = '(by system)';

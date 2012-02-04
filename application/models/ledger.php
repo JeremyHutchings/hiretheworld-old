@@ -3602,7 +3602,7 @@ class Ledger extends BaseModel
         $payment = $ci->load->model_temp('payment', true);
 
         // charging payment method for queued payments
-        $payment->source_id = $payment_method_id;
+        $payment->source_id = $payment_method->id;
         $payment->site = config_item('sites')->freelance;
         $payment->amount = $amount;
         $payment->date = date('Y-m-d H:i:s');

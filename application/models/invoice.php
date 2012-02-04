@@ -59,11 +59,11 @@ class Invoice extends BaseModel
   //   C  -
   //   D  -
   //   E  -
-  //   F  -
+  //   F  - failed
   //   0  - disputed
-  //   1  -
-  //   2  - final payment released
-  //   3  - final payment
+  //   1  - dispute resolved
+  //   2  - final payment
+  //   3  - final payment released
   //   4  - freelancer initiated
   //   5  - employer initiated
   //   6  - system initiated
@@ -88,6 +88,7 @@ class Invoice extends BaseModel
     'rel_system'            => 0x00400000,  // system
 
     // flags
+    'flag_fail'             => 0x00008000,  // invoice failed
     'flag_disputed'         => 0x00010000,  // disputed payment requests
     'flag_resolved'         => 0x00020000,  // dispute resolved
     'flag_final'            => 0x00040000,  // final payment
