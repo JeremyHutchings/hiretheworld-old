@@ -6,7 +6,7 @@
   /**
    * freelance jobs view
    */
-  function db_routing_handler_browse($mode, $key, $target, $request_uri)
+  function db_routing_handler_browse(&$mode, $key, $target, $request_uri)
   {
     // only handle 301 and 302 redirects
     switch ($mode)
@@ -27,17 +27,22 @@
       if ($result)
       {
         $row = mysql_fetch_assoc($result, MYSQL_ASSOC);
+        if ($row)
+        {
+          $category_name = $row['cname'];
+          $subcategory_name = $row['sname'];
 
-        $category_name = $row['cname'];
-        $subcategory_name = $row['sname'];
+          $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
+          $subcategory_name = pre_ci_run_db_routing_helper_url_segment($subcategory_name);
 
-        $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
-        $subcategory_name = pre_ci_run_db_routing_helper_url_segment($subcategory_name);
+          $url = "contractor/$category_name/$subcategory_name";
+          return $url;
+        }
 
-        $url = "contractor/$category_name/$subcategory_name";
-        return $url;
       }
 
+      $mode = 302;
+      return 'contractors/browse-by-category';
     }
 
     return false;
