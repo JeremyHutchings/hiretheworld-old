@@ -7,8 +7,8 @@
  * @package Freelance
  * @subpackage Contract
  */
-class Assignments extends CI_Controller {
-
+class Assignments extends CI_Controller
+{
   // minimum amount to fund immediately from payment method without
   // queuing to pending (may be set to 0)
   static $_MIN_IMMEDIATE_AMOUNT = 20;
@@ -2087,4 +2087,3 @@ class Assignments extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 }
-?>
