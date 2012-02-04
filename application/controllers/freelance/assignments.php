@@ -1169,11 +1169,11 @@ class Assignments extends CI_Controller {
           $this->invoice->save();
 
           $amounts = $this->rawAmountParts($this->assignment, $amount);
-          $status = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $this->invoice->id, null, false);
-          if (($status === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+          $escrow_ok = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $this->invoice->id, null, false);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
           {
             // escrow funding failed
-            $this->invoice->status = Ledger::$_STATUS['cancelled'];
+            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
@@ -1181,10 +1181,10 @@ class Assignments extends CI_Controller {
           }
           else
           {
-            if ($status)
+            if ($escrow_ok)
             {
               // escrow funding completed
-              $this->invoice->status = Ledger::$_STATUS['completed'];
+              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
               $this->invoice->save();
             }
 
@@ -1478,21 +1478,38 @@ class Assignments extends CI_Controller {
         $invoice_id = $transaction_pair[0]->invoice_id;
         $parent_id = $transaction_pair[0]->parent_id;
 
-        $amounts = $this->totalAmountParts($this->assignment, $amount);
-        $escrow_ok = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id, false);
-
-        if ($this->invoice->read($transaction_pair[0]->invoice_id))
+        if (!$this->invoice->read($transaction_pair[0]->invoice_id))
         {
-          $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-          $this->invoice->setStatus($status);
+          $this->invoice->clear();
+          $this->invoice->setRawAmount($this->assignment, $amount);
+          $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
+          $this->invoice->note = $note;
+          $this->invoice->status = Ledger::$_STATUS['pending'];
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
         }
 
-        $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->total));
+        $amounts = $this->totalAmountParts($this->assignment, $amount);
+        $escrow_ok = $this->addEscrowFunds($this->assignment, $amounts->raw, $note, $invoice_id, $parent_id, false);
+        if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+        {
+          // escrow funding failed; leave pending
+          $this->session->set_usermsg(2, 'Escrow funding failed');
+        }
+        else
+        {
+          // escrow funding completed
+          $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+          $this->invoice->setStatus($status);
+          $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+          $this->invoice->save();
 
-        $this->load->model('notification', 'notification', true);
-        $this->notification->acceptEscrow($this->assignment, $amounts->raw);
+          $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->total));
+
+          $this->load->model('notification', 'notification', true);
+          $this->notification->acceptEscrow($this->assignment, $amounts->raw);
+        }
+
       }
       else
       {
