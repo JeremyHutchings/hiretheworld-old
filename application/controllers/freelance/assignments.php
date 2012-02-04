@@ -1130,18 +1130,18 @@ class Assignments extends CI_Controller
           $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amount, $note);
           if (($escrow_ok === false) && Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
           {
-            // escrow funding failed
+            // payment failed
             $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
-            $this->session->set_usermsg(2, 'Payment failed');
+            $this->session->set_usermsg(4, 'Payment failed');
           }
           else
           {
             if ($escrow_ok)
             {
-              // escrow funding completed
+              // payment completed
               $this->invoice->setStatus(Ledger::$_STATUS['completed']);
               $this->invoice->save();
             }
@@ -1218,7 +1218,7 @@ class Assignments extends CI_Controller
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
-            $this->session->set_usermsg(2, 'Escrow funding failed');
+            $this->session->set_usermsg(4, 'Escrow funding failed');
           }
           else
           {
@@ -1535,7 +1535,7 @@ class Assignments extends CI_Controller
         if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
         {
           // escrow funding failed; leave pending
-          $this->session->set_usermsg(2, 'Escrow funding failed');
+          $this->session->set_usermsg(4, 'Escrow funding failed');
         }
         else
         {
@@ -1600,13 +1600,28 @@ class Assignments extends CI_Controller
 
           $amounts = $this->totalAmountParts($this->assignment, $amount);
 
-          $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
-          Ledger::markTransferCompleted($transaction_id);
+          $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amounts->raw, $note, $parent_id);
+          if (($escrow_ok === false) && Ledger::ge($amounts->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+          {
+            // payment failed; leave pending
+            $this->session->set_usermsg(4, 'Payment failed');
+          }
+          else
+          {
+            // payment completed
+            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+            $this->invoice->setStatus($status);
+            $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
+            $this->invoice->save();
 
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+            Ledger::markTransferCompleted($transaction_id);
 
-          $this->load->model('notification', 'notification', true);
-          $this->notification->acceptPayment($this->assignment, $amounts->raw);
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+
+            $this->load->model('notification', 'notification', true);
+            $this->notification->acceptPayment($this->assignment, $amounts->raw);
+          }
+
         }
 
       }
