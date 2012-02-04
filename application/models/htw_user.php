@@ -47,7 +47,6 @@ class HTW_User extends BaseModel
   /** @var {string} A company name for users of the type 'Client' */
   var $company_name;
   /** @var integer */
-  var $search_accept;
   var $profile_completeness;
   var $rating_client;
   var $rating_provider;
@@ -1409,7 +1408,7 @@ class HTW_User extends BaseModel
         $this->db->limit( 20, ($page - 1) * 20);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
+
       if ($subcategory)
       {
         $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(', ', $subcategory).')), 1, 0) sorting', false);
@@ -1417,18 +1416,21 @@ class HTW_User extends BaseModel
       }
       else
         $this->db->select('users.*, users_badges.badge_id');
-      $this->db->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
+      
+      $this->$index = $this->db
+        ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
         ->join('categories', 'categories.id=subcategories.category_id', 'left')
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('skills', 'skills.id=users_skills.skill_id', 'left')
         ->join('users_badges', 'users_badges.user_id=users.id', 'left')
         ->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
-        ->group_by('users.id');
-      $this->$index = $this->db
+        ->where('users.private', 0)
+        ->group_by('users.id')
         ->order_by('users_badges.badge_id', 'desc')
         ->order_by('users.rating_weight_provider', 'desc')
         ->get('users')->result();
+
       // joining on users_badges only happens here because the information is needed for ordering the results
       // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
@@ -1451,16 +1453,20 @@ class HTW_User extends BaseModel
     {
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
+      
       $this->$index =
-        $this->db->select('count(distinct users.id) as num')
+        $this->db
+        ->select('count(distinct users.id) as num')
         ->from('users')
         ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
         ->join('categories', 'categories.id=subcategories.category_id', 'left')
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('users_types', 'users_types.user_id=users.id')
-        ->join('skills', 'skills.id=users_skills.skill_id', 'left')->get()->row()->num;
+        ->join('skills', 'skills.id=users_skills.skill_id', 'left')
+        ->where('users.private', 0)
+        ->get()->row()->num;
+
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -1618,7 +1624,6 @@ class HTW_User extends BaseModel
     // Highlite found skills in the text and save current record
     $this->keyword_description = add_symbol($description, $skillNames);
     $this->save();
-    $this->searchAcceptance();
     $this->updateProfileCompleteness();
 
     return $addedSkills;
@@ -1903,7 +1908,7 @@ class HTW_User extends BaseModel
   /**
    * Updates the profile_completeness column in the database
    */
-  function updateProfileCompleteness()
+  public function updateProfileCompleteness()
   {
     $this->profile_completeness = $this->profileCompleteness() * 100;
     $this->save();
@@ -1979,29 +1984,6 @@ class HTW_User extends BaseModel
         and !empty($this->hourly_rate)
         and !empty($this->about)
         and !empty($this->english_lvl) );
-  }
-
-  /**
-   * Updates the user's search acceptance flag in the 'users' table:
-   * 1 means can be searched; 0 means cannot be sesarched
-   *
-   * search_accept is for the purpose of filtering out, in search, freelancers who don't meet
-   * the search acceptance criteria as defined in Feature #1073
-   */
-  public function searchAcceptance()
-  {
-    if( $this->isPrivate() )
-      $accepted = 0;
-    else
-    {
-    if( $this->minProfileCompleteness() and $this->preferencesCompleteness() )
-      $accepted = 1;
-    else
-      $accepted = 0;
-    }
-    $profile = $this->profile_completeness; // Also saving profile completeness index for the search/sort
-
-    $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
   }
 
   /**
@@ -3039,7 +3021,6 @@ class HTW_User extends BaseModel
         register_user_to_campaign($this);
 
         $this->updateProfileCompleteness();
-        $this->searchAcceptance();
 
         sendEmail($data);
 
@@ -3426,11 +3407,6 @@ class HTW_User extends BaseModel
     if( !$this->_ov->is_numeric_not_required( $this->rating_provider ) )
     {
       $this->session->set_validationmsg('Invalid Contractor rating');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->search_accept ) )
-    {
-      $this->session->set_validationmsg('Invalid search acceptance status');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
