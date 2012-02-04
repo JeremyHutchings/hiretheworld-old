@@ -224,12 +224,15 @@ class Users extends CI_Controller {
       }
       if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
       {
-        $this->addressFromFB( $fb_user ); 
+        $this->addressFromFB( $fb_user );
         $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_fb']);
         redirect('home/blank?fb_login=true', true);
       }
       elseif( $this->auth_user->exists() )
+      {
+        $this->addressFromFB( $fb_user );
         redirect('home/blank?fb_login=true', true);
+      }
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
@@ -2331,32 +2334,46 @@ class Users extends CI_Controller {
   */
   private function addressFromFB( $fb_user )
   {
-    $this->load->model('address');
-    $this->load->model('country');
-    $this->load->model('province');
+    $province = $this->load->model_temp('province');
+    $country = $this->load->model_temp('country');
+    $address = $this->auth_user->address();
+    $changed_array = array();
 
     $fb_address = $this->facebook->fql('SELECT current_location FROM user WHERE uid='.$fb_user->id, true)->data;
     $fb_address = $fb_address[0]->current_location;
     if( !empty( $fb_address ) )
     {
-      if( !empty($fb_address->city) )
-        $this->address->city = $fb_address->city;
-      if( !empty($fb_address->country) )
+      if( !empty($fb_address->city) and $address->city != $fb_address->city )
       {
-        $this->country->read( array('name'=>$fb_address->country) );
-        $this->address->country_id = $this->country->id;
+        $address->city = $fb_address->city;
+        $changed_array[] = 'city';
       }
-      if( !empty($fb_address->state) )
-        $this->address->state = $fb_address->state;
-      if( $this->country->code == 'CA' or $this->country->code == 'US' and !empty($fb_address->state) )
+
+      if( !empty($fb_address->country) and strtolower($address->country()->name) != strtolower($fb_address->country) )
       {
-        $this->province->read( array('name'=>$fb_address->state, 'country_id'=>$this->country->id) );
-        if( $this->province->exists() )
-          $this->address->state = $this->province->code;
+        $country->read( array('name'=>$fb_address->country) );
+        $address->country_id = $country->id;
+        $changed_array[] = 'country';
       }
-      $this->address->user_id = $this->auth_user->id;
-      if( $this->country->exists() )
-        return $this->address->save(); 
+      if( $address->country()->code == 'CA' or $address->country()->code == 'US' and !empty($fb_address->state) )
+      {
+        $province->read( array('name'=>$fb_address->state, 'country_id'=>$address->country()->id) );
+        if( $province->exists() and $address->state != $fb_address->state )
+        {
+          $address->state = $province->code;
+          $changed_array[] = 'state';
+        }
+      }
+      elseif( !empty( $fb_address->state ) and $fb_address->state != $address->state )
+      {
+        $address->state = $fb_address->state;
+        $changed_array[] = 'state'; 
+      }
+      $address->user_id = $this->auth_user->id;
+      if( $address->country()->exists() and $address->save() )
+        return $changed_array;
+      else
+        return false;
     }
   }
 }
