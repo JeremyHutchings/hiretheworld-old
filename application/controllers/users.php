@@ -35,17 +35,8 @@ class Users extends CI_Controller {
   }
 
   /**
-   * Register
-   *
-   * is passed a string user_type_id designer or client,
-   * it is then turned into an integer and passed to the form page.
+   * signUp
    */
-  public function register()
-  {
-    // keep an alias to the register function because a lot of pages still rely on it
-    $this->signUp();
-  }
-
   public function signUp()
   {
     // sanity check: the register page should not be shown if the user is already logged in
