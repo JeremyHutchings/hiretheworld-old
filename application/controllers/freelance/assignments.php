@@ -904,11 +904,14 @@ class Assignments extends CI_Controller
    * $amount is a raw amount (total before taxes).  Updates the status
    * of $invoice when done.
    *
+   * Returns true if fully funded.
+   *
    * @param object
    * @param object
    * @param double
    * @param string
    * @param integer
+   * @return bool
    */
   protected function handlePayment($assignment, $invoice, $amount, $note = null, $parent_id = null)
   {
@@ -923,6 +926,22 @@ class Assignments extends CI_Controller
     $escrow_ok = true;
     if (Ledger::ge($balance, $amounts->total))
     {
+      // enough funds in escrow: do a direct transfer
+      $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
+      Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+    }
+    elseif (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
+    {
+      // direct funding failed, so attempt to charge payment method if
+      // $amount > min_immediate
+      $status = Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note, $invoice_id, $parent_id, true, true);
+
+      // if charge fails, return false without doing any transfers
+      if ($status === false)
+      {
+        return false;
+      }
+
       // enough funds in escrow: do a direct transfer
       $this->transferEscrowFunds($assignment, $amounts->raw, $note, $invoice_id, $parent_id);
       Ledger::withdrawProject($amounts->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
@@ -970,6 +989,8 @@ class Assignments extends CI_Controller
     $invoice->setStatus($status);
     $invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
     $invoice->save();
+
+    return $escrow_ok;
   }
 
   /**
@@ -1106,12 +1127,31 @@ class Assignments extends CI_Controller
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
-          $this->handlePayment($this->assignment, $this->invoice, $amount, $note);
+          $escrow_ok = $this->handlePayment($this->assignment, $this->invoice, $amount, $note);
+          if (($escrow_ok === false) && Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
+          {
+            // escrow funding failed
+            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
+            $this->invoice->save();
 
-          $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount));
+            $this->session->set_usermsg(2, 'Payment failed');
+          }
+          else
+          {
+            if ($escrow_ok)
+            {
+              // escrow funding completed
+              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->save();
+            }
 
-          $this->load->model('notification', 'notification', true);
-          $this->notification->fundPayment($this->assignment, $amounts->raw);
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amount));
+
+            $this->load->model('notification', 'notification', true);
+            $this->notification->fundPayment($this->assignment, $amounts->raw);
+          }
+
         }
         else
         {
@@ -1126,6 +1166,7 @@ class Assignments extends CI_Controller
         // shouldn't get to here
         $this->session->set_usermsg(4, 'You have supplied an invalid amount.');
       }
+
     }
     else
     {
