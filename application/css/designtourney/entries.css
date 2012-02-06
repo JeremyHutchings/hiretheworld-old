@@ -1,3 +1,210 @@
+#entries ul,
+#entries li {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+#entries li.entries-block {
+  display: inline-block;
+  position: relative;
+  margin: 0 50px 30px 0;
+}
+
+#entries a {
+  text-decoration: none;
+}
+
+#entries .hd li,
+#entries .ft li {
+  display: inline;
+}
+
+
+#entries .ft  {
+  position: relative;
+}
+
+#entries .bd img {
+  position: relative;  
+}
+#entries .image-tip
+{
+  display: none;
+}
+
+#entries .ft {
+  background-color: #ededed;
+  background-image: linear-gradient(top, #FFFFFF, #D3D3D3);
+  background-image: -moz-linear-gradient(top, #FFFFFF, #D3D3D3);
+  background-image: -webkit-linear-gradient(top, #FFFFFF, #D3D3D3);
+
+  -webkit-border-radius: 0px 0px 5px 5px;
+   -moz-border-radius: 0px 0px 5px 5px;
+        border-radius: 0px 0px 5px 5px;
+
+  margin-top: -6px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+#entries .entries-block {
+  width: 176px;
+}
+
+#entries .rating,
+#entries .num {
+  float: left;
+}
+
+#entries .total,
+#entries .thumb,
+#entries .name,
+#entries .country {
+  float: right;
+}
+
+#entries .thumb,
+#entries .rating {
+  margin-left: 3px;
+}
+
+#entries .num,
+#entries .name {
+  margin: 5px 0;
+}
+
+#entries .num {
+  margin-left: 10px;
+}
+
+#entries .num a,
+#entries .name a {
+  color: #646464;
+}
+
+#entries .total,
+#entries .name a {
+  font-weight: bold;
+}
+
+#entries .country {
+  margin: 5px 6px 5px 0px;
+}
+
+#entries .name a {
+  margin-right: 6px;
+}
+
+#entries .total {
+  color: #0064b3;
+}
+
+#entries .name.closed-contest
+{
+  display: block;
+  clear: both;
+}
+
+#entries .winner .num,
+#entries .winner .name,
+#entries .winner .country {
+  margin-bottom: 0px;
+  margin-top: 3px;
+}
+
+#entries .winner .name a{
+  position: relative;
+  padding-left: 1.7em;
+  margin-right: 2px;
+  color: #FFF;
+
+}
+
+#entries .bd img,
+#entries .ft {
+  border: 1px solid #d0d0d0;
+  -webkit-box-shadow: 1px 2px 2px #808080;
+   -moz-box-shadow: 1px 2px 2px #808080;
+        box-shadow: 1px 2px 2px #808080;
+}
+
+#entries .winner:after {
+  content: " ";
+  position: absolute;
+  top: 24px;
+  right: -16px;
+  width: 57px;
+  height: 91px;
+  background: url('/application/images/projects/winner-entry.png') no-repeat 100%;
+}
+
+#entries .runner-up:after {
+  content: " ";
+  position: absolute;
+  top: 14px;
+  right: -7px;
+  width: 78px;
+  height: 77px;
+  background: url('/application/images/projects/runner-up.png') no-repeat 100%;
+}
+
+#entries .winner .ft .name a:after {
+  content: " ";
+  position: absolute;
+  top: 1px;
+  left: 0px;
+  width: 20px;
+  height: 20px;
+  background: url('/application/images/closed-contests_03.png') no-repeat 100%;
+}
+#entries .entries-block-rating
+{
+  padding-top: 0;
+  text-align: center;
+
+  float: left;
+  margin:10px 3px;
+}
+
+#entries .entries-block-rating
+{
+  padding-top: 0;
+  text-align: center;
+
+  float: left;
+  margin:10px 3px;
+}
+#entries .bucket-shape .entries-block-rating
+{
+  width: 75px !important;
+  height: 75px !important;
+}
+#entries .slider-images .entries-block-rating
+{
+  width: 100px !important;
+  height: 120px !important;
+
+}
+#entries .entries-block-rating .bd
+{
+  background: #ffffff;
+  display:block;
+  height: 75px;
+  color: #363636;
+}
+
+/*#entries ul,
+#entries li {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+#entries a {
+  text-decoration: none;
+}
+
 #entries .entries-list
 {
   text-align:center;
@@ -55,6 +262,18 @@
   overflow-y: hidden;
 
 }
+
+#entries .entries-block {
+  width: 176px;
+}
+
+
+#entries li.entries-block {
+  display: inline-block;
+  position: relative;
+  margin: 0 60px 30px 0;
+}
+
 #entries .entries-block-rating
 {
   padding-top: 0;
@@ -89,12 +308,6 @@
   color: #363636;
 }
 
-#entries .entries-block-rating .bd a img
-{
-  width: 100px;
-  height:100px;
-}
-
 .vert-mid
 {
   vertical-align: middle;
@@ -109,28 +322,18 @@
   height: 100%;
   width: auto;
 }
-#entries .entries-block
-{
-  background: #e7e7e7;
-  padding-top: 0;
-  padding-bottom: 10px;
-  text-align: center;
-  float: left;
-  width: 176px;
-  min-height: 240px;
-  display:block;
-  margin:15px 15px 0;
-  border-bottom-right-radius:10px;
-  border-bottom-left-radius:10px;
 
+#entries .hd li,
+#entries .ft li {
+  display: inline;
 }
-#entries .entries-block .ft
-{
-  height: 37px;
-  width: 174px;
-  padding:0;
-  display:inline;
+
+#entries .bd,
+#entries .ft  {
+  position: relative;
 }
+
+
 #entries .entries-block .hd
 {
   width:100%;
@@ -143,10 +346,83 @@
 {
   height: 45px;
 }
-#entries .entries-block .hd a
-{
-  color: #000;
-  text-decoration:none;
+
+#entries .ft {
+  background-color: #ededed;
+  background-image: linear-gradient(top, #FFFFFF, #D3D3D3);
+  background-image: -moz-linear-gradient(top, #FFFFFF, #D3D3D3);
+  background-image: -webkit-linear-gradient(top, #FFFFFF, #D3D3D3);
+
+  -webkit-border-radius: 0px 0px 5px 5px;
+   -moz-border-radius: 0px 0px 5px 5px;
+        border-radius: 0px 0px 5px 5px;
+
+  margin-top: -6px;
+  overflow: hidden;
+  z-index: 2;
+}
+
+#entries .winner .ft .name a:after {
+  content: " ";
+  position: absolute;
+  top: 1px;
+  left: 0px;
+  width: 20px;
+  height: 20px;
+  background: url('../img/closed-contests_03.png') no-repeat 100%;
+}
+
+#entries .rating,
+#entries .num {
+  float: left;
+}
+
+#entries .total,
+#entries .thumb,
+#entries .name,
+#entries .country {
+  float: right;
+}
+
+#entries .thumb,
+#entries .rating {
+  margin-left: 3px;
+}
+
+#entries .total,
+#entries .name a {
+  font-weight: bold;
+}
+
+#entries .num,
+#entries .name {
+  margin: 5px 0;
+}
+#entries .name a {
+  margin-right: 6px;
+}
+#entries .num {
+  margin-left: 10px;
+}
+#entries .num a,
+#entries .name a {
+  color: #646464;
+}
+#entries .country {
+  margin: 5px 6px 5px 0px;
+}
+#entries .winner .num,
+#entries .winner .name,
+#entries .winner .country {
+  margin-bottom: 0px;
+  margin-top: 3px;
+}
+#entries .winner .name a{
+  position: relative;
+  padding-left: 1.7em;
+  margin-right: 2px;
+  color: #FFF;
+
 }
 #entries .entries-block .hd ul.list-items
 {
@@ -207,8 +483,6 @@
   width: 16px;
   height: 11px;
   display:inline-block;
-  /*margin-top:-5px;*/
-
   cursor: default;
 }
 #entries .entries-block .hd ul li.country-div a:hover
@@ -227,19 +501,27 @@
 
 #entries .entries-block .bd
 {
-  margin-left:1px;
   width: 174px;
-  background: #ffffff;
-  display:block;
-  height: 174px;
+  height: 202px;
   vertical-align: middle;
+  display: block;
+  background: #ffffff;
+}
+#entries .bd img {
+  position: relative;
+  width: 174px;
+  height: 202px;
+  z-index: -1;
 }
 
-#entries .entries-block .bd a img
-{
-  width: 100%;
-  height: 100%;
+#entries .bd img,
+#entries .ft {
+  border: 1px solid #d0d0d0;
+  -webkit-box-shadow: 1px 2px 2px #808080;
+   -moz-box-shadow: 1px 2px 2px #808080;
+        box-shadow: 1px 2px 2px #808080;
 }
+
 #entries .entries-block .ft .not-interested
 {
   background: #cdcdcd;
@@ -259,15 +541,6 @@
 #entries .entries-block .ft .not-interested a:hover
 {
   text-decoration:underline;
-}
-
-
-#entries .entries-block .ft
-{
-  height: 37px;
-  width: 174px;
-  padding:0;
-  display:inline;
 }
 
 #entries .entries-block .ft ul
@@ -294,7 +567,6 @@
   color:#0978be;
 }
 
-/*ul is removed here for IE compatibility, but it also works fine in Chrome, FF, etc. like this*/
 #entries .entries-block .ft .list-items li a:hover
 {
   text-decoration: underline;
@@ -346,22 +618,7 @@
   margin-top:2px;
 
 }
-#entries .entries-block ul,
-#entries .entries-block ul li
-{
-  overflow:hidden;
-  list-style:none;
-  margin:0;
-  padding:0;
 
-}
-#entries .entries-block ul li
-{
-  /*width: 19px;*/
-  display:block;
-  float: left;
-
-}
 #entries .entries-block.deleted
 {
   background-color: #aaaaaa;
@@ -382,4 +639,4 @@
   width:100%;
   height:auto;
 }
-
+*/

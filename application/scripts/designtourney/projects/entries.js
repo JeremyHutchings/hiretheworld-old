@@ -139,7 +139,25 @@ $(document).ready(function() {
         });
       }
     });
-    $('a.owner').tooltip().dynamic();
+    //$('a.owner').tooltip().dynamic();
+    $('a.owner').each(function()
+    {
+      $(this).qtip({
+        content: $(this).parent().siblings('.white_tooltip'),
+        position: {
+          my: 'top center',
+          at: 'bottom center',
+          adjust: {
+            method: "flip flip"
+          },
+          viewport: $(window)
+        },
+       style: {
+          classes: 'ui-tooltip-light'
+       }
+      });
+    });
+
     $('a.owner').click(function(ev)
     {
       ev.preventDefault();
