@@ -48,7 +48,7 @@ class Users extends CI_Controller {
 
     if( $this->input->get('save_token') )
     {
-      redirect('users/register');
+      redirect('users/signup');
     }
 
     $data['user_name'] = '';
