@@ -17,6 +17,12 @@ $(function() {
 		ev.preventDefault();
     location.href = $('#base_url').val()+'viral-contests/contests/join/'+$('#contest-id').val();
   });
+  $('#share-btn').click(function(ev)
+  {
+    ev.preventDefault();
+    $('#share-bubble').fadeToggle();
+  });
+
   $('div.social-links span.nl').click(function(ev) {
     ev.preventDefault();
     var target  = $(this).attr('class').replace(' nl',''),
