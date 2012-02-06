@@ -16,7 +16,7 @@
             View original job posting and application
           </a>
         </div>
-        <? if (isset($account_balance)): ?>
+        <? if (false && isset($account_balance)): // don't show account balance for now ?>
           <div class="span-6 last">
             <span class="span-4 last">Your Account Balance:</span>
             <span class="span-2 last summary funds"><?= money($account_balance) ?></span>

@@ -315,6 +315,16 @@ img.badge {
   margin-bottom: -12px;
 }
 
+.workroom .escrow-amount-container
+{
+  display: inline-block;
+  float: left;
+
+  font-size: 100%;
+  font-weight: bold;
+  padding: 0.2em 1.5em 0 0;
+}
+
 .workroom .escrow-button-container
 {
   display: inline-block;

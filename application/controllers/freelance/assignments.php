@@ -11,7 +11,7 @@ class Assignments extends CI_Controller
 {
   // minimum amount to fund immediately from payment method without
   // queuing to pending (may be set to 0)
-  static $_MIN_IMMEDIATE_AMOUNT = 20;
+  static $_MIN_IMMEDIATE_AMOUNT = 10;
 
   function __construct()
   {
