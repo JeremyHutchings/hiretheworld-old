@@ -769,7 +769,7 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = $viewCSS;
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/job-brief-expander.css'));
       $assets['scripts'] = array('jquery/tooltip.js', 'HTW/form-helper.js', 'HTW/validate.js', 'freelance/applications/create.js', 'jquery/modal.js', 'HTW/zenhelp.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
