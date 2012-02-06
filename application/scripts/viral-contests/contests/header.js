@@ -7,7 +7,7 @@ function autoShare() {
       maxWidth: 120
     });
     setTimeout(function() {
-      $('div.social-links span.st_'+target[1]+'_custom').click(); 
+      $('div.social-links span.st_'+target[1]+'_custom').click();
       $.modal.close();
     }, 2000);
   }
@@ -22,7 +22,7 @@ $(function() {
     var target  = $(this).attr('class').replace(' nl',''),
         content = $('div#not-logged-in').html(),
         labels = {
-          yes: 'Register or Log in',
+          yes: 'Sign up or Log in',
           no: 'Let\'s just share'
         };
     if ( !$.jqDialog.init_done ) {
