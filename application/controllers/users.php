@@ -35,12 +35,9 @@ class Users extends CI_Controller {
   }
 
   /**
-   * Register
-   *
-   * is passed a string user_type_id designer or client,
-   * it is then turned into an integer and passed to the form page.
+   * signUp
    */
-  public function register()
+  public function signUp()
   {
     // sanity check: the register page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
@@ -51,7 +48,7 @@ class Users extends CI_Controller {
 
     if( $this->input->get('save_token') )
     {
-      redirect('users/register');
+      redirect('users/signup');
     }
 
     $data['user_name'] = '';
@@ -98,9 +95,9 @@ class Users extends CI_Controller {
     elseif( $this->session->userdata('selected_user_type') )
       $data['selected_user_type'] = $this->session->userdata('selected_user_type');
 
-    $data['view'] = 'users/register';
+    $data['view'] = 'users/signup';
     $data['assets'] = get_assets('users/register');
-    $data['page_title'] = 'Register &raquo; Users';
+    $data['page_title'] = 'Sign Up &raquo; Users';
     $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance jobs!';
     $data['page'] = 'register';
     $this->load->view('includes/main', $data);
@@ -135,7 +132,7 @@ class Users extends CI_Controller {
     {
       // we should log this?
       $this->session->set_usermsg(4, 'You have supplied an invalid user type.');
-      redirect('users/register');
+      redirect('users/signup');
       return;
     }
 
@@ -331,8 +328,7 @@ class Users extends CI_Controller {
 
     $this->session->set_userdata('auth_user_id', $this->auth_user->id);
 
-    $this->auth_user->searchAcceptance();
-
+    $this->auth_user->updateProfileCompleteness();
 
     $this->session->set_usermsg(2, 'Congratulations! Your account has been successfully activated.');
     redirect();
@@ -626,7 +622,6 @@ class Users extends CI_Controller {
       $this->auth_user->populate($this->input);
 
       $this->auth_user->save();
-      $this->auth_user->searchAcceptance();
       $data['section'] = 'about';
       $data['user'] = $this->auth_user;
       $ret = array(
@@ -654,7 +649,6 @@ class Users extends CI_Controller {
     {
       $this->auth_user->about = '';
       $this->auth_user->save();
-      $this->auth_user->searchAcceptance();
 
       $data['section'] = 'about';
       $data['user'] = $this->auth_user;
@@ -708,7 +702,6 @@ class Users extends CI_Controller {
           'featured'    => $this->input->post('featured')
           )
         );
-      $this->auth_user->searchAcceptance();
       $data['section'] = 'skills';
       $data['level'] = $this->input->post('level');
       $data['id'] = $skill_status['skill_id'];
@@ -775,7 +768,6 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $this->auth_user->deleteSkill($skill_id);
-      $this->auth_user->searchAcceptance();
       $ret = array(
           'success' => true,
           'count' => count($this->auth_user->skills())
@@ -857,7 +849,6 @@ class Users extends CI_Controller {
       {
         $this->employment->user_id = $this->auth_user->id;
         $this->employment->save();
-        $this->auth_user->searchAcceptance();
         $data['section'] = 'employment';
         $data['employment'] = $this->employment;
         if($data['employment']->end_date == "(null)")
@@ -888,7 +879,6 @@ class Users extends CI_Controller {
       $this->load->model('employment', 'employment', true);
       $this->employment->read($employment_id);
       $this->employment->delete();
-      $this->auth_user->searchAcceptance();
       $ret = array(
           'success' => true,
           'count' => count($this->auth_user->employments())
@@ -980,7 +970,6 @@ class Users extends CI_Controller {
       {
         $this->education->user_id = $this->auth_user->id;
         $this->education->save();
-        $this->auth_user->searchAcceptance();
         $data['section'] = 'education';
         $data['education'] = $this->education;
         if($data['education']->end_date == "(null)")
@@ -1011,7 +1000,6 @@ class Users extends CI_Controller {
       $this->load->model('education', 'education', true);
       $this->education->read($education_id);
       $this->education->delete();
-      $this->auth_user->searchAcceptance();
       $ret = array(
           'success' => true,
           'count' => count($this->auth_user->education())
@@ -1159,8 +1147,6 @@ class Users extends CI_Controller {
         return;
       }
 
-      $this->auth_user->searchAcceptance();
-
       $data['section'] = 'portfolio';
       $data['portfolio'] = $this->portfolio;
       $ret = array(
@@ -1202,7 +1188,6 @@ class Users extends CI_Controller {
       $this->load->model('portfolio', 'portfolio', true);
       $this->portfolio->read($id);
       $this->portfolio->delete();
-      $this->auth_user->searchAcceptance();
       $ret = array(
           'success' => true
       );
@@ -1513,8 +1498,6 @@ class Users extends CI_Controller {
 
       $this->auth_user->populate($this->input);
       $this->auth_user->save();
-      $this->auth_user->searchAcceptance();
-
 
       $data['email'] = (int)$this->auth_user->hasCompleted('email');
       $data['contact'] = (int)$this->auth_user->hasCompleted('contact');

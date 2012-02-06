@@ -7,7 +7,7 @@ function autoShare() {
       maxWidth: 120
     });
     setTimeout(function() {
-      $('div.social-links span.st_'+target[1]+'_custom').click(); 
+      $('div.social-links span.st_'+target[1]+'_custom').click();
       $.modal.close();
     }, 2000);
   }
