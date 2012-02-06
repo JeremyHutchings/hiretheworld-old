@@ -6,7 +6,7 @@
   /**
    * freelance jobs view
    */
-  function db_routing_handler_view($mode, $key, $target, $request_uri)
+  function db_routing_handler_view(&$mode, $key, $target, $request_uri)
   {
     // only handle 301 and 302 redirects
     switch ($mode)
@@ -27,17 +27,22 @@
       if ($result)
       {
         $row = mysql_fetch_assoc($result, MYSQL_ASSOC);
+        if ($row)
+        {
+          $job_title = $row['title'];
+          $category_name = $row['name'];
 
-        $job_title = $row['title'];
-        $category_name = $row['name'];
+          $job_title = pre_ci_run_db_routing_helper_url_segment($job_title);
+          $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
 
-        $job_title = pre_ci_run_db_routing_helper_url_segment($job_title);
-        $category_name = pre_ci_run_db_routing_helper_url_segment($category_name);
+          $url = "$category_name/projects/$job_title/view/$job_id";
+          return $url;
+        }
 
-        $url = "$category_name/projects/$job_title/view/$job_id";
-        return $url;
       }
 
+      $mode = 302;
+      return 'browse/Freelance-Jobs~(FREELANCE)';
     }
 
     return false;
