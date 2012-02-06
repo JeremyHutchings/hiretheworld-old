@@ -641,7 +641,7 @@ class Projects extends CI_Controller {
     {
       if( !$this->auth_user->canView($this->project)and !$this->auth_user->loggedIn() and !$this->session->userdata('canVote'.$this->project->id) )
       {
-        $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
+        $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not signed up, please sign up.');
         redirect('users/login');  // checked message and aware of problems
       }
       elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
