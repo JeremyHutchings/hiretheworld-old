@@ -583,7 +583,6 @@ $(function(){
 
     $.getJSON( url, function( data ) {
       if( data.response === true ) {
-        console.log('subscribe');
         subscribe_link.hide();
       }
     });
