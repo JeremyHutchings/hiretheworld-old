@@ -364,7 +364,6 @@
 <? else: ?>
   <div class="span-4 last" id="user-filters">
     <div class="logged-out-spacer"></div>
-    <a class="action wrap span-3" href="<?= site_url("designtourney/projects/new") ?>">Start Your<br>Contest Now</a>
     <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Job Now</a>
   </div>
 <? endif ?>
