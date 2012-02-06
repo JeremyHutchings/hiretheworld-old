@@ -258,7 +258,8 @@
   </div>
 </div>
 <? if ($this->auth_user->exists()): ?>
-  <div id="filters-sidebar">
+  <div id="filters-sidebar" class="span-4 last">
+    <?= form_open('edit-filter-form') ?>
       <div class="span-4 last" id="default-filters">
         <h4 class="span-4 last"><b>Default Filters</b></h4>
             <?
@@ -294,7 +295,6 @@
         <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
         <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
       </div>
-    <?= form_open('edit-filter-form') ?>
       <div class="span-4 last" id="user-filters">
         <h4 class="span-4 last"><b>Custom Filters</b></h4>
         <?
