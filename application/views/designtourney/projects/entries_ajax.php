@@ -24,14 +24,12 @@
               <? $entry = $entryObject->load($entry) ?>
               <? $bucket = $entry->project()->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
-              <? $rel = $entry->file()->link() ?>
-              <? $rel_small = $entry->file()->thumb() ?>
+              <? $rel = $entry->file()->thumb() ?>
+              <? $rel_small = $entry->file()->thumb('small_thumb_bucket') ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd" style="height: 1px"></div>
                 <div class="bd font-dark">
-                  <div class = "entry-cell">
-                    <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
-                  </div>
+                  <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
                   <div class="tooltip">
                     <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                     <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
@@ -102,14 +100,12 @@
               <? $entry = $entryObject->load($entry) ?>
               <? $bucket = $entry->project()->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
-              <? $rel = $entry->file()->link() ?>
-              <? $rel_small = $entry->file()->thumb() ?>
+              <? $rel = $entry->file()->thumb() ?>
+              <? $rel_small = $entry->file()->thumb('small_thumb_bucket') ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd" style="height: 1px"></div>
                 <div class="bd">
-                  <div class = "entry-cell">
-                    <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
-                  </div>
+                  <img class="image_preview" src="<?= $rel_small ?>" alt="#<?= $entry->number ?>" />
                   <div class="tooltip">
                     <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                     <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
@@ -171,8 +167,7 @@
                 <li class="num-div <?= $project->winnersSelected() ? 'closed-contests-num-div' : '' ?>">
                   <? $bucket = $entry->project()->thumbsBucket() ?>
                   <? $container = $this->config->item('container_bucket') ?>
-                  <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : $entry->file()->link() ?>
-                  <? $rel_small = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : $entry->file()->thumb() ?>
+                  <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : $entry->file()->thumb() ?>
                   <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
                   <a href="<?= $href ?>" nowrap="nowrap" rel="<?= $rel ?>" class="preview" <title="<?= $entry->description ?>">
                   <meta itemprop="description" content="<?= $entry->description ?>" />
@@ -212,7 +207,6 @@
               </ul>
             </div>
             <div class="bd">
-
               <? $name = strtolower($project->projectType()->_html->name) ?>
               <? if( $entry->rank() ): ?>
                 <? $ratingDescription = 'Best '.$name.' design' ?>
@@ -225,12 +219,7 @@
               <? else: ?>
                 <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
               <? endif ?>
-              <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" >
-                <div class="entry-cell image_preview">
-                  <img src="<?= $rel_small ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" />
-                </div>
-              </a>
-              <?= $deleted_class ?>
+              <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" ><img class="image_preview" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" /></a><?= $deleted_class ?>
               <div class="tooltip gray18_tooltip_adapter">
                 <img src="<?= $rel ?>" alt="#<?= $entry->number ?>" />
                 <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>

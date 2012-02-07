@@ -229,7 +229,8 @@ class Entries extends CI_Controller {
 
       if($this->entry->file()->isImage())
       {
-        $this->entry->file()->createThumb(174, 174);
+        $this->entry->file()->createThumb(350, './application/files/entry.png');
+        $this->entry->file()->createThumb(100, './application/files/entry-small.png', 'small_thumb_bucket');
 
         $this->load->model('notification', 'notification', true);
         $this->notification->newEntries($this->entry->project());
@@ -355,7 +356,7 @@ class Entries extends CI_Controller {
     {
       $this->load->model('entry', 'entryObject', true);
       $entry = $this->entryObject->load($this->entry);
-      $this->entry->watermark('not-interested');
+      $this->entry->file()->watermark('not-interested');
       $bucket = $this->project->thumbsBucket();
       $container = $this->config->item('container_bucket');
       $data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
@@ -416,7 +417,7 @@ class Entries extends CI_Controller {
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
       $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
       $this->load->library('s3');
-      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', get_mime_by_info($original)) )
+      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', $this->file->get_mime_by_info($original)) )
         unlink($original);
 
       $this->load->model('notification', 'notification', true);
@@ -452,7 +453,7 @@ class Entries extends CI_Controller {
         $this->entry->withdrawn = 1;
         $action = 'withdrawn';
 
-        $this->entry->watermark('withdrawn');
+        $this->entry->file()->watermark('withdrawn');
       }
       else
       {

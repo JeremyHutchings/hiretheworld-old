@@ -107,7 +107,16 @@ class File extends BaseModel
       'purpose'=>'design_contest_entries',
       'code'=>'dce',
       'bucket'=>'dt-projects-files',
-      'thumb_bucket'=>'dt-projects-files/thumbs',
+      'thumb_bucket'=>'dt-contest_entries/thumbs',
+      'small_thumb_bucket'=>'dt-contest_entries/thumbs/small',
+      'convert'=>true
+    ),
+    array(
+      'id'=>14,
+      'purpose'=>'avatar',
+      'code'=>'avatar',
+      'bucket'=>'avatars',
+      'thumb_bucket'=>'avatars/thumbs',
       'convert'=>true
     )
   );
@@ -133,21 +142,49 @@ class File extends BaseModel
     $this->_table = 'files';
   }
 
-  // @todo: Re-Implement this function in the file model in the future
-  private function create_thumb($image_config, $objectname, $bucketname)
+  /**
+   * Adds a watermark to the image
+   *
+   * @param string $type : Type of watermark to add to the image
+   * @param string $size : Watermark the fullsize image, thumbnail or both
+   */
+  public function watermark($type, $size='both')
   {
+    if($size == 'both')
+    {
+      $this->watermark($type, 'thumb');
+      $size = 'normal';
+    }
+
+    if($size == 'normal')
+      $bucket = $this->type()->bucket;
+    else if($size == 'thumb')
+      $bucket = $this->type()->thumb_bucket;
+    else
+      return 'Not a supported size';
+
     $CI = &get_instance();
-    $CI->load->library('image_lib');
     $CI->load->library('s3');
 
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($image_config);
-    if( !$CI->image_lib->resize() )
-      return false;
-    $objectdata = file_get_contents($image_config['new_image']);
-    $content_type = $this->get_mime_by_info($image_config['new_image']);
+    $image = $this->s3->getObject($this->name(), $bucket);
+    file_put_contents('./application/tmp/'.$this->name(), $image);
 
-    return $CI->s3->putObject($objectname, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true);
+    $config['image_library'] = 'gd2';
+    $config['source_image'] = './application/tmp/'.$this->name();
+    $config['wm_overlay_path'] = './application/files/' . $type . '.png';
+    $config['wm_type'] = 'overlay';
+    $config['wm_opacity'] = '100';
+    $config['quality'] = 100;
+
+    $CI->load->library('image_lib');
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($config);
+    $CI->image_lib->watermark();
+
+    $contents = file_get_contents('./application/tmp/'.$this->name());
+    $filetype = $this->get_mime_by_info('./application/tmp/'.$this->name());
+    $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
+    unlink('./application/tmp/'.$this->name());
   }
 
   private function convert_to_png($file)
@@ -189,7 +226,7 @@ class File extends BaseModel
       return site_url('/application/tmp/').$name;
   }
 
-  public function thumb()
+  public function thumb($bucket = null)
   {
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
@@ -197,8 +234,11 @@ class File extends BaseModel
     if( $this->hashed_name ) $name = $this->hashed_name;
     else $name = $this->name;
 
+    if($bucket == null)
+      $bucket = 'thumb_bucket';
+
     if( $this->in_bucket )
-      return get_link(config_item('container_bucket'), $this->type()->thumb_bucket.'/'.$name);
+      return get_link(config_item('container_bucket'), $this->type()->$bucket.'/'.$name);
     else
       return site_url('/application/tmp/thumb_').$name;
   }
@@ -447,10 +487,11 @@ class File extends BaseModel
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
 
-  public function createThumb($width = 190, $height = 190)
+  public function createThumb($size = 190, $watermark_image = null, $thumbBucketName = null)
   {
     $CI = &get_instance();
     $CI->load->library('s3');
+    $CI->load->library('image_lib');
 
     if( $this->in_bucket == 1 )
     {
@@ -463,25 +504,58 @@ class File extends BaseModel
 
     $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
     // Resizes image to 190px max on height or width while maintaining aspect ratio
-    unset($config);
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 100;
-    $config['source_image'] = $location;
-    $config['new_image'] = $thumb;
-    $config['width'] = $width;
-    $config['height'] = $height;
-    $config['maintain_ratio'] = true;
+    unset($image_config);
+    $image_config['image_library'] = 'gd2';
+    $image_config['quality'] = 100;
+    $image_config['source_image'] = $location;
+    $image_config['new_image'] = $thumb;
+    $image_config['width'] = $size;
+    $image_config['height'] = $size;
+    $image_config['maintain_ratio'] = true;
 
-    if( $this->create_thumb($config, $this->hashed_name, $this->type()->thumb_bucket) )
+    // Overlays the resized image onto a blank background
+    if($watermark_image != null)
     {
-      unlink($thumb);
-      if( $this->in_bucket == 1 )
-        unlink( $location );
-      return true;
+      unset($watermark_config);
+      $watermark_config['quality'] = 100;
+      $watermark_config['source_image'] = $watermark_image;
+      $watermark_config['wm_overlay_path'] = $thumb;
+      $watermark_config['wm_opacity'] = 100;
+      $watermark_config['wm_vrt_alignment'] = 'middle';
+      $watermark_config['wm_hor_alignment'] = 'center';
+      $watermark_config['new_image'] = $thumb;
     }
+
+    if($thumbBucketName != null)
+      $bucketname = $this->type()->$thumbBucketName;
+    else
+      $bucketname = $this->type()->thumb_bucket;
+
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($image_config);
+    $success = false;
+    if($CI->image_lib->resize())
+    {
+      if($watermark_image != null)
+      {
+        $CI->image_lib->clear();
+        $CI->image_lib->initialize($watermark_config);
+        $CI->image_lib->image_overlay();
+      }
+      $objectdata = file_get_contents($image_config['new_image']);
+      $content_type = $this->get_mime_by_info($image_config['new_image']);
+
+      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true))
+        $success == true;
+    }
+
+    if($success)
+      unlink($thumb);
+
     if( $this->in_bucket == 1 )
-      unlink( $location );
-    return false;
+        unlink($location);
+
+    return $success;
     // @todo: create a small thumbnail for sidebar portfolio section
   }
 

@@ -212,60 +212,6 @@ class Entry extends BaseModel
   }
 
   /**
-   * Takes in the original file, $original, creates and saves a thumbnail versions of it.
-   *
-   * @param string $original : The name of the original file
-   */
-  public function createThumb($original)
-  {
-    $folder_path = pathinfo($original);
-
-    $thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
-    $wmthumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_watermark_thumb.'.$folder_path['extension'];
-
-    // Resizes image to 350px max on height or width while maintaining aspect ratio
-    unset($config);
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 100;
-    $config['source_image'] = $original;
-    $config['maintain_ratio'] = true;
-    $config['new_image'] = $thumb;
-    $config['width'] = 350;
-    $config['height'] = 350;
-
-    // Overlays the resized image onto a blank background (350x350)
-    unset($watermark_config);
-    $watermark_config['quality'] = 100;
-    $watermark_config['source_image'] = './application/files/entry.png';
-    $watermark_config['wm_overlay_path'] = $thumb;
-    $watermark_config['wm_opacity'] = 100;
-    $watermark_config['wm_vrt_alignment'] = 'middle';
-    $watermark_config['wm_hor_alignment'] = 'center';
-    $watermark_config['new_image'] = $wmthumb;
-
-    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket(), $watermark_config) )
-    {
-      unlink($thumb);
-    }
-    // Resizes the 350x350 thumbnail to 100x100 for entry ratings
-    unset($config);
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 85;
-    $config['source_image'] = $wmthumb;
-    $config['maintain_ratio'] = false;
-    $config['new_image'] = $thumb;
-    $config['width'] = 100;
-    $config['height'] = 100;
-
-    // Final tmp file cleanup
-    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket('small')) )
-    {
-      unlink($thumb);
-      unlink($wmthumb);
-    }
-  }
-
-  /**
    * Returns the file corresponding to the current entry item.
    *
    * @return {object} file model object
@@ -292,7 +238,6 @@ class Entry extends BaseModel
     $CI->load->model('portfolio', 'portfolio', true);
     $CI->load->model('category', 'category', true);
     $CI->load->model('file');
-    $CI->load->helper('file');
     $CI->load->library('s3');
     $CI->category->readByName('Design');
 
@@ -327,59 +272,6 @@ class Entry extends BaseModel
 
     $this->file->save();
     $this->file->saveToS3(true);
-  }
-  /**
-   * Adds a watermark to the big image and small image files of this entry.
-   *
-   * @param string $type : Type of watermark to add to the file of this entry
-   */
-  public function watermark($type)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    $bucket = $this->project()->thumbsBucket();
-    $bucket_small = $this->project()->thumbsBucket('small');
-    if($type == 'withdrawn')
-      $watermark_url = 'withdrawn';
-    else if ($type == 'non-guaranteed')
-      $watermark_url = 'nonguaranteed';
-    $image = $this->s3->getObject($this->name(), $bucket);
-    file_put_contents('./application/tmp/'.$this->name(), $image);
-
-    $config['image_library'] = 'gd2';
-    $config['source_image'] = './application/tmp/'.$this->name();
-    $config['wm_overlay_path'] = './application/files/' . $watermark_url . '.png';
-    $config['wm_type'] = 'overlay';
-    $config['wm_opacity'] = '100';
-    $config['quality'] = 100;
-
-    $CI->load->library('image_lib');
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->watermark();
-
-    $contents = file_get_contents('./application/tmp/'.$this->name());
-    $filetype = get_mime_by_info('./application/tmp/'.$this->name());
-    $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
-    unlink('./application/tmp/'.$this->name());
-
-    //small image//
-    unset($config);
-    $CI->image_lib->clear();
-    $image = $CI->s3->getObject($this->name(), $bucket_small);
-    file_put_contents('./application/tmp/'.$this->name(), $image);
-    $config['source_image'] = './application/tmp/'.$this->name();
-    $config['wm_overlay_path'] = './application/files/' . $watermark_url . '-small.png';
-    $config['wm_type'] = 'overlay';
-    $config['wm_opacity'] = '100';
-    $config['quality'] = 100;
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->watermark();
-
-    $contents = file_get_contents('./application/tmp/'.$this->name());
-    $CI->s3->putObject($this->name(), $contents, $bucket_small, 'authenticated-read', $filetype, null, true);
-    unlink('./application/tmp/'.$this->name());
   }
 
   /**
