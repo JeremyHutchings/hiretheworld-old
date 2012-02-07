@@ -244,7 +244,7 @@
                     <? if( strlen($contestType) > 22 ): ?>
                       <? $contestType = substr($contestType, 0, strlen($contestType)-7); ?>
                     <? endif ?>
-                    <?= $project->winnersSelected() ? $contestType.' ' : '' ?>#<?= $entry->number ?>
+                    <span itemprop="name"><?= $project->winnersSelected() ? $contestType.' ' : '' ?>#<?= $entry->number ?></span>
                   </a>
                 </li>
 
