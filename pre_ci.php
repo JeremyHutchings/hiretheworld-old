@@ -384,6 +384,8 @@
    * match, return false.  Else return the subsystem code and populate
    * $EXTRA_ROUTES.
    *
+   * Mode 0 works like 'null' except that it does not set $EXTRA_ROUTES.
+   *
    * Handle modes: 301, 302, 403, 404
    *
    * In http mode, if key is not null, it is a regex.  If the key
@@ -406,13 +408,16 @@
       return false;
     }
 
-    if (is_null($row->mode) && (!empty($target)))
+    if (empty($row->mode) && (!empty($target)))
     {
       pre_ci_run_db_routing_helper_update_stats($link, $row->id);
 
       // internal rerouting mode
-      global $EXTRA_ROUTES;
-      $EXTRA_ROUTES = array($request_uri => $target);
+      if (is_null($row->mode))
+      {
+        global $EXTRA_ROUTES;
+        $EXTRA_ROUTES = array($request_uri => $target);
+      }
 
       return (int)$row->subsystem;
     }
