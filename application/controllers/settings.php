@@ -351,6 +351,7 @@ class Settings extends CI_Controller {
 
       $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
       $this->auth_user->save();
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {

@@ -172,11 +172,11 @@ class File extends BaseModel
     $CI = &get_instance();
     $CI->load->library('s3');
 
-    $image = $this->s3->getObject($this->name(), $bucket);
-    file_put_contents('./application/tmp/'.$this->name(), $image);
+    $image = $this->s3->getObject($this->hashed_name, $bucket);
+    file_put_contents('./application/tmp/'.$this->hashed_name, $image);
 
     $config['image_library'] = 'gd2';
-    $config['source_image'] = './application/tmp/'.$this->name();
+    $config['source_image'] = './application/tmp/'.$this->hashed_name;
     $config['wm_overlay_path'] = './application/files/' . $type . '.png';
     $config['wm_type'] = 'overlay';
     $config['wm_opacity'] = '100';
@@ -187,10 +187,10 @@ class File extends BaseModel
     $CI->image_lib->initialize($config);
     $CI->image_lib->watermark();
 
-    $contents = file_get_contents('./application/tmp/'.$this->name());
-    $filetype = $this->get_mime_by_info('./application/tmp/'.$this->name());
-    $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
-    unlink('./application/tmp/'.$this->name());
+    $contents = file_get_contents('./application/tmp/'.$this->hashed_name);
+    $filetype = $this->get_mime_by_info('./application/tmp/'.$this->hashed_name);
+    $CI->s3->putObject($this->hashed_name, $contents, $bucket, 'authenticated-read', $filetype, null, true);
+    unlink('./application/tmp/'.$this->hashed_name);
   }
 
   private function convert_to_png($file)
