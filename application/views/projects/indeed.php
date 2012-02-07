@@ -2,7 +2,7 @@
 <?= '<?xml version="1.0" encoding="utf-8"?>' . "\n" ?>
 <source>
   <publisher><?= $feed_name ?></publisher>
-  <publisherurl><?= $feed_url ?></publisherurl>
+  <publisherurl><?= $site_url ?></publisherurl>
   <lastBuildDate><?= date('r') ?></lastBuildDate>
   <? foreach ( $projects as $proj ): ?>
     <?
@@ -42,7 +42,7 @@
       <title><![CDATA[<?= $proj->obj->_xml->name ?>]]></title>
       <date><![CDATA[<?= format_GMT($proj->obj->start_date, 'r') ?>]]></date>
       <referencenumber><![CDATA[<?= $proj->project_id ?>]]></referencenumber>
-      <url><![CDATA[<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?>]]></url>
+      <url><![CDATA[<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?>]]></url>
       <company><![CDATA[<?= $owner->_xml->displayName() ?>]]></company>
       <city><![CDATA[<?= $owner->address()->_xml->city ?>]]></city>
       <state><![CDATA[<?= $owner->address()->_xml->state ?>]]></state>

@@ -46,7 +46,8 @@
           $this->us_populardata();
           break;
         default :
-          $this->obj->reason = 'not supported';
+          $this->geonames();
+          break;
       }
 
       return true;
@@ -69,6 +70,13 @@
     {
       $stmt = $this->dbh->prepare("$query LIMIT 1");
       $stmt->bindParam(':pc', $this->input->pc);
+
+      // include country code if the query calls for it
+      if (preg_match('/:cc\b/', $query))
+      {
+        $stmt->bindParam(':cc', $this->input->cc);
+      }
+
       if (!$stmt->execute())
       {
         return false;
@@ -107,6 +115,16 @@
     protected function us_civicspace()
     {
       return $this->genericQuery("SELECT latitude, longitude, city, state, 'US' AS country FROM civicspace_pc_us WHERE zip = :pc");
+    } // function
+
+    /**
+     * geonames world wide postal codes
+     * - (not accurate for Canada)
+     * @return bool
+     */
+    protected function geonames()
+    {
+      return $this->genericQuery("SELECT latitude, longitude, name AS city, admin1_code AS state, cc2 AS country FROM geonames_pc WHERE cc2 = :cc AND pc = :pc");
     } // function
 
     /**

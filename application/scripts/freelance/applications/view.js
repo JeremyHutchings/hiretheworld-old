@@ -13,7 +13,6 @@ $(function(){
 
   messageBoxValidation();
 
-
   var percent = $('input[name="upfront_percent"]');
   var payment = $('input[name="upfront_payment"]');
   var bid = $('input[name="bid"]');
@@ -51,6 +50,8 @@ $(function(){
       var amount = ( prc / 100 ) * bid.val().replace(/,/g, '');
     else
       var amount = ( prc / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
+
+    amount = (isNaN(amount)) ? 0 : amount;
     payment.val(amount.toFixed(2));
   });
 
@@ -72,7 +73,7 @@ $(function(){
   });
 
   var originalHeight = $('div#coverletter-content').height()-20;
-  var allowedHeight = $('div#left-col').parent().height() - $('div#application-header').height() - 60;
+  var allowedHeight = $('div.left-col').parent().height() - $('div#application-header').height() - 60;
   var currentHeight = 0;
   if( $('div#coverletter-content').height() > allowedHeight )
   {
@@ -100,6 +101,7 @@ $(function(){
     var loader = form.parent().find('#ajax-loader-local');
     var msgs = form.parent().find('div.interview');
     var errorBox = form.parent().find('div#error-box');
+    var bid_increment = $('input[name="bid-increment"]');
 
     if( $('input[name="bid"]').val() != null )
       $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,| /g, ''));
@@ -126,7 +128,7 @@ $(function(){
               var tail = $('input[name="bid-increment"]').val();
               $('div#view-bid').html('$'+ bid + tail);
               $('input[name="bid"]').val('');
-              $('input[name="view-bid"]').val(data.bid);
+              $('input[name="view-bid"]').val(data.bid + ' ' + bid_increment);
             }
             if( 'upfront_payment' in data ) {
               $('div#view-upfront-payment').html(data.upfront_payment);
@@ -140,9 +142,10 @@ $(function(){
 
             var ts = new Date().getTime();
             $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
-              msgs.html(data).change();
+              msgs.find('div.interview-thread').html(data).change();
               form.find('.body').val('');
             });
+
             $('input[name="attachment"]').val('');
             $('span#upload-file-name').html('');
             $('span#delete-file-icon').hide();

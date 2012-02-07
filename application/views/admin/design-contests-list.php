@@ -21,10 +21,10 @@
     <? foreach( $projects as $project ): $project = $projectObject->load($project) ?>
       <tr>
         <td class="first">
-          <a href="<?= site_url('designtourney/projects/viewBrief/'.$project->id) ?>" title="View Contest"><?= $project->_html->id ?></a>
+          <a href="<?= site_url('designtourney/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->_html->id ?></a>
         </td>
         <td>
-          <a href="<?= site_url('designtourney/projects/viewBrief/'.$project->id) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
+          <a href="<?= site_url('designtourney/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->_html->name ?></a><br />
           Type: <?= $project->projectType()->_html->name ?>
         </td>
         <td>
@@ -33,11 +33,11 @@
           <? else: ?>
           <?= $project->status() ?>
           <? endif ?>
-        </td>      
+        </td>
         <td><? if( $project->saved ) echo format($project->saved, 'm/d/y g:ia') ?></td>
         <td><?= money($project->combinedPrizeAmounts()) ?></td>
         <td>
-          <a href="<?= site_url('designtourney/projects/viewEntries/'.$project->id) ?>" title="View Entries"><?= $project->numberOfEntries() ?></a>
+          <a href="<?= site_url('designtourney/projects/view/'.$project->id) ?>" title="View Contest"><?= $project->numberOfEntries() ?></a>
         </td>
         <td><? if( $project->start_date ) echo format($project->start_date, 'm/d/y g:ia'); ?></td>
         <td><? if( $project->end_date() ) echo format($project->end_date(), 'm/d/y g:ia'); ?></td>
@@ -59,6 +59,8 @@
               <a href="<?= site_url('designtourney/projects/publish/'.$project->id.'/manual') ?>">[Start]</a><br/>
             <? elseif ($project->status('Moderation')): ?>
               <a href="<?= site_url('designtourney/projects/adminApprove/'.$project->id) ?>">[Approve]</a>
+            <? elseif ($project->status('Open')): ?>
+              <a href="<?= site_url('designtourney/projects/adminModeration/'.$project->id) ?>" title="move contest to moderation">[Moderation]</a>
             <? elseif ($project->status('Wrap Up')): ?>
               <a href="<?= site_url('designtourney/projects/adminComplete/'.$project->id) ?>" title="set the contest status to Complete">[Complete]</a>
             <? elseif ($project->status('Complete')): ?>

@@ -1,161 +1,102 @@
-#content .settings-profile-block
-{
-  height: auto;
-  border-top: 1px solid #cfcfcf;
-  /*border-bottom: 1px solid #cfcfcf;*/
-  margin-bottom: 20px;
-  font-size: 1em;
-}
-
-#content .settings-profile-block input[type="text"],
-#content .settings-profile-block input[type="password"],
-#content .settings-profile-block select
-{
-  width: 250px;
-  background: #FFFFFF;
-
-  color:#363636;
-  margin:0;
-}
-
-#content .settings-profile-block input[type="checkbox"]
-{
-  width: 10px;
-  height: 10px;
-  margin-right: 5px;
-  background: #FFFFFF;
-  border: 1px inset #7c7c7c;
-  color:#363636;
-}
-
-#content .settings-profile-block textarea
-{
-  width: 250px;
-  height: 150px;
-  background: #aaaaaa;
-  border: 1px inset #7c7c7c;
-  color:#363636;
-  padding:0;
-}
-
-#content .settings-profile-block label
-{
-  color: #363636;
-  font-size: 0.8em;
-  vertical-align:top;
-  
-}
-
-#content .settings-profile-block div
-{
-  margin-right: 0;
-}
-
-
-#content .settings-profile-block .pwd-input-label
-{
-  margin-top:10px;
-}
-#content .settings-profile-content
-{
-  margin-left:15px;
-}
-
-
-#content .settings-profile-content .settings-profile-title
-{
-  margin-top: 24px;
-}
-
-
-
-#content .settings-profile-content  h2,
-#content .settings-profile-content  h5
-{
-  color: #363636;
-  margin-bottom:0;
-}
-#content .settings-profile-content hr
-{
-  color: #dfdfdf;
-  height: 1px;
-  font-size: 1px;
-  margin-top: 15px;
-  margin-bottom:15px;
-}
-
-#content .settings-profile-content .pwd-desc
-{
+#optional {
+  font-weight: normal;
   font-style: italic;
-  color: #000000;
-  font-size: 0.8em;
-  margin-bottom: 10px;
 }
 
-#content .settings-profile-content .settings-avatar
-{
-  height: 80px;
-  line-height:80px;
+.country-code {
+  width: 55px;
+}
+.area-code {
+  width: 55px;
 }
 
-
-#content .settings-profile-seprate
-{
-  text-align:center;
-  
+.local-number{
+  width: 130px;
 }
 
-
-#content .settings-profile-lineblock
-{
-
-  margin-top:52px;
-  width:10px;
-  border-left: 1px solid #dfdfdf;
-  height:450px;
-  margin-left:52px;
+#tooltip {
+  width: 88px;
 }
 
-#content .settings-profile-edit
-{
-  margin-left:15px;
+#preferences-form .prepend-top-half {
+  margin-top: 5px;
 }
 
-
-#content .settings-profile-edit .setting-title
-{
-  margin-top: 60px;
+#preferences-form span.customcheck {
+  margin-left: 7px;
 }
 
-
-#content .settings-profile-edit .pwd-input-chk
-{
-margin-top: 1em;
-margin-bottom:1em;
+#preferences-form .clickable:hover {
+  text-decoration: none;
 }
 
-
-#content .settings-profile-edit .profile-edit-submit
-{
-  
-}
-#content .settings-profile-edit .profile-edit-submit a
-{
-  width: 62px;
-  height: 28px;
-  display:block;
-  background: url(../../images/users/btn_both.jpg) no-repeat 0 0;
+#setting-form label,
+#password-form label {
+  width: 194px;
+  float: left;
+  text-align: right;
+  margin-right: 10px;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 
-#content .settings-profile-edit .profile-edit-submit a:hover
-{
-
-  background: url(../../images/users/btn_both.jpg) no-repeat 0 -28px;
+#preferences-form label.days {
+  width: 248px;
 }
 
-#content .settings-profile-edit .profile-edit-submit
-{
-  margin-top:40px;
-  margin-left:190px;
-  margin-bottom:80px;
+#preferences-form a.filter-label {
+  display: block;
+  float: left;
+  width: 258px;
+}
+
+#preferences-form label {
+  display: block;
+  width: 259px;
+  float: left;
+  margin-left: 10px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+#setting-form input[type="checkbox"] {
+  margin-top: 7px;
+}
+
+#setting-form input[type="text"],
+#password-form input[type="password"] {
+  width: 250px;
+}
+
+#setting-form select {
+  width: 278px;
+}
+
+#setting-form input[type="text"].country-code {
+  width: 43px;
+}
+
+#setting-form input[type="text"].area-code {
+  width: 43px;
+}
+
+#setting-form input[type="text"].local-number {
+  width: 102px;
+}
+
+#setting-form #email-address {
+  display: block;
+  float:left;
+  padding-top: 5px;
+}
+
+#setting-form #private-profile, #setting-form #show-name {
+  margin-top: 5px;
+  display: inline-block;
+  vertical-align: top;
+  cursor: default;
+}
+
+#preferences-form .days strong {
+  padding-bottom: 5px;
 }

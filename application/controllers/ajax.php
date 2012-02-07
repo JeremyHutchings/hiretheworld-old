@@ -69,7 +69,7 @@ class Ajax extends CI_Controller {
         $bucket = $this->entry->project()->thumbsBucket();
         $rel = get_link($container, $bucket.'/'.$this->entry->name());
         $featured_entry = new stdClass();
-        $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/entries/'.$this->entry->project()->id;
+        $featured_entry->link = HTW.'designtourney/project/'.url_title($this->entry->project()->name).'/'.$this->entry->project()->id;
         $featured_entry->image = $rel;
         $featured_entry->num_entries = $this->entry->project()->numberOfEntries();
         $featured_entry->project_name = $this->entry->project()->name;
@@ -198,7 +198,7 @@ class Ajax extends CI_Controller {
       $this->paypal_lib->add_field('business', 'paypal@designtourney.com');
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
-    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+    $this->paypal_lib->add_field('return', HTW.'designtourney/project/'.url_title($this->project->name).'/'.$this->project->id);
     $this->paypal_lib->add_field('cancel_return', HTW.'designtourney/projects/new/'.$this->project->id);
     $this->paypal_lib->add_field('notify_url', HTW.'designtourney/projects/pay/'.$this->project->id.'/paypal/publish'); // <-- IPN url
 
@@ -223,26 +223,6 @@ class Ajax extends CI_Controller {
     $formName = $this->input->get('form_name');
     if( empty($formName) ) $formName = $this->input->post('form_name');
     $this->load->view($formName);
-  }
-
-  public function completeContact()
-  {
-    $this->load->model('country', 'country', 'true');
-    $countries = $this->country->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One';
-
-    foreach($countries as $country)
-      $temp[$country->id] = $country->name;
-
-    $data['countries'] = $temp;
-    $this->load->helper('form');
-    if( $this->auth_user->address()->country()->code == 'CA' or $this->auth_user->address()->country()->code == 'US' )
-    {
-      $this->load->model('province', 'province', true);
-      $data['provinces']  = $this->province->getByCountryCode($this->auth_user->address()->country()->code);
-      $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
-    }
-    $this->load->view('users/complete-contact', $data);
   }
 
   // Remove the file from the files table

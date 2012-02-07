@@ -40,7 +40,7 @@ class PaymentMethod extends BaseModel
   var $ip_lat;
   /** @var double */
   var $ip_long;
-  /** @var integer */
+  /** @var float */
   var $confidence;
   /** @var double */
   var $geo_lat;
@@ -503,9 +503,10 @@ class PaymentMethod extends BaseModel
     {
       $city = (isset($params['city'])) ? $params['city'] : null;
       $postalCode = (isset($params['postalCode'])) ? $params['postalCode'] : null;
+      $provinceCode = (isset($params['provinceCode'])) ? $params['provinceCode'] : null;
       $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
 
-      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $countryCode);
+      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $provinceCode, $countryCode);
     }
 
     $data = $CI->ip_validation->data_confidence();

@@ -52,7 +52,7 @@
       }
 
       $backup_file = "$local_backup_dir/" . date("Ymd_Hi") . "_{$name}.sql.bz2";
-      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | $BZIP > $backup_file");
+      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options $db_name_local | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $backup_file");
     }
 
   }
@@ -107,7 +107,7 @@
   }
 
   // synchronize local database with data from remote database
-  system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE $db_name_local; CREATE DATABASE $db_name_local;\"");
+  system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE IF EXISTS $db_name_local; CREATE DATABASE $db_name_local;\"");
   system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --create-options $db_name_remote | bzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $MYSQL $MYSQL_LOGIN $db_name_local");
 
   if (!$params['nosanitize'])

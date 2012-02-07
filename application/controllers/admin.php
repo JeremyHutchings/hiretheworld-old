@@ -226,6 +226,11 @@ class Admin extends CI_Controller {
 
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
+      foreach( $data['users'] as $key => $value )
+      {
+        $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
+      }
+
       if( $method === 'export' )
       {
         //$this->load->helper('csv');
@@ -270,7 +275,7 @@ class Admin extends CI_Controller {
       $data['filter'] = $filter;
 
       // If there is a user name in filters, search for the users first
-      if( isset($filter['user_name']) )
+      if( is_array($filter['user_name']) and !empty($filter['user_name']['like']) )
       {
         $usersFilter = array( 'user_name' => $filter['user_name'] );
         unset($filter['user_name']);
@@ -511,6 +516,37 @@ class Admin extends CI_Controller {
       redirect('users/login');
     }
   } // campaigns
+
+  /**
+   * notifications
+   *
+   * email subscription for system notifications statistics page
+   */
+  function notifications()
+  {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->helper('form');
+      $this->load->library('reports');
+
+      // Get data for the given time period
+      $data['notifications'] = $this->reports->notifications();
+
+      $data['assets'] = get_assets('admin/notifications');
+      $data['view'] = 'admin/wrapper';
+      $data['view_page'] = 'admin/notifications';
+      $data['page'] = 'notifications';
+      $data['page_description'] = '';
+      $data['page_title'] = 'Notifications';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  } // notifications
 
   /**
    * promoCodes
@@ -783,7 +819,7 @@ class Admin extends CI_Controller {
       $data['fr']['weekly_income'] = 0;
       $data['fr']['daily_income'] = 0;
 
-      $payments = $this->db->query("SELECT payments.* FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
+      $payments = $this->db->query("SELECT payments.*, fr_jobs.owner_id owner_id FROM payments JOIN fr_assignments ON payments.source_id = fr_assignments.id join fr_jobs on fr_jobs.id = fr_assignments.job_id WHERE payments.type in (1, 7) AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 //      $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$start_date' and payments.date <= '$end_date' ORDER BY payments.id ASC")->result();
 
@@ -796,10 +832,15 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategory->id]['cogs'] = 0;
         $data['fr'][$subcategory->id]['income'] = 0;
         $data['fr'][$subcategory->id]['tax'] = 0;
+        $data['fr'][$subcategory->id]['spendings'] = 0;
       }
       $count = 0;
       foreach( $payments as $payment )
       {
+        $spendings = 0;
+        if( ($payment->owner_id == 49) or ($payment->owner_id == 3476) or ($payment->owner_id == 5787) )
+          $spendings = $payment->amount;
+
         $this->payment = $this->payment->load($payment);
         $assignment = $this->payment->source();
         $revenue = $this->payment->amount;
@@ -815,12 +856,14 @@ class Admin extends CI_Controller {
         $data['fr'][$subcategoryId]['cogs'] += $cogs;
         $data['fr'][$subcategoryId]['income'] += $income;
         $data['fr'][$subcategoryId]['tax'] += $tax;
+        $data['fr'][$subcategoryId]['spendings'] += $spendings;
 
         $data['fr']['transactions'] += $transactions;
         $data['fr']['revenue'] += $revenue;
         $data['fr']['cogs'] += $cogs;
         $data['fr']['income'] += $income;
         $data['fr']['tax'] += $tax;
+        $data['fr']['spendings'] += $spendings;
       }
 
       //Sort the Subcategories by highest revenue -> lowest revenue
@@ -857,11 +900,13 @@ class Admin extends CI_Controller {
       $data['dt']['cogs'] = 0;
       $data['dt']['income'] = 0;
       $data['dt']['tax'] = 0;
+      $data['dt']['spendings'] = 0;
       $data['ic']['revenue'] = 0;
       $data['ic']['transactions'] = 0;
       $data['ic']['cogs'] = 0;
       $data['ic']['income'] = 0;
       $data['ic']['tax'] = 0;
+      $data['ic']['spendings'] = 0;
 
       $data['dt']['monthly_income'] = 0;
       $data['dt']['weekly_income'] = 0;
@@ -1554,7 +1599,7 @@ class Admin extends CI_Controller {
         {
           $file = $this->upload->data();
           $contents = file_get_contents($file['full_path']);
-          $ext = get_mime_by_extension($file['full_path']);
+          $ext = get_mime_by_info($file['full_path']);
           $raw_name = strtolower($file['raw_name']);
           $orig_name = strtolower($file['raw_name']);
           $file_ext = strtolower($file['file_ext']);
@@ -1571,7 +1616,7 @@ class Admin extends CI_Controller {
             else
             {
               $contents = file_get_contents($file['full_path']);
-              $ext = get_mime_by_extension($file['full_path']);
+              $ext = get_mime_by_info($file['full_path']);
               $this->s3->putObject($raw_name.$file_ext, $contents, $bucket, 'public-read', $ext, null, true);
               unlink($file['full_path']);
               $container = $this->config->item('container_bucket');

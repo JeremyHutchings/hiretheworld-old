@@ -203,6 +203,28 @@ class FR_User extends HTW_User
   }
 
   /**
+   * returns the list of assignments for a contractor
+   *
+   * @param string $filter null (by default), 'completed', or 'in progress'
+   *
+   * @return {array}
+   */
+  public function assignments($filter = null)
+  {
+    $index = '_assignments_'.$this->id.'_'.$filter;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      if( $filter == 'completed' )
+        $this->db->where('fr_assignments.end_date IS NOT null');
+      elseif( $filter == 'in-progress' )
+        $this->db->where('fr_assignments.end_date IS null');
+
+      $this->_custom_vars[$index] = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->order_by('end_date desc, start_date desc')->get('fr_assignments')->result();
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * returns the number of completed or in-progress assignments for a contractor
    *
    * @param string $filter null (by default), 'completed', or 'in progress'
@@ -216,7 +238,7 @@ class FR_User extends HTW_User
     {
       if( $filter == 'completed' )
         $this->db->where('fr_assignments.end_date IS NOT null');
-      elseif( $filter == 'in progress' )
+      elseif( $filter == 'in-progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
       $this->_custom_vars[$index] = $this->db->where('provider_id = '.$this->id.' AND start_date IS NOT null')->count_all_results('fr_assignments');
@@ -236,7 +258,7 @@ class FR_User extends HTW_User
     {
       if( $filter == 'completed' )
         $this->db->where('fr_assignments.end_date IS NOT null');
-      elseif( $filter == 'in progress' )
+      elseif( $filter == 'in-progress' )
         $this->db->where('fr_assignments.end_date IS null');
 
       $this->_custom_vars[$index] = $this->db->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id.' AND fr_assignments.start_date IS NOT null')->count_all_results('fr_assignments');
@@ -259,20 +281,6 @@ class FR_User extends HTW_User
       $this->_custom_vars[$index] = $this->db->select('count(distinct provider_id) cnt')->from('fr_assignments')->join('fr_jobs', 'fr_jobs.id = fr_assignments.job_id')->where('fr_jobs.owner_id = '.$this->id)->get()->row()->cnt;
     }
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * checks if an assignment or job is taken by a user
-   *
-   * @param object $object
-   * @return boolean true if the assignment or job is taken by the provider, othrwise false
-   */
-  public function isAssignedTo($object)
-  {
-    if( get_class($object) == 'Assignment' )
-      return ($this->db->where('fr_assignments.id = '.$object->id.' AND fr_assignments.provider_id = '.$this->id)->get('fr_assignments')->num_rows == 1);
-    else
-      return ($this->db->where('fr_assignments.job_id = '.$object->id.' AND fr_assignments.provider_id = '.$this->id)->get('fr_assignments')->num_rows == 1);
   }
 
   /**
@@ -347,7 +355,7 @@ class FR_User extends HTW_User
       if( $status == 'archive' )
         $this->_custom_vars[$index] = array_merge(
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 1), $sort ),
-          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'ready', 'open')), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'open')), $sort ),
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive'), $sort )
         );
       elseif( $status == 'hired' )
@@ -357,7 +365,7 @@ class FR_User extends HTW_User
       elseif( $status == 'open' )
         $this->_custom_vars[$index] = array_merge(
           $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
-          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('draft', 'ready', 'open')), $sort, $limit )
+          $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('draft', 'open')), $sort, $limit )
         );
       else
         $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => $status), $sort, $limit );
@@ -401,16 +409,16 @@ class FR_User extends HTW_User
       if( $status == 'archive' )
         $this->_custom_vars[$index] =
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 1) ) +
-          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'ready', 'open')) ) +
+          $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'open')) ) +
           $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive') );
       elseif( $status == 'hired' )
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => array('hired', 'completed')) );
       elseif( $status == 'all' )
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user) );
       elseif( $status == 'open' )
-        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('open', 'ready', 'draft')) );
+        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('open', 'draft')) );
       elseif( $status == 'application' )
-        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('application', 'ready', 'draft')) );
+        $this->_custom_vars[$index] = $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending') ) + $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('application', 'draft')) );
       else
         $this->_custom_vars[$index] = $ci->job->count( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => $status) );
     }

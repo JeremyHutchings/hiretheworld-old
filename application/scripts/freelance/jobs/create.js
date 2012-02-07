@@ -61,14 +61,16 @@ function saveJob( next_action, force_next_action ) {
 
 function setRequired() {
   $('input.required, select.required, textarea.required').each(function() {
-    $(this).prev('label').append('<span style="color: red;"> *</span>');
+    if (!/\*/i.test($(this).siblings('label').children('span').text())) {
+      $(this).siblings('label').append('<span style="color: red;"> *</span>');
+    }
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
 
 function unsetRequired() {
   $('input.required, select.required, textarea.required').each(function() {
-    $('span', $(this).prev('label')).remove();
+    $('span', $(this).siblings('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
   });
 }
@@ -82,7 +84,7 @@ function fillCountryCode(oSel)
 }
 
 $(function() {
-  $('#job-form').validate({
+  $('form#job-form').validate({
     rules: {
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -91,7 +93,7 @@ $(function() {
         remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
       },
       confirm_password: {
-        equalTo: $('input[name="password"]')
+        equalTo: $('form#job-form input[name="password"]')
       },
       number: {
         minlength: 4,
@@ -222,6 +224,8 @@ $(function() {
       saveJob();
     });
   });
+
+  $('select[name="category_id"]').change();
 
   // hiding advanced options and making it toggle on click
   $('#advanced_options_toggle').click(function(ev) {

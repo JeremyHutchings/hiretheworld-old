@@ -31,7 +31,7 @@
         </div>
 
         <div class="span-10 prepend-third align-right">
-          <span>New to HiretheWorld? <a href="<?= site_url('users/register') ?>">Register here</a></span>
+          <span>New to HiretheWorld? <a href="<?= site_url('users/signup') ?>">Sign Up here</a></span>
         </div>
 
       </div>

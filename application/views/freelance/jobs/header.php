@@ -5,7 +5,7 @@
       <div class="notification-message-content">
         <strong>Congratulations!</strong><br />
         <div class="span-17">
-          <a href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
         </div>
         <div class = "append-bottom">
           <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
@@ -37,7 +37,7 @@
     </h1>
     <div class = "span-20">Posted by:
       <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>">
+        <a itemprop="url" rel="author" href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>">
           <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
       </span>
       <? if( $this->auth_user->canMessage($job->owner()) ): ?>
@@ -46,7 +46,14 @@
        &nbsp; in &nbsp;
        <?= $breadcrumbStr ?>
     </div>
-    <span class="<?= $job->getStatusIcon() ?> icon-right status right">Job Posting is <?= $job->status() ?></span>
+    <span class="<?= $job->getStatusIcon() ?> icon-right status right">
+    <? if( $job->is('pending') ): ?>
+      <a href="#" class="pending">Job Posting is <?= $job->status() ?></a>
+      <div class = "prepend-small span-6 hidden pending-content"> Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.</div>
+    <? else: ?>
+      Job Posting is <?= $job->status();?>
+    <?endif?>
+    </span>
   </div>
 
   <? if ($job->deleted): ?>
@@ -84,7 +91,7 @@
           <th><span class="icon-prize">terms
           </span></th>
           <th><span class="icon-entries">applicants</span></th>
-          <th class = "last-child"><span class="icon-time">application deadline</span></th>
+          <th class = "last-child"><span class="icon-time">publish date</span></th>
         </tr>
       </thead>
       <tbody>
@@ -92,7 +99,7 @@
           <td><?= $job->terms() ?></td>
           <td><?= $job->numberOfCandidates() ?></td>
           <td class = "last-child">
-          <?= date('M d, Y', strtotime($job->expiry_date)) ?>
+          <?= date('M d, Y', strtotime($job->publish_date)) ?>
           </td>
         </tr>
       </tbody>
@@ -133,7 +140,7 @@
       <li class="<?= ($page == 'invited')? 'current' :'' ?>">
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id. '/invited') ?>">Invitations<? $cnt = $job->numberOfInvitations(); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
-      <li class="<?= ($page == 'archive')? 'current' :'' ?> last">
+      <li class="<?= ($page == 'rejected')? 'current' :'' ?> last">
         <a href = "<?= site_url('freelance/jobs/lists/'.$job->id.'/rejected') ?>">Declined<? $cnt = $job->numberOfCandidates('rejected'); if ($cnt>0) echo ' ('.$cnt.')'; ?></a>
       </li>
     <? endif ?>
@@ -143,9 +150,9 @@
    <?
     $job_approved = !$job->is('pending');
    ?>
-    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
+    <a href = "<?= $job_approved ? site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) : '#' ?>" class = "action-tab invite <?= $job_approved ? '':'disabled'?>">Invite Contractors</a>
     <? if( !$job_approved ): ?>
-    <div class = "prepend-small span-6 red">You can only invite contractors once the job has been approved.</div>
+    <div class = "prepend-small span-6 hidden invite-content">You job posting is currently being reviewed to ensure it meets our quality standards. Once your job is approved you will be able to invite contractors.</div>
     <? endif ?>
   <? endif ?>
 

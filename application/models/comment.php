@@ -71,10 +71,15 @@ class Comment extends BaseModel
    * @param array $order_by descending order of dates by default
    * @return array: stdObject
    */
-  public function designs($designer, $order_by = array('comments.date'=>'desc'))
+  public function designs($designer, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
     $this->db->join('dt_designs_comments', 'dt_designs_comments.comment_id=comments.id');
-    return $this->get( array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id, 'deleted'=>0), $order_by );
+    $conditions = array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id);
+    if (empty($deleted))
+    {
+      $conditions['deleted'] = 0;
+    }
+    return $this->get( $conditions, $order_by );
   }
 
   /**
@@ -110,10 +115,16 @@ class Comment extends BaseModel
    * @param array $order_by descending order of dates by default
    * @return array: stdObject
    */
-  public function entry($entry, $order_by = array('comments.date'=>'desc'))
+  public function entry($entry, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
+    $conditions = array('dt_winners_comments.entry_id'=>$entry->id);
+    if (empty($deleted))
+    {
+      $conditions['comments.deleted'] = 0;
+    }
+
     $this->db->join('dt_winners_comments', 'dt_winners_comments.comment_id=comments.id');
-    return $this->get( array('dt_winners_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
+    return $this->get( $conditions, $order_by );
   }
 
   /**
@@ -134,22 +145,28 @@ class Comment extends BaseModel
   }
 
   /**
-   * Returns the file corresponding to the job. @todo unverified
+   * Returns the file corresponding to the job.
+   * @param takes id of record in files table as parameter in order to delete a file, intially set to null @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
    */
-  public function file()
+  public function files()
   {
+    // if this job is not a populated object
+    // return an empty array
+    if( !$this->exists() )
+      return array();
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = & get_instance();
       $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
-      $this->_custom_vars[$index] = $file;
+      $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
+      $this->_custom_vars[$index] = $files;
     }
     return $this->_custom_vars[$index];
   }
+
 
    /**
    * adds a comment's data for a design contest designer into the dt_designs_comments table
@@ -274,6 +291,7 @@ class Comment extends BaseModel
   {
     $this->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
     $this->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
+    $this->db->select('users.avatar_type, MD5(LOWER(users.email_address)) as gravatar_identifier, (users.user_type_id=3) as isAdmin');
     return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 

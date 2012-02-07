@@ -14,7 +14,7 @@
       <? if( !$this->auth_user->loggedIn() ) : ?>
         <p class="prepend-top span-23">It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your job.</p>
         <p>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></p>
-        <p>Check out our <a href="#">Privacy Policy</a>.</p>
+        <p>Check out our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.</p>
         <? if( $total == 0 ): ?>
           <div class="span-12 prepend-top append-bottom">
             <?= form_label('First & Last Name', 'cardOwner') // TODO jquery to add asterisk if field is required ?>
@@ -92,23 +92,28 @@
           <div class="span-12 append-bottom">
             <?= form_label('Full Name', 'cardOwner') ?>
             <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'class'=>'needed nosave account-info cc-info') ) ?>
+            <a href="#" id="name-help" class="zenhelp" title='Enter the name that appears on your card'></a>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Card Number', 'cardNumber') ?>
             <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'needed digits nosave cc-info') ) ?>
+           <a href="#" id="card-help" class="zenhelp" title='Enter the card number without spaces'></a>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('CVD / CVV Number', 'CVDNumber') ?>
             <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'needed digits nosave cc-info') ) ?>
+            <a href="#" id="cvd-help" class="zenhelp" title='The CVD/CVV is a 3 digit number that appears on the back of your card'></a>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Expiry', 'expMonth') ?>
             <?= form_dropdown( 'expMonth', $months, '', 'class="needed nosave cc-info" id="expMonth"' ) ?>
             <?= form_dropdown( 'expYear', $years, '', 'class="needed nosave cc-info" id="expYear"' ) ?>
+            <a href="#" id="expiry-help" class="zenhelp" title='Please enter the expiry date as it appears on your card'></a>
           </div>
           <div class="span-12 append-bottom">
             <?= form_label('Address', 'address1') ?>
             <?= form_input( array('name'=>'address1', 'id'=>'address1', 'class'=>'needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
+             <a href="#" id="address-help" class="zenhelp" title='Please enter the address you used to apply for your card'></a>
             <?= form_input( array('name'=>'address2', 'id'=>'address2', 'maxlength'=>30, 'placeholder'=>'Optional', 'class="nosave account-info cc-info"') ) ?>
           </div>
           <div class="span-12 append-bottom">
@@ -134,13 +139,13 @@
             <div class="area-code hint">(Area Code)</div>
             <div class="local-number hint">(Dialing Number)</div>
             <?= form_hidden('phone', '') ?>
+            <a href="#" id="phone-help" class="zenhelp" title='Please enter only digits'></a>
           </div>
         </div>
         <div class="span-12 append-bottom">
           <? if( $total  > 0 ): ?>
-            <h2 class="span-5 last total">Total: <?= money( $total ) ?></h2>
-            <a href="#" id="price-breakdown-link" class="help">?</a>
-            <div class="hidden help-content span-3">
+            <h2 class="span-5 last total">Total: <?= money( $total ) ?> <a href="#" id="price-help" class="zenhelp" title='
+            <div>
               <? if( $budgetType->fee > 0 ): ?>
                 <strong>Posting fee: <?= money( $budgetType->fee ) ?></strong>
                 <br />
@@ -160,7 +165,7 @@
                   Existing Credits: <?= money( - $balance_credits ) ?>
                 </strong>
               <? endif ?>
-            </div>
+            </div>'></a></h2>
           <? endif ?>
         </div>
       <? endif ?>

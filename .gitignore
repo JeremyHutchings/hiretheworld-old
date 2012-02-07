@@ -14,3 +14,4 @@
 /app_paths.php
 /index.php
 .gitignore
+.DS_Store

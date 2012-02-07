@@ -891,10 +891,10 @@ class Project extends BaseProject
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
-        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc',
-        'number'   => 'dt_entries.deleted asc, dt_entries.number asc',
-        'newest'   => 'dt_entries.deleted asc, dt_entries.date desc',
-        'feedback' => 'dt_entries.deleted asc, total desc'
+        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
+        'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
+        'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
+        'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc'
       );
     if ( !isset($user) )
     {
@@ -907,12 +907,12 @@ class Project extends BaseProject
       $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.', `dt_entries`.`rating` + 1, "0") as isMine', false);
       $this->db->select('IF(`dt_projects_winners`.`prize_rank` is not null, `dt_projects_winners`.`prize_rank`, "0") as prizeRank', false);
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
+      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
     else
     {
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('dt_entries.deleted asc , notInterested asc, dt_entries.number desc ');
+      $this->db->order_by('dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
 
     if( $filter == 'unrated' )
@@ -1112,6 +1112,7 @@ class Project extends BaseProject
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
+                  AND dt_entries.deleted = 0
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1130,6 +1131,7 @@ class Project extends BaseProject
               JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
               JOIN `dt_entries` ON `dt_entries`.`project_id`=`dt_projects`.`id`
                 WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
+                  AND dt_entries.deleted = 0
                   GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_designers);
   }
 
@@ -1260,6 +1262,11 @@ class Project extends BaseProject
    */
   public function combinedPrizeAmounts()
   {
+    if (!$this->exists())
+    {
+      return 0;
+    }
+
     return $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
@@ -1713,6 +1720,61 @@ class Project extends BaseProject
   }
 
   /**
+   * returns the detailed feedback score for the given user on the current project
+   *
+   * @param {id} $user_id : the owner id of this project or the project winner's user id
+   *
+   * @return array
+   */
+  public function feedback( $user_id, $source_id )
+  {
+    if( !$this->exists() ) 
+      return false;
+    $ratings = array();
+    if( $this->owner_id == $user_id )
+      $user_type = 'client';
+    else
+      $user_type = 'provider';
+    $CI = &get_instance();
+    $this->load->model('projectwinner', 'projectwinner');
+    $CI->load->model('comment', 'comment', true);
+    $CI->load->model('htw_user', 'user', true);
+    foreach($this->winners() as $winner)
+    {
+      $CI->projectwinner->read($winner->id);
+      if ( $user_type == 'client' or $user_id == $this->projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
+      {
+        $rating->designer_id = $CI->projectwinner->entry()->designer_id;
+        $CI->user->read($rating->designer_id);
+        $rating->user_name = $CI->user->user_name;
+        $rating->score = rating::average(false, $user_id, null, $this->projectwinner->id, $this->id);
+        $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, $user_type);
+        if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
+        else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
+        /*
+           if the current stdClass object $rating..
+           1. has a score bigger than 0 and the designer is already in the array, this means that a previous feedback entry has been added for this designer. Since the designer can only have one rating, the previous $rating in the array must have a score of 0, so replace it.
+           2. if the score is bigger than 0 and the designer is not in the array, it should be added to the $ratings array.
+           3. if the score is 0, but the designer is not in the array, then $rating should be added to the $ratings array as a placeholder for this designer.
+        */
+        $designer_pos = self::designer_array_search($rating->designer_id, $ratings);
+        if ( !empty($rating->score) and ($designer_pos !== false) ) // case 1
+          $ratings[$designer_pos] = $rating;
+        else if ($designer_pos === false) // case 2 and 3
+          $ratings[] = $rating;
+        unset($rating);
+      }
+    }
+    if ( count($ratings) < 1) // If winners have not been chosen
+    {
+      $rating->score = 0; // Sets a 0-scored rating
+      $ratings[] = $rating; // Set one feedback display for each prize
+      unset($rating);
+    }
+    return $ratings;
+  }
+
+  /**
    * Returns a string which indicates the feedback score for the project.
    *
    * @param user object $user
@@ -1912,11 +1974,17 @@ class Project extends BaseProject
    *
    * @return array : stdClass (comments)
    */
-  public function comments()
+  public function comments($deleted = 0)
   {
     if( !isset($this->_custom_vars['_comments']) )
     {
-      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where( array('dt_projects_comments.project_id'=>$this->id, 'comments.deleted'=>0) )->order_by('comments.date', 'desc')->get()->result();
+      $conditions = array('dt_projects_comments.project_id'=>$this->id);
+      if (empty($deleted) )
+      {
+        $conditions['comments.deleted'] = 0;
+      }
+
+      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;
@@ -2133,6 +2201,20 @@ class Project extends BaseProject
     }
   }
 
+  public function type()
+  {
+    return $this->projectType()->name;
+  }
+
+  public function name()
+  {
+    return $this->projectType()->name.' '.$this->getContestTypeString();
+  }
+
+  public function budget()
+  {
+    return money($this->combinedPrizeAmounts());
+  }
 
   /**
    * If $status is set, return 'true' if $status matches this project's status.
@@ -2206,7 +2288,7 @@ class Project extends BaseProject
    */
   public function getAllEntries()
   {
-    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.rating desc, dt_entries.position asc');
+    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc');
     $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
     $this->db->select('dt_entries.*, users.user_name as designer');
@@ -2487,6 +2569,25 @@ class Project extends BaseProject
     if( $date->days == 0 && $date->hours < 24)
     {
       return true;
+    }
+    return false;
+  }
+
+  /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
+   *
+   * @param integer $designer_id
+   * @param array $ratings
+   *
+   * @return integer | boolean
+   */
+  private function designer_array_search($designer_id, $ratings)
+  {
+    if (!empty($designer_id))
+    {
+      for ($i=0; $i<count($ratings); $i++)
+      {
+        if ($designer_id == $ratings[$i]->designer_id) return $i;
+      }
     }
     return false;
   }

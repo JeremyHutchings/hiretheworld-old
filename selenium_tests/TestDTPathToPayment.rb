@@ -135,7 +135,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     click $driver[:id => 'features-standard']
     form_fill_second_page 'non_numeric'
     assert_true $driver[:id => 'prize_1'].attribute('class').include? "notok"
-    assert_true $driver[:id => 'prize_2'].attribute('class').include? "notok"
 
     # Ok now put some sane data in
     form_fill_second_page
@@ -218,6 +217,52 @@ class TestDTPathToPayment < Test::Unit::TestCase
     profile_asserts
 
     # add asserts here to check final output
+  end
+
+  def test_start_logo_mult_prize
+    browse_to_new_project
+
+    click_logo_design
+    form_fill_first_page
+
+    click $driver[:id => 'from-create-brief']
+    
+    wait_for_page_load
+
+    click_add_additional
+    
+    form_fill_mult_prize 'below_minimum'
+
+    #did we get a warning?
+    assert_true $driver[:xpath => "//div[contains(@class,'reminder')]/div/span/p"].displayed?
+
+    form_fill_mult_prize 'good'
+
+    # Make sure the warning is gone
+    begin
+        $driver[:xpath => "//div[contains(@class,'reminder')]/div/span/p"]
+        #No exceptions raised => warning still exists
+        assert_false true
+    rescue Selenium::WebDriver::Error::NoSuchElementError
+        # Could not find the element 
+        # Reminder is gone
+        assert_true true
+    end
+
+    click $driver[:id => 'from-contest-details']
+    wait_for_page_load
+
+    form_fill_third_page
+    click $driver[:id => 'from-start-contest']
+
+    $wait.until { $driver[:id => "notification-messages"].displayed? }
+    assert_true $driver[:xpath => "//div[@id='notification-messages']/div/div"].text.include? 'Congratulations'
+
+    browse_to_settings
+
+    profile_asserts
+    
+    #more asserts?    
   end
 
   def test_start_logo_default
@@ -436,7 +481,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_register
     register_form_fill_hansolo
-    assert_equal 'hansolo', $driver[:xpath => "//li[@id='profileMenu']/a"].text
+    assert_equal 'hansolo', $driver[:xpath => "//div[@id='header']/div[1]/div/div[2]/div[1]/a"].text
     browse_to_logout
 
     browse_to_new_project
