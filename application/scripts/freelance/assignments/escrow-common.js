@@ -1,13 +1,26 @@
 $(function()
 {
+  // round to two decimal places (use this to be consistent with how
+  // the application handles fractions internally
+  function round2(value)
+  {
+    value = (typeof(value) === 'number') ? value : parseFloat(Number(value.replace(/,/g, '')));
+    if (isNaN(value))
+    {
+      return 0;
+    }
+
+    return Math.round(value * 100) / 100;
+  }
+
   // warn if total_charge > unpaid amount
   function warn_unpaid(amount)
   {
     var unpaid_amount = $('#unpaid-warning-amount').html();
     unpaid_amount = unpaid_amount.replace(/[^\d\.]+/g, '');
 
-    amount = parseFloat(Number(amount).toFixed(2));
-    unpaid_amount = parseFloat(Number(unpaid_amount).toFixed(2));
+    amount = round2(amount);
+    unpaid_amount = round2(unpaid_amount);
 
     var ctrl = $('input[name="amount"]');
 
@@ -27,16 +40,14 @@ $(function()
     }
     $(this).data('lastAmt', '');
 
-    var amount = $(this).val().replace(/,/g, '');
-    amount = parseFloat(amount);
-    amount = (isNaN(amount)) ? 0 : amount;
+    var amount = round2($(this).val());
 
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
-    var fee = fee_rate * amount;
-    var freelancer = amount - fee;
-    var tax = tax_rate * fee;
-    var total_charge = freelancer + fee + tax;
+    var fee = round2(fee_rate * amount);
+    var freelancer = round2(amount - fee);
+    var tax = round2(tax_rate * fee);
+    var total_charge = round2(freelancer + fee + tax);
 
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
@@ -59,16 +70,14 @@ $(function()
     }
     $(this).data('lastAmt', '');
 
-    var freelancer = $(this).val().replace(/,/g, '');
-    freelancer = parseFloat(freelancer);
-    freelancer = (isNaN(freelancer)) ? 0 : freelancer;
+    var freelancer = round2($(this).val());
 
     var tax_rate = $('input[name="tax-rate"]').val();
     var fee_rate = $('input[name="fee-rate"]').val();
-    var amount = freelancer / (1 - fee_rate);
-    var fee = fee_rate * amount;
-    var tax = tax_rate * fee;
-    var total_charge = freelancer + fee + tax;
+    var amount = round2(freelancer / (1 - fee_rate));
+    var fee = round2(fee_rate * amount);
+    var tax = round2(tax_rate * fee);
+    var total_charge = round2(freelancer + fee + tax);
 
     $('span#fee-amount').html('$' + fee.toFixed(2));
     $('span#tax-amount').html('$' + tax.toFixed(2));
