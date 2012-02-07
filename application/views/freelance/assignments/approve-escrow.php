@@ -35,7 +35,7 @@
       ?>
 
       <? if (($diff_total < 0) && $assignment->job()->isFixed()): ?>
-        <span class="unpaid-warning">warning: unfunded amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($diff_total + $ledger->escrow_payment_overlap->total + $amounts->total) ?></span></span>
+        <span class="unpaid-warning">Warning: This amount exceeds the remaining budget for this project.  The unfunded amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($diff_total + $ledger->escrow_payment_overlap->total + $amounts->total) ?></span></span>
       <? endif ?>
     </div>
 

@@ -12,7 +12,7 @@
       <span class="dollar-sign">$</span>
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
-        <div class="unpaid-warning hidden"><span>warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span></span></div>
+        <div class="unpaid-warning hidden"><span>Warning: This amount exceeds the remaining budget for this project.  The unpaid amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span></span></div>
         <div class="hint">minimum payment amount is $1.00</div>
       </div>
     </div>

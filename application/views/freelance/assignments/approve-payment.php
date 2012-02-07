@@ -37,7 +37,7 @@
         $unpaid = $diff_todate - $ledger->pending->total - $escrow_payment_overlap - $ledger->proposed_employer->total;
       ?>
       <? if (($unpaid < $amounts->total) && $assignment->job()->isFixed()): ?>
-        <span class="unpaid-warning">warning: unpaid amount is only <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($unpaid) ?></span></span>
+        <span class="unpaid-warning">Warning: This amount exceeds the remaining budget for this project.  The unpaid amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($unpaid) ?></span></span>
       <? endif ?>
     </div>
 
