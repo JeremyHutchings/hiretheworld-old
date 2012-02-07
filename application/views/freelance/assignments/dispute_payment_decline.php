@@ -4,7 +4,7 @@
       Dispute Declined Payment Request
     </span>
 
-    <span class="span-16 last hint">
+    <span class="span-16 last">
       Most disputes arise because of a misunderstanding or miscommunication, so it stands to reason that many of these can be resolved once constructive communication is restored. Dispute mediation can be a time consuming and expensive process, we recommend the following these steps before raising a dispute:
       <ul>
         <li>Make contact with the worker and identify where the confusion lies.
