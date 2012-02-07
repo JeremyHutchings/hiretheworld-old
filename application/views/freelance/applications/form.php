@@ -197,10 +197,10 @@
     <? else: ?>
     <div class="prepend-8 span-9 align-left prepend-top append-bottom">
     <? endif ?>
-    <? if( $this->auth_user->loggedIn() ): ?>
-      <a href="#" class="action save silver" id="save-for-later">Save for later</a>
-    <? endif ?>
       <a href="#" class="btn-submit action right confirm" id="submit">Apply</a>
+      <? if( $this->auth_user->loggedIn() ): ?>
+       <a href="#" class="action right save silver" id="save-for-later">Save for later</a>
+      <? endif ?>
     </div>
   </form>
 </div>
