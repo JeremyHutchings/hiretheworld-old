@@ -53,7 +53,8 @@
 }
 
 #entries .rating,
-#entries .num {
+#entries .num,
+#entries .delete {
   float: left;
 }
 
@@ -70,12 +71,16 @@
 }
 
 #entries .num,
-#entries .name {
+#entries .name,
+#entries .delete {
   margin: 5px 0;
 }
 
 #entries .num {
   margin-left: 10px;
+}
+#entries .delete {
+  margin-left: 5px;
 }
 
 #entries .num a,
