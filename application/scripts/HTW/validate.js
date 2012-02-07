@@ -54,10 +54,13 @@ function notsuck(element) {
  * that case, look for an error entry for that source.  The error object
  * that is passed in must have an 'htmlfor' property.
  */
-function feedbackPlacement(error, element) {
+function feedbackPlacement(error, element, style) {
   // if invalid or blank error message, delete it, else populate a qtip
   // with the error
   var error_htmlfor = error.attr('htmlfor');
+
+  // Make it red... the classic error colour!
+  style = (typeof style == "undefined") ? 'ui-tooltip-red' : style;
 
   if (error.is(':empty'))
   {
@@ -88,12 +91,13 @@ function feedbackPlacement(error, element) {
     },
     hide: false,
     style: {
-      classes: 'ui-tooltip-red' // Make it red... the classic error colour!
+      classes: style 
     }
   }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
 
-  // If we have a tooltip on this element already, just update its content
-  .qtip('option', 'content.text', error);
+  // If we have a tooltip on this element already, just update its content and style
+  .qtip('option', 'content.text', error)
+  .qtip('option', 'style.classes', style);
 
   // writeback
   elem.data('error_buffer', error_buffer);
@@ -220,7 +224,7 @@ jQuery.validator.addMethod('currencyMin', function(value, element, param) {
 });
 
 jQuery.validator.addMethod("currency", function(value, element) {
-  return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{2})?$/.test(value);
+  return this.optional(element) || /^\$?((\d{1,6})\,?)+(\.\d{1,2})?$/.test(value);
 }, "Please enter a valid amount"
 );
 

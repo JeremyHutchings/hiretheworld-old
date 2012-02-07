@@ -3,13 +3,15 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title><?= $feed_name ?></title>
   <subtitle><?= $page_description ?></subtitle>
-  <link href="<?= $feed_url ?>" />
+  <link href="<?= $site_url ?>" />
+  <link href="<?= $feed_url; ?>" rel="self" type="application/rss+xml" />
   <author>
     <name>HiretheWorld</name>
     <email><?= $creator_email?></email>
   </author>
   <rights><?= $copyright ?></rights>
   <updated><?= date('Y-m-d\TH:i:sP') ?></updated>
+  <id><?= $feed_url ?></id>
 
   <? foreach ( $projects as $proj ): ?>
     <?
@@ -43,8 +45,8 @@
       </summary>
     <? else: ?>
       <title><?= $proj->obj->_xml->name ?></title>
-      <link href="<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?>" />
-      <id><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/brief/' . $proj->obj->id) ?></id>
+      <link href="<?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?>" />
+      <id><?= site_url('designtourney/project/' . url_title($proj->obj->name) . '/' . $proj->obj->id) ?></id>
       <updated><?= format_GMT($proj->obj->start_date, 'Y-m-d\TH:i:sP') ?></updated>
       <summary type="xhtml" xml:lang="en">
         <div class="article" xmlns="http://www.w3.org/1999/xhtml">

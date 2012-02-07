@@ -1,6 +1,7 @@
 var base_url = $('#base_url').val();
 var project_id = $('input[name="project_id"]').val();
 var token = String((new Date()).getTime()).replace(/\D/gi,'');
+
 $(function()
 {
   $('#message-form').validate(
@@ -43,6 +44,7 @@ $(function()
       });
     }
   });
+
   $('#message-box').dialog(
   {
     autoOpen: false,
@@ -59,6 +61,7 @@ $(function()
       }
     }
   });
+
   $('a.delete-project').click(function(ev)
   {
      if( !confirm('Are you sure you want to permanently delete this project?') )
@@ -66,6 +69,7 @@ $(function()
        ev.preventDefault();
      }
   });
+
   $('a.btn-post-comment').click(function(ev)
   {
     ev.preventDefault();
@@ -78,6 +82,7 @@ $(function()
       alert('Did you forget to type your comment?');
     }
   });
+
   $('#show').change(function(ev)
   {
     window.location.href=base_url+$('#uri').val()+'/'+$('#show').val()+'/';
@@ -167,12 +172,14 @@ $(function()
         });
       })
   });
+
   $('a#send-message').click(function(ev)
   {
     ev.preventDefault();
     var receiver_name = $('input[name="receiver_name"]','form#message-form').val();
     $('#message-box').dialog('option','title','Send '+receiver_name+' a message').dialog('open');
   });
+
   $('.value-slider:not(#length)').each( function(){
     var id = $(this).attr('id');
     $(this).slider({
@@ -188,7 +195,6 @@ $(function()
   {
     $(this).select();
   });
-
 
   // Event handler for showing additional prizes
   if( $('#more-prizes').length ) {

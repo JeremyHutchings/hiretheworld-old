@@ -3,12 +3,18 @@
   display: none;
 }
 #browse .portalHeader {
-  background: url('/application/images/header-yellow.jpg') repeat-x;
+  background: #e5e6e6;
 }
-#browse .portalHeader h1 {
+#browse h1,
+#browse .portalHeader h1,
+#browse .portalHeader h3 {
   color: black;
-  font: normal 16px/30px Arial;
-  margin: 0 0 0 15px;
+  font: bold 24px/30px Arial;
+  font-size: 13pt;
+  margin: 0 0 10px 15px;
+}
+#browse .portalBlock {
+  width: 210px;
 }
 #browse .portalContent select {
   width: 100%;
@@ -28,8 +34,11 @@
   border-top: 1px solid #999;
   margin-bottom: 10px;
 }
+#browse .portalContent .options.top {
+  border-top: 0;
+}
 #browse .portalContent .options h1 {
-  font: bold 13px/28px Arial;
+  font: bold 14px/28px Arial;
   margin: 0;
   background: url('/application/images/navigation/nav-profile-active.png') right no-repeat;
   cursor: pointer;
@@ -133,7 +142,24 @@
   background-color: #FFFFCC;
   border-color: #FFE442;
 }
-#user-filters a
+div#filters-sidebar {
+  float: right;
+}
+
+div#filters-sidebar.save-open {
+  position: relative;
+  top: -146px;
+}
+#default-filters h4,
+#user-filters h4 {
+  margin-bottom: 8px;
+  color: #555555;
+}
+#user-filters h4 {
+  margin-top: 40px;
+}
+#default-filters span,
+#user-filters span
 {
   margin-bottom: 5px;
 }
@@ -141,9 +167,9 @@
 {
   padding-top: 2px;
 }
-#user-filters .logged-out-spacer
+#browse .logged-out-spacer
 {
-  height: 32px;
+  height: 22px;
 }
 #pencil
 {
@@ -160,10 +186,51 @@
   float: left;
 }
 
-label[for="filter_name"]
+#browse .filter-form
+{
+  background-color: #c6e5ff;
+  border: 1px solid #0978be;
+  padding: 20px 20px 10px;
+  width: 510px;
+  margin: 0 0 25px;
+  display: none;
+}
+#browse .filter-form h4
+{
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+#browse input[name="filter_name"]
+{
+  display: block;
+}
+
+#filter-help img
+{
+  padding-left: 130px;
+}
+
+#browse label[for="filter_name"]
 {
   float: left;
+  font-size: 14px;
+  font-weight: normal;
+  vertical-align: middle;
+  margin-right: 10px;
 }
+#browse input[name="email"]
+{
+  margin-top: 10px;
+}
+#browse label[for="email"]
+{
+  font-weight: normal;
+  vertical-align: 25%;
+}
+#browse .filter-form .action-right {
+  margin-top: 30px;
+}
+
 .user-filter-icon-divider
 {
   display: block;

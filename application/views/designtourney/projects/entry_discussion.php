@@ -44,16 +44,16 @@
             <div class="span-24 comment">
           <? endif ?>
             <div class="comment-avatar">
-              <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+              <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar(35) ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
               <? $badge = $comment->author()->htwApproved(); ?>
-              <? if ($badge): ?>
-                <img src="<?= $badge->small_url(); ?>" class="approval_badge"/>
-                <span class="approval_badge_tooltip"><?= $badge->_html->description ?></span>
+              <? if( $badge ): ?>
+                <img src="<?= $badge->small_url(); ?>" class="badge">
+                <div class="help-content hidden"><?= $badge->_html->description ?></div>
               <? endif ?>
             </div>
             <div class="span-21 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
               <div class="span-19" id="comment-header">
-                <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
+                <? $profile = 'profile' ?>
                 <? $label= '' ?>
                 <? $highlight = '' ?>
                 <? $label_text = '' ?>
