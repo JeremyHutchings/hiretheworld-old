@@ -18,7 +18,6 @@ class Projects extends CI_Controller
     $this->load->model('UserFilter', 'UserFilter', true);
     $this->load->helper('form');
     $this->load->helper('xml');
-    $this->output->enable_profiler(TRUE);
   }
 
   /**
