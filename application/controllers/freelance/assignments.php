@@ -288,11 +288,12 @@ class Assignments extends CI_Controller
 
       if( $application->is('pending') )
       {
-        redirect('freelance/jobs/view/' . $this->job->id);
+        redirect('freelance/jobs/view/'.$this->job->id);
         return;
       }
 
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
 
       $this->payments_data($data, $this->assignment);
 
@@ -302,6 +303,7 @@ class Assignments extends CI_Controller
       $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
+      $data['fileObj'] = $this->file;
 
       $data['assets'] = get_assets('freelance/assignments/discussion');
       $data['section'] = 'discussion';
@@ -318,6 +320,7 @@ class Assignments extends CI_Controller
       $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
       redirect('users/login');
     }
+
   }
 
   public function files($id)
