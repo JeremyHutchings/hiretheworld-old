@@ -41,7 +41,7 @@
     <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
 
     <meta http-equiv="imagetoolbar" content="no" />
-    
+
     <? if( isset( $fb_img ) ): ?>
     <meta property="og:image" content="<?= $fb_img ?>" />
     <? endif ?>

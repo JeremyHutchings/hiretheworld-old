@@ -384,6 +384,8 @@
    * match, return false.  Else return the subsystem code and populate
    * $EXTRA_ROUTES.
    *
+   * Mode 0 works like 'null' except that it does not set $EXTRA_ROUTES.
+   *
    * Handle modes: 301, 302, 403, 404
    *
    * In http mode, if key is not null, it is a regex.  If the key
@@ -406,13 +408,16 @@
       return false;
     }
 
-    if (is_null($row->mode) && (!empty($target)))
+    if (empty($row->mode) && (!empty($target)))
     {
       pre_ci_run_db_routing_helper_update_stats($link, $row->id);
 
       // internal rerouting mode
-      global $EXTRA_ROUTES;
-      $EXTRA_ROUTES = array($request_uri => $target);
+      if (is_null($row->mode))
+      {
+        global $EXTRA_ROUTES;
+        $EXTRA_ROUTES = array($request_uri => $target);
+      }
 
       return (int)$row->subsystem;
     }
@@ -432,6 +437,9 @@
         case 301 :
         case 302 :
         {
+          // force a trailing slash onto all target urls
+          $target = preg_replace('/([^\/])$/', '$1/', $target);
+
           // run in QSA mode
           $target = (empty($request_qs)) ? $target : "$target?$request_qs";
 
@@ -518,7 +526,7 @@
    * @param   string
    * @param   string
    */
-  function pre_ci_run_db_routing_helper_modules($mode, $key, $target, $request_uri)
+  function pre_ci_run_db_routing_helper_modules(&$mode, $key, $target, $request_uri)
   {
     if (preg_match('/^:(\w+):(\w+)/', $target, $matches))
     {

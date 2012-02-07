@@ -424,7 +424,7 @@
                   </div>
                   <div class="social-points hidden prepend-top">
                     "Social Points" are awarded to you when you and your network share your video.
-                    After registering at HiretheWorld.com, you receive a unique HiretheWorld URL.
+                    After signing up at HiretheWorld.com, you receive a unique HiretheWorld URL.
                     This allows us to track how much sharing of your link is happening on sites like Facebook, LinkedIn, and Twitter.
                     These points are not dependent on how many people click your links to view your video.
                     Simply sharing your link will earn you points, though getting views from your links will obvious yield more points.
@@ -566,7 +566,7 @@
                   <a href="#" class="action sharing-action" name="sharing-points">Click for more details</a>
                 </div>
                 <div class="sharing-points hidden prepend-top">
-                  When you register for HiretheWorld.com you are given a unique code in your URL.
+                  When you sign up for HiretheWorld.com you are given a unique code in your URL.
                   While you are logged in you can use the share buttons for Facebook, Twitter, etc. to automatically post your unique URL to your profiles in those social media sites.
                   Alternatively, you could copy and paste the URL from your logged in HiretheWorld page.
                   A videographer would simultaneously gain "Sharing Points" as well as "Social Points" for sharing the link and receiving a click-through.

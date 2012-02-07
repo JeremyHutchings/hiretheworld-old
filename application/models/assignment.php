@@ -717,7 +717,6 @@ class Assignment extends BaseProject
       $ret = $this->feedbackComments('client_comments');
     }
     return $ret;
-
   }
 
   public function owner()
