@@ -347,9 +347,9 @@ class Assignments extends CI_Controller
       $data['candidate'] = $this->assignment->provider();
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
-      $data['fileObject'] = $this->file;
+      $data['fileObj'] = $this->file;
 
-      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['assets'] = get_assets('freelance/assignments/files');
       $data['section'] = 'files';
       $data['page'] = 'files';
       $data['view'] = 'assignments/view';
