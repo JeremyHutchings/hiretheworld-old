@@ -54,7 +54,7 @@
           <span class="header-lg">(optional)</span>
         </div>
         <div class="span-12 last" >
-          <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits"') ?>
+          <?= form_input('upfront_percent', $application->terms()->upfrontPaymentPercent(), 'class="span-2 digits flipIt"') ?>
           <span class="span-1 header-xlg">%</span>
           <span class="span-1 header-xlg">or</span>
           <span class="dollar-sign">$</span>
