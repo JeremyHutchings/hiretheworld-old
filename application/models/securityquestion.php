@@ -41,4 +41,19 @@ class SecurityQuestion extends BaseModel
     $valid = true;
     return $valid;
   }
+
+  /**
+  * createDefault
+  * Creates a default security question and answer pair
+  *
+  */
+  public function createDefault( $user )
+  {
+    $this->user_id = $user->id;
+    $this->question = 'What is your password';
+    $this->answer = $user->password;
+    $this->date = date('Y-m-d H:i:s');
+    $this->deleted = 0;
+    return $this->save();
+  }
 }

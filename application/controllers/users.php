@@ -1810,21 +1810,21 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      if( !$this->auth_user->securityQuestion()->exists() )
+      {
+        $this->load->model('securityquestion');
+        $this->securityquestion->question = $this->input->post('question');
+        $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
+        $this->securityquestion->user_id = $this->auth_user->id;
+        $this->securityquestion->date = date('Y-m-d H:i:s');
+        $this->securityquestion->save();
+      }
+      
       $params = array();
       foreach( $_POST as $key => $value) $params[$key] = $this->input->post($key);
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
       if ($paymentMethod)
       {
-        if( !$this->auth_user->securityQuestion()->exists() )
-        {
-          $this->load->model('securityquestion');
-          $this->securityquestion->question = $this->input->post('question');
-          $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-          $this->securityquestion->user_id = $this->auth_user->id;
-          $this->securityquestion->date = date('Y-m-d H:i:s');
-          $this->securityquestion->save();
-        }
-
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
         if( $paymentMethod->is('active') )
@@ -2027,6 +2027,16 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      if( !$this->auth_user->securityQuestion()->exists() )
+      {
+        $this->load->model('securityquestion');
+        $this->securityquestion->question = $this->input->post('question');
+        $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
+        $this->securityquestion->user_id = $this->auth_user->id;
+        $this->securityquestion->date = date('Y-m-d H:i:s');
+        $this->securityquestion->save();
+      }
+      
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
@@ -2050,15 +2060,6 @@ class Users extends CI_Controller {
 
       if( $this->withdrawalMethod->save() )
       {
-        if( !$this->auth_user->securityQuestion()->exists() )
-        {
-          $this->load->model('securityquestion');
-          $this->securityquestion->question = $this->input->post('question');
-          $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
-          $this->securityquestion->user_id = $this->auth_user->id;
-          $this->securityquestion->date = date('Y-m-d H:i:s');
-          $this->securityquestion->save();
-        }
         $this->load->model('notification', 'notification', true);
         $this->notification->withdrawalMethodAdded($this->withdrawalMethod);
         $this->session->set_usermsg(2, 'Your withdrawal method has been saved.');

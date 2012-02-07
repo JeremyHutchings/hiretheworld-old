@@ -3013,7 +3013,7 @@ class HTW_User extends BaseModel
           {
             $data['view'] = 'emails/new-user';
             $data['temp_password'] = $password;
-            $data['user_name'] = $username;
+            $data['user_name'] = $this->user_name;
           }
           else
             $data['view'] = 'emails/confirmation';
