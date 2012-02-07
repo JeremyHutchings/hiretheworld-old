@@ -21,7 +21,7 @@ $(function(){
 		      classes: 'ui-tooltip-blue ui-tooltip-rounded'
 		    }
 		});
-  	});
+  });
 	$('.restore').click(function(ev) {
 		ev.preventDefault();
 		thisbucket = $(this).parentsUntil('.bucket-shape').parent();
