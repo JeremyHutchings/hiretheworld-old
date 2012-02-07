@@ -55,7 +55,7 @@
 
     <? if ($this->auth_user->owns($job)): ?>
       <? if ($assignment->isActive()): ?>
-        <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Make Payment</a></li>
+        <li><a href="<?= site_url('freelance/assignments/makePayment/'.$assignment->id) ?>" class="icon-payments">Release Escrow</a></li>
         <li>
           <? if (isset($ledger->pending_escrow) && ($ledger->pending_escrow->total > 0)): ?>
             Pending Escrow Deposit
