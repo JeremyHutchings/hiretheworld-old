@@ -405,7 +405,7 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = 'payment-form';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Make a Payment';
+      $data['tab_header'] = 'Release Escrow';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
