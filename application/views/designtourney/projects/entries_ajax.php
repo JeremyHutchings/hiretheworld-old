@@ -160,16 +160,19 @@
       <? foreach ( $entries as $entry ): $c++;?>
         <? $entry = $entryObject->load($entry) ?>
         <? if ( $this->auth_user->canView($entry) or $this->session->userdata('canVote'.$project->id) ): ?>
-          <? $deleted_class = ($isAdmin && $entry->deleted) ? ' deleted' : ''; ?>
+          <? $deleted_class = ($isAdmin && $entry->deleted) ? 'deleted' : ''; ?>
           <? $runner_up_class = ( $order == 'rating' && !$entry->isWinner() && $c < 5 && $project->winnersSelected() && $page_number == 1) ? 'runner-up' : ''; ?>
           <? $bucket = $entry->project()->thumbsBucket() ?>
           <? $container = $this->config->item('container_bucket') ?>
           <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
           <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
 
-          <li class="entries-block<?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
+          <li class="entries-block <?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
             <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
               <ul class="list-items">
+                <? if ( $isAdmin && $entry->deleted ) : ?>
+                  <li class="deleted"><?= $deleted_class ?></li>
+                <? endif ?>
                 <? if ( $canViewRatings || $this->auth_user->id == $entry->designer_id ): ?>
                   <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
                   <li class="rating">
@@ -221,7 +224,7 @@
               <? endif ?>
               <a href="<?= $href ?>" rel="<?= $rel ?>" class="preview" >
                 <img class="image_preview" width="174" src="<?= $rel ?>" alt="<?= $project->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.($entry->designer()->address()->country()->_html->name ? ' from '.$entry->designer()->address()->country()->_html->name : '') : '#'.$entry->number ?>" />
-              </a><?= $deleted_class ?>
+              </a>
               <div class="image-tip">
                 <img src="<?= $rel ?>" width="300" alt="#<?= $entry->number ?>" />
                 <? if( $isAdmin or (!$entry->withdrawn and !$entry->deleted) ): ?>
@@ -265,11 +268,11 @@
                     <span itemprop="author"><?= $project->winnersSelected() ? $entry->designer()->_html->user_name : $entry->designer()->_html->trimmedUsername() ?></span>
                   </a>
                 </li>
-                <li>
+                <li class="winner-select">
                   <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
                     <? if ( $project->ended() and !$project->status('Complete') ): ?>
                       <div class="not-interested">
-                        [ <a href="#" class="winner">winner</a> ]
+                        [ <a href="#" class="winner-btn">winner</a> ]
                         <?= form_hidden('entry_id', $entry->id) ?>
                       </div>
                     <? endif ?>

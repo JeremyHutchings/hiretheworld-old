@@ -52,9 +52,15 @@
   width: 176px;
 }
 
+#entries .entries-block.deleted
+{
+  background-color: #aaaaaa;
+}
+
 #entries .rating,
 #entries .num,
-#entries .delete {
+#entries .delete,
+#entries .deleted {
   float: left;
 }
 
@@ -66,13 +72,15 @@
 }
 
 #entries .thumb,
-#entries .rating {
+#entries .rating,
+#entries .deleted {
   margin-left: 3px;
 }
 
 #entries .num,
 #entries .name,
-#entries .delete {
+#entries .delete,
+#entries .winner-select {
   margin: 5px 0;
 }
 
@@ -83,6 +91,9 @@
   margin-left: 5px;
 }
 
+#entries .deleted {
+  font-weight: bold;
+}
 #entries .num a,
 #entries .name a {
   color: #646464;
@@ -109,6 +120,11 @@
 {
   display: block;
   clear: both;
+}
+
+#entries .winner .name.closed-contest
+{
+  margin: 6px 0;
 }
 
 #entries .winner .num,

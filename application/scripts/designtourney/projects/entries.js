@@ -108,7 +108,7 @@ $(document).ready(function() {
         }
       }
     });
-    $('a.winner').click(function(ev) 
+    $('a.winner-btn').click(function(ev) 
     {
       ev.preventDefault();
       if( $(this).hasClass('non-guaranteed') )
