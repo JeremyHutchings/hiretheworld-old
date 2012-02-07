@@ -106,14 +106,6 @@
   <div class="escrow-amount-container">
     In Escrow: <?= money($ledger->summary->raw + $ledger->pending->raw) ?>
   </div>
-  <div class="escrow-amount-container">
-    Released: <?= money($ledger->to_date->raw) ?>
-  </div>
-  <? if (!is_null($fixed_bid)): ?>
-    <div class="escrow-amount-container">
-      Budget: <?= money($fixed_bid->raw) ?>
-    </div>
-  <? endif ?>
   <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
     <div class="escrow-button-container">
         <? if ($this->auth_user->owns($job)): ?>
