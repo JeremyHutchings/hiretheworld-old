@@ -275,7 +275,7 @@ class Admin extends CI_Controller {
       $data['filter'] = $filter;
 
       // If there is a user name in filters, search for the users first
-      if( isset($filter['user_name']) )
+      if( is_array($filter['user_name']) and !empty($filter['user_name']['like']) )
       {
         $usersFilter = array( 'user_name' => $filter['user_name'] );
         unset($filter['user_name']);
