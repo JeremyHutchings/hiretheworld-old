@@ -104,7 +104,7 @@
               $action .= ($invoice->isAction('rel_freelancer')) ? 'approved' : 'successful';
               $action_icon = 'ok';
 
-              $action2 = "Waiting for system";
+              $action2 = 'pending <a href="#" id="pending-help" class="zenhelp" title="HiretheWorld processes payments less than $10 every 8 hours."></a>';
               $action2_icon = 'pending';
 
               break;
