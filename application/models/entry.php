@@ -128,10 +128,11 @@ class Entry extends BaseModel
     $index = '_designer_'.$this->designer_id.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      if ( $this->project()->isType( 'dt_project' ) )
-        $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
-      if ( $this->project()->isType( 'idea_contest' ) )
-        $this->$index = $this->getRelatedModel( 'it_user', 'designer_id' );
+      // if ( $this->project()->isType( 'dt_project' ) )
+      //   $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
+      // if ( $this->project()->isType( 'idea_contest' ) )
+      //   $this->$index = $this->getRelatedModel( 'it_user', 'designer_id' );
+      $this->$index = $this->getRelatedModel( 'dt_user', 'designer_id' );
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -371,17 +372,7 @@ class Entry extends BaseModel
    */
   public function project()
   {
-    $index = '_project_'.$this->project_id;
-    $name = $index.'_model';
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $CI = &get_instance();
-      $CI->load->model('project', $name, true);
-      $CI->$name->read( $this->project_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('project', 'project_id');
   }
 
   /**

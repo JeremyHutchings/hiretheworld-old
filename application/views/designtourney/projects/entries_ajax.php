@@ -22,10 +22,10 @@
           <ul class="list" id="list<?= $i ?>">
             <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), null) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
-              <? $bucket = $entry->project()->thumbsBucket() ?>
+              <? $bucket = $project->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
               <? $rel = get_link($container, $bucket.'/'.$entry->name()) ?>
-              <? $rel_small = get_link($container, $entry->project()->thumbsBucket('small').'/'.$entry->name()) ?>
+              <? $rel_small = get_link($container, $project->thumbsBucket('small').'/'.$entry->name()) ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd" style="height: 1px"></div>
                 <div class="bd font-dark">
@@ -98,10 +98,10 @@
           <ul class="list" id="list<?= $i ?>" <?= $i == -1 ? 'style="display: none"' : '' ?>>
             <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0)) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
-              <? $bucket = $entry->project()->thumbsBucket() ?>
+              <? $bucket = $project->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
               <? $rel = get_link($container,$bucket.'/'.$entry->name()) ?>
-              <? $rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name()) ?>
+              <? $rel_small = get_link($container, $project->thumbsBucket('small').'/'.$entry->name()) ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd" style="height: 1px"></div>
                 <div class="bd">
@@ -165,7 +165,7 @@
             <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
               <ul class="list-items">
                 <li class="num-div <?= $project->winnersSelected() ? 'closed-contests-num-div' : '' ?>">
-                  <? $bucket = $entry->project()->thumbsBucket() ?>
+                  <? $bucket = $project->thumbsBucket() ?>
                   <? $container = $this->config->item('container_bucket') ?>
                   <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
                   <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
