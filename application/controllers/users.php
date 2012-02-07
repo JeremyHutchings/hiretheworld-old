@@ -1815,6 +1815,16 @@ class Users extends CI_Controller {
       $paymentMethod = $this->auth_user->addPaymentMethod($params);
       if ($paymentMethod)
       {
+        if( !$this->auth_user->securityQuestion()->exists() )
+        {
+          $this->load->model('securityquestion');
+          $this->securityquestion->question = $this->input->post('question');
+          $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
+          $this->securityquestion->user_id = $this->auth_user->id;
+          $this->securityquestion->date = date('Y-m-d H:i:s');
+          $this->securityquestion->save();
+        }
+
         $this->load->model('notification', 'notification', true);
         $this->notification->newPaymentMethod($paymentMethod);
         if( $paymentMethod->is('active') )
@@ -2044,7 +2054,7 @@ class Users extends CI_Controller {
         {
           $this->load->model('securityquestion');
           $this->securityquestion->question = $this->input->post('question');
-          $this->securityquestion->answer = md5( $this->input->post('answer') );
+          $this->securityquestion->answer = md5( strtolower( $this->input->post('answer') ) );
           $this->securityquestion->user_id = $this->auth_user->id;
           $this->securityquestion->date = date('Y-m-d H:i:s');
           $this->securityquestion->save();
