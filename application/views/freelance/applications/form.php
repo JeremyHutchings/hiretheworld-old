@@ -58,7 +58,8 @@
           <span class="span-1 header-xlg">%</span>
           <span class="span-1 header-xlg">or</span>
           <span class="dollar-sign">$</span>
-      <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?>
+          <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?>
+          <a href="#" id="deposit-help" class="zenhelp" title="Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)"></a>
           <br />
           <span class="span-6 last hint">
             You can limit your risk by requiring an initial escrow deposit. <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
