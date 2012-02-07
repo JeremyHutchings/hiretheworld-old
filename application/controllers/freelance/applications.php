@@ -842,7 +842,7 @@ class Applications extends CI_Controller
 
             $assignment = $this->application->assignment();
             $amount = $this->application->terms()->upfront_payment;
-            $note = 'Negotiated initial deposit into escrow';
+            $note = null;
 
             $this->load->model('invoice', 'invoice', true);
             $this->invoice->clear();

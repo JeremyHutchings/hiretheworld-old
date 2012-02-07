@@ -4,8 +4,17 @@
       Dispute Declined Payment Request
     </span>
 
-    <span class="span-12 last hint">
-      Please describe the situation and the desired outcome.
+    <span class="span-16 last hint">
+      Most disputes arise because of a misunderstanding or miscommunication, so it stands to reason that many of these can be resolved once constructive communication is restored. Dispute mediation can be a time consuming and expensive process, we recommend the following these steps before raising a dispute:
+      <ul>
+        <li>Make contact with the worker and identify where the confusion lies.
+          <ul>
+            <li>HiretheWorld only becomes involved if the disputing party can demonstrate a genuine effort to resolve the situation.</li>
+          </ul>
+        </li>
+        <li>Try to identify how the confusion arose.</li>
+        <li>Try to reach a solution that suits both parties and clarifies the situation. If a solution still cannot be reached between the two parties, then a third party may be required. Immediately ask the freelancer to stop working on the project and submit a description of the situation and your desired outcome in the box below and HiretheWorld staff will investigate the situation.</li>
+      </ul>
     </span>
 
     <div class="span-12 last">

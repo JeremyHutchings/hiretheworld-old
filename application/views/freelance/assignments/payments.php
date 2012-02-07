@@ -34,21 +34,23 @@
           $action_type = 'undefined';
           if ($invoice->isAction('fr_escrow'))
           {
-            $action_type = 'Escrow deposit';
+            $action_type = 'Escrow';
+            $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
             $action_approve = 'Fund Escrow';
             $action_cancel = 'Cancel Funding Request';
-            $action_final = 'Escrow deposit';
+            $action_final = 'Escrow';
+            $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
           }
           elseif ($invoice->isAction('fr_payment'))
           {
-            $action_type = 'Payment';
+            $action_type = 'Release';
+            $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
             $action_approve = 'Release Payment';
             $action_cancel = 'Cancel Payment Request';
-            $action_final = 'Payment';
+            $action_final = 'Release';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
           }
 
-          $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
           $description_action = $action_type . ' of ' . money($invoice->rawTotal());
 
           $description = '<div class="description-action">' . $description_action . '</div>';
@@ -127,7 +129,7 @@
 
                 if (($invoice->amt_total > $ledger->summary->total) || $invoice->isAction('fr_escrow') || $this->auth_user->owns($job))
                 {
-                  $action2 = '(by employer)';
+                  $action = 'Employer Declined';
                 }
                 elseif ($invoice->isAction('flag_disputed'))
                 {
@@ -146,15 +148,13 @@
               }
               else
               {
-                $action .= 'cancelled';
-                $action2 = '(by freelancer)';
+                $action = 'Freelancer Cancelled';
               }
 
               break;
 
             case Ledger::$_STATUS['completed'] :
-              $action = $action_final . ' ';
-              $action .= ($invoice->isAction('rel_freelancer')) ? 'approved' : 'successful';
+              $action = ($invoice->isAction('rel_freelancer')) ? 'Employer Approved' : $action_final . ' successful';
               $action_icon = 'ok';
 
               if ($invoice->isAction('fr_escrow'))
