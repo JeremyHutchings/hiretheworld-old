@@ -265,6 +265,24 @@ class Entry extends BaseModel
     }
   }
 
+  /**
+   * Returns the file corresponding to the current entry item.
+   *
+   * @return {object} file model object
+   */
+  public function file()
+  {
+    $index = '_file_entry_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('dce')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }
+
   /** Creates a portfolio item for this entry's user using the data from this entry.
    * This is done by grabbing the image from the server's entry bucket, temporarily saving the image, then saving it to the portfolio bucket on the server.
    */

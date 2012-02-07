@@ -101,6 +101,14 @@ class File extends BaseModel
       'purpose'=>'idea_contest_brief_files',
       'code'=>'icbf',
       'bucket'=>'dt-projects-files'
+    ),
+    array(
+      'id'=>13,
+      'purpose'=>'design_contest_entries',
+      'code'=>'dce',
+      'bucket'=>'dt-projects-files',
+      'thumb_bucket'=>'dt-projects-files/thumbs',
+      'convert'=>true
     )
   );
 
@@ -123,6 +131,48 @@ class File extends BaseModel
   {
     parent::__construct();
     $this->_table = 'files';
+  }
+
+  // @todo: Re-Implement this function in the file model in the future
+  private function create_thumb($image_config, $objectname, $bucketname)
+  {
+    $CI = &get_instance();
+    $CI->load->library('image_lib');
+    $CI->load->library('s3');
+
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($image_config);
+    if( !$CI->image_lib->resize() )
+      return false;
+    $objectdata = file_get_contents($image_config['new_image']);
+    $content_type = $this->get_mime_by_info($image_config['new_image']);
+
+    return $CI->s3->putObject($objectname, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true);
+  }
+
+  private function convert_to_png($file)
+  {
+    $ci = &get_instance();
+    $ci->load->library('image_lib');
+    $ci->image_lib->clear();
+    $config['quality'] = 100;
+    $config['source_image'] = $file;
+
+    $ci->image_lib->initialize($config);
+    $ci->image_lib->convert();
+    unlink( $file );
+  }
+
+  /**
+  * overwriting the CI function to use PHP's native finfo
+  * stuff.
+  */
+  public function get_mime_by_info($file)
+  {
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime_type = finfo_file($finfo, realpath($file));
+    finfo_close($finfo);
+    return $mime_type;
   }
 
   public function link()
@@ -187,7 +237,7 @@ class File extends BaseModel
 
     $ci = &get_instance();
     $ci->load->library('upload', $config);
-    $ci->load->helper('file');
+    $this->upload->initialize($config);
 
     if( !$ci->upload->do_upload($field) )
     {
@@ -221,11 +271,9 @@ class File extends BaseModel
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
       $this->temp_path = $file_data['full_path'];
-      $this->mime_type = get_mime_by_info( $this->temp_path );
-      if( $this->mime_type === false )
-        unset( $this->mime_type );
-      
-      // IF we're dealing with an image that's not a png, 
+      $this->mime_type = $this->get_mime_by_info( $this->temp_path );
+
+      // IF we're dealing with an image that's not a png,
       // and the type wants us to convert it, then convert it to png
       if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->hashed_name !== $file_data['raw_name'].'.png' )
       {
@@ -328,7 +376,7 @@ class File extends BaseModel
 
     // buffer file in memory to pass into the s3 library
     $contents = file_get_contents($this->temp_path);
-    $file_type = get_mime_by_info($this->temp_path);
+    $file_type = $this->get_mime_by_info($this->temp_path);
     $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
 
     if( $ret )
@@ -399,10 +447,9 @@ class File extends BaseModel
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
 
-  public function createThumb()
+  public function createThumb($width = 190, $height = 190)
   {
     $CI = &get_instance();
-    $CI->load->helper('file');
     $CI->load->library('s3');
 
     if( $this->in_bucket == 1 )
@@ -420,11 +467,12 @@ class File extends BaseModel
     $config['image_library'] = 'gd2';
     $config['quality'] = 100;
     $config['source_image'] = $location;
-    $config['maintain_ratio'] = true;
     $config['new_image'] = $thumb;
-    $config['width'] = 190;
-    $config['height'] = 190;
-    if( create_thumb($config, $this->hashed_name, $this->type()->thumb_bucket) )
+    $config['width'] = $width;
+    $config['height'] = $height;
+    $config['maintain_ratio'] = true;
+
+    if( $this->create_thumb($config, $this->hashed_name, $this->type()->thumb_bucket) )
     {
       unlink($thumb);
       if( $this->in_bucket == 1 )

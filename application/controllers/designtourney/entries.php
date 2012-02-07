@@ -111,7 +111,6 @@ class Entries extends CI_Controller {
 
   function process()
   {
-    $this->load->helper(array('path', 'file'));
     $this->load->model('project', 'project', true);
     $this->project->read($this->input->post('project_id'));
 
@@ -192,75 +191,60 @@ class Entries extends CI_Controller {
       }
     }
 
-    $config['upload_path'] = './application/tmp/';
-    $config['allowed_types'] = 'gif|jpg|png';
-    $config['max_size'] = 51200; // 50 MB
-    $config['max_width'] = '20000';
-    $config['max_height'] = '20000';
-    $config['encrypt_name'] = true;
-
     // Activate the freelancer and design contest account views
     $this->load->model('dt_user', 'dt_user', true);
     $this->dt_user->read($this->auth_user->id);
     $this->dt_user->addInterest();
     $this->auth_user->addType('Provider');
 
-    $this->upload->initialize($config) ;
-    if ( $this->upload->do_upload('upload') )
+    // Save entry
+    $this->entry->populate( $this->input );
+    $this->entry->designer_id = $this->auth_user->id;
+
+    $this->entry->extension = '.png';
+    $this->entry->number = $this->entry->number();
+    $this->entry->position = $this->project->numberOfEntries('unrated');
+    $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
+    $this->entry->date = date('Y-m-d H:i:s');
+    $this->entry->rating = 0;
+    $this->entry->disclaimer = $disclaimer;
+    $this->entry->save();
+
+    // Upload file
+    $this->load->model('file', 'file', true);
+
+    if( !empty( $_FILES ) and !empty($_FILES['upload']['name']) )
+    {
+      $ret = $this->file->upload('upload', $this->entry, 'dce', 'jpg|jpeg|png|gif', false);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'No file selected to upload.');
+      redirect('designtourney/entries/add/'.$this->project->id);
+    }
+
+    if($ret['success'])
     {
       $data = $this->upload->data();
 
-      $this->entry->populate( $this->input );
-      $this->entry->designer_id = $this->auth_user->id;
-
-      unset($config);
-      $config['image_library'] = 'gd2';
-      $config['quality'] = 100;
-      $config['source_image'] = $data['full_path'];
-      $this->load->library('image_lib');
-      $this->image_lib->clear();
-      $this->image_lib->initialize($config);
-      $this->image_lib->convert('png');
-      $original = $data['file_path'].$data['raw_name'].'.png';
-      if( strtolower( $original )  != strtolower( $data['full_path'] ) )
-        unlink($data['full_path']);
-
-      $this->entry->extension = '.png';
-      $this->entry->number = $this->entry->number();
-      $this->entry->position = $this->project->numberOfEntries('unrated');
-      $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-      $this->entry->date = date('Y-m-d H:i:s');
-      $this->entry->rating = 0;
-      $this->entry->disclaimer = $disclaimer;
-      $this->entry->save();
-      $this->load->model('notification', 'notification', true);
-      $this->notification->newEntries($this->entry->project());
-
-      $this->auth_user->watch($this->project);
-
-      $this->entry->createThumb($original);
-      $this->load->library('image_lib');
-      $this->load->library('s3');
-      $file_size = filesize($original);
-      $memory_limit = ini_get('memory_limit');
-      if (preg_match('/(\d+)M/u', $memory_limit, $matches))
+      if($this->entry->file()->isImage())
       {
-        $memory_limit = $matches[1] * 1024 * 1024;
-      }
+        $this->entry->file()->createThumb(174, 174);
 
-      $old_memory_limit = $memory_limit;
-      $memory_limit += ($file_size * 3);
-      ini_set('memory_limit', $memory_limit);
-      $contents = file_get_contents($original);
+        $this->load->model('notification', 'notification', true);
+        $this->notification->newEntries($this->entry->project());
 
-      if( $this->s3->putObject($this->entry->name(), $contents, $this->project->bucket(), 'authenticated-read', get_mime_by_info($original)) )
-      {
-        unlink($original);
+        $this->auth_user->watch($this->project);
+
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push('designtourney/project/'.url_title($this->project->name).'/'.$this->entry->project_id);
       }
-      // restore old memory limit to make sure we don't leak
-      ini_set('memory_limit', $old_memory_limit);
+      else
+      {
+        $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
+        $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
+      }
+      $this->file->release();
     }
     else
     {

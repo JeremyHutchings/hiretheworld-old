@@ -151,7 +151,7 @@
         <? foreach( $this->project->featuredProjects( 'logo' ) as $featured_logo ): $featured_logo = $projectObject->load($featured_logo) ?>
           <tr>
             <td class="span-2 center thumb">
-              <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/'.$featured_logo->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_logo->thumbsBucket('small').'/'.$featured_logo->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
+              <a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/'.$featured_logo->id) ?>"><img src="<?= $featured_logo->winners(1)->entry()->file()->thumb() ?>" width="60" height="60" alt="<?= $featured_logo->owner()->_html->user_name ?>'s new logo" /></a>
             </td>
             <td class="span-16 last">
               <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_logo->name ).'/'.$featured_logo->id) ?>"><?= $featured_logo->_html->name ?></a></div>
@@ -208,7 +208,7 @@
         <? foreach( $this->project->featuredProjects( 'website' ) as $featured_website ): $featured_website = $projectObject->load($featured_website) ?>
           <tr>
             <td class="span-2 center">
-              <a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/'.$featured_website->id) ?>"><img src="<?= get_link($this->config->item('container_bucket'), $featured_website->thumbsBucket().'/'.$featured_website->winners(1)->entry()->name()) ?>" width="60" height="60" alt="<?= $featured_website->owner()->_html->user_name ?>'s new website" /></a>
+              <a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/'.$featured_website->id) ?>"><img src="<?= $featured_website->winners(1)->entry()->file()->thumb() ?>" width="60" height="60" alt="<?= $featured_website->owner()->_html->user_name ?>'s new website" /></a>
             </td>
             <td class="span-16 last">
               <div class="title"><a href="<?= site_url('designtourney/project/'.url_title( $featured_website->name ).'/'.$featured_website->id) ?>"><?= $featured_website->_html->name ?></a></div>
