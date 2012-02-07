@@ -1,3 +1,7 @@
+#entries 
+{
+  margin-top: 25px;
+}
 #entries ul,
 #entries li {
   list-style-type: none;
@@ -60,14 +64,16 @@
 #entries .rating,
 #entries .num,
 #entries .delete,
-#entries .deleted {
+#entries .deleted,
+#entries .name,
+#entries .country,
+#entries .winner-select {
   float: left;
 }
 
 #entries .total,
-#entries .thumb,
-#entries .name,
-#entries .country {
+#entries .thumb
+{
   float: right;
 }
 
@@ -84,7 +90,8 @@
   margin: 5px 0;
 }
 
-#entries .num {
+#entries .num,
+#entries .name {
   margin-left: 10px;
 }
 #entries .delete {
@@ -105,7 +112,7 @@
 }
 
 #entries .country {
-  margin: 5px 6px 5px 0px;
+  margin: 7px 6px 5px 0px;
 }
 
 #entries .name a {
@@ -116,20 +123,25 @@
   color: #0064b3;
 }
 
-#entries .name.closed-contest
+
+#entries .name
 {
-  display: block;
-  clear: both;
+  clear: left;
 }
 
 #entries .winner .name.closed-contest
 {
-  margin: 6px 0;
+  margin: 6px 5px;
 }
 
+#entries .winner .country
+{
+  margin: 11px 0 0 0;
+}
+
+
 #entries .winner .num,
-#entries .winner .name,
-#entries .winner .country {
+#entries .winner .name {
   margin-bottom: 0px;
   margin-top: 3px;
 }
@@ -214,6 +226,7 @@
   height: 75px;
   color: #363636;
 }
+
 
 /*#entries ul,
 #entries li {

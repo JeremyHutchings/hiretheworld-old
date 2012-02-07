@@ -187,7 +187,7 @@
                   <? if ( isset($project) ): ?>
                     <li class="thumb">
                       <? if ( $this->session->userdata('canVote'.$project->id) ): ?>
-                        <a href="#" title="I Like This" id="<?= $entry->id ?>" class="thumb-up"></a>
+                        <a href="#" title="I Like This" id="<?= $entry->id ?>" class="thumb-up"><img src="<?= site_url('application/images/projects/thumbs-up.png') ?>" alt="Friend Voting" /></a>
                       <? else: ?>
                         <img src="<?= site_url('application/images/projects/thumbs-up.png') ?>" alt="Friend Voting" />
                       <? endif ?>
@@ -241,10 +241,7 @@
                     <meta itemprop="description" content="<?= $entry->description ?>" />
                     <? // in closed contests pages: if the contest type and "Design" is too wide for the entry box, display only the contest type ?>
                     <? $contestType = $project->projectType()->_html->name.' Design' ?>
-                    <? if( strlen($contestType) > 22 ): ?>
-                      <? $contestType = substr($contestType, 0, strlen($contestType)-7); ?>
-                    <? endif ?>
-                    <span itemprop="name"><?= $project->winnersSelected() ? $contestType.' ' : '' ?>#<?= $entry->number ?></span>
+                    <span itemprop="name"><?= $contestType ?> #<?= $entry->number ?></span>
                   </a>
                 </li>
 
@@ -258,16 +255,17 @@
                   <? endif ?>
                 </li>
 
+
+                <li class="name <?= $project->winnersSelected() ? 'closed-contest' : '' ?>">
+                  <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile" class="<?= $entry->isWinner() ? 'action small narrow' : '' ?>">
+                    <span itemprop="author"><?=  $entry->designer()->_html->user_name ?></span>
+                  </a>
+                </li>
                 <? if ( $entry->designer()->address()->country()->_html->name != '' ): ?>
                   <li class="country" title="<?= $entry->designer()->address()->country()->_html->name ?>">
                     <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->name ?>" />
                   </li>
                 <? endif ?>
-                <li class="name <?= $project->winnersSelected() ? 'closed-contest' : '' ?>">
-                  <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile" class="<?= $entry->isWinner() ? 'action small narrow' : '' ?>">
-                    <span itemprop="author"><?= $project->winnersSelected() ? $entry->designer()->_html->user_name : $entry->designer()->_html->trimmedUsername() ?></span>
-                  </a>
-                </li>
                 <li class="winner-select">
                   <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
                     <? if ( $project->ended() and !$project->status('Complete') ): ?>

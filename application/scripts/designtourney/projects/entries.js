@@ -1,6 +1,6 @@
 function voteUp (element) {
   var total = parseInt($(element).parent().next().text()) + 1;
-  var up_image = $('#base_url').val()+'application/images/projects/thumb_up.jpg';
+  var up_image = $('#base_url').val()+'application/images/projects/thumbs-up.png';
   $(element).parent().next().text(total);
   $(element).parent().prepend('<img src='+up_image+' />');
   $(element).parent().fadeIn('slow');
