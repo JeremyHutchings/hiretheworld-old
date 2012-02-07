@@ -21,6 +21,12 @@ $(function()
   }
 
   $('input[name="amount"]').keyup(function(ev) {
+    if ($(this).val() == $(this).data('lastAmt'))
+    {
+      return;
+    }
+    $(this).data('lastAmt', '');
+
     var amount = $(this).val().replace(/,/g, '');
     amount = parseFloat(amount);
     amount = (isNaN(amount)) ? 0 : amount;
@@ -39,6 +45,7 @@ $(function()
 
     var ctrl = $('input[name="freelancer"]');
     ctrl.val(freelancer.toFixed(2));
+    ctrl.data('lastAmt', ctrl.val());
     ctrl.data('previousValue', null).valid();
     notsuck(ctrl);
 
@@ -46,6 +53,12 @@ $(function()
   });
 
   $('input[name="freelancer"]').keyup(function(ev) {
+    if ($(this).val() == $(this).data('lastAmt'))
+    {
+      return;
+    }
+    $(this).data('lastAmt', '');
+
     var freelancer = $(this).val().replace(/,/g, '');
     freelancer = parseFloat(freelancer);
     freelancer = (isNaN(freelancer)) ? 0 : freelancer;
@@ -64,6 +77,7 @@ $(function()
 
     var ctrl = $('input[name="amount"]');
     ctrl.val(amount.toFixed(2));
+    ctrl.data('lastAmt', ctrl.val());
     ctrl.data('previousValue', null).valid();
     notsuck(ctrl);
 
