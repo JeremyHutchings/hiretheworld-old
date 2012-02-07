@@ -72,7 +72,7 @@ class Validate extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  function username()
+  function username($current_user = false)
   {
     //preg_match("|^[a-z 0-9 \.\:\_\-]*[a-z0-9]+[a-z 0-9 \.\:\_\-]*$|i", $user_name);
     $user_name = $this->input->get('user_name');
@@ -84,6 +84,8 @@ class Validate extends CI_Controller {
         $data['data'] = 'Username must contain at least one letter or number';
       else
       {
+        if( $current_user == true and $this->auth_user->loggedIn() )
+          $this->db->where('users.id !=', $this->auth_user->id);
         if( $this->db->where( "user_name = '".$user_name."'" )->from('users')->get()->num_rows() == 0 )
           $data['data'] = true;
         else

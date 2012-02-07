@@ -200,11 +200,7 @@ class Users extends CI_Controller {
           $changed_array[] = 'email_address';
         }
         $this->auth_user->save(); 
-
-        // If the user doesn't have an address, then make sure 
-        // we get their address from facebook and save it 
-        if( !$this->auth_user->address()->exists() )
-          $this->addressFromFB( $fb_user ); 
+ 
         $this->session->set_userdata('auth_user_id', $this->auth_user->id);
       }
       // If the username already exists, then make one from their other information
@@ -221,14 +217,28 @@ class Users extends CI_Controller {
       }
       if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
       {
-        $this->addressFromFB( $fb_user );
+        $result = $this->addressFromFB( $fb_user );
+        if( $result !== false )
+          $changed_array += $result;
         $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_fb']);
         $changed_array[] = 'new user';
+
+        $change_msg = '<p>Welcome to HiretheWorld. We\'ve created an account for you with the following information. If you need to change any of them, please go to your <a href="'.site_url('settings').'">settings</a> page.<p>';
+        $change_msg .= '<p>Name: <strong>'.$this->auth_user->first_name.' '. $this->auth_user->last_name.'</strong><br />';
+        $change_msg .= 'Email: <strong>'.$this->auth_user->email_address.'</strong><br />';
+        $change_msg .= 'Username: <strong>'.$this->auth_user->user_name.'</strong>';
+        if( $this->auth_user->address()->exists() )
+          $change_msg .= '<br />Location: <strong>'.$this->auth_user->address()->state.', '.$this->auth_user->address()->country()->name.'</strong><br />';
+        $change_msg .='</p>';
+
+        $this->session->set_usermsg( 2, $change_msg );
         redirect('home/blank?fb_login=true', true);
       }
       elseif( $this->auth_user->exists() )
       {
-        $this->addressFromFB( $fb_user );
+        $result = $this->addressFromFB( $fb_user );
+        if( $result !== false )
+          $changed_array += $result;
         redirect('home/blank?fb_login=true', true);
       }
       else
@@ -2343,7 +2353,7 @@ class Users extends CI_Controller {
     $address = $this->auth_user->address();
     // set the id to null so that the address class
     // can decide whether to update or create a new record
-    unset( $address->id );
+    $address->id = null;
     $changed_array = array();
 
     $fb_address = $this->facebook->fql('SELECT current_location FROM user WHERE uid='.$fb_user->id, true)->data;
