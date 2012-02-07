@@ -362,8 +362,14 @@
     <?= form_close() ?>
   </div>
 <? else: ?>
-  <div class="span-4 last" id="user-filters">
-    <div class="logged-out-spacer"></div>
+  <div class="logged-out-spacer"></div>
+  <div class="span-4 append-bottom last" id="default-filters">
+    <h4 class="span-4 last"><b>Default Filters</b></h4>
+    <span class="span-4 last"><a href="<?= site_url('browse/OPEN') ?>" id="OPEN">All</a></span>
+    <span class="span-4 last"><a href="<?= site_url('browse/DESIGN') ?>" id="DESIGN">Design Contests</a></span>
+    <span class="span-4 last"><a href="<?= site_url('browse/FREELANCE') ?>" id="FREELANCE">Projects</a></span>
+  </div>
+  <div class="span-4 prepend-top last" id="user-filters">
     <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Job Now</a>
   </div>
 <? endif ?>
