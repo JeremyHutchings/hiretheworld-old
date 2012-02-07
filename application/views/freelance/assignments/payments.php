@@ -37,7 +37,7 @@
             $action_type = 'Escrow';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
             $action_approve = 'Fund Escrow';
-            $action_cancel = 'Cancel Funding Request';
+            $action_cancel = 'Cancel Escrow Request';
             $action_final = 'Escrow';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
           }
@@ -45,8 +45,8 @@
           {
             $action_type = 'Release';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
-            $action_approve = 'Release Payment';
-            $action_cancel = 'Cancel Payment Request';
+            $action_approve = 'Release Escrow';
+            $action_cancel = 'Cancel Release Request';
             $action_final = 'Release';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
           }
