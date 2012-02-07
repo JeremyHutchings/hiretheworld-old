@@ -2,7 +2,6 @@ $(function(){
 	var token = String((new Date()).getTime()).replace(/\D/gi,'');
 	if( $('input[name="enable-rating"]').length == 0 )
 		$('input.star').rating('disable');
-	//$(".image_preview").tooltip({delay: 0,offset: [30,0]}).dynamic();
 	$('.bd').each(function()
 	{
 		$(this).qtip({

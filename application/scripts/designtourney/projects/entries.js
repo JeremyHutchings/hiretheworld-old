@@ -139,7 +139,6 @@ $(document).ready(function() {
         });
       }
     });
-    //$('a.owner').tooltip().dynamic();
     $('a.owner').each(function()
     {
       $(this).qtip({
