@@ -106,7 +106,7 @@ class File extends BaseModel
       'id'=>13,
       'purpose'=>'design_contest_entries',
       'code'=>'dce',
-      'bucket'=>'dt-projects-files',
+      'bucket'=>'dt-contest_entries',
       'thumb_bucket'=>'dt-contest_entries/thumbs',
       'small_thumb_bucket'=>'dt-contest_entries/thumbs/small',
       'convert'=>true
@@ -118,6 +118,12 @@ class File extends BaseModel
       'bucket'=>'avatars',
       'thumb_bucket'=>'avatars/thumbs',
       'convert'=>true
+    ),
+    array(
+      'id'=>15,
+      'purpose'=>'design_contest_contracts',
+      'code'=>'dt-contract',
+      'bucket'=>'projects-contracts'
     )
   );
 
@@ -292,49 +298,62 @@ class File extends BaseModel
     {
       $file_data = $this->upload->data();
 
-      if( is_object($source) ) $sourceId = $source->getPK();
-      else $sourceId = $source;
-
-      // Sometimes we need a temporary file to stay on the HTW server
-      // a bit longer so that the application could perform an extra operation on it
-      // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
-      // we cannot guarantee that the file will stay in the temporary folder for a certain
-      // time unless we explicitly tell it to stay: in_bucket = 2
-      // If we do that, we must release the file after we done with it by using 'release()' method.
-      if( $autoRelease ) $this->in_bucket = 0;
-      else $this->in_bucket = 2;
-
-      $this->type = $this->type($purpose)->id;
-      $this->source_id = $sourceId;
-      $this->owner_id = $this->auth_user->id;
-      $this->date = date('Y-m-d H:i:s');
-      $this->name = $file_data['orig_name'];
-      $this->hashed_name = $file_data['file_name'];
-      $this->temp_path = $file_data['full_path'];
-      $this->mime_type = $this->get_mime_by_info( $this->temp_path );
-
-      // IF we're dealing with an image that's not a png,
-      // and the type wants us to convert it, then convert it to png
-      if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->hashed_name !== $file_data['raw_name'].'.png' )
-      {
-        convert_to_png($file_data['full_path']);
-        $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
-        $this->hashed_name = $file_data['raw_name'].'.png';
-      }
-      $this->save();
-
-      // @todo: remove when two-step-file-upload goes live
-      if( $autoRelease ) $this->saveToS3();
-
-      $response = array(
-        'success' => true,
-        'file'    => array(
-          'link'    => $this->link(),
-          'id'      => $this->id,
-          'name'    => $this->name
-        )
-      );
+      $response = $this->uploadFromServer($file_data, $source, $purpose, $autoRelease);
     }
+
+    return $response;
+  }
+
+  /**
+   * uploads the file from a file on the server
+   */
+  public function uploadFromServer($file_data, $source, $purpose, $autoRelease = true)
+  {
+    if( is_object($source) )
+      $sourceId = $source->getPK();
+    else $sourceId = $source;
+
+    // Sometimes we need a temporary file to stay on the HTW server
+    // a bit longer so that the application could perform an extra operation on it
+    // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
+    // we cannot guarantee that the file will stay in the temporary folder for a certain
+    // time unless we explicitly tell it to stay: in_bucket = 2
+    // If we do that, we must release the file after we done with it by using 'release()' method.
+    if( $autoRelease )
+      $this->in_bucket = 0;
+    else
+      $this->in_bucket = 2;
+
+    $this->type = $this->type($purpose)->id;
+    $this->source_id = $sourceId;
+    $this->owner_id = $this->auth_user->id;
+    $this->date = date('Y-m-d H:i:s');
+    $this->name = $file_data['orig_name'];
+    $this->hashed_name = $file_data['file_name'];
+    $this->temp_path = $file_data['full_path'];
+    $this->mime_type = $this->get_mime_by_info( $this->temp_path );
+
+    // IF we're dealing with an image that's not a png,
+    // and the type wants us to convert it, then convert it to png
+    if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->mime_type != 'image/png' )
+    {
+      $this->convert_to_png($file_data['full_path']);
+      $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
+      $this->hashed_name = $file_data['raw_name'].'.png';
+    }
+    $this->save();
+
+    // @todo: remove when two-step-file-upload goes live
+    if( $autoRelease ) $this->saveToS3();
+
+    $response = array(
+      'success' => true,
+      'file'    => array(
+        'link'    => $this->link(),
+        'id'      => $this->id,
+        'name'    => $this->name
+      )
+    );
 
     return $response;
   }
@@ -546,7 +565,7 @@ class File extends BaseModel
       $content_type = $this->get_mime_by_info($image_config['new_image']);
 
       if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true))
-        $success == true;
+        $success = true;
     }
 
     if($success)

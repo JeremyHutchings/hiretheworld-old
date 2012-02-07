@@ -24,10 +24,7 @@ class Scripts extends CI_Controller {
 
     $this->entry->read($entryId);
 
-    $bucket = $this->entry->project()->bucket();
-    $container = $this->config->item('container_bucket');
-
-    $image = $this->s3->getObject($this->entry->name(), $bucket);
+    $image = $this->s3->getObject($this->entry->name(), $this->entry->file()->type()->bucket);
     $link = './application/tmp/'.$this->entry->name();
     file_put_contents($link, $image);
 

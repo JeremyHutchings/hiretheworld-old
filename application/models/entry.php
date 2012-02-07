@@ -212,6 +212,24 @@ class Entry extends BaseModel
   }
 
   /**
+   * Returns the contract corresponding to the current entry item.
+   *
+   * @return {object} file model object
+   */
+  public function contract()
+  {
+    $index = '_file_contract_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
+    {
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('dt-contract')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
    * Returns the file corresponding to the current entry item.
    *
    * @return {object} file model object
@@ -241,14 +259,14 @@ class Entry extends BaseModel
     $CI->load->library('s3');
     $CI->category->readByName('Design');
 
-    $bucket = $this->project()->bucket(); // The bucket of entry file images
-    $image = $this->s3->getObject($this->name(), $bucket); // Grabbing the image object from the s3 server
-    file_put_contents('./application/tmp/'.$this->name(), $image); // Temporarily saves $image to './application/tmp/'.$this->name()
+    $image = $this->s3->getObject($this->file()->hashed_name, $this->file()->type()->bucket); // Grabbing the image object from the s3 server
+    file_put_contents('./application/tmp/WinningDesign'.$this->name(), $image); // Temporarily saves $image to './application/tmp/WinningDesign'.$this->name()
 
-    $file_data['file_name'] = $this->name();
-    $file_data['orig_name'] = $this->name();
-    $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
-    $file_data['file_type'] = get_mime_by_info('./application/tmp/'.$this->name());
+    $file_data['file_name'] = 'WinningDesign'.$this->name();
+    $file_data['orig_name'] = 'Winning Design #'.$this->name();
+    $file_data['full_path'] = './application/tmp/WinningDesign'.$this->name(); // The temporarily stored image
+    $file_data['file_path'] = './application/tmp/';
+    $file_data['raw_name'] = 'WinningDesign'.$this->id;
 
     $this->portfolio->clear();
     /* TODO: If possible, save the portfolio item only if image file save succeeds.
@@ -260,18 +278,19 @@ class Entry extends BaseModel
     $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/'.$this->project()->id);
     $this->portfolio->ddate = date('Y-m-d');
     $this->portfolio->save();
-    $this->portfolio->createThumb($file_data['full_path']);
-    $this->file->type = $this->file->type('pf')->id;
-    $this->file->source_id = $this->portfolio->id;
-    $this->file->owner_id = $this->entry->designer_id;
-    $this->file->date = date('Y-m-d H:i:s');
-    $this->file->name = $this->name();
-    $this->file->hashed_name = $this->name();
-    $this->file->temp_path = $file_data['full_path'];
-    $this->file->in_bucket = 0;
-
-    $this->file->save();
-    $this->file->saveToS3(true);
+    $ret = $this->file->uploadFromServer($file_data, $this->portfolio, 'portfolio_files', false);
+    if($ret['success'])
+    {
+      if($this->portfolio->file()->isImage())
+      {
+        $this->portfolio->file()->createThumb();
+      }
+      $this->file->release();
+    }
+    else
+    {
+      $this->portfolio->delete();
+    }
   }
 
   /**

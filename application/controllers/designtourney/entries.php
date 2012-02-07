@@ -351,35 +351,6 @@ class Entries extends CI_Controller {
     $this->entry->save();
     $this->entry->reposition();
 
-    /* We are not marking entries as not-interested any more
-    if($initial_rating != '-1' && $this->entry->rating == '-1')
-    {
-      $this->load->model('entry', 'entryObject', true);
-      $entry = $this->entryObject->load($this->entry);
-      $this->entry->file()->watermark('not-interested');
-      $bucket = $this->project->thumbsBucket();
-      $container = $this->config->item('container_bucket');
-      $data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
-    }
-    elseif($initial_rating == '-1' && $this->entry->rating != '-1')
-    {
-
-      $this->load->model('entry', 'entryObject', true);
-      $entry = $this->entryObject->load($this->entry);
-      $this->load->library('s3');
-      $container = $this->config->item('container_bucket');
-      $bucket = $this->project->bucket();
-      $image = $this->s3->getObject($entry->name(), $bucket);
-      file_put_contents('./application/tmp/'.$entry->name(), $image);
-      $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
-      $entry->createThumb($image);
-      unlink($image);
-      $data['data'] = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
-    }
-    else
-    {
-      $data['data'] = true;
-    } */
     $data['data'] = true;
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
@@ -410,15 +381,21 @@ class Entries extends CI_Controller {
       $data['project'] = $this->project;
       $data['minimum_prize'] = $this->project->projectType()->minimum_price * $budgetType['prize_multiplier'];
       $data['prize_rank'] = $this->input->post('prize_rank');
-      $data['file'] = get_link($this->config->item('container_bucket'), $this->project->thumbsBucket().'/'.$this->entry->name());
+      $data['file'] = $this->entry->file()->thumb();
 
       $html = $this->load->view('contracts/transfer-of-rights', $data, true);
       $this->load->helper('pdf');
       pdf_create($html, 'design-contest-contract-'.$this->entry->id);
       $original = "./application/tmp/design-contest-contract-".$this->entry->id.".pdf";
-      $this->load->library('s3');
-      if( $this->s3->putObject('design-contest-contract-'.$this->entry->id.'.pdf', file_get_contents($original), $this->project->contractsBucket(), 'authenticated-read', $this->file->get_mime_by_info($original)) )
-        unlink($original);
+
+      $this->load->model('file', 'file', true);
+
+      $file_data = array();
+      $file_data['orig_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
+      $file_data['file_name'] = 'design-contest-contract-'.$this->entry->id.'.pdf';
+      $file_data['full_path'] = $original;
+
+      $this->file->uploadFromServer($file_data, $this->entry->id, 'design_contest_contracts');
 
       $this->load->model('notification', 'notification', true);
       $this->notification->winner($this->entry, $this->entry->designer());

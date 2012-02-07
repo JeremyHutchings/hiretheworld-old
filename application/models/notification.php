@@ -267,7 +267,7 @@ class Notification extends BaseModel
         'email_forced'=> true
       ),
       // New Jobs and Contests digest subscription.
-	  // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
+    // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
         'email_forced'  => true,
         'label'         => 'New jobs and contests'
@@ -548,7 +548,7 @@ class Notification extends BaseModel
       'email' => 'emails/payment-method-auto',
       'link'  => 'financials/payments',
     ),
-    
+
     '57' => array(
       'label' => 'Entry Upload Failed',
       'parent'  => 'v',
@@ -1475,7 +1475,7 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $ci->load->library('s3');
-    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
+    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', 'projects-contracts');
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
     file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
@@ -1495,7 +1495,7 @@ class Notification extends BaseModel
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $ci->load->library('s3');
-    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
+    $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', 'projects-contracts');
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
     file_put_contents('./application/tmp/'.$contract_name, $contract);
     $data['attachment'] = './application/tmp/'.$contract_name;
