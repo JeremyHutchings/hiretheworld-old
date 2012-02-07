@@ -15,10 +15,13 @@
 
   <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
     <? $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
+    <? $initial_bid = ($application->terms()->bid) ? $application->terms()->bid : $job->budget ?>
+    <? $upfront_payment = ($application->terms()->upfront_payment) ? $application->terms()->upfront_payment : 0 ?>
 
     <?= form_hidden('draft', 0) ?>
     <?= form_hidden('job_id', $job->id) ?>
     <?= form_hidden('application_id', $application->id) ?>
+    <?= form_hidden('initial_bid', $initial_bid) ?>
     <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
     <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
     <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
@@ -28,7 +31,7 @@
         <?= form_label('Your Bid:', 'bid') ?>
       </div>
       <div class="span-7 last">
-        <div class="dollar-sign">$</div><?= form_input('bid', format_number(($application->terms()->bid) ? $application->terms()->bid : $job->budget, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
+        <div class="dollar-sign">$</div><?= form_input('bid', format_number($initial_bid, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
         <a href="#" id="bid-help" class="zenhelp" title='Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.'></a>
       </div>
     </div>
@@ -55,7 +58,7 @@
           <span class="span-1 header-xlg">%</span>
           <span class="span-1 header-xlg">or</span>
           <span class="dollar-sign">$</span>
-      <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="span-3 currency"') ?>
+      <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?>
           <br />
           <span class="span-6 last hint">
             You can limit your risk by requiring an initial escrow deposit. <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
