@@ -297,7 +297,7 @@ class Entry extends BaseModel
     $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/'.$this->project()->id);
     $this->portfolio->ddate = date('Y-m-d');
     $this->portfolio->save();
-    $this->portfolio->createThumb($file_data['full_path']);
+    $this->portfolio->file()->createThumb();
     $this->file->type = $this->file->type('pf')->id;
     $this->file->source_id = $this->portfolio->id;
     $this->file->owner_id = $this->entry->designer_id;
