@@ -105,7 +105,7 @@
 <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
   <div class="span-18 prepend-1">
     <div class="escrow-amount-container">
-      In Escrow: <?= money($bar->escrow + $bar->pending) ?>
+      In Escrow: <?= money($ledger->summary->raw + $ledger->pending->raw) ?>
     </div>
     <div class="escrow-button-container">
         <? if ($this->auth_user->owns($job)): ?>

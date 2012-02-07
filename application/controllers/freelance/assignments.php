@@ -934,7 +934,7 @@ class Assignments extends CI_Controller
     {
       // direct funding failed, so attempt to charge payment method if
       // $amount > min_immediate
-      $status = Ledger::fundProject($amounts->total, $employer_id, $project_id, null, $note, $invoice_id, $parent_id, true, true);
+      $status = Ledger::fundProject($amounts->total - $balance, $employer_id, $project_id, null, $note, $invoice_id, $parent_id, true, true);
 
       // if charge fails, return false without doing any transfers
       if ($status === false)
