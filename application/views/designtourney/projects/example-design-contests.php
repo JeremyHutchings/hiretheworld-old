@@ -8,7 +8,7 @@
 <div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
   <div class="span-24 portalBlock ">
     <div class="portalHeaderEdit">
-      <h3>Example Design Contests</h3>
+      <h1>Example Design Contests</h1>
       <a class="action tiny" id="start-button" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
     </div>
     <div class="portalContent">
