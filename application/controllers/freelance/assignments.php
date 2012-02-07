@@ -1706,7 +1706,10 @@ class Assignments extends CI_Controller
       $data['view'] = 'emails/freelance-dispute-payment-request';
       $data['exclude_footer'] = true;
 
-      sendEmail($data, false);
+      if (ENVIRONMENT == 'production')
+      {
+        sendEmail($data, false);
+      }
 
       $data['user']->email_address = $this->assignment->provider()->email_address;
       $data['from'] = 'support@hiretheworld.com';
@@ -1778,7 +1781,10 @@ class Assignments extends CI_Controller
       $data['view'] = 'emails/freelance-dispute-payment-decline';
       $data['exclude_footer'] = true;
 
-      sendEmail($data, false);
+      if (ENVIRONMENT == 'production')
+      {
+        sendEmail($data, false);
+      }
 
       $data['user']->email_address = $this->assignment->client()->email_address;
       $data['from'] = 'support@hiretheworld.com';
