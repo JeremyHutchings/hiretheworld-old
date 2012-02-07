@@ -9,7 +9,7 @@
   <div class="span-24 portalBlock ">
     <div class="portalHeaderEdit">
       <h3>Example Design Contests</h3>
-      <a class="action small" id="start-button" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
+      <a class="action tiny" id="start-button" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
     </div>
     <div class="portalContent">
       <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
@@ -28,17 +28,15 @@
 </div>
 <div id='projects'>
   <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
-  <? foreach($projects as $project): $project = $projectObject->load($project) ?>
+  <? foreach($projects as $project): $numEntries = $project->cnt; $project = $projectObject->load($project) ?>
       <div class="span-24">
-      <? $entries = $project->getUniqueEntries();
-        $numEntries = count($entries); ?>
-      <? for( $i=0; $i<4; $i++ ): ?>
-      <?  if( $numEntries > $i )
-            $entry = $entryObject->load($entries[$i]);
-          if($i==0)
+      <? $entries = $project->getUniqueEntries(); ?>
+      <? foreach ($entries as $key => $value): ?>
+      <? $entry = $entryObject->load($value);
+          if($key==0)
           {
             $place='winner';
-            $winner = $entries[$i]->user_name;
+            $winner = $value->user_name;
           }
           else
             $place='runner-up';
@@ -47,14 +45,14 @@
       <? $image = get_link($container, $project->thumbsBucket().'/'.$entry->name()); ?>
       <div id="thumbnail" class="thumb">
         <a class="image_preview" href="<?= site_url('designtourney/project').url_title($project->name).'/'.$project->id ?>">
-          <img src="<?= $image ?>" alt="#<?= $i ?>"/>
+          <img src="<?= $image ?>" alt="#<?= $key ?>"/>
           <div class="<?= $place ?>"></div>
         </a>
         <div class="image-tip hidden">
           <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
         </div>
       </div>
-      <? endfor ?>
+      <? endforeach ?>
       <div class="right info-box">
         Contest Type: <?= $project->projectType()->name ?><br/>
         Cost: <?= money($project->combinedPrizeAmounts(), true) ?><br/>

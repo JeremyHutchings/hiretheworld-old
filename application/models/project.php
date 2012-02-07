@@ -709,8 +709,7 @@ class Project extends BaseProject
     if(is_null($typeIds) or empty($typeIds))
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
 
-    return $this->db->select('dt_projects.*')
-    ->join('dt_projects_winners','dt_projects_winners.project_id = dt_projects.id')
+    return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) cnt')
         ->where(array('dt_projects.status' => 4, 'dt_projects.deleted' => 0, 'dt_projects.refunded' => 0, 'dt_projects.mkt_material' => 1))
         ->where_in('dt_projects.project_type_id',$typeIds)
     ->where('dt_projects.id NOT IN (
@@ -924,7 +923,7 @@ class Project extends BaseProject
   /**
    * returns entries for a project. Maybe be filtered by 'rated' or 'unrated',
    * userid, and any custom conditions. results  by prize_rank, rating,
-   *
+
    * @param mixed $filter specify rated or unrated entries only
    * @param int $page specify offset from page 1 (1 page = 40 entries (12 entries for closed contests));
    *    defaults to 1
@@ -1779,7 +1778,7 @@ class Project extends BaseProject
    */
   public function feedback( $user_id, $source_id )
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return false;
     $ratings = array();
     if( $this->owner_id == $user_id )
@@ -2356,7 +2355,7 @@ class Project extends BaseProject
    * @param void
    * @return array : stdClass (dt_entries)
    */
-  public function getUniqueEntries()
+  public function getUniqueEntries($limit = 4)
   {
 
     $query = 'SELECT u.user_name, e1.rating+IF(w1.id IS NULL, 0, 5/w1.prize_rank) integrated_rating, MAX(e1.id), e1.*
@@ -2372,7 +2371,9 @@ class Project extends BaseProject
 
       GROUP BY u.user_name, e1.rating+IF(w1.id IS NULL, 0, 5/w1.prize_rank)
 
-      ORDER BY integrated_rating DESC';
+      ORDER BY integrated_rating DESC
+
+      LIMIT '.$limit;
 
       return $this->db->query($query)->result();
   }

@@ -67,4 +67,9 @@ label {
 
 #start-button {
   margin-top:2px;
+  padding: 5px 15px 5px 15px;
+}
+
+h3 {
+  font-size:18pt ! important;
 }
