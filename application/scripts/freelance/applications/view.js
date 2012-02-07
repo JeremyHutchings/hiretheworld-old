@@ -50,6 +50,8 @@ $(function(){
       var amount = ( prc / 100 ) * bid.val().replace(/,/g, '');
     else
       var amount = ( prc / 100 ) * $('input[name="view-bid"]').val().replace(/,/g, '');
+
+    amount = (isNaN(amount)) ? 0 : amount;
     payment.val(amount.toFixed(2));
   });
 
