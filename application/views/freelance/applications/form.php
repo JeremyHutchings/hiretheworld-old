@@ -82,6 +82,8 @@
   </div>
 </div>
 
+<div id="form">
+
   <div id="application" class="span-22 header-xlg">
     <h3>Your Application:</h3>
   </div>
@@ -203,4 +205,5 @@
       <? endif ?>
     </div>
   </form>
+</div>
 </div>
