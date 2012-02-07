@@ -10,6 +10,7 @@
 #browse .portalHeader h3 {
   color: black;
   font: bold 24px/30px Arial;
+  font-size: 13pt;
   margin: 0 0 10px 15px;
 }
 #browse .portalBlock {
@@ -166,9 +167,9 @@ div#filters-sidebar.save-open {
 {
   padding-top: 2px;
 }
-#user-filters .logged-out-spacer
+#browse .logged-out-spacer
 {
-  height: 32px;
+  height: 22px;
 }
 #pencil
 {
