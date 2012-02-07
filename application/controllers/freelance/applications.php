@@ -581,10 +581,14 @@ class Applications extends CI_Controller
 
             $ret = array(
               'success' => true,
-              'bid' => $this->application->bid(), true,
+              'bid' => $this->application->bid(),
               'upfront_payment' => $this->application->upfrontPayment(),
               'delivery' => $this->application->delivery(),
-              'payment' => $this->application->terms()->upfront_payment
+              'payment' => $this->application->terms()->upfront_payment,
+              'raw_bid' => $this->application->terms()->bid,
+              'raw_upfront_percent' => round(($this->application->terms()->upfront_payment / $this->application->terms()->bid) * 100),
+              'raw_upfront_payment' => $this->application->terms()->upfront_payment,
+              'raw_delivery' => $this->application->terms()->delivery
             );
           }
           else

@@ -18,21 +18,15 @@ $(function(){
   var bid = $('input[name="bid"]');
   bid.keyup(function(ev)
   {
-    var prc = '';
-    if($(this).val().replace(/ /g, '') != '')
-    {
-      if(payment.val() != '')
-        prc = payment.val() / $(this).val() * 100;
-      else
-        prc = $('input[name="view-upfront-payment"]').val() / $(this).val() * 100;
-    }
-    if(prc != '' && !isNaN(prc) && isFinite(prc)){
-      percent.val(Math.ceil(prc).toFixed(0));
-      percent.keyup();
-    }
-    else
-      percent.val('');
+    var bid_amt = parseFloat(bid.val());
+    var percent_amt = parseFloat(percent.val());
 
+    bid_amt = (isNaN(bid_amt)) ? 0 : bid_amt;
+    percent_amt = (isNaN(percent_amt)) ? 0 : percent_amt;
+
+    var payment_amt = bid_amt * (percent_amt / 100);
+
+    payment.val(payment_amt.toFixed(2));
   });
 
   percent.keyup(function(ev)
@@ -140,6 +134,23 @@ $(function(){
               $('select[name="delivery"]').val(0);
             }
 
+            $('input[name ="upfront_percent"]').val('');
+
+            var raw_fields = ['bid', 'upfront_percent', 'upfront_payment', 'delivery'];
+            for (raw_field_idx in raw_fields)
+            {
+              var raw_field = raw_fields[raw_field_idx];
+              var raw_data_field = 'raw_' + raw_field;
+              if (raw_data_field in data)
+              {
+                var ctrl = $(':input[name=' + raw_field + ']');
+                ctrl.val(data[raw_data_field]);
+                console.log(ctrl);
+                console.log(raw_field, data[raw_data_field]);
+              }
+
+            }
+
             var ts = new Date().getTime();
             $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
               msgs.find('div.interview-thread').html(data).change();
@@ -150,7 +161,6 @@ $(function(){
             $('span#upload-file-name').html('');
             $('span#delete-file-icon').hide();
             errorBox.html('&nbsp');
-            $('input[name ="upfront_percent"]').val('');
           }
           else {
             if( data.action == 'login' ) window.location = base_url+'/users/login';
