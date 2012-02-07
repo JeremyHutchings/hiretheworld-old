@@ -77,7 +77,6 @@
       </div>
     </div>
 
-
     <div class="span-24 last prepend-top">
       <div class="span-6 align-right header-xlg ">
         <?= form_label('Cover Letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>

@@ -102,11 +102,19 @@
   $bar_px = (object)$bar_px;
 ?>
 
-<? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
-  <div class="span-18 prepend-1">
+<div class="span-18 prepend-1">
+  <div class="escrow-amount-container">
+    In Escrow: <?= money($ledger->summary->raw + $ledger->pending->raw) ?>
+  </div>
+  <div class="escrow-amount-container">
+    Released: <?= money($ledger->to_date->raw) ?>
+  </div>
+  <? if (!is_null($fixed_bid)): ?>
     <div class="escrow-amount-container">
-      In Escrow: <?= money($ledger->summary->raw + $ledger->pending->raw) ?>
+      Budget: <?= money($fixed_bid->raw) ?>
     </div>
+  <? endif ?>
+  <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
     <div class="escrow-button-container">
         <? if ($this->auth_user->owns($job)): ?>
           <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Release Escrow</a>
@@ -121,8 +129,10 @@
           <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
         <? endif ?>
     </div>
-  </div>
-<? endif ?>
+  <? else: ?>
+    <hr />
+  <? endif ?>
+</div>
 
 <? if (0): // remove summary bar for now ?>
 <div class="span-18 prepend-1 append-bottom">
