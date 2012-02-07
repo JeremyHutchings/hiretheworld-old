@@ -17,6 +17,16 @@ class Validate extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  function securityAnswer()
+  {
+    if( md5($this->input->get('answer')) == $this->auth_user->securityQuestion()->answer )
+      $data['data'] = true;
+    else
+      $data['data'] = false ;
+    $data['data'] = json_encode($data['data']);
+    $this->load->view('ajax-response', $data);
+  }
+
   function loggedIn()
   {
     if( !$this->auth_user->loggedIn() )

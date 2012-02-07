@@ -226,6 +226,7 @@ class Users extends CI_Controller {
       {
         $this->addressFromFB( $fb_user );
         $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_fb']);
+        $changed_array[] = 'new user';
         redirect('home/blank?fb_login=true', true);
       }
       elseif( $this->auth_user->exists() )
@@ -2039,6 +2040,15 @@ class Users extends CI_Controller {
 
       if( $this->withdrawalMethod->save() )
       {
+        if( !$this->auth_user->securityQuestion()->exists() )
+        {
+          $this->load->model('securityquestion');
+          $this->securityquestion->question = $this->input->post('question');
+          $this->securityquestion->answer = md5( $this->input->post('answer') );
+          $this->securityquestion->user_id = $this->auth_user->id;
+          $this->securityquestion->date = date('Y-m-d H:i:s');
+          $this->securityquestion->save();
+        }
         $this->load->model('notification', 'notification', true);
         $this->notification->withdrawalMethodAdded($this->withdrawalMethod);
         $this->session->set_usermsg(2, 'Your withdrawal method has been saved.');

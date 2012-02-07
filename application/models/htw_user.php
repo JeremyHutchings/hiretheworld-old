@@ -3309,6 +3309,20 @@ class HTW_User extends BaseModel
     } 
     return $username;
   }
+
+  /**
+  * securityQuestion
+  * Returns this user's active security question
+  * and answer
+  *
+  */
+  public function securityQuestion()
+  {
+    $ci = &get_instance();
+    $sq = $ci->load->model_temp('securityquestion');
+    $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
+    return $sq;
+  }
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
