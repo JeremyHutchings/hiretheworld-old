@@ -294,6 +294,8 @@ class Assignments extends CI_Controller
 
       $this->load->model('comment', 'comment', true);
 
+      $this->payments_data($data, $this->assignment);
+
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
       $data['candidate'] = $this->assignment->provider();
@@ -333,6 +335,8 @@ class Assignments extends CI_Controller
 
       $this->load->model('comment', 'comment', true);
       $this->load->model('file', 'file', true);
+
+      $this->payments_data($data, $this->assignment);
 
       $data['assignment'] = $this->assignment;
       $data['application'] = $application;
