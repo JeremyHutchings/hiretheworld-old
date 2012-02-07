@@ -545,7 +545,7 @@ class Projects extends CI_Controller {
     $order = $this->input->get('order');
     $data['canViewRatings'] = false;
     $data['order'] = $this->input->get('order');
-    
+
     $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->project->read($project_id);
@@ -598,7 +598,8 @@ class Projects extends CI_Controller {
     $data['prizes'] = prepare_for_dropdown($this->project->prizes(true), array('Award $1 : $$2', 'prize_rank', 'amount'), 'prize_rank');
     $data['entryObject'] = $this->entry;
     $data['project'] = $this->project;
-
+    $data['page_number'] = $page_number;
+    
     $this->load->view('projects/entries_ajax', $data);
   }
 
