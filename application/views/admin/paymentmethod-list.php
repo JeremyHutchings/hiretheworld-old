@@ -13,7 +13,7 @@
       </tr>
     </thead>
     <tbody>
-    <? foreach( $records as $cur ): $cur = $recordObject->read($cur->id); ?>
+    <? foreach( $records as $cur ): $cur = $recordObject->load($cur); ?>
       <tr>
         <td><?= $cur->id ?></td>
         <td class="first">
