@@ -107,12 +107,12 @@
 
 <div class="span-18 prepend-1">
   <div class="escrow-amount-container">
-    <div>
+    <div class="escrow-amount">
       In Escrow: <?= money($ledger->summary->raw + $ledger->pending->raw) ?>
     </div>
     <? if ($show_escrow_buttons): ?>
       <div class="withdraw-escrow-container">
-        <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action xtiny silver">Withdraw Escrow</a>
+        <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
       </div>
     <? endif ?>
   </div>
