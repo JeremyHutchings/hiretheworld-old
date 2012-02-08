@@ -152,6 +152,13 @@ a.action-right:visited {
   color: #017fc4;
   border: 1px solid #c5c5c5;
 }
+/* Makes visited action buttons look the same as unvisited ones */
+.action.silver:visited,
+a.action.silver:visited,
+.action-right.silver:visited,
+a.action-right.silver:visited {
+  color: #0064B3;
+}
 
 .action.yellow,
 .action-right.yellow {
@@ -183,6 +190,13 @@ a.action-right:visited {
   background: linear-gradient(top, #f9c000 0%,#ec9e04 100%); /* W3C */
 
   border: 1px solid #eb9c04;
+}
+/* Makes visited action buttons look the same as unvisited ones */
+.action.yellow:visited,
+a.action.yellow:visited,
+.action-right.yellow:visited,
+a.action-right.yellow:visited {
+  color: #192029;
 }
 
 .action.dark-grey, .action-right.dark-grey {

@@ -28,7 +28,7 @@
         </ol>
         <hr/>
       <? endif ?>
-      
+
       <h3>Employer Facts</h3>
       <div class="span-6 last prepend-top">
         <? $country = $job->owner()->address()->country(); ?>
@@ -37,7 +37,7 @@
           <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="" title="<?= $country->_html->name ?>" />
           <?= $country->_html->name ?>
         </div>
-        <div class="span-2">Feedback:</div>
+        <div class="span-2">Rating:</div>
         <div class="span-4 last"><?= starRating(round($job->owner()->feedbackScore('client'),0)) ?></div>
         <div class = "span-6">
           <div class="span-2">Spent:</div>
@@ -57,7 +57,7 @@
           </strong>
         </div>
         <div class="span-6 last prepend-top">
-          <a href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
         </div>
       </div>
     </div>

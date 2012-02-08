@@ -1,29 +1,6 @@
 $(function()
 {
-  $('form#message-form').validate(
-  {
-    submitHandler: function(form)
-    {
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      $(form).ajaxSubmit(
-      {
-        dataType: 'json',
-        success: function(data)
-        {
-          if( data.response == true )
-          {
-            $(form).clearForm();
-            $.modal.close();
-            location.reload();
-          }
-          else
-          {
-            $.modal.close();
-          }
-        }
-      });
-    }
-  });
+  $('form#message-form').validate();
 	$('div.full-message').not(':last').hide();
   $('div.sender').css('color','#f06eaa')
   $('div.sender.viewer').css('color','#3cb878');

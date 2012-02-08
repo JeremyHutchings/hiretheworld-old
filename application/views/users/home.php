@@ -233,7 +233,7 @@
               <div class="contract">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    <img src="<?= $person->avatar() ?>" class="avatar" alt="" />
+                    <img src="<?= $person->avatar(40) ?>" class="avatar" alt="" />
 
                     <? $badge = $person->htwApproved(); ?>
                     <? if( $badge ): ?>
@@ -391,8 +391,9 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Jobs I am Working On
         <span class="status">
-          ( <?= $hire = $this->fr_user->numberOfJobsApplied('hired') ?>
-          <?= ($hire != 1)? 'Jobs' : 'Job' ?> )
+          ( <?= $fr_user->numberOfAssignments('in-progress') ?> In Progress
+          <span class="divide"></span>
+          <?= $fr_user->numberOfAssignments('completed') ?> Completed )
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>

@@ -86,7 +86,7 @@
               <div class="contract span-16 last">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    <img src="<?= $person->avatar() ?>" class="avatar" />
+                    <img src="<?= $person->avatar(40) ?>" class="avatar" />
                     <? if( $badge ): ?>
                       <img src="<?= $badge->small_url(); ?>" class="badge">
                       <div class="help-content hidden"><?= $badge->_html->description ?></div>

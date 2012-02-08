@@ -28,6 +28,38 @@
     return url_title(strtolower($var));
   }
 
+  /********* THIS PART IS FOR PROFILE KEYWORD DESCRIPTION *****/
+  function add_html_tag($string, $open_tag, $close_tag)
+  {
+    $string = str_replace('[[', $open_tag, $string);
+    $string = str_replace(']]', $close_tag, $string);
+    return $string;
+  }
+
+  function add_symbol($string, $array)
+  {
+    if(!is_array($array)) return $string;
+    foreach($array as $val)
+    {
+      if(!empty($val))
+        $string = preg_replace("/(?<!\[\[)($val)(?!\]\])/", '[[$1]]', $string);
+    }
+    return $string;
+  }
+
+  function remove_symbol($string)
+  {
+    return str_replace(array('[[', ']]'), '', $string);
+  }
+
+  function get_keywords($string)
+  {
+    preg_match_all('/\[\[([^\[\]]+)\]\]/', $string, $matches);
+    return join('|', $matches[1]).'|';
+  }
+
+  /********* PROFILE KEYWORD DESCRIPTION ENDS *********/
+
   function excerpt($var,$length=200)
   {
     return strip_tags( nl2br( substr($var,0,$length) ) );

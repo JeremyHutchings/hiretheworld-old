@@ -41,6 +41,8 @@
 $route['default_controller'] = "home";
 $route['404_override'] = '';
 
+$route['users/register'] = 'users/signUp';
+
 $route['my-contests'] = "users/myContests";
 $route['contact-us'] = "home/contactUs";
 $route['users/login/process'] = "users/processLogin";
@@ -71,14 +73,9 @@ $route['users/contact-information/(:any)'] = 'settings';
 $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
-$route['freelancer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Provider';
-$route['freelancer-profile/(:any)'] = 'users/profile/$1/overview/Provider';
-$route['freelancer-profile'] = 'users/profile//overview/Provider';
-$route['employer-profile/(:any)/(:any)'] = 'users/profile/$1/$2/Client';
-$route['employer-profile/(:any)'] = 'users/profile/$1/overview/Client';
 
 // FOR NOW WE ARE GOING TO SEND PEOPLE DIRECTLY TO THE BROWSE PAGE
-// WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE 
+// WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE
 // LSIT OF CATEGORIES AND SUBCATEGORIES, THEN WE NEED TO UNCOMMENT
 // /THE LINE BELOW
 //$route['contractors/browse-by-category'] = 'users/browseCategories';

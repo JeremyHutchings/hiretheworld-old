@@ -73,6 +73,11 @@ $(function()
     $('input[name="private"]').click();
   });
 
+  $("#show-name").click(function(ev){
+    ev.preventDefault();
+    $('input[name="show_name"]').click();
+  });
+
   $('a#btn-setting-save').click(function(ev){
     ev.preventDefault();
     if($('input[name="email_addr"]').length == 1 && $('input[name="email_addr"]').val().replace(/ /g, '') != '')
