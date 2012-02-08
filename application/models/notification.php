@@ -128,7 +128,6 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'The employer has ended the Job you were working on.'
-
       ),
       '10' => array(
         'label'        => 'Applicants Updates',
@@ -289,7 +288,25 @@ class Notification extends BaseModel
       // This one is for all VC notifications. We're forcing all VC related notifications for now
       '31' => array(
         'email_forced'  => true
-      )
+      ),
+      '32' => array(
+        'label'        => 'Escrow Notifications',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'email_forced' => true,
+        'tip'          => 'You have new escrow notifications. <br/><em>This option is manditory.</em>'
+      ),
+      '33' => array(
+        'label'        => 'Escrow Notifications',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'email_forced' => true,
+        'tip'          => 'You have new escrow notifications. <br/><em>This option is manditory.</em>'
+      ),
     );
   /** @var static array Notification events description */
   static $_NOTIFICATIONS = array(
@@ -563,32 +580,32 @@ class Notification extends BaseModel
     ),
     '62' => array(
       'label' => 'Escrow Requested',
-      'parent'  => '2',
+      'parent'  => '33',
       'email'  => 'emails/escrow-requested'
     ),
     '63' => array(
       'label' => 'Release Requested',
-      'parent'  => '2',
+      'parent'  => '33',
       'email'  => 'emails/payment-requested'
     ),
     '64' => array(
       'label' => 'Escrow Fund Request Accepted',
-      'parent'  => '2',
+      'parent'  => '32',
       'email'  => 'emails/escrow-request-accepted'
     ),
     '65' => array(
       'label' => 'Escrow Release Request Accepted',
-      'parent'  => '2',
+      'parent'  => '32',
       'email'  => 'emails/payment-request-accepted'
     ),
     '66' => array(
       'label' => 'Escrow Funded',
-      'parent'  => '2',
+      'parent'  => '32',
       'email'  => 'emails/escrow-funded'
     ),
     '67' => array(
       'label' => 'Escrow Funds Released',
-      'parent'  => '2',
+      'parent'  => '32',
       'email'  => 'emails/payment-released'
     ),
   );
@@ -618,11 +635,14 @@ class Notification extends BaseModel
   */
   function updateEmailSetting($user_id, $notifications)
   {
+    $notifications = (is_array($notifications)) ? $notifications : array();
+
     foreach( self::$_SUB_GROUPS as $id => $val )
     {
       if( array_key_exists('email_forced', $val) ) continue;
       $this->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
     }
+
   }
 
   /**

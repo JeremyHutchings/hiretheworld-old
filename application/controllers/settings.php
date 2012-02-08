@@ -200,9 +200,12 @@ class Settings extends CI_Controller {
     foreach ($this->auth_user->filters() as $filter)
     {
       $filter = $this->userfilter->load($filter);
-      if( in_array($filter->id, $this->input->post('filters')) and !$this->auth_user->hasSubscribed($filter, 50004) )
+      $post_filters = $this->input->post('filters');
+      $post_filters = (is_array($post_filters)) ? $post_filters : array();
+
+      if( in_array($filter->id, $post_filters) and !$this->auth_user->hasSubscribed($filter, 50004) )
         $this->subscription->add($this->auth_user->id, 'UserFilter', '50004', $filter->id);
-      elseif ( !in_array($filter->id, $this->input->post('filters')) and $this->auth_user->hasSubscribed($filter, 50004) )
+      elseif ( !in_array($filter->id, $post_filters) and $this->auth_user->hasSubscribed($filter, 50004) )
       {
         $this->subscription->readByObjectClass($this->auth_user->id, 'UserFilter', 50004, $filter->id);
         $this->subscription->delete();
@@ -246,7 +249,7 @@ class Settings extends CI_Controller {
     $this->auth_user->changeShowName($this->input->post('show_name'));
     $this->auth_user->populate($this->input);
     $this->auth_user->save();
-	$this->auth_user->updateProfileCompleteness();
+  $this->auth_user->updateProfileCompleteness();
     $this->session->set_usermsg(2, 'Your personal settings has been saved.');
   }
 
