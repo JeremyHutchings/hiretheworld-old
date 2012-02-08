@@ -232,7 +232,7 @@ class File extends BaseModel
       return site_url('/application/tmp/').$name;
   }
 
-  public function thumb($bucket = null)
+  public function thumb($thumbBucketName = null)
   {
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
@@ -240,11 +240,11 @@ class File extends BaseModel
     if( $this->hashed_name ) $name = $this->hashed_name;
     else $name = $this->name;
 
-    if($bucket == null)
-      $bucket = 'thumb_bucket';
+    if(empty($thumbBucketName))
+      $thumbBucketName = 'thumb_bucket';
 
     if( $this->in_bucket )
-      return get_link(config_item('container_bucket'), $this->type()->$bucket.'/'.$name);
+      return get_link(config_item('container_bucket'), $this->type()->$thumbBucketName.'/'.$name);
     else
       return site_url('/application/tmp/thumb_').$name;
   }
@@ -545,7 +545,7 @@ class File extends BaseModel
       $watermark_config['new_image'] = $thumb;
     }
 
-    if($thumbBucketName != null)
+    if(!empty($thumbBucketName))
       $bucketname = $this->type()->$thumbBucketName;
     else
       $bucketname = $this->type()->thumb_bucket;

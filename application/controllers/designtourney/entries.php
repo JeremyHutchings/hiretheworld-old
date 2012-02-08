@@ -242,6 +242,7 @@ class Entries extends CI_Controller {
       }
       else
       {
+		$this->entry->delete();
         $this->session->set_usermsg(4, 'The file you attempted to upload is not an image. Please upload an image file.');
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
       }
