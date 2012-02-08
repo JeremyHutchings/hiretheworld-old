@@ -24,10 +24,7 @@ class Scripts extends CI_Controller {
 
     $this->entry->read($entryId);
 
-    $bucket = $this->entry->project()->bucket();
-    $container = $this->config->item('container_bucket');
-
-    $image = $this->s3->getObject($this->entry->name(), $bucket);
+    $image = $this->s3->getObject($this->entry->name(), $this->entry->file()->type()->bucket);
     $link = './application/tmp/'.$this->entry->name();
     file_put_contents($link, $image);
 
@@ -48,4 +45,62 @@ class Scripts extends CI_Controller {
     $this->project->read($contestId);
     $this->project->save();
   }
+
+  function migrateAvatars()
+  {
+    echo 'Migrating Avatars';
+    $this->load->model('htw_user','user',true);
+    $users = $this->user->get(array('avatar_type' => 1));
+    $data = array();
+    foreach ($users as $user)
+    {
+      $id = $user->id;
+      $name = $id.'.png';
+
+      $data[] = array
+      (
+        'name' => $name,
+        'hashed_name' => $name,
+        'type' => 14,
+        'date' => date('Y-m-d H:i:s'),
+        'source_id' => $id,
+        'owner_id' => $id,
+        'in_bucket' => 1,
+        'mime_type' => 'image/png'
+      );
+    }
+    $this->db->insert_batch('files', $data);
+    echo 'Done!';
+    exit();
+  }
+
+  function migrateEntries()
+  {
+    ini_set('memory_limit', '2G');
+    echo 'Migrating Entries';
+    $this->load->model('entry');
+    $entries = $this->entry->all();
+    $data = array();
+    foreach ($entries as $entry)
+    {
+      $id = $entry->id;
+      $name = $id.'.png';
+
+      $data[] = array
+      (
+        'name' => $name,
+        'hashed_name' => $name,
+        'type' => 13,
+        'date' => date('Y-m-d H:i:s'),
+        'source_id' => $id,
+        'owner_id' => $entry->designer_id,
+        'in_bucket' => 1,
+        'mime_type' => 'image/png'
+      );
+    }
+    $this->db->insert_batch('files', $data);
+    echo 'Done!';
+    exit();
+  }
+
 }

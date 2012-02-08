@@ -246,7 +246,7 @@ class Settings extends CI_Controller {
     $this->auth_user->changeShowName($this->input->post('show_name'));
     $this->auth_user->populate($this->input);
     $this->auth_user->save();
-	$this->auth_user->updateProfileCompleteness();
+  $this->auth_user->updateProfileCompleteness();
     $this->session->set_usermsg(2, 'Your personal settings has been saved.');
   }
 
@@ -327,27 +327,31 @@ class Settings extends CI_Controller {
     else if(trim($_FILES['image']['name']) != '')
     {
       $this->changeAvatar();
-      $data['avatarlink'] = $this->auth_user->avatar();
+      $data['avatarlink'] = htmlspecialchars_decode($this->auth_user->avatar());
     }
     else
       $data['avatarlink'] = '';
-    $this->load->view('ajax-response', array('data'=>json_encode($data)));
+    $this->load->view('ajax-response', array('data'=>json_encode($data, JSON_HEX_AMP)));
   }
 
   private function changeAvatar()
   {
-    $this->load->library('upload');
-    $config['upload_path'] = './application/tmp/';
-    $config['allowed_types'] = 'gif|jpg|png';
-    $config['encrypt_name'] = true;
-
-    $this->upload->initialize($config) ;
-    if( $this->upload->do_upload('image') )
+    $this->auth_user->avatarFile()->delete();
+    $this->load->model('file');
+    $ret = $this->file->upload('image', $this->auth_user, 'avatar', '*', false);
+    if($ret['success'])
     {
-      $data = $this->upload->data();
+      if($this->auth_user->avatarFile()->isImage()) {
+        $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
+		$this->file->release();
+	  }
+      else
+        $this->auth_user->avatarFile()->delete();
+	
+	  
       $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
-      $this->auth_user->createAvatar($data['full_path']);
       $this->auth_user->save();
+      $this->auth_user->updateProfileCompleteness();
     }
     else
     {

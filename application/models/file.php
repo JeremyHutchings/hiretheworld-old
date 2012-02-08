@@ -110,11 +110,33 @@ class File extends BaseModel
       'convert'	=> true
     ),
     array(
-      'id'      => 12,
-      'purpose' => 'idea_contest_brief_files',
-      'code'    => 'icbf',
-      'bucket'  => 'dt-projects-files',
-      'source'  => ''
+      'id'=>12,
+      'purpose'=>'idea_contest_brief_files',
+      'code'=>'icbf',
+      'bucket'=>'dt-projects-files'
+    ),
+    array(
+      'id'=>13,
+      'purpose'=>'design_contest_entries',
+      'code'=>'dce',
+      'bucket'=>'dt-contest-entries',
+      'thumb_bucket'=>'dt-contest-entries/thumbs',
+      'small_thumb_bucket'=>'dt-contest-entries/thumbs/small',
+      'convert'=>true
+    ),
+    array(
+      'id'=>14,
+      'purpose'=>'avatar',
+      'code'=>'avatar',
+      'bucket'=>'avatars',
+      'thumb_bucket'=>'avatars/thumbs',
+      'convert'=>true
+    ),
+    array(
+      'id'=>15,
+      'purpose'=>'design_contest_contracts',
+      'code'=>'dt-contract',
+      'bucket'=>'projects-contracts'
     )
   );
 
@@ -166,6 +188,76 @@ class File extends BaseModel
   }
 
   /**
+   * Adds a watermark to the image
+   *
+   * @param string $type : Type of watermark to add to the image
+   * @param string $size : Watermark the fullsize image, thumbnail or both
+   */
+  public function watermark($type, $size='both')
+  {
+    if($size == 'both')
+    {
+      $this->watermark($type, 'thumb');
+      $size = 'normal';
+    }
+
+    if($size == 'normal')
+      $bucket = $this->type()->bucket;
+    else if($size == 'thumb')
+      $bucket = $this->type()->thumb_bucket;
+    else
+      return 'Not a supported size';
+
+    $CI = &get_instance();
+    $CI->load->library('s3');
+
+    $image = $this->s3->getObject($this->hashed_name, $bucket);
+    file_put_contents('./application/tmp/'.$this->hashed_name, $image);
+
+    $config['image_library'] = 'gd2';
+    $config['source_image'] = './application/tmp/'.$this->hashed_name;
+    $config['wm_overlay_path'] = './application/files/' . $type . '.png';
+    $config['wm_type'] = 'overlay';
+    $config['wm_opacity'] = '100';
+    $config['quality'] = 100;
+
+    $CI->load->library('image_lib');
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($config);
+    $CI->image_lib->watermark();
+
+    $contents = file_get_contents('./application/tmp/'.$this->hashed_name);
+    $filetype = $this->get_mime_by_info('./application/tmp/'.$this->hashed_name);
+    $CI->s3->putObject($this->hashed_name, $contents, $bucket, 'authenticated-read', $filetype, null, true);
+    unlink('./application/tmp/'.$this->hashed_name);
+  }
+
+  private function convert_to_png($file)
+  {
+    $ci = &get_instance();
+    $ci->load->library('image_lib');
+    $ci->image_lib->clear();
+    $config['quality'] = 100;
+    $config['source_image'] = $file;
+
+    $ci->image_lib->initialize($config);
+    $ci->image_lib->convert();
+    unlink( $file );
+  }
+
+  /**
+  * overwriting the CI function to use PHP's native finfo
+  * stuff.
+  */
+  public function get_mime_by_info($file)
+  {
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime_type = finfo_file($finfo, realpath($file));
+    finfo_close($finfo);
+    return $mime_type;
+  }
+
+  /**
    * generates proper link to the file based on it's current status.
    * For confirmed files it will be a link to S3 bucket, for others a link to HTW temp folder
    * 
@@ -185,7 +277,7 @@ class File extends BaseModel
       return site_url('/application/tmp/').$name;
   }
 
-  public function thumb()
+  public function thumb($thumbBucketName = null)
   {
     $ci = & get_instance();
     $ci->load->helper('s3_auth');
@@ -193,8 +285,11 @@ class File extends BaseModel
     if( $this->hashed_name ) $name = $this->hashed_name;
     else $name = $this->name;
 
+    if( empty($thumbBucketName) )
+      $thumbBucketName = 'thumb_bucket';
+
     if( $this->is('confirmed') )
-      return get_link(config_item('container_bucket'), $this->type()->thumb_bucket.'/'.$name);
+      return get_link(config_item('container_bucket'), $this->type()->$thumbBucketName.'/'.$name);
     else
       return site_url('/application/tmp/thumb_').$name;
   }
@@ -281,7 +376,7 @@ class File extends BaseModel
 
     $ci = &get_instance();
     $ci->load->library('upload', $config);
-    $ci->load->helper('file');
+    $this->upload->initialize($config);
 
     // Try to upload the file
     if( !$ci->upload->do_upload($field) )
@@ -297,49 +392,59 @@ class File extends BaseModel
     {
       $file_data = $this->upload->data();
 
-      if( is_object($source) ) $sourceId = $source->getPK();
-      else $sourceId = $source;
-      
-      // Sometimes we need a temporary file to stay on the HTW server
-      // a bit longer so that the application could perform an extra operation on it
-      // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
-      // we cannot guarantee that the file will stay in the temporary folder for a certain 
-      // time unless we explicitly tell it to stay: status = 2
-      // If we do that, we must release the file after we done with it by using 'release()' method.
-      if( $autoRelease ) $this->status = self::$_STATUS['ready'];
-      else $this->status = self::$_STATUS['locked'];
-      
-      // Save database record
-      $this->type = $this->type($purpose)->id;
-      $this->source_id = $sourceId;
-      $this->owner_id = $this->auth_user->id;
-      $this->date = date('Y-m-d H:i:s');
-      $this->name = $file_data['orig_name'];
-      $this->hashed_name = $file_data['file_name'];
-      $this->temp_path = $file_data['full_path'];
-      $this->mime_type = get_mime_by_info( $this->temp_path );
-      if( $this->mime_type === false )
-        unset( $this->mime_type );
-      
-      // IF we're dealing with an image that's not a png, 
-      // and the type wants us to convert it, then convert it to png
-      if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->hashed_name !== $file_data['raw_name'].'.png' )
-      {
-        convert_to_png($file_data['full_path']);
-        $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
-        $this->hashed_name = $file_data['raw_name'].'.png';
-      }
-      $this->save();
-
-      $response = array(
-        'success' => true,
-        'file'    => array(
-          'link'    => $this->link(),
-          'id'      => $this->id,
-          'name'    => $this->name
-        )
-      );
+      $response = $this->uploadFromServer($file_data, $source, $purpose, $autoRelease);
     }
+
+    return $response;
+  }
+
+  /**
+   * uploads the file from a file on the server
+   */
+  public function uploadFromServer($file_data, $source, $purpose, $autoRelease = true)
+  {
+    if( is_object($source) )
+      $sourceId = $source->getPK();
+    else $sourceId = $source;
+
+    // Sometimes we need a temporary file to stay on the HTW server
+    // a bit longer so that the application could perform an extra operation on it
+    // (i.e. create a thumbnail). Since files are being uploaded to S3 asynchronously
+    // we cannot guarantee that the file will stay in the temporary folder for a certain
+    // time unless we explicitly tell it to stay: in_bucket = 2
+    // If we do that, we must release the file after we done with it by using 'release()' method.
+    if( $autoRelease )
+      $this->in_bucket = 0;
+    else
+      $this->in_bucket = 2;
+
+    $this->type = $this->type($purpose)->id;
+    $this->source_id = $sourceId;
+    $this->owner_id = $this->auth_user->id;
+    $this->date = date('Y-m-d H:i:s');
+    $this->name = $file_data['orig_name'];
+    $this->hashed_name = $file_data['file_name'];
+    $this->temp_path = $file_data['full_path'];
+    $this->mime_type = $this->get_mime_by_info( $this->temp_path );
+
+    // IF we're dealing with an image that's not a png,
+    // and the type wants us to convert it, then convert it to png
+    if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->mime_type != 'image/png' )
+    {
+      $this->convert_to_png($file_data['full_path']);
+      $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
+      $this->hashed_name = $file_data['raw_name'].'.png';
+    }
+    $this->save();
+
+    $response = array(
+      'success' => true,
+      'file'    => array(
+        'link'    => $this->link(),
+        'id'      => $this->id,
+        'name'    => $this->name
+      )
+    );
 
     return $response;
   }
@@ -466,7 +571,7 @@ class File extends BaseModel
 
     // buffer file in memory to pass into the s3 library
     $contents = file_get_contents($this->temp_path);
-    $file_type = get_mime_by_info($this->temp_path);
+    $file_type = $this->get_mime_by_info($this->temp_path);
     $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
 
     if( $ret )
@@ -552,11 +657,11 @@ class File extends BaseModel
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
 
-  public function createThumb()
+  public function createThumb($size = 190, $watermark_image = null, $thumbBucketName = null)
   {
     $CI = &get_instance();
-    $CI->load->helper('file');
     $CI->load->library('s3');
+    $CI->load->library('image_lib');
 
     if( $this->in_bucket == 1 )
     {
@@ -569,24 +674,58 @@ class File extends BaseModel
 
     $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
     // Resizes image to 190px max on height or width while maintaining aspect ratio
-    unset($config);
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 100;
-    $config['source_image'] = $location;
-    $config['maintain_ratio'] = true;
-    $config['new_image'] = $thumb;
-    $config['width'] = 190;
-    $config['height'] = 190;
-    if( create_thumb($config, $this->hashed_name, $this->type()->thumb_bucket) )
+    unset($image_config);
+    $image_config['image_library'] = 'gd2';
+    $image_config['quality'] = 100;
+    $image_config['source_image'] = $location;
+    $image_config['new_image'] = $thumb;
+    $image_config['width'] = $size;
+    $image_config['height'] = $size;
+    $image_config['maintain_ratio'] = true;
+
+    // Overlays the resized image onto a blank background
+    if($watermark_image != null)
     {
-      unlink($thumb);
-      if( $this->in_bucket == 1 )
-        unlink( $location );
-      return true;
+      unset($watermark_config);
+      $watermark_config['quality'] = 100;
+      $watermark_config['source_image'] = $watermark_image;
+      $watermark_config['wm_overlay_path'] = $thumb;
+      $watermark_config['wm_opacity'] = 100;
+      $watermark_config['wm_vrt_alignment'] = 'middle';
+      $watermark_config['wm_hor_alignment'] = 'center';
+      $watermark_config['new_image'] = $thumb;
     }
+
+    if(!empty($thumbBucketName))
+      $bucketname = $this->type()->$thumbBucketName;
+    else
+      $bucketname = $this->type()->thumb_bucket;
+
+    $CI->image_lib->clear();
+    $CI->image_lib->initialize($image_config);
+    $success = false;
+    if($CI->image_lib->resize())
+    {
+      if($watermark_image != null)
+      {
+        $CI->image_lib->clear();
+        $CI->image_lib->initialize($watermark_config);
+        $CI->image_lib->image_overlay();
+      }
+      $objectdata = file_get_contents($image_config['new_image']);
+      $content_type = $this->get_mime_by_info($image_config['new_image']);
+
+      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, 'authenticated-read', $content_type, null, true))
+        $success = true;
+    }
+
+    if($success)
+      unlink($thumb);
+
     if( $this->in_bucket == 1 )
-      unlink( $location );
-    return false;
+        unlink($location);
+
+    return $success;
     // @todo: create a small thumbnail for sidebar portfolio section
   }
 

@@ -212,57 +212,39 @@ class Entry extends BaseModel
   }
 
   /**
-   * Takes in the original file, $original, creates and saves a thumbnail versions of it.
+   * Returns the contract corresponding to the current entry item.
    *
-   * @param string $original : The name of the original file
+   * @return {object} file model object
    */
-  public function createThumb($original)
+  public function contract()
   {
-    $folder_path = pathinfo($original);
-
-    $thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
-    $wmthumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_watermark_thumb.'.$folder_path['extension'];
-
-    // Resizes image to 350px max on height or width while maintaining aspect ratio
-    unset($config);
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 100;
-    $config['source_image'] = $original;
-    $config['maintain_ratio'] = true;
-    $config['new_image'] = $thumb;
-    $config['width'] = 350;
-    $config['height'] = 350;
-
-    // Overlays the resized image onto a blank background (350x350)
-    unset($watermark_config);
-    $watermark_config['quality'] = 100;
-    $watermark_config['source_image'] = './application/files/entry.png';
-    $watermark_config['wm_overlay_path'] = $thumb;
-    $watermark_config['wm_opacity'] = 100;
-    $watermark_config['wm_vrt_alignment'] = 'middle';
-    $watermark_config['wm_hor_alignment'] = 'center';
-    $watermark_config['new_image'] = $wmthumb;
-
-    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket(), $watermark_config) )
+    $index = '_file_contract_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
-      unlink($thumb);
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('dt-contract')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
     }
-    // Resizes the 350x350 thumbnail to 100x100 for entry ratings
-    unset($config);
-    $config['image_library'] = 'gd2';
-    $config['quality'] = 85;
-    $config['source_image'] = $wmthumb;
-    $config['maintain_ratio'] = false;
-    $config['new_image'] = $thumb;
-    $config['width'] = 100;
-    $config['height'] = 100;
+    return $this->_custom_vars[$index];
+  }
 
-    // Final tmp file cleanup
-    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket('small')) )
+  /**
+   * Returns the file corresponding to the current entry item.
+   *
+   * @return {object} file model object
+   */
+  public function file()
+  {
+    $index = '_file_entry_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
-      unlink($thumb);
-      unlink($wmthumb);
+      $ci = & get_instance();
+      $file = $ci->load->model_temp('file');
+      $file->read( array('source_id' => $this->id, 'type' => $file->type('dce')->id, 'deleted'=>0) );
+      $this->_custom_vars[$index] = $file;
     }
+    return $this->_custom_vars[$index];
   }
 
   /** Creates a portfolio item for this entry's user using the data from this entry.
@@ -274,18 +256,17 @@ class Entry extends BaseModel
     $CI->load->model('portfolio', 'portfolio', true);
     $CI->load->model('category', 'category', true);
     $CI->load->model('file');
-    $CI->load->helper('file');
     $CI->load->library('s3');
     $CI->category->readByName('Design');
 
-    $bucket = $this->project()->bucket(); // The bucket of entry file images
-    $image = $this->s3->getObject($this->name(), $bucket); // Grabbing the image object from the s3 server
-    file_put_contents('./application/tmp/'.$this->name(), $image); // Temporarily saves $image to './application/tmp/'.$this->name()
+    $image = $this->s3->getObject($this->file()->hashed_name, $this->file()->type()->bucket); // Grabbing the image object from the s3 server
+    file_put_contents('./application/tmp/WinningDesign'.$this->name(), $image); // Temporarily saves $image to './application/tmp/WinningDesign'.$this->name()
 
-    $file_data['file_name'] = $this->name();
-    $file_data['orig_name'] = $this->name();
-    $file_data['full_path'] = './application/tmp/'.$this->name(); // The temporarily stored image
-    $file_data['file_type'] = get_mime_by_info('./application/tmp/'.$this->name());
+    $file_data['file_name'] = 'WinningDesign'.$this->name();
+    $file_data['orig_name'] = 'Winning Design #'.$this->name();
+    $file_data['full_path'] = './application/tmp/WinningDesign'.$this->name(); // The temporarily stored image
+    $file_data['file_path'] = './application/tmp/';
+    $file_data['raw_name'] = 'WinningDesign'.$this->id;
 
     $this->portfolio->clear();
     /* TODO: If possible, save the portfolio item only if image file save succeeds.
@@ -297,72 +278,19 @@ class Entry extends BaseModel
     $this->portfolio->url = site_url('designtourney/project/'.url_title($this->project()->name).'/'.$this->project()->id);
     $this->portfolio->ddate = date('Y-m-d');
     $this->portfolio->save();
-    $this->file->type = $this->file->type('pf')->id;
-    $this->file->source_id = $this->portfolio->id;
-    $this->file->owner_id = $this->entry->designer_id;
-    $this->file->date = date('Y-m-d H:i:s');
-    $this->file->name = $this->name();
-    $this->file->hashed_name = $this->name();
-    $this->file->temp_path = $file_data['full_path'];
-    $this->file->in_bucket = 0;
-    $this->file->mime_type = get_mime_by_info( $file_data['full_path']);
-
-    $this->file->save();
-    $this->portfolio->file()->createThumb();
-    $this->file->saveToS3(true);
-  }
-  /**
-   * Adds a watermark to the big image and small image files of this entry.
-   *
-   * @param string $type : Type of watermark to add to the file of this entry
-   */
-  public function watermark($type)
-  {
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-    $bucket = $this->project()->thumbsBucket();
-    $bucket_small = $this->project()->thumbsBucket('small');
-    if($type == 'withdrawn')
-      $watermark_url = 'withdrawn';
-    else if ($type == 'non-guaranteed')
-      $watermark_url = 'nonguaranteed';
-    $image = $this->s3->getObject($this->name(), $bucket);
-    file_put_contents('./application/tmp/'.$this->name(), $image);
-
-    $config['image_library'] = 'gd2';
-    $config['source_image'] = './application/tmp/'.$this->name();
-    $config['wm_overlay_path'] = './application/files/' . $watermark_url . '.png';
-    $config['wm_type'] = 'overlay';
-    $config['wm_opacity'] = '100';
-    $config['quality'] = 100;
-
-    $CI->load->library('image_lib');
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->watermark();
-
-    $contents = file_get_contents('./application/tmp/'.$this->name());
-    $filetype = get_mime_by_info('./application/tmp/'.$this->name());
-    $CI->s3->putObject($this->name(), $contents, $bucket, 'authenticated-read', $filetype, null, true);
-    unlink('./application/tmp/'.$this->name());
-
-    //small image//
-    unset($config);
-    $CI->image_lib->clear();
-    $image = $CI->s3->getObject($this->name(), $bucket_small);
-    file_put_contents('./application/tmp/'.$this->name(), $image);
-    $config['source_image'] = './application/tmp/'.$this->name();
-    $config['wm_overlay_path'] = './application/files/' . $watermark_url . '-small.png';
-    $config['wm_type'] = 'overlay';
-    $config['wm_opacity'] = '100';
-    $config['quality'] = 100;
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->watermark();
-
-    $contents = file_get_contents('./application/tmp/'.$this->name());
-    $CI->s3->putObject($this->name(), $contents, $bucket_small, 'authenticated-read', $filetype, null, true);
-    unlink('./application/tmp/'.$this->name());
+    $ret = $this->file->uploadFromServer($file_data, $this->portfolio, 'portfolio_files', false);
+    if($ret['success'])
+    {
+      if($this->portfolio->file()->isImage())
+      {
+        $this->portfolio->file()->createThumb();
+      }
+      $this->file->release();
+    }
+    else
+    {
+      $this->portfolio->delete();
+    }
   }
 
   /**
