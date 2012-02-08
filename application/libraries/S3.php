@@ -302,8 +302,7 @@ class S3 {
 
     $req = new HTTP_Request2($this->S3_URL . $resource . $paramstring, $this->verbToMethod($verb));
     $req->setConfig(array(
-      'ssl_verify_peer'        => false,
-      'follow_redirects'        => true
+      'ssl_verify_peer'        => false
     ));
 
     if($verb == 'PUT' && $cache)

@@ -50,7 +50,7 @@ class Scripts extends CI_Controller {
   {
     echo 'Migrating Avatars';
     $this->load->model('htw_user','user',true);
-    $users = $this->user->get(array('avatar_type' => 1));
+    $users = $this->user->get(array('avatar_type' => 2));
     $data = array();
     foreach ($users as $user)
     {
