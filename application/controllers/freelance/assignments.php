@@ -19,6 +19,53 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
   }
 
+  /**
+   * generates a list of current user's contracts
+   *
+   * @param {string} $tab : optional filter by the application status
+   */
+  public function mine($tab = '')
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      if( empty($tab) )
+      {
+        if( $this->auth_user->numberOfAssignments('in-progress') > 0 or $this->auth_user->numberOfAssignments('completed') == 0)
+          $tab = 'in-progress';
+        else
+          $tab = 'completed';
+      }
+
+      $data['assignmentObject'] = $this->assignment;
+      $data['assignments'] = $this->auth_user->assignments($tab);
+
+      $data['page'] = 'assignments';
+      $data['view'] = 'assignments/list';
+      $data['filter_tab'] = $tab;
+
+      $data['page_title'] = 'My Work';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('freelance/list');
+      $data['assets']['category'] = 'browse';
+      $data['sidebar'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in to continue.');
+      redirect('users/login');  // checked message and aware of problems
+    }
+  }
+
+  /**
+   * default controller function
+   */
+  public function index()
+  {
+    $this->mine();
+  }
+
   public function view($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -163,6 +210,7 @@ class Assignments extends CI_Controller {
       }
 
       $this->load->model('comment', 'comment', true);
+      $this->load->model('file', 'file', true);
 
       $data['assignment'] = $this->assignment;
       $data['job'] = $this->assignment->job();
@@ -170,6 +218,7 @@ class Assignments extends CI_Controller {
       $data['application'] = $application;
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
+      $data['fileObj'] = $this->file;
 
       $data['assets'] = get_assets('freelance/assignments/discussion');
       $data['section'] = 'discussion';
@@ -210,9 +259,9 @@ class Assignments extends CI_Controller {
       $data['candidate'] = $this->assignment->provider();
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
-      $data['fileObject'] = $this->file;
+      $data['fileObj'] = $this->file;
 
-      $data['assets'] = get_assets('freelance/assignments/view');
+      $data['assets'] = get_assets('freelance/assignments/files');
       $data['section'] = 'files';
       $data['page'] = 'files';
       $data['view'] = 'assignments/view';
@@ -305,7 +354,7 @@ class Assignments extends CI_Controller {
         {
           $a = '<a href="' . site_url('/financials/payments/'). '">';
           $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before paying the contractor.');
-          redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+          redirect('freelance/assignments/payments/'.$this->assignment->id);
         }
       }
       else
@@ -378,7 +427,7 @@ class Assignments extends CI_Controller {
           $this->session->set_usermsg(2, 'You have successfully made a payment of ' .money( $this->payment->amount( $this->auth_user) ) .' and ended the assignment "'.$this->assignment->application()->provider_title.'".');
         else
           $this->session->set_usermsg(2, 'You have successfully ended the assignment "'.$this->assignment->application()->provider_title.'".');
-      
+
         $this->assignment->application()->end();
       }
       else
@@ -508,7 +557,7 @@ class Assignments extends CI_Controller {
     $this->load->model('assignment', 'assignment', true);
     $this->assignment->read( $this->input->post('source_id') );
 
-    if( $this->auth_user->isAssignedTo($this->assignment) )
+    if( $this->auth_user->id == $this->assignment->provider_id )
     {
       $this->load->model('payment', 'payment', true);
       $this->payment->populate($this->input);

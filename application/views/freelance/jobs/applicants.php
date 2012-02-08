@@ -23,7 +23,7 @@
         <? // HEADER > AVATAR ?>
         <div class="span-2 align-center" id = "avatar-container">
           <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
-            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
+            <img src="<?= $candidate->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
@@ -71,7 +71,7 @@
             <div class = "span-10 left-links">
               <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
               <span id = "divider"></span>
-              <a href = "<?= site_url('profile/'.$candidate->user_name.'/portfolio') ?>">View Portfolio</a>
+              <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
               <? if( $application->invited ): ?>
               <span id = "divider"></span>
               <span class = "icon-invitation-applied">
@@ -92,7 +92,7 @@
         <div class="left"><?= $country->_html->name ?></div>
         <div id = "divider"></div>
         <div class = "feedback-inline left">
-          Feedback:
+          Rating:
           <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
         </div>
         <div id = "divider"></div>

@@ -20,6 +20,7 @@ class File extends BaseModel
   public $status;
   public $temp_path;
   public $owner_id;
+  public $mime_type;
 
   // Any NON-DB Attribute MUST start with _
   static $_SIZE_LIMIT = 51200; // 50 MB
@@ -40,7 +41,8 @@ class File extends BaseModel
       'purpose' => 'vt_contest_brief_logo',
       'code'    => 'vcbl',
       'bucket'  => 'vt-contests-logos',
-      'source'  => ''
+      'source'  => '',
+      'convert'	=> true
     ),
     array(
       'id'      => 3,
@@ -103,7 +105,9 @@ class File extends BaseModel
       'purpose' => 'portfolio_files',
       'code'    => 'pf',
       'bucket'  => 'porfolio-images',
-      'source'  => 'portfolio'
+      'thumb_bucket'=>'portfolio-images/thumbs',
+      'source'  => 'portfolio',
+      'convert'	=> true
     ),
     array(
       'id'      => 12,
@@ -125,7 +129,7 @@ class File extends BaseModel
   );
 
   static $_LOG_TYPES = array(
-    'wrapup_files_uploaded'       => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
+    'wrapup_files_uploaded' => 220,   //Wrapup files have been uploaded. Project id and entry id in message text
   );
 
   /**
@@ -133,7 +137,7 @@ class File extends BaseModel
    */
   static $_STATUS = array(
     'ready'      => 0,  // file in the temp folder ready to be sent to S3
-    'sent'       => 1,  // file was successfully sent to S3. We should have the file in both places at this point
+    'sent'       => 1,  // file was successfully sent to S3. We have the file in both places at this point
     'locked'     => 2,  // file is being held in the HTW server's temp folder for some additinal processing (such as making a thumbnail)
     'confirmed'  => 3,  // file is double-checked with S3 and removed from the local temp folder
     'broken'     => 4   // file doesn't exist on S3 nor in the local folder
@@ -179,6 +183,20 @@ class File extends BaseModel
       return get_link(config_item('container_bucket'), $this->type()->bucket.'/'.$name);
     else
       return site_url('/application/tmp/').$name;
+  }
+
+  public function thumb()
+  {
+    $ci = & get_instance();
+    $ci->load->helper('s3_auth');
+
+    if( $this->hashed_name ) $name = $this->hashed_name;
+    else $name = $this->name;
+
+    if( $this->is('confirmed') )
+      return get_link(config_item('container_bucket'), $this->type()->thumb_bucket.'/'.$name);
+    else
+      return site_url('/application/tmp/thumb_').$name;
   }
 
   /**
@@ -263,6 +281,7 @@ class File extends BaseModel
 
     $ci = &get_instance();
     $ci->load->library('upload', $config);
+    $ci->load->helper('file');
 
     // Try to upload the file
     if( !$ci->upload->do_upload($field) )
@@ -298,6 +317,18 @@ class File extends BaseModel
       $this->name = $file_data['orig_name'];
       $this->hashed_name = $file_data['file_name'];
       $this->temp_path = $file_data['full_path'];
+      $this->mime_type = get_mime_by_info( $this->temp_path );
+      if( $this->mime_type === false )
+        unset( $this->mime_type );
+      
+      // IF we're dealing with an image that's not a png, 
+      // and the type wants us to convert it, then convert it to png
+      if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->hashed_name !== $file_data['raw_name'].'.png' )
+      {
+        convert_to_png($file_data['full_path']);
+        $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
+        $this->hashed_name = $file_data['raw_name'].'.png';
+      }
       $this->save();
 
       $response = array(
@@ -355,6 +386,45 @@ class File extends BaseModel
    * 
    * @return  {bool} success status
    */
+  public static function bulkUpload($field, $source, $purpose, $allowedTypes = '*')
+  {
+      $file_array = $_FILES[$field];
+      $response_list = array(
+        'success' => array(),
+        'file'    => array(
+          'link'    => array(),
+          'id'      => array(),
+          'name'    => array()
+        )
+      );
+      for ($i = 0; $i < count($file_array['tmp_name']); $i++)
+         {
+            // Give it a name not likely to already exist!
+            $pseudo_field_name = '_psuedo_'. $field .'_'. $i;
+            // Mimick the file
+            $_FILES[$pseudo_field_name] = array(
+               'name' => $file_array['name'][$i],
+               'size' => $file_array['size'][$i],
+               'type' => $file_array['type'][$i],
+               'tmp_name' => $file_array['tmp_name'][$i],
+               'error' => $file_array['error'][$i]
+            );
+            $ci = & get_instance();
+            $ci->load->model('file');
+
+            $response = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
+            $response_list['success'][] = $response['success'];
+            $response_list['file']['link'][] = $response['file']['link'];
+            $response_list['file']['id'][] = $response['file']['id'];
+            $response_list['file']['name'][] = $response['file']['name'];
+
+         }
+         return $response_list;
+  }
+
+  /**
+   * saves the file to S3
+   */
   public function saveToS3( $authenticated = true )
   {
     // We should not process locked files because we can't be sure that they are not currently being changed
@@ -396,7 +466,7 @@ class File extends BaseModel
 
     // buffer file in memory to pass into the s3 library
     $contents = file_get_contents($this->temp_path);
-    $file_type = get_mime_by_extension($this->temp_path);
+    $file_type = get_mime_by_info($this->temp_path);
     $ret = $ci->s3->putObject($this->hashed_name, $contents, $this->type()->bucket, $permission, $file_type, null, true);
 
     if( $ret )
@@ -482,6 +552,52 @@ class File extends BaseModel
     return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
 
+  public function createThumb()
+  {
+    $CI = &get_instance();
+    $CI->load->helper('file');
+    $CI->load->library('s3');
+
+    if( $this->in_bucket == 1 )
+    {
+      $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+      file_put_contents($location, $content);
+    }
+    else
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
+
+    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+    // Resizes image to 190px max on height or width while maintaining aspect ratio
+    unset($config);
+    $config['image_library'] = 'gd2';
+    $config['quality'] = 100;
+    $config['source_image'] = $location;
+    $config['maintain_ratio'] = true;
+    $config['new_image'] = $thumb;
+    $config['width'] = 190;
+    $config['height'] = 190;
+    if( create_thumb($config, $this->hashed_name, $this->type()->thumb_bucket) )
+    {
+      unlink($thumb);
+      if( $this->in_bucket == 1 )
+        unlink( $location );
+      return true;
+    }
+    if( $this->in_bucket == 1 )
+      unlink( $location );
+    return false;
+    // @todo: create a small thumbnail for sidebar portfolio section
+  }
+
+  /**
+  * returns true if the mime_type of this file is image
+  *
+  */
+  public function isImage()
+  {
+    return ( strstr( $this->mime_type, 'image' ) !== false  );
+  }
   /**
    * returns a CSS icon class associated with this file's type
    * 
@@ -517,5 +633,78 @@ class File extends BaseModel
       default:
         return 'icon-file-generic';
     }
+  }
+
+  /**
+  * returns the icon image for the file's mime type
+  *
+  */
+  public function iconImage()
+  {
+    if( strstr( $this->mime_type, 'postscript') !== false )
+    if(strstr( $this->link(), '.ai' ) !== false)
+    return 'ai.png';
+    else
+    return 'eps.png';
+    elseif( strstr( $this->mime_type, 'photoshop' ) !== false )
+      return 'psd.png';
+    elseif( strstr( $this->mime_type, 'pdf' ) !== false )
+      return 'pdf.png';
+    elseif( strstr( $this->mime_type, 'dxf' ) !== false)
+      return 'dxf.png';
+    elseif( strstr( $this->mime_type, 'dwg' ) !== false)
+      return 'dwg.png';
+    elseif( strstr( $this->mime_type, 'tga' ) !== false )
+      return 'tga.png';
+    elseif( strstr( $this->mime_type, 'bmp' ) !== false )
+      return 'bmp.png';
+    elseif( strstr( $this->mime_type, 'tiff' ) !== false )
+      return 'tiff.png';
+    elseif( strstr( $this->mime_type, 'rtf' ) !== false )
+      return 'rtf.png';
+    elseif( strstr( $this->mime_type, 'css' ) !== false )
+      return 'css.png';
+    elseif( strstr( $this->mime_type, 'text' ) !== false )
+      return 'txt.png';
+    elseif( strstr( $this->mime_type, 'xml' ) !== false )
+      return 'xml.png';
+    elseif( strstr( $this->mime_type, 'java' ) !== false )
+      return 'java.png';
+    elseif( strstr( $this->mime_type, 'zip' ) !== false )
+      return 'zip.png';
+    elseif( strstr( $this->mime_type, 'tgz' ) !== false )
+      return 'tgz.png';
+    elseif( strstr( $this->mime_type, 'apple-diskimage' ) !== false )
+      return 'dmg.png';
+    elseif( strstr( $this->mime_type, 'x-rar-compressed' ) !== false )
+      return 'rar.png';
+    elseif( strstr( $this->mime_type, 'mp3' ) !== false )
+      return 'mp3.png';
+    elseif( strstr( $this->mime_type, 'mp4' ) !== false )
+      return 'mp4.png';
+    elseif( strstr( $this->mime_type, 'mpeg' ) !== false )
+      return 'mpg.png';
+    elseif( strstr( $this->mime_type, 'avi' ) !== false )
+      return 'avi.png';
+    elseif( strstr( $this->mime_type, 'flv' ) !== false )
+      return 'flv.png';
+     elseif( strstr( $this->mime_type, 'wav' ) !== false )
+      return 'wav.png';
+    elseif( strstr( $this->mime_type, 'aac' ) !== false )
+      return 'aac.png';
+    elseif( strstr( $this->mime_type, 'aiff' ) !== false )
+      return 'aiff.png';
+    elseif( strstr( $this->mime_type, 'msword' ) !== false or strstr( $this->mime_type, 'wordprocessingml.document') !== false )
+      return 'doc.png';
+    elseif( strstr( $this->mime_type, 'spreadsheetml.sheet' ) !== false or strstr( $this->mime_type, 'excel' ) !== false ) {
+      if(strstr( $this->link(), '.xlsx' ) !== false)
+        return 'xlsx.png';
+      else
+        return 'xls.png';
+    }
+    elseif( strstr( $this->mime_type, 'powerpoint' ) !== false )
+      return 'ppt.png';
+    else
+      return '_blank.png';
   }
 }

@@ -226,7 +226,7 @@ class Admin extends CI_Controller {
 
       $data['users'] = $this->user->get($filter, $sortBy, 20, ($data['page_number']-1)*20, true);
 
-      foreach( $data['users'] as $key => $value ) 
+      foreach( $data['users'] as $key => $value )
       {
         $data['notifications'][$key] = $this->db->query("select sum(if(wants_email = 1, 1, 0)) subscribed, count(*) total from users_settings where user_id=".$value->id)->row(0);
       }
@@ -275,7 +275,7 @@ class Admin extends CI_Controller {
       $data['filter'] = $filter;
 
       // If there is a user name in filters, search for the users first
-      if( isset($filter['user_name']) )
+      if( is_array($filter['user_name']) and !empty($filter['user_name']['like']) )
       {
         $usersFilter = array( 'user_name' => $filter['user_name'] );
         unset($filter['user_name']);

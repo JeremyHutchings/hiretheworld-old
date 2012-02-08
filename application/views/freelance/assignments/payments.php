@@ -54,28 +54,22 @@
       </tr>
     </thead>
     <tbody>
-    <? 
-      foreach( $assignment->payments() as $payment ): 
-        $payment = $paymentObject->load($payment); 
-        if( $payment->type == payment::$_TYPES['freelance final payment'] )
-        {
-          $iconClass = 'icon-warning-small';
-          $text = 'Withheld';
-        }
-        else
-        {
-          $iconClass = 'icon-ok-small';
-          $text = 'Approved';
-        }
-    ?>
+    <? foreach( $assignment->payments() as $payment ): ?>
+      <? $payment = $paymentObject->load($payment); ?>
       <tr>
         <td class="t-date">
           <strong><?= date_format(new DateTime($payment->date), 'M d, Y, h:ia') ?></strong>
         </td>
         <td class="t-description<?= ( $this->auth_user->owns($job) ) ? '-long' : '' ?>">
-          <strong class="<?= $iconClass ?>">
-            <?= $text.' '.$payment->getSubtype() ?>
+          <? if( $payment->type == payment::$_TYPES['freelance final payment'] ): ?>
+          <strong class="icon-warning-small">
+            Final payment: Pending feedback from contractor
           </strong>
+          <? else: ?>
+          <strong class="icon-ok-small">
+            <?= 'Approved '.$payment->getSubtype() ?>
+          </strong>
+          <? endif ?>
           <? if( !empty($payment->note) ): ?>
             <em><?= $payment->note ?></em>
           <? endif ?>
