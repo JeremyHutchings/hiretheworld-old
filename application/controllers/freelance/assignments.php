@@ -610,7 +610,7 @@ class Assignments extends CI_Controller
   }
 
   /**
-    * dispute a payment request
+   * dispute a payment request
    *
    * A dispute is raised against a transaction id in the proposed state.
    *
@@ -667,7 +667,7 @@ class Assignments extends CI_Controller
   }
 
   /**
-    * dispute a payment request decline
+   * dispute a payment request decline
    *
    * A dispute is raised against a transaction id in the proposed state.
    *
@@ -707,6 +707,48 @@ class Assignments extends CI_Controller
       $data['view'] = 'assignments/view';
       $data['tab_header'] = 'Dispute';
       $data['page_title'] = 'Raise dispute with ' . $this->assignment->client()->displayName(false);
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * dispute the amount in escrow
+   *
+   * Employers may dispute the amount in escrow so that they can
+   * withdraw the amount from the project account (back into their
+   * default account).
+   *
+   * $id is the id of the project
+   *
+   * @param integer
+   */
+  public function dispute_escrow($id)
+  {
+    $this->assignment->read($id);
+
+    if ($this->auth_user->owns($this->assignment->job()))
+    {
+      $this->payments_data($data, $this->assignment);
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['assets'] = get_assets('freelance/assignments/dispute');
+      $data['section'] = 'payments';
+      $data['page'] = 'dispute_escrow';
+      $data['view'] = 'assignments/view';
+      $data['tab_header'] = 'Withdraw Escrow';
+      $data['page_title'] = 'Withdraw Escrow';
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
@@ -1681,7 +1723,7 @@ class Assignments extends CI_Controller
 
       $this->load->helper('email');
       $user = new stdClass();
-      $user->email_address = 'support@hiretheworld.com';
+      $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
       $data['user'] = $user;
       $data['subject'] = 'Dispute for assignment: ' . $this->assignment->application()->_html->title();
       $data['message'] = _htmltransform($note);
@@ -1706,10 +1748,7 @@ class Assignments extends CI_Controller
       $data['view'] = 'emails/freelance-dispute-payment-request';
       $data['exclude_footer'] = true;
 
-      if (ENVIRONMENT == 'production')
-      {
-        sendEmail($data, false);
-      }
+      sendEmail($data, false);
 
       $data['user']->email_address = $this->assignment->provider()->email_address;
       $data['from'] = 'support@hiretheworld.com';
@@ -1757,7 +1796,7 @@ class Assignments extends CI_Controller
 
       $this->load->helper('email');
       $user = new stdClass();
-      $user->email_address = 'support@hiretheworld.com';
+      $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
       $data['user'] = $user;
       $data['subject'] = 'Dispute for assignment: ' . $this->assignment->application()->_html->title();
       $data['message'] = _htmltransform($note);
@@ -1781,15 +1820,60 @@ class Assignments extends CI_Controller
       $data['view'] = 'emails/freelance-dispute-payment-decline';
       $data['exclude_footer'] = true;
 
-      if (ENVIRONMENT == 'production')
-      {
-        sendEmail($data, false);
-      }
+      sendEmail($data, false);
 
       $data['user']->email_address = $this->assignment->client()->email_address;
       $data['from'] = 'support@hiretheworld.com';
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-generic';
+      sendEmail($data, false);
+
+      $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
+
+      redirect('freelance/assignments/view/' . $this->assignment->id);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * process dispute with escrow funds
+   */
+  public function processDisputeEscrow($source_id)
+  {
+    $this->assignment->read($source_id);
+
+    if ($this->auth_user->owns($this->assignment->job()))
+    {
+      $note = $this->input->post('note');
+      $note = strip_tags($note);
+
+      $this->load->helper('email');
+      $user = new stdClass();
+      $user->email_address = (ENVIRONMENT == 'production') ? 'support@hiretheworld.com' : 'htw-support@mailinator.com';
+      $data['user'] = $user;
+      $data['subject'] = 'Dispute for escrow amount in assignment: ' . $this->assignment->application()->_html->title();
+      $data['message'] = _htmltransform($note);
+
+      $data['freelancer_username'] = $this->assignment->provider()->user_name;
+      $data['employer_username'] = $this->assignment->client()->user_name;
+      $data['freelancer_email'] = $this->assignment->provider()->email_address;
+      $data['employer_email'] = $this->assignment->client()->email_address;
+
+      $data['assignment'] = $this->assignment;
+      $data['job'] = $this->assignment->job();
+      $data['candidate'] = $this->assignment->provider();
+      $data['application'] = $this->assignment->application();
+
+      $data['from'] = $this->auth_user->email_address;
+      $data['reply_to'] = $data['from'];
+      $data['view'] = 'emails/freelance-dispute-escrow';
+      $data['exclude_footer'] = true;
+
       sendEmail($data, false);
 
       $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');

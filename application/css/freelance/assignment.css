@@ -333,6 +333,11 @@ img.badge {
   margin-left: 8px;
 }
 
+.workroom .withdraw-escrow-container
+{
+  margin-top: -6px;
+}
+
 .workroom .summary-footer {
   clear: left;
   height: 1px;

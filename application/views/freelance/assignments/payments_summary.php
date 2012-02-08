@@ -100,13 +100,23 @@
 
   // convert $bar_px to an object
   $bar_px = (object)$bar_px;
+
+  // should we show escrow action butons?
+  $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive());
 ?>
 
 <div class="span-18 prepend-1">
   <div class="escrow-amount-container">
-    In Escrow: <?= money($ledger->summary->raw + $ledger->pending->raw) ?>
+    <div>
+      In Escrow: <?= money($ledger->summary->raw + $ledger->pending->raw) ?>
+    </div>
+    <? if ($show_escrow_buttons): ?>
+      <div class="withdraw-escrow-container">
+        <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action xtiny silver">Withdraw Escrow</a>
+      </div>
+    <? endif ?>
   </div>
-  <? if (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive()): ?>
+  <? if ($show_escrow_buttons): ?>
     <div class="escrow-button-container">
         <? if ($this->auth_user->owns($job)): ?>
           <a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="span-3 action small last">Release Escrow</a>
