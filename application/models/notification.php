@@ -538,7 +538,7 @@ class Notification extends BaseModel
       'email' => 'emails/payment-method-auto',
       'link'  => 'financials/payments',
     ),
-    
+
     '57' => array(
       'label' => 'Entry Upload Failed',
       'parent'  => 'v',
@@ -564,26 +564,32 @@ class Notification extends BaseModel
     '62' => array(
       'label' => 'Escrow Requested',
       'parent'  => '2',
+      'email'  => 'emails/escrow-requested'
     ),
     '63' => array(
-      'label' => 'Payment Requested',
+      'label' => 'Release Requested',
       'parent'  => '2',
+      'email'  => 'emails/payment-requested'
     ),
     '64' => array(
-      'label' => 'Escrow Request Accepted',
+      'label' => 'Escrow Fund Request Accepted',
       'parent'  => '2',
+      'email'  => 'emails/escrow-request-accepted'
     ),
     '65' => array(
-      'label' => 'Payment Request Accepted',
+      'label' => 'Escrow Release Request Accepted',
       'parent'  => '2',
+      'email'  => 'emails/payment-request-accepted'
     ),
     '66' => array(
       'label' => 'Escrow Funded',
       'parent'  => '2',
+      'email'  => 'emails/escrow-funded'
     ),
     '67' => array(
-      'label' => 'Payment Released',
+      'label' => 'Escrow Funds Released',
       'parent'  => '2',
+      'email'  => 'emails/payment-released'
     ),
   );
   /** @var static array */
@@ -1738,7 +1744,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = "Freelancer has requested an escrow deposit of $amount for contract: " . $assignment->application()->provider_title;
-    $data['subject'] = 'Escrow requested';
+    $data['subject'] = 'Escrow Requested for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->client();
     $this->event('62', 'freelance', $data);
   }
@@ -1750,7 +1756,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = "Freelancer has requested a payment of $amount for contract: " . $assignment->application()->provider_title;
-    $data['subject'] = 'Payment requested';
+    $data['subject'] = 'Release Funds Requested for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->client();
     $this->event('63', 'freelance', $data);
   }
@@ -1762,7 +1768,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = "Employer has approved an escrow request of $amount for contract: " . $assignment->application()->provider_title;
-    $data['subject'] = 'Escrow request accepted';
+    $data['subject'] = 'Escrow Funded for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('64', 'freelance', $data);
   }
@@ -1774,7 +1780,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = "Employer has approved a payment request of $amount for contract: " . $assignment->application()->provider_title;
-    $data['subject'] = 'Payment request accepted';
+    $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('65', 'freelance', $data);
   }
@@ -1786,7 +1792,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = "Employer has funded the escrow account with $amount for contract: " . $assignment->application()->provider_title;
-    $data['subject'] = 'Escrow account funded';
+    $data['subject'] = 'Escrow Funded for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('66', 'freelance', $data);
   }
@@ -1798,7 +1804,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = "Employer has made a payment of $amount for contract: " . $assignment->application()->provider_title;
-    $data['subject'] = 'Payment released';
+    $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('67', 'freelance', $data);
   }

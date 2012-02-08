@@ -69,7 +69,7 @@
     <? else: ?>
       <? if ($assignment->isActive()): ?>
         <li><a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
-        <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Payment</a></li>
+        <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Release</a></li>
       <? elseif ($application->is('completed')): ?>
         <li><a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
       <? endif ?>

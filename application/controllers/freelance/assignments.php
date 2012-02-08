@@ -490,7 +490,7 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = 'request-payment';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = 'Request Payment';
+      $data['tab_header'] = 'Request Release';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
@@ -1296,7 +1296,7 @@ class Assignments extends CI_Controller
         $freelancer_id = $this->assignment->application()->provider_id;
 
         $amounts = $this->rawAmountParts($this->assignment, $amount);
-        Ledger::proposeTransfer($amounts->total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, $_TYPE['default'], null, $note, $this->invoice->id);
+        Ledger::proposeTransfer($amounts->total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
 
         $this->session->set_usermsg(2, 'You have successfully requested a payment of ' . money($amounts->raw));
 
@@ -1348,7 +1348,7 @@ class Assignments extends CI_Controller
         $freelancer_id = $this->assignment->application()->provider_id;
 
         $amounts = $this->rawAmountParts($this->assignment, $amount);
-        Ledger::proposeTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, $_TYPE['default'], null, $note, $this->invoice->id);
+        Ledger::proposeTransfer($amounts->total, $employer_id, null, Ledger::$_TYPE['default'], $employer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $this->invoice->id);
 
         $this->session->set_usermsg(2, 'You have successfully requested an escrow deposit of ' . money($amounts->raw));
 
