@@ -9,7 +9,6 @@
  *
  */
 
-
 class Operation
 {
   /**
@@ -24,14 +23,15 @@ class Operation
   }
 
   /**
-  * startNewDC
-  * This function takes in a project object and start
-  * recording the transactions in the table that are
-  * required for a contest to start.
-  *
-  * @param project $contest : a fully populated and existing project
-  * @param mixed $payment_info: if this parameter is a number, then it's the payment_method_id, otherwise if it's an array, it's the parameters for a new payment method.
-  */
+   * startNewDC
+   *
+   * This function takes in a project object and start
+   * recording the transactions in the table that are
+   * required for a contest to start.
+   *
+   * @param project $contest : a fully populated and existing project
+   * @param mixed $payment_info: if this parameter is a number, then it's the payment_method_id, otherwise if it's an array, it's the parameters for a new payment method.
+   */
   public function startNewDC( $contest, $payment_info = null )
   {
     $return = true;
@@ -104,14 +104,15 @@ class Operation
   }
 
   /**
-  * extendDC
-  * This function takes in a project object
-  * and records all the transactions in the table
-  * that are required for the project to be extended
-  *
-  * @param project $contest
-  * @param mixed $payment_info
-  */
+   * extendDC
+   *
+   * This function takes in a project object
+   * and records all the transactions in the table
+   * that are required for the project to be extended
+   *
+   * @param project $contest
+   * @param mixed $payment_info
+   */
   public function extendDC( $contest, $payment_info = null )
   {
     $return = true;
@@ -154,15 +155,16 @@ class Operation
   }
 
   /**
-  * addDCFeatures
-  * This function takes in a project object and
-  * the features array that needs to be paid for
-  * and records all the transactions in the table
-  *
-  * @param project $contest
-  * @param array $features
-  * @param mixed $payment_info
-  */
+   * addDCFeatures
+   *
+   * This function takes in a project object and
+   * the features array that needs to be paid for
+   * and records all the transactions in the table
+   *
+   * @param project $contest
+   * @param array $features
+   * @param mixed $payment_info
+   */
   public function addDCFeatures( $contest, $features, $payment_info = null )
   {
     $return = true;
@@ -214,14 +216,15 @@ class Operation
   }
 
   /**
-  * payDCWinner
-  * This function takes in a projectWinner object
-  * and records all the transactions necessary for
-  * the money to be transferred to the designer
-  *
-  * @param projectwinner $projectWinner
-  * @param boolean $hold_funds: If set to true, the funds will be not be available for withdrawal yet ( pending feedabck )
-  */
+   * payDCWinner
+   *
+   * This function takes in a projectWinner object
+   * and records all the transactions necessary for
+   * the money to be transferred to the designer
+   *
+   * @param projectwinner $projectWinner
+   * @param boolean $hold_funds: If set to true, the funds will be not be available for withdrawal yet ( pending feedabck )
+   */
   public function payDCWinner( $projectWinner, $hold_funds = true )
   {
     $ledger = $this->ci->load->model_temp('ledger');
@@ -254,14 +257,15 @@ class Operation
   }
 
   /**
-  * postNewJob
-  * This function takes in a job object and start
-  * recording the transactions in the table that are
-  * required for a job to get posted.
-  *
-  * @param job $job : a fully populated and existing job
-  * @param mixed $payment_info: if this parameter is a number, then it's the payment_method_id, otherwise if it's an array, it's the parameters for a new payment method.
-  */
+   * postNewJob
+   *
+   * This function takes in a job object and start
+   * recording the transactions in the table that are
+   * required for a job to get posted.
+   *
+   * @param job $job : a fully populated and existing job
+   * @param mixed $payment_info: if this parameter is a number, then it's the payment_method_id, otherwise if it's an array, it's the parameters for a new payment method.
+   */
   public function postNewJob( $job, $payment_info = null )
   {
     $return = true;
@@ -329,11 +333,11 @@ class Operation
   }
 
   /**
-  * requestWithdrawal
-  * This function takes in a withdrawal object
-  * and records the transactions in the ledger table
-  *
-  */
+   * requestWithdrawal
+   *
+   * This function takes in a withdrawal object
+   * and records the transactions in the ledger table
+   */
   function requestWithdrawal( $withdrawal )
   {
     $ledger = $this->ci->load->model_temp('ledger');
@@ -359,13 +363,13 @@ class Operation
   }
 
   /**
-  * payFRContractor
-  * This function takes in an assignment object
-  * and an optional payment method object
-  * and records the transactions necessary for paying
-  * a contractor in the ledger table
-  *
-  */
+   * payFRContractor
+   *
+   * This function takes in an assignment object
+   * and an optional payment method object
+   * and records the transactions necessary for paying
+   * a contractor in the ledger table
+   */
   function payFRContractor( $assignment, $amount, $date = null, $payment_info = null )
   {
     $return = true;
@@ -403,10 +407,10 @@ class Operation
 
     // Make a pending transfer from the project account to the receiver's account
     if
-    ( 
+    (
       !ledger::pendingTransfer( $amount - $commission, $assignment->job()->owner_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], null, 'Pending Credit transfer for assignment "'.$assignment->application()->provider_title.'"', $invoice->id, null, true, $payment_info )
       or
-      !ledger::pendingTransfer($amount - $commission, $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, null, ledger::$_TYPE['default'], null, 'Pending release of funds for assignment "'.$assignment->application()->provider_title.'"', null, null, true) 
+      !ledger::pendingTransfer($amount - $commission, $assignment->provider_id, $global_project_id, ledger::$_TYPE['default'], $assignment->provider_id, null, ledger::$_TYPE['default'], null, 'Pending release of funds for assignment "'.$assignment->application()->provider_title.'"', null, null, true)
     )
     {
 
@@ -418,5 +422,3 @@ class Operation
   }
 
 }
-
-?>
