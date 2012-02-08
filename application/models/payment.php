@@ -191,7 +191,7 @@ class Payment extends BaseModel
 
   /**
    * getSubtype : Gets the caption to put on the invoice payment type
-   *
+   *job->type
    * @access public
    * @return string
    */
@@ -234,6 +234,57 @@ class Payment extends BaseModel
     }
 
     return $caption;
+  }
+
+  /**
+   * getTypeString : Returns the type of payment as a string
+   * @access public
+   * @return string
+   */
+  public function getTypeString()
+  {
+      switch ($this->type)
+      {
+        case self::$_TYPES['assignment']:
+          return 'Assignment';
+          break;
+        case self::$_TYPES['refund']:
+          return 'Refund';
+          break;
+        case self::$_TYPES['payment method']:
+          return 'Payment Method';
+          break;
+        case self::$_TYPES['withdrawal']:
+          return 'Withdrawal';
+          break;
+        case self::$_TYPES['design contest']:
+          return 'Design Contest';
+          break;
+        case self::$_TYPES['design contest fee']:
+          return 'Design Contest Fee';
+          break;
+        case self::$_TYPES['freelance final payment']:
+          return 'Freelance Final Payment';
+          break;
+        case self::$_TYPES['idea contest']:
+          return 'Idea Contest';
+          break;
+        case self::$_TYPES['idea contest fee']:
+          return 'Idea Contest Fee';
+          break;
+        case self::$_TYPES['viral contest']:
+          return 'Viral Contest';
+          break;
+        case self::$_TYPES['viral contest fee']:
+          return 'Viral Contest Fee';
+          break;
+        case self::$_TYPES['promo code credit']:
+          return 'Promo Code Credit';
+          break;
+        case self::$_TYPES['freelance posting fee']:
+          return 'Freelance Posting Fee';
+          break;
+      }
   }
 
   /** @todo creates a payment entry using the payment type and account credits; unsure + elaboration needed */
@@ -423,5 +474,13 @@ class Payment extends BaseModel
       $valid = false;
     }
     return $valid;
+  }
+
+  // Override base save method to allow us to create an event
+  public function save()
+  {
+    if($this->type != self::$_TYPES['payment method'])
+      $this->session->add_event('Payment', array('Type' => $this->getTypeString(), 'Subtype' => $this->getSubtype(), 'Amount' => $this->amount ) );
+    parent::save();
   }
 }
