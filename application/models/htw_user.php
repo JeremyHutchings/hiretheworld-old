@@ -135,10 +135,22 @@ class HTW_User extends BaseModel
    * @access public
    * @return void
    */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'users';
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $usernames
+   *
+   * @param array $usernames
+   * @return array of stdObject
+   */
+  public static function getValidUsers($usernames)
+  {
+    $ci = &get_instance();
+    return (empty($usernames)) ? array() : $ci->db->where_in('user_name',$usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   /**
@@ -2382,7 +2394,7 @@ class HTW_User extends BaseModel
    */
   public function isProvider()
   {
-    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] ) );
+    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id == self::$_USER_TYPES['Administrator'] ) );
   }
 
   /**
