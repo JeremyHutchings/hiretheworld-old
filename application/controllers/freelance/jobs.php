@@ -221,9 +221,16 @@ class Jobs extends CI_Controller {
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
       {
-        $message = 'We have found a saved draft job for you. Would you like to continue editing it? <a href="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'" class="action" >Yes</a>';
-        $message .= '<a href="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'" class="action silver">No</a>';
-        $this->session->set_usermsg(5, $message);
+        $message = 'We have found a saved draft job for you. Would you like to continue editing it?';
+        $buttons = json_encode
+        (
+          array
+          (
+            'yes' => array('text' => 'Yes', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'"'),
+            'no' => array('text' => 'No', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'"')
+          )
+        );
+        $this->session->set_fallr('info', $message, $buttons);
       }
     }
 
@@ -680,7 +687,7 @@ class Jobs extends CI_Controller {
         $this->job->publish_date = $date;
         $this->job->status = job::$_STATUS['pending'];
         $this->job->save();
-        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 ) 
+        if( ( $this->paymentMethod->exists() and $this->paymentMethod->confidence < 1 )
         or !$paymentConfident )
           $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
 

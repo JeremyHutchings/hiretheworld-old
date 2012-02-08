@@ -1933,14 +1933,22 @@ class Projects extends CI_Controller {
       {
         $link = '';
         if( $contest_cookie->step <= 2 or !isset( $contest_cookie->step ) )
-          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true).'" title="Design Brief" class="action">Yes</a>';
+          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true);
         elseif( $contest_cookie->step == 3 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=3', true).'" title="Design Contest Details" class="action">Yes</a>';
+          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=3', true);
         elseif( $contest_cookie->step == 4 )
-          $link = '<a href="'.site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true).'" title="Start Your Contest" class="action">Yes</a>';
+          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true);
 
-        $link .= '<a href="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'" title="Start all over" class="action silver">No</a>';
-        $this->session->set_usermsg(5, 'You have a draft contest saved with us. Would you like to continue with that one? '.$link);
+        $message = 'You have a draft contest saved with us. Would you like to continue with that one?';
+        $buttons = json_encode
+        (
+          array
+          (
+          'yes' => array('text' => 'Yes', 'onclick' => 'window.location="'.$link.'"'),
+           'no' => array('text' => 'Start all over', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"')
+          )
+        );
+        $this->session->set_fallr('info', $message, $buttons);
       }
     }
 

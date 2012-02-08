@@ -103,6 +103,14 @@
 
         echo "</div>";
       }
+
+      $fallr = $this->session->get_fallr();
+      if (count($fallr) > 0)
+      {
+        echo "<div id=\"fallr-message\" class=\"hidden\">";
+          echo json_encode($fallr, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP);
+        echo "</div>";
+      }
     ?>
 
 <!-- Middle Content Starts -->
