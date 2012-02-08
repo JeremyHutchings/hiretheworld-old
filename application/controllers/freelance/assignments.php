@@ -1743,7 +1743,7 @@ class Assignments extends CI_Controller
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $this->assignment->application();
 
-      $data['from'] = $this->auth_user->email_address;
+      $data['from'] = (ENVIRONMENT == 'production') ? $this->auth_user->email_address : $this->auth_user->user_name . '.spam@hiretheworld.com';
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-payment-request';
       $data['exclude_footer'] = true;
@@ -1815,7 +1815,7 @@ class Assignments extends CI_Controller
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $this->assignment->application();
 
-      $data['from'] = $this->auth_user->email_address;
+      $data['from'] = (ENVIRONMENT == 'production') ? $this->auth_user->email_address : $this->auth_user->user_name . '.spam@hiretheworld.com';
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-payment-decline';
       $data['exclude_footer'] = true;
@@ -1869,7 +1869,7 @@ class Assignments extends CI_Controller
       $data['candidate'] = $this->assignment->provider();
       $data['application'] = $this->assignment->application();
 
-      $data['from'] = $this->auth_user->email_address;
+      $data['from'] = (ENVIRONMENT == 'production') ? $this->auth_user->email_address : $this->auth_user->user_name . '.spam@hiretheworld.com';
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-escrow';
       $data['exclude_footer'] = true;
