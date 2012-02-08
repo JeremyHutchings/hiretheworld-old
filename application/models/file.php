@@ -106,9 +106,9 @@ class File extends BaseModel
       'id'=>13,
       'purpose'=>'design_contest_entries',
       'code'=>'dce',
-      'bucket'=>'dt-contest_entries',
-      'thumb_bucket'=>'dt-contest_entries/thumbs',
-      'small_thumb_bucket'=>'dt-contest_entries/thumbs/small',
+      'bucket'=>'dt-contest-entries',
+      'thumb_bucket'=>'dt-contest-entries/thumbs',
+      'small_thumb_bucket'=>'dt-contest-entries/thumbs/small',
       'convert'=>true
     ),
     array(
