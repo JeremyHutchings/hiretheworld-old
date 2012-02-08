@@ -1,4 +1,10 @@
-select count(*) from skills;
+-- Broad numbers
+select 
+(select count(*) from skills where category_id is not null) as skills_in_categories,
+(select count(*) from skills where category_id is null) as skills_not_categories,
+count(*) as total_number_of_skills
+from skills;
+
 select * from skills;
 
 /*****************************************************
@@ -37,7 +43,7 @@ where skill_id = 1461
 ;
 
 select * from skills
-where id = 983
+where id > 1000
 ;
 
 /*****************************************************
@@ -105,8 +111,8 @@ skills.category_id,
 (select count(*) from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id) as total_jobs,
 (select job_id from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id limit 1) as first_or_only_job_id
 from skills
-where name like '%transl%'
-or name like '%spanish%'
+where name like '%web%'
+-- or name like '%spanish%'
 -- or name like '%write%'
 order by total_users desc
 ;
