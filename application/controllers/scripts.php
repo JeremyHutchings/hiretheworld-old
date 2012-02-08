@@ -74,4 +74,33 @@ class Scripts extends CI_Controller {
     exit();
   }
 
+  function migrateEntries()
+  {
+    ini_set('memory_limit', '2G');
+    echo 'Migrating Entries';
+    $this->load->model('entry');
+    $entries = $this->entry->all();
+    $data = array();
+    foreach ($entries as $entry)
+    {
+      $id = $entry->id;
+      $name = $id.'.png';
+
+      $data[] = array
+      (
+        'name' => $name,
+        'hashed_name' => $name,
+        'type' => 13,
+        'date' => date('Y-m-d H:i:s'),
+        'source_id' => $id,
+        'owner_id' => $entry->designer_id,
+        'in_bucket' => 1,
+        'mime_type' => 'image/png'
+      );
+    }
+    $this->db->insert_batch('files', $data);
+    echo 'Done!';
+    exit();
+  }
+
 }
