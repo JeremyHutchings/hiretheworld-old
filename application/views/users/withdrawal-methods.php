@@ -22,15 +22,16 @@
         <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
           <div class="span-18 append-bottom">
             <div class="span-9 align-right header-lg">
-            <?= form_label('Type in a security question', 'question') ?>
+            <?= form_label('Type in a security question:', 'question') ?>
             </div>
             <div class="span-9 last">
             <?= form_input('question','','class="required" maxlength=500') ?>
+            <a href="#" class="zenhelp" title='We will ask you this question, when you want to withdraw money from your HiretheWorld account.' ></a>
             </div>
           </div>
           <div class="span-18 append-bottom">
             <div class="span-9 align-right header-lg">
-            <?= form_label('Type in your answer', 'answer') ?>
+            <?= form_label('Type in your answer:', 'answer') ?>
             </div>
             <div class="span-9 last">
             <?= form_input('answer','','class="required" maxlength=500') ?>
