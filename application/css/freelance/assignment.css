@@ -319,10 +319,18 @@ img.badge {
 {
   display: inline-block;
   float: left;
+  padding: 0.2em 1.5em 0 0;
+}
 
+.workroom .escrow-amount-container .escrow-amount
+{
   font-size: 15px;
   font-weight: bold;
-  padding: 0.2em 1.5em 0 0;
+}
+
+.workroom .escrow-amount-container .withdraw-escrow-container
+{
+  margin-top: -4px;
 }
 
 .workroom .escrow-button-container
@@ -331,11 +339,6 @@ img.badge {
   float: right;
   margin-bottom: 8px;
   margin-left: 8px;
-}
-
-.workroom .withdraw-escrow-container
-{
-  margin-top: -6px;
 }
 
 .workroom .summary-footer {

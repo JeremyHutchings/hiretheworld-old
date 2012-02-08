@@ -95,10 +95,6 @@ a.action-right:visited {
   line-height: 1em;
   padding-bottom: 0.3em;
 }
-.action.xtiny, .action-right.xtiny {
-  font-size: 50%;
-  font-weight: bold;
-}
 .action.narrow, .action-right.narrow {
   padding: 0.2em 0.6em;
 }
