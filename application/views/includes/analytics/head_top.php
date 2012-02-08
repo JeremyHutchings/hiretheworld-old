@@ -18,7 +18,7 @@
   // echo $assets['path'];
 
   if ($output_analytics) {
-    // Output any conversion codes set by controllers
+    // Output any conversion codes or events set by controllers
     if ($assets['head_top_code']) {
       echo $assets['head_top_code'];
     }

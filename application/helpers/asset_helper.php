@@ -36,7 +36,7 @@ function get_assets($path)
   $assets['scripts'] = array();
   $assets['external_scripts'] = array();
 
-  // Defined here, but only for use by controllers, for outputting analytics conversion codes.
+  // Defined here, but only for use by controllers, for outputting analytics conversion codes & events.
   // Other analytics stuff goes into the appropriate file in views/includes/analytics/
   $assets['head_top_code'] = '';
   $assets['head_bottom_code'] = '';

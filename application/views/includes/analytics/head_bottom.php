@@ -10,7 +10,7 @@
   ///////////////////////////////////////////////////////////
 
   if ($output_analytics) {
-    // Output any conversion codes set by controllers
+    // Output any conversion codes or events set by controllers
     if ($assets['head_bottom_code']) {
       echo $assets['head_bottom_code'];
     }
