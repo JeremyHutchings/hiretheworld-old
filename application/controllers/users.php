@@ -223,7 +223,7 @@ class Users extends CI_Controller {
         $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user_fb']);
         $changed_array[] = 'new user';
 
-        $change_msg = '<p>Welcome to HiretheWorld. We\'ve created an account for you with the following information. If you need to change any of them, please go to your <a href="'.site_url('settings').'">settings</a> page.<p>';
+        $change_msg = '<p>Welcome to HiretheWorld. We\'ve created an account for you with the following information. If you need to change any of them, please go to your <a href="'.site_url('settings').'">settings</a> page.</p>';
         $change_msg .= '<p>Name: <strong>'.$this->auth_user->first_name.' '. $this->auth_user->last_name.'</strong><br />';
         $change_msg .= 'Email: <strong>'.$this->auth_user->email_address.'</strong><br />';
         $change_msg .= 'Username: <strong>'.$this->auth_user->user_name.'</strong>';
@@ -239,6 +239,18 @@ class Users extends CI_Controller {
         $result = $this->addressFromFB( $fb_user );
         if( $result !== false )
           $changed_array += $result;
+
+        if( count($changed_array) )
+        {
+          $change_msg = '<p>Welcome back '.$this->auth_user->first_name.'. We\'ve updated the following HiretheWorld information, using your facebook profile. If you need to change any of them, please go to your <a href="'.site_url('settings').'">settings</a> page.</p>';
+          if( in_array('email_address', $changed_array) )
+            $change_msg .= '<p>Your email is now: <strong>'.$this->auth_user->email_address.'</strong><br />';
+          if( in_array('country', $changed_array) or in_array('state', $changed_array))
+            $change_msg .= '<p>Your location is now: <strong>'.$this->auth_user->address()->state.', '.$this->auth_user->address()->country()->name.'</strong></p>';
+
+          $this->session->set_usermsg( 2, $change_msg );
+        }
+       
         redirect('home/blank?fb_login=true', true);
       }
       else
@@ -2374,7 +2386,7 @@ class Users extends CI_Controller {
       if( $address->country()->code == 'CA' or $address->country()->code == 'US' and !empty($fb_address->state) )
       {
         $province->read( array('name'=>$fb_address->state, 'country_id'=>$address->country()->id) );
-        if( $province->exists() and $address->state != $fb_address->state )
+        if( $province->exists() and $address->state != $province->code )
         {
           $address->state = $province->code;
           $changed_array[] = 'state';
@@ -2391,6 +2403,7 @@ class Users extends CI_Controller {
       else
         return false;
     }
+    return false;
   }
 }
 ?>
