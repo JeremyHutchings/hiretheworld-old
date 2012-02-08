@@ -92,7 +92,7 @@
         <div class="left"><?= $country->_html->name ?></div>
         <div id = "divider"></div>
         <div class = "feedback-inline left">
-          Feedback:
+          Rating:
           <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
         </div>
         <div id = "divider"></div>
