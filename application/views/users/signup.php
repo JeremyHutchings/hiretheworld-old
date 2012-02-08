@@ -58,9 +58,9 @@
     </div>
     <div class="span-6 last" id="social-login">
       <? if( !$this->facebook->logged_in() ): ?>
-        <h3>Are you a Facebook User?</h3><br />
+        <h3>Already on Facebook?</h3><br />
         <div class="span-5">
-          Skip registering for an account and singin with Facebook!<br />
+          Save time and sign in with Facebook!<br />
           <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
         </div>
         <iframe src="//www.facebook.com/plugins/facepile.php?href=http%3A%2F%2Ffacebook.com%2Fhiretheworld&amp;size=small&amp;width=230&amp;max_rows=2&amp;colorscheme=light&amp;appId=212001708841924" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:230px;" allowTransparency="true"></iframe>

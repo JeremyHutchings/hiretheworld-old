@@ -3267,28 +3267,33 @@ class HTW_User extends BaseModel
   public function generateUsername()
   {
     // Try to use company name
-    if( $this->company_name ) $baseUsername = $this->company_name;
+    if( $this->company_name ) $baseUsername[] = substr( $this->company_name, 0, 20 );
+    // Combinations of firstname + last_name
+    if( $this->first_name and $this->last_name )
+    { 
+      $baseUsername[] = substr( substr( $this->first_name, 0, 1 ).$this->last_name, 0, 20 );
+      $baseUsername[] = substr( $this->first_name.substr($this->last_name, 0, 1), 0, 20 );
+      $baseUsername[] = substr( $this->first_name.$this->last_name, 0, 20 );
+      $baseUsername[] = substr( $this->first_name.'.'.$this->last_name, 0, 20 );
+    }
     // Try last name if there is no company name
-    elseif( $this->last_name ) $baseUsername = $this->last_name;
+    if( $this->last_name ) $baseUsername[] = substr( $this->last_name, 0, 20 );
     // Try first name if there is no last name
-    elseif( $this->first_name ) $baseUsername = $this->first_name;
+    if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
     // Use a word 'user' otherwise
-    else $baseUsername = 'user';
+    $baseUsername[] = 'htw-user';
 
     // Add a number to the user name. Keep trying different numbers until the name becomes unique
     $i = 1;
-    $username = substr( $baseUsername, 0, 20 );
-    $username = (empty($username)) ? 'user' : $username;
-    $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
-    $username = array_slice($username, 0, 2);
-    $username = implode('-', $username);
-    $baseUsername = $username;
-    while( $this->checkUsernameExists($username) )
+    for( $i = 0 ; $i < count( $baseUsername ); $i++ )
     {
-      $username = $baseUsername.$i;
-      $i++;
-    } 
-    return $username;
+      $username = $baseUsername[$i];
+      $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+      $username = array_slice($username, 0, 2);
+      $username = implode('-', $username);
+      if( !$this->checkUsernameExists($username) )
+        return strtolower( $username );
+    }
   }
 
   /**
