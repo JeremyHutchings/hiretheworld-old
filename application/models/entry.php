@@ -218,28 +218,10 @@ class Entry extends BaseModel
    */
   public function createThumb($original)
   {
-    $CI = &get_instance();
-    $CI->load->library('image_lib');
-    $CI->load->library('s3');
-    $CI->load->helper('file');
-
-
     $folder_path = pathinfo($original);
-
-    /*$folder_path = explode('/', $original);
-    array_pop($folder_path);
-    $folder_path = implode('/', $folder_path);*/
 
     $thumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_thumb.'.$folder_path['extension'];
     $wmthumb = $folder_path['dirname'].'/'.$folder_path['filename'].'_watermark_thumb.'.$folder_path['extension'];
-    //$folder_path = $folder_path['dirname'];
-    /*
-    $thumb = explode('/', $original);
-    $thumb = array_pop($thumb);
-    $thumb = explode('.', $thumb);
-    $thumb[0] = $thumb[0].'_thumb';
-    $thumb = implode('.', $thumb);
-    $thumb = $folder_path.'/'.$thumb;*/
 
     // Resizes image to 350px max on height or width while maintaining aspect ratio
     unset($config);
@@ -250,25 +232,18 @@ class Entry extends BaseModel
     $config['new_image'] = $thumb;
     $config['width'] = 350;
     $config['height'] = 350;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->resize();
 
     // Overlays the resized image onto a blank background (350x350)
-    unset($config);
-    $config['quality'] = 100;
-    $config['source_image'] = './application/files/entry.png';
-    $config['wm_overlay_path'] = $thumb;
-    $config['wm_opacity'] = 100;
-    $config['wm_vrt_alignment'] = 'middle';
-    $config['wm_hor_alignment'] = 'center';
-    $config['new_image'] = $wmthumb;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->image_overlay();
+    unset($watermark_config);
+    $watermark_config['quality'] = 100;
+    $watermark_config['source_image'] = './application/files/entry.png';
+    $watermark_config['wm_overlay_path'] = $thumb;
+    $watermark_config['wm_opacity'] = 100;
+    $watermark_config['wm_vrt_alignment'] = 'middle';
+    $watermark_config['wm_hor_alignment'] = 'center';
+    $watermark_config['new_image'] = $wmthumb;
 
-    $contents = file_get_contents($wmthumb);
-    if( $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket(), 'authenticated-read', get_mime_by_info($thumb), null, true) )
+    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket(), $watermark_config) )
     {
       unlink($thumb);
     }
@@ -281,13 +256,9 @@ class Entry extends BaseModel
     $config['new_image'] = $thumb;
     $config['width'] = 100;
     $config['height'] = 100;
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->resize();
 
     // Final tmp file cleanup
-    $contents = file_get_contents($thumb);
-    if( $return = $CI->s3->putObject($this->name(), $contents, $this->project()->thumbsBucket('small' ), 'authenticated-read', get_mime_by_info($thumb), null, true) )
+    if( create_thumb($config, $this->name(), $this->project()->thumbsBucket('small')) )
     {
       unlink($thumb);
       unlink($wmthumb);
@@ -334,8 +305,10 @@ class Entry extends BaseModel
     $this->file->hashed_name = $this->name();
     $this->file->temp_path = $file_data['full_path'];
     $this->file->in_bucket = 0;
+    $this->file->mime_type = get_mime_by_info( $file_data['full_path']);
 
     $this->file->save();
+    $this->portfolio->file()->createThumb();
     $this->file->saveToS3(true);
   }
   /**

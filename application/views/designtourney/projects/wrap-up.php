@@ -36,7 +36,7 @@
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('freelancer-profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -318,7 +318,7 @@
                       <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
                     <div class="comment clear">
                       <div class="comment-avatar">
-                        <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+                        <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
                         <? $badge = $comment->author()->htwApproved(); ?>
                         <? if( $badge ): ?>
                           <img src="<?= $badge->small_url(); ?>" class="badge">
@@ -327,7 +327,6 @@
                       </div>
                       <div class="span-19 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
                         <div class="span-17" id="comment-header">
-                          <? $profile = ($comment->author()->owns($project)) ? 'employer-profile' : 'freelancer-profile' ?>
                           <? $label= '' ?>
                           <? $highlight = '' ?>
                           <? $label_text = '' ?>
@@ -347,7 +346,7 @@
                             <? $label_text = 'YOU' ?>
                           <? endif ?>
 
-                          <a  rel="author" href="<?= site_url($profile.'/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
+                          <a  rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
                           <? if ($label_text != ''): ?>
                             <span id="<?= $label ?>"><?= $label_text ?></span>
                           <? endif ?>

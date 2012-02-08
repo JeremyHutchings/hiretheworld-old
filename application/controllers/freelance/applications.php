@@ -128,6 +128,7 @@ class Applications extends CI_Controller {
       $data['job'] = $this->job;
       $data['application'] = $this->application;
       $data['commentObject'] = $this->comment;
+      $data['fileObj'] = $this->file;
 
       $this->load->view('freelance/chat/comment-thread', $data);
     }
@@ -430,8 +431,24 @@ class Applications extends CI_Controller {
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $this->load->model('file');
-        $ret = $this->file->upload('attachment', $this->comment, 'cf');
+        if(is_array($_FILES['attachment']['name']))
+          $ret = file::bulkUpload('attachment', $this->comment, 'cf');
+        else
+          $ret = $this->file->upload('attachment', $this->comment, 'cf');
         $success = $ret['success'];
+      }
+
+      if(is_array($success))
+      {
+        $is_success=true;
+        $file_list = 's:';
+        foreach ($success as $key => $value) {
+          if(!$value){
+            $is_success=false;
+            $file_list=$file_list.' '.$ret['file']['name'][$key];
+          }
+        }
+        $success=$is_success;
       }
 
       if( $success )
@@ -443,7 +460,7 @@ class Applications extends CI_Controller {
         return array(
           'success' => false,
           'action' => 'error',
-          'message' => 'There was a problem uploading the file.'
+          'message' => 'There was a problem uploading the file'.$file_list
         );
       }
     }
@@ -483,7 +500,24 @@ class Applications extends CI_Controller {
 
   public function contractCommentSubmit($id)
   {
-    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' )
+    //if array, trim array
+    if(is_array($_FILES['attachment']['name']))
+    {
+      foreach ($_FILES['attachment'] as $key => $value) {
+        foreach ($value as $key2 => $value2) {
+          if(trim($value2) == ''){
+            unset($_FILES['attachment'][$key][$key2]);
+            $_FILES['attachment'][$key] = array_values($_FILES['attachment'][$key]);
+          }
+        }
+      }
+      $empty_files=!empty($_FILES['attachment']['name']);
+    }
+    else{
+      $empty_files= trim($_FILES['attachment']['name']) != '';
+    }
+
+    if( trim($this->input->post('body')) != '' or $empty_files)
     {
       $ret = $this->saveComment();
 
@@ -615,7 +649,7 @@ class Applications extends CI_Controller {
       {
         $a = '<a href="' . site_url('/financials/payments/'). '">';
         $this->session->set_usermsg(9, 'Please add a '.$a.'payment method</a> before hiring the contractor.');
-        redirect('freelance/applications/view/'.$job_id.'/'.$provider_id);
+        redirect('freelance/jobs/applicants/'.$job_id);
       }
 
     }
