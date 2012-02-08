@@ -35,12 +35,9 @@ class Users extends CI_Controller {
   }
 
   /**
-   * Register
-   *
-   * is passed a string user_type_id designer or client,
-   * it is then turned into an integer and passed to the form page.
+   * signUp
    */
-  public function register()
+  public function signUp()
   {
     // sanity check: the register page should not be shown if the user is already logged in
     if ($this->auth_user->loggedIn())
@@ -51,7 +48,7 @@ class Users extends CI_Controller {
 
     if( $this->input->get('save_token') )
     {
-      redirect('users/register');
+      redirect('users/signup');
     }
 
     $data['user_name'] = '';
@@ -98,9 +95,9 @@ class Users extends CI_Controller {
     elseif( $this->session->userdata('selected_user_type') )
       $data['selected_user_type'] = $this->session->userdata('selected_user_type');
 
-    $data['view'] = 'users/register';
+    $data['view'] = 'users/signup';
     $data['assets'] = get_assets('users/register');
-    $data['page_title'] = 'Register &raquo; Users';
+    $data['page_title'] = 'Sign Up &raquo; Users';
     $data['page_description'] = 'Sign up to access the World\'s best professional designers, writers, programmers for all of your creative needs! Sign up to access the World\'s best selection of freelance jobs!';
     $data['page'] = 'register';
     $this->load->view('includes/main', $data);
@@ -135,7 +132,7 @@ class Users extends CI_Controller {
     {
       // we should log this?
       $this->session->set_usermsg(4, 'You have supplied an invalid user type.');
-      redirect('users/register');
+      redirect('users/signup');
       return;
     }
 
