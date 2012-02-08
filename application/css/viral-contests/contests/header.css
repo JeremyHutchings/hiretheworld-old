@@ -29,7 +29,7 @@
 {
   float: left;
 }
-#contest-header #page-title 
+#contest-header #page-title
 {
   margin-top: 30px;
 }
@@ -128,7 +128,7 @@
 }
 #contest-header .social-links img:hover
 {
-  opacity: 0.8; 
+  opacity: 0.8;
 }
 /* timeline */
 #contest-header .timeline
@@ -154,8 +154,8 @@
   background: black;
   color: white;
   display: none;
-	padding: 10px;
-	position: absolute;
+  padding: 10px;
+  position: absolute;
   z-index: 1;
 }
 #contest-header .lengths td:hover div
@@ -170,9 +170,9 @@
 }
 #contest-header .contest-progress .progress-bar
 {
-	background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
-	height: 2px;
-	position: absolute;
+  background: #FCBD00 url("/application/images/header-yellow.jpg") repeat-x;
+  height: 2px;
+  position: absolute;
   padding: 0;
   margin: -1px 0 0 0;
 }
@@ -192,8 +192,8 @@
   background: black;
   color: white;
   display: none;
-	padding: 10px;
-	position: absolute;
+  padding: 10px;
+  position: absolute;
   top: 20px;
   left: -50px;
   width: 100px;

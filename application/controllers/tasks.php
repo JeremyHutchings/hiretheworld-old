@@ -107,7 +107,6 @@ class Tasks extends CI_Controller {
     sendEmail($data, false);
   }
 
-
   /**
    * process files pending S3 upload
    */
@@ -116,7 +115,26 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    
+
     redirect('files/sendToS3');
   }
+
+  /**
+   * process ledger pending transactions
+   */
+  function processLedgerPendingTransactions($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    $this->load->model_only('Ledger');
+    Ledger::completeTransfer();
+
+    $this->load->model_only('Invoice');
+    Invoice::refreshPending();
+
+    echo 'done';
+  }
+
 }

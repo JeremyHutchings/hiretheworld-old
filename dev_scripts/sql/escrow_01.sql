@@ -3,10 +3,18 @@ DROP TABLE IF EXISTS `invoices`;
 
 CREATE TABLE `invoices` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'invoice row id',
+  `created` datetime NOT NULL COMMENT 'row creation time',
   `modified` datetime NOT NULL COMMENT 'row modification time',
   `user_id` int(11) NOT NULL COMMENT 'user the invoice is for',
   `project_id` bigint(20) DEFAULT NULL COMMENT 'system project id the invoice is for',
+  `action` INTEGER  NOT NULL DEFAULT 0 COMMENT 'action that created this invoice',
   `note` text COMMENT 'invoice comment',
+  `amt_freelancer` DECIMAL(9,2)  NOT NULL DEFAULT 0 COMMENT 'amount going to freelancer',
+  `amt_htw` DECIMAL(9,2)  NOT NULL DEFAULT 0 COMMENT 'amount going to htw',
+  `amt_tax` DECIMAL(9,2)  NOT NULL DEFAULT 0 COMMENT 'amount charged as tax',
+  `amt_total` DECIMAL(9,2)  NOT NULL DEFAULT 0 COMMENT 'total amount',
+  `status` INTEGER  NOT NULL DEFAULT 0 COMMENT 'transaction status of invoice',
+  `payment_id` INTEGER DEFAULT NULL COMMENT 'corresponding id in payments table',
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
   KEY `project_id` (`project_id`),
@@ -40,3 +48,4 @@ CREATE TABLE `ledger` (
   CONSTRAINT `ledger_invoice_id` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `ledger_parent_id` FOREIGN KEY (`parent_id`) REFERENCES `ledger` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='ledger for recording transactions';
+

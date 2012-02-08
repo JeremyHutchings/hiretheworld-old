@@ -2008,6 +2008,16 @@ class Users extends CI_Controller {
         $this->payment->site = payment::$_SITES['hiretheworld'];
         $this->payment->save();
 
+        // create invoice record for withdrawal
+        $this->load->model_only('Ledger');
+        $invoice = $this->load->model_temp('Invoice', true);
+
+        $invoice->withdrawal($this->withdrawal->user_id, $this->withdrawal->amount, $this->withdrawal->method()->fee(), $this->withdrawal->id);
+        $invoice->save();
+
+        // create ledger records for withdrawal
+        Ledger::withdrawUser($this->withdrawal->amount + $this->withdrawal->method()->fee(), $this->withdrawal->method_id, null, null, $invoice->id);
+
         $this->load->model('notification', 'notification', true);
         $this->notification->withdrawRequested($this->withdrawal);
         $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');

@@ -11,6 +11,15 @@ $(function(){
   $('input[name="bid"]').keyup(function(ev)
   {
     var bid = $(this).val().replace(/,/g, '');
+    bid = parseFloat(bid);
+
+    if (bid < 0)
+    {
+      var initial_bid = $('input[name="initial_bid"]').val() * 1;
+      $('input[name="bid"]').val(initial_bid).keyup();
+      return;
+    }
+
     var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
     var paid = bid * ( 1 - fee_rate );
     var htw_fee = bid *  fee_rate;
@@ -18,32 +27,58 @@ $(function(){
     $('div#htw-fee').html('$'+htw_fee.toFixed(2)+paymentTail);
     $('div#paid-to-contractor').html('$'+paid.toFixed(2)+paymentTail);
     var prc = $('input[name="upfront_percent"]').val();
-    if( prc>0 )
+    if (prc > 0)
       $('input[name="upfront_percent"]').keyup();
     else
       $('input[name="upfront_payment"]').keyup();
   }).keyup();
 
-  $('input[name="upfront_percent"]').keyup(function(ev)
+  function calculate_upfront()
   {
-    var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
-    $('input[name="upfront_payment"]').val(amount.toFixed(2));
-  });
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    var amount = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
 
-  $('input[name="upfront_payment"]').keyup(function(ev)
-  {
-    var amount = $('input[name="bid"]').val().replace(/,/g, '');
-    if( amount>0 )
+    if (bid > 0)
     {
-      var prc = ( $(this).val() / amount ) * 100;
-      if(!isNaN(prc))
+      if (isNaN(amount) || (amount < 0))
+      {
+        notsuck($('input[name="upfront_percent"]').val(0));
+        notsuck($('input[name="upfront_payment"]').val(0));
+        return;
+      }
+      else if (amount > bid)
+      {
+        notsuck($('input[name="upfront_percent"]').val(100));
+        notsuck($('input[name="upfront_payment"]').val(bid));
+        return;
+      }
+
+      var prc = ($('input[name="upfront_percent"]').val() / bid) * 100;
+      if (!isNaN(prc))
+      {
         $('input[name="upfront_percent"]').val(Math.ceil(prc).toFixed(0));
+      }
+
     }
     else
     {
       // infinity -> we should always set the upfront payment to 0
       $('input[name="upfront_percent"]').val(0).keyup();
     }
+
+  }
+
+  $('input[name="upfront_percent"]').keyup(function(ev)
+  {
+    var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
+    $('input[name="upfront_payment"]').val(amount.toFixed(2));
+
+    calculate_upfront();
+  });
+
+  $('input[name="upfront_payment"]').keyup(function(ev)
+  {
+    calculate_upfront();
   });
 
   $('input.help').tooltip({position:"center right", offset: [0,10]});
