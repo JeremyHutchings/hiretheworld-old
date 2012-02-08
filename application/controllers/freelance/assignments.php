@@ -19,6 +19,7 @@ class Assignments extends CI_Controller
     $this->config->setSite('freelance');
     $this->load->helper( array('form', 's3_auth') );
     $this->load->library('form_validation');
+    $this->load->library('operation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('invoice', 'invoice', true);
