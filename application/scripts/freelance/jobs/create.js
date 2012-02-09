@@ -79,13 +79,19 @@ function fillCountryCode(oSel)
 {
   var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
   $.getJSON(url, function(country){
-	$('#country_code').val(country.country_code);
+  $('#country_code').val(country.country_code);
   });
 }
 
 $(function() {
   $('form#job-form').validate({
     rules: {
+      budget_general: {
+        min: function(element) {
+          var job_type = $('#choose_job_type').val();
+          return (job_type == 'f') ? 10 : 5;
+        }
+      },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
       },

@@ -16,8 +16,9 @@
         <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
         <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
         <? if ($job->isFixed()): ?>
-        <div class = "header span-3-5 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
+          <div class = "header span-3-5 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
         <? endif ?>
+        <?= form_hidden('initial_bid', $application->terms()->bid()) ?>
         <?= form_hidden('bid-increment', $increment); ?>
         <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
         <?= form_hidden('view-bid', $application->terms()->bid()) ?>
@@ -126,6 +127,9 @@
               <span class="signs">% or $</span>
               <?= form_input('upfront_payment', $application->terms()->upfront_payment, 'class="number"') ?>
             </div>
+            <? else: ?>
+              <?= form_hidden('upfront_percent', 0) ?>
+              <?= form_hidden('upfront_payment', 0) ?>
             <? endif ?>
 
             <div class = "span-12 last">

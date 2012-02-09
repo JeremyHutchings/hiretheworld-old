@@ -1,19 +1,52 @@
 $(function(){
+  var min_bid = 10;
+  var min_percent = 10;
+  var min_payment= 10;
+
+  // if we have a payment tail, the job type is not fixed
+  var min_bid = ($('input[name="job-payment-tail"]').val() != '') ? 5 : min_bid;
+
   /* Form validation rules should inherit from the registration widget validator if it exists on the page */
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
-  formValidator.rules.bid = {currencyMin: 0};
-  formValidator.rules.upfront_percent = {min: 0, max: 100};
-  formValidator.messages.bid = {currencyMin: 'Amount paid must be greater than 0'};
-  formValidator.messages.upfront_percent = {min: 'Please enter a valid percentage', max: 'Please enter a valid percentage'};
+  formValidator.rules.bid = {min: min_bid};
+  formValidator.rules.upfront_percent = {min: min_percent, max: 100};
+  formValidator.rules.upfront_payment = {
+    min: min_payment,
+    max: function(element) {
+      var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+      val = (isNaN(val)) ? $('input[name="initial_bid"]').val() : val;
+      val = (val > min_payment) ? val : min_payment;
+      return val;
+    }
+  };
+  formValidator.messages.bid = {min: 'Amount paid must be at least $' + min_bid};
+  formValidator.messages.upfront_percent = {min: 'Please enter a valid percentage (at least 10%)', max: 'Please enter a valid percentage'};
 
   $('form#application').validate(formValidator);
 
-  $('input[name="bid"]').keyup(function(ev)
+  function calculate_upfront()
   {
-    var bid = $(this).val().replace(/,/g, '');
-    bid = parseFloat(bid);
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
+    var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
 
-    if (bid < 0)
+    bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
+    percent = (isNaN(percent) || (percent < min_percent)) ? min_percent : percent;
+    payment = (percent / 100) * bid;
+
+    if (payment < min_payment)
+    {
+      payment = min_payment;
+      percent = (payment / bid) * 100;
+    }
+
+    notsuck($('input[name="upfront_percent"]').val(Math.round(percent)));
+    notsuck($('input[name="upfront_payment"]').val(payment.toFixed(2)));
+  }
+
+  $('input[name="bid"]').keyup(function(ev) {
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    if (bid <= 0)
     {
       var initial_bid = $('input[name="initial_bid"]').val() * 1;
       $('input[name="bid"]').val(initial_bid).keyup();
@@ -26,59 +59,44 @@ $(function(){
     var paymentTail = $('input[name="job-payment-tail"]').val();
     $('div#htw-fee').html('$'+htw_fee.toFixed(2)+paymentTail);
     $('div#paid-to-contractor').html('$'+paid.toFixed(2)+paymentTail);
-    var prc = $('input[name="upfront_percent"]').val();
-    if (prc > 0)
-      $('input[name="upfront_percent"]').keyup();
-    else
-      $('input[name="upfront_payment"]').keyup();
-  }).keyup();
-
-  function calculate_upfront()
-  {
+  }).change(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
-    var amount = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
+    $('input[name="bid"]').val(bid.toFixed(2));
 
-    if (bid > 0)
+    if (bid >= min_bid)
     {
-      if (isNaN(amount) || (amount < 0))
-      {
-        notsuck($('input[name="upfront_percent"]').val(0));
-        notsuck($('input[name="upfront_payment"]').val(0));
-        return;
-      }
-      else if (amount > bid)
-      {
-        notsuck($('input[name="upfront_percent"]').val(100));
-        notsuck($('input[name="upfront_payment"]').val(bid));
-        return;
-      }
-
-      var prc = ($('input[name="upfront_percent"]').val() / bid) * 100;
-      if (!isNaN(prc))
-      {
-        $('input[name="upfront_percent"]').val(Math.ceil(prc).toFixed(0));
-      }
-
-    }
-    else
-    {
-      // infinity -> we should always set the upfront payment to 0
-      $('input[name="upfront_percent"]').val(0).keyup();
+      calculate_upfront();
     }
 
-  }
-
-  $('input[name="upfront_percent"]').keyup(function(ev)
-  {
-    var amount = ( $(this).val() / 100 ) * $('input[name="bid"]').val().replace(/,/g, '');
-    $('input[name="upfront_payment"]').val(amount.toFixed(2));
-
-    calculate_upfront();
   });
 
-  $('input[name="upfront_payment"]').keyup(function(ev)
-  {
-    calculate_upfront();
+  $('input[name="upfront_percent"]').keyup(function(ev) {
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
+
+    if ((bid >= min_bid) && (percent >= min_percent) && (percent <= 100))
+    {
+      calculate_upfront();
+    }
+
+  });
+
+  $('input[name="upfront_payment"]').keyup(function(ev) {
+    var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
+    var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
+
+    bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
+    payment = (isNaN(payment)) ? min_payment : payment;
+
+    if ((bid >= min_bid) && (payment >= min_payment) && (payment <= bid))
+    {
+      var percent = (payment / bid) * 100;
+      $('input[name="upfront_percent"]').val(Math.round(percent));
+    }
+
+  }).change(function(ev) {
+    var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
+    $('input[name="upfront_payment"]').val(payment.toFixed(2));
   });
 
   $('input.help').tooltip({position:"center right", offset: [0,10]});
