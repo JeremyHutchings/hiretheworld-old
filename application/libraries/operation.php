@@ -40,9 +40,11 @@ class Operation
     $ledger = $this->ci->load->model_temp('ledger');
     $paymentMethod = $this->ci->load->model_temp('paymentmethod');
     $invoice = $this->ci->load->model_temp('invoice');
+    $system_project = $this->ci->load->model_temp('systemproject');
     $ledger->clear();
     $paymentMethod->clear();
     $invoice->clear();
+    $system_project->clear();
 
     $global_project_id = $contest->project_get_project_id();
 
@@ -52,6 +54,7 @@ class Operation
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->setCreated();
     $invoice->save();
 
 
@@ -92,14 +95,17 @@ class Operation
     if( !ledger::fundProject($contest->amount(), $contest->owner_id, $global_project_id, null, 'Payment to start design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
-      return false;
+      return array('status' => false,'confidence' => false);
     }
     else
     {
       // And put the prize amounts back in the project account
       $amount = $contest->combinedPrizeAmounts() - $contest->combinedPrizeAmounts() * project::$_TOURNEY_PERCENT;
       $transaction_ids += ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account');
-      return true;
+
+      $confidence = $system_project->paymentConfidenceFromLedger( $global_project_id, config_item('sites')->designtourney, $transaction_ids);
+
+      return array('status' => true,'confidence' => $confidence);
     }
   }
 
@@ -134,17 +140,18 @@ class Operation
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->setCreated();
     $invoice->save();
 
     // Transfer the extension fee from the project account to HTW
-    $transaction_ids += ledger::transfer( $contest->extensionFee(), $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['options'], null, null, 'Extension fee for '.$contest->name, $invoice->id );
+    $transaction_ids += ledger::transfer( $contest->extensionFee(true), $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['options'], null, null, 'Extension fee for '.$contest->name, $invoice->id );
 
     // Transfer the extension tax from the project account to HTW
     if( $contest->tax('extension_tax') > 0 )
         $transaction_ids += ledger::transfer( $contest->tax('extension_tax'), $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['taxes'], null, null, 'Extension tax for '.$contest->name, $invoice->id );
 
     // Now fund the project account with the total for extension `
-    $amount = $contest->extensionFee() + $contest->tax('extension_tax');
+    $amount = $contest->extensionFee(true) + $contest->tax('extension_tax');
     if( !ledger::fundProject($amount, $contest->owner_id, $global_project_id, null, 'Payment to extend design contest '.$contest->name, $invoice->id, null, true, $payment_info) )
     {
       ledger::reverseTransactionIds( $transaction_ids );
@@ -186,6 +193,7 @@ class Operation
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->setCreated();
     $invoice->save();
 
     // Transfer each paid feature from the project account to HTW
@@ -213,6 +221,70 @@ class Operation
     }
     else
       return true;
+  }
+
+  /**
+   * [addDCPrizes description]
+   * @param [type] $contest      [description]
+   * @param [type] $prizes       [description]
+   * @param [type] $payment_info [description]
+   */
+  public function addDCPrizes( $contest, $prizes, $payment_info = null)
+  {
+    $return = true;
+    $transaction_ids = array();
+
+    $ledger = $this->ci->load->model_temp('ledger');
+    $paymentMethod = $this->ci->load->model_temp('paymentmethod');
+    $invoice = $this->ci->load->model_temp('invoice');
+    $ledger->clear();
+    $paymentMethod->clear();
+    $invoice->clear();
+
+    $global_project_id = $contest->project_get_project_id();
+
+
+    // There is going to be an invoice for this operation, so lets
+    // create that invoice
+    $invoice->modified = date('Y-m-d H:i:s');
+    $invoice->user_id = $contest->owner_id;
+    $invoice->project_id = $global_project_id;
+    $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
+    $invoice->setCreated();
+    $invoice->save();
+
+    $total = 0;
+    $tax = 0;
+
+    // Transfer each prize amount from the project account to HTW
+    foreach( $prizes as $prize )
+    {
+      if( is_numeric($prize) )
+      {
+        $new_amount = abs($prize) - $prize->amount * project::$_TOURNEY_PERCENT;
+        $total += $prize; // ?
+        $transaction_ids += ledger::transfer( $new_amount , $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['prize'], null, null, 'Prize for '.$contest->name, $invoice->id );
+        $tax += $prize * $contest->taxRate();
+      }
+    }           
+
+    // Transfer the features tax from the project account to HTW
+    if( $tax > 0 )
+        $transaction_ids += ledger::transfer( $tax, $contest->owner_id, $global_project_id, ledger::$_TYPE['default'], null, null, null, ledger::$_TYPE['taxes'], null, null, 'Features tax for '.$contest->name, $invoice->id );
+
+    // Now fund the project account with the total amount for the prizes + the tax
+    if( !ledger::fundProject( ($total+$tax) , $contest->owner_id, $global_project_id, null, 'Payment to add prizes to design contest ' . $contest->name, $invoice->id, null, true, $payment_info) )
+    {
+      ledger::reverseTransactionIds( $transaction_ids );
+      return false;
+    }
+    else
+    {
+      $amount = $total - $total * project::$_TOURNEY_PERCENT;
+      $transaction_ids += ledger::addCredits($amount, $contest->owner_id, $global_project_id, null, 'Transfering prizes to the project account');
+
+      return true;
+    }
   }
 
   /**

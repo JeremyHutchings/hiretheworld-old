@@ -1276,9 +1276,9 @@ class Project extends BaseProject
    *
    * @return integer
    */
-  public function extensionFee()
+  public function extensionFee($forced = false)
   {
-    if($this->extended)
+    if($this->extended or $forced)
       return self::$_EXTENSION_FEE;
     else
       return 0;
