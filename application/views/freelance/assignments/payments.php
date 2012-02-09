@@ -248,7 +248,7 @@
           <td class="t-action"><?= $action_field ?></td>
           <td class="t-money"><?= $escrow_amount_field ?></td>
           <td class="t-money"><?= $paid_amount_field ?></td>
-          <td class="t-expand"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
+          <td class="t-expand<?= ($this->auth_user->owns($job) && ($invoice->amt_tax == 0)) ? ' hidden' : '' ?>"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
         </tr>
       <?
         } // foreach ($transaction_pairs)
