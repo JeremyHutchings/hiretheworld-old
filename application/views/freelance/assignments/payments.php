@@ -76,8 +76,10 @@
                 }
                 elseif ($invoice->isAction('flag_disputed'))
                 {
+                  $action2 = $action_field;
                   $action_field = '';
-                  $action = 'Disputed';
+
+                  $action = 'Dispute Raised';
                   $action_icon = 'pending';
                 }
                 else
@@ -93,8 +95,11 @@
 
                 if ($invoice->isAction('flag_disputed'))
                 {
-                  $action2 = 'Disputed';
-                  $action2_icon = 'pending';
+                  $action2 = $action_field;
+                  $action_field = '';
+
+                  $action = 'Disputed Raised';
+                  $action_icon = 'pending';
                 }
 
               }
