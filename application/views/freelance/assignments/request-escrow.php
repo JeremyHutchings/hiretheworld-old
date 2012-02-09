@@ -7,7 +7,7 @@
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
     <div class="span-15 prepend-top last">
-      <?= form_label('Total Amount:', '', array('class'=>'span-4 last align-right')) ?>
+      <?= form_label('Amount into Escrow:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">
@@ -18,14 +18,15 @@
     </div>
 
     <div class="span-15 last fee-detail">
-      <span class="span-4 last align-right">- Fee:</span>
+      <span class="span-4 last align-right">- 10% Success Fee:</span>
       <span class="span-2-5 align-right bold" id="fee-amount"><?= money(0) ?></span>
+      <a href="#" id="fee-help" class="zenhelp" title="This fee allows us to maintain the site and to bring in more work and more clients for you and your business."></a>
     </div>
 
     <hr class="span-7 prepend-1" />
 
     <div class="span-15 append-bottom last">
-      <?= form_label('Freelancer Amount:', '', array('class'=>'span-4 last align-right')) ?>
+      <?= form_label('Paid to You:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">
