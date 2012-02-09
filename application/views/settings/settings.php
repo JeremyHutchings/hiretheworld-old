@@ -11,6 +11,12 @@
     <?= form_input('company_name', $this->auth_user->company_name, 'maxlength = "50"') ?>
   </div>
   <? endif ?>
+  <? if ( !$this->auth_user->hasRole('Client') and !$this->auth_user->hasRole('Provider') ): ?>
+  <div class = "span-19 last prepend-top ">
+    <?= form_label('Username:', 'user_name') ?>
+    <?= form_input('user_name', $this->auth_user->user_name, 'maxlength = "25"') ?>
+  </div>
+  <? endif ?>
   <div class = "span-19 last prepend-top">
     <?= form_label('First Name:', 'first_name') ?>
     <?= form_input('first_name', $this->auth_user->first_name, 'maxlength = "50"') ?>

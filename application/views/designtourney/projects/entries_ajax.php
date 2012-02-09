@@ -22,10 +22,10 @@
           <ul class="list" id="list<?= $i ?>">
             <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), null) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
-              <? $bucket = $entry->project()->thumbsBucket() ?>
+              <? $bucket = $project->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
               <? $rel = get_link($container, $bucket.'/'.$entry->name()) ?>
-              <? $rel_small = get_link($container, $entry->project()->thumbsBucket('small').'/'.$entry->name()) ?>
+              <? $rel_small = get_link($container, $project->thumbsBucket('small').'/'.$entry->name()) ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd" style="height: 1px"></div>
                 <div class="bd font-dark">
@@ -45,7 +45,7 @@
                     <? if ( !$project->status('Complete') and $project->ended() and !$entry->isWinner() ): ?>
                       [ <a href="#" class="winner">winner</a> ]
                     <? elseif ( $project->ended() and $entry->isWinner() ): ?>
-                      Winner # <?= $entry->rank() ?>
+                      Winner # <?= $entry->winner_rank ?>
                     <? endif ?>
                     <?= form_hidden('entry_id', $entry->id) ?>
                   </div>
@@ -54,18 +54,7 @@
                     <li class="rating-div">
                       <? if ( $entry->isWinner() ): ?>
                         <div class="font-dark last">
-                          Winner <?= $entry->isWinner() ?>
-                          <!--<? if ($this->auth_user->owns($project)): ?>
-                          <p>
-                            <a href = "<?= site_url('designtourney/projects/wrapup/'.$project->id.'/#prize-'.$entry->isWinner(), true) ?>">
-                            <? if (!$entry->winner()->confirmed): ?>
-                              Download Files
-                            <? elseif (!$project->status('Complete') && ($entry->winner()->requiresRating() and !$this->auth_user->rated($entry->winner()))): ?>
-                              Give Feedback
-                            <? endif ?>
-                            </a>
-                          </p>
-                          <? endif ?>-->
+                          Winner <?= $entry->winner_rank ?>
                         </div>
                       <? elseif ($entry->rating >= -1 && !$entry->deleted && !$entry->withdrawn): ?>
                         <? for ( $k = 1; $k <= 5; $k++ ): ?>
@@ -98,10 +87,10 @@
           <ul class="list" id="list<?= $i ?>" <?= $i == -1 ? 'style="display: none"' : '' ?>>
             <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0)) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
-              <? $bucket = $entry->project()->thumbsBucket() ?>
+              <? $bucket = $project->thumbsBucket() ?>
               <? $container = $this->config->item('container_bucket') ?>
               <? $rel = get_link($container,$bucket.'/'.$entry->name()) ?>
-              <? $rel_small = get_link($container,$entry->project()->thumbsBucket('small').'/'.$entry->name()) ?>
+              <? $rel_small = get_link($container, $project->thumbsBucket('small').'/'.$entry->name()) ?>
               <li id="li-<?= $entry->id ?>" class="entries-block-rating <?= $entry->isWinner() ? 'winner' : '' ?>">
                 <div class="hd" style="height: 1px"></div>
                 <div class="bd">
@@ -126,9 +115,9 @@
                   <? endif ?>
                   <ul class="list-items <?= $entry->rating > 0 ? 'hidden' : '' ?>">
                     <li class="rating-div">
-                      <? if ( $entry->isWinner() ): ?>
+                      <? if( $entry->isWinner() ): ?>
                         <div class="font-dark last">
-                          Winner <?= $entry->isWinner() ?>
+                          Winner <?= $entry->winner_rank ?>
                         </div>
                       <? elseif ($entry->rating >= -1 && !$entry->deleted && !$entry->withdrawn): ?>
                         <? for( $k = 1; $k <= 5; $k++ ): ?>
@@ -165,7 +154,7 @@
             <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
               <ul class="list-items">
                 <li class="num-div <?= $project->winnersSelected() ? 'closed-contests-num-div' : '' ?>">
-                  <? $bucket = $entry->project()->thumbsBucket() ?>
+                  <? $bucket = $project->thumbsBucket() ?>
                   <? $container = $this->config->item('container_bucket') ?>
                   <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png') : get_link($container, $bucket.'/'.$entry->name()) ?>
                   <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : site_url('designtourney/entries/view/'.$entry->id) ?>
@@ -208,7 +197,7 @@
             </div>
             <div class="bd">
               <? $name = strtolower($project->projectType()->_html->name) ?>
-              <? if( $entry->rank() ): ?>
+              <? if( $entry->isWinner() ): ?>
                 <? $ratingDescription = 'Best '.$name.' design' ?>
               <? elseif( $entry->rating == 5 ): ?>
                 <? $ratingDescription = 'Amazing '.$name.' design' ?>
@@ -265,7 +254,7 @@
                   <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
                   <li class="rating-div">
                     <? if ( $entry->isWinner() ): ?>
-                      <div class="font-dark last">Winner <?= $entry->isWinner() ?></div>
+                      <div class="font-dark last">Winner <?= $entry->winner_rank ?></div>
                     <? elseif ($entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                       <? for ( $k = 1; $k <= 5; $k++ ): ?>
                         <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star"') ?>
