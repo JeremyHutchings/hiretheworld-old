@@ -1076,14 +1076,30 @@ class Assignments extends CI_Controller
     $pending_escrow = Ledger::summary($employer_id, $project_id, false, Ledger::$_STATUS['pending'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
     $pending_escrow = $this->totalAmountParts($assignment, $pending_escrow->credit);
 
+    $escrow_ok = true;
     if (Ledger::gt($pending_escrow->raw, 0))
     {
       // cancel out pending escrow deposits first
       $tx_ids = Ledger::x_listTransactionIds($employer_id, null, $employer_id, $project_id, false, false, Ledger::$_STATUS['pending'], null, false, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
       Ledger::reverseTransactionIds($tx_ids);
 
-      $this->addEscrowFunds($this->assignment, $pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true);
+      $escrow_ok = $this->addEscrowFunds($this->assignment, $pending_escrow->raw, 'consolidating pending escrow funding and transferring to freelancer', $invoice_id, $parent_id, true);
       Ledger::withdrawProject($pending_escrow->escrow, $freelancer_id, $project_id, null, $note, $invoice_id, $parent_id);
+    }
+
+    if (($escrow_ok === false) && Ledger::ge($pending_escrow->raw, self::$_MIN_IMMEDIATE_AMOUNT))
+    {
+      // payment failed - not handled well here
+      $invoice->setStatus(Ledger::$_STATUS['cancelled']);
+      $invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
+      $invoice->save();
+
+      $this->session->set_usermsg(4, 'Payment failed');
+    }
+    elseif ($escrow_ok)
+    {
+      // payment completed
+      $invoice->setStatus(Ledger::$_STATUS['completed']);
     }
 
     // release final payment in invoice
