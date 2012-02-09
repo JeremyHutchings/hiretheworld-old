@@ -38,13 +38,6 @@ function pushEvent(event, param)
         _kmq.push(['record', 'Post Project', JSON.stringify(param)]);
         break;
 
-      // Shares a Contest
-      case "Share a Contest":
-        //alert(JSON.stringify(param));
-        _gaq.push(['_trackEvent', , ]);
-        _kmq.push(['record', '', JSON.stringify(param)]);
-        break;
-
       // Votes on a Contest
       case "Vote for Entry":
         //alert(JSON.stringify("Voted"));
@@ -62,7 +55,7 @@ function pushEvent(event, param)
       // Pays us Money
       case "Payment":
         //alert(JSON.stringify(param));
-        _gaq.push(['_trackEvent', 'Payment', param['Type'], param['Subtype'], param['Amount']);
+        _gaq.push(['_trackEvent', 'Payment', param['Type'], param['Subtype'], param['Amount']]);
         _kmq.push(['record', 'Payment', JSON.stringify(param)]);
         //_kmq.push(['record', 'Billed', JSON.stringify(param)]);
         break;
