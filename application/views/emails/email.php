@@ -38,7 +38,7 @@
             </table>
           </div>
           <p><em>This message was sent automatically. Please do not reply to this message.</em>
-          <br/>You can change your <a href="<?= HTW.'notifications/settings' ?>">notification settings</a> by logging into your account and going to your notification settings.</p>
+          <br/>You can change your <a href="<?= HTW.'settings' ?>">notification settings</a> by logging into your account and going to your notification settings.</p>
         <? endif ?>
       </div>
     </div>

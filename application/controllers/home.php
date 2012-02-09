@@ -43,16 +43,8 @@ class Home extends CI_Controller {
         exit;
       }
 
-      //email test REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE
-        $this->load->helper('email');
-        $data['user']->email_address = 'jordon.phillips@hiretheworld.com';
-        $data['view'] = 'emails/tips';
-        $data['subject'] = 'test';
-        sendEmail($data, false);
-      //email test REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE REMOVE
-
       if( $this->auth_user->hasRole('provider')
-       and !$this->auth_user->hasRole('client')
+       and !$this->auth_user->hasRole('client') 
        and $this->auth_user->mustSee('complete_subscription') )
       {
         $this->showFreelanceSubscription();
@@ -173,7 +165,7 @@ class Home extends CI_Controller {
     $data['assets'] = get_assets('home/contactUs');
     $data['page_title'] ='Contact Us';
     $data['page_description'] = 'Contact us through our community or our helpdesk';
-
+    
     // If we're on production use the secure connection
     if( ENVIRONMENT == 'production' )
       $data['captcha'] = $this->recaptcha->get_html('en', true);
