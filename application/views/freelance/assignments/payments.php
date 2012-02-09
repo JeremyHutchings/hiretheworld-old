@@ -31,6 +31,8 @@
           $escrow_amount = 0;
           $paid_amount = 0;
 
+          $hide_expand = false;
+
           $action_type = 'undefined';
           if ($invoice->isAction('fr_escrow'))
           {
@@ -181,6 +183,8 @@
               {
                 $action_href = 'href="' . site_url("invoice/{$invoice->payment_id}") . '"';
                 $action = "<a $action_href>$action</a>";
+
+                $hide_expand = true;
               }
 
               break;
@@ -220,6 +224,7 @@
                 if ($this->auth_user->owns($job))
                 {
                   $details[] = array('Taxes', $invoice->amt_tax);
+                  $hide_expand |= ($invoice->amt_tax == 0);
                 }
                 else
                 {
@@ -248,7 +253,7 @@
           <td class="t-action"><?= $action_field ?></td>
           <td class="t-money"><?= $escrow_amount_field ?></td>
           <td class="t-money"><?= $paid_amount_field ?></td>
-          <td class="t-expand<?= ($this->auth_user->owns($job) && ($invoice->amt_tax == 0)) ? ' hidden' : '' ?>"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
+          <td class="t-expand<?= ($hide_expand) ? ' hidden' : '' ?>"><img src="<?= site_url("application/images/icon/expand.png") ?>" class="expand-button"><img src="<?= site_url("application/images/icon/collapse.png") ?>" class="collapse-button hidden"></td>
         </tr>
       <?
         } // foreach ($transaction_pairs)

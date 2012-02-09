@@ -67,7 +67,8 @@
           <?= form_input('amount_number', ($amount_unpaid > 0) ? str_replace('$', '', money($amount_unpaid)) : 0, 'class="forget required"') ?>
           <?= form_hidden('amount', $amount_unpaid) ?>
           <a href="#" id="final-payment-help" class="zenhelp" title="The amount suggested in the 'Final Payment' field will pay out everything left in the contract terms."></a>
-          <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.  The unpaid amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span></span></div>
+          <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
+          <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span>
           <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
         </div>
       </div>
