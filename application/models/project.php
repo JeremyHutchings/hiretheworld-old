@@ -1761,7 +1761,7 @@ class Project extends BaseProject
    */
   public function feedback( $user_id, $source_id )
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return false;
     $ratings = array();
     if( $this->owner_id == $user_id )
@@ -2172,6 +2172,22 @@ class Project extends BaseProject
           WHERE p.id = ' . $this->id ;
 
     return $this->db->query($query)->row()->type;
+  }
+
+  /**
+   * Gets the contest type name from the database
+   *
+   * @param void
+   * @return string contest type name
+   */
+  public function getContestTypeName()
+  {
+    $query = 'SELECT pt.`name` FROM categories c
+        INNER JOIN dt_project_types pt ON pt.category_id = c.id
+        INNER JOIN dt_projects p ON p.project_type_id = pt.id
+          WHERE p.id = ' . $this->id ;
+
+    return $this->db->query($query)->row()->name;
   }
 
   /**
