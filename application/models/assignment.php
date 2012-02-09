@@ -283,6 +283,7 @@ class Assignment extends BaseProject
    */
   public function taxRate()
   {
+    //return 0;
     return $this->application()->terms()->taxRate();
   }
 

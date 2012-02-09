@@ -7,19 +7,18 @@
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
     <div class="span-15 prepend-top last">
-      <?= form_label('Total Amount:', '', array('class'=>'span-4 last align-right')) ?>
+      <?= form_label('Amount into Escrow:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
-        <div class="unpaid-warning hidden"><span>Warning: This amount exceeds the remaining budget for this project.  The unfunded amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->raw + $ledger->escrow_payment_overlap->raw) ?></span></span></div>
+        <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
         <div class="hint">minimum escrow amount is $10.00</div>
+        <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($ledger->diff_total->raw + $ledger->escrow_payment_overlap->raw) ?></span>
       </div>
     </div>
 
-    <hr class="span-7 prepend-1" />
-
-    <div class="span-15 last">
+    <div class="span-15 last hidden">
       <?= form_label('Freelancer Amount:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
@@ -33,12 +32,13 @@
       <span class="span-2-5 align-right bold" id="fee-amount"><?= money(0) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last tax-detail hidden">
+    <div class="span-15 prepend-top last tax-detail<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">+ Tax:</span>
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money(0) ?></span>
+      <a href="#" id="contract-help" class="zenhelp" title="Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to contractors. <a href=&quot;http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes&quot; target=&quot;_blank&quot;>Click here to learn more</a>."></a>
     </div>
 
-    <div class="span-15 prepend-top last fee-tax-detail<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+    <div class="span-15 prepend-top last fee-tax-detail hidden">
       <span class="span-4 last align-right">+ Fee + Tax:</span>
       <span class="span-2-5 align-right bold" id="fee-tax-amount"><?= money(0) ?></span>
       <a href="#" class="span-2-5 align-right" id="fee-tax-detail">(details)</a>
@@ -46,7 +46,7 @@
 
     <hr class="span-7 prepend-1" />
 
-    <div class="span-15 append-bottom last">
+    <div class="span-15 append-bottom last<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-amount"><?= money(0) ?></span>
     </div>
