@@ -527,7 +527,6 @@ abstract class BaseFacebook
    * @return string The URL for the logout flow
    */
   public function getLoginStatusUrl($params=array()) {
-    var_dump($params);exit;
     return $this->getUrl(
       'www',
       'extern/login_status.php',
