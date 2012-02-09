@@ -6,8 +6,8 @@
         <th class="t-date">Date</th>
         <th class="t-description">Description</th>
         <th class="t-action">Action</th>
-        <th class="t-money">Escrow In</th>
-        <th class="t-money">Paid Out</th>
+        <th class="t-money">Deposited</th>
+        <th class="t-money">Released</th>
         <th class="t-expand">&nbsp;</th>
         <th class="t-filler">&nbsp;</th>
       </tr>';
@@ -37,7 +37,7 @@
             $action_type = 'Escrow';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
             $action_approve = 'Fund Escrow';
-            $action_cancel = 'Cancel Escrow Request';
+            $action_cancel = 'Cancel';
             $action_final = 'Escrow';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : ' deposit';
           }
@@ -46,12 +46,12 @@
             $action_type = 'Release';
             $action_type .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
             $action_approve = 'Release Escrow';
-            $action_cancel = 'Cancel Release Request';
+            $action_cancel = 'Cancel';
             $action_final = 'Release';
             $action_final .= ($invoice->isAction('rel_freelancer')) ? ' request' : '';
           }
 
-          $description_action = $action_type . ' of ' . money($invoice->rawTotal());
+          $description_action = money($invoice->rawTotal()) . ' ' . $action_type;
 
           $description = '<div class="description-action">' . $description_action . '</div>';
           $description .= '<div class="description-note">' . $note . '</div>';
@@ -217,9 +217,15 @@
                 $details = array();
 
                 // show detail lines
-                $details[] = array('Payment to Freelancer', $invoice->amt_freelancer);
-                $details[] = array('HiretheWorld fee', $invoice->amt_htw);
-                $details[] = array('Taxes', $invoice->amt_tax);
+                if ($this->auth_user->owns($job))
+                {
+                  $details[] = array('Taxes', $invoice->amt_tax);
+                }
+                else
+                {
+                  $details[] = array('Paid to You', $invoice->amt_freelancer);
+                  $details[] = array('HiretheWorld fee', $invoice->amt_htw);
+                }
 
                 foreach ($details as $detail)
                 {
