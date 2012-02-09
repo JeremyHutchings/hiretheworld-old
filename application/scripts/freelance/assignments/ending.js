@@ -1,4 +1,8 @@
 $(function(){
+  // check job type on load
+  var job_type = $('#job-type');
+  job_type = (job_type.length) ? job_type.html() : false;
+
   $('input.rating').rating({
     required: true,
     callback: function(value, link) {
@@ -102,6 +106,12 @@ $(function(){
 
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
+
+    // don't need to warn if not fixed
+    if (job_type != 'f')
+    {
+      return;
+    }
 
     // warn if total_charge > unpaid amount
     var unpaid_amount = $('input[name="amount-unpaid-warn"]').val();
