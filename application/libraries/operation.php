@@ -50,7 +50,7 @@ class Operation
 
     // There is going to be an invoice for this operation, so lets
     // create that invoice
-    $invoice->modified = date('Y-m-d H:i:s');
+    $invoice->setModified();
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
@@ -136,7 +136,7 @@ class Operation
 
     // There is going to be an invoice for this operation, so lets
     // create that invoice
-    $invoice->modified = date('Y-m-d H:i:s');
+    $invoice->setModified();
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
@@ -189,7 +189,7 @@ class Operation
 
     // There is going to be an invoice for this operation, so lets
     // create that invoice
-    $invoice->modified = date('Y-m-d H:i:s');
+    $invoice->setModified();
     $invoice->user_id = $contest->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Design Contest fee for "'.$contest->name.'"';
@@ -359,7 +359,7 @@ class Operation
       $budgetType->read( $job->budget_type_id );
       // There is going to be an invoice for this operation, so lets
       // create that invoice
-      $invoice->modified = date('Y-m-d H:i:s');
+      $invoice->setModified();
       $invoice->user_id = $job->owner_id;
       $invoice->project_id = $global_project_id;
       $invoice->note = 'Job Posting fee for "'.$job->title.'"';
@@ -456,10 +456,9 @@ class Operation
 
     $global_project_id = $assignment->project_get_project_id();
 
-
     // There is going to be an invoice for this operation, so lets
     // create that invoice
-    $invoice->modified = date('Y-m-d H:i:s');
+    $invoice->setModified();
     $invoice->user_id = $assignment->job()->owner_id;
     $invoice->project_id = $global_project_id;
     $invoice->note = 'Credit transfer for assignment "'.$assignment->application()->provider_title.'"';
@@ -491,6 +490,74 @@ class Operation
     }
     else
       return true;
+  }
+
+  /**
+   * break down a raw amount into escrow, fee, and taxes
+   *
+   * Passing all amounts through this function ensures consistent
+   * rounding.
+   *
+   * The raw amount is the total amount including fees, but before
+   * taxes.
+   *
+   * Return an object with members: htw amount, escrow amount, tax,
+   * total amount, raw amount.
+   *
+   * @param object (assignment model)
+   * @param float
+   * @return object
+   */
+  public static function rawFRAmountParts($assignment, $raw_amount)
+  {
+    // split raw amount into:
+    // - amount for htw
+    // - amount that goes into escrow
+    // - tax
+    $raw_amount = Ledger::roundExternal($raw_amount);
+    $htw_percentage = $assignment->feeRate();
+    $tax_rate = $assignment->taxRate();
+
+    $htw_amount = Ledger::roundExternal($htw_percentage * $raw_amount);
+    $freelancer_amount = Ledger::roundExternal($raw_amount - $htw_amount);
+    $tax = Ledger::roundExternal($htw_amount * $tax_rate);
+    $total_amount = Ledger::roundExternal($htw_amount + $freelancer_amount + $tax);
+
+    // build return object
+    return
+      (object)array(
+        'htw' => $htw_amount,
+        'freelancer' => $freelancer_amount,
+        'tax' => $tax,
+        'total' => $total_amount,
+        'raw' => $raw_amount,
+      );
+  }
+
+  /**
+   * break down a total amount into escrow, fee, and taxes
+   *
+   * Passing all amounts through this function ensures consistent
+   * rounding.  Using the rawFRAmountParts function is preferable
+   * because the raw number is the one passed into the system from the
+   * user.
+   *
+   * The total amount is the amount after taxes and fees.
+   *
+   * Return an object with members: htw amount, escrow amount, tax,
+   * total amount, raw amount.
+   *
+   * @param object (assignment model)
+   * @param float
+   * @return object
+   */
+  public static function totalFRAmountParts($assignment, $total_amount)
+  {
+    $htw_percentage = $assignment->feeRate();
+    $tax_rate = $assignment->taxRate();
+
+    $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
+    return self::rawFRAmountParts($assignment, $raw_amount);
   }
 
 }

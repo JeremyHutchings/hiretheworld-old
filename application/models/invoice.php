@@ -4,7 +4,7 @@
  *
  * Stores invoices by user and project id.
  *
- * Requires the ledger model to be loaded.
+ * Requires the ledger model and operation library to be loaded.
  *
  * @package Application
  * @subpackage Models
@@ -232,19 +232,12 @@ class Invoice extends BaseModel
     // - amount for htw
     // - amount that goes into escrow
     // - tax
-    $raw_amount = Ledger::roundExternal($raw_amount);
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
+    $amounts = Operation::rawFRAmountParts($assignment, $raw_amount);
 
-    $htw_amount = Ledger::roundExternal($htw_percentage * $raw_amount);
-    $escrow_amount = Ledger::roundExternal($raw_amount - $htw_amount);
-    $tax = Ledger::roundExternal($htw_amount * $tax_rate);
-    $total_amount = Ledger::roundExternal($htw_amount + $escrow_amount + $tax);
-
-    $this->amt_freelancer = $escrow_amount;
-    $this->amt_htw = $htw_amount;
-    $this->amt_tax = $tax;
-    $this->amt_total = $total_amount;
+    $this->amt_freelancer = $amounts->freelancer;
+    $this->amt_htw = $amounts->htw;
+    $this->amt_tax = $amounts->tax;
+    $this->amt_total = $amounts->total;
 
     if ($autoset)
     {
@@ -269,11 +262,8 @@ class Invoice extends BaseModel
    */
   public function setTotalAmount($assignment, $total_amount, $autoset = true)
   {
-    $htw_percentage = $assignment->feeRate();
-    $tax_rate = $assignment->taxRate();
-
-    $raw_amount = $total_amount / (1 + ($tax_rate * $htw_percentage));
-    return $this->setRawAmount($assignment, $raw_amount, $autoset);
+    $amounts = Operation::totalFRAmountParts($assignment, $total_amount);
+    return $this->setRawAmount($assignment, $amounts->raw, $autoset);
   }
 
   /**
