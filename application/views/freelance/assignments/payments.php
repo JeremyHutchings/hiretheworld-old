@@ -22,11 +22,12 @@
           $modified = $invoice->modified;
           $note = $invoice->_html->note;
 
-          $action_field = '';
           $action = '';
           $action_icon = '';
+          $action_field = '';
           $action2 = '';
           $action2_icon = '';
+          $action2_field = '';
 
           $escrow_amount = 0;
           $paid_amount = 0;
@@ -76,7 +77,7 @@
                 }
                 elseif ($invoice->isAction('flag_disputed'))
                 {
-                  $action2 = $action_field;
+                  $action2_field = $action_field;
                   $action_field = '';
 
                   $action = 'Dispute Raised';
@@ -95,7 +96,7 @@
 
                 if ($invoice->isAction('flag_disputed'))
                 {
-                  $action2 = $action_field;
+                  $action2_field = $action_field;
                   $action_field = '';
 
                   $action = 'Disputed Raised';
@@ -211,6 +212,10 @@
             $action2_icon = 'null';
             $action_class = "class = \"icon-{$action2_icon}-small\"";
             $action_field .= "<strong $action_class>$action2</strong>";
+          }
+          elseif (!empty($action2_field))
+          {
+            $action_field .= $action2_field;
           }
 
           $escrow_amount_field = (empty($escrow_amount)) ? '&nbsp;' : money($escrow_amount);
