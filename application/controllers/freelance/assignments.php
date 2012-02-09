@@ -1756,9 +1756,9 @@ class Assignments extends CI_Controller
       $data['view'] = 'emails/freelance-dispute-generic';
       sendEmail($data, false);
 
-      $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
+      $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
 
-      redirect('freelance/assignments/view/' . $this->assignment->id);
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
     }
     else
     {
@@ -1828,9 +1828,9 @@ class Assignments extends CI_Controller
       $data['view'] = 'emails/freelance-dispute-generic';
       sendEmail($data, false);
 
-      $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
+      $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
 
-      redirect('freelance/assignments/view/' . $this->assignment->id);
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
     }
     else
     {
@@ -1876,9 +1876,9 @@ class Assignments extends CI_Controller
 
       sendEmail($data, false);
 
-      $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
+      $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
 
-      redirect('freelance/assignments/view/' . $this->assignment->id);
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
     }
     else
     {
