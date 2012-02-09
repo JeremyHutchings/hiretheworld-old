@@ -7,6 +7,11 @@
     <div class="span-15 prepend-top last">
       <span class="span-4 last align-right">Amount into Escrow:</span>
       <span class="span-2-5 align-right bold" id="escrow-amount"><?= money($amounts->raw) ?></span>
+      <? $diff_total = (is_null($ledger->diff_total)) ? 0 : $ledger->diff_total->total ?>
+      <? if (($diff_total < 0) && $assignment->job()->isFixed()): ?>
+        <span class="unpaid-warning"><b>Warning</b>: Funding this amount will exceed the remaining budget for this project.</span>
+        <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($diff_total + $ledger->escrow_payment_overlap->total + $amounts->total) ?></span>
+      <? endif ?>
     </div>
 
     <div class="span-15 prepend-top last fee-detail hidden">
@@ -31,13 +36,6 @@
     <div class="span-15 append-bottom last<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
-      <?
-        $diff_total = (is_null($ledger->diff_total)) ? 0 : $ledger->diff_total->total;
-      ?>
-
-      <? if (($diff_total < 0) && $assignment->job()->isFixed()): ?>
-        <span class="unpaid-warning">Warning: This amount exceeds the remaining budget for this project.  The unfunded amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($diff_total + $ledger->escrow_payment_overlap->total + $amounts->total) ?></span></span>
-      <? endif ?>
     </div>
 
     <div class="span-17 last">

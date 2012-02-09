@@ -7,25 +7,27 @@
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
     <div class="span-15 prepend-top last">
-      <?= form_label('Total Amount:', '', array('class'=>'span-4 last align-right')) ?>
+      <?= form_label('Total to Release:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
-        <div class="unpaid-warning hidden"><span>Warning: This amount exceeds the remaining budget for this project.  The unpaid amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span></span></div>
+        <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
         <div class="hint">minimum payment amount is $1.00</div>
-      </div>
+        <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span>
+        </div>
     </div>
 
     <div class="span-15 last fee-detail">
-      <span class="span-4 last align-right">- Fee:</span>
+      <span class="span-4 last align-right">- 10% Success Fee:</span>
       <span class="span-2-5 align-right bold" id="fee-amount"><?= money(0) ?></span>
+      <a href="#" id="fee-help" class="zenhelp" title="This fee allows us to maintain the site and to bring in more work and more clients for you and your business."></a>
     </div>
 
     <hr class="span-7 prepend-1" />
 
     <div class="span-15 append-bottom last">
-      <?= form_label('Freelancer Amount:', '', array('class'=>'span-4 last align-right')) ?>
+      <?= form_label('Paid to You:', '', array('class'=>'span-4 last align-right')) ?>
       <span class="required-spacer-dollar-sign">*</span>
       <span class="dollar-sign">$</span>
       <div class="span-10">

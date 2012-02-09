@@ -12,8 +12,9 @@
       <span class="dollar-sign">$</span>
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
-        <div class="unpaid-warning hidden"><span>Warning: This amount exceeds the remaining budget for this project.  The unfunded amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($ledger->diff_total->raw + $ledger->escrow_payment_overlap->raw) ?></span></span></div>
+        <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
         <div class="hint">minimum escrow amount is $10.00</div>
+        <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($ledger->diff_total->raw + $ledger->escrow_payment_overlap->raw) ?></span>
       </div>
     </div>
 

@@ -5,8 +5,18 @@
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
     <div class="span-15 prepend-top last">
-      <span class="span-4 last align-right">Freelancer Amount:</span>
-      <span class="span-2-5 align-right bold" id="escrow-amount"><?= money($amounts->escrow) ?></span>
+      <span class="span-4 last align-right">Amount to Release:</span>
+      <span class="span-2-5 align-right bold" id="escrow-amount"><?= money($amounts->raw) ?></span>
+      <?
+        $proposed_freelancer = $ledger->proposed_freelancer->total - $amounts->total;
+        $diff_todate = (is_null($ledger->diff_todate)) ? 0 : $ledger->diff_todate->total;
+        $escrow_payment_overlap = ($ledger->summary->total < $proposed_freelancer) ? $ledger->summary->total : $proposed_freelancer;
+        $unpaid = $diff_todate - $ledger->pending->total - $escrow_payment_overlap - $ledger->proposed_employer->total;
+      ?>
+      <? if (($unpaid < $amounts->total) && $assignment->job()->isFixed()): ?>
+        <span class="unpaid-warning"><b>Warning</b>: Releasing this amount will exceed the remaining budget for this project.</span>
+        <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($unpaid) ?></span>
+      <? endif ?>
     </div>
 
     <div class="span-15 prepend-top last fee-detail hidden">
@@ -19,7 +29,7 @@
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money($amounts->tax) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last fee-tax-detail<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+    <div class="span-15 prepend-top last fee-tax-detail hidden">
       <span class="span-4 last align-right">+ Fee + Tax:</span>
       <span class="span-2-5 align-right bold" id="fee-tax-amount"><?= money($amounts->htw + $amounts->tax) ?></span>
       <a href="#" class="span-2-5 align-right" id="fee-tax-detail">(details)</a>
@@ -27,18 +37,9 @@
 
     <hr class="span-7 prepend-1" />
 
-    <div class="span-15 append-bottom last">
+    <div class="span-15 append-bottom last hidden">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
-      <?
-        $proposed_freelancer = $ledger->proposed_freelancer->total - $amounts->total;
-        $diff_todate = (is_null($ledger->diff_todate)) ? 0 : $ledger->diff_todate->total;
-        $escrow_payment_overlap = ($ledger->summary->total < $proposed_freelancer) ? $ledger->summary->total : $proposed_freelancer;
-        $unpaid = $diff_todate - $ledger->pending->total - $escrow_payment_overlap - $ledger->proposed_employer->total;
-      ?>
-      <? if (($unpaid < $amounts->total) && $assignment->job()->isFixed()): ?>
-        <span class="unpaid-warning">Warning: This amount exceeds the remaining budget for this project.  The unpaid amount is <span class="unpaid-warning-amount" id="unpaid-warning-amount"><?= money($unpaid) ?></span></span>
-      <? endif ?>
     </div>
 
     <div class="span-17 last">
@@ -63,7 +64,7 @@
     <? endif ?>
 
     <div class="span-15 prepend-top append-bottom">
-      <a class="action small last right" href="#" id="btn-submit">Release Payment</a>
+      <a class="action small last right" href="#" id="btn-submit">Release Escrow</a>
       <a class="action small silver right" href="<?= site_url('freelance/assignments/payments/' . $assignment->id) ?>">Cancel</a>
     </div>
 

@@ -140,7 +140,7 @@ $(function()
   // show unpaid warning if it is available (only happens on approval pages)
   if ($('.unpaid-warning:visible').length)
   {
-    feedbackPlacement($('.unpaid-warning'), $('#total-charge'), 'reminder');
+    feedbackPlacement($('.unpaid-warning'), $('#escrow-amount'), 'reminder');
   }
 
   // initialize memo counters
