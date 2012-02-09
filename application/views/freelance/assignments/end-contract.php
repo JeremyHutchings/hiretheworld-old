@@ -13,6 +13,7 @@
   </div>
 
   <form id="form" action="<?= site_url('freelance/assignments/endAssignment/'.$assignment->id) ?>" method="post">
+    <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
     <?= form_hidden('tax-rate', $assignment->taxRate()) ?>
     <?= form_hidden('initial-remaining', $amount_unpaid) ?>
