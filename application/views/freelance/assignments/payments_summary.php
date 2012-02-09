@@ -113,7 +113,7 @@
     <div class="escrow-amount">
       In Escrow: <?= money($in_escrow) ?>
     </div>
-    <? if ($show_escrow_buttons): ?>
+    <? if ($show_escrow_buttons && $this->auth_user->owns($job)): ?>
       <div class="withdraw-escrow-container">
         <? if ($in_escrow): ?>
           <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
