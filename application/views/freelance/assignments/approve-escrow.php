@@ -5,8 +5,8 @@
     <?= form_hidden('fee-rate', $assignment->feeRate()) ?>
 
     <div class="span-15 prepend-top last">
-      <span class="span-4 last align-right">Freelancer Amount:</span>
-      <span class="span-2-5 align-right bold" id="escrow-amount"><?= money($amounts->escrow) ?></span>
+      <span class="span-4 last align-right">Amount into Escrow:</span>
+      <span class="span-2-5 align-right bold" id="escrow-amount"><?= money($amounts->raw) ?></span>
     </div>
 
     <div class="span-15 prepend-top last fee-detail hidden">
@@ -14,12 +14,13 @@
       <span class="span-2-5 align-right bold" id="fee-amount"><?= money($amounts->htw) ?></span>
     </div>
 
-    <div class="span-15 prepend-top last tax-detail hidden">
+    <div class="span-15 prepend-top last tax-detail<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">+ Tax:</span>
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money($amounts->tax) ?></span>
+      <a href="#" id="tax-help" class="zenhelp" title="Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to contractors. <a href=&quot;http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes&quot; target=&quot;_blank&quot;>Click here to learn more</a>."></a>
     </div>
 
-    <div class="span-15 prepend-top last fee-tax-detail<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
+    <div class="span-15 prepend-top last fee-tax-detail hidden">
       <span class="span-4 last align-right">+ Fee + Tax:</span>
       <span class="span-2-5 align-right bold" id="fee-tax-amount"><?= money($amounts->htw + $amounts->tax) ?></span>
       <a href="#" class="span-2-5 align-right" id="fee-tax-detail">(details)</a>
@@ -27,7 +28,7 @@
 
     <hr class="span-7 prepend-1" />
 
-    <div class="span-15 append-bottom last">
+    <div class="span-15 append-bottom last<?= ($assignment->taxRate() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">Total Charged:</span>
       <span class="span-2-5 align-right bold" id="total-charge"><?= money($amounts->total) ?></span>
       <?

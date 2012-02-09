@@ -1522,7 +1522,7 @@ class Assignments extends CI_Controller
       $data['section'] = 'payments';
       $data['page'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'approve-escrow' : 'approve-payment';
       $data['view'] = 'assignments/view';
-      $data['tab_header'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'Approve Escrow Request' : 'Release Payment';
+      $data['tab_header'] = ($transaction_pair[1]->user_id == $data['employer_id']) ? 'Fund Escrow Account' : 'Release Payment';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
 
