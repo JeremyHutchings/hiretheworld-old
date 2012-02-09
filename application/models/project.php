@@ -1546,6 +1546,39 @@ class Project extends BaseProject
     return $this->$index;
   }
 
+  /**
+   * calculates marketing ranks for this contest's entries.
+   * Gives a rating to the best entry for each designer based on the prize rank and entry star rating.
+   * Does not use the same designer more than once except if he has several winning entries.
+   * 
+   * @return void
+   */
+  public function updateEntriesRanks()
+  {
+    $query = '
+      select u.entry_id, u.is_winner, @num := @num+1 rownum from (
+      select e1.designer_id, max(e1.id) entry_id, 
+             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank, 
+             if(w1.id is null, 0, 1) is_winner
+        from dt_entries e1
+        left join dt_projects_winners w1 on w1.entry_id = e1.id and w1.project_id = e1.project_id
+       where e1.deleted=0 and e1.withdrawn=0 and e1.project_id = ?
+         and e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) in
+            (select max(e2.rating+if(w2.id is null, 0, 5/w2.prize_rank))
+               from dt_entries e2
+               left join dt_projects_winners w2 on w2.entry_id = e2.id and w2.project_id = e2.project_id
+              where e1.project_id = e2.project_id and e1.designer_id = e2.designer_id
+                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0) 
+            group by e1.designer_id, e1.rating+if(w1.id is null, 0, 5/w1.prize_rank)
+       order by 3 desc) u';
+    
+    $this->db->query('set @num := 0');
+    $res = $this->db->query($query, array($this->id))->result();
+    foreach( $res as $cur )
+    {
+      $this->db->query('update dt_entries set is_winner = ?, winner_rank = ? where id = ?', array($cur->is_winner, $cur->rownum, $cur->entry_id));
+    }
+  }
 
   public function numberOfWinners($prize_rank = null)
   {
@@ -1728,7 +1761,7 @@ class Project extends BaseProject
    */
   public function feedback( $user_id, $source_id )
   {
-    if( !$this->exists() ) 
+    if( !$this->exists() )
       return false;
     $ratings = array();
     if( $this->owner_id == $user_id )
@@ -2142,6 +2175,22 @@ class Project extends BaseProject
   }
 
   /**
+   * Gets the contest type name from the database
+   *
+   * @param void
+   * @return string contest type name
+   */
+  public function getContestTypeName()
+  {
+    $query = 'SELECT pt.`name` FROM categories c
+        INNER JOIN dt_project_types pt ON pt.category_id = c.id
+        INNER JOIN dt_projects p ON p.project_type_id = pt.id
+          WHERE p.id = ' . $this->id ;
+
+    return $this->db->query($query)->row()->name;
+  }
+
+  /**
    * returns a CSS class with a background icon indicating this contest's type
    *
    * @return {string}
@@ -2245,6 +2294,7 @@ class Project extends BaseProject
   {
     $this->status = self::$_STATUS['Complete'];
     $this->save();
+    $this->updateEntriesRanks();
   }
 
   public function filesRequired()
@@ -2602,17 +2652,6 @@ class Project extends BaseProject
   public function getEntryByNumber($entry_numbers)
   {
     return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
-  }
-
-  /**
-   * Performs a database query to return all the rows corresponding to $usernames
-   *
-   * @param array $usernames
-   * @return array of stdObject
-   */
-  public function getValidUsers($usernames)
-  {
-    return (empty($usernames)) ? array() : $this->db->where_in('user_name',$usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   public function validateChild()
