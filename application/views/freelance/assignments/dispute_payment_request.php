@@ -5,7 +5,7 @@
     </span>
 
     <span class="span-16 last">
-      Most disputes arise because of a misunderstanding or miscommunication, so it stands to reason that many of these can be resolved once constructive communication is restored. Dispute mediation can be a time consuming and expensive process, we recommend the following these steps before raising a dispute:
+      <p>Most disputes arise because of a misunderstanding or miscommunication, so it stands to reason that many of these can be resolved once constructive communication is restored. Dispute mediation can be a time consuming and expensive process, we recommend the following these steps before raising a dispute:</p>
       <ul>
         <li>Make contact with the worker and identify where the confusion lies.
           <ul>
@@ -13,7 +13,13 @@
           </ul>
         </li>
         <li>Try to identify how the confusion arose.</li>
-        <li>Try to reach a solution that suits both parties and clarifies the situation. If a solution still cannot be reached between the two parties, then a third party may be required. Immediately ask the freelancer to stop working on the project and submit a description of the situation and your desired outcome in the box below and HiretheWorld staff will investigate the situation.</li>
+        <li>Try to reach a solution that suits both parties and clarifies the situation.
+          <ul>
+            <li>If a solution still cannot be reached between the two parties, then a third party may be required.</li>
+          </ul>
+        </li>
+        <li>Immediately ask the freelancer to stop working on the project</li>
+        <li>Submit a description of the situation and your desired outcome in the box below and HiretheWorld staff will investigate the situation.</li>
       </ul>
     </span>
 
