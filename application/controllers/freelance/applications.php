@@ -864,7 +864,7 @@ class Applications extends CI_Controller
             $this->invoice->setStatus($status);
             $this->invoice->save();
 
-            $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->total));
+            $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
 
             $this->load->model('notification', 'notification', true);
             $this->notification->fundEscrow($assignment, $amounts->total);
