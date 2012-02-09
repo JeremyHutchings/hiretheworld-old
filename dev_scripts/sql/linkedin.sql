@@ -1,0 +1,1 @@
+ALTER TABLE .`fr_users_education`     CHANGE `degree` `degree` VARCHAR(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL ;

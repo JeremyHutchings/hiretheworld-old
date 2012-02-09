@@ -2221,6 +2221,61 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  public function addLinkedIn()
+  {
+    ;
+
+    //$profileResponse = $this->linkedin->getProfile($this->linkedin->get_request_token());
+    //
+    if( !$this->input->get('oauth_token') )
+    {
+      $this->load->library('linkedin');
+      $tokens = $this->linkedin->get_request_token();
+      $this->session->set_userdata('oauth_request_token', $tokens['oauth_token']);
+      $this->session->set_userdata('oauth_request_token_secret', $tokens['oauth_token_secret']);
+      $request_link = $this->linkedin->get_authorize_URL($tokens);
+      redirect( $request_link );
+    }
+    else
+    {
+      $this->load->library('simplexml');
+      $config = array();
+      $config['oauth_token'] = $this->session->userdata('oauth_request_token');
+      $config['oauth_token_secret'] = $this->session->userdata('oauth_request_token_secret');
+      $this->load->library('linkedin', $config);
+      $tokens = $this->linkedin->get_access_token( $this->input->get('oauth_verifier') );
+      $config['oauth_token'] = $tokens['oauth_token'];
+      $config['oauth_token_secret'] = $tokens['oauth_token_secret'];
+      $this->linkedin->initialize( $config );
+      //echo $this->input->get('oauth_token');exit;
+      $profile = $this->linkedin->getProfile($this->linkedin->token);
+      $results = $this->simplexml->xml_parse($profile);
+      var_dump($results['educations']['education']);
+      
+      // get Education records
+      if( isset( $results['educations'] ) and isset( $results['educations']['education'] ) and count( $results['educations']['education'] ) )
+      {
+        $this->load->model('education');
+        foreach ( $results['educations']['education'] as $education )
+        {
+          $this->education->user_id = $this->auth_user->id;
+          $this->education->school = stripslashes( $education['school-name'] );
+          $this->education->area_of_study = stripslashes( $education['field-of-study'] );
+          $this->education->degree = stripslashes( $education['degree'] );
+          $this->education->start_date = stripslashes( $education['start-date']['year'].'-01-01' );
+          $this->education->end_date = stripslashes( $education['end-date']['year'].'-12-01' );
+          $this->education->description = stripslashes( $education['notes'].$education['activities'] );
+          $this->education->save();
+          $this->education->clear();
+        }
+      }
+      
+    }
+    
+    //var_dump($request_link);exit;
+    //redirect($request_link);
+  }
+
 
   /**********************************************************
     PRIVATE FUNCTIONS
