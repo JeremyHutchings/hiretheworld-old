@@ -18,7 +18,26 @@
           <?= form_dropdown('type',$withdrawal_methods,'','class="required"') ?>
           </div>
         </div>
-        <div id="credentials" class="span-18 append-bottom credentials"></div>
+        <div id="credentials" class="span-18 credentials"></div>
+        <? if( !$this->auth_user->securityQuestion()->exists() ): ?>
+          <div class="span-18 append-bottom">
+            <div class="span-9 align-right header-lg">
+            <?= form_label('Type in a security question:', 'question') ?>
+            </div>
+            <div class="span-9 last">
+            <?= form_input('question','','class="required" maxlength=500') ?>
+            <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
+            </div>
+          </div>
+          <div class="span-18 append-bottom">
+            <div class="span-9 align-right header-lg">
+            <?= form_label('Type in your answer:', 'answer') ?>
+            </div>
+            <div class="span-9 last">
+            <?= form_input('answer','','class="required" maxlength=500') ?>
+            </div>
+          </div>
+        <? endif ?>
       </form>
     </div>
   </div>
