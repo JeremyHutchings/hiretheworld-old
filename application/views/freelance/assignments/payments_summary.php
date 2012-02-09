@@ -112,6 +112,7 @@
   <div class="escrow-amount-container">
     <div class="escrow-amount">
       In Escrow: <?= money($in_escrow) ?>
+      <a href="#" id="contract-help" class="zenhelp" title="placeholder, click <a href=&quot;http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account&quot; target=&quot;_blank&quot;>here</a>."></a>
     </div>
     <? if ($show_escrow_buttons && $this->auth_user->owns($job)): ?>
       <div class="withdraw-escrow-container">
