@@ -685,6 +685,8 @@ class Jobs extends CI_Controller {
           $this->session->set_usermsg(3, 'Your payment was received, but could not be verified. HiretheWorld staff are investigating the problem and may need to contact you to complete the verification process manually. Please ensure both the <a href="'. site_url('users/contactInformation'). '">email address and the phone number</a> listed in your profile are correct.');
 
         $this->session->set_usermsg(2, 'Congratulations on posting a new job! Your job posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your job has been approved, it will appear on the <a href="'. site_url('browse/OPEN').'" target="_blank">Find Work</a> page. Should your job require any changes before being approved, we will contact you.');
+
+        $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
       }
       else
       {

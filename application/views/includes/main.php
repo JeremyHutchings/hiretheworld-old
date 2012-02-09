@@ -52,6 +52,33 @@
 <!-- Header Ends -->
 
     <?
+      if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+      {
+        // stack of events
+        $events = array();
+
+        if (isset($user_events))
+        {
+          $events[] = array(0, $user_events);
+        }
+        if ($session_messages = $this->session->get_events())
+        {
+          $events = array_merge($events, $session_messages);
+          $this->session->clear_events();
+        }
+        if (count($events) > 0)
+        {
+          echo "<div id=\"user-events\" class=\"hidden\">";
+
+          // process message stack
+          foreach ($events as $e)
+          {
+            echo '<div class="hidden">'.json_encode($e).'</div>';
+          }
+
+          echo "</div>";
+        }
+      }
       // stack of notification messages
       $notification_messages = array();
 
