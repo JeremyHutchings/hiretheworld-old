@@ -2,6 +2,12 @@
 alter table dt_entries add winner_rank tinyint not null default 0;
 alter table dt_entries add is_winner tinyint not null default 0;
 
+drop table if exists tmp_winners2;
+create table tmp_winners2 as select project_id, count(distinct designer_id)+1 rank from dt_entries t group by project_id;
+create index tw2_idx on tmp_winners2(project_id);
+update dt_entries set winner_rank=(select rank from tmp_winners2 where tmp_winners2.project_id=dt_entries.project_id);
+drop table tmp_winners2;
+
 drop table if exists tmp_winners;
 set @num := 0; set @project_id := 0; 
 create table tmp_winners as 
