@@ -122,6 +122,15 @@ class Projects extends CI_Controller
     $data['user_filter'] = $this->UserFilter;
     $data['contest_categories'] = $this->UserFilter->getContestStates();
     $data['job_categories'] = $this->UserFilter->getFreelanceStates();
+    $data['header_title'] = 'Custom Filter';
+    if ($this->UserFilter->name == "ALL" || $this->UserFilter->name == "OPEN")
+      $data['header_title'] = 'Browse All';
+    elseif ($this->UserFilter->name == "DESIGN")
+      $data['header_title'] = 'Browse Design Contests';
+    elseif ($this->UserFilter->name == "FREELANCE")
+      $data['header_title'] = 'Browse Projects';
+    else
+      $data['header_title'] = 'Custom Filter: '.$this->UserFilter->name;
 
     // clear post data because we don't post to the browse page
     $this->session->set_userdata('current_filter', '');
@@ -188,6 +197,10 @@ class Projects extends CI_Controller
     $this->UserFilter->name = $this->input->post('filter_name');
     $this->UserFilter->user_id = $this->auth_user->id;
     $this->UserFilter->save();
+    if ($this->input->post('email') == "checked"){
+      $this->load->model('subscription', 'subscription', true);
+      $this->subscription->add($this->auth_user->id, 'UserFilter', 50004, $this->UserFilter->id);
+    }
     redirect('projects/browse/'.$this->auth_user->user_name.'/'.$this->UserFilter->name);
   }
 

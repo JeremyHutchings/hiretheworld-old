@@ -15,6 +15,8 @@ class HTW_User extends BaseModel
 
   /** @var integer users id */
   var $id;
+  /** @var integer fb_id */
+  var $fb_id;
   /** @var string */
   var $first_name;
   /** @var string */
@@ -47,7 +49,6 @@ class HTW_User extends BaseModel
   /** @var {string} A company name for users of the type 'Client' */
   var $company_name;
   /** @var integer */
-  var $search_accept;
   var $profile_completeness;
   var $rating_client;
   var $rating_provider;
@@ -106,6 +107,7 @@ class HTW_User extends BaseModel
   static $_LOG_TYPES = array(
       'new_user'                      => 10,  //New user account has been created
       'user_confirmed'                => 11,  //User account confirmed
+      'new_user_fb'                   => 12,  //New user account from facebook created
       'new_private_message'           => 20,  //User has received a new private message
       'password_changed'              => 50,  //Password Changed
       'password_reset'                => 51,  //Password Reset
@@ -136,10 +138,22 @@ class HTW_User extends BaseModel
    * @access public
    * @return void
    */
-  function __construct()
+  public function __construct()
   {
     parent::__construct();
     $this->_table = 'users';
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $usernames
+   *
+   * @param array $usernames
+   * @return array of stdObject
+   */
+  public static function getValidUsers($usernames)
+  {
+    $ci = &get_instance();
+    return (empty($usernames)) ? array() : $ci->db->where_in('user_name',$usernames)->order_by('LENGTH(user_name) DESC')->get('users')->result();
   }
 
   /**
@@ -667,7 +681,7 @@ class HTW_User extends BaseModel
   function defaultProfileOrder()
   {
     for($i=1;$i<=5;$i++){
-      $this->db->insert('users_profile_sections', array('user_id'=>$this->id, 'profile_section_id'=>$i, 'privacy_level_id'=>4, 'sort_order'=>$i));var_dump($this->db->last_query());
+      $this->db->insert('users_profile_sections', array('user_id'=>$this->id, 'profile_section_id'=>$i, 'privacy_level_id'=>4, 'sort_order'=>$i));
     }
   }
 
@@ -1407,7 +1421,7 @@ class HTW_User extends BaseModel
         $this->db->limit( 20, ($page - 1) * 20);
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
+
       if ($subcategory)
       {
         $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(', ', $subcategory).')), 1, 0) sorting', false);
@@ -1415,18 +1429,21 @@ class HTW_User extends BaseModel
       }
       else
         $this->db->select('users.*, users_badges.badge_id');
-      $this->db->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
+      
+      $this->$index = $this->db
+        ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
         ->join('categories', 'categories.id=subcategories.category_id', 'left')
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('skills', 'skills.id=users_skills.skill_id', 'left')
         ->join('users_badges', 'users_badges.user_id=users.id', 'left')
         ->where('(users_badges.badge_id IS null OR users_badges.badge_id = 1)')
-        ->group_by('users.id');
-      $this->$index = $this->db
+        ->where('users.private', 0)
+        ->group_by('users.id')
         ->order_by('users_badges.badge_id', 'desc')
         ->order_by('users.rating_weight_provider', 'desc')
         ->get('users')->result();
+
       // joining on users_badges only happens here because the information is needed for ordering the results
       // in numberOfContractors() order is not an issue so its query is not joined on users_badges
       $this->_custom_vars[$index] = true;
@@ -1449,16 +1466,20 @@ class HTW_User extends BaseModel
     {
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
-      $this->db->where('search_accept', 1); // select freelancers who meet the search acceptance criteria
+      
       $this->$index =
-        $this->db->select('count(distinct users.id) as num')
+        $this->db
+        ->select('count(distinct users.id) as num')
         ->from('users')
         ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
         ->join('subcategories', 'subcategories.id=users_subcategories.subcategory_id', 'left')
         ->join('categories', 'categories.id=subcategories.category_id', 'left')
         ->join('users_skills', 'users_skills.user_id=users.id', 'left')
         ->join('users_types', 'users_types.user_id=users.id')
-        ->join('skills', 'skills.id=users_skills.skill_id', 'left')->get()->row()->num;
+        ->join('skills', 'skills.id=users_skills.skill_id', 'left')
+        ->where('users.private', 0)
+        ->get()->row()->num;
+
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -1616,7 +1637,6 @@ class HTW_User extends BaseModel
     // Highlite found skills in the text and save current record
     $this->keyword_description = add_symbol($description, $skillNames);
     $this->save();
-    $this->searchAcceptance();
     $this->updateProfileCompleteness();
 
     return $addedSkills;
@@ -1901,7 +1921,7 @@ class HTW_User extends BaseModel
   /**
    * Updates the profile_completeness column in the database
    */
-  function updateProfileCompleteness()
+  public function updateProfileCompleteness()
   {
     $this->profile_completeness = $this->profileCompleteness() * 100;
     $this->save();
@@ -1977,29 +1997,6 @@ class HTW_User extends BaseModel
         and !empty($this->hourly_rate)
         and !empty($this->about)
         and !empty($this->english_lvl) );
-  }
-
-  /**
-   * Updates the user's search acceptance flag in the 'users' table:
-   * 1 means can be searched; 0 means cannot be sesarched
-   *
-   * search_accept is for the purpose of filtering out, in search, freelancers who don't meet
-   * the search acceptance criteria as defined in Feature #1073
-   */
-  public function searchAcceptance()
-  {
-    if( $this->isPrivate() )
-      $accepted = 0;
-    else
-    {
-    if( $this->minProfileCompleteness() and $this->preferencesCompleteness() )
-      $accepted = 1;
-    else
-      $accepted = 0;
-    }
-    $profile = $this->profile_completeness; // Also saving profile completeness index for the search/sort
-
-    $this->db->update( 'users', array('search_accept'=>$accepted, 'profile_completeness'=>$profile), array('id'=>$this->id) );
   }
 
   /**
@@ -2400,7 +2397,7 @@ class HTW_User extends BaseModel
    */
   public function isProvider()
   {
-    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id== self::$_USER_TYPES['Administrator'] ) );
+    return ( $this->hasRole('Provider') or ( $this->user_type_id == self::$_USER_TYPES['Moderator'] ) or ( $this->user_type_id == self::$_USER_TYPES['Administrator'] ) );
   }
 
   /**
@@ -2964,30 +2961,7 @@ class HTW_User extends BaseModel
       $nameGenerated = false;
       if( !isset($this->user_name) )
       {
-        // Try to use company name
-        if( $this->company_name ) $baseUsername = $this->company_name;
-        // Try last name if there is no company name
-        elseif( $this->last_name ) $baseUsername = $this->last_name;
-        // Try first name if there is no last name
-        elseif( $this->first_name ) $baseUsername = $this->first_name;
-        // Use a word 'user' otherwise
-        else $baseUsername = 'user';
-
-        // Add a number to the user name. Keep trying different numbers until the name becomes unique
-        $i = 1;
-        $username = substr( $baseUsername, 0, 20 );
-        $username = (empty($username)) ? 'user' : $username;
-        $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
-        $username = array_slice($username, 0, 2);
-        $username = implode('-', $username);
-        $baseUsername = $username;
-        while( $this->checkUsernameExists($username) )
-        {
-          $username = $baseUsername.$i;
-          $i++;
-        }
-
-        $this->user_name = $username;
+        $this->user_name = $this->generateUsername();
         $nameGenerated = true;
       }
 
@@ -3001,6 +2975,9 @@ class HTW_User extends BaseModel
         $password = $this->password;
 
       $this->password = md5( $password );
+
+      if( !empty($this->fb_id) and is_numeric($this->fb_id) )
+        $this->confirmed = 1;
 
       // Save the user
       if( $this->save() )
@@ -3017,33 +2994,34 @@ class HTW_User extends BaseModel
         // Default notification settings
         $this->notifications = $this->defaultSettings();
 
-        // Default Profile Order
-        $this->defaultProfileOrder();
+        // Default notification settings
+        $this->notifications = $this->defaultSettings();
+       
+        if( !is_numeric( $this->fb_id ) )
+        { 
+          // Send a confirmation email
+          $ci->load->helper('email');
+          $data['user'] = $this;
+          $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
+          if( $nameGenerated )
+          {
+            $data['view'] = 'emails/new-user';
+            $data['temp_password'] = $password;
+            $data['user_name'] = $this->user_name;
+          }
+          else
+            $data['view'] = 'emails/confirmation';
+          sendEmail($data);
 
-        // Send a confirmation email
-        $ci->load->helper('email');
-        $data['user'] = $this;
-        $data['subject'] = 'HiretheWorld Account Information and Email Confirmation';
-        if( $nameGenerated )
-        {
-          $data['view'] = 'emails/new-user';
-          $data['temp_password'] = $password;
-          $data['user_name'] = $username;
+          //Log that confirmation email was sent
+          $ci->load->model('systemlog', 'systemlog', true);
+          $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
         }
-        else
-          $data['view'] = 'emails/confirmation';
 
         $ci->load->helper('user_helper');
         register_user_to_campaign($this);
 
         $this->updateProfileCompleteness();
-        $this->searchAcceptance();
-
-        sendEmail($data);
-
-        //Log that confirmation email was sent
-        $ci->load->model('systemlog', 'systemlog', true);
-        $ci->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
 
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
@@ -3291,6 +3269,58 @@ class HTW_User extends BaseModel
     return true;
   }
 
+  /**
+  * GenerateUsername
+  * This function generates a username
+  * based on other information of this
+  * user object
+  *
+  */
+  public function generateUsername()
+  {
+    // Try to use company name
+    if( $this->company_name ) $baseUsername[] = substr( $this->company_name, 0, 20 );
+    // Combinations of firstname + last_name
+    if( $this->first_name and $this->last_name )
+    { 
+      $baseUsername[] = substr( substr( $this->first_name, 0, 1 ).$this->last_name, 0, 20 );
+      $baseUsername[] = substr( $this->first_name.substr($this->last_name, 0, 1), 0, 20 );
+      $baseUsername[] = substr( $this->first_name.$this->last_name, 0, 20 );
+      $baseUsername[] = substr( $this->first_name.'.'.$this->last_name, 0, 20 );
+    }
+    // Try last name if there is no company name
+    if( $this->last_name ) $baseUsername[] = substr( $this->last_name, 0, 20 );
+    // Try first name if there is no last name
+    if( $this->first_name ) $baseUsername[] = substr( $this->first_name, 0, 20 );
+    // Use a word 'user' otherwise
+    $baseUsername[] = 'htw-user';
+
+    // Add a number to the user name. Keep trying different numbers until the name becomes unique
+    $i = 1;
+    for( $i = 0 ; $i < count( $baseUsername ); $i++ )
+    {
+      $username = $baseUsername[$i];
+      $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
+      $username = array_slice($username, 0, 2);
+      $username = implode('-', $username);
+      if( !$this->checkUsernameExists($username) )
+        return strtolower( $username );
+    }
+  }
+
+  /**
+  * securityQuestion
+  * Returns this user's active security question
+  * and answer
+  *
+  */
+  public function securityQuestion()
+  {
+    $ci = &get_instance();
+    $sq = $ci->load->model_temp('securityquestion');
+    $sq->read( array('user_id'=>$this->id, 'deleted'=>0) );
+    return $sq;
+  }
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
@@ -3424,11 +3454,6 @@ class HTW_User extends BaseModel
     if( !$this->_ov->is_numeric_not_required( $this->rating_provider ) )
     {
       $this->session->set_validationmsg('Invalid Contractor rating');
-      $valid = false;
-    }
-    if( !$this->_ov->is_natural_not_required( $this->search_accept ) )
-    {
-      $this->session->set_validationmsg('Invalid search acceptance status');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->newsletters ) )

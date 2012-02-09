@@ -641,7 +641,7 @@ class Projects extends CI_Controller {
     {
       if( !$this->auth_user->canView($this->project)and !$this->auth_user->loggedIn() and !$this->session->userdata('canVote'.$this->project->id) )
       {
-        $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not registered, please sign up.');
+        $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not signed up, please sign up.');
         redirect('users/login');  // checked message and aware of problems
       }
       elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
@@ -1172,6 +1172,7 @@ class Projects extends CI_Controller {
                 $noTweet = true;
               }
 
+              $this->session->add_event('Start Design Contest', array('Contest Type' => $this->project->getContestTypeName(), 'Total Value' => $this->project->amount()));
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           break;

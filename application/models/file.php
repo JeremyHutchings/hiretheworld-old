@@ -37,7 +37,8 @@ class File extends BaseModel
       'id'=>2,
       'purpose'=>'vt_contest_brief_logo',
       'code'=>'vcbl',
-      'bucket'=>'vt-contests-logos'
+      'bucket'=>'vt-contests-logos',
+      'convert'=>true
     ),
     array(
       'id'=>3,
@@ -92,7 +93,8 @@ class File extends BaseModel
       'purpose'=>'portfolio_files',
       'code'=>'pf',
       'bucket'=>'portfolio-images',
-      'thumb_bucket'=>'portfolio-images/thumbs'
+      'thumb_bucket'=>'portfolio-images/thumbs',
+      'convert'=>true
     ),
     array(
       'id'=>12,
@@ -223,8 +225,9 @@ class File extends BaseModel
       if( $this->mime_type === false )
         unset( $this->mime_type );
       
-      // IF we're dealing with an image that's not a png, then convert it to png
-      if( $this->isImage() and $this->hashed_name !== $file_data['raw_name'].'.png' )
+      // IF we're dealing with an image that's not a png, 
+      // and the type wants us to convert it, then convert it to png
+      if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->hashed_name !== $file_data['raw_name'].'.png' )
       {
         convert_to_png($file_data['full_path']);
         $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';

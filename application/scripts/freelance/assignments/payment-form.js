@@ -3,7 +3,7 @@ $(function()
   $('form#payment-form').validate({
     onkeyup: false,
     rules: {
-      'password': {remote: $('#base_url').val()+'validate/password/'},
+      'answer': {remote: $('#base_url').val()+'validate/securityAnswer/'},
       'amount':{
         required: true,
         number: true,
@@ -12,7 +12,7 @@ $(function()
       }
     },
     messages: {
-      'password': {remote: 'Invalid password'},
+      'answer': {remote: 'Wrong answer!'},
       'amount':{
         min: 'Amount paid must be greater than $0',
         max: 'Amount paid must not exceed $1,000,000'

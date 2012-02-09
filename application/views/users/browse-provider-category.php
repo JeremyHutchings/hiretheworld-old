@@ -5,12 +5,9 @@
   </div>
 </div>
 <? endif ?>
-<div class="span-17 prepend-4 prepend-top append-bottom">
-  <? $this->load->view('users/search-by-keyword') ?>
-</div>
 <div class="portalBlock span-24">
   <div class="portalHeader span-24 last">
-    <h3>Search by Categories</h3>
+    <h3>Browse by Categories</h3>
   </div>
   <div class="portalContent span-24">
     <? foreach($categories as $category): $category = $categoryObject->load($category) ?>
