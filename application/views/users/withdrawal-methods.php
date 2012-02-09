@@ -26,7 +26,7 @@
             </div>
             <div class="span-9 last">
             <?= form_input('question','','class="required" maxlength=500') ?>
-            <a href="#" class="zenhelp" title='We will ask you this question, when you want to withdraw money from your HiretheWorld account.' ></a>
+            <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
             </div>
           </div>
           <div class="span-18 append-bottom">

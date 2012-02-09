@@ -127,7 +127,7 @@
             </div>
             <div class="span-7 last">
             <?= form_input('question','','class="required" maxlength=500') ?>
-            <a href="#" class="zenhelp" title='We will ask you this question, when you want to pay someone.' ></a>
+            <a href="#" class="zenhelp" title="The answer to this question will be used to secure all of your account's payment activities"></a>
             </div>
           </div>
           <div class="span-18 append-bottom">
