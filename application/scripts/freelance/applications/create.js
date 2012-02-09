@@ -68,7 +68,7 @@ $(function(){
       calculate_upfront();
     }
 
-  });
+  }).keyup();
 
   $('input[name="upfront_percent"]').keyup(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
