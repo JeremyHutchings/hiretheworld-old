@@ -97,7 +97,7 @@ $(function(){
 
     validator.element($('input[name="amount"]').val(amount));
     var subtotal = amount + unapproved + inescrow;
-    var tax = subtotal * fee_rate * tax_rate;
+    var tax = (amount + unapproved) * fee_rate * tax_rate;
     var total_charge = subtotal + tax;
 
     $('#tax').html('$' + tax.toFixed(2));

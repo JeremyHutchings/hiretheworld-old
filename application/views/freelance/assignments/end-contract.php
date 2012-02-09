@@ -58,16 +58,23 @@
         </div>
       </div>
 
-      <div class="span-22 prepend-1 append-1 prepend-top"><hr /></div>
+      <div class="span-22 prepend-1 append-1 prepend-top append-bottom"><hr /></div>
 
-      <div class="span-24 prepend-top append-bottom last">
-        <?= form_label('Final Payment:', '', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
+      <div class="span-24 last append-bottom<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>" id="section-escrow">
+        <span class="span-6-5 prepend-3 last align-right">Already in Escrow:</span>
+        <span class="span-2-5 align-right bold"><?= money($amount_inescrow) ?></span>
+        <?= form_hidden('amount_inescrow', $amount_inescrow) ?>
+        <a href="#" id="inescrow-help" class="zenhelp" title="The full amount currently in escrow will be paid out when you end the contract."></a>
+      </div>
+
+      <div class="span-24 append-bottom last">
+        <?= form_label('Additional Payment:', '', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
         <span class="required-spacer-dollar-sign">*</span>
         <span class="dollar-sign">$</span>
         <div class="span-10">
           <?= form_input('amount_number', ($amount_unpaid > 0) ? str_replace('$', '', money($amount_unpaid)) : 0, 'class="forget required"') ?>
           <?= form_hidden('amount', $amount_unpaid) ?>
-          <a href="#" id="final-payment-help" class="zenhelp" title="The amount suggested in the 'Final Payment' field will pay out everything left in the contract terms."></a>
+          <a href="#" id="final-payment-help" class="zenhelp" title="The amount suggested in the 'Additional Payment' field will pay out everything left in the contract terms."></a>
           <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
           <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($amount_unpaid_warn) ?></span>
           <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
@@ -81,16 +88,10 @@
         <a href="#" id="unapproved-help" class="zenhelp" title="You have <?= money($amount_unapproved) ?> in unapproved payment requests.  If you end the contract now, <?= money($amount_unapproved) ?> will be paid out to the freelancer.  You may <a href=&quot;<?= site_url('freelance/assignments/payments/'.$assignment->id) ?>&quot;>go back to the workroom</a> to decline payment requests.  Remember that you may only decline payment requests that cannot be funded from escrow."></a>
       </div>
 
-      <div class="span-24 last append-bottom<?= ($amount_inescrow > 0) ? '' : ' hidden' ?>" id="section-escrow">
-        <span class="span-6-5 prepend-3 last align-right">+ Already in Escrow:</span>
-        <span class="span-2-5 align-right bold"><?= money($amount_inescrow) ?></span>
-        <?= form_hidden('amount_inescrow', $amount_inescrow) ?>
-        <a href="#" id="inescrow-help" class="zenhelp" title="The full amount currently in escrow will be paid out when you end the contract."></a>
-      </div>
-
       <div class="span-24 last append-bottom<?= ($assignment->feeRate() * $assignment->taxRate() > 0) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">+ Tax:</span>
         <span class="span-2-5 align-right bold" id="tax"><?= money($tax_amount) ?></span>
+        <a href="#" id="tax-help" class="zenhelp" title="Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to contractors. <a href=&quot;http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes&quot; target=&quot;_blank&quot;>Click here to learn more</a>."></a>
       </div>
 
       <div class="span-17 prepend-7 append-bottom last">
