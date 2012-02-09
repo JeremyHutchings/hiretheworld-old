@@ -177,16 +177,8 @@ $(function()
   });
 
   // prevent default for href=#
-  $('a[href="#"]').each(function() {
-    var events = $(this).data('events');
-    if (events == undefined)
-    {
-      $(this).click(function() {
-        return false;
-      });
-
-    }
-
+  $('a.action.disabled[href="#"]').click(function() {
+    return false;
   });
 
 });
