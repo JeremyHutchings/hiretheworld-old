@@ -1939,13 +1939,13 @@ class Projects extends CI_Controller {
         elseif( $contest_cookie->step == 4 )
           $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true);
 
-        $message = 'You have a draft contest saved with us. Would you like to continue with that one?';
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
         $buttons = json_encode
         (
           array
           (
-          'yes' => array('text' => 'Yes', 'onclick' => 'window.location="'.$link.'"'),
-           'no' => array('text' => 'Start all over', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"')
+            'no' => array('text' => 'no thanks!', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.$link.'"')
           )
         );
         $this->session->set_fallr('info', $message, $buttons);
