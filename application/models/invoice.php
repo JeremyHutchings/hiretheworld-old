@@ -153,6 +153,7 @@ class Invoice extends BaseModel
         $payment->type = payment::$_TYPES['assignment'];
         $payment->note = 'freelance released payments';
         $payment->funded = 1;
+        $payment->in_ledger = 1;
 
         $payment->save();
 

@@ -31,6 +31,9 @@ class Payment extends BaseModel
   /** @var string */
   var $note;
 
+  /** @var boolean */
+  var $in_ledger; // temporary column
+
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
@@ -72,6 +75,9 @@ class Payment extends BaseModel
   {
     parent::__construct();
     $this->_table = 'payments';
+
+    // temporary column in_ledger defaults to 0
+    $this->in_ledger = 0;
   }
 
   /**

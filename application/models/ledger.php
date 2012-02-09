@@ -3609,6 +3609,7 @@ class Ledger extends BaseModel
         $payment->type = payment::$_TYPES['payment method'];
         $payment->note = 'charging queued payments';
         $payment->funded = 1;
+        $payment->in_ledger = 1;
         $payment->save();
 
         // free memory for payment because we're running in a loop
