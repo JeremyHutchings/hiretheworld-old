@@ -191,7 +191,7 @@ class Payment extends BaseModel
 
   /**
    * getSubtype : Gets the caption to put on the invoice payment type
-   *job->type
+   *
    * @access public
    * @return string
    */

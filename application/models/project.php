@@ -2149,7 +2149,7 @@ class Project extends BaseProject
    */
   public function getContestTypeName()
   {
-    $query = 'SELECT c.`name` FROM categories c
+    $query = 'SELECT pt.`name` FROM categories c
         INNER JOIN dt_project_types pt ON pt.category_id = c.id
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
           WHERE p.id = ' . $this->id ;

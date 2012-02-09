@@ -67,7 +67,7 @@
 <!-- Header Ends -->
 
     <?
-      // stack of notification messages
+      // stack of events
       $events = array();
 
       if (isset($user_events))

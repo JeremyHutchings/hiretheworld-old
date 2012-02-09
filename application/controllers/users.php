@@ -374,6 +374,7 @@ class Users extends CI_Controller {
     delete_cookie('Vanilla');
     delete_cookie('Vanilla-Volatile');
     delete_cookie('VanillaSessionID');
+    $this->session->add_event('Logout', array());
     redirect('home');
   }
 
