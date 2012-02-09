@@ -796,39 +796,6 @@ class Applications extends CI_Controller
 
   }
 
-  /**
-   * temporary interface with payments to transfer user balance into
-   * escrow when the job is first started
-   */
-  protected function transferToEscrow($assignment, $amount)
-  {
-    // bill payment method
-    $balance = $assignment->client()->balance();
-    $amount = ($amount < $balance) ? $amount : $balance;
-
-    /* don't account for payment yet...
-    $payment = $this->load->model_temp('payment', true);
-
-    $payment->clear();
-    $payment->source_id = $assignment->id;
-    $payment->site = config_item('sites')->freelance;
-    $payment->amount = $amount;
-    $payment->date = date('Y-m-d H:i:s');
-    $payment->type = payment::$_TYPES['assignment'];
-    $payment->note = 'freelance released payments';
-    $payment->funded = 1;
-
-    $payment->save();
-
-    // make sure the payment method is funded...
-    $payment->funded = 1;
-    $payment->save();
-    */
-
-    // transfer into ledger default account
-    Ledger::transfer($amount, null, null, Ledger::$_TYPE['default'], Ledger::$_ATTR['default'], $assignment->client()->id, null);
-  }
-
   public function hireConfirm($job_id)
   {
     $this->job->read($job_id);
@@ -857,17 +824,11 @@ class Applications extends CI_Controller
           $amount = $this->application->terms()->upfront_payment;
           $amounts = $this->rawAmountParts($assignment, $amount);
 
-          $existing_amount = $assignment->client()->balance();
-          $existing_amount = ($existing_amount < $amounts->total) ? $existing_amount : $amounts->total;
-          if (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT))
+          if (Ledger::ge($amount, self::$_MIN_IMMEDIATE_AMOUNT) && (!$this->addUserFunds($this->job->owner()->id, $amounts->total)))
           {
-            if (!$this->addUserFunds($this->job->owner()->id, $amounts->total - $existing_amount))
-            {
-              // not enough funds means we shouldn't proceed with creating
-              // the assignment record
-              $hire_ok = false;
-            }
-
+            // not enough funds means we shouldn't proceed with creating
+            // the assignment record
+            $hire_ok = false;
           }
 
         }
@@ -886,9 +847,6 @@ class Applications extends CI_Controller
             $assignment = $this->application->assignment();
             $amount = $this->application->terms()->upfront_payment;
             $note = null;
-
-            // temporary transfer from old payments to ledger
-            $this->transferToEscrow($assignment, $existing_amount);
 
             $this->load->model('invoice', 'invoice', true);
             $this->invoice->clear();
