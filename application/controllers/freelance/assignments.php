@@ -1294,7 +1294,7 @@ class Assignments extends CI_Controller
               $this->invoice->save();
             }
 
-            $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->total));
+            $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->raw));
 
             $this->load->model('notification', 'notification', true);
             $this->notification->fundEscrow($this->assignment, $amounts->raw);
@@ -1610,7 +1610,7 @@ class Assignments extends CI_Controller
           $this->invoice->action |= ($this->auth_user->isAdministrator()) ? Invoice::$_ACTION['rel_system'] : 0;
           $this->invoice->save();
 
-          $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->total));
+          $this->session->set_usermsg(2, 'You have successfully funded escrow with ' . money($amounts->raw));
 
           $this->load->model('notification', 'notification', true);
           $this->notification->acceptEscrow($this->assignment, $amounts->raw);
@@ -1681,7 +1681,7 @@ class Assignments extends CI_Controller
 
             Ledger::markTransferCompleted($transaction_id);
 
-            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->total));
+            $this->session->set_usermsg(2, 'You have successfully made a payment of ' . money($amounts->raw));
 
             $this->load->model('notification', 'notification', true);
             $this->notification->acceptPayment($this->assignment, $amounts->raw);
