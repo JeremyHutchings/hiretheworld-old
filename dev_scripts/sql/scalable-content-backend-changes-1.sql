@@ -429,6 +429,12 @@ update skills_and_subcategories set category_id = @cat_sales_and_marketing where
 -- Into Other ??
 
 
+/*//////////////////////////////////////////
+
+   Move all users who have
+
+//////////////////////////////////////////*/
+
 
 /*//////////////////////////////////////////
 
@@ -646,7 +652,28 @@ delete from users_skills where skill_id in       (1842, 1844, 931, 1849, 1840);
 delete from fr_jobs_skills where skill_id in     (1842, 1844, 931, 1849, 1840);
 delete from skills_and_subcategories where id in (1842, 1844, 931, 1849, 1840);
 
-
+-- Consolidate and split 'objective C, C#, C++' - 1791
+insert ignore into users_skills (user_id, skill_id, level)
+select user_id, @c_programming, level from users_skills where skill_id = 1790
+union
+select user_id, @c_sharp, level from users_skills where skill_id = 1790
+union
+select user_id, @objective_c, level from users_skills where skill_id = 1790
+union
+select user_id, @c_plus_plus, level from users_skills where skill_id = 1790
+;
+insert ignore into fr_jobs_skills (job_id, skill_id)
+select job_id, @c_programming from fr_jobs_skills where skill_id = 1790
+union
+select job_id, @c_sharp from fr_jobs_skills where skill_id = 1790
+union
+select job_id, @objective_c from fr_jobs_skills where skill_id = 1790
+union
+select job_id, @c_plus_plus from fr_jobs_skills where skill_id = 1790
+;
+delete from users_skills where skill_id in       (1790);
+delete from fr_jobs_skills where skill_id in     (1790);
+delete from skills_and_subcategories where id in (1790);
 
 -- Consolidate SEO
 update ignore users_skills   set skill_id = @seo where skill_id in (1444, 1540, 1529, 1533);
@@ -871,11 +898,24 @@ delete from skills_and_subcategories where id in                           (1004
 delete from users_skills where   skill_id in                               (1004);
 delete from fr_jobs_skills where skill_id in                               (1004);
 
-update ignore users_skills   set skill_id = @c_sharp where skill_id in (1014, 2166);
-update ignore fr_jobs_skills set skill_id = @c_sharp where skill_id in (1014, 2166);
-delete from skills_and_subcategories where id in                       (1014, 2166);
-delete from users_skills where   skill_id in                           (1014, 2166);
-delete from fr_jobs_skills where skill_id in                           (1014, 2166);
+update ignore users_skills   set skill_id = @c_sharp where skill_id in (1014, 2166, 2187);
+update ignore fr_jobs_skills set skill_id = @c_sharp where skill_id in (1014, 2166, 2187);
+delete from skills_and_subcategories where id in                       (1014, 2166, 2187);
+delete from users_skills where   skill_id in                           (1014, 2166, 2187);
+delete from fr_jobs_skills where skill_id in                           (1014, 2166, 2187);
+
+update ignore users_skills   set skill_id = @objective_c where skill_id in (1751, 1018, 1265);
+update ignore fr_jobs_skills set skill_id = @objective_c where skill_id in (1751, 1018, 1265);
+delete from skills_and_subcategories where id in                           (1751, 1018, 1265);
+delete from users_skills where   skill_id in                               (1751, 1018, 1265);
+delete from fr_jobs_skills where skill_id in                               (1751, 1018, 1265);
+
+-- Consolidate Database stuff
+update ignore users_skills   set skill_id = @objective_c where skill_id in (1751, 1018, 1265);
+update ignore fr_jobs_skills set skill_id = @objective_c where skill_id in (1751, 1018, 1265);
+delete from skills_and_subcategories where id in                           (1751, 1018, 1265);
+delete from users_skills where   skill_id in                               (1751, 1018, 1265);
+delete from fr_jobs_skills where skill_id in                               (1751, 1018, 1265);
 
 /*//////////////////////////////////////////
 
