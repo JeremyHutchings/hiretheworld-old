@@ -1058,6 +1058,13 @@ class Assignments extends CI_Controller
 
     $invoice = Invoice::finalInvoice($assignment->project_get_project_id());
 
+    // no final invoice means no final payment
+    if (empty($invoice))
+    {
+      // should also be empty($amounts->raw)
+      return;
+    }
+
     $note = $invoice->note . ' (payment release on feedback)';
     $invoice_id = $invoice->id;
     $parent_id = null;
