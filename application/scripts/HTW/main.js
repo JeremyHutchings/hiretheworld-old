@@ -137,6 +137,37 @@ function displaySystemMessage() {
   });
 }
 
+/*
+ * Displays any fallrs which have been set
+ */
+function displayFallr() {
+  var fallrInfo = JSON.parse($('#fallr-message').html());
+
+  if(!fallrInfo)
+    return;
+
+  if(!fallrInfo.buttons)
+    fallrInfo.buttons = {'cancel' : { text : 'Close' }};
+  else
+    fallrInfo.buttons = JSON.parse(fallrInfo.buttons);
+
+  for(button in fallrInfo.buttons)
+  {
+    if(fallrInfo.buttons[button].onclick)
+    {
+      fallrInfo.buttons[button].onclick = new Function(fallrInfo.buttons[button].onclick);
+    }
+  }
+
+  $.fallr('show', {
+    icon    : fallrInfo['icon'],
+    position: 'center',
+    width   : '350px',
+    content : fallrInfo['message'],
+    buttons : fallrInfo['buttons']
+  });
+}
+
 function displayNotificationMessage() {
   var global_message_container = $('#global-message');
   if (global_message_container.length === 1) {
@@ -279,12 +310,12 @@ function moneyFormat(amount, currency)
   var sign = (amount < 0) ? '-' : '';
   var abs = Math.abs(amount).toFixed(2);
   var amntString = parseInt(abs) + '';
-  var j = ((j = amntString.length) > 3) ? j % 3 : 0; 
+  var j = ((j = amntString.length) > 3) ? j % 3 : 0;
 
   //construct the string
-  var money = sign 
-              + currency 
-              + (j ? amntString.substr(0, j) + ',' : '') 
+  var money = sign
+              + currency
+              + (j ? amntString.substr(0, j) + ',' : '')
               + amntString.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + ',')
               + '.'
               + Math.abs(abs - amntString).toFixed(2).slice(2);
@@ -297,6 +328,7 @@ function moneyFormat(amount, currency)
 $(function() {
   displayNotificationMessage();
   displaySystemMessage();
+  displayFallr();
   closeWindow();
 
   $('a#confirm-email').live('click', function(ev) {
