@@ -105,7 +105,7 @@
   $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && $assignment->isActive());
 
   // in escrow amount
-  $in_escrow = $ledger->summary->raw + $ledger->pending->raw;
+  $in_escrow = $ledger->escrow_payment_nooverlap->raw;
 ?>
 
 <div class="span-18 prepend-1">
