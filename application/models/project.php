@@ -1600,15 +1600,15 @@ class Project extends BaseProject
    * calculates marketing ranks for this contest's entries.
    * Gives a rating to the best entry for each designer based on the prize rank and entry star rating.
    * Does not use the same designer more than once except if he has several winning entries.
-   * 
+   *
    * @return void
    */
   public function updateEntriesRanks()
   {
     $query = '
       select u.entry_id, u.is_winner, @num := @num+1 rownum from (
-      select e1.designer_id, max(e1.id) entry_id, 
-             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank, 
+      select e1.designer_id, max(e1.id) entry_id,
+             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank,
              if(w1.id is null, 0, 1) is_winner
         from dt_entries e1
         left join dt_projects_winners w1 on w1.entry_id = e1.id and w1.project_id = e1.project_id
@@ -1618,10 +1618,10 @@ class Project extends BaseProject
                from dt_entries e2
                left join dt_projects_winners w2 on w2.entry_id = e2.id and w2.project_id = e2.project_id
               where e1.project_id = e2.project_id and e1.designer_id = e2.designer_id
-                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0) 
+                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0)
             group by e1.designer_id, e1.rating+if(w1.id is null, 0, 5/w1.prize_rank)
        order by 3 desc) u';
-    
+
     $this->db->query('set @num := 0');
     $res = $this->db->query($query, array($this->id))->result();
     foreach( $res as $cur )
@@ -2392,20 +2392,14 @@ class Project extends BaseProject
   public function getUniqueEntries($limit = 4)
   {
 
-    $query = 'SELECT u.user_name, e1.rating+IF(w1.id IS NULL, 0, 5/w1.prize_rank) integrated_rating, MAX(e1.id), e1.*
+    $query = 'SELECT u.user_name, e1.*
       FROM users u, dt_entries e1
-      LEFT JOIN dt_projects_winners w1 ON w1.entry_id = e1.id AND w1.project_id = e1.project_id
       WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0
-
-      AND e1.rating+IF(w1.id IS NULL, 0, 5/w1.prize_rank) IN
-      (SELECT MAX(e2.rating+IF(w2.id IS NULL, 0, 5/w2.prize_rank))
-      FROM dt_entries e2
-      LEFT JOIN dt_projects_winners w2 ON w2.entry_id = e2.id AND w2.project_id = e2.project_id
+      AND e1.winner_rank IN
+      (SELECT MIN(e2.winner_rank) FROM dt_entries e2
       WHERE e1.project_id = e2.project_id AND e1.designer_id = e2.designer_id)
-
-      GROUP BY u.user_name, e1.rating+IF(w1.id IS NULL, 0, 5/w1.prize_rank)
-
-      ORDER BY integrated_rating DESC
+      GROUP BY u.user_name, e1.winner_rank
+      ORDER BY winner_rank ASC
 
       LIMIT '.$limit;
 

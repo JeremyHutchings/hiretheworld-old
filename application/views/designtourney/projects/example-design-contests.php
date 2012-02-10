@@ -9,7 +9,7 @@
   <div class="span-24 portalBlock ">
     <div class="portalHeaderEdit">
       <h1>Example Design Contests</h1>
-      <a class="action tiny" id="start-button" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
+      <a class="action small" id="start-button" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
     </div>
     <div class="portalContent">
       <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
@@ -33,7 +33,7 @@
       <? $entries = $project->getUniqueEntries(); ?>
       <? foreach ($entries as $key => $value): ?>
       <? $entry = $entryObject->load($value);
-          if($key==0)
+          if($value->is_winner)
           {
             $place='winner';
             $winner = $value->user_name;
