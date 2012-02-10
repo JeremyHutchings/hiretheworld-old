@@ -409,7 +409,7 @@ class Notification extends BaseModel
       'email' => 'emails/files-confirmed-designer'
     ),
     '24' => array(
-      'parent'  => '16',
+      'parent'  => '21',
       'email' => 'emails/files-confirmed-owner'
     ),
     '25' => array(
