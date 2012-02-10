@@ -1959,6 +1959,16 @@ class Assignments extends CI_Controller
 
           // force pay out of the entire escrow amount
           $amount = $data['ledger']->summary->raw;
+
+          // add on employer-entered amount
+          if ($this->input->post('amount') > 0)
+          {
+            $extra_amount = $this->input->post('amount');
+            $extra_amount = ($extra_amount < 0) ? 0 : $extra_amount; // clamp to 0
+
+            $amount += $extra_amount;
+          }
+
           if ($amount > 0)
           {
             $note = 'escrow payout at end of contract';
@@ -2015,7 +2025,7 @@ class Assignments extends CI_Controller
 
           // create a new transaction of post amount
           $amount = 0;
-          if( $this->input->post('amount') > 0 )
+          if ($this->input->post('amount') > 0)
           {
             $amount = $this->input->post('amount');
             $amount = ($amount < 0) ? 0 : $amount; // clamp to 0
