@@ -41,17 +41,7 @@ class ProjectType extends BaseModel
    */
   function category()
   {
-    $index = '_category_'.$this->category_id;
-    if( !isset($this->_custom_vars[$index]) )
-    {
-      $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('category', $name, true);
-      $CI->$name->read( $this->category_id );
-      $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
-    }
-    return $this->$index;
+    return $this->getRelatedModel('category', 'category_id');
   }
 
   /**

@@ -35,6 +35,25 @@ function checkUserMsgs() {
   });
 }
 
+/* This function spits out the value of a query string parameter, given its name */
+function getParameterByName(name) {
+  var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+  return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+}
+
+function checkLoginStatus( popup, p_window ) {
+  if( popup.closed ) {
+    p_window.location.reload();
+  } 
+  else
+    setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
+}
+
+function closeWindow() {
+ if( getParameterByName( 'fb_login' ) )
+   window.close();
+}
+
 /*
  * Hide the top nav header messages dropdown
  */
@@ -310,6 +329,7 @@ $(function() {
   displayNotificationMessage();
   displaySystemMessage();
   displayFallr();
+  closeWindow();
 
   $('a#confirm-email').live('click', function(ev) {
     confirmEmail();
@@ -442,6 +462,17 @@ $(function() {
       show: 'mouseover',
       hide: 'mouseout'
     });
+  });
+
+  // Event handler for clicking facebook-login buttons
+  // anywhere
+  $('.fb-login').click(function(ev) {
+    ev.preventDefault();
+    var url = $(this).attr('href');
+    var size = "width=200,heigh=300,scrollbars=yes";
+    
+    var popup = window.open(url, 'Facebook Login', size);
+    setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
 
 });

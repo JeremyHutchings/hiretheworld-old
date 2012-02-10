@@ -649,6 +649,54 @@ class HTW_Session extends CI_Session
     return $ret;
   }
 
+  /**
+   * Add event notifications to be pushed to the analytics services
+   * Cleared by views/includes/main.php
+   *
+   * Each subsequent call to this function adds to the stack of events to be pushed
+   *
+   * @access    public
+   * @param     string
+   * @param     associative array
+   * @return    void
+   */
+  function add_event($type, $param)
+  {
+
+    $events = $this->get_events();
+    if (!$events)
+    {
+      $events = array();
+    }
+
+    // objects are not automatically serialized
+    $events[] = array($type, $param);
+
+    $this->set_userdata('user_events', $events);
+  }
+
+  /**
+   * Get the entire stack of events
+   *
+   * @access    public
+   * @return    array of events
+   */
+  function get_events()
+  {
+    return $this->userdata('user_events');
+  }
+
+  /**
+   * Clear all events
+   *
+   * @access    public
+   * @return    void
+   */
+  function clear_events()
+  {
+    $this->unset_userdata('user_events');
+  }
+
 }
 // END Session Class
 
