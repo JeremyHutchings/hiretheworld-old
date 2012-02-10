@@ -14,6 +14,7 @@ ADD COLUMN `description` TEXT NULL  AFTER `long_name`
 ALTER TABLE `categories`
 ADD COLUMN `long_name` TEXT NULL  AFTER `name`,
 ADD COLUMN `description` TEXT NULL  AFTER `long_name`
+ADD COLUMN `display_order` INT NULL  AFTER `fr_ready`
 ;
 
 -- Add a default for users_skills.featured
@@ -106,6 +107,8 @@ set @cust_service = 389;
 set @data_entry = 64;
 set @transcription = 1112;
 
+set @database_dev = 446;
+
 set @bus_plans = 1173;
 set @bus_writing = 1145;
 
@@ -160,7 +163,7 @@ update categories set name = 'Sales & Marketing' where id = @cat_sales_and_marke
 
 /*//////////////////////////////////////////
 
-  Merge some cetegories
+  Merge some categories
 
 //////////////////////////////////////////*/
 
@@ -183,7 +186,7 @@ delete from categories                                          where id        
 
 /*//////////////////////////////////////////
 
-    Rename Some skills_and_subcategories
+    Rename Some skills
 
 //////////////////////////////////////////*/
 
@@ -212,11 +215,13 @@ update skills_and_subcategories set name = 'Page Formatting & Layout' where id =
 update skills_and_subcategories set name = 'Video Production & Editing' where id = @video_production_editing;
 update skills_and_subcategories set name = 'Video Capture', long_name = "Video Capture or Filming" where id = @video_capture;
 update skills_and_subcategories set name = 'Drawing & Sketching', long_name = "Freehand Drawing & Sketching" where id = @drawing;
+update skills_and_subcategories set name = 'SEO - Search Engine Optimization' where id = @seo;
+update skills_and_subcategories set name = 'Database Development' where id = @database_dev;
 
 
 /*//////////////////////////////////////////
 
-  Add some new skills_and_subcategories
+  Add some new skills
 
 //////////////////////////////////////////*/
 
@@ -399,7 +404,7 @@ set @lang_serbian = LAST_INSERT_ID();
 
 /*//////////////////////////////////////////
 
-   Add categories for all skills_and_subcategories
+   Add categories for all skills
 
 //////////////////////////////////////////*/
 
@@ -409,7 +414,7 @@ update skills_and_subcategories set category_id = @cat_design where id in (@core
 update skills_and_subcategories set category_id = @cat_design where id in (@2d_animation, @3d_animation, @3d_modelling, @3ds_max, @maya, @google_sketchup, @cinema_4d);
 
 -- Into Websites, IT & Software
-update skills_and_subcategories set category_id = @cat_software_and_web where id in (@html, @html5, @jquery, @ajax, @javascript, @jquery, @css, @eforms, @seo, @cms, @joomla, @wordpress, @social_media, @php, @asp_net, @mysql, @ms_sql_server, @java, @windows, @magento, @drupal, @cakephp, @c_plus_plus);
+update skills_and_subcategories set category_id = @cat_software_and_web where id in (@html, @html5, @jquery, @ajax, @javascript, @jquery, @css, @eforms, @seo, @cms, @joomla, @wordpress, @social_media, @php, @asp_net, @mysql, @ms_sql_server, @java, @windows, @magento, @drupal, @cakephp, @c_plus_plus, @database_dev);
 
 -- Into Business, Accounting & Legal
 update skills_and_subcategories set category_id = @cat_business where id in (@accounting, @quickbooks_quicken, @bus_development, @bus_writing, @bus_plans);
@@ -431,10 +436,21 @@ update skills_and_subcategories set category_id = @cat_sales_and_marketing where
 
 /*//////////////////////////////////////////
 
-   Move all users who have
+   Move all users who are using a subcategory as a skill,
+   to a corresponding skill. Ugh.
 
 //////////////////////////////////////////*/
 
+-- Migrate 'SEO - Search Engine Optimization'
+update ignore users_skills   set skill_id = @seo where skill_id in (1965);
+update ignore fr_jobs_skills set skill_id = @seo where skill_id in (1965);
+delete from users_skills where   skill_id in                       (1965);
+delete from fr_jobs_skills where skill_id in                       (1965);
+-- Migrate 'Database Development'
+update ignore users_skills   set skill_id = @database_dev where skill_id in (1892);
+update ignore fr_jobs_skills set skill_id = @database_dev where skill_id in (1892);
+delete from users_skills where   skill_id in                                (1892);
+delete from fr_jobs_skills where skill_id in                                (1892);
 
 /*//////////////////////////////////////////
 
