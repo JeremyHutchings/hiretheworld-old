@@ -112,7 +112,15 @@
               $action .= ($invoice->isAction('rel_freelancer')) ? 'approved' : 'successful';
               $action_icon = 'ok';
 
-              $action2 = 'pending <a href="#" id="pending-help" class="zenhelp" title="HiretheWorld processes payments less than $10 every 8 hours."></a>';
+              if ($invoice->isAction('flag_final'))
+              {
+                $action2 = 'pending <a href="#" id="final-payment-help" class="zenhelp" title="The final payment will be transferred to your account after giving the employer feedback."></a>';
+              }
+              else
+              {
+                $action2 = 'pending <a href="#" id="pending-help" class="zenhelp" title="HiretheWorld processes payments less than $10 every 8 hours."></a>';
+              }
+
               $action2_icon = 'pending';
 
               break;
