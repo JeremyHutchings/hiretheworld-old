@@ -5,10 +5,12 @@
   <body>
     <div class="container" style="width:750px; font-family: Arial, sans-serif;">
       <!-- Header Starts -->
-      <div style="font-size:250%;">
-        <strong>Hire</strong>the<strong>World</strong>
-        <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:8px; margin-top:0" />
-      </div>
+      <? if( !isset($exclude_header) ): ?>
+        <div style="font-size:250%;">
+          <strong>Hire</strong>the<strong>World</strong>
+          <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:8px; margin-top:0" />
+        </div>
+      <? endif ?>
       <div>
         <? $this->load->view($view); ?>
         <? if( !isset($exclude_footer) ): ?>
