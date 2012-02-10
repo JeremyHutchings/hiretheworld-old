@@ -42,8 +42,10 @@ select * from users_skills
 where skill_id = 1461
 ;
 
+-- New skills
 select * from skills
-where id > 1000
+where id > (select max(id) - 500 from skills)
+and category_id is null
 ;
 
 /*****************************************************
@@ -99,19 +101,25 @@ user_id not in (select id from users)
   and jobs use each skill, etc...
 
   NB: Running it without a where clause takes a while,
-  but it's worth it ;)
+  but it's worth it ;) If someone wants to rewrite this
+  using joins rather than subqueries, be my guest.
 
 *****************************************************/
 select
 skills.id as skill_id,
 skills.name as skill_name,
 skills.category_id,
+skills.is_subcategory,
 (select count(*) from users_skills where users_skills.skill_id = skills.id) as total_users,
 (select user_id from users_skills where users_skills.skill_id = skills.id limit 1) as first_or_only_user_id,
 (select count(*) from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id) as total_jobs,
-(select job_id from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id limit 1) as first_or_only_job_id
-from skills
-where name like '%web%'
+(select job_id from fr_jobs_skills where fr_jobs_skills.skill_id = skills.id limit 1) as first_or_only_job_id,
+fr_ready
+from skills_and_subcategories as skills
+where 
+is_subcategory = 1
+-- name like '%seo%'
+-- name like '%web%'
 -- or name like '%spanish%'
 -- or name like '%write%'
 order by total_users desc
