@@ -153,7 +153,7 @@ set @cat_system_admin = 14;
 
 //////////////////////////////////////////*/
 
-update categories set name = 'Graphic Design' where id = @cat_design;
+update categories set name = 'Graphic Design', display_order = 1 where id = @cat_design;
 update categories set name = 'Websites, IT & Software' where id = @cat_software_and_web;
 update categories set name = 'Business, Accounting & Legal' where id = @cat_business;
 update categories set name = 'Writing & Research' where id = @cat_writing;
