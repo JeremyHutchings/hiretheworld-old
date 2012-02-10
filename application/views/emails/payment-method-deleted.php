@@ -1,7 +1,7 @@
 <h3>Payment Method Removed</h3>
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  The following payment method was just removed from your financial account:
+  The following payment method has been removed from your HiretheWorld account:
 </p>
 <p>
   <strong>Method: <?= $paymentMethod->cardType() ?> Ending in <?= $paymentMethod->_html->identifier ?></strong><br />

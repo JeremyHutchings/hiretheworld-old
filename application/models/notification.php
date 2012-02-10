@@ -267,7 +267,7 @@ class Notification extends BaseModel
         'email_forced'=> true
       ),
       // New Jobs and Contests digest subscription.
-	  // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
+    // It's forced so the system will always check for subscription days even if the settings page sets event #26 to false
       '26' => array(
         'email_forced'  => true,
         'label'         => 'New jobs and contests'
@@ -401,8 +401,8 @@ class Notification extends BaseModel
     ),
     '22' => array(
       'parent'  => '2',
-      'email' => 'emails/verification-sent',
-      'link'  => 'financials/payments'
+      //'email' => 'emails/verification-sent',
+      //'link'  => 'financials/payments'
     ),
     '23' => array(
       'parent'  => '16',
@@ -548,7 +548,7 @@ class Notification extends BaseModel
       'email' => 'emails/payment-method-auto',
       'link'  => 'financials/payments',
     ),
-    
+
     '57' => array(
       'label' => 'Entry Upload Failed',
       'parent'  => 'v',
@@ -1050,16 +1050,6 @@ class Notification extends BaseModel
     $this->event('5', 'hiretheworld', $data);
   }
 
-  public function verificationSent($paymentMethod)
-  {
-    $data['user'] = $paymentMethod->owner();
-    $data['paymentMethod'] = $paymentMethod;
-    $data['source_id'] = $paymentMethod->id;
-    $data['body'] = 'A verification request has been sent for '.$paymentMethod->cardType().' ending in '.$paymentMethod->identifier;
-    $data['subject'] = 'How to Verify Your Payment Method';
-    $this->event('22', 'hiretheworld', $data);
-  }
-
   public function paymentMethodVerified($paymentMethod, $auto=false)
   {
     $data['user'] = $paymentMethod->owner();
@@ -1114,7 +1104,7 @@ class Notification extends BaseModel
     $data['withdrawalMethod'] = $withdrawalMethod;
     $data['source_id'] = $withdrawalMethod->id;
     $data['body'] = 'You have removed a '.$withdrawalMethod->name().' withdrawal method from your account';
-    $data['subject'] = 'Withdrawal Method Deleted';
+    $data['subject'] = 'Withdrawal Method Removed';
     $withdrawalMethod->logClassMessage(WithdrawalMethod::$_LOG_TYPES['withdrawal_method_deleted'], json_encode(array('user_id' => $data['user']->id, 'method_name' => $withdrawalMethod->name() )));
     $this->event('11', 'hiretheworld', $data);
   }
@@ -1293,7 +1283,7 @@ class Notification extends BaseModel
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
-    $data['subject'] = 'Contract Started';
+    $data['subject'] = 'Assignment Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('13', 'freelance', $data);
   }
@@ -1352,7 +1342,8 @@ class Notification extends BaseModel
     $data['project'] = $project;
     $data['source_id'] = $project->id;
     $data['body'] = 'Contest "'.$project->name.'" has ended';
-    $data['subject'] = 'Your Contest Has Ended';
+    $data['subject'] = 'Your Contest is Complete!';
+    $data['from'] = 'evan@hiretheworld.com';
     $project->logClassMessage(Project::$_LOG_TYPES['contest_closed']);
     $this->event('15', $project->site(), $data);
   }
@@ -1495,6 +1486,7 @@ class Notification extends BaseModel
     $data['source_id'] = $projectWinner->id;
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest - Final Contract Attached';
+    $data['from'] = 'evan@hiretheworld.com';
     $ci->load->library('s3');
     $contract = $ci->s3->getObject('design-contest-contract-'.$projectWinner->entry()->id.'.pdf', project::$_CONTRACTS_BUCKET);
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
@@ -1624,7 +1616,7 @@ class Notification extends BaseModel
   public function paymentFailed($paymentMethod, $balance)
   {
     $data['user'] = $paymentMethod->owner();
-    $data['subject'] = 'Payment Failed.';
+    $data['subject'] = 'Payment Failed';
     $data['balance'] = $balance;
     $data['paymentMethod'] = $paymentMethod;
     $data['body'] = 'Payment of '.money($balance).' failed!';
@@ -1635,7 +1627,7 @@ class Notification extends BaseModel
   public function paymentMethodMissing($user)
   {
     $data['user'] = $user;
-    $data['subject'] = 'Payment method missing.';
+    $data['subject'] = 'Payment Method Missing.';
     $data['balance'] = $user->balance(null, 1);
     $data['body'] = 'Please set up your payment method.';
     $user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);

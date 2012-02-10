@@ -1,7 +1,7 @@
 <h3>New Candidate</h3>
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $candidate->_html->displayName() ?> has just applied to your job "<?= $job->_html->title ?>".
+  <?= $candidate->_html->displayName() ?> has just applied to your project "<?= $job->_html->title ?>".
 </p>
 <p>
   You can view their bid at <a href="<?= site_url('freelance/jobs/applicants/'.$job->id) ?>"><?= site_url('freelance/jobs/applicants/'.$job->id) ?></a>.

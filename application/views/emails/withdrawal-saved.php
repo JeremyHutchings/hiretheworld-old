@@ -1,7 +1,7 @@
 <h3>Withdrawal Method Added</h3>
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  A new withdrawal method was just added to your financial account:
+  A new withdrawal method has been added to your financial account:
 </p>
 <p>
   <strong>Method: <?= $withdrawalMethod->_html->name() ?></strong><br />
