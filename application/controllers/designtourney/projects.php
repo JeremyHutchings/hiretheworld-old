@@ -1944,7 +1944,7 @@ class Projects extends CI_Controller {
         (
           array
           (
-            'no' => array('text' => 'no thanks!', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"'),
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"'),
             'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.$link.'"')
           )
         );
