@@ -840,7 +840,9 @@ class Applications extends CI_Controller
           $this->load->model('notification', 'notification', true);
           $this->notification->assignmentStarted($this->application->assignment());
           $this->notification->assignmentStartedOwner($this->application->assignment());
-          if( $this->application->terms()->upfront_payment > 0 )
+
+          // only freelance has upfront payments (for now)
+          if (($this->application->terms()->upfront_payment > 0) && ($this->job->type == 'f'))
           {
             $this->load->model_only('Ledger');
 
