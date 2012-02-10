@@ -1,7 +1,7 @@
 <div class="container" id="content">
-  <div class="span-24 append-1 prepend-top prepend-3 append-bottom last">
-    <form id="register-form" action="<?= site_url('users/add') ?>" method="post">
-      <div class="span-18">
+  <div class="span-24 prepend-top append-bottom">
+    <div class="span-18">
+      <form id="register-form" action="<?= site_url('users/add') ?>" method="post">
         <div class="register-header span-19">
           <h1>Sign Up for a Free Account in Seconds!</h1>
           <h2>Get ready to change the way you work.</h2>  
@@ -54,7 +54,17 @@
         </div>
         <?= form_hidden('confirmed','0') ?>
         <?= form_hidden('selected_product',$selected_product) ?>
-      </div>
-    </form>
+      </form>
+    </div>
+    <div class="span-6 last" id="social-login">
+      <? if( !$this->facebook->logged_in() ): ?>
+        <h3>Already on Facebook?</h3><br />
+        <div class="span-5">
+          Save time and sign in with Facebook!<br />
+          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
+        </div>
+        <iframe src="//www.facebook.com/plugins/facepile.php?href=http%3A%2F%2Ffacebook.com%2Fhiretheworld&amp;size=small&amp;width=230&amp;max_rows=2&amp;colorscheme=light&amp;appId=212001708841924" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:230px;" allowTransparency="true"></iframe>
+      <? endif ?>
+    </div>
   </div>
 </div>

@@ -264,4 +264,34 @@ class Scripts extends CI_Controller {
     echo $w_index .' out of '.count($withdrawals).' was recorded';
   }
 
+  function createSecurityQuestions()
+  {
+    $this->load->model('htw_user', 'user');
+    $this->load->model('securityquestion', 'sq');
+    $users = $this->user->db->order_by('id')->get('users')->result();
+    $i = 0;
+    foreach ($users as $user) 
+    {
+      $i++;
+      $this->user->load( $user );
+      
+      if( 
+          !$this->user->securityQuestion()->exists() and 
+          ( count( $this->user->withdrawalMethods() ) > 0 or 
+            count( $this->user->paymentMethods() ) > 0 
+          )
+        )
+      {
+        $this->sq->question = 'What is your password';
+        $this->sq->answer = $this->user->password;
+        $this->sq->user_id = $this->user->id;
+        $this->sq->date = date('Y-m-d H:i:s');
+        $this->sq->deleted = 0;
+        $this->sq->save();
+        $this->sq->clear();
+      }
+    }
+    echo 'processed '.$i.' users';
+  }
+
 }
