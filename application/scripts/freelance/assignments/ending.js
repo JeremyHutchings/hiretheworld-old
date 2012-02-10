@@ -11,9 +11,9 @@ $(function(){
     ignore: "",
     rules:
     {
-      'password':
+      'answer':
       {
-        remote: $('#base_url').val()+'validate/password/'
+        remote: $('#base_url').val()+'validate/securityAnswer/'
       },
       'amount':
       {
@@ -26,9 +26,9 @@ $(function(){
     },
     messages:
     {
-      'password':
+      'answer':
       {
-        remote: 'Invalid password'
+        remote: 'Wrong answer'
       },
       'amount':
       {

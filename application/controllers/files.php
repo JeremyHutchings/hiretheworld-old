@@ -42,17 +42,17 @@ class Files extends CI_Controller
     else
     {
       // Only the owner and the administrator can delete the file
-      if( !$this->auth_user->exists() or $this->auth_user->isAdministrator() or $this->file->ownedBy($this->auth_user->id) )
+      if( $this->auth_user->exists() and ($this->auth_user->isAdministrator() or $this->file->ownedBy($this->auth_user->id)) )
+      {
+        $this->file->delete();
+        $ret = array('success' => true);
+      }
+      else
         $ret = array(
           'success' => false, 
           'error'   => 'permission-denied', 
           'message' => 'Permission denied'
         );
-      else
-      {
-        $this->file->delete();
-        $ret = array('success' => true);
-      }
     }
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));

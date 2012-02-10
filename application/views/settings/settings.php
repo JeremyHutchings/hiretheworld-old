@@ -11,6 +11,12 @@
     <?= form_input('company_name', $this->auth_user->company_name, 'maxlength = "50"') ?>
   </div>
   <? endif ?>
+  <? if ( !$this->auth_user->hasRole('Client') and !$this->auth_user->hasRole('Provider') ): ?>
+  <div class = "span-19 last prepend-top ">
+    <?= form_label('Username:', 'user_name') ?>
+    <?= form_input('user_name', $this->auth_user->user_name, 'maxlength = "25"') ?>
+  </div>
+  <? endif ?>
   <div class = "span-19 last prepend-top">
     <?= form_label('First Name:', 'first_name') ?>
     <?= form_input('first_name', $this->auth_user->first_name, 'maxlength = "50"') ?>
@@ -23,7 +29,7 @@
     <?= form_label('Country:', 'country_id') ?>
     <?= form_dropdown('country_id', $countries, $this->auth_user->address()->country_id, 'class="required span-5"') ?>
   </div>
-  
+
   <div class = "span-19 last prepend-top">
     <?= form_label('State / Province:', 'state') ?>
     <div id = "state-div">
@@ -38,7 +44,7 @@
     <? endif ?>
     </div>
   </div>
-  
+
   <div class = "span-19 last prepend-top">
     <?= form_label('Phone Number:', 'country_code') ?>
     <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code required digits"') ?>
@@ -60,7 +66,7 @@
     </span>
   </div>
 
-  <div class = "avatar-container span-19 last prepend-top append-bottom"> 
+  <div class = "avatar-container span-19 last prepend-top append-bottom">
     <?= form_label('Avatar:', '') ?>
     <div class = "span-13 last">
       <img src = "<?= $this->auth_user->avatar() ?>" ><br />
@@ -68,6 +74,15 @@
       <div class = "hint">Hint: Uploading square images will look best!</div>
     </div>
   </div>
+
+  <? if(isset($this->auth_user->first_name)): ?>
+  <div class = "span-19 last">
+    <?= form_label('Show Real Name:', 'show_name') ?>
+    <?= form_checkbox(array( 'id' => 'show_name', 'name' => 'show_name', 'checked' => (bool)$this->auth_user->show_name, 'value' => '1' )) ?>
+    <span id="show-name">Display my real name when people view my profile</span>
+  </div>
+  <? endif ?>
+
 
   <div class = "span-19 last">
     <?= form_label('Private Profle:', 'private') ?>

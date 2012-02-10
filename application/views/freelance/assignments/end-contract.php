@@ -68,11 +68,11 @@
       <div class="span-16 last" id="total-charge">$0</div>
           
       <div class="span-8 header-lg align-right prepend-top">
-        <?= form_label('Password:') ?>
+        <?= form_label($this->auth_user->securityQuestion()->question.' : ', 'answer') ?>
       </div>
       <? if( !$this->auth_user->isHacked() ): ?>
       <div class="span-16 last prepend-top">
-        <?= form_password('password', '', 'class="forget required"') ?>
+        <?= form_password('answer', '', 'class="forget required"') ?>
       </div>
       <? endif ?>
     </div>

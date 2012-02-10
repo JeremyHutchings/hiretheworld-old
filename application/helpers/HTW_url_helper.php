@@ -83,12 +83,20 @@ function shorten($url)
 
 function url_cleanup($url)
 {
-  $url = explode('.',$url);
-  if( count($url) >= 2 )
-    $url = $url[ count( $url )-2 ].'.'.$url[ count($url)-1 ];
+  if( !empty( $url ) )
+  {
+    $url = parse_url( $url );
+    $url = $url['host'];
+
+    $url = explode('.',$url);
+    if( count($url) >= 2 )
+      $url = $url[ count( $url )-2 ].'.'.$url[ count($url)-1 ];
+    else
+      $url = implode('.',$url);
+    return $url; 
+  }
   else
-    $url = implode('.',$url);
-  return $url; 
+    return '';
 }
 
 /** 

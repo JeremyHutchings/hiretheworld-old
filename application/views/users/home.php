@@ -119,7 +119,7 @@
               $link = site_url( contest_uri( $contest ) . 'entries/rate/'.$contest->id );
 
             else
-              $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
+              $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/'.$contest->id );
             ?>
 
             <td>
@@ -129,7 +129,7 @@
               <? endif ?>
               <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>
-            <td><a class="bluetext number" href = "<?= site_url(contest_uri( $contest ) . 'project/' . url_title($contest->name) . '/entries/' . $contest->id) ?>"><?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a></td>
+            <td><a class="bluetext number" href = "<?= site_url(contest_uri( $contest ) . 'project/' . url_title($contest->name) . '//' . $contest->id) ?>"><?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a></td>
             <td><a class="bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>
 
             <? if ( $contest->status('Open') ): ?>
@@ -233,7 +233,7 @@
               <div class="contract">
                 <div class="avatar span-1">
                   <a href="<?= site_url('freelance/assignments/view/'.$assignment->id) ?>">
-                    <img src="<?= $person->avatar() ?>" class="avatar" alt="" />
+                    <img src="<?= $person->avatar(40) ?>" class="avatar" alt="" />
 
                     <? $badge = $person->htwApproved(); ?>
                     <? if( $badge ): ?>
@@ -326,7 +326,7 @@
             if( ($contest->status('Wrap Up') and $contest->winnersSelected() and $this->dt_user->mustCompleteWrapUp($contest)) )
               $link = site_url( contest_uri( $contest ) . 'projects/wrap-up/'.$contest->id );
             else
-              $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id );
+              $link = site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/'.$contest->id );
 
             $short_name = $contest->_html->name;
             if (strlen($short_name) > 25) $short_name = substr($short_name, 0, 25) . '...';
@@ -339,7 +339,7 @@
               <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>
             <td>
-              <a class="bluetext number" href = " <?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/entries/'.$contest->id ) ?> "><?= $contest->numberOfEntries() ?></a>
+              <a class="bluetext number" href = " <?= site_url( contest_uri( $contest ) . 'project/'.url_title($contest->name).'/'.$contest->id ) ?> "><?= $contest->numberOfEntries() ?></a>
             </td>
             <td>
               <a class="bluetext number" href = " <?= $link ?> "><?= $contest->commentsCount() ?></a>
@@ -391,8 +391,9 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Jobs I am Working On
         <span class="status">
-          ( <?= $hire = $this->fr_user->numberOfJobsApplied('hired') ?>
-          <?= ($hire != 1)? 'Jobs' : 'Job' ?> )
+          ( <?= $fr_user->numberOfAssignments('in-progress') ?> In Progress
+          <span class="divide"></span>
+          <?= $fr_user->numberOfAssignments('completed') ?> Completed )
         </span>
         </h4>
         <? if( count($pr_jobs) > 0 ): ?>
@@ -533,10 +534,17 @@
     <? endif ?>
   </div>
   <div class="span-4 last">
-    <? if($this->auth_user->isProvider()): ?>
-      <? $this->load->view('announcements/prices-dropped'); ?>
-    <? else: ?>
-      <? $this->load->view('announcements/dashboard-welcome'); ?>
-    <? endif ?>
+    <? /** This is a temp solution for Viral Contests **
+
+      $menshealth = $this->load->model_temp('vt_contest');
+      $menshealth->read( 1 );
+
+     if( $this->auth_user->isProvider() or $this->auth_user->owns( $menshealth ) ):
+       $this->load->view('announcements/menshealth');
+     else:
+      <? $this->load->view('announcements/dashboard-welcome');
+     endif */
+      $this->load->view('announcements/menshealth');
+    ?>
   </div>
 </div>

@@ -225,4 +225,14 @@ class Home extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  function blank()
+  {
+    $data['blank'] = true;
+    $data['assets'] = get_assets('home/blank');
+    $data['page_description'] = '';
+    $data['page_title'] = '';
+    $this->load->view('includes/main', $data);
+    // This function is supposed to do what it says: produce a blank page 
+  }
+
 }

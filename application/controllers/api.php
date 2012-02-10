@@ -20,7 +20,7 @@ class Api extends CI_Controller
 refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
   public function vanillaSSO()
   {
-    if( $this->auth_user->loggedIn() ) {  
+    if( $this->auth_user->loggedIn() ) {
     $data['data'] = 'UniqueID='.$this->auth_user->id.'
 Name='.$this->auth_user->user_name.'
 Email='.$this->auth_user->email_address;
@@ -41,11 +41,17 @@ Email='.$this->auth_user->email_address;
     $this->session->set_usermsg($code, $msg);
   }
 
-  public function avatar($username)
+  function avatar($username, $size = 120)
   {
     $this->load->model( 'htw_user', 'user', true );
     $this->user->readFromUsername($username);
-    echo $this->user->avatar();
+    return $this->user->avatar($size);
+  }
+
+  function get_link($folder, $file)
+  {
+    $this->load->helper('s3_auth');
+    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
   }
 
   /**********************************************/

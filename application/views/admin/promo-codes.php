@@ -87,7 +87,7 @@
     <?= form_label('Email Domain','domain') ?>
     <?= form_input('domain','','class="help"') ?>
     <div class="tooltip">
-      <p>If you want this promo code to be auto-applied to certain users who register with a specific email, then enter the domain of the email here. Domain of the email is everything after @. For example, the domain of support@hiretheworld.com is hiretheworld.com</p>
+      <p>If you want this promo code to be auto-applied to certain users who signed up with a specific email, then enter the domain of the email here. Domain of the email is everything after @. For example, the domain of support@hiretheworld.com is hiretheworld.com</p>
     </div>
     <br />
     <a href="#" class="action">Submit</a>

@@ -145,22 +145,28 @@ class Comment extends BaseModel
   }
 
   /**
-   * Returns the file corresponding to the job. @todo unverified
+   * Returns the file corresponding to the job.
+   * @param takes id of record in files table as parameter in order to delete a file, intially set to null @todo unverified
    *
    * @return $this->_custom_vars[$index] @todo unverified
    */
-  public function file()
+  public function files()
   {
+    // if this job is not a populated object
+    // return an empty array
+    if( !$this->exists() )
+      return array();
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = & get_instance();
       $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
-      $this->_custom_vars[$index] = $file;
+      $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
+      $this->_custom_vars[$index] = $files;
     }
     return $this->_custom_vars[$index];
   }
+
 
    /**
    * adds a comment's data for a design contest designer into the dt_designs_comments table
@@ -285,6 +291,7 @@ class Comment extends BaseModel
   {
     $this->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
     $this->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
+    $this->db->select('users.avatar_type, MD5(LOWER(users.email_address)) as gravatar_identifier, (users.user_type_id=3) as isAdmin');
     return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 

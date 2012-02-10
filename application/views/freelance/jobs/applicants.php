@@ -17,13 +17,13 @@
   <? // CANDIDATE ?>
   <div class="candidate">
 
-    <? // CANDIDATE HEADER ?>    
+    <? // CANDIDATE HEADER ?>
     <div class = "span-24 last candidate-header bg-dark-grey">
       <div class = "span-24 last top">
         <? // HEADER > AVATAR ?>
         <div class="span-2 align-center" id = "avatar-container">
           <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
-            <img src="<?= $candidate->avatar() ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
+            <img src="<?= $candidate->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->htwApproved(); ?>
           <? if( $badge ): ?>
@@ -71,7 +71,7 @@
             <div class = "span-10 left-links">
               <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
               <span id = "divider"></span>
-              <a href = "<?= site_url('profile/'.$candidate->user_name.'/portfolio') ?>">View Portfolio</a>
+              <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
               <? if( $application->invited ): ?>
               <span id = "divider"></span>
               <span class = "icon-invitation-applied">
@@ -92,7 +92,7 @@
         <div class="left"><?= $country->_html->name ?></div>
         <div id = "divider"></div>
         <div class = "feedback-inline left">
-          Feedback: 
+          Rating:
           <?= ($candidate->feedbackScore('pr')==0)?'None Provided':starRating($candidate->feedbackScore('pr'))?>
         </div>
         <div id = "divider"></div>
@@ -151,7 +151,7 @@
           <h3>Hire <?= $candidate->_html->displayName(true) ?></h3>
         </div>
         <div class = "span-11 last bold">
-          What is the Position Title you would like to give for this job?
+          What is the Position Title you would like to give for this job?<a href="#" class="zenhelp" title="A descriptive position title will help you keep track of multiple jobs."></a>
         </div>
         <div class = "span-11 last">
           <?= form_input('provider_title',$job->title,'class = "span-7" maxlength = "100"') ?>
@@ -211,7 +211,7 @@
           </div>
         </div>
         <div class = "span-11 prepend-top last">
-          Would you like to keep this job open to accept more applicants or close the job posting? (You can always repost it later)
+          Would you like to keep this job open to accept more applicants or close the job posting? (You can always repost it later)<a href="#" class="zenhelp" title="If you select “I want more applicants” your job will remain public."></a>
         </div>
         <div class = "span-11 last">
           <div class = "span-5 last">
@@ -232,7 +232,7 @@
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
           <div class="interview-thread">
-        <? 
+        <?
           if( count($comments) != 0 )
             $this->load->view('chat/comment-thread');
           elseif( !$hired )
@@ -264,7 +264,7 @@
               <div class = "span-10">
                 <?= form_textarea('body', set_value('body'), 'class="body"') ?>
               </div>
-              
+
               <div class="span-10 last fileinputs">
                 <input name = "attachment" type="file" class="file" />
                 <div class="fakefile span-10 last">

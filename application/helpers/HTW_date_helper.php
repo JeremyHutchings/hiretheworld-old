@@ -260,18 +260,18 @@
     {
       case '>':
         return($t1 > $t2);
-      exit;
+      break;
       case '>=':
         return($t1 >= $t2);
-      exit;
+      break;
       case '<':
         return($t1 < $t2);
-      exit;
+      break;
       case '<=':
         return($t1 <= $t2);
-      exit;
+      break;
       case '==':
         return($t1 == $t2);
-      exit;
+      break;
     }
   }
