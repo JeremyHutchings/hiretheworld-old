@@ -21,7 +21,6 @@ $(function(){
 
   $('ul#tabs li').live('click', function(ev){
     ev.preventDefault();
-    $('a#show-portfolio').click();
     $('a.add-info:not(.hidden)').show();
     $('div#body:not(.hidden)').show();
     $(this).parent().find('li').removeClass('current');

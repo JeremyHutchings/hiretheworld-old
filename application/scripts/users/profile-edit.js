@@ -33,7 +33,6 @@ function updateSection(section, name, id) {
     zenhelp();
 
     skillEditCSS(true);
-    var input = section.find("input[type=text]:not(.hidden)").first();
     if(section.find("input[type=text]:not(.hidden)").length > 0)
     {
       section.find("input[type=text]:not(.hidden)").first().focus();
