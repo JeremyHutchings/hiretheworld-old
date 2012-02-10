@@ -1,4 +1,10 @@
 <div id="contract-terms" class="span-18 prepend-1 append-bottom">
+  <? if( $this->assignment->isEnded() ): ?>
+    <span class="header-lg span-11 append-bottom">
+      <?= $reasons[$this->assignment->reason_id] ?>
+    </span>
+  <? endif ?>
+
   <span class="span-17 last header-lg">
     Contract between
     <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and

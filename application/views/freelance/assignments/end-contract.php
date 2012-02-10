@@ -104,11 +104,11 @@
       </div>
 
       <div class="span-24 prepend-top append-bottom last">
-        <?= form_label('Your Password:', '', array('class' => 'span-6-5 prepend-3 last align-right required')) ?>
+        <?= form_label($this->auth_user->securityQuestion()->question.' : ', 'answer') ?>
         <span class="required-spacer">*</span>
         <div class="span-10">
           <? if( !$this->auth_user->isHacked() ): ?>
-            <?= form_password('password','', 'class="forget required"') ?>
+            <?= form_password('answer', '', 'class="forget required"') ?>
           <? endif ?>
         </div>
       </div>

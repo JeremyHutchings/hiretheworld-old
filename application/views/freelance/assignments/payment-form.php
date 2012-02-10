@@ -66,9 +66,9 @@
 
     <? if (!$this->auth_user->isAdministrator()): ?>
       <div class="span-15 prepend-top last">
-        <?= form_label('Your Password:', '', array('class'=>'span-4 last align-right required')) ?>
-        <span class="required-spacer">*</span>
-        <?= form_password('password','', 'class="forget required"') ?>
+        <?= form_label($this->auth_user->securityQuestion()->question, 'answer', array('class'=>'span-4 last align-right required')) ?>
+        <span style="color: red; float: left; margin-right: 20px;"> *</span>
+        <?= form_password('answer','', 'class="forget required"') ?>
       </div>
 
       <div class="span-15 last agree">
