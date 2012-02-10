@@ -409,7 +409,7 @@ class Notification extends BaseModel
       'email' => 'emails/files-confirmed-designer'
     ),
     '24' => array(
-      'parent'  => '23',
+      'parent'  => '21',
       'email' => 'emails/files-confirmed-owner'
     ),
     '25' => array(
@@ -753,6 +753,7 @@ class Notification extends BaseModel
     }
 
     $parent = self::$_NOTIFICATIONS[$type]['parent'];
+
     // @todo: need to store the messages somewhere
     // Post a news on the user facebook or/and twitter if the user wants to share this event
     if( array_key_exists('shareable', self::$_SUB_GROUPS[$parent]) and $this->userWantsShare($userId, $parent) )
