@@ -5,7 +5,6 @@ drop table if exists `mkt_metadata_contest`;
 CREATE  TABLE `mkt_metadata_contest` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `contest_id` INT NOT NULL ,
-  `entry_id` INT NOT NULL ,
   PRIMARY KEY (`id`) ,
   INDEX `idx_contests_entries` (`contest_id` ASC, `entry_id` ASC) )
 COMMENT = 'Marketing metadata for contest entries.' ;
