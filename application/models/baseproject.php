@@ -790,12 +790,11 @@ abstract class BaseProject extends BaseModel
     return $amount;
   }
   
-  /* 
-  * See superclass definition
-  * In addition, clear all the fields 
-  * that start with _project_
-  *
-  */
+  /** 
+   * See superclass definition
+   * In addition, clear all the fields 
+   * that start with _project_
+   */
   public function clear()
   {
     parent::clear();

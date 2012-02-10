@@ -289,24 +289,6 @@ class Notification extends BaseModel
       '31' => array(
         'email_forced'  => true
       ),
-      '32' => array(
-        'label'        => 'Escrow Notifications',
-        'group'         => '2',
-        'user'         => 'p',
-        'default'      => true,
-        'display'      => true,
-        'email_forced' => true,
-        'tip'          => 'You have new escrow notifications. <br/><em>This option is manditory.</em>'
-      ),
-      '33' => array(
-        'label'        => 'Escrow Notifications',
-        'group'         => '3',
-        'user'         => 'c',
-        'default'      => true,
-        'display'      => true,
-        'email_forced' => true,
-        'tip'          => 'You have new escrow notifications. <br/><em>This option is manditory.</em>'
-      ),
     );
   /** @var static array Notification events description */
   static $_NOTIFICATIONS = array(
@@ -580,32 +562,32 @@ class Notification extends BaseModel
     ),
     '62' => array(
       'label' => 'Escrow Requested',
-      'parent'  => '33',
+      'parent'  => '2',
       'email'  => 'emails/escrow-requested'
     ),
     '63' => array(
       'label' => 'Release Requested',
-      'parent'  => '33',
+      'parent'  => '2',
       'email'  => 'emails/payment-requested'
     ),
     '64' => array(
       'label' => 'Escrow Fund Request Accepted',
-      'parent'  => '32',
+      'parent'  => '2',
       'email'  => 'emails/escrow-request-accepted'
     ),
     '65' => array(
       'label' => 'Escrow Release Request Accepted',
-      'parent'  => '32',
+      'parent'  => '2',
       'email'  => 'emails/payment-request-accepted'
     ),
     '66' => array(
       'label' => 'Escrow Funded',
-      'parent'  => '32',
+      'parent'  => '2',
       'email'  => 'emails/escrow-funded'
     ),
     '67' => array(
       'label' => 'Escrow Funds Released',
-      'parent'  => '32',
+      'parent'  => '2',
       'email'  => 'emails/payment-released'
     ),
   );
