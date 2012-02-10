@@ -2047,6 +2047,7 @@ class Users extends CI_Controller {
         $this->payment->source_id = $this->withdrawal->id;
         $this->payment->type = payment::$_TYPES['withdrawal'];
         $this->payment->site = payment::$_SITES['hiretheworld'];
+        $this->payment->in_ledger = 1;
         $this->payment->save();
 
         // create invoice record for withdrawal
