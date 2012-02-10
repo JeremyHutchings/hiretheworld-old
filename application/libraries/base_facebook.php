@@ -477,11 +477,10 @@ abstract class BaseFacebook
    */
   public function getLoginUrl($params=array()) {
     $this->establishCSRFTokenState();
-    $currentUrl = $this->getCurrentUrl();
-    $currentUrl .='?save_token=true';
+    $redirect_url = site_url('users/addFacebook');
 
     // if 'scope' is passed as an array, convert to comma separated list
-    $scopeParams = isset($params['scope']) ? $params['scope'] : null;
+    $scopeParams = isset($params['scope']) ? $params['scope'] : array('email');
     if ($scopeParams && is_array($scopeParams)) {
       $params['scope'] = implode(',', $scopeParams);
     }
@@ -491,7 +490,7 @@ abstract class BaseFacebook
       'dialog/oauth',
       array_merge(array(
                     'client_id' => $this->getAppId(),
-                    'redirect_uri' => $currentUrl, // possibly overwritten
+                    'redirect_uri' => $redirect_url, // possibly overwritten
                     'state' => $this->state),
                   $params));
   }
@@ -533,9 +532,9 @@ abstract class BaseFacebook
       'extern/login_status.php',
       array_merge(array(
         'api_key' => $this->getAppId(),
-        'no_session' => $this->getCurrentUrl(),
-        'no_user' => $this->getCurrentUrl(),
-        'ok_session' => $this->getCurrentUrl(),
+        'no_session' => $this->getCurrentUrl().'/nosession',
+        'no_user' => $this->getCurrentUrl().'/nouser',
+        'ok_session' => $this->getCurrentUrl().'/oksession',
         'session_version' => 3,
       ), $params)
     );

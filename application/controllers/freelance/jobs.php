@@ -221,9 +221,16 @@ class Jobs extends CI_Controller {
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
       {
-        $message = 'We have found a saved draft job for you. Would you like to continue editing it? <a href="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'" class="action" >Yes</a>';
-        $message .= '<a href="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'" class="action silver">No</a>';
-        $this->session->set_usermsg(5, $message);
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
+        $buttons = json_encode
+        (
+          array
+          (
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'"')
+          )
+        );
+        $this->session->set_fallr('info', $message, $buttons);
       }
     }
 

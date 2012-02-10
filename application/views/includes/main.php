@@ -62,6 +62,7 @@
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+  <? if( empty($blank) ): ?>
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
 <!-- Header Ends -->
@@ -130,6 +131,14 @@
 
         echo "</div>";
       }
+
+      $fallr = $this->session->get_fallr();
+      if (count($fallr) > 0)
+      {
+        echo "<div id=\"fallr-message\" class=\"hidden\">";
+          echo json_encode($fallr, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP);
+        echo "</div>";
+      }
     ?>
 
 <!-- Middle Content Starts -->
@@ -146,7 +155,7 @@
 <!-- Footer Ends -->
 <!--- JavaScript -->
     <!--- THIS IS FOR SHARETHIS WIDGETS -->
-
+  <? endif ?>
   <? include('basic_javascript.php'); ?>
 
     <? if( ENVIRONMENT == 'production' ): ?>
