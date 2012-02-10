@@ -22,6 +22,10 @@ $(function()
       },
       area_code: {
         maxlength: 6
+      },
+      user_name: {
+        required: true,
+        remote: $('#base_url').val()+'validate/username/true'
       }
     },
     messages: {
@@ -39,12 +43,10 @@ $(function()
         maxlength: 'This phone number is too long'
       },
       first_name: {
-        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
-        remote: 'Please use only letters'
+        minlength: "Please type in your real name. You can always hide it."
       },
       last_name: {
-        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to",
-        remote: 'Please use only letters'
+        minlength: "Please type in your real name. You can always hide it."
       }
     },
     errorPlacement: function(error, element) {
@@ -71,6 +73,11 @@ $(function()
   $("#private-profile").click(function(ev){
     ev.preventDefault();
     $('input[name="private"]').click();
+  });
+
+  $("#show-name").click(function(ev){
+    ev.preventDefault();
+    $('input[name="show_name"]').click();
   });
 
   $('a#btn-setting-save').click(function(ev){

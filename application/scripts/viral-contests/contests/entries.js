@@ -47,15 +47,72 @@ function drawChart(stats, chart_area) {
 function nowPlaying() {
   var current = $("iframe#youtube-video-player").attr("now-playing"), entry_id = $('img[alt="' + current + '"]').nextAll('input[name="entry_id"]').val(), url = $("#base_url").val() + "viral-contests/entries/comments/" + entry_id + "/";
   $(".now-playing").hide();
-  $.getJSON(url, function(comments) {
+  $.ajaxSetup({ cache: false }); // IE bug
+  $.getJSON(url, function(data) {
     $(".comments-div").html("");
+    var comments = data.comments;
+
     if (comments.length === 0) {
       $(".comments-div").append("No comments yet.");
     } else {
       for (i = 0; i < comments.length; i = i + 1) {
-        var profile = '<a href="' + $('#base_url').val() + 'profile/' + comments[i].commenter + '/">' + comments[i].commenter + "</a>", date = '<span class="smalldate">' + comments[i].formatted_date + "</span>", comment = $('<div class="comment-body span-12 last prepend-top">' + comments[i].body.replace(/\n/g, "<br />") + "<br />" + profile + " " + date + "</div>");
+        var avatar = 'https://s3.amazonaws.com/' + data.bucket + '/avatars/'  + comments[i].user_id + '.png?' + data.time;
+        if(comments[i].avatar_type == '1')
+        {
+          avatar = 'https://secure.gravatar.com/avatar/' + comments[i].gravatar_identifier + '?d=mm';
+        }
+
+        var highlight = ((comments[i].user_id == data.user_id) ? 'class="commenter-highlight"' : 
+                          ((comments[i].isAdmin == '1') ? 'class="admin-highlight"' : 
+                            ((comments[i].user_id == data.owner) ? 'class="holder-highlight"' : 
+                              ''))),
+            label = ((comments[i].user_id == data.user_id) ? '<span id="commenter-label">YOU</span>' :
+                      ((comments[i].isAdmin == '1') ? '<span id="admin-label">ADMIN</span>' :
+                        ((comments[i].user_id == data.owner) ? '<span id="holder-label">CONTEST HOLDER</span>' : 
+                          ''))),
+            profile_link = $('#base_url').val() + ((comments[i].user_id == data.owner) ? 'employer' : 'freelancer') + '-profile/' + comments[i].commenter + '/',
+            comment = $('<div class="span-24 comment clear">'
+              +'<div class="comment-avatar">'
+              + '<a rel="author" href="' + profile_link + '"><img src="' + avatar + '" alt="Avatar of ' + comments[i].commenter + '"></a>'
+              +'</div>'
+              +'<div class="span-21 last box">'
+                +'<div class="span-19" id="comment-header">'
+                  +'<a rel="author" ' + highlight + ' href="' + profile_link + '">' + comments[i].commenter + '</a>'
+                    +label
+                  +'<p class="comment-time">' + comments[i].formatted_date + '</p>'
+                +'</div>'
+                +((comments[i].user_id == data.user_id) ?
+                  '<div class="span-2 last">'
+                    +'<form method="post" action="' + $('#base_url').val() +'viral-contests/entries/deleteComment/" id="delete-form">'
+                      +'<input type="hidden" value="' + comments[i].id + '" name="comment_id" />'
+                    +'</form>'
+                    +'<a href="#" id="delete" class="icon-delete" title="delete">Delete</a>'
+                  +'</div>' : '')
+                +'<hr>'
+                +'<div class="span-21">'
+                  +'<p>' + comments[i].body.replace(/\n/g, "<br />") + '</p>'
+                +'</div>'
+              +'</div>'
+            +'</div>');
+
         $(".comments-div").append(comment);
       }
+
+      //Delete buttons
+      $(".icon-delete").each(function()
+      {
+        $(this).click(function(ev)
+        {
+          ev.preventDefault();
+          $(this).siblings("form").ajaxSubmit({
+            success: function(data)
+            {
+              nowPlaying();
+            }
+          });
+          return false;
+        });
+      });
     }
   });
   $('.portalContent img[alt="' + current + '"]').prev(".now-playing").show();
@@ -116,6 +173,10 @@ $(function() {
     ev.preventDefault();
     var url = $(this).closest("form").attr("action");
     $("#comment-form").ajaxSubmit({
+      beforeSubmit: function() {
+        $('#comment-form').validate();
+        return $('#comment-form').valid();
+      },
       success: function(data) {
         nowPlaying();
       }
@@ -177,7 +238,7 @@ $(function() {
     var rank = image.nextAll('input[name="rank"]').val();
     $(".video-interact .rank").html("Rank: " + rank);
     var username = image.nextAll('input[name="user"]').val();
-    $(".video-interact .user").html('<a href="' + $("#base_url").val() + "freelancer-profile/" + username + '/">' + username + "</a>");
+    $(".video-interact .user").html('<a href="' + $("#base_url").val() + "profile/" + username + '/">' + username + "</a>");
     var date = image.nextAll('input[name="date"]').val();
     $(".video-interact .date").html(date);
     var rating = image.nextAll('input[name="rating"]').val();
@@ -247,10 +308,10 @@ $(function() {
     $(".share-bubble").hide();
     var chart_area = $("div.chart-area");
     var video_date = new Date(date);
-    $(".datepicker:first").val(date);
     $(".datepicker").each(function(index, element) {
       $(element).datepicker("option", "minDate", video_date);
     });
+    $(".datepicker:first").val(date);
     $(".analytics-toggler").unbind();
     if (chart_area.is(":visible")) {
       $(".analytics-toggler").click(function(ev) {

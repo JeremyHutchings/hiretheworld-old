@@ -42,10 +42,12 @@
 
     <meta http-equiv="imagetoolbar" content="no" />
 
-    <meta property="og:image" content="<?= site_url('application/images/facebook-share.jpg') ?>" />
+    <? if( isset( $fb_img ) ): ?>
+    <meta property="og:image" content="<?= $fb_img ?>" />
+    <? endif ?>
     <meta property="og:title" content="<?= $page_title ?>" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="<?= base_url() ?>" />
+    <meta property="og:url" content="<?= current_url() ?>" />
     <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= $page_description ?>" />
 
@@ -60,11 +62,39 @@
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
+  <? if( empty($blank) ): ?>
 <!-- Header Starts -->
     <? $this->load->view('includes/top'); ?>
 <!-- Header Ends -->
 
     <?
+      if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+      {
+        // stack of events
+        $events = array();
+
+        if (isset($user_events))
+        {
+          $events[] = array(0, $user_events);
+        }
+        if ($session_messages = $this->session->get_events())
+        {
+          $events = array_merge($events, $session_messages);
+          $this->session->clear_events();
+        }
+        if (count($events) > 0)
+        {
+          echo "<div id=\"user-events\" class=\"hidden\">";
+
+          // process message stack
+          foreach ($events as $e)
+          {
+            echo '<div class="hidden">'.json_encode($e).'</div>';
+          }
+
+          echo "</div>";
+        }
+      }
       // stack of notification messages
       $notification_messages = array();
 
@@ -101,6 +131,14 @@
 
         echo "</div>";
       }
+
+      $fallr = $this->session->get_fallr();
+      if (count($fallr) > 0)
+      {
+        echo "<div id=\"fallr-message\" class=\"hidden\">";
+          echo json_encode($fallr, JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP);
+        echo "</div>";
+      }
     ?>
 
 <!-- Middle Content Starts -->
@@ -117,7 +155,7 @@
 <!-- Footer Ends -->
 <!--- JavaScript -->
     <!--- THIS IS FOR SHARETHIS WIDGETS -->
-
+  <? endif ?>
   <? include('basic_javascript.php'); ?>
 
     <? if( ENVIRONMENT == 'production' ): ?>

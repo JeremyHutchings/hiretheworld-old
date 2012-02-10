@@ -107,9 +107,11 @@ class Facebook extends BaseFacebook
     try 
     {
       if( !empty($token) )
-        $profile = $this->api('/me?fields=id,first_name,last_name,email', array('access_token'=>$token));
+        $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$token));
+      elseif( $this->getUser() )
+        $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location&access_token='.$this->getAccessToken());
       else
-        $profile = $this->api('/me?fields=id,first_name,last_name,email');
+        return false;
     } 
     catch (FacebookApiException $e) 
     {
@@ -170,5 +172,14 @@ class Facebook extends BaseFacebook
       return false;
     }
     return true;
+  }
+
+  public function fql( $url, $access_token = null )
+  {
+    if( !empty($access_token) )
+      $url = self::$DOMAIN_MAP['graph'].'fql?q='.urlencode( $url ).'&access_token='.$this->getAccessToken();
+    else
+      $url = self::$DOMAIN_MAP['graph'].'fql?q='.urlencode( $url );
+    return json_decode( file_get_contents( $url ) ); 
   }
 }

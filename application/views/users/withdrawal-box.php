@@ -67,10 +67,10 @@
           <?= form_hidden('fee') ?>
         </div>
         <div class="span-7 align-right header-lg">
-          <?= form_label('Password','password') ?>
+          <?= form_label($this->auth_user->securityQuestion()->question,'answer') ?>
         </div>
         <div class="span-7 last">
-          <?= form_password('password','','class="required"') ?>
+          <?= form_password('answer','','class="required"') ?>
         </div>
       </div>
     </form>

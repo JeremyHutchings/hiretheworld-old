@@ -3,14 +3,14 @@
     <? $this->load->view('projects/header') ?>
     <h2>
       <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
-      <a rel="author" href="<?= site_url('freelancer-profile/'.$entry->designer()->_uri->user_name) ?>">
+      <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>">
         <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
       </a>
       - Entry No. <?= $entry->number ?>
     </h2>
 
     <? $name = strtolower($project->projectType()->_html->name) ?>
-    <? if( $entry->rank() ): ?>
+    <? if( $entry->isWinner() ): ?>
       <? $ratingDescription = 'Best '.$name.' design' ?>
     <? elseif( $entry->rating == 5 ): ?>
       <? $ratingDescription = 'Amazing '.$name.' design' ?>
@@ -46,7 +46,7 @@
     <? else: ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">
-        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') ?>">Get Your Perfect <?= $project->projectType()->_html->name ?> Now!</a>
+        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
       </div>
     <? endif ?>
   </div>

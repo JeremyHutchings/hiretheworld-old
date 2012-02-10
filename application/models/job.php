@@ -310,6 +310,11 @@ class Job extends BaseProject
       return 'Hourly Rate';
   }
 
+  public function name()
+  {
+    return 'Freelance Job';
+  }
+
   /**
    * returns a CSS class with a background icon indicating this job's type
    *
@@ -319,8 +324,10 @@ class Job extends BaseProject
   {
     if( $this->type == self::$_FIXED_BUDGET_TYPE )
       return 'icon-job-fixed';
-    else
+    elseif( $this->type == self::$_HOURLY_TYPE )
       return 'icon-job-hourly';
+    else
+      return 'icon-job-perunit';
   }
 
   /**
@@ -605,7 +612,7 @@ class Job extends BaseProject
     }
     else
     {
-      if( $this->numberOfAssignments('in progress') > 0 )
+      if( $this->numberOfAssignments('in-progress') > 0 )
       {
         return 'In Progress';
       }
@@ -753,6 +760,11 @@ class Job extends BaseProject
     {
       return money( $this->budget ).' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
     }
+  }
+
+  public function budget()
+  {
+    return $this->terms();
   }
 
   /**
@@ -983,6 +995,53 @@ class Job extends BaseProject
   }
 
   /**
+   * returns the detailed feedback score for the given user on the current project
+   *
+   * @param {id} $user_id : 
+   *
+   * @return array
+   */
+  public function feedback( $user_id, $assignment_id )
+  {
+    if( !$this->exists() ) 
+      return false;
+    $CI = &get_instance();
+    $CI->load->model('htw_user', 'htw_user', true);
+    $CI->load->model('comment', 'comment', true);
+    $CI->load->model('assignment', 'assignment', true);
+    $CI->assignment->read($assignment_id);
+    $ratings = array();
+    if( $this->owner_id == $user_id )
+    {
+      $user_type = 'client';
+      $CI->htw_user->read($CI->assignment->provider_id);
+    }
+    else
+    {
+      $user_type = 'provider';
+      $CI->htw_user->read($CI->assignment->client()->id);
+    }
+    $rating->user_name = $CI->htw_user->user_name;
+
+    $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
+
+    $rating->comment = $CI->comment->feedbackComments($assignment_id, $user_type);
+    if (is_object($rating->comment)) 
+      $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
+    else $rating->comment = null;
+
+    $ratings[] = $rating;
+    unset($rating);
+    if ( count($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
+    {
+      $rating->score = 0;
+      $ratings[] = $rating;
+      unset($rating);
+    }
+    return $ratings;
+  }
+
+  /**
    * Passes the save call up to parent::save().
    * Sets default values for attributes related to the job type
    *
@@ -1176,10 +1235,15 @@ class Job extends BaseProject
     {
       // Visibility returns false on private jobs, but we only have to
       // consider private jobs if the job is otherwise visible.
-      return( !$this->private and $this->status != self::$_STATUS['closed'] ) ? 1 : 0;
+      return( !$this->private and ($this->status == self::$_STATUS['closed'] or $this->status == self::$_STATUS['open']) ) ? 1 : 0;
     }
 
     return 0;
+  }
+
+  public function project_get_name()
+  {
+    return $this->title;
   }
 
   /**
@@ -1262,7 +1326,6 @@ class Job extends BaseProject
   {
     return $this->numberOfCandidates();
   }
-
 
   /**
    * Returns true if the job will have to start immediately after hiring

@@ -5,7 +5,7 @@
       <div class="notification-message-content">
         <strong>Congratulations!</strong><br />
         <div class="span-17">
-          <a href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
+          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this job. Do you wish to accept the assignment?
         </div>
         <div class = "append-bottom">
           <a href="<?= site_url('freelance/applications/hireConfirm/'.$job->id) ?>" class="action">Yes</a>
@@ -37,7 +37,7 @@
     </h1>
     <div class = "span-20">Posted by:
       <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= site_url('employer-profile/'.$job->owner()->_uri->user_name) ?>">
+        <a itemprop="url" rel="author" href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>">
           <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
       </span>
       <? if( $this->auth_user->canMessage($job->owner()) ): ?>
@@ -91,7 +91,7 @@
           <th><span class="icon-prize">terms
           </span></th>
           <th><span class="icon-entries">applicants</span></th>
-          <th class = "last-child"><span class="icon-time">application deadline</span></th>
+          <th class = "last-child"><span class="icon-time">publish date</span></th>
         </tr>
       </thead>
       <tbody>
@@ -99,7 +99,7 @@
           <td><?= $job->terms() ?></td>
           <td><?= $job->numberOfCandidates() ?></td>
           <td class = "last-child">
-          <?= date('M d, Y', strtotime($job->expiry_date)) ?>
+          <?= date('M d, Y', strtotime($job->publish_date)) ?>
           </td>
         </tr>
       </tbody>

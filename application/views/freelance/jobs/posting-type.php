@@ -15,7 +15,6 @@
             <div class="posting-level-bottom"></div>
 
             <div class="features">
-              <p>Post a job and verify your payment method later.</p>
               <? if( $this->auth_user->loggedIn() ): ?>
                 <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
               <? else: ?>
@@ -27,23 +26,20 @@
 
         <? if( count( $this->auth_user->paymentMethods('active') ) > 0 ) $class="space-left"; else $class=''; ?>
         <li id="verified" class="span-7 <?= $class ?>">
+        <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
           <div class="posting-type">Verified<a href="#" id="verified-help" class="zenhelp" title='A verified posting uses a $10 deposit towards your job to verify your payment method immediately. This allows you to hire faster but it also shows applicants you are committed to this job.'></a></div>
           <div class="posting-level-top">
-            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
               $10 deposit
               <p class="fine-print">$10 is credited towards your job</p>
             <? else: ?>
+            <div class="posting-type">Verified<a href="#" id="verified-help" class="zenhelp" title='A verified posting allows you to hire faster but it also shows applicants you are committed to this job.'></a></div>
+            <div class="posting-level-top">
               Free
             <? endif ?>
           </div>
           <div class="posting-level-bottom"></div>
 
           <div class="features">
-            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
-              <p>All employers eventually need to verify their payment method. Have it done now to accelerate the hiring process and show applicants you are committed to your job.</p>
-            <? else: ?>
-              <p>You already have a verified payment method with us. Take advantage of the verified posting type.</p>
-            <? endif ?>
             <ul>
               <li>Verified Payment</li>
               <li>Faster Process</li>
@@ -58,19 +54,19 @@
         </li>
 
         <li id="highlighted" class="span-7 last append-bottom">
+          <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
           <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your job featured at the top of all job searches so contractors can’t miss it. <br/><br/>$10 of your payment acts as a deposit towards your job to verify your payment method immediately allowing you to hire faster and show applicants you are committed to your job.'></a></div>
           <div class="posting-level-top">
-            <? if( count( $this->auth_user->paymentMethods('active') ) === 0 ): ?>
               $30
               <p class="fine-print">$10 is credited towards your job</p>
             <? else: ?>
+             <div class="posting-type">Highlighted<a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your job featured at the top of all job searches so contractors can’t miss it.'></a></div>
+            <div class="posting-level-top">
               $20
-              <a href="#" id="highlighted-help" class="zenhelp" title='A highlighted posting gets your job featured at the top of all job searches so contractors can’t miss it.'></a>
             <? endif ?>
           </div>
           <div class="posting-level-bottom"></div>
           <div class="features">
-            <p>Have your job featured at the top of all HiretheWorld job searches so that contractors can't miss it. This is in addition to all the benefits that come with verifying your payment method.</p>
             <ul>
               <li>Highlighted Posting</li>
               <li>Verified Payment</li>
