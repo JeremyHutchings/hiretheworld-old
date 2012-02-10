@@ -56,15 +56,15 @@ class Scripts extends CI_Controller {
     $this->load->model('securityquestion', 'sq');
     $users = $this->user->db->order_by('id')->get('users')->result();
     $i = 0;
-    foreach ($users as $user) 
+    foreach ($users as $user)
     {
       $i++;
       $this->user->load( $user );
-      
-      if( 
-          !$this->user->securityQuestion()->exists() and 
-          ( count( $this->user->withdrawalMethods() ) > 0 or 
-            count( $this->user->paymentMethods() ) > 0 
+
+      if(
+          !$this->user->securityQuestion()->exists() and
+          ( count( $this->user->withdrawalMethods() ) > 0 or
+            count( $this->user->paymentMethods() ) > 0
           )
         )
       {
@@ -120,6 +120,7 @@ class Scripts extends CI_Controller {
 
     $this->db->query('UPDATE `users` SET `last_active` = `registration_date` WHERE registration_date IS NOT NULL AND `last_active` IS NULL ;');
 
+    $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
     exit();
   }
@@ -173,7 +174,7 @@ class Scripts extends CI_Controller {
 
     echo 'Generating Jobs XML'.$newLine;
 
-    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL');
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
     $this->db->from('fr_jobs');
     $count = $this->db->count_all_results();
 
@@ -181,7 +182,7 @@ class Scripts extends CI_Controller {
 
     for($i = 0; $i < ceil($count/$perFile); $i++)
     {
-      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL');
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('fr_jobs');
 
@@ -203,7 +204,6 @@ class Scripts extends CI_Controller {
         }
 
         $url = xml_add_child($urlset, 'url');
-        echo $row->subcategory_id." ".$row->id.$newLine;
         xml_add_child
         (
           $url,
@@ -375,8 +375,6 @@ class Scripts extends CI_Controller {
     $sitemap = xml_add_child($sitemapindex, 'sitemap');
     xml_add_child($sitemap, 'loc', $base_url.'design_contests_entries-'.$entry_files.'.xml.gz');
     xml_add_child($sitemap, 'lastmod', date(DATE_W3C));
-    echo $entry_count + $entry_files * $perFile;
-    echo $newLine;
     echo 'Finished Generating Contests XML!'.$newLine;
 
     echo 'Generating Profiles XML'.$newLine;
