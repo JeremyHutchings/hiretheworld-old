@@ -1,15 +1,15 @@
 /*
   Create the tables for the mkt metadata system
 */
-drop table if exists `mkt_metadata_contest`;
+DROP TABLE IF EXISTS `mkt_metadata_contest`;
 CREATE  TABLE `mkt_metadata_contest` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `contest_id` INT NOT NULL ,
   PRIMARY KEY (`id`) ,
-  INDEX `idx_contests_entries` (`contest_id` ASC, `entry_id` ASC) )
+  INDEX `idx_contests_entries` (`contest_id` ASC) )
 COMMENT = 'Marketing metadata for contest entries.' ;
 
-drop table if exists `mkt_metadata_job`;
+DROP TABLE IF EXISTS `mkt_metadata_job`;
 CREATE TABLE `mkt_metadata_job` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `job_id` INT NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE `mkt_metadata_job` (
   INDEX `idx_jobs` (`job_id` ASC) )
 COMMENT = 'Marketing metadata for jobs.';
 
-drop table if exists `mkt_metadata_freelancer`;
+DROP TABLE IF EXISTS `mkt_metadata_freelancer`;
 CREATE TABLE  `mkt_metadata_freelancer` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `freelancer_id` INT NOT NULL,
@@ -27,7 +27,7 @@ COMMENT = 'Marketing metadata for freelancers';
 
 
 
-drop table if exists `mkt_metadata_niches`;
+DROP TABLE IF EXISTS `mkt_metadata_niches`;
 CREATE  TABLE `mkt_metadata_niches` (
   `id` INT NOT NULL AUTO_INCREMENT ,
   `niche_name` VARCHAR(255) NOT NULL ,
@@ -36,7 +36,7 @@ CREATE  TABLE `mkt_metadata_niches` (
   PRIMARY KEY (`id`) )
 COMMENT = 'List of marketing niches' ;
 
-drop table if exists `mkt_metadata_all_niches`;
+DROP TABLE IF EXISTS `mkt_metadata_all_niches`;
 CREATE  TABLE `mkt_metadata_all_niches` (
   `id` INT NOT NULL AUTO_INCREMENT ,
   `mkt_metadata_source_id` INT NOT NULL ,
@@ -47,14 +47,14 @@ CREATE  TABLE `mkt_metadata_all_niches` (
   INDEX `mkt_metadata_niches_2` (`mkt_metadata_niche_id` ASC) )
 COMMENT = 'Join table linking mkt_metadata_contest to niches' ;
 
-drop table if exists `mkt_metadata_types`;
+DROP TABLE IF EXISTS `mkt_metadata_types`;
 CREATE TABLE `mkt_metadata_types` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `type` VARCHAR(30) NOT NULL,
   PRIMARY KEY (`id`) )
 COMMENT = 'List of marketing types';
 
-drop table if exists `mkt_metadata_niches_types`;
+DROP TABLE IF EXISTS `mkt_metadata_niches_types`;
 CREATE TABLE `mkt_metadata_niches_types` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `mkt_metadata_niche_type` VARCHAR(30) NOT NULL,
@@ -68,7 +68,6 @@ CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
   mkt_metadata_contest.id,
   mkt_metadata_contest.contest_id,
   dt_projects.name,
-  mkt_metadata_contest.entry_id,
   users.user_name,
   dt_projects.owner_id,
   dt_projects.start_date,
@@ -78,7 +77,7 @@ CREATE OR REPLACE VIEW `mkt_metadata_contest_summary` AS
   dt_projects.project_type_id,
   dt_projects.deleted
   FROM mkt_metadata_contest
-  INNER JOIN dt_entries ON dt_entries.id = mkt_metadata_contest.entry_id
+  INNER JOIN dt_entries ON dt_entries.project_id = mkt_metadata_contest.contest_id
   INNER JOIN dt_prizes ON mkt_metadata_contest.contest_id = dt_prizes.project_id
   INNER JOIN users ON dt_entries.designer_id = users.id
   LEFT OUTER JOIN dt_projects ON mkt_metadata_contest.contest_id = dt_projects.id
@@ -117,7 +116,7 @@ create or replace view `mkt_metadata_freelancer_summary` as
 /*
   Insert data for mkt types table
 */
-insert into `mkt_metadata_types` (`id`, `type`) values
+INSERT INTO `mkt_metadata_types` (`id`, `type`) VALUES
 (1, 'Design Contest'),
 (2, 'Freelance Job'),
 (3, 'Freelance Contractor')
@@ -126,21 +125,20 @@ insert into `mkt_metadata_types` (`id`, `type`) values
 /*
   Copy over all the existing mkt metadata from the dt_projects table
 */
-insert into `mkt_metadata_contest`
-(contest_id, entry_id)
-  select
-  id as contest_id,
-  (select entry_id from dt_projects_winners where project_id = dt_projects.id and prize_rank = 1) as entry_id
-from dt_projects
-where mkt_material = 1;
+INSERT INTO `mkt_metadata_contest`
+(contest_id)
+  SELECT
+  id AS contest_id
+FROM dt_projects
+WHERE mkt_material = 1;
 
 /*
   Change the old mkt_material flag in dt_projects from a flag to say
   if the contest was good mkt material, to be a flag that just says if we've looked
   at it and decided if it's good mkt material or not.
 */
-update `dt_projects` set `mkt_material` = 1 where `mkt_material` is not null;
-update `dt_projects` set `mkt_material` = 0 where `mkt_material` is null;
+UPDATE `dt_projects` SET `mkt_material` = 1 WHERE `mkt_material` IS NOT NULL;
+UPDATE `dt_projects` SET `mkt_material` = 0 WHERE `mkt_material` IS NULL;
 ALTER TABLE `dt_projects` CHANGE COLUMN `mkt_material` `mkt_material_checked` TINYINT(1) NOT NULL DEFAULT 0;
 
 /*
@@ -159,7 +157,7 @@ ALTER TABLE `users` ADD `mkt_material_last_checked_date` DATE NULL;
 /*
   Create the list of niches for which we currently have examples
 */
-insert into `mkt_metadata_niches` (id, niche_name) values
+INSERT INTO `mkt_metadata_niches` (id, niche_name) VALUES
   (1, 'Media'),
   (2, 'Retail'),
   (3, 'Health'),
@@ -179,42 +177,41 @@ insert into `mkt_metadata_niches` (id, niche_name) values
   (17, 'Stationery Design'),
   (18, 'Print Design'),
   (19, 'Packaging Design'),
-  (20, 'Realtors &amp; Realty')
+  (20, 'Realtors &amp; Realty'),
   (21, 'Music')
 ;
 
 /*
   Insert the new mkt ready contests from Farzin's spreadsheet, that haven't already been copied over from dt_projects
 */
-insert into `mkt_metadata_contest`
-(contest_id, entry_id)
-select
-  id as contest_id,
-  (select entry_id from dt_projects_winners where project_id = dt_projects.id and prize_rank = 1) as entry_id
-from dt_projects
-where id in (101, 138, 160, 169, 184, 195, 221, 249, 265, 290, 333, 377, 406, 420, 429, 433, 48, 51, 530, 536, 538, 55, 601, 66, 77, 80, 98, 1200, 1069, 1092);
+INSERT INTO `mkt_metadata_contest`
+(contest_id)
+SELECT
+  id AS contest_id
+FROM dt_projects
+WHERE id IN (101, 138, 160, 169, 184, 195, 221, 249, 265, 290, 333, 377, 406, 420, 429, 433, 48, 51, 530, 536, 538, 55, 601, 66, 77, 80, 98, 1200, 1069, 1092);
 
 /*
   Insert any mkt ready contests that we're currently using in landing pages, that aren't already here somewhere.
 */
-insert into `mkt_metadata_contest`
-(contest_id, entry_id) values
+INSERT INTO `mkt_metadata_contest`
+(contest_id) VALUES
 -- New Viral Media
-(506, 29334),
+(506),
 -- Realist Realty
-(172, 13138),
+(172),
 -- Elite Gaming
-(62, 4563),
+(62),
 -- Tactical Approach: 2 sided print brochure for franchise show
-(68, 5203),
+(68),
 -- Dr. Cool Science
-(42, 3172)
+(42)
 ;
 
 /*
   Assign a niche to all the mkt ready contests
 */
-insert into `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) values
+INSERT INTO `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`) VALUES
   -- Media
 (377, 1, 1),
 (601, 1, 1),
@@ -303,39 +300,38 @@ insert into `mkt_metadata_all_niches` (`mkt_metadata_source_id`, `mkt_metadata_n
 (516, 17, 1),
 (1292, 17, 1),
 (1191, 17, 1),
-(, 17, 1),
-(, 17, 1),
-(, 17, 1),
+(1191, 17, 1),
+(1191, 17, 1),
+(1191, 17, 1),
 -- Print Design
-(, 18, 1),
-(, 18, 1),
-(, 18, 1),
-(, 18, 1),
-(, 18, 1),
+(947, 18, 1),
+(947, 18, 1),
+(947, 18, 1),
+(947, 18, 1),
+(947, 18, 1),
 -- Packaging Design
-(, 19, 1),
-(, 19, 1),
-(, 19, 1),
-(, 19, 1),
-(, 19, 1),
+(583, 19, 1),
+(583, 19, 1),
+(583, 19, 1),
+(583, 19, 1),
+(583, 19, 1),
 -- Realtors &amp; Realty
 (177, 20, 1),
 (192, 20, 1),
 (1292, 20, 1),
 (1191, 20, 1),
-(, 20, 1),
+(1191, 20, 1),
 -- Music
-(136, 21, 1),
-
+(136, 21, 1)
 ;
 
 /*
   Makes sure the dt_project mkt_material_checked flag is ticked for all contests that exist in the mkt_metadata_contests table
 */
-update `dt_projects`
-inner join `mkt_metadata_contest` on `dt_projects`.`id` = `mkt_metadata_contest`.`contest_id`
-set `mkt_material_checked` = 1
-where `mkt_material_checked` = 0;
+UPDATE `dt_projects`
+INNER JOIN `mkt_metadata_contest` ON `dt_projects`.`id` = `mkt_metadata_contest`.`contest_id`
+SET `mkt_material_checked` = 1
+WHERE `mkt_material_checked` = 0;
 
 /*
 
@@ -351,7 +347,6 @@ SELECT
 `name`,
 `niche_name`,
 `user_name` AS winner_name,
-`entry_id`,
 `owner_id`,
 `prize_amount`,
 COUNT(`dt_entries`.`project_id`) AS `num_entries`
@@ -359,7 +354,7 @@ FROM `mkt_metadata_contest_summary`
 INNER JOIN `dt_entries` ON `mkt_metadata_contest_summary`.`contest_id` = `dt_entries`.`project_id`
 WHERE `dt_entries`.`deleted` = 0
 GROUP BY `dt_entries`.`project_id`
-ORDER BY `start_date` desc
+ORDER BY `start_date` DESC
 LIMIT 5
 ;
 

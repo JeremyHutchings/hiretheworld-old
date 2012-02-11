@@ -734,7 +734,7 @@ class Project extends BaseProject
 
   public function newsletterContests( $limit=5 )
   {
-    return $this->db->select('contest_id, name, niche_name, user_name as winner_name, entry_id, owner_id, prize_amount, count(dt_entries.project_id) as num_entries')
+    return $this->db->select('contest_id, name, niche_name, user_name as winner_name, owner_id, prize_amount, count(dt_entries.project_id) as num_entries')
       ->join('dt_entries', 'mkt_metadata_contest_summary.contest_id = dt_entries.project_id', 'inner')
       ->where('dt_entries.deleted', 0)
       ->group_by('dt_entries.project_id')
@@ -1573,7 +1573,7 @@ class Project extends BaseProject
    * calculates marketing ranks for this contest's entries.
    * Gives a rating to the best entry for each designer based on the prize rank and entry star rating.
    * Does not use the same designer more than once except if he has several winning entries.
-   * 
+   *
    * @return void
    */
   public function updateEntriesRanks()
@@ -1586,8 +1586,8 @@ class Project extends BaseProject
     // Find best entries. One top-rated entry for each participating designer
     $query = '
       select u.entry_id, u.is_winner, @num := @num+1 rownum from (
-      select e1.designer_id, max(e1.id) entry_id, 
-             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank, 
+      select e1.designer_id, max(e1.id) entry_id,
+             e1.rating+if(w1.id is null, 0, 5/w1.prize_rank) rank,
              if(w1.id is null, 0, 1) is_winner
         from dt_entries e1
         left join dt_projects_winners w1 on w1.entry_id = e1.id and w1.project_id = e1.project_id
@@ -1597,10 +1597,10 @@ class Project extends BaseProject
                from dt_entries e2
                left join dt_projects_winners w2 on w2.entry_id = e2.id and w2.project_id = e2.project_id
               where e1.project_id = e2.project_id and e1.designer_id = e2.designer_id
-                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0) 
+                and ifnull(w1.id,0)=ifnull(w2.id, 0) and e2.deleted=0 and e2.withdrawn=0)
             group by e1.designer_id, e1.rating+if(w1.id is null, 0, 5/w1.prize_rank)
        order by 3 desc) u';
-    
+
     $this->db->query('set @num := 0');
     $res = $this->db->query($query, array($this->id))->result();
 
