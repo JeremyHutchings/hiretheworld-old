@@ -1605,6 +1605,12 @@ class Project extends BaseProject
    */
   public function updateEntriesRanks()
   {
+    // Set rank for all the entries to the number of designers in this contest + 1
+    $defaultRank = $this->db->query("select count(distinct designer_id) cnt from dt_entries where project_id=?", array($this->id))->row()->cnt;
+    $defaultRank = $defaultRank + 1;
+    $this->db->query('update dt_entries set is_winner = 0, winner_rank = ? where project_id=?', array($defaultRank, $this->id));
+
+    // Find best entries. One top-rated entry for each participating designer
     $query = '
       select u.entry_id, u.is_winner, @num := @num+1 rownum from (
       select e1.designer_id, max(e1.id) entry_id,
@@ -1624,6 +1630,8 @@ class Project extends BaseProject
 
     $this->db->query('set @num := 0');
     $res = $this->db->query($query, array($this->id))->result();
+
+    // Set rank for qualified entries
     foreach( $res as $cur )
     {
       $this->db->query('update dt_entries set is_winner = ?, winner_rank = ? where id = ?', array($cur->is_winner, $cur->rownum, $cur->entry_id));
@@ -2222,6 +2230,22 @@ class Project extends BaseProject
           WHERE p.id = ' . $this->id ;
 
     return $this->db->query($query)->row()->type;
+  }
+
+  /**
+   * Gets the contest type name from the database
+   *
+   * @param void
+   * @return string contest type name
+   */
+  public function getContestTypeName()
+  {
+    $query = 'SELECT pt.`name` FROM categories c
+        INNER JOIN dt_project_types pt ON pt.category_id = c.id
+        INNER JOIN dt_projects p ON p.project_type_id = pt.id
+          WHERE p.id = ' . $this->id ;
+
+    return $this->db->query($query)->row()->name;
   }
 
   /**

@@ -562,7 +562,8 @@ function get_assets($path)
           'HTW/slider.css',
           'HTW/modal.css',
           'HTW/pagination.css',
-          'projects/browse.css'
+          'projects/browse.css',
+          'HTW/widget.css'
         );
       break;
       /* assets for blog controller */

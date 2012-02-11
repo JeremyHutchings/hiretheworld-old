@@ -68,6 +68,9 @@ $(document).ready(function() {
           $('#list'+rating).prepend($('#li-'+id));
           $.get(url+id+'/list'+rating+'/0/?'+token, function(data)
           {
+            var param = new Object();
+            param['rating'] = rating;
+            pushEvent('Rate an Entry', param);
             var comma_position = data.search(' , ');
             var large_image = data.substr(0, comma_position);
             var small_image = data.substr(comma_position+3);
@@ -123,6 +126,7 @@ $(document).ready(function() {
 
     $('a.thumb-up').click(function(ev)
     {
+      pushEvent('Vote for Entry');
       ev.preventDefault();
       var entry_id = $(this).attr('id');
       var designer_id = $('input[name="designer_id"]').val();
