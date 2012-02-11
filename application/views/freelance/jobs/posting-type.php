@@ -16,7 +16,7 @@
             <div class="posting-level-bottom"></div>
 
             <div class="features">
-              <? if( !$this->auth_user->loggedIn() || empty($address->country) ): ?>
+              <? if( !$this->auth_user->loggedIn() || empty($address->country_id) ): ?>
                 <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
               <? else: ?>
                 <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Job</a>
@@ -46,7 +46,7 @@
               <li>Faster Process</li>
               <li>More Applicants</li>
             </ul>
-            <? if( count( $this->auth_user->paymentMethods('active') ) === 0  || empty($address->country)): ?>
+            <? if( count( $this->auth_user->paymentMethods('active') ) === 0  || empty($address->country_id)): ?>
               <a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
             <? else: ?>
               <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Job</a>
