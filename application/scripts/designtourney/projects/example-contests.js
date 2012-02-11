@@ -1,5 +1,5 @@
 $('document').ready(function() {
-  var url = $('#base_url').val()+'designtourney/projects/example-design-contests/';
+  var url = $('#base_url').val()+'graphic-design/examples/';
   var page = $('#page_num').val();
 
   $('.thumb').each(function() {

@@ -124,7 +124,6 @@ $route['designtourney/projects/add-ons/(:num)'] = "designtourney/projects/addOns
 $route['designtourney/projects/new'] = "designtourney/projects/newProject";
 $route['designtourney/projects/wrap-up/(:num)'] = "designtourney/projects/wrapUp/$1";
 $route['designtourney/projects/new/(:any)'] = "designtourney/projects/newProject/$1";
-$route['designtourney/projects/example-design-contests/(:any)'] = "designtourney/projects/exampleContests/$1";
 $route['designtourney/project/add/comment'] = "designtourney/projects/addComment";
 $route['designtourney/project/add/winnerComment'] = "designtourney/projects/addWinnerComment";
 $route['designtourney/project/upload/winner/(:num)'] = "designtourney/projects/uploadZIP/$1";
@@ -146,6 +145,8 @@ $route['viral-contests/contests/upload-entry/(:num)'] = "viral-contests/contests
 $route['viral-contests/contests/new'] = "viral-contests/contests/newContest";
 $route['viral-contests/contests/submit-pitch/(:num)'] = "viral-contests/contests/submitPitch/$1";
 $route['viral-contests/brief/(:any)/(:num)'] = "viral-contests/contests/brief/$2";
+
+$route['graphic-design/examples/(:any)'] = "designtourney/projects/exampleContests/$1";
 
 $route['users/notify/all'] = "users/notifyAll";
 $route['users/notify/all/(:num)'] = "users/notifyAll/$1";
